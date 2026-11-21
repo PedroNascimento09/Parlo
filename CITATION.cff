@@ -6,7 +6,7 @@ authors:
   - name: "Parlo contributors"
 repository-code: "https://github.com/PedroNascimento09/Parlo"
 license: Apache-2.0
-version: 0.2.2
+version: 0.3.0
 date-released: 2026-11-02
 type: software
 keywords:

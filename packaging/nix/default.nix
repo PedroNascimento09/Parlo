@@ -2,7 +2,7 @@
 
 stdenv.mkDerivation rec {
   pname = "parlo";
-  version = "0.2.12";
+  version = "0.3.0";
 
   src = fetchurl {
     url = "https://github.com/PedroNascimento09/Parlo/releases/download/v${version}/parlo-linux-x86_64.tar.gz";

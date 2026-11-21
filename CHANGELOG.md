@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [0.3.0] - 21 November 2026
+
 ### Added
 
 - The window dictates on its own. Home carries a **Record a sentence** button: press it, speak, press Stop, and the sentence appears in the window and on the clipboard, from the same recogniser the shortcut uses. The global shortcut is no longer the only way in, which also gives macOS and Linux a working dictation surface while their shortcuts are missing.
@@ -13,6 +15,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Home is one action instead of three. The three-step guide that repeated what the first-run walkthrough already says is gone, and the dictation card now carries the one control a person needs.
 - The first run is four steps instead of six: name, language pair, microphone, then the first sentence. The writing-style and shortcut screens are gone, because both settings live in Settings and neither produced anything the person could use; the microphone step now moves on after a refusal, and the last step opens the app with the reason written beside it when the microphone or the engine is missing. The progress line counts the steps that exist.
 - The rail lists four destinations instead of six. **Voice** and **Insights** moved into Settings, under Sections, and the `Alt` number keys now follow the order the rail shows; `Alt+2` opens Meetings, which it never did.
+
+### Fixed
+
+- A microphone that never answers no longer stops the first run. Every guided capture waits twelve seconds, then says the microphone did not answer and leaves the way forward enabled, instead of waiting with a disabled button for a call that never returns.
 
 ## [0.2.12] - 17 November 2026
 
