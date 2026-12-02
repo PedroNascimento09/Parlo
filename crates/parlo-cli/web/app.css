@@ -4836,31 +4836,31 @@ body {
 }
 
 :root[data-theme="dark"] {
-  --canvas: #0b0b0c;
-  --surface: #141416;
-  --surface-sunken: #1e1e21;
-  --ink: #f3f1ea;
-  --ink-soft: #d5d2c8;
-  --muted: #97958c;
-  --line: #2a2a2e;
-  --line-strong: #f3f1ea;
-  --edge: #3b3b41;
+  --canvas: #19181b;
+  --surface: #232226;
+  --surface-sunken: #131215;
+  --ink: #f6f3ec;
+  --ink-soft: #dad6cb;
+  --muted: #a6a29a;
+  --line: #36353b;
+  --line-strong: #f6f3ec;
+  --edge: #4b4a52;
   --accent: #ffe14a;
   --accent-deep: #ffeb7a;
-  --accent-wash: #2a2716;
+  --accent-wash: #3a3719;
   --accent-ink: #121213;
-  --listen: #ff6a4d;
-  --ok: #63dfa2;
+  --listen: #ff7a5c;
+  --ok: #6fe0a6;
   --warn: #ffc061;
-  --error: #ff8163;
-  --danger: #ff8163;
-  --menu: #141416;
+  --error: #ff8a6e;
+  --danger: #ff8a6e;
+  --menu: #232226;
   --focus: #ffe14a;
-  --tech: #c9c6bc;
-  --bar: #18181b;
-  --bar-ink: #f3f1ea;
-  --bar-muted: #9d9a92;
-  --pop: #3a3a40;
+  --tech: #d3cfc4;
+  --bar: #0e0e10;
+  --bar-ink: #f6f3ec;
+  --bar-muted: #a6a29a;
+  --pop: #3f3e46;
 }
 
 html {
@@ -5143,8 +5143,8 @@ kbd {
   padding: 3px 8px;
   border: 0;
   border-radius: 3px;
-  background: var(--ink);
-  color: var(--canvas);
+  background: var(--bar);
+  color: var(--bar-ink);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
@@ -5324,7 +5324,12 @@ kbd {
 
 .home-primary {
   border-top: 3px solid var(--ink);
-  padding: clamp(24px, 2.6vw, 34px);
+  padding: clamp(22px, 2.2vw, 30px);
+}
+
+.home-panel {
+  border-top: 3px solid var(--ink);
+  align-content: start;
 }
 
 .home-prompt {
@@ -5691,8 +5696,8 @@ body.gating main {
 .gate-step kbd,
 .foot-keys kbd {
   border: 0;
-  background: var(--ink);
-  color: var(--canvas);
+  background: var(--bar);
+  color: var(--bar-ink);
 }
 
 @media (min-width: 1040px) {
@@ -5709,7 +5714,7 @@ body.gating main {
   }
 
   .home-primary {
-    padding: 38px 40px;
+    padding: 28px 30px;
   }
 
   .home-prompt {
@@ -5724,7 +5729,7 @@ body.gating main {
 
   .home-panel,
   .home-recent {
-    padding: 26px 28px;
+    padding: 28px 30px;
   }
 
   .home-ready-item {
@@ -5794,4 +5799,8 @@ body *,
 body *::before,
 body *::after {
   border-radius: 0 !important;
+}
+
+.tabs .tab:first-child {
+  padding-left: 0;
 }

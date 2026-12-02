@@ -19,7 +19,7 @@ Parlo is dictation for your own computer. Hold one key, speak, let go, and the s
 It also translates what you say, shows captions, keeps a meeting and dubs a file. Those are extra keys on the same offline engine, not the reason to install it. Typing into other applications has not been validated end to end on Windows yet; macOS and Linux build from the same source.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="700" alt="The Parlo window on Home: the dictation card, the engine and microphone it found, and the last sentence it wrote">
+  <img src="docs/screenshots/home.png" width="780" alt="The Parlo window on Home: the dictation card, the engine and microphone it found, and the last sentence it wrote">
 </p>
 
 <p align="center">
@@ -27,11 +27,11 @@ It also translates what you say, shows captions, keeps a meeting and dubs a file
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings-dark.png" width="700" alt="Settings in the dark theme: the seven tabs, the writing style, the microphone and the recogniser">
+  <img src="docs/screenshots/settings-dark.png" width="780" alt="Settings in the dark theme: the seven tabs, the writing style, the microphone and the recogniser">
 </p>
 
 <p align="center">
-  <sub><b>Settings</b>, dark theme. Seven tabs, and the options a first session does not need stay folded away.</sub>
+  <sub><b>Settings</b>, dark theme. Seven tabs, and the options a first session does not need stay folded away. Light and dark share the same paper, ink and highlighter, so the window does not change character at night.</sub>
 </p>
 
 <p align="center">

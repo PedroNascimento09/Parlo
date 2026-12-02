@@ -14,6 +14,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The dark theme sits on graphite instead of black. The page is a warm `#19181b`, the cards lift to `#232226` with a visible edge, the masthead drops to `#0e0e10` so it reads as its own bar, and the key chips stay ink in both themes instead of turning cream at night.
+- The window lines up. Both cards on Home share the same padding, border and height, the readiness column no longer stretches its rows into empty space, and the first tab in Settings starts on the same edge as the card under it.
 - Nothing in Parlo is rounded. The window, the buttons, the chips, the toggles, the caption bar and the floating bar all end in right angles, and the icon is a square of ink with the bars in highlighter yellow, drawn from `tools/make-icon.py` at every size Windows asks for.
 - The bars in the dictation bar are the microphone. Each of the seven is a band of the live input, read from an analyser on the same stream that is being recorded, so they rise with your voice and stay flat in silence; the fixed peak profile and its weights are gone.
 - The masthead carries the mark and nothing else. The white **Parlo** wordmark beside it is gone, leaving the yellow bars as the only signature, and narrow windows keep the bar on one row with the four sections in a swipeable strip instead of stacking a second row.
