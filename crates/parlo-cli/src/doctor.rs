@@ -78,11 +78,7 @@ pub(crate) fn doctor() -> Result<(), String> {
     println!();
     if failed > 0 {
         println!("status            not ready: {failed} checks need attention");
-        let missing = models::status()
-            .iter()
-            .filter(|model| !model.installed)
-            .count();
-        if let Some(advice) = next_step(failed, missing) {
+        if let Some(advice) = next_step(failed, &missing_for_first_session()) {
             println!("next              {advice}");
         }
         parlo_core::sessions::finish_current();
@@ -92,36 +88,43 @@ pub(crate) fn doctor() -> Result<(), String> {
     Ok(())
 }
 
-fn next_step(failed: usize, missing: usize) -> Option<String> {
+fn next_step(failed: usize, missing: &[String]) -> Option<String> {
     if failed == 0 {
         return None;
     }
-    if missing > 0 {
+    if !missing.is_empty() {
         return Some(format!(
-            "open parlo app and press Install models: {missing} of them are not on this computer"
+            "open parlo app and press Download models: it needs {}",
+            missing.join(", ")
         ));
     }
     Some("fix the lines marked fail, then run parlo doctor again".to_string())
 }
 
+fn missing_for_first_session() -> Vec<String> {
+    let models = models::status();
+    let settings = config::load();
+    let required = first_session_models(&settings);
+    models
+        .iter()
+        .filter(|model| required.iter().any(|id| id == model.id) && !model.installed)
+        .map(|model| model.name.clone())
+        .collect()
+}
+
+fn first_session_models(settings: &parlo_core::settings::Config) -> Vec<String> {
+    vec![
+        settings.stt.clone(),
+        format!("mt-{}-{}", settings.from, settings.to),
+    ]
+}
+
 fn first_session_checks() -> Vec<(bool, String)> {
     let models = models::status();
+    let settings = config::load();
     let mut checks = Vec::new();
-    let missing: Vec<String> = models
-        .iter()
-        .filter(|model| !model.installed)
-        .map(|model| model.name.clone())
-        .collect();
-    checks.push((
-        missing.is_empty(),
-        if missing.is_empty() {
-            "every model this build knows is on disk".to_string()
-        } else {
-            format!("missing {}", missing.join(", "))
-        },
-    ));
-    let chosen = config::load().stt;
-    let dictation = models::dictation_ready_for(&models, &chosen);
+    let chosen = &settings.stt;
+    let dictation = models::dictation_ready_for(&models, chosen);
     checks.push((
         dictation,
         format!(
@@ -129,7 +132,40 @@ fn first_session_checks() -> Vec<(bool, String)> {
             if dictation { "on disk" } else { "not on disk" }
         ),
     ));
-    let shortcut = config::load().shortcut;
+    let pair = format!("mt-{}-{}", settings.from, settings.to);
+    let translation = models
+        .iter()
+        .any(|model| model.installed && model.id == pair);
+    checks.push((
+        translation,
+        format!(
+            "translation {} to {} is {}",
+            settings.from,
+            settings.to,
+            if translation {
+                "on disk"
+            } else {
+                "not on disk"
+            }
+        ),
+    ));
+    let voice = format!("voice-{}", settings.to);
+    let speaks = models
+        .iter()
+        .any(|model| model.installed && model.id == voice);
+    checks.push((
+        true,
+        format!(
+            "voice for {} is {}",
+            settings.to,
+            if speaks {
+                "on disk"
+            } else {
+                "not on disk, the sentence is shown without being read aloud"
+            }
+        ),
+    ));
+    let shortcut = settings.shortcut.clone();
     checks.push((
         !shortcut.trim().is_empty(),
         format!("dictation shortcut {shortcut}"),
@@ -209,19 +245,20 @@ mod next_step_tests {
 
     #[test]
     fn a_ready_machine_gets_no_advice() {
-        assert_eq!(next_step(0, 0), None);
+        assert_eq!(next_step(0, &[]), None);
     }
 
     #[test]
     fn missing_models_point_at_the_window() {
-        let advice = next_step(2, 8).expect("advice");
+        let advice = next_step(2, &["Whisper base".to_string()]).expect("advice");
         assert!(advice.contains("parlo app"), "{advice}");
-        assert!(advice.contains("8"), "{advice}");
+        assert!(advice.contains("Whisper base"), "{advice}");
+        assert!(advice.contains("Download models"), "{advice}");
     }
 
     #[test]
     fn another_failure_points_at_the_failed_lines() {
-        let advice = next_step(1, 0).expect("advice");
+        let advice = next_step(1, &[]).expect("advice");
         assert!(advice.contains("marked fail"), "{advice}");
     }
 }
