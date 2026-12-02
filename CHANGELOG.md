@@ -6,8 +6,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
-- The window has a new look. A cooler neutral canvas with indigo accents replaces the beige and green, the serif gives way to Segoe UI Variable, and the rail, tabs, buttons, fields and cards share one set of spacing, radii and weights, so a screen reads top to bottom instead of competing with its own borders.
-- Desktop windows use their width. Readiness sits beside the dictation card on Home, the three writing styles sit side by side, the tab strip spans the content, and settings checkboxes line up with the text above them instead of drifting to the middle of the row.
+- The window has a new art direction. A solid ink masthead, paper surfaces, hairline rules, square corners and hard offset shadows replace the soft cards and indigo accents; highlighter yellow marks the one action that matters, Bahnschrift sets the headings, monospaced labels and keys carry the technical detail, and the tab strip is underlined rather than pill-shaped. It reads like a printed studio tool, not a dashboard.
+- Keys are chips, not boxes. `Ctrl+Alt+D` and `Ctrl+Alt+Z` are solid ink rectangles with paper text, in the dictation line, under it and in the footer, so the shortcut is the loudest object in the card.
+- Desktop windows use their width. Readiness sits beside the dictation card on Home, the greeting and the prompt grow with the window, the three writing styles sit side by side, and the tab strip spans the content instead of floating as a small block on the left.
 - The setup guide offers one way forward per step. The three extra **Skip** buttons that duplicated **Skip the guide** are gone, an empty name field no longer blocks the first step, and the step counter shares its row with the way out of the guide.
 
 ### Fixed
