@@ -159,7 +159,7 @@ try {
       <h1 data-i18n="gate.microphone.title">Let's check your microphone.</h1>
       <p class="gate-note" data-i18n="gate.microphone.note">Parlo asks Windows for permission, once. If Windows says no, open Settings, then Privacy and security, then Microphone, and allow Parlo. Then: how you write.</p>
       <div class="gate-meter" aria-hidden="true"><span id="gate-mic-meter"></span></div>
-      <p class="gate-note" id="gate-mic-level" aria-live="polite" data-i18n="gate.microphone.idle">Tap «Check it now» and say hello. The bar moves when it can hear you.</p>
+      <p class="gate-note" id="gate-mic-level" aria-live="polite" data-i18n="gate.microphone.idle">Say hello. The bar moves when the microphone hears you.</p>
       <div class="gate-actions">
         <button id="gate-mic-check" class="install" type="button" data-i18n="gate.microphone.check">Check it now</button>
         <button id="gate-mic-next" class="swap" type="button" disabled data-i18n="gate.continue">Continue</button>
@@ -218,7 +218,7 @@ try {
       <div class="home-take">
         <button id="home-take-record" class="install home-take-record" type="button" data-i18n="home.takeStart">Record a sentence</button>
         <div class="gate-meter home-take-meter" id="home-take-meter" aria-hidden="true" hidden><span id="home-take-fill"></span></div>
-        <p class="home-take-note" id="home-take-note" aria-live="polite" data-i18n="home.takeHint">The same model, for when the shortcut is not at hand.</p>
+        <p class="home-take-note" id="home-take-note" aria-live="polite" data-i18n="home.takeHint">Same model, without the shortcut.</p>
         <label class="field home-take-result" id="home-take-result" for="home-take-text" hidden>
           <span class="field-label" data-i18n="gate.dictate.result">Your sentence</span>
           <textarea id="home-take-text" class="field-input gate-result" rows="3" readonly></textarea>
@@ -246,7 +246,7 @@ try {
         </dl>
         <div class="home-mic-check">
           <div class="gate-meter" aria-hidden="true"><span id="home-mic-meter"></span></div>
-          <p class="home-mic-note" id="home-mic-note" aria-live="polite" data-i18n="gate.microphone.idle">Tap «Check it now» and say hello. The bar moves when it can hear you.</p>
+          <p class="home-mic-note" id="home-mic-note" aria-live="polite" data-i18n="gate.microphone.idle">Say hello. The bar moves when the microphone hears you.</p>
           <button class="swap home-mic-check-button" id="home-mic-check" type="button" data-i18n="gate.microphone.check">Check it now</button>
         </div>
       </section>
