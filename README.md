@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/parlo-wordmark.png" width="280" alt="Parlo">
+  <img src="assets/parlo-banner.png" width="760" alt="Parlo">
 </p>
 
 <p align="center">
@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/PedroNascimento09/Parlo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/PedroNascimento09/Parlo?style=flat-square&color=b03c1e"></a>
+  <a href="https://github.com/PedroNascimento09/Parlo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/PedroNascimento09/Parlo?style=flat-square&color=121213"></a>
   <a href="https://github.com/PedroNascimento09/Parlo/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/PedroNascimento09/Parlo/ci.yml?style=flat-square"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-1e4f4a?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-121213?style=flat-square"></a>
 </p>
 
 Parlo is dictation for your own computer. Hold one key, speak, let go, and the sentence is typed into whatever you were writing in. The recogniser runs on the machine, from a model downloaded once, and no audio is uploaded.
@@ -19,11 +19,29 @@ Parlo is dictation for your own computer. Hold one key, speak, let go, and the s
 It also translates what you say, shows captions, keeps a meeting and dubs a file. Those are extra keys on the same offline engine, not the reason to install it. Typing into other applications has not been validated end to end on Windows yet; macOS and Linux build from the same source.
 
 <p align="center">
-  <img src="docs/demo.gif" width="760" alt="The Parlo window: the home screen, the history with a Portuguese sentence and its English translation, and the counters for what was dictated">
+  <img src="docs/screenshots/home.png" width="540" alt="The Parlo window on Home: readiness and the dictation card side by side, the engine and microphone it found, and the last sentence it wrote">
 </p>
 
 <p align="center">
-  <sub>The window after two Portuguese sentences were dictated and translated into English on this machine: home, the history with both sentences beside their translation, and the counters. Portuguese and English are the shipped pair; the other packs are listed in <a href="docs/LANGUAGES.md">languages</a>.</sub>
+  <sub><b>Home.</b> Readiness and the dictation card sit side by side, with the engine, the microphone and the last sentence it wrote. The rail keeps the four sections one keystroke away.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/settings-dark.png" width="540" alt="Settings in the dark theme: the seven tabs, the writing style, the microphone and the recogniser">
+</p>
+
+<p align="center">
+  <sub><b>Settings</b>, dark theme. Seven tabs, and the options a first session does not need stay folded away.</sub>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/island.png" width="140" alt="The dictation bar while it listens: a small ink chip with the yellow Parlo bars">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/captions.png" width="360" alt="The caption window over a call, with the last sentence in large type">
+</p>
+
+<p align="center">
+  <sub>While you dictate the bar shrinks to the bars themselves, so the screen stays yours; the caption window is the same ink shell, sized for a call or a video. Portuguese and English are the shipped pair; the other packs are listed in <a href="docs/LANGUAGES.md">languages</a>.</sub>
 </p>
 
 ## Install
@@ -74,11 +92,9 @@ The window is for setup and review. Daily use happens through the shortcut, the 
 - **Home** shows whether it is ready, which engine and model it found, whether the microphone opened, and the last sentence with the program it landed in.
 - **Meetings** keeps recordings, transcripts and speakers.
 - **Library** keeps the files you dub, the batch jobs, the stories and the dictation history.
-- **Voice** records a 10 to 30 second sample, seals it with your Windows account if you ask, plays it back, exports it marked as synthetic, or deletes it with the profile.
-- **Insights** counts words, minutes and programs, and the last four weeks, from what stays on this computer.
-- **Settings** has seven tabs: You, Languages, Dictation, Vocabulary, Models, Shortcuts and Advanced.
+- **Settings** has seven tabs: You, Languages, Dictation, Vocabulary, Models, Shortcuts and Advanced. **Voice** records a 10 to 30 second sample, seals it with your Windows account if you ask, plays it back, exports it marked as synthetic, or deletes it with the profile; **Insights** counts words, minutes and programs, and the last four weeks, from what stays on this computer.
 
-The tray lists the three modes above a separator and the five destinations below it, and a left click opens the bar. First-run setup is four steps: your name, the language pair, the microphone, and one sentence you say and watch appear. Every step can be skipped, and setup does not return once finished; the writing style and the shortcut wait in Settings.
+The tray lists the three modes above a separator and the sections below it, and a left click opens the bar. First-run setup is four steps: your name, the language pair, the microphone, and one sentence you say and watch appear. One **Skip the guide** leaves all four at once, and setup does not return once finished; the writing style and the shortcut wait in Settings.
 
 ## Shortcuts
 

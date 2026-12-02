@@ -493,6 +493,23 @@
     }
     .wave i { transform: none; }
   }
+  body.listening:not(.paused):not(.recovery) .readout,
+  body.listening:not(.paused):not(.recovery) .actions,
+  body.listening:not(.paused):not(.recovery) .dismiss {
+    display: none;
+  }
+  body.listening:not(.paused):not(.recovery) .island {
+    gap: 0;
+    min-height: 0;
+    padding: 9px 15px;
+    border-radius: 10px;
+  }
+  body.listening:not(.paused):not(.recovery) .wave {
+    gap: 4px;
+  }
+  body.listening:not(.paused):not(.recovery) .wave i {
+    width: 3px;
+  }
 </style>
 </head>
 <body class="ready">
