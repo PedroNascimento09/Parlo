@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Parlo">
- <rect width="512" height="512" rx="112" fill="#12100d"/>
- <g fill="#f7f2e8">
+ <rect width="512" height="512" rx="112" fill="#121213"/>
+ <g fill="#ffe14a">
   <rect x="129.65" y="72.22" width="16.22" height="367.57" rx="8.11"/>
   <rect x="155.32" y="56.00" width="17.57" height="400.00" rx="8.78"/>
   <rect x="182.35" y="76.27" width="16.22" height="359.46" rx="8.11"/>
