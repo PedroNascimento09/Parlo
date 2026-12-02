@@ -5807,4 +5807,8 @@ body.gating main {
     min-height: calc(100vh - 58px - 130px);
     justify-content: safe center;
   }
+
+  .workspace > main > * {
+    flex: 0 0 auto;
+  }
 }
