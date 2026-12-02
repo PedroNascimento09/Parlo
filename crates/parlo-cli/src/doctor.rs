@@ -165,6 +165,16 @@ fn first_session_checks() -> Vec<(bool, String)> {
             }
         ),
     ));
+    let microphone = match crate::record::capture(1.0, settings.device) {
+        Ok(_) => (true, "the microphone records".to_string()),
+        Err(error) => (
+            false,
+            format!(
+                "the microphone did not record: {error}; check Sound settings and that a microphone is connected"
+            ),
+        ),
+    };
+    checks.push(microphone);
     let shortcut = settings.shortcut.clone();
     checks.push((
         !shortcut.trim().is_empty(),

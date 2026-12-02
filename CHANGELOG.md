@@ -8,6 +8,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - A microphone that never starts no longer freezes Parlo. Windows can refuse to open a capture stream at all, and every command that records waited forever with no message and no way out; opening the stream now has five seconds before it reports that the microphone did not start, so `parlo record`, `parlo listen`, `parlo captions` and the window's own recorder stay usable.
 - `parlo doctor` no longer calls a machine that can dictate "not ready". It asked for all 62 models in the catalogue before it would pass; it now asks for the ones the configured first session uses, the recogniser and the language pair, and it points at the **Download models** button the window carries instead of an **Install models** button that never existed.
+- `parlo doctor` now opens the microphone before it calls the machine ready. It reported "ready for a first session" on a computer whose capture device never starts, which is the one thing that stops dictation from working; it now names the microphone failure and what to check.
 - The footer no longer promises `Alt+5`. The rail carries four sections, and the hint reads `Alt+1 to Alt+4` in English and in every translation.
 
 ## [0.3.0] - 21 November 2026
