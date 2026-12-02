@@ -120,7 +120,6 @@
   "gate.name.short": "Deux lettres au minimum, pour que ça ressemble à un prénom.",
   "gate.name.title": "Comment Parlo doit-il t'appeler ?",
   "gate.pair.saving": "Enregistrement de la paire…",
-  "gate.skip": "Passer",
   "gate.step": "Étape {current} sur {total}",
   "gate.swap": "Échanger",
   "gate.to": "Parlo écrit",

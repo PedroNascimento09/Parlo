@@ -120,7 +120,6 @@
   "gate.name.short": "Duas letras no mínimo, para soar a nome.",
   "gate.name.title": "Como deve o Parlo tratar-te?",
   "gate.pair.saving": "A guardar o par…",
-  "gate.skip": "Saltar",
   "gate.step": "Passo {current} de {total}",
   "gate.swap": "Trocar",
   "gate.to": "O Parlo escreve",

@@ -120,7 +120,6 @@
   "gate.name.short": "至少两个字,听起来像名字。",
   "gate.name.title": "Parlo 该怎么称呼你?",
   "gate.pair.saving": "正在保存组合…",
-  "gate.skip": "跳过",
   "gate.step": "第 {current} 步 / 共 {total} 步",
   "gate.swap": "交换",
   "gate.to": "Parlo 写作",

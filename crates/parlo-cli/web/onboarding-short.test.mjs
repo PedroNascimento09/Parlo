@@ -28,7 +28,8 @@ test("the microphone step never blocks the way forward", () => {
   const close = app.indexOf("});", caught);
   assert.match(app.slice(caught, close), /gateMicNext\.disabled = false;/);
   assert.match(app, /gateMicNext\.addEventListener\("click", \(\) => gateStep\("gate-dictate"\)\);/);
-  assert.match(app, /gateMicSkip\.addEventListener\("click", \(\) => gateStep\("gate-dictate"\)\);/);
+  assert.doesNotMatch(index, /gate-mic-skip/);
+  assert.doesNotMatch(app, /gateMicSkip/);
 });
 
 test("the last step opens the app after a refusal", () => {

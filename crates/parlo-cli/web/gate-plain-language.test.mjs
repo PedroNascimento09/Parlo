@@ -49,7 +49,6 @@ const KEYS = [
   "gate.review.open",
   "gate.review.skipped",
   "gate.review.title",
-  "gate.skip",
   "gate.skipAll",
   "gate.step",
   "gate.swap",

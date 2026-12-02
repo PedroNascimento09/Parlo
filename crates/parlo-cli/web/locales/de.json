@@ -120,7 +120,6 @@
   "gate.name.short": "Mindestens zwei Buchstaben, damit es wie ein Name aussieht.",
   "gate.name.title": "Wie soll Parlo dich nennen?",
   "gate.pair.saving": "Paar wird gespeichert…",
-  "gate.skip": "Überspringen",
   "gate.step": "Schritt {current} von {total}",
   "gate.swap": "Tauschen",
   "gate.to": "Parlo schreibt",

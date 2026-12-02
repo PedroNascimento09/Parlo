@@ -120,7 +120,6 @@
   "gate.name.short": "Vähintään kaksi kirjainta, jotta se kuulostaa nimeltä.",
   "gate.name.title": "Mikä nimeksi Parlon pitää kutsua sinua?",
   "gate.pair.saving": "Tallennetaan paria…",
-  "gate.skip": "Ohita",
   "gate.step": "Vaihe {current} / {total}",
   "gate.swap": "Vaihda",
   "gate.to": "Parlo kirjoittaa",

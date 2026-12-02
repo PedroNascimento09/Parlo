@@ -120,7 +120,6 @@
   "gate.name.short": "Минимум две буквы, чтобы звучало как имя.",
   "gate.name.title": "Как Parlo должен к вам обращаться?",
   "gate.pair.saving": "Сохраняю пару…",
-  "gate.skip": "Пропустить",
   "gate.step": "Шаг {current} из {total}",
   "gate.swap": "Поменять",
   "gate.to": "Parlo пишет",

@@ -17,7 +17,7 @@
         "minHeight": 620,
         "center": true,
         "resizable": true,
-        "backgroundColor": "#faf6ef"
+        "backgroundColor": "#f4f5f7"
       },
       {
         "label": "island",

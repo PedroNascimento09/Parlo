@@ -4,8 +4,16 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- The window has a new look. A cooler neutral canvas with indigo accents replaces the beige and green, the serif gives way to Segoe UI Variable, and the rail, tabs, buttons, fields and cards share one set of spacing, radii and weights, so a screen reads top to bottom instead of competing with its own borders.
+- Desktop windows use their width. Readiness sits beside the dictation card on Home, the three writing styles sit side by side, the tab strip spans the content, and settings checkboxes line up with the text above them instead of drifting to the middle of the row.
+- The setup guide offers one way forward per step. The three extra **Skip** buttons that duplicated **Skip the guide** are gone, an empty name field no longer blocks the first step, and the step counter shares its row with the way out of the guide.
+
 ### Fixed
 
+- Opening the window on Settings, Library or Meetings no longer leaves the page empty. A microphone variable was read before it existed, which stopped the script at startup and left the checkboxes unticked, the name blank and the device list missing; the state now exists before the first route runs, and a test keeps that order.
+- A deep link no longer hides the tab strip behind the header. The browser anchors the page to `#settings` before the script settles, which scrolled the tabs under the masthead; the window turns off scroll restoration and returns to the top when the section changes.
 - A microphone that never starts no longer freezes Parlo. Windows can refuse to open a capture stream at all, and every command that records waited forever with no message and no way out; opening the stream now has five seconds before it reports that the microphone did not start, so `parlo record`, `parlo listen`, `parlo captions` and the window's own recorder stay usable.
 - `parlo doctor` no longer calls a machine that can dictate "not ready". It asked for all 62 models in the catalogue before it would pass; it now asks for the ones the configured first session uses, the recogniser and the language pair, and it points at the **Download models** button the window carries instead of an **Install models** button that never existed.
 - `parlo doctor` now opens the microphone before it calls the machine ready. It reported "ready for a first session" on a computer whose capture device never starts, which is the one thing that stops dictation from working; it now names the microphone failure and what to check.

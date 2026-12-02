@@ -120,7 +120,6 @@
   "gate.name.short": "Almeno due lettere, così sembra un nome.",
   "gate.name.title": "Come deve chiamarti Parlo?",
   "gate.pair.saving": "Salvataggio della coppia…",
-  "gate.skip": "Salta",
   "gate.step": "Passaggio {current} di {total}",
   "gate.swap": "Inverti",
   "gate.to": "Parlo scrive",

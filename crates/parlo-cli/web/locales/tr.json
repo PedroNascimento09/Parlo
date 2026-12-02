@@ -120,7 +120,6 @@
   "gate.name.short": "İsim gibi duyulması için en az iki harf.",
   "gate.name.title": "Parlo sana nasıl hitap etsin?",
   "gate.pair.saving": "Çift kaydediliyor…",
-  "gate.skip": "Atla",
   "gate.step": "Adım {current} / {total}",
   "gate.swap": "Değiştir",
   "gate.to": "Parlo yazar",

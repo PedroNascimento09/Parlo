@@ -187,8 +187,18 @@ let dubbing = false;
 let dubTimer = null;
 let dubProject = null;
 let issueCursor = -1;
+if ("scrollRestoration" in history) {
+  history.scrollRestoration = "manual";
+}
+
 let homeTake = null;
 let homeTakeFrame = null;
+let homeMicStream = null;
+let homeMicContext = null;
+let homeMicFrame = null;
+let homeMicAnalyser = null;
+let homeMicLevels = null;
+let homeMicTimer = null;
 let savedSettings = { from: "pt", to: "en", stt: "parakeet" };
 let currentShortcut = "Ctrl+Alt+D";
 let settingsBusy = false;
@@ -6673,9 +6683,14 @@ function showRoute(name) {
 
 function routeNow() {
   const parsed = ParloRoutes.parseHash(location.hash);
+  const changedRoute = parsed.route !== currentRoute;
   libraryTab = parsed.libraryTab;
   settingsTab = parsed.settingsTab;
   showRoute(parsed.route);
+  if (changedRoute) {
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+  }
   if (parsed.route !== "home") {
     stopHomeMicCheck();
     releaseHomeTake();
@@ -7659,7 +7674,6 @@ loadFeatures();
 const nameGate = document.getElementById("name-gate");
 const nameInput = document.getElementById("name-input");
 const nameSave = document.getElementById("name-save");
-const nameSkip = document.getElementById("name-skip");
 const nameNote = document.getElementById("name-note");
 const gateProgress = document.getElementById("gate-progress");
 const gateFrom = document.getElementById("gate-from");
@@ -7669,7 +7683,6 @@ const gatePairSave = document.getElementById("gate-pair-save");
 const gatePairNote = document.getElementById("gate-pair-note");
 const gateMicCheck = document.getElementById("gate-mic-check");
 const gateMicNext = document.getElementById("gate-mic-next");
-const gateMicSkip = document.getElementById("gate-mic-skip");
 const gateMicNote = document.getElementById("gate-mic-note");
 const gateFinish = document.getElementById("gate-finish");
 const gateSkipAll = document.getElementById("gate-skip-all");
@@ -7677,7 +7690,6 @@ const gateMicMeter = document.getElementById("gate-mic-meter");
 const gateMicLevel = document.getElementById("gate-mic-level");
 const gateDictateRecord = document.getElementById("gate-dictate-record");
 const gateDictateCopy = document.getElementById("gate-dictate-copy");
-const gateDictateSkip = document.getElementById("gate-dictate-skip");
 const gateDictateResult = document.getElementById("gate-dictate-result");
 const gateDictateNote = document.getElementById("gate-dictate-note");
 const onboardingReview = document.getElementById("onboarding-review");
@@ -7783,13 +7795,6 @@ function startGateMicMeter(stream) {
   }
   drawGateMeter();
 }
-
-let homeMicStream = null;
-let homeMicContext = null;
-let homeMicFrame = null;
-let homeMicAnalyser = null;
-let homeMicLevels = null;
-let homeMicTimer = null;
 
 function stopHomeMicCheck() {
   if (homeMicFrame) {
@@ -8055,6 +8060,12 @@ function paintSettingsName() {
 }
 
 nameSave.addEventListener("click", () => {
+  if (!nameInput.value.trim()) {
+    nameNote.textContent = "";
+    paintGate();
+    gateStep("gate-languages");
+    return;
+  }
   if (!storeName(nameInput.value)) {
     nameNote.textContent = t(
       "gate.name.short",
@@ -8063,13 +8074,6 @@ nameSave.addEventListener("click", () => {
     nameInput.focus();
     return;
   }
-  nameNote.textContent = "";
-  paintGate();
-  gateStep("gate-languages");
-});
-
-nameSkip.addEventListener("click", () => {
-  localStorage.setItem("parlo.nameSkipped", "1");
   nameNote.textContent = "";
   paintGate();
   gateStep("gate-languages");
@@ -8157,7 +8161,6 @@ gateMicCheck.addEventListener("click", async () => {
 });
 
 gateMicNext.addEventListener("click", () => gateStep("gate-dictate"));
-gateMicSkip.addEventListener("click", () => gateStep("gate-dictate"));
 
 async function copyGateText(text) {
   try {
@@ -8521,10 +8524,6 @@ if (gateDictateCopy) {
       : t("gate.dictate.copyFailed", "Copy was refused by the browser. Select the sentence and copy it by hand.");
     if (copied) gateFinish.disabled = false;
   });
-}
-
-if (gateDictateSkip) {
-  gateDictateSkip.addEventListener("click", () => closeGate("skipped"));
 }
 
 gateFinish.addEventListener("click", () => closeGate("done"));

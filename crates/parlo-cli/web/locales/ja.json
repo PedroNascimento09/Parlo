@@ -120,7 +120,6 @@
   "gate.name.short": "名前らしく聞こえるよう、最低2文字。",
   "gate.name.title": "Parlo はあなたを何と呼ぶべきですか?",
   "gate.pair.saving": "ペアを保存中…",
-  "gate.skip": "スキップ",
   "gate.step": "手順 {current} / {total}",
   "gate.swap": "入れ替え",
   "gate.to": "Parlo が書く",

@@ -120,7 +120,6 @@
   "gate.name.short": "Minstens twee letters, zodat het als een naam leest.",
   "gate.name.title": "Waarmee moet Parlo je aanspreken?",
   "gate.pair.saving": "Paar wordt opgeslagen…",
-  "gate.skip": "Overslaan",
   "gate.step": "Stap {current} van {total}",
   "gate.swap": "Wissel",
   "gate.to": "Parlo schrijft",

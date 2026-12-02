@@ -120,7 +120,6 @@
   "gate.name.short": "Minst to bokstaver, så det høres ut som et navn.",
   "gate.name.title": "Hva skal Parlo kalle deg?",
   "gate.pair.saving": "Lagrer paret…",
-  "gate.skip": "Hopp over",
   "gate.step": "Trinn {current} av {total}",
   "gate.swap": "Bytt",
   "gate.to": "Parlo skriver",

@@ -54,3 +54,11 @@ test("every locale carries the words the new control uses", () => {
   assert.equal(locales.strings.en["home.takeStart"], "Record a sentence");
   assert.notEqual(locales.strings.pt["home.takeHint"], locales.strings.en["home.takeHint"]);
 });
+
+test("the home microphone state exists before the first route runs", () => {
+  const boot = app.indexOf("\nrouteNow();\n");
+  const declaration = app.indexOf("let homeMicFrame = null;");
+  assert.ok(boot > 0, "the page runs a route on load");
+  assert.ok(declaration > 0, "homeMicFrame is declared");
+  assert.ok(declaration < boot, "homeMicFrame must be declared before the first route runs");
+});
