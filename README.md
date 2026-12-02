@@ -19,15 +19,15 @@ Parlo is dictation for your own computer. Hold one key, speak, let go, and the s
 It also translates what you say, shows captions, keeps a meeting and dubs a file. Those are extra keys on the same offline engine, not the reason to install it. Typing into other applications has not been validated end to end on Windows yet; macOS and Linux build from the same source.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="540" alt="The Parlo window on Home: readiness and the dictation card side by side, the engine and microphone it found, and the last sentence it wrote">
+  <img src="docs/screenshots/home.png" width="700" alt="The Parlo window on Home: the dictation card, the engine and microphone it found, and the last sentence it wrote">
 </p>
 
 <p align="center">
-  <sub><b>Home.</b> Readiness and the dictation card sit side by side, with the engine, the microphone and the last sentence it wrote. The rail keeps the four sections one keystroke away.</sub>
+  <sub><b>Home.</b> The engine, the microphone and the last sentence it wrote, with the rail one keystroke away. Ink, paper and one highlighter yellow; nothing in the window is rounded.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings-dark.png" width="540" alt="Settings in the dark theme: the seven tabs, the writing style, the microphone and the recogniser">
+  <img src="docs/screenshots/settings-dark.png" width="700" alt="Settings in the dark theme: the seven tabs, the writing style, the microphone and the recogniser">
 </p>
 
 <p align="center">
@@ -36,12 +36,12 @@ It also translates what you say, shows captions, keeps a meeting and dubs a file
 
 <p align="center">
   <img src="docs/screenshots/island.png" width="140" alt="The dictation bar while it listens: a small ink chip with the yellow Parlo bars">
-  &nbsp;&nbsp;&nbsp;
-  <img src="docs/screenshots/captions.png" width="360" alt="The caption window over a call, with the last sentence in large type">
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/captions.png" width="400" alt="The caption window over a call, with the last sentence in large type">
 </p>
 
 <p align="center">
-  <sub>While you dictate the bar shrinks to the bars themselves, so the screen stays yours; the caption window is the same ink shell, sized for a call or a video. Portuguese and English are the shipped pair; the other packs are listed in <a href="docs/LANGUAGES.md">languages</a>.</sub>
+  <sub>While you dictate the bar shrinks to the bars themselves, so the screen stays yours. Each bar is a band of the microphone, so they move with your voice and not with a timer. The caption window is the same ink shell, sized for a call or a video. Portuguese and English are the shipped pair; the other packs are listed in <a href="docs/LANGUAGES.md">languages</a>.</sub>
 </p>
 
 ## Install

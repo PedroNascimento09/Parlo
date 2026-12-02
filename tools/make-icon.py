@@ -7,8 +7,8 @@ from PIL import Image, ImageDraw
 
 SIZE = 1024
 TILE = 512
-NIGHT = (18, 16, 13, 255)
-PAPER = (247, 242, 232, 255)
+NIGHT = (18, 18, 19, 255)
+PAPER = (255, 225, 74, 255)
 GLYPH = (187, 296)
 BAR_SEGMENTS = (
     (0, 12, 12, 272),
@@ -32,7 +32,7 @@ BARS_FROM = 48
 def canvas():
     image = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((0, 0, SIZE - 1, SIZE - 1), radius=112 * SIZE / TILE, fill=NIGHT)
+    draw.rectangle((0, 0, SIZE - 1, SIZE - 1), fill=NIGHT)
     return image, draw
 
 
@@ -44,14 +44,13 @@ def build_bars():
     left = (SIZE - GLYPH[0] * scale) / 2
     top = (SIZE - height) / 2
     for x, y, width, bar in BAR_SEGMENTS:
-        draw.rounded_rectangle(
+        draw.rectangle(
             (
                 left + x * scale,
                 top + y * scale,
                 left + (x + width) * scale,
                 top + (y + bar) * scale,
             ),
-            radius=width * scale / 2,
             fill=PAPER,
         )
     return image
@@ -60,9 +59,7 @@ def build_bars():
 def build_solid():
     image, draw = canvas()
     unit = SIZE / TILE
-    draw.rounded_rectangle(
-        (134 * unit, 114 * unit, 192 * unit, 398 * unit), radius=29 * unit, fill=PAPER
-    )
+    draw.rectangle((134 * unit, 114 * unit, 192 * unit, 398 * unit), fill=PAPER)
     draw.ellipse((192 * unit, 134 * unit, 376 * unit, 318 * unit), fill=PAPER)
     return image
 
@@ -94,7 +91,12 @@ def main() -> int:
     bars.resize((512, 512), Image.LANCZOS).save(out / "parlo.png")
     bars.resize((256, 256), Image.LANCZOS).save(out / "parlo-256.png")
     write_ico(out / "parlo.ico", solid, bars)
-    print(f"wrote {out / 'parlo.png'}, {out / 'parlo-256.png'}, {out / 'parlo.ico'}")
+    icon_dir = out / "icons"
+    icon_dir.mkdir(parents=True, exist_ok=True)
+    for size in ICO_SIZES:
+        frame = (solid if size < BARS_FROM else bars).resize((size, size), Image.LANCZOS)
+        frame.save(icon_dir / f"parlo-{size}.png")
+    print(f"wrote {out / 'parlo.png'}, {out / 'parlo-256.png'}, {out / 'parlo.ico'}, {icon_dir}")
     return 0
 
 

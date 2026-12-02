@@ -509,6 +509,12 @@
   }
   body.listening:not(.paused):not(.recovery) .wave i {
     width: 3px;
+    height: 18px;
+  }
+  *,
+  *::before,
+  *::after {
+    border-radius: 0 !important;
   }
 </style>
 </head>
@@ -582,7 +588,6 @@ const MAX_SECONDS = 60;
 const MAX_POLISH_PENDING = 8;
 const PARTIAL_MS = 300;
 const WINDOW_SECONDS = 3;
-const WEIGHTS = [0.55, 0.9, 1, 0.75, 0.95, 0.6, 0.8];
 
 const stateEl = document.getElementById("state");
 const lineEl = document.getElementById("line");
@@ -593,6 +598,8 @@ const whisperEl = document.getElementById("whisper");
 const whisperHint = document.getElementById("whisper-hint");
 const recordEl = document.getElementById("record");
 const bars = [...document.querySelectorAll(".wave i")];
+let analyser = null;
+let spectrum = null;
 const pauseEl = document.getElementById("pause");
 const copyRecoveryEl = document.getElementById("copy-recovery");
 const recoveryTextEl = document.getElementById("recovery-text");
@@ -1048,16 +1055,24 @@ function makeSilenceDetector() {
   return observe;
 }
 
-function paintLevel(block) {
-  let peak = 0;
-  for (let index = 0; index < block.length; index += 1) {
-    const value = Math.abs(block[index]);
-    if (value > peak) {
-      peak = value;
-    }
+function paintLevel() {
+  if (!analyser || !spectrum) {
+    return;
   }
+  analyser.getByteFrequencyData(spectrum);
+  const low = 1;
+  const high = 84;
   bars.forEach((bar, index) => {
-    const height = Math.min(18, 3 + peak * 90 * WEIGHTS[index]);
+    const from = Math.floor(low * Math.pow(high / low, index / bars.length));
+    const to = Math.max(from + 1, Math.floor(low * Math.pow(high / low, (index + 1) / bars.length)));
+    let sum = 0;
+    let count = 0;
+    for (let bin = from; bin < to && bin < spectrum.length; bin += 1) {
+      sum += spectrum[bin];
+      count += 1;
+    }
+    const energy = count ? sum / count / 255 : 0;
+    const height = 2 + Math.pow(energy, 0.65) * 16;
     bar.style.transform = `scaleY(${(height / 18).toFixed(3)})`;
   });
 }
@@ -1125,6 +1140,11 @@ async function openMicrophone() {
     stream = opened;
     context = new (window.AudioContext || window.webkitAudioContext)();
     source = context.createMediaStreamSource(stream);
+    analyser = context.createAnalyser();
+    analyser.fftSize = 512;
+    analyser.smoothingTimeConstant = 0.55;
+    spectrum = new Uint8Array(analyser.frequencyBinCount);
+    source.connect(analyser);
     processor = context.createScriptProcessor(2048, 1, 1);
     sink = context.createGain();
     sink.gain.value = 0;
@@ -1140,7 +1160,7 @@ async function openMicrophone() {
         return;
       }
       const block = event.inputBuffer.getChannelData(0);
-      paintLevel(block);
+      paintLevel();
       const copy = new Float32Array(block.length);
       measureQuiet(block);
       let sum = 0;
@@ -1436,6 +1456,8 @@ function teardown() {
   promoted = false;
   paintPause();
   document.body.classList.remove("listening");
+  analyser = null;
+  spectrum = null;
   bars.forEach((bar) => {
     bar.style.transform = "";
   });

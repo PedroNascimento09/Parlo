@@ -4,12 +4,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Removed
+
+- Home no longer repeats itself. The privacy chip under the dictation card said what the lede above it and the footer below it already say, and it took the place of the one thing that belongs there; the styles that only it used are gone with it. The old brand generator, which still painted the beige and rust marketing images, is gone too.
+
 ### Added
 
 - The icon ships at every size Windows asks for. The mark is now rendered at 16, 24, 32, 48, 64, 128 and 256 pixels, and the `.ico` carries all of them, so the taskbar, the Start menu and the Alt-Tab switcher no longer borrow one bitmap and blur it.
 
 ### Changed
 
+- Nothing in Parlo is rounded. The window, the buttons, the chips, the toggles, the caption bar and the floating bar all end in right angles, and the icon is a square of ink with the bars in highlighter yellow, drawn from `tools/make-icon.py` at every size Windows asks for.
+- The bars in the dictation bar are the microphone. Each of the seven is a band of the live input, read from an analyser on the same stream that is being recorded, so they rise with your voice and stay flat in silence; the fixed peak profile and its weights are gone.
 - The masthead carries the mark and nothing else. The white **Parlo** wordmark beside it is gone, leaving the yellow bars as the only signature, and narrow windows keep the bar on one row with the four sections in a swipeable strip instead of stacking a second row.
 - The dictate bar is a piece of the same identity. The floating window you get from the shortcut is now an ink chip with the yellow Parlo bars breathing while it waits, monospaced state and labels, a yellow **Stop** and **Record**, square toggles and the transcript in the interface face; the serif line and the green accents are gone.
 - While it listens, the bar shrinks to the bars alone: a 77 by 44 pixel chip with nothing to read and nothing to click, which grows back to the full bar when it pauses, fails or waits for a key. The screen you were writing in stays the screen you see.
