@@ -42,6 +42,18 @@ pub fn open_input(device_index: Option<usize>) -> Result<(cpal::Device, AudioFor
 }
 
 pub fn capture(seconds: f32, device_index: Option<usize>) -> Result<Recording, String> {
+    let (sender, receiver) = mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(capture_now(seconds, device_index));
+    });
+    let wait = START_TIMEOUT + Duration::from_secs_f32(seconds.max(0.5));
+    match receiver.recv_timeout(wait) {
+        Ok(result) => result,
+        Err(_) => Err(start_timeout()),
+    }
+}
+
+fn capture_now(seconds: f32, device_index: Option<usize>) -> Result<Recording, String> {
     let (device, supported) = open(device_index)?;
     let config: cpal::StreamConfig = supported.config();
     let rate = config.sample_rate.0;
@@ -95,29 +107,38 @@ pub fn chunks<F>(device: cpal::Device, seconds: f32, mut on_chunk: F) -> Result<
 where
     F: FnMut(Vec<f32>) -> bool,
 {
-    let supported = device
-        .default_input_config()
-        .map_err(|error| format!("cannot read the input format: {error}"))?;
-    let config: cpal::StreamConfig = supported.config();
     let (sender, receiver) = mpsc::channel();
     let (failure, failed) = mpsc::channel();
+    let (started, start) = mpsc::channel();
+    let (stop, stopped) = mpsc::channel::<()>();
 
-    let stream = match supported.sample_format() {
-        cpal::SampleFormat::F32 => build_block_stream::<f32>(&device, &config, sender, failure)?,
-        cpal::SampleFormat::I16 => build_block_stream::<i16>(&device, &config, sender, failure)?,
-        cpal::SampleFormat::U16 => build_block_stream::<u16>(&device, &config, sender, failure)?,
-        cpal::SampleFormat::I32 => build_block_stream::<i32>(&device, &config, sender, failure)?,
-        other => return Err(format!("unsupported sample format: {other}")),
-    };
+    std::thread::spawn(move || {
+        let stream = match start_block_stream(&device, sender, failure) {
+            Ok(stream) => stream,
+            Err(error) => {
+                let _ = started.send(Err(error));
+                return;
+            }
+        };
+        if let Err(error) = stream.play() {
+            let _ = started.send(Err(format!("cannot start capture: {error}")));
+            return;
+        }
+        let _ = started.send(Ok(()));
+        let _ = stopped.recv();
+        drop(stream);
+    });
 
-    stream
-        .play()
-        .map_err(|error| format!("cannot start capture: {error}"))?;
+    match start.recv_timeout(START_TIMEOUT) {
+        Ok(Ok(())) => {}
+        Ok(Err(error)) => return Err(error),
+        Err(_) => return Err(start_timeout()),
+    }
+
     let deadline = Instant::now() + Duration::from_secs_f32(seconds.max(0.5));
 
     while Instant::now() < deadline {
         if let Ok(message) = failed.try_recv() {
-            drop(stream);
             return Err(format!("the input device stopped: {message}"));
         }
         let remaining = deadline.saturating_duration_since(Instant::now());
@@ -132,8 +153,35 @@ where
         }
     }
 
-    drop(stream);
+    drop(stop);
     Ok(())
+}
+
+fn start_block_stream(
+    device: &cpal::Device,
+    sender: mpsc::Sender<Vec<f32>>,
+    failure: mpsc::Sender<String>,
+) -> Result<cpal::Stream, String> {
+    let supported = device
+        .default_input_config()
+        .map_err(|error| format!("cannot read the input format: {error}"))?;
+    let config: cpal::StreamConfig = supported.config();
+    match supported.sample_format() {
+        cpal::SampleFormat::F32 => build_block_stream::<f32>(device, &config, sender, failure),
+        cpal::SampleFormat::I16 => build_block_stream::<i16>(device, &config, sender, failure),
+        cpal::SampleFormat::U16 => build_block_stream::<u16>(device, &config, sender, failure),
+        cpal::SampleFormat::I32 => build_block_stream::<i32>(device, &config, sender, failure),
+        other => Err(format!("unsupported sample format: {other}")),
+    }
+}
+
+const START_TIMEOUT: Duration = Duration::from_secs(5);
+
+fn start_timeout() -> String {
+    format!(
+        "the microphone did not start within {} seconds; the system may be blocking Parlo's access to it",
+        START_TIMEOUT.as_secs()
+    )
 }
 
 fn open(
