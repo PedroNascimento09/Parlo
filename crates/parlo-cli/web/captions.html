@@ -8,21 +8,12 @@
 <title data-i18n="captions.title">Parlo Captions</title>
 <style>
   :root {
-    --shell: rgba(255, 253, 248, 0.94);
-    --ink: #191512;
-    --muted: #6f6559;
-    --accent: #2f6b4f;
-    --line: rgba(25, 21, 18, 0.14);
-    color-scheme: light dark;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --shell: rgba(19, 17, 14, 0.92);
-      --ink: #f4efe4;
-      --muted: #9c9284;
-      --accent: #9ed9b4;
-      --line: rgba(244, 239, 228, 0.16);
-    }
+    --shell: rgba(18, 18, 19, 0.96);
+    --ink: #f7f5ef;
+    --muted: #9d9a92;
+    --accent: #ffe14a;
+    --line: rgba(247, 245, 239, 0.2);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; background: transparent; }
@@ -34,7 +25,7 @@
     font: 15px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     color: var(--ink);
     background: var(--shell);
-    border-radius: 18px;
+    border-radius: 12px;
     -webkit-font-smoothing: antialiased;
     user-select: none;
   }
@@ -64,7 +55,7 @@
     gap: 0.35rem;
   }
   .line {
-    font-family: "Sitka Text", "Sitka Heading", "Iowan Old Style", Georgia, serif;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     font-size: 1.35rem;
     line-height: 1.35;
   }
@@ -91,12 +82,50 @@
   button:hover,
   button:focus-visible { opacity: 1; }
   @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(47, 107, 79, 0.45); }
-    70% { box-shadow: 0 0 0 10px rgba(47, 107, 79, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(47, 107, 79, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(255, 225, 74, 0.45); }
+    70% { box-shadow: 0 0 0 10px rgba(255, 225, 74, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 225, 74, 0); }
   }
   @media (prefers-reduced-motion: reduce) {
     body.listening .dot { animation: none; }
+  }
+  header {
+    font-family: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 0;
+    background: var(--muted);
+  }
+  button {
+    border: 1px solid rgba(247, 245, 239, 0.28);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ink);
+    font-family: "Cascadia Mono", "Consolas", ui-monospace, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 10px;
+    opacity: 1;
+  }
+  button:hover,
+  button:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    opacity: 1;
+  }
+  #toggle {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #121213;
   }
 </style>
 </head>

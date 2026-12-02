@@ -4,8 +4,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- The icon ships at every size Windows asks for. The mark is now rendered at 16, 24, 32, 48, 64, 128 and 256 pixels, and the `.ico` carries all of them, so the taskbar, the Start menu and the Alt-Tab switcher no longer borrow one bitmap and blur it.
+
 ### Changed
 
+- The masthead carries the mark and nothing else. The white **Parlo** wordmark beside it is gone, leaving the yellow bars as the only signature, and narrow windows keep the bar on one row with the four sections in a swipeable strip instead of stacking a second row.
+- The dictate bar is a piece of the same identity. The floating window you get from the shortcut is now an ink chip with the yellow Parlo bars breathing while it waits, monospaced state and labels, a yellow **Stop** and **Record**, square toggles and the transcript in the interface face; the serif line and the green accents are gone.
+- The caption and live windows wear the same ink shell, with monospaced headings and outlined controls, so every window Parlo puts on screen looks like the same program.
 - The window has a new art direction. A solid ink masthead, paper surfaces, hairline rules, square corners and hard offset shadows replace the soft cards and indigo accents; highlighter yellow marks the one action that matters, Bahnschrift sets the headings, monospaced labels and keys carry the technical detail, and the tab strip is underlined rather than pill-shaped. It reads like a printed studio tool, not a dashboard.
 - Keys are chips, not boxes. `Ctrl+Alt+D` and `Ctrl+Alt+Z` are solid ink rectangles with paper text, in the dictation line, under it and in the footer, so the shortcut is the loudest object in the card.
 - Desktop windows use their width. Readiness sits beside the dictation card on Home, the greeting and the prompt grow with the window, the three writing styles sit side by side, and the tab strip spans the content instead of floating as a small block on the left.

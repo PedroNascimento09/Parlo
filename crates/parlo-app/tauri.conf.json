@@ -76,7 +76,10 @@
     "active": false,
     "icon": [
       "../../assets/parlo.ico",
-      "../../assets/parlo-256.png"
+      "../../assets/icons/parlo-32.png",
+      "../../assets/icons/parlo-64.png",
+      "../../assets/icons/parlo-128.png",
+      "../../assets/icons/parlo-256.png"
     ]
   }
 }

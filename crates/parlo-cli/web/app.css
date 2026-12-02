@@ -4751,19 +4751,6 @@ body {
   gap: 10px;
 }
 
-.wordmark-text {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-@media (max-width: 560px) {
-  .wordmark-text {
-    display: none;
-  }
-}
 .gate-card {
   align-items: stretch;
   justify-items: stretch;
@@ -4963,15 +4950,6 @@ h3 {
 .wordmark-mark {
   width: 33px;
   fill: var(--accent);
-}
-
-.wordmark-text {
-  color: var(--bar-ink);
-  font-family: var(--font-display);
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .beta-badge {
@@ -5584,10 +5562,6 @@ footer {
     width: 26px;
   }
 
-  .wordmark-text {
-    font-size: 16px;
-  }
-
   .rail a {
     min-height: 38px;
     padding: 0 10px;
@@ -5620,10 +5594,6 @@ footer {
 }
 
 @media (max-width: 560px) {
-  .wordmark-text {
-    display: none;
-  }
-
   .beta-badge {
     display: none;
   }
@@ -5810,5 +5780,53 @@ body.gating main {
 
   .workspace > main > * {
     flex: 0 0 auto;
+  }
+}
+@media (max-width: 940px) {
+  .masthead {
+    height: 54px;
+    min-height: 54px;
+    padding-block: 0;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .brand {
+    flex: 0 0 auto;
+  }
+
+  .beta-badge {
+    display: none;
+  }
+
+  .rail {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: auto;
+    justify-content: flex-end;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail a {
+    min-height: 54px;
+    padding: 0 11px;
+  }
+
+  .rail a[aria-current="page"]::after {
+    inset-inline: 11px;
+    bottom: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .rail a {
+    padding: 0 8px;
+    font-size: 9px;
+    letter-spacing: 0.06em;
   }
 }
