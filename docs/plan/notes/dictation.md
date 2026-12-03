@@ -1,0 +1,60 @@
+# Dictation
+
+Reference read: `backend/services/dictation_cleanup.py`,
+`backend/api/routers/dictation.py`, `docs/features/dictation.md`,
+`backend/services/sherpa_dictation.py`.
+
+## What the reference does
+
+- Dictation records from one system shortcut, transcribes locally, and inserts
+  into the window that was in front when the shortcut was pressed. The pill
+  never needs keyboard focus.
+- The target is captured at shortcut-down and carried through partial,
+  utterance and summary messages, so a late result cannot land in a newer
+  window.
+- Insertion is reported as `Inserted` only after native delivery succeeds;
+  `Copied` means insertion was unavailable and the transcript is on the
+  clipboard.
+- Cleanup is deterministic, model-free and idempotent: sentence case for caps,
+  hesitations, English stutters, `i` to `I`, spaces before punctuation,
+  spoken punctuation, doubled spaces. A model refinement is a separate opt-in
+  step on top, and it is the only part that needs a model.
+- Hesitations are language-specific: `um` is a word in Portuguese and `er` is
+  one in German, so they are removed in English only.
+- Stutters collapse on short function words only, so emphasis (`very very`)
+  and real doubles (`that that`, `had had`) survive.
+- Spoken punctuation is off by default and English only.
+
+## Limits and numbers
+
+- Cleanup runs on the final transcript, never on a partial one, so the field
+  does not flicker.
+- The cleanup grace for a polish replacement is 400 ms.
+- Codes live in `commands.rs`: `\u{1}` numbered list, `\u{2}` next number,
+  `\u{7}` delete word, `\u{8}` scratch.
+
+## Failures
+
+- No clipboard tool: the transcript is shown and the app says why it was not
+  copied.
+- Insertion into a window that is gone: the app offers the text instead of
+  typing into the wrong one.
+
+## Our version
+
+- The text commands already exist in `crates/parlo-cli/src/commands.rs`, are
+  bounded to three words per phrase, and are documented in the plan.
+- `crates/parlo-cli/src/cleanup.rs` is the deterministic floor, added on
+  3 December 2026: hesitations, English stutters, `i` to `I`, shouting,
+  doubled spaces, space before punctuation and the closing sentence. It
+  records every change it makes, and the dictation reply carries the list so
+  the app can show what was cleaned beside the text.
+- A model cleaner stays opt-in and runs only on the endpoint and key the user
+  brings; the app names which one answered.
+
+## Open questions
+
+- Whether a second dictation model may be demoted after a silent decode, and
+  how to measure that without a download.
+- How to verify insertion into the three common targets on Windows from the
+  suite, not only by hand.

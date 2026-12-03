@@ -41,6 +41,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   licence, its model card and a manifest with the published digests, so the app
   can offer a second voice without touching the Piper one already installed.
 
+- A final dictation is cleaned by fixed rules before it lands. Hesitations,
+  English stutters, a lowercase `i`, shouting, doubled spaces and a space
+  before punctuation are fixed without a model, and the island says what it
+  cleaned beside the sentence.
+
 - One speech engine can pick its own device. The Models page offers a device
   beside each engine, the choice is stored per engine, and the doctor says why
   a choice cannot be honoured: the engine does not offer that device, no

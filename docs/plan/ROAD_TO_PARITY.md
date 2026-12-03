@@ -426,6 +426,28 @@ engine work.
 Done when: a person dictates into three programs, with music playing, and every
 result lands at the cursor, is undoable, and is honest about what was cleaned.
 
+### P6 status, 3 December 2026
+
+Done:
+
+- Cleanup is a fixed floor in `crates/parlo-cli/src/cleanup.rs`, added on
+  3 December 2026: hesitations (language-specific, so `um` stays a word in
+  Portuguese), English stutters on short function words only, `i` to `I`,
+  shouting, doubled and trailing spaces, a space before punctuation (French
+  keeps its own), and the closing sentence. It runs on every final transcript
+  after the text commands, the snippets, the style and the refinement, records
+  every change with its rule and the words around it, and the reply carries
+  the list so the island says what it cleaned beside the sentence.
+  `a_clean_sentence_is_left_alone_and_the_second_pass_changes_nothing` keeps
+  a second run from moving text that is already clean.
+- Text commands already exist in `commands.rs` for English, Portuguese,
+  Spanish, French and German, are bounded to three words per phrase, and run
+  before the cleanup. `docs/plan/notes/dictation.md` documents them.
+
+Still open in this phase: echo, captures, per-program profiles, insertion
+verified on Windows from the suite, and the model cleaner, which runs only on
+the endpoint and key the user brings.
+
 ## P7. Creation surfaces
 
 - Stories: a real timeline (cast, per-line voice, pacing, music bed), not a fixed
