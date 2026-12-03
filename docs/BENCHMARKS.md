@@ -976,3 +976,23 @@ Measured on 2026-11-06 on the Windows 11 reference laptop with a debug build, th
 | hibiki, cloud | cpu | not in this build |
 
 Conditions: Windows 11 reference laptop, 12 cores, 15 GB of memory, no gpu, build `5b2b7ef`, debug profile, Parakeet 0.6B v3 and the European Portuguese Piper voice on disk. The echo row measures the frame path without a recogniser, so it is not a dictation speed; the cascade row is one 2.5 s sentence through the installed recogniser.
+
+## Evaluation harness
+
+`parlo eval --run FILE` reads one run file and prints four numbers, each with the corpus and the conditions it was measured under. A section with no measurement prints `not measured`; the report never fills a gap.
+
+The corpus is [docs/eval/corpus-v1.json](eval/corpus-v1.json), version v1, fixed on 3 December 2026: six fixed sentences, three Portuguese and three English. The text is fixed; the audio is not committed. Every run writes its own machine, models, thread count and recording conditions in the run file's `conditions` field, and the report prints that line before any number.
+
+- Word error rate per recogniser: word level Levenshtein edits divided by the words of the reference line, after lowercasing and splitting on anything that is not a letter, a digit or an apostrophe. A reference line with no words is refused instead of scoring zero.
+- Speaker similarity per clone: the cosine between the reference and the cloned speaker embedding. Two embeddings of different lengths, or one of zeros, are refused instead of compared.
+- MOS proxy per synthesiser: the mean of a listening panel's ratings on a 1 to 5 scale, with a 95% interval, and a panel of fewer than five ratings is refused. It is a small panel proxy for naturalness, not ITU-T P.800 MOS, and no release calls it MOS.
+- Drift per dubbed line: the absolute distance between the planned and the measured line time in milliseconds, reported as mean, p95 and max over the lines of one dub.
+
+| Metric | Value | Conditions |
+|---|---|---|
+| Word error rate per recogniser | not measured | no run file exists on this machine |
+| Speaker similarity per clone | not measured | no clone has been run here |
+| MOS proxy per synthesiser | not measured | no listening panel has rated a run |
+| Drift per dubbed line | not measured | no dubbed file has been timed against its plan |
+
+Every row says `not measured` because no run exists yet. A row changes only when a run file produced by `parlo eval` exists for it, and it then carries its conditions beside it in the same table.
