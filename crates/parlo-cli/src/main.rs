@@ -55,6 +55,7 @@ mod playback;
 mod pronounce;
 mod recommend;
 mod record;
+mod refine;
 mod registry;
 mod remote;
 mod retention;

@@ -26,7 +26,7 @@
     models: ["installed", "library"],
     advanced: ["beta", "updates", "cleanup", "provider", "privacy", "about"],
   };
-  const ALIASES = { "library/meetings": "meetings" };
+  const ALIASES = { "library/meetings": "meetings", "library/dub": "library/files" };
 
   function parseHash(hash) {
     let raw = String(hash || "#home").replace(/^#/, "");

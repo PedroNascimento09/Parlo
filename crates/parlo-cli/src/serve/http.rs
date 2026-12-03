@@ -115,8 +115,16 @@ pub(crate) fn respond(
     content_type: &str,
     body: &[u8],
 ) -> Result<(), String> {
+    let cache = if content_type.starts_with("text/")
+        || content_type.starts_with("application/json")
+        || content_type.starts_with("image/svg")
+    {
+        "Cache-Control: no-cache\r\n"
+    } else {
+        ""
+    };
     let head = format!(
-        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\n{cache}Connection: close\r\n\r\n",
         body.len()
     );
     stream

@@ -223,3 +223,50 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod inventory {
+    use std::path::Path;
+
+    #[test]
+    fn the_feature_list_names_a_real_file_and_the_readme_mentions_it() {
+        let document: serde_json::Value =
+            serde_json::from_str(include_str!("../../../catalog/features.json"))
+                .expect("the feature list is valid json");
+        let readme = include_str!("../../../README.md").to_lowercase();
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let features = document["features"].as_array().expect("features");
+        assert!(!features.is_empty(), "the feature list is empty");
+        for feature in features {
+            let name = feature["name"].as_str().expect("a feature name");
+            let proof = feature["proof"].as_str().expect("a proof");
+            assert!(
+                readme.contains(&name.to_lowercase()),
+                "the README does not mention {name}"
+            );
+            assert!(
+                root.join(proof).exists(),
+                "{name} points at {proof}, which is not in the tree"
+            );
+        }
+    }
+
+    #[test]
+    fn every_catalogue_kind_has_a_feature() {
+        let document: serde_json::Value =
+            serde_json::from_str(include_str!("../../../catalog/features.json")).expect("features");
+        let names: Vec<String> = document["features"]
+            .as_array()
+            .expect("features")
+            .iter()
+            .filter_map(|feature| feature["name"].as_str())
+            .map(|name| name.to_lowercase())
+            .collect();
+        for kind in ["dictation", "dubbing", "translation", "voice"] {
+            assert!(
+                names.iter().any(|name| name == kind),
+                "the catalogue has {kind} entries but the feature list does not"
+            );
+        }
+    }
+}

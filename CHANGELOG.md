@@ -10,10 +10,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Every page says its name when you arrive. A polite live region carries the visible heading of the page and the main region takes the focus, so a screen reader reports where the navigation landed instead of leaving the cursor on the link.
+- Dictation drops the recogniser's loops. A word said six times in a row, or a syllable repeated without spaces, is written once; anything shorter or ordinary is left exactly as it was.
+- The catalogue says why a model cannot be downloaded. The button carries the reason, and a model that would not fit on this disk stays off with the numbers in its tooltip, instead of starting a download that fails halfway.
+- `catalog/features.json` lists each feature beside the file that proves it, and a test fails when the README stops mentioning one of them, so the promise and the tree no longer drift apart.
 - The icon ships at every size Windows asks for. The mark is now rendered at 16, 24, 32, 48, 64, 128 and 256 pixels, and the `.ico` carries all of them, so the taskbar, the Start menu and the Alt-Tab switcher no longer borrow one bitmap and blur it.
 
 ### Changed
 
+- The menu buttons say what they do. Open and close have their own accessible names, `aria-controls` points at the tree, and with the drawer open the page behind it leaves the tab order until it closes.
+- Every stored preference survives a locked profile. Route, theme, style, microphone state and the guide flag go through one guarded write, so a browser that blocks storage no longer breaks navigation.
+- The catalogue search keeps what you typed when you move to another tab and come back, and it says so when nothing matches instead of showing an empty grid.
 - The dark theme sits on graphite instead of black. The page is a warm `#19181b`, the cards lift to `#232226` with a visible edge, the masthead drops to `#0e0e10` so it reads as its own bar, and the key chips stay ink in both themes instead of turning cream at night.
 - The window lines up. Both cards on Home share the same padding, border and height, the readiness column no longer stretches its rows into empty space, and the first tab in Settings starts on the same edge as the card under it.
 - Nothing in Parlo is rounded. The window, the buttons, the chips, the toggles, the caption bar and the floating bar all end in right angles, and the icon is a square of ink with the bars in highlighter yellow, drawn from `tools/make-icon.py` at every size Windows asks for.
@@ -58,6 +65,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - `parlo doctor` no longer calls a machine that can dictate "not ready". It asked for all 62 models in the catalogue before it would pass; it now asks for the ones the configured first session uses, the recogniser and the language pair, and it points at the **Download models** button the window carries instead of an **Install models** button that never existed.
 - `parlo doctor` now opens the microphone before it calls the machine ready. It reported "ready for a first session" on a computer whose capture device never starts, which is the one thing that stops dictation from working; it now names the microphone failure and what to check.
 - The footer no longer promises `Alt+5`. The rail carries four sections, and the hint reads `Alt+1 to Alt+4` in English and in every translation.
+- `#library/dub` opens the dubbing tab again instead of falling back to the transcripts, and the tree marks the current page as current even through an old link.
+- The interface is never served stale. The embedded page, script, styles and JSON carry `Cache-Control: no-cache`, so an update appears on the next load instead of after the browser's cached copy expires.
 
 ## [0.3.0] - 21 November 2026
 

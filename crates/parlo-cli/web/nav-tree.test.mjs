@@ -28,6 +28,13 @@ test("a leaf deep link keeps both levels", () => {
   assert.equal(legacy.canonical, "voice/packs");
 });
 
+test("the old dubbing link opens the dubbing tab", () => {
+  const dub = routes.parseHash("#library/dub");
+  assert.equal(dub.route, "library");
+  assert.equal(dub.libraryTab, "files");
+  assert.equal(dub.canonical, "library/files");
+});
+
 test("an unknown leaf falls back to the page above it", () => {
   const missing = routes.parseHash("#settings/models/nope");
   assert.equal(missing.settingsLeaf, "");

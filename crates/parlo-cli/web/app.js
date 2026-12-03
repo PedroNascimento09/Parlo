@@ -1784,6 +1784,7 @@ const CATALOG_CATEGORIES = [
   ["text", "Text"],
 ];
 let catalogPairLang = "";
+let catalogQuery = "";
 let catalogTab = "dictation";
 let catalogLast = [];
 
@@ -2179,7 +2180,7 @@ async function loadSettings() {
     }
     const values = await response.json();
     if (values.name) {
-      localStorage.setItem("parlo.name", values.name);
+      remember("parlo.name", values.name);
       paintHome();
       paintSettingsName();
     }
@@ -3697,6 +3698,7 @@ function storyChapterCard(chapter) {
   head.className = "story-chapter-head";
   const title = document.createElement("input");
   title.className = "field-input story-chapter-title";
+  title.setAttribute("aria-label", t("story.chapterTitle", "Chapter title"));
   title.type = "text";
   title.maxLength = 80;
   title.placeholder = "Chapter title";
@@ -6301,13 +6303,51 @@ function catalogCard(entry, items) {
     action.disabled = true;
   } else if (entry.unit) {
     action.textContent = t("text.Download", "Download");
-    action.addEventListener("click", () => downloadCatalogModel(entry, action));
+    const free = machine && machine.free_disk_mb ? machine.free_disk_mb : 0;
+    if (free && entry.size_mb && entry.size_mb > free) {
+      action.disabled = true;
+      action.title = t(
+        "catalog.noDisk",
+        "This one is {need} MB and this disk has {free} MB free.",
+        { need: entry.size_mb, free },
+      );
+    } else {
+      if (entry.size_mb) {
+        action.title = t("catalog.needsDisk", "Uses {need} MB on this disk.", { need: entry.size_mb });
+      }
+      action.addEventListener("click", () => downloadCatalogModel(entry, action));
+    }
   } else {
     action.textContent = t("text.Not in this build", "Not in this build");
     action.disabled = true;
+    action.title = t(
+      "catalog.notBuilt",
+      "Parlo has no verified download for this model on this build yet, so the button stays off instead of failing later.",
+    );
   }
   card.append(action);
   return card;
+}
+
+function applyCatalogFilter() {
+  const query = catalogQuery.trim().toLowerCase();
+  let shown = 0;
+  for (const card of catalogList.querySelectorAll(".model-card")) {
+    const hit = !query || (card.dataset.search || "").includes(query);
+    card.hidden = !hit;
+    if (hit) {
+      shown += 1;
+    }
+  }
+  const empty = catalogList.querySelector(".catalog-empty");
+  if (!empty && query && shown === 0) {
+    const note = document.createElement("p");
+    note.className = "catalog-empty";
+    note.textContent = t("catalog.nothing", "Nothing matches that search yet.");
+    catalogList.append(note);
+  } else if (empty && (!query || shown > 0)) {
+    empty.remove();
+  }
 }
 
 function renderCatalog(entries) {
@@ -6365,13 +6405,12 @@ function renderCatalog(entries) {
   const input = document.createElement("input");
   input.type = "search";
   input.className = "field-input";
+  input.value = catalogQuery;
   input.placeholder = t("catalog.search", "Search by name, purpose or language");
   input.setAttribute("aria-label", input.placeholder);
   input.addEventListener("input", () => {
-    const query = input.value.trim().toLowerCase();
-    for (const card of catalogList.querySelectorAll(".model-card")) {
-      card.hidden = Boolean(query) && !(card.dataset.search || "").includes(query);
-    }
+    catalogQuery = input.value;
+    applyCatalogFilter();
   });
   search.append(input);
   catalogList.append(search);
@@ -6423,6 +6462,7 @@ function renderCatalog(entries) {
   for (const entry of items) {
     catalogList.append(catalogCard(entry, items));
   }
+  applyCatalogFilter();
   const rawLabel = (CATALOG_CATEGORIES.find(([key]) => key === catalogTab) || [catalogTab, catalogTab])[1];
   catalogNote.textContent = t(
     "catalog.note",
@@ -7115,7 +7155,8 @@ function navLabel(node) {
 }
 
 function currentPath() {
-  return location.hash.replace(/^#/, "");
+  const parsed = ParloRoutes.parseHash(location.hash);
+  return parsed.canonical || location.hash.replace(/^#/, "");
 }
 
 function buildNavItem(node, current) {
@@ -7267,6 +7308,12 @@ function showRoute(name) {
   }
 }
 
+function remember(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (error) {}
+}
+
 function routeNow() {
   const parsed = ParloRoutes.parseHash(location.hash);
   const changedRoute = parsed.route !== currentRoute;
@@ -7287,8 +7334,37 @@ function routeNow() {
       homeMicNote.textContent = t("gate.microphone.idle", "Tap «Check it now» and say hello. The bar moves when it can hear you.");
     }
   }
-  localStorage.setItem("parlo.route", parsed.canonical);
+  try {
+    localStorage.setItem("parlo.route", parsed.canonical);
+  } catch (error) {}
+  if (changedRoute && booted) {
+    announcePage();
+  }
+  booted = true;
 }
+
+function announcePage() {
+  const route = document.getElementById(currentRoute);
+  const shown =
+    route ||
+    [...document.querySelectorAll("#main > section")].find(
+      (section) => !section.classList.contains("away") && !section.classList.contains("tab-away"),
+    );
+  const candidates = shown
+    ? [...shown.querySelectorAll("h1, h2")].filter((one) => !one.closest(".visually-hidden"))
+    : [];
+  const heading = candidates.find((one) => one.offsetParent !== null) || candidates[0] || null;
+  const announce = document.getElementById("route-announce");
+  if (announce) {
+    announce.textContent = heading ? heading.textContent.trim() : "";
+  }
+  const main = document.getElementById("main");
+  if (main) {
+    main.focus({ preventScroll: true });
+  }
+}
+
+let booted = false;
 
 function navigate(route, tab) {
   const path = "#" + route + (tab ? "/" + tab : "");
@@ -7312,10 +7388,14 @@ function navStored() {
 }
 
 function setNavClosed(closed, remember) {
+  const wasClosed = document.body.classList.contains("nav-closed");
   document.documentElement.classList.remove("nav-preclosed");
   document.body.classList.toggle("nav-closed", closed);
+  const openLabel = t("nav.openMenu", "Open the menu");
+  const closeLabel = t("nav.closeMenu", "Close the menu");
   if (navToggle) {
     navToggle.setAttribute("aria-expanded", String(!closed));
+    navToggle.setAttribute("aria-label", closed ? openLabel : closeLabel);
     const icon = navToggle.querySelector(".nav-toggle-icon");
     if (icon) {
       icon.textContent = closed ? "›" : "‹";
@@ -7323,6 +7403,17 @@ function setNavClosed(closed, remember) {
   }
   if (navOpen) {
     navOpen.setAttribute("aria-expanded", String(!closed));
+    navOpen.setAttribute("aria-label", openLabel);
+  }
+  const workspace = document.querySelector(".workspace");
+  if (workspace) {
+    workspace.inert = !closed && !navWide.matches;
+  }
+  if (closed !== wasClosed && !navWide.matches) {
+    const target = closed ? navOpen : navToggle;
+    if (target && target.offsetParent !== null) {
+      target.focus();
+    }
   }
   if (remember) {
     try {
@@ -8433,7 +8524,7 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 
 for (const button of themeChoices) {
   button.addEventListener("click", () => {
-    localStorage.setItem("parlo.theme", button.dataset.themeChoice);
+    remember("parlo.theme", button.dataset.themeChoice);
     applyTheme();
   });
 }
@@ -8583,7 +8674,7 @@ if (homeMicCheck) {
         audio: { channelCount: 1, echoCancellation: true },
       });
       startHomeMicCheck(stream);
-      localStorage.setItem("parlo.mic", "ready");
+      remember("parlo.mic", "ready");
       if (homeMic) {
         homeMic.textContent = statusWord("ready");
       }
@@ -8669,7 +8760,7 @@ function paintStyleControls() {
 }
 
 function chooseStyle(style) {
-  localStorage.setItem("parlo.style", style);
+  remember("parlo.style", style);
   paintStyleControls();
   fetch("/style", {
     method: "POST",
@@ -8696,7 +8787,7 @@ function paintOnboardingStatus() {
 }
 
 function closeGate(state) {
-  localStorage.setItem("parlo.onboarding", state || "done");
+  remember("parlo.onboarding", state || "done");
   stopGateMicMeter();
   stopGateDictate();
   nameGate.hidden = true;
@@ -8747,7 +8838,7 @@ function storeName(raw) {
   if (value.length < 2) {
     return "";
   }
-  localStorage.setItem("parlo.name", value);
+  remember("parlo.name", value);
   fetch("/settings", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
@@ -8850,7 +8941,7 @@ gateMicCheck.addEventListener("click", async () => {
       audio: { channelCount: 1, echoCancellation: true },
     });
     startGateMicMeter(stream);
-    localStorage.setItem("parlo.mic", "ready");
+    remember("parlo.mic", "ready");
     if (homeMic) {
       homeMic.textContent = statusWord("ready");
     }

@@ -43,8 +43,8 @@ test("the check reads the microphone and only then says ready", () => {
   assert.match(handler, /requestMicrophone\(/);
   assert.match(app, /function requestMicrophone\(settings\)/);
   assert.match(app, /navigator\.mediaDevices\.getUserMedia\(settings\)\.then\(/);
-  assert.match(app, /localStorage\.setItem\("parlo\.mic", "ready"\)/);
-  const granted = app.indexOf('localStorage.setItem("parlo.mic", "ready")');
+  assert.match(app, /remember\("parlo\.mic", "ready"\)/);
+  const granted = app.indexOf('remember("parlo.mic", "ready")');
   const caught = app.indexOf("} catch (failure) {", at);
   assert.ok(granted > at && granted < caught, "ready is recorded only after the stream opens");
   assert.match(app, /homeMic\.textContent = statusWord\("ready"\)/);

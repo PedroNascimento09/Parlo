@@ -371,6 +371,7 @@ fn handle(
         let text = commands::apply(&text, &from);
         let text = crate::snippets::apply(&text, &stored.snippets);
         let text = crate::style::shape(&text, &style);
+        let text = crate::refine::text(&text);
         let mut entry =
             crate::history::Entry::now(&text, &translation, &from, &written, &app, "dictate");
         entry.seconds = f64::from(seconds);

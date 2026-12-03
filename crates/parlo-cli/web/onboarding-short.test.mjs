@@ -45,5 +45,5 @@ test("the last step opens the app after a refusal", () => {
 
 test("a finished guide never opens again", () => {
   assert.match(app, /function showNameGateIfNeeded\(\) \{\n  if \(onboardingState\(\)\) \{\n    return;\n  \}/);
-  assert.match(app, /localStorage\.setItem\("parlo\.onboarding"/);
+  assert.match(app, /remember\("parlo\.onboarding"/);
 });

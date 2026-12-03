@@ -317,7 +317,7 @@ pub fn restyle(id: &str, style: &str) -> Result<Entry, String> {
 
 fn restyle_at(path: &Path, id: &str, style: &str) -> Result<Entry, String> {
     with_entry(path, id, |entry| {
-        entry.text = crate::style::shape(&entry.text, style)
+        entry.text = crate::refine::text(&crate::style::shape(&entry.text, style))
     })
 }
 

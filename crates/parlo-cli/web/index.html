@@ -25,7 +25,7 @@ try {
 </script>
 </head>
 <body>
-<button class="nav-open" id="nav-open" type="button" aria-controls="masthead" aria-expanded="false">
+<button class="nav-open" id="nav-open" type="button" aria-controls="nav-sub" aria-expanded="false">
   <span class="nav-toggle-bar" aria-hidden="true"></span>
   <span class="nav-toggle-bar" aria-hidden="true"></span>
   <span class="nav-toggle-bar" aria-hidden="true"></span>
@@ -54,7 +54,7 @@ try {
       <span class="rail-word" data-i18n="nav.settings">Settings</span>
     </a>
   </nav>
-  <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="true" aria-controls="masthead">
+  <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="true" aria-controls="nav-sub">
     <span class="nav-toggle-icon" aria-hidden="true">‹</span>
     <span class="skip-label">Menu</span>
   </button>
@@ -204,6 +204,7 @@ try {
 </section>
 
 <main id="main" tabindex="-1">
+<p class="visually-hidden" id="route-announce" aria-live="polite"></p>
   <div class="notices">
     <p class="progress" id="progress" aria-live="polite" hidden></p>
     <div class="error" id="error" role="alert" hidden>
@@ -521,7 +522,7 @@ try {
         <aside class="meeting-detail-ask">
           <h3 class="meeting-detail-label" data-i18n="text.Ask this meeting">Ask this meeting</h3>
           <form class="meeting-detail-form" id="meeting-detail-form">
-            <input id="meeting-detail-question" class="field-input" type="search" autocomplete="off" placeholder="What did we agree about the launch?">
+            <input id="meeting-detail-question" class="field-input" type="search" autocomplete="off" placeholder="What did we agree about the launch?" aria-label="Ask about this meeting">
             <button class="install" type="submit" data-i18n="text.Ask">Ask</button>
           </form>
           <p class="settings-note" id="meeting-detail-answer" aria-live="polite"></p>
@@ -802,7 +803,7 @@ try {
     <div class="settings-row" id="vocabulary-tools">
       <button id="vocabulary-export" class="swap" type="button" data-i18n="text.Save the list">Save the list</button>
       <button id="vocabulary-import" class="swap" type="button" data-i18n="text.Load a list">Load a list</button>
-      <input id="vocabulary-file" type="file" accept=".tsv,.txt,text/tab-separated-values,text/plain" hidden>
+      <input id="vocabulary-file" type="file" accept=".tsv,.txt,text/tab-separated-values,text/plain" hidden aria-label="Import a vocabulary file">
     </div>
     <div class="settings-row">
       <label class="field field-wide" for="tools-say">
@@ -1119,7 +1120,7 @@ try {
 
   <section class="settings library" id="library" aria-labelledby="library-title">
     <header class="settings-head">
-      <h1 id="library-title" data-i18n="nav.library">Library</h1>
+      <h1 class="visually-hidden" id="library-title" data-i18n="nav.library">Library</h1>
     </header>
     
 <section class="dub library-panel" id="dub" aria-labelledby="dub-title">
@@ -1139,7 +1140,7 @@ try {
       <p class="drop-title" data-i18n="text.Drop a video or audio file here">Drop a video or audio file here</p>
       <p class="drop-hint" id="drop-hint" data-i18n="text.Or press Enter to choose one. The file is read on this machine and never uploaded.">Or press Enter to choose one. The file is read on this machine and never uploaded.</p>
     </div>
-    <input id="file" type="file" accept="video/*,audio/*" hidden>
+    <input id="file" type="file" accept="video/*,audio/*" hidden aria-label="Choose a video or audio file">
     <form class="dub-url" id="dub-url-form" autocomplete="off">
       <label class="dub-url-label" for="dub-url" data-i18n="text.Paste a media link">Paste a media link</label>
       <div class="dub-url-row">
@@ -1147,14 +1148,14 @@ try {
         <button id="dub-url-start" class="swap" type="submit" data-i18n="text.Dub this link">Dub this link</button>
       </div>
       <div class="dub-url-row">
-        <input id="dub-cookies" class="dub-input" type="text" placeholder="Cookies file for a sign-in (optional)" spellcheck="false">
+        <input id="dub-cookies" class="dub-input" type="text" placeholder="Cookies file for a sign-in (optional)" spellcheck="false" aria-label="Cookies file for a signed-in link">
       </div>
       <p class="dub-url-hint" data-i18n="text.A public video page or a direct audio or video file. Only http and https links; the download happens on this machine. For a video behind a sign-in, export the browser cookies as a Netscape cookies.txt file and paste its path.">A public video page or a direct audio or video file. Only http and https links; the download happens on this machine. For a video behind a sign-in, export the browser cookies as a Netscape cookies.txt file and paste its path.</p>
     </form>
     <div class="dub-actions">
       <button id="dub-start" class="install" type="button" disabled data-i18n="text.Dub this file">Dub this file</button>
       <button id="dub-import" class="swap" type="button" data-i18n="text.Import SRT or VTT">Import SRT or VTT</button>
-      <input id="dub-subtitles" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden>
+      <input id="dub-subtitles" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" hidden aria-label="Subtitle file for the dub">
       <button id="dub-save" class="swap" type="button" hidden data-i18n="text.Save changes">Save changes</button>
       <button id="dub-clear" class="swap" type="button" hidden data-i18n="text.Remove subtitles">Remove subtitles</button>
       <span class="dub-file" id="dub-file" aria-live="polite"></span>
@@ -1251,7 +1252,7 @@ try {
     </div>
     <div class="batch-actions">
       <button id="batch-choose" class="swap" type="button" data-i18n="text.Choose files">Choose files</button>
-      <input id="batch-files" type="file" accept="video/*,audio/*" multiple hidden>
+      <input id="batch-files" type="file" accept="video/*,audio/*" multiple hidden aria-label="Choose the files for the batch">
       <button id="batch-create" class="install" type="button" disabled data-i18n="text.Add files to queue">Add files to queue</button>
       <span class="batch-file" id="batch-selected" aria-live="polite"></span>
     </div>
@@ -1460,10 +1461,10 @@ try {
           <ul class="voice-list" id="voice-list"></ul>
           <div class="voice-submit studio-import">
             <button id="voice-import" class="swap" type="button" data-i18n="studio.importVoice">Import a voice file</button>
-            <input id="voice-import-file" type="file" accept=".txt,application/json" hidden>
+            <input id="voice-import-file" type="file" accept=".txt,application/json" hidden aria-label="Import a voice file">
             <p class="voice-note" id="voice-import-note" aria-live="polite"></p>
           </div>
-          <input id="voice-sample-file" type="file" accept=".wav,audio/wav" hidden>
+          <input id="voice-sample-file" type="file" accept=".wav,audio/wav" hidden aria-label="Choose a voice sample">
         </div>
       </section>
 
@@ -1510,7 +1511,7 @@ try {
               <button id="pack-save" class="swap" type="button" data-i18n="studio.savePack">Save as a pack</button>
               <button id="pack-import" class="swap" type="button" data-i18n="studio.importPack">Import a pack</button>
             </div>
-            <input id="pack-import-file" type="file" accept=".json,application/json" hidden>
+            <input id="pack-import-file" type="file" accept=".json,application/json" hidden aria-label="Import a voice pack">
             <p class="voice-note field-wide" id="pack-note" aria-live="polite"></p>
             <ul class="voice-list field-wide" id="pack-list"></ul>
           </div>
