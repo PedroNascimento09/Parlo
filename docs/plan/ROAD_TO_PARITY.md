@@ -174,8 +174,28 @@ a story whose cast passes the same `cast`, and the dub resolves the voice the
 target language needs before it starts and records the engine and the voice
 every line played in its result.
 
-Still open in this phase: the restart with backoff, and the licence gate in
-`parlo doctor`.
+Done on 3 December 2026 for the restart with backoff: a stopped engine starts
+again after a wait of 0, 250 ms, 500 ms, 1 s and 2 s, never past 8 s, every
+attempt prints which one it is, five failures in a row stop with a sentence
+that says so, and a sentence that comes back clears the ladder.
+
+Done on 3 December 2026 for the licence gate in `parlo doctor`: a line per
+engine with its runtime licence and whether commercial use is allowed, and a
+failure when an engine names no runtime licence, when a voice it declares
+names none, when the catalogue does not name that voice, or when an engine
+whose licence forbids commercial use is the default.
+
+Decided for this phase. The reference waits 2 s over three attempts because
+it loads multi-GB weights again; Parlo restarts a small process, so it waits
+five attempts from 250 ms to 2 s and caps the wait at 8 s. The licence gate
+reads `SynthSpec` and the `ModelSpec` of every voice it declares, so a
+licence cannot drift from the registry.
+
+P1 is closed: the app lists engines from the registry, speaks through the
+protocol, switches voice without restarting the process, resolves a voice in
+the four surfaces that cast one, shows the Models page, and refuses an engine
+or a voice the catalogue does not license. A test fails when the registry and
+the manifests disagree.
 
 What P1 unblocks: P2 can add an engine as an adapter plus a manifest, because
 the process boundary, the protocol, the registry entry and the fake engine

@@ -53,12 +53,22 @@ Reference read: `backend/services/tts_backend.py`, `backend/engines/*`,
   1.3 MB, so the protocol needs a documented ceiling and a streaming variant
   before an audiobook chapter is synthesised in one call.
 
+## Restart and licence, decided 3 December 2026
+
+- A stopped engine restarts after a growing wait: 0, 250 ms, 500 ms, 1 s and
+  2 s over five attempts, capped at 8 s, then a failure that says how many
+  times it stopped. A sentence that comes back clears the ladder. The
+  reference waits 2 s over three attempts because it reloads multi-GB weights;
+  a fresh Piper process is cheap, so Parlo can afford one wait per attempt.
+- The licence gate lives in `parlo doctor` and reads `SynthSpec.licence`,
+  `SynthSpec.commercial` and the `ModelSpec.licence` of every voice the
+  engine declares. An engine or voice with no licence fails the gate, so does
+  an engine whose licence forbids commercial use while it is the default.
+
 ## Next code step
 
-`SynthSpec` plus the protocol, the Piper adapter moved onto it, and one fake
-engine in the test suite; all three exist since 3 December 2026. The manifests
-that were missing for de/fr/es/it exist too, for seventeen voices, with the
-upstream `sha256` and byte size, so the registry no longer declares a voice that
-nothing can install. What is next is the Models page: one row per engine with
-its state, size, licence, languages and voices, grouped by engine and filtered
-by language.
+P1 is closed: `SynthSpec` plus the protocol, the Piper adapter on it, one fake
+engine, the seventeen missing manifests, the Models page and the voice
+resolution in the four surfaces that cast one all exist since 3 December 2026.
+P2 adds the engines, so the next step here is the first of them, sherpa-onnx
+TTS, as an adapter directory plus a manifest and a licence row.
