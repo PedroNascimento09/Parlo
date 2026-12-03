@@ -88,6 +88,30 @@ Reference read: `backend/services/tts_backend.py`, `backend/engines/*`,
   so a client must not start an engine it will not use. Parlo starts the engine
   a voice belongs to and no other.
 
+## The expressive engine, 3 December 2026
+
+- Chatterbox is the only candidate that survived the first filter. StyleTTS 2
+  and EmotiVoice need the same torch stack and add licences or checkpoints we
+  would have to defend; Chatterbox is MIT, and its author archived it in August
+  2026, which for an optional voice is a feature: the weights will not move.
+- The price is 3.2 GB of weights in five files and 9.6 times real time for one
+  sentence here (23.9 s for 2.48 s of audio, 50.8 s when the call also loads the
+  model). Nothing else in the app may wait on that, so it sits behind
+  `PARLO_TTS_EXPRESSIVE` and no default path picks it.
+- `from_local` is the entry point that matters: the client owns the folder, so
+  the snapshot lives in the models directory like every other voice and the
+  registry can say whether it is installed. `conds.pt` is the built in voice,
+  which is why it is the file the registry names.
+- Two traps, both from dependencies. The perth watermarker imports
+  `pkg_resources`, so `setuptools>=81` silently leaves it as `None` and the
+  model raises `'NoneType' object is not callable`; the engine pins
+  `setuptools<81`. And perth prints a line to standard output, which in a JSON
+  Lines protocol is corruption: the adapter keeps its own handle on stdout and
+  sends everything else to standard error for the whole load and generate call.
+- No speed control exists in the model, so the adapter refuses a speed other
+  than 1.0 instead of ignoring it. Emotion is one number, 0 to 1, default 0.5,
+  set with `PARLO_TTS_EXAGGERATION`; an interface for it is P4 work.
+
 ## Next code step
 
 P1 is closed: `SynthSpec` plus the protocol, the Piper adapter on it, one fake

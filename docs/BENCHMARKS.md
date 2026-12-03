@@ -122,12 +122,13 @@ python engines/cascade/scripts/model_memory.py --unit parakeet
 python engines/cascade/scripts/model_memory.py --unit mt-en-pt
 ```
 
-### Speech engines, three processes, 3 December 2026
+### Speech engines, four processes, 3 December 2026
 
-Three synthesis engines answer the same protocol, one process each. Measured on
-Windows 11, 12 cores, 15 GB of memory, no graphics card, Python 3.12, one
-process per engine kept open across the calls, Piper at commit `342f2c5`,
-Kokoro at `ced2c51` and sherpa-onnx at `a0a46b0`:
+Four synthesis engines answer the same protocol, one process each; the fourth
+starts only when `PARLO_TTS_EXPRESSIVE=1`. Measured on Windows 11, 12 cores,
+15 GB of memory, no graphics card, Python 3.12, one process per engine kept open
+across the calls, Piper at commit `342f2c5`, Kokoro at `ced2c51`, sherpa-onnx at
+`a0a46b0` and Chatterbox at `1c55bc2`:
 
 | Engine | Voice | Model on disk | Audio per call | Steady state | First call | Output |
 |---|---|---|---|---|---|---|
@@ -135,21 +136,30 @@ Kokoro at `ced2c51` and sherpa-onnx at `a0a46b0`:
 | sherpa-onnx | pt_PT-tugao-medium int8 | 37 MB | 3.17 s | 0.92 s, **0.291 real time** | 3.51 s, loading included | 22050 Hz |
 | sherpa-onnx | en_US-amy-low int8 | 37 MB | 3.39 s | 0.73 s, **0.215 real time** | 3.13 s, loading included | 16000 Hz |
 | Kokoro 82M | af_heart, English | 354 MB | 2.67 s | 1.24 s, **0.465 real time** | 2.91 s, loading included | 24000 Hz |
+| Chatterbox | built in English voice | 3.2 GB | 2.48 s | 23.9 s, **9.6 times real time** | 50.8 s, loading included | 24000 Hz |
 
 The Portuguese sentence is `Hoje está um dia bonito em Lisboa e apetece passear
 à beira do rio.` and the English one is `The quick brown fox jumps over the
 lazy dog.` Steady state is the mean of the calls after the first, with the model
 already in memory; the first call pays for loading it, once per process.
 
-Reading: all three speak faster than real time on this machine, Piper by about
-twenty times and Kokoro by about twice. This is not a ranking of quality, which
-none of these numbers measures: it is the cost of holding a voice ready and of
-asking it for a sentence. sherpa-onnx loads a 37 MB folder in half a second and
-speaks Portuguese three times faster than Kokoro speaks English; Piper is the
-cheapest of the three and the only one whose runtime is GPL.
+Reading: three of the four speak faster than real time on this machine, Piper by
+about twenty times and Kokoro by about twice. This is not a ranking of quality,
+which none of these numbers measures: it is the cost of holding a voice ready
+and of asking it for a sentence. sherpa-onnx loads a 37 MB folder in half a
+second and speaks Portuguese three times faster than Kokoro speaks English;
+Piper is the cheapest of the three and the only one whose runtime is GPL.
+
+Chatterbox is the exception and the reason it sits behind a switch: the same
+sentence costs it 24 seconds, so a page of text would take about eight minutes.
+Its first call also pays for 3.2 GB of weights, and the perth watermark loads
+first, which is the difference between 50.8 and 23.9 seconds. A graphics card
+would change that number, and this machine has none, so the figure describes a
+processor and nothing else.
 
 Not measured: quality, naturalness, languages other than the two above, other
-hardware and any machine with a graphics card. These numbers stop at the moment
+hardware, any machine with a graphics card, and the emotion setting itself,
+which changes the delivery and not the cost. These numbers stop at the moment
 the engine returns its audio.
 
 ### Memory

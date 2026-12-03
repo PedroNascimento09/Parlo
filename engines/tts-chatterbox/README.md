@@ -38,6 +38,9 @@ by the registry and nothing else.
   processor; the published number is in [BENCHMARKS.md](../../docs/BENCHMARKS.md).
 - Every sample carries Resemble's Perth watermark, which the engine cannot turn
   off; the card says so.
-- The licence is MIT for the weights and the code, while torch (BSD-3),
-  torchaudio and librosa bring a dependency tree far larger than the other three
-  engines put together.
+- The licence is MIT for the weights and the code. The runtime pulls torch
+  (BSD-3), torchaudio, librosa and their dependencies, where the other three
+  engines need one small wheel each.
+- `setuptools<81` is in `requirements.txt` because the perth watermarker still
+  imports `pkg_resources`; without it the package imports and leaves its
+  watermarker as `None`, which the model then calls.

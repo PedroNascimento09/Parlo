@@ -224,7 +224,7 @@ benchmark row and a licence entry, and no surface assumes Piper.
 
 Done on this machine:
 
-- `registry.rs` lists three synthesis engines: Piper (GPL-3.0-or-later runtime,
+- `registry.rs` lists four synthesis engines: Piper (GPL-3.0-or-later runtime,
   MIT voices, twenty of them), sherpa-onnx (Apache-2.0 runtime, MIT voices as
   int8 folder models for Portuguese and English, GPL-3.0 espeak-ng data) and
   Kokoro 82M (Apache-2.0 weights, MIT runtime, GPL-3.0 espeak-ng phonemes,
@@ -244,12 +244,23 @@ Done on this machine:
 - Every voice is installable. `setup_models.py --only voice-kokoro-en` fetches
   the two Kokoro files after checking their published digests, and
   `--only voice-sherpa-pt voice-sherpa-en` fetches each archive, verifies its
-  `sha256` and unpacks it under `sherpa/`. Manifests for all three engines carry
+  `sha256` and unpacks it under `sherpa/`, and `--only voice-chatterbox-en`
+  fetches the five Chatterbox files one by one with the same check. Manifests
+  for all four engines carry
   upstream digests and sizes, and the suite fails when a declared voice has no
   manifest.
+- The fourth engine ships behind `PARLO_TTS_EXPRESSIVE`. Chatterbox was chosen
+  on evidence: MIT for weights and code, twenty three languages upstream with
+  the built in English voice exposed here, one exaggeration number for emotion,
+  3.2 GB of weights over five files, and 9.6 times real time for a 2.48 s
+  sentence on this processor. StyleTTS 2 and EmotiVoice were not tried: they
+  lose on licence or on the dependency they would add before reaching a
+  measurement. Off is the default, `parlo engines` says so, and asking for the
+  voice without the switch answers with the name of the variable.
 - Measured here and published in `docs/BENCHMARKS.md`: Piper 0.050 real time in
   Portuguese, sherpa-onnx 0.291 in Portuguese and 0.215 in English, Kokoro 0.465
-  in English, each with its sentence, commit and hardware beside it.
+  in English, Chatterbox 9.6 times real time in English, each with its sentence,
+  commit and hardware beside it.
 - Tests: the pool hands each engine only its own voices, two engines resolve to
   two adapters, an unknown engine lists the ones in the build, voice resolution
   is checked per engine, and two real adapters speak through the Rust client
@@ -257,10 +268,9 @@ Done on this machine:
 
 Still open in this phase:
 
-- The fourth engine, the expressive one behind a flag. The evidence is not
-  gathered: Chatterbox is MIT and carries an emotion control, but it needs
-  torch and about 2 GB of weights and its CPU cost on this machine is unmeasured;
-  StyleTTS 2 and EmotiVoice were not tried. No engine ships on a headline.
+- The emotion setting has a default and an environment variable, and no control
+  in the app; P4 owns an interface for it, and the measurement of what it does
+  to the delivery is not done.
 - Piper's memory with several voices loaded in one process, and whether an 8 GB
   machine keeps two engines resident, are both unmeasured.
 - Kokoro declares one English voice. Its 54 speakers and the languages beside
@@ -322,12 +332,24 @@ file that does not exist. It comes back with the first saved preset.
 
 Blocked on P2:
 
-- The automatic fallback when a model fails to load, and one resident model per
-  device unless the budget allows more. Both need an engine that really runs on
-  a card. The decision they will read exists (`devices::pick`,
-  `Report::available`), but nothing can call it until such an engine ships, and
-a test with a fake engine would prove our own arithmetic instead of the
-  fallback.
+- The automatic fallback when a model fails to load needs an engine that really
+  runs on a card, and this build has none: the only graphics device here is one
+  no installed runtime reports. The decision it will read exists
+  (`devices::pick`, `Report::available`, the restart ladder), but a test with a
+  fake engine would prove our own arithmetic instead of a fallback.
+
+Done on 3 December 2026 for the memory budget: the engine pool enforces the
+number the doctor prints. A resident engine carries the weight of its installed
+voices, an engine idle for 30 minutes is released, and when the engine about to
+start would not fit beside the residents on its device, the one used longest
+ago goes first and the release is printed with the budget that caused it. A
+machine whose driver reports no memory keeps its engines resident, so a missing
+figure never evicts anything. `parlo doctor` states the rule under the budget it
+prints for every engine. Five tests cover the decision: oldest first, as many as
+the budget needs, idle release with room to spare, no figure and no release, and
+an engine that fits. Not run against a real card, because this machine has none,
+and not run against a live engine either: the five tests exercise the decision,
+not a process being stopped.
 
 ## P4. Voice identity
 
