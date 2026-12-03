@@ -6,7 +6,7 @@
   }
 })(typeof globalThis === "object" ? globalThis : this, function () {
   const ROUTES = ["home", "meetings", "library", "voice", "insights", "settings"];
-  const LIBRARY_TABS = ["files", "batch", "stories", "history"];
+  const LIBRARY_TABS = ["history", "files", "batch", "stories"];
   const SETTINGS_TABS = [
     "you",
     "languages",
@@ -26,7 +26,7 @@
     const tab = slash === -1 ? "" : raw.slice(slash + 1);
     const route = ROUTES.includes(name) ? name : "home";
     const libraryTab =
-      route === "library" && LIBRARY_TABS.includes(tab) ? tab : "files";
+      route === "library" && LIBRARY_TABS.includes(tab) ? tab : "history";
     const settingsTab =
       route === "settings" && SETTINGS_TABS.includes(tab) ? tab : "dictation";
     const canonical =

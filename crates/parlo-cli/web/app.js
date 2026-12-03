@@ -5746,7 +5746,10 @@ async function searchMeetings() {
   }
   let meetings = [];
   try {
-    const response = await fetch("/meetings", { cache: "no-store" });
+    const response = await fetch("/meetings", {
+      cache: "no-store",
+      headers: { Authorization: "Bearer " + token },
+    });
     if (!response.ok) {
       return;
     }
@@ -5760,11 +5763,13 @@ async function searchMeetings() {
       if (!(segment.text || "").toLowerCase().includes(needle)) {
         continue;
       }
-      const who = segment.name ? segment.name.name : segment.speaker;
-      const total = Math.floor((segment.at_ms || 0) / 1000);
-      const stamp =
-        String(Math.floor(total / 60)).padStart(2, "0") + ":" + String(total % 60).padStart(2, "0");
-      matches.push((meeting.title || "Untitled") + " · " + stamp + " · " + who + ": " + segment.text);
+      matches.push({
+        id: meeting.id,
+        title: meeting.title || t("text.Untitled", "Untitled"),
+        when: meetingClock(segment.at_ms),
+        who: segment.spoken_by || segment.speaker,
+        text: segment.text,
+      });
       if (matches.length >= 40) {
         break;
       }
@@ -5774,11 +5779,28 @@ async function searchMeetings() {
     }
   }
   if (!matches.length) {
-    matches.push("No line in any transcript carries that word.");
-  }
-  for (const line of matches) {
     const row = document.createElement("p");
-    row.textContent = line;
+    row.textContent = t(
+      "text.No line in any transcript carries that word.",
+      "No line in any transcript carries that word.",
+    );
+    meetingMatches.append(row);
+    return;
+  }
+  for (const match of matches) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "meeting-match";
+    const where = document.createElement("span");
+    where.className = "meeting-match-where";
+    where.textContent = [match.title, match.when, match.who].filter(Boolean).join(" · ");
+    const said = document.createElement("span");
+    said.className = "meeting-match-said";
+    said.textContent = match.text;
+    row.append(where, said);
+    row.addEventListener("click", () => {
+      location.hash = "#meetings/" + match.id;
+    });
     meetingMatches.append(row);
   }
 }
@@ -6985,7 +7007,7 @@ const LIBRARY_LOADERS = {
   history: [loadHistory],
 };
 
-let libraryTab = "files";
+let libraryTab = "history";
 let batchBusy = false;
 let lastBatches = [];
 let batchRowsShown = 12;
@@ -7003,7 +7025,7 @@ function loadLibrary() {
 }
 
 function showLibraryTab(name) {
-  const chosen = LIBRARY_TABS[name] ? name : "files";
+  const chosen = LIBRARY_TABS[name] ? name : "history";
   libraryTab = chosen;
   for (const [key, ids] of Object.entries(LIBRARY_TABS)) {
     for (const id of ids) {

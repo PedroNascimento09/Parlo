@@ -6102,3 +6102,58 @@ main {
 #meetings-main #meeting-summary-text:empty {
   display: none;
 }
+
+.meeting-match {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 11px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.meeting-match:first-of-type {
+  border-top: 0;
+}
+
+.meeting-match-where {
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.meeting-match-said {
+  color: var(--ink-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.meeting-match:hover .meeting-match-said,
+.meeting-match:focus-visible .meeting-match-said {
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .meeting-detail-grid {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .meeting-detail-ask {
+    order: -1;
+  }
+}
+
+.meeting-link {
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
