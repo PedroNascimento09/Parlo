@@ -6995,14 +6995,15 @@ button:active {
 }
 
 .masthead .nav-toggle {
-  position: static;
-  inset: auto;
-  margin: 0 0 4px;
-  align-self: flex-start;
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 11px;
+  inset-inline-end: auto;
+  bottom: auto;
 }
 
 .masthead > .rail {
-  margin-top: 6px;
+  margin-top: 46px;
 }
 
 body.nav-closed .masthead {
@@ -7099,4 +7100,8 @@ body.nav-closed .masthead {
 
 .beta-note-close:hover {
   border-color: var(--ink);
+}
+
+body.nav-closed .masthead .rail a {
+  margin-inline: auto;
 }

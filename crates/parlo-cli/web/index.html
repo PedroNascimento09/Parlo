@@ -1358,7 +1358,18 @@ try {
       <p class="studio-badge"><span class="home-dot" aria-hidden="true"></span><span data-i18n="studio.local">Everything stays here</span></p>
     </header>
 
-    <div class="studio-compose">
+    
+
+    <div class="studio-workbench">
+      <div class="studio-tabs" role="tablist" aria-label="Voice Studio sections" data-i18n-aria-label="studio.tabs">
+        <button class="studio-tab" id="studio-tab-voices" type="button" role="tab" aria-selected="true" aria-controls="studio-panel-voices" tabindex="0" data-studio-tab="voices" data-i18n="studio.profiles">Your voices</button>
+        <button class="studio-tab" id="studio-tab-compare" type="button" role="tab" aria-selected="false" aria-controls="studio-panel-compare" tabindex="-1" data-studio-tab="compare" data-i18n="studio.compare">Compare voices</button>
+        <button class="studio-tab" id="studio-tab-packs" type="button" role="tab" aria-selected="false" aria-controls="studio-panel-packs" tabindex="-1" data-studio-tab="packs" data-i18n="studio.packs">Voice packs</button>
+        <button class="studio-tab" id="studio-tab-pronounce" type="button" role="tab" aria-selected="false" aria-controls="studio-panel-pronounce" tabindex="-1" data-studio-tab="pronounce" data-i18n="studio.pronounce">Pronunciation</button>
+      </div>
+
+      <section class="studio-panel" id="studio-panel-voices" role="tabpanel" aria-labelledby="studio-tab-voices" tabindex="0">
+<div class="studio-compose">
       <div class="studio-compose-head">
         <label class="field-label" for="studio-text" data-i18n="studio.script">Script</label>
         <span class="studio-count" id="studio-count" aria-hidden="true">0 / 4096</span>
@@ -1388,16 +1399,6 @@ try {
       </div>
       <ul class="studio-take-list" id="studio-takes"><li class="studio-empty" data-i18n="studio.takesEmpty">Takes you generate this session appear here.</li></ul>
     </section>
-
-    <div class="studio-workbench">
-      <div class="studio-tabs" role="tablist" aria-label="Voice Studio sections" data-i18n-aria-label="studio.tabs">
-        <button class="studio-tab" id="studio-tab-voices" type="button" role="tab" aria-selected="true" aria-controls="studio-panel-voices" tabindex="0" data-studio-tab="voices" data-i18n="studio.profiles">Your voices</button>
-        <button class="studio-tab" id="studio-tab-compare" type="button" role="tab" aria-selected="false" aria-controls="studio-panel-compare" tabindex="-1" data-studio-tab="compare" data-i18n="studio.compare">Compare voices</button>
-        <button class="studio-tab" id="studio-tab-packs" type="button" role="tab" aria-selected="false" aria-controls="studio-panel-packs" tabindex="-1" data-studio-tab="packs" data-i18n="studio.packs">Voice packs</button>
-        <button class="studio-tab" id="studio-tab-pronounce" type="button" role="tab" aria-selected="false" aria-controls="studio-panel-pronounce" tabindex="-1" data-studio-tab="pronounce" data-i18n="studio.pronounce">Pronunciation</button>
-      </div>
-
-      <section class="studio-panel" id="studio-panel-voices" role="tabpanel" aria-labelledby="studio-tab-voices" tabindex="0">
         <div class="studio-card">
           <div class="studio-card-head">
             <p class="page-kicker" data-i18n="studio.kicker">Voice Studio</p>

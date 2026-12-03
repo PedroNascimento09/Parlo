@@ -7225,8 +7225,8 @@ function showRoute(name) {
   }
   showLibraryTab(libraryTab);
   showSettingsTab(settingsTab, settingsLeaf);
-  if (route === "voice" && voiceLeaf && studioReady) {
-    showStudioTab(voiceLeaf);
+  if (route === "voice" && studioReady) {
+    showStudioTab(voiceLeaf || "voices");
   }
   renderNavSub();
   paintCrumbs();
