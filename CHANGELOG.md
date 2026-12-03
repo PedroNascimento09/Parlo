@@ -10,6 +10,32 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `parlo diagnostics` writes one file with the versions, the platform, the
+  devices, the model and engine states and the last errors, and it says in the
+  file that no audio, no transcript, no setting and no key was read. A stranger
+  can attach it to an issue.
+
+- `parlo eval --run FILE` prints word error rate per recogniser, the cosine
+  between reference and cloned speaker embeddings, the listening proxy per
+  synthesiser with its interval, and the drift per dubbed line, against the
+  versioned corpus in `docs/eval/corpus-v1.json`. A section with no measurement
+  prints `not measured`, and the conditions come from the run file.
+
+- Settings › Advanced › Logs lists the last 200 session events, bounded by the
+  endpoint and by the page, with a copy button; the log keeps starts, clean
+  exits and crash locations, never a recording or a transcript.
+
+- `docs/FEATURES.md` is the checked inventory of features, synthesis engines,
+  pipelines and voice licences. A build fails when it and the registry disagree,
+  and when `README.md`, `docs/ENGINES.md` or `docs/LICENSES.md` gives an engine
+  or a pipeline a licence the code does not.
+
+- The update channel is stable or beta, a beta copy follows every prerelease
+  while a stable copy never jumps to one, the release workflow refuses a tag
+  that does not match the manifest, and an install smoke workflow installs the
+  published build, writes a first sound, checks the update feed and uninstalls
+  on each operating system.
+
 - `parlo voice say` reads a sentence or a `--script` file aloud into a wave file
   through Pocket TTS, which needs no account and runs on the processor: 4.24 s of
   Portuguese at 24 kHz from 1.78 s of load and 5.66 s of generation on this
