@@ -85,6 +85,17 @@ Every path below is inside the reference checkout, never this repository.
 | UI states and accessibility | `electron/src/renderer/src/features/*`, `electron/tests/`, `docs/electron-parity.md` |
 | Evaluation | `tests/probe/judges/`, `omnivoice/eval/`, `docs/evaluation.md` |
 
+## A second reference, for dictation
+
+Dictation has a closer reference than the engine project, and it is read on the
+same terms and under the same rules: Handy (MIT, Rust and Tauri, one recogniser
+and no cloud), at `cjpais/Handy`. It answers what the engine project answers
+badly for a dictation tool: how a hook the user owns replaces an endpoint and a
+key, how a model catalogue is checked against upstream in CI, how a language
+claim is checked against the models that cover it, and how a shortcut drives an
+already running instance. Only behaviour is studied, never its code, strings or
+assets, and its checkout stays outside this repository like the first.
+
 ## Agent instruction
 
 Every parity task starts by reading this file and the matching note. If the

@@ -535,8 +535,10 @@ Done:
   the canceller and the websocket test covers the switch and the counters.
 
 Still open in this phase: captures, per-program profiles, insertion verified
-on Windows from the suite, and the model cleaner, which runs only on the
-endpoint and key the user brings.
+on Windows from the suite, and the model cleaner, which runs through a local
+hook the user owns rather than an endpoint: an executable that reads the text
+on its input and writes the text to paste on its output, bounded at 30 s, with
+the text left as it was when the hook fails. No key and no account take part.
 
 ## P7. Creation surfaces
 
@@ -594,8 +596,10 @@ edit; the per engine licence row is held by the licence gate and the doctor.
 The matcher was seen to fail before it was seen to pass: a synthetic document
 naming `engines/tts-ghost` is found, and no engine declares it.
 
-Still open for docs drift: features and voices, and a document that promises a
-capability the code no longer has.
+Still open for docs drift: features, voices and licences, and a document that
+promises a capability the code no longer has. Licences are the gap that let
+`docs/ENGINES.md` say MIT for `echo` while `registry.rs` said Apache-2.0: the
+engine half compares names, not the terms beside them.
 - Locales: keep every locale complete as surfaces grow; the test that fails on
   a missing key stays.
 
