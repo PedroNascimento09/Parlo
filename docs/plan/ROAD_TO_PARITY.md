@@ -67,10 +67,8 @@ dubbing, stories and audiobooks all ask the registry for a voice.
 | P5 | Dubbing depth: stems, retime, takes, subtitles, translation | P4 |
 | P6 | Dictation depth: cleanup, echo, captures, per-app profiles | P1 |
 | P7 | Creation surfaces: stories timeline, audiobook import, workflows, tools | P4, P5 |
-| P8 | Reach: web UI, LAN, phone, remote backend | P2, P7 |
-| P9 | Distribution: signing, stores, update channels, install smokes | P8 |
-| P10 | Quality: eval harness, diagnostics, docs drift, route sweeps | all |
-| P11 | Business: site, Pro, cloud | P9 |
+| P8 | Distribution: one installer, update channels, install smokes | P7 |
+| P9 | Quality: eval harness, diagnostics, docs drift, route sweeps | all |
 
 P6 is the only lane that can run beside the engine work: dictation does not need
 synthesis. Everything else is strictly ordered.
@@ -222,6 +220,57 @@ a voice list in the model card.
 Done when: four engines install and speak from the UI, each with a measured
 benchmark row and a licence entry, and no surface assumes Piper.
 
+### P2 status, 3 December 2026
+
+Done on this machine:
+
+- `registry.rs` lists three synthesis engines: Piper (GPL-3.0-or-later runtime,
+  MIT voices, twenty of them), sherpa-onnx (Apache-2.0 runtime, MIT voices as
+  int8 folder models for Portuguese and English, GPL-3.0 espeak-ng data) and
+  Kokoro 82M (Apache-2.0 weights, MIT runtime, GPL-3.0 espeak-ng phonemes,
+  English). Each carries its licence, its sidecar, its protocol version and its
+  voices, and `parlo engines` prints all of it with the state of every process.
+- One process per engine, keyed by engine id, each with its own restart ladder:
+  `synth::speak_as(engine, text, voice, speed)` starts only the engine a voice
+  belongs to and reuses it while the voice changes. The 30 s `hello` bound, the
+  180 s request bound, cancellation and `bye` are the ones P1 defined.
+- A voice id is the registry id, and each engine receives only the voices it
+  declares, with their files and languages, through `PARLO_TTS_MODELS`. No
+  surface assumes Piper: read aloud, the comparison, the model cards, the
+  licence gate and `parlo engines` all read the same registry.
+- Language validation names the engine and the languages it does read: asking
+  Kokoro for Portuguese answers `the kokoro speech engine has no voice that
+  reads pt; it reads en`.
+- Every voice is installable. `setup_models.py --only voice-kokoro-en` fetches
+  the two Kokoro files after checking their published digests, and
+  `--only voice-sherpa-pt voice-sherpa-en` fetches each archive, verifies its
+  `sha256` and unpacks it under `sherpa/`. Manifests for all three engines carry
+  upstream digests and sizes, and the suite fails when a declared voice has no
+  manifest.
+- Measured here and published in `docs/BENCHMARKS.md`: Piper 0.050 real time in
+  Portuguese, sherpa-onnx 0.291 in Portuguese and 0.215 in English, Kokoro 0.465
+  in English, each with its sentence, commit and hardware beside it.
+- Tests: the pool hands each engine only its own voices, two engines resolve to
+  two adapters, an unknown engine lists the ones in the build, voice resolution
+  is checked per engine, and two real adapters speak through the Rust client
+  when `PARLO_TEST_MODELS` and `PARLO_TEST_SHERPA` name installed models.
+
+Still open in this phase:
+
+- The fourth engine, the expressive one behind a flag. The evidence is not
+  gathered: Chatterbox is MIT and carries an emotion control, but it needs
+  torch and about 2 GB of weights and its CPU cost on this machine is unmeasured;
+  StyleTTS 2 and EmotiVoice were not tried. No engine ships on a headline.
+- Piper's memory with several voices loaded in one process, and whether an 8 GB
+  machine keeps two engines resident, are both unmeasured.
+- Kokoro declares one English voice. Its 54 speakers and the languages beside
+  English are P4 work.
+
+What P2 unblocks: P3 can choose a device per engine because the registry already
+carries the device list and the doctor prints it; P4 receives `voice-kokoro-en`
+as the first model with a speaker list to expose; and a new engine is now an
+adapter, a manifest, a catalogue row and a registry entry.
+
 ## P3. Devices
 
 - Device detection: CPU, CUDA, ROCm, Vulkan, Metal, with the actual memory
@@ -310,9 +359,11 @@ is missing is the part that decides whether a dub sounds professional.
 4. Subtitles: styles, dual language, burn-in, and an ASS/karaoke export.
 5. Takes: keep more than one render per line, audition them side by side, pick
    one, and re-render only what changed.
-6. Translation channels: more than one engine family (local NMT, LLM with a key,
-   glossary, a translate-reflect-adapt pass) with the channel named in the
-   project and in the export report.
+6. Translation channels: more than one local engine family (NMT, glossary, a
+   translate-reflect-adapt pass) and an OpenAI-compatible endpoint the user
+   configures with their own key and model, with the channel named in the
+   project and in the export report. The project ships no key and pays for no
+   call.
 7. Recovery: checkpoints per stage, resume after a crash, a project that can be
    forked before a risky edit, and a mirror delivery option.
 8. Scale evidence: one long file (15 minutes or more) rendered end to end, with
@@ -326,9 +377,10 @@ subtitles and a second-pass timing check, and the run survives a kill and resume
 Can run beside P1 to P3. This is the product's core, so it is never blocked by
 engine work.
 
-- Cleanup: validate a provider call for real (one measured sentence per
-  provider), then keep the deterministic rules as the floor. Cost and latency
-  shown honestly, or not shown at all.
+- Cleanup: the deterministic rules as the floor, with the sentence they
+  changed shown beside the text so a person can see what was cleaned. A model
+  cleaner runs only on the endpoint and key the user brings, and the app says
+  which one answered.
 - Echo: cancel the far end so dictation works while audio plays, with a switch
   and a measured result.
 - Captures: replay, re-transcribe, refine and compare a past capture, not only
@@ -357,37 +409,20 @@ result lands at the cursor, is undoable, and is honest about what was cleaned.
 Done when: a book and a short story are produced end to end from the app, and a
 recipe can be saved and run twice with the same result.
 
-## P8. Reach
+## P8. Distribution
 
-- Web UI: the same app served by `parlo serve` on loopback, no build step, with
-  the token gate and a clear "this is your computer" banner. It already embeds
-  the page; make it a supported surface.
-- LAN share: opt-in, PIN, HTTPS or a documented trust boundary, a device list,
-  and a revoke that closes the port at once.
-- Phone: a thin companion (Android first) that records, dictates into the phone
-  keyboard path it can support, and views meetings; heavy work stays on the
-  computer. No models on the phone in the first version.
-- Remote backend: the desktop as a thin client of a computer on the tailnet,
-  with short-lived session tickets, never a long-lived key in a URL.
+Installing and updating without a certificate authority or a store fee.
 
-Done when: a second device on the same network uses Parlo with the PIN, and
-revoking access closes it immediately.
-
-## P9. Distribution
-
-- Windows signing (Authenticode), macOS signing and notarisation, both with the
-  policy already written in `docs/CODE_SIGNING_POLICY.md`.
-- One store first: winget (already in review), then Microsoft Store; then the
-  channels whose manifests already exist.
-- Update channels: stable and beta, a signed feed, the release notes beside the
-  button, and a version that always matches the tag.
+- One installer per platform, the one the project already builds, with a
+  checksum and a provenance record on every release.
+- Update channels: stable and beta, the release notes beside the button, and a
+  version that always matches the tag.
 - Install smokes in CI: install, first sound, update, uninstall, on each OS.
-- No release without a checksum and a provenance record.
 
-Done when: a person installs from a store or the signed installer, updates from
-inside the app, and no SmartScreen wall appears.
+Done when: a person installs from the release page, updates from inside the app,
+and the checksum in the release matches the file.
 
-## P10. Quality
+## P9. Quality
 
 Runs continuously, gates every release.
 
@@ -406,19 +441,6 @@ Runs continuously, gates every release.
 Done when: every release carries its numbers, a failing sweep blocks the merge,
 and a stranger can file a useful report from the bundle.
 
-## P11. Business
-
-A decision gate, not a default.
-
-- A site that says what Parlo is in one screen, with the honest limits.
-- A paid tier only if it buys something real (multi-device, commercial licence,
-  remote GPU), never to unlock local features.
-- A cloud only if it can be private by design. If not, say no and keep the story
-  simple: local, free, no account.
-
-Done when: the decision is written down with its reasons, and the app copy
-matches it.
-
 ## The loop
 
 Each session takes the first unfinished phase, and inside it the first
@@ -434,8 +456,8 @@ unfinished bullet, and stops only when that bullet is true.
 7. One line in `CHANGELOG.md` under `[Unreleased]`.
 8. Only then start the next bullet.
 
-A bullet that depends on the owner (a certificate, a store account, a model
-download, hardware) is written as blocked, and the loop moves to the next
+A bullet that depends on the owner (a model download, hardware, an account the
+project does not have) is written as blocked, and the loop moves to the next
 independent bullet in the same phase. It never invents a result to look finished.
 
 ## Non-goals
@@ -446,6 +468,13 @@ independent bullet in the same phase. It never invents a result to look finished
   language list and a measured benchmark, or it does not ship.
 - Copying the reference's dark theme, its Electron shell or its Python service
   layer. Parlo stays a small Rust program with a paper-and-yellow window.
+- A web surface, a LAN server, a phone app or a remote backend. The product is
+  the desktop window on this machine.
+- Signing certificates, store accounts, paid tiers and a cloud. Parlo costs the
+  maintainer nothing to finish and nothing to run.
+- Shipping a key. A user may bring their own model, endpoint and key, and the
+  app stores the key on this machine only; the project never holds one and never
+  pays for a call.
 
 ## First action
 
@@ -467,11 +496,11 @@ and nothing else has not moved on this table.
 | Dictation | Validated cleanup, echo cancellation, iterable captures, per-program profiles | P6 |
 | Longform | A story timeline and a book pipeline with import, chapters and M4B | P7 |
 | Tools | Isolation, watermark, conversion, trim, each a page with one job | P7 |
-| Reach | Web surface, LAN share, phone companion, remote backend | P8 |
-| Distribution | Signing, one store, update channels, install smokes | P9 |
-| Quality | Evaluation harness, diagnostic bundle, logs, route sweeps, docs drift | P10 |
-| Business | Site, paid tier and cloud only if they buy something real | P11 |
+| Distribution | One installer, update channels, install smokes, checksums | P8 |
+| Quality | Evaluation harness, diagnostic bundle, logs, route sweeps, docs drift | P9 |
 
 P6 can run beside P1 to P3 because dictation does not need synthesis. Every
 other area waits for the one above it, and no area is closed by another area's
-code.
+code. Ten areas became eight: the ones about reaching other devices or selling
+something are gone from this plan on 3 December 2026, because Parlo is one
+desktop app and the plan may not need money to finish.

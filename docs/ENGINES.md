@@ -71,7 +71,7 @@ Two policies are enforced by tests:
 
 Speech synthesis is the one optional piece with a different licence. Piper is GPL-3.0-or-later and lives in [`engines/tts-piper`](../engines/tts-piper), outside the engine program: it is not in [`parlo-engine.spec`](../engines/cascade/parlo-engine.spec), not in `requirements.txt` and not in any release archive, and the user installs it with its own command. The engine talks to it over JSON lines on a pipe and reports synthesis as unavailable when the adapter is absent. A process boundary is not by itself a legal conclusion, which is why [docs/LICENSES.md](LICENSES.md) states the arrangement and no more than that.
 
-The consequence is the reason the project wants to replace Piper with a permissive synthesiser, and Kokoro 82M (Apache-2.0 weights) was measured for it: on the reference CPU it reads the test sentence at 0.390 real time factor against 0.070 for `pt_PT-tugão`, and Parakeet recovers 0.929 of its words against 0.710, but its Portuguese is Brazilian and `kokoro-onnx` needs GPL-3.0 `phonemizer` and espeak-ng, so it would not make the distribution more permissive. The table is in [BENCHMARKS.md](BENCHMARKS.md). It is a decision about measured quality, not a date. The component by component table is in [LICENSES.md](LICENSES.md), and `parlo engines` prints the same policy from the registry.
+The consequence is the reason the project still wants a permissive synthesiser with a European Portuguese voice, and Kokoro 82M (Apache-2.0 weights) was measured for it: on the reference CPU it reads the test sentence at 0.390 real time factor against 0.070 for `pt_PT-tugão`, and Parakeet recovers 0.929 of its words against 0.710, but its Portuguese is Brazilian and `kokoro-onnx` needs GPL-3.0 `phonemizer` and espeak-ng, so it does not make the distribution more permissive. Since 3 December 2026 it ships anyway, as an English engine beside Piper and sherpa-onnx, with that licence written on its card and with the European Portuguese voice as the default. The table is in [BENCHMARKS.md](BENCHMARKS.md). It is a decision about measured quality, not a date. The component by component table is in [LICENSES.md](LICENSES.md), and `parlo engines` prints the same policy from the registry.
 
 Hibiki-Zero's weights are **non-commercial**. It can be used at home and in research, not in paid work, and the app must say so before downloading it. The universal cascade exists so nobody is forced into that licence to get a working product.
 
@@ -211,9 +211,11 @@ request, and `bye` closes the process. One process serves one engine and keeps
 its models loaded while the voice changes, which is why switching voice no
 longer pays the model load again.
 
-The Piper adapter in `engines/tts-piper/serve.py` lists the `.onnx` models in
-the models directory, loads each voice once and reuses it, and answers with a
-readable error when piper or a voice model is missing, so a machine without the
-runtime degrades to a sentence instead of a stack trace. `parlo engines` prints
-the same state: the protocol version, the declared voices and how many of them
-are installed on this machine.
+Three adapters implement it: `engines/tts-piper` for Piper, `engines/tts-sherpa`
+for sherpa-onnx and `engines/tts-kokoro` for Kokoro 82M. Each loads a voice once
+and reuses it, lists only the voices the registry declares for it, and answers
+with a readable error when its runtime or a model is missing, so a machine
+without one engine still speaks with the others. A voice id is the registry id
+(`voice-pt`), never a file name, and the client starts one process per engine
+and closes it with `bye`. `parlo engines` prints the same state per engine: the
+protocol version, the declared voices and how many of them are installed here.

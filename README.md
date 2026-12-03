@@ -191,4 +191,4 @@ Neither check replaces code signing, which this build does not have yet. [Window
 
 ## License
 
-The code is **Apache-2.0**. Model weights keep the terms of their own publishers: Parakeet is CC-BY-4.0, the OPUS-MT packages are CC BY 4.0, and the optional Piper adapter is GPL-3.0-or-later, installed separately and never embedded in an archive. [LICENSES.md](LICENSES.md) is the index and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) carries the notices.
+The code is **Apache-2.0**. Model weights keep the terms of their own publishers: Parakeet is CC-BY-4.0, the OPUS-MT packages are CC BY 4.0, and the optional speech engines are installed separately and never embedded in an archive: Piper is GPL-3.0-or-later, sherpa-onnx is Apache-2.0 with MIT voices and GPL-3.0 espeak-ng data, and Kokoro 82M is Apache-2.0 weights with an MIT runtime and GPL-3.0 espeak-ng phonemes. [LICENSES.md](LICENSES.md) is the index and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) carries the notices.

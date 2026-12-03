@@ -65,6 +65,29 @@ Reference read: `backend/services/tts_backend.py`, `backend/engines/*`,
   engine declares. An engine or voice with no licence fails the gate, so does
   an engine whose licence forbids commercial use while it is the default.
 
+## What the first three engines proved, 3 December 2026
+
+- One process per engine is enough: the Piper process held two voices and
+  switched between them at 0.073 real time, and the first call of a process pays
+  the model load once (4.63 s for a 63 MB Piper voice, 1.67 s for Kokoro's
+  354 MB model, half a second for a 37 MB sherpa-onnx folder).
+- A voice id has to be the registry id, not a file stem. sherpa-onnx models are
+  folders, and a stem is ambiguous the moment two engines ship a model with the
+  same name, which already happens here: Piper and sherpa-onnx both carry a
+  Portuguese tugão voice.
+- Lazy loading belongs on the reader thread, not the worker. Both `piper` and
+  `kokoro-onnx` hang when the import and the model load happen inside the thread
+  that then synthesises; loading where the request is read, and synthesising in
+  the worker, works for all three.
+- sherpa-onnx 2.0 dropped the built-in espeak frontend (`vits-data-dir` is
+  deprecated and ignored) and now expects phoneme ids from an external
+  phonemiser, so the adapter pins 1.x. A future upgrade is a phonemiser
+  dependency, not a version bump.
+- The reference's lazy registry exists for a reason we can now measure: import
+  and model load are the second and third largest costs after synthesis itself,
+  so a client must not start an engine it will not use. Parlo starts the engine
+  a voice belongs to and no other.
+
 ## Next code step
 
 P1 is closed: `SynthSpec` plus the protocol, the Piper adapter on it, one fake
