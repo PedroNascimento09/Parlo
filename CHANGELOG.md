@@ -153,6 +153,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - `catalog/features.json` lists each feature beside the file that proves it, and a test fails when the README stops mentioning one of them, so the promise and the tree no longer drift apart.
 - The icon ships at every size Windows asks for. The mark is now rendered at 16, 24, 32, 48, 64, 128 and 256 pixels, and the `.ico` carries all of them, so the taskbar, the Start menu and the Alt-Tab switcher no longer borrow one bitmap and blur it.
 
+- Dubbing keeps the music without the original voice when a stem separator is installed. `--keep-background` now runs `htdemucs` when `demucs` is present, and falls back to the stereo centre cut and then to ducking with the reason written into the report, so a machine without the separator dubs as before.
+
 ### Changed
 
 - The build fails when an engine drifts out of its own documentation. Every
