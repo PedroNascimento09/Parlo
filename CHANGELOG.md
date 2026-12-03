@@ -17,6 +17,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   pastes nothing, and a hook that fails or runs past it leaves the text the
   rules left; the island records the change beside the others.
 
+- A profile now shapes the punctuation of the program it names: `POST
+  /profiles` accepts `punctuation` as `auto` or `off` and refuses anything
+  else, `GET /profiles` lists it, and the dictation applies it before
+  insertion, so a chat box can keep the punctuation exactly as it was spoken
+  while an editor still closes the sentence. The reply carries the profile
+  that applied and the island shows it under the sentence beside what was
+  cleaned.
+
 - A dictation can keep its audio when the request asks for it with
   `x-parlo-capture: on`, and nothing is written otherwise: the 16 kHz mono
   samples are sealed with the same seal the pending recovery uses and land in

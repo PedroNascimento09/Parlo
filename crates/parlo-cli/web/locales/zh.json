@@ -228,6 +228,7 @@
   "island.nothingHeard": "什么也没听到",
   "island.nothingInserted": "没有插入任何内容。",
   "island.pause": "暂停",
+  "island.profile": "配置文件 {app}：标点 {punctuation}。",
   "island.polishing": "润色句子。",
   "island.record": "记录",
   "island.resume": "简历",

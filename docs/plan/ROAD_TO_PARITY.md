@@ -555,12 +555,24 @@ Done:
   seven run on Windows, where the seal exists, and five elsewhere. A route
   test covers the list, the comparison and the refusal on every platform, and
   another proves the whole store, re-transcribe, compare and delete flow over
-  HTTP on Windows through the recording engine the suite already uses;
-  `cargo test -p parlo-cli` runs 634 tests here. No model is installed in
+  HTTP on Windows through   the recording engine the suite already uses;
+  `cargo test -p parlo-cli` runs 635 tests here. No model is installed in
   the suite, so the parakeet path itself is not exercised without one.
 
-Still open in this phase: per-program profiles and insertion
-verified on Windows from the suite.
+- Per-program profiles, done on 3 December 2026: a profile carries the
+  program, the style, the language it writes in and the punctuation
+  (`auto` or `off`); `POST /profiles` refuses anything else with a sentence
+  that names both, and `GET /profiles` lists it beside the style and the
+  language. The program of the window in front picks the profile and its
+  punctuation shapes the final text before insertion: `off` keeps the case
+  and the end exactly as spoken, `auto` capitalises and closes the sentence.
+  The reply carries the profile that applied (`app`, `style`, `write`,
+  `punctuation`) and the island shows it under the sentence beside what was
+  cleaned. Two settings tests and one cleanup test cover the profile, the
+  island test reads the overlay, and the dictation route test asserts it in
+  the reply; the whole workspace holds 820 tests here.
+
+Still open in this phase: insertion verified on Windows from the suite.
 
 ## P7. Creation surfaces
 

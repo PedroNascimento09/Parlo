@@ -640,6 +640,23 @@ mod bridge_tests {
     }
 
     #[test]
+    fn the_island_says_which_profile_it_applied() {
+        let page = include_str!("../../parlo-cli/web/island.html");
+        assert!(
+            page.contains("const appliedProfile = result.profile;"),
+            "the island never reads the profile the reply carries"
+        );
+        assert!(
+            page.contains("t(\"island.profile\""),
+            "the island never shows the profile"
+        );
+        assert!(
+            page.contains("[result.note, cleaning, profileLine]"),
+            "the profile line never reaches the status beside the sentence"
+        );
+    }
+
+    #[test]
     fn the_island_is_revealed_without_activating() {
         let hook = include_str!("island.rs");
         assert!(

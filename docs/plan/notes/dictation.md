@@ -90,6 +90,21 @@ Reference read: `backend/services/dictation_cleanup.py`,
   itself stays unexercised without a model; elsewhere the capture is refused
   because the seal is the Windows account protection.
 
+- Profiles are per program, added on 3 December 2026: a profile names the
+  program, the style, the language it writes in and the punctuation, and the
+  punctuation is `auto` or `off`. `POST /profiles` refuses a value that is
+  neither with a sentence that names both, and `GET /profiles` lists the
+  punctuation beside the style and the language.
+  The program of the window in front picks the profile, and its punctuation
+  is applied to the final text before insertion: with `off` the floor keeps
+  the case and the end exactly as they were spoken, and with `auto` it
+  capitalises and closes the sentence. The dictation reply carries the
+  profile that applied beside the text (`app`, `style`, `write`,
+  `punctuation`), and the island shows it under the sentence beside what was
+  cleaned. Two tests in `settings.rs` cover the profile form, one in
+  `cleanup.rs` covers the floor with `off`, the island test reads the
+  overlay, and the dictation route test asserts the profile in the reply.
+
 ## Open questions
 
 - Whether a second dictation model may be demoted after a silent decode, and

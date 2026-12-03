@@ -72,6 +72,7 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
             let program = text_field(&request, "program").to_ascii_lowercase();
             let style = text_field(&request, "style").to_ascii_lowercase();
             let write = text_field(&request, "write").to_ascii_lowercase();
+            let punctuation = text_field(&request, "punctuation").to_ascii_lowercase();
             if program.is_empty() {
                 return respond_json(
                     stream,
@@ -96,12 +97,27 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
                 )
                 .map(|()| Flow::Serve);
             }
-            if style.is_empty() && write.is_empty() {
+            if !punctuation.is_empty()
+                && !parlo_core::settings::Profile::PUNCTUATION.contains(&punctuation.as_str())
+            {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    "{\"error\":\"punctuation needs auto or off\"}",
+                )
+                .map(|()| Flow::Serve);
+            }
+            if style.is_empty() && write.is_empty() && punctuation.is_empty() {
                 config.profiles.remove(&program);
             } else {
-                config
-                    .profiles
-                    .insert(program, parlo_core::settings::Profile { style, write });
+                config.profiles.insert(
+                    program,
+                    parlo_core::settings::Profile {
+                        style,
+                        write,
+                        punctuation,
+                    },
+                );
             }
             if let Err(error) = crate::config::save(&config) {
                 return respond_json(stream, "500 Internal Server Error", &error_json(&error))
@@ -350,10 +366,11 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
         };
         let stored = crate::config::load();
         let style = super::dictate::style_for(&entry.app, &stored);
+        let punctuation = super::dictate::punctuation_for(&entry.app, &stored);
         let from = entry.from.clone();
         let outcome = crate::captures::retranscribe(&id, &entry.text, &from, |pcm, from| {
             let (text, _) = session.write(pcm, from, Some(from))?;
-            Ok(super::dictate::finish(&text, from, &stored.snippets, &style).text)
+            Ok(super::dictate::finish(&text, from, &stored.snippets, &style, &punctuation).text)
         });
         return match outcome {
             Ok(comparison) => {

@@ -33,7 +33,12 @@ impl Change {
     }
 }
 
+#[cfg(test)]
 pub fn clean(text: &str, language: &str) -> Cleaned {
+    clean_with(text, language, "auto")
+}
+
+pub fn clean_with(text: &str, language: &str, punctuation: &str) -> Cleaned {
     let base = language.split(['-', '_']).next().unwrap_or("");
     let english = base == "en";
     let mut changes = Vec::new();
@@ -44,11 +49,13 @@ pub fn clean(text: &str, language: &str) -> Cleaned {
     }
     out = unshout(&out, english, &mut changes);
     out = tidy_spaces(&out);
-    out = tidy_punctuation(&out, base == "fr", &mut changes);
-    let closed = crate::dictate::sentence(out.clone());
-    if closed != out {
-        changes.push(Change::new("sentence", &out, &closed));
-        out = closed;
+    if punctuation != "off" {
+        out = tidy_punctuation(&out, base == "fr", &mut changes);
+        let closed = crate::dictate::sentence(out.clone());
+        if closed != out {
+            changes.push(Change::new("sentence", &out, &closed));
+            out = closed;
+        }
     }
     Cleaned { text: out, changes }
 }
@@ -367,6 +374,22 @@ mod tests {
             vec!["hesitation", "sentence"]
         );
         assert_eq!(cleaned.changes[0].before, "uh");
+    }
+
+    #[test]
+    fn a_profile_that_keeps_the_punctuation_leaves_the_end_alone() {
+        let cleaned = clean_with("good morning", "en", "off");
+        assert_eq!(cleaned.text, "good morning");
+        assert!(cleaned.changes.is_empty());
+        assert_eq!(
+            clean_with("good , morning", "en", "off").text,
+            "good , morning"
+        );
+        assert_eq!(
+            clean_with("good , morning", "en", "auto").text,
+            "Good, morning."
+        );
+        assert_eq!(clean("good morning", "en").text, "Good morning.");
     }
 
     #[test]

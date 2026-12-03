@@ -216,6 +216,7 @@
   "island.nothingHeard": "Nothing heard",
   "island.nothingInserted": "Nothing was inserted.",
   "island.pause": "Pause",
+  "island.profile": "Profile {app}: punctuation {punctuation}.",
   "island.polishing": "Polishing the sentence.",
   "island.record": "Record",
   "island.resume": "Resume",

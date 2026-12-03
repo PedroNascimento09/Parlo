@@ -228,6 +228,7 @@
   "island.nothingHeard": "何も聞こえませんでした",
   "island.nothingInserted": "何も挿入されていませんでした。",
   "island.pause": "一時停止",
+  "island.profile": "プロファイル {app}: 句読点 {punctuation}。",
   "island.polishing": "文章を磨くこと。",
   "island.record": "記録",
   "island.resume": "再開",

@@ -228,6 +228,7 @@
   "island.nothingHeard": "아무것도 듣지 못했어요",
   "island.nothingInserted": "아무것도 삽입되지 않았습니다.",
   "island.pause": "일시중지",
+  "island.profile": "프로필 {app}: 문장 부호 {punctuation}.",
   "island.polishing": "문장을 다듬습니다.",
   "island.record": "기록",
   "island.resume": "이력서",

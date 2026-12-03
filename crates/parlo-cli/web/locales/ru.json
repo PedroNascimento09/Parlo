@@ -228,6 +228,7 @@
   "island.nothingHeard": "Ничего не слышно",
   "island.nothingInserted": "Ничего не было вставлено.",
   "island.pause": "Пауза",
+  "island.profile": "Профиль {app}: пунктуация {punctuation}.",
   "island.polishing": "Полировка предложения.",
   "island.record": "Запись",
   "island.resume": "Резюме",

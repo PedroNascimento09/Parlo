@@ -53,17 +53,26 @@ pub(crate) fn style_for(app: &str, stored: &parlo_core::settings::Config) -> Str
     }
 }
 
+pub(crate) fn punctuation_for(app: &str, stored: &parlo_core::settings::Config) -> String {
+    stored
+        .profiles
+        .get(&app.to_ascii_lowercase())
+        .map(|profile| profile.punctuation_or_auto().to_string())
+        .unwrap_or_else(|| "auto".to_string())
+}
+
 pub(crate) fn finish(
     text: &str,
     from: &str,
     snippets: &std::collections::BTreeMap<String, String>,
     style: &str,
+    punctuation: &str,
 ) -> crate::cleanup::Cleaned {
     let text = crate::commands::apply(text, from);
     let text = crate::snippets::apply(&text, snippets);
     let text = crate::style::shape(&text, style);
     let text = crate::refine::text(&text);
-    let cleaned = crate::cleanup::clean(&text, from);
+    let cleaned = crate::cleanup::clean_with(&text, from, punctuation);
     crate::cleanup::with_hook(
         cleaned,
         crate::cleanup::configured().as_deref(),
@@ -320,6 +329,7 @@ fn handle(
         } else {
             style_for(&app, &stored)
         };
+        let punctuation = punctuation_for(&app, &stored);
         let profile = stored.profiles.get(&app.to_ascii_lowercase());
         let write = if !write.is_empty() {
             write
@@ -396,7 +406,14 @@ fn handle(
         if written == from {
             translation.clear();
         }
-        let cleaned = finish(&text, &from, &stored.snippets, &style);
+        let cleaned = finish(&text, &from, &stored.snippets, &style, &punctuation);
+        let tuned = serde_json::json!({
+            "app": app,
+            "style": style,
+            "write": written,
+            "punctuation": punctuation,
+        })
+        .to_string();
         let cleared = crate::cleanup::as_json(&cleaned.changes);
         let text = cleaned.text;
         let mut entry =
@@ -441,7 +458,7 @@ fn handle(
             started.elapsed().as_millis()
         );
         let body = format!(
-            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared},\"capture\":\"{}\"}}",
+            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared},\"capture\":\"{}\",\"profile\":{tuned}}}",
             json_string(&text),
             json_string(&translation),
             started.elapsed().as_millis(),

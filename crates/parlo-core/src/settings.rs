@@ -55,6 +55,19 @@ pub struct Config {
 pub struct Profile {
     pub style: String,
     pub write: String,
+    pub punctuation: String,
+}
+
+impl Profile {
+    pub const PUNCTUATION: &[&str] = &["auto", "off"];
+
+    pub fn punctuation_or_auto(&self) -> &str {
+        if self.punctuation == "off" {
+            "off"
+        } else {
+            "auto"
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -66,6 +79,8 @@ enum ProfileForm {
         style: String,
         #[serde(default)]
         write: String,
+        #[serde(default)]
+        punctuation: String,
     },
 }
 
@@ -78,8 +93,17 @@ impl<'de> Deserialize<'de> for Profile {
             ProfileForm::Style(style) => Profile {
                 style,
                 write: String::new(),
+                punctuation: String::new(),
             },
-            ProfileForm::Fields { style, write } => Profile { style, write },
+            ProfileForm::Fields {
+                style,
+                write,
+                punctuation,
+            } => Profile {
+                style,
+                write,
+                punctuation,
+            },
         })
     }
 }
@@ -328,6 +352,28 @@ mod tests {
         let config = Config::default();
         assert_eq!(config.hands_free, DEFAULT_HANDS_FREE);
         assert_eq!(config.captions, DEFAULT_CAPTIONS);
+    }
+
+    #[test]
+    fn a_profile_carries_its_punctuation_for_that_program() {
+        let config: Config = serde_json::from_str(
+            "{\"profiles\": {\"code\": {\"style\": \"casual\", \"punctuation\": \"off\"}}}",
+        )
+        .unwrap();
+        let profile = config.profiles.get("code").unwrap();
+        assert_eq!(profile.style, "casual");
+        assert_eq!(profile.punctuation_or_auto(), "off");
+    }
+
+    #[test]
+    fn a_short_profile_form_keeps_the_punctuation() {
+        let config: Config =
+            serde_json::from_str("{\"profiles\": {\"chat\": \"formal\"}}").unwrap();
+        let profile = config.profiles.get("chat").unwrap();
+        assert_eq!(profile.style, "formal");
+        assert_eq!(profile.punctuation_or_auto(), "auto");
+        let text = serde_json::to_string(profile).unwrap();
+        assert_eq!(serde_json::from_str::<Profile>(&text).unwrap(), *profile);
     }
 
     #[test]

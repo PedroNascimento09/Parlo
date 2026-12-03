@@ -228,6 +228,7 @@
   "island.nothingHeard": "Rien entendu",
   "island.nothingInserted": "Rien n'a été inséré.",
   "island.pause": "Pause",
+  "island.profile": "Profil {app} : ponctuation {punctuation}.",
   "island.polishing": "Polir la phrase.",
   "island.record": "Enregistrer",
   "island.resume": "CV",

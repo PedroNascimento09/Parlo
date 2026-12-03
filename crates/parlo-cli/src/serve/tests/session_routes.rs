@@ -124,6 +124,8 @@ fn a_captured_dictation_is_transcribed_again_over_http() {
     let id = first["capture"].as_str().unwrap_or("").to_string();
     assert!(!id.is_empty(), "{first}");
     let text = first["text"].as_str().unwrap_or("").to_string();
+    assert_eq!(first["profile"]["app"], "unknown", "{first}");
+    assert_eq!(first["profile"]["punctuation"], "auto", "{first}");
     assert!(crate::captures::stored(&id));
     assert!(heard.lock().unwrap().len() >= wav.len() - 44);
 
