@@ -1422,5 +1422,13 @@
   "beta.kicker": "Beta inicial",
   "beta.title": "O Parlo ainda é uma beta inicial e muda todas as semanas",
   "beta.copy": "Ditado, reuniões, voz e tradução são construídos e testados numa só máquina. Ainda pode falhar e o desenho continua a mudar. Nada do que dizes sai deste computador.",
-  "beta.close": "Esconder"
+  "beta.close": "Esconder",
+  "beta.done": "A funcionar e testado",
+  "beta.doneBody": "Ditado com os modelos em Definições, transcrições na Biblioteca, dublagem de um ficheiro, packs de voz e os packs de tradução.",
+  "beta.moving": "A mudar este mês",
+  "beta.movingBody": "Resumos de reuniões, clonagem de voz e o formato destes ecrãs. Uma definição pode mudar de página entre versões.",
+  "beta.not": "Não está nesta máquina",
+  "beta.notBody": "Um modelo marcado como “not in this build” ainda não tem download verificado para o teu computador. A lista diz isso em vez de falhar depois.",
+  "beta.before": "Antes de confiares",
+  "beta.beforeBody": "Dita um parágrafo na tua língua e grava uma reunião curta. Se algo falhar, a página Acerca diz a versão a indicar."
 }

@@ -24,6 +24,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The masthead carries the mark and nothing else.
 - The Meetings page fits on one screen.
 - Recording a meeting now happens in the pad alone.
+- The beta notice is a page of its own now, Settings › Advanced › Beta, with what works, what is still moving and what "not in this build" means. It no longer takes a band off the top of every screen; the BETA badge in the sidebar goes there.
+- Meeting summaries list the nine local summarisers beside the speaker model, so the Meetings tab in the model library has ten choices instead of one, and the library has a search box over names, purposes and languages.
+- The voice studio is two columns on a wide window: the script and its controls on the left, the recent takes and the "Your voices" form on the right, instead of one long scroll.
 - Parlo now has six sections in the rail — Home, Meetings, Voice, Library, Insights and Settings — so the voice studio and the numbers about what you dictated are one click away instead of buried under Library. Alt+1 to Alt+6 follow the rail, the old `#library/voice` links keep working, and the wordmark now sits in the page header so the app is named outside the menu too.
 - A short early-beta notice at the top of every page says the app is still moving and that nothing leaves the computer; it can be hidden and stays hidden.
 - The fold arrow moved out of the icon column's corner and into its own row above the icons, so nothing overlaps the home button any more.

@@ -1422,5 +1422,13 @@
   "beta.kicker": "Early beta",
   "beta.title": "Parlo is still an early beta, and it changes every week",
   "beta.copy": "Dictation, meetings, voice and translation are built and tested on one machine. Things can still break, and the design keeps moving. Nothing you say leaves this computer.",
-  "beta.close": "Hide this"
+  "beta.close": "Hide this",
+  "beta.done": "Working and tested",
+  "beta.doneBody": "Dictation with the models in Settings, transcripts in Library, dubbing a file, voice packs and the translation packs.",
+  "beta.moving": "Moving this month",
+  "beta.movingBody": "Meeting summaries, voice cloning and the shape of these screens. A setting can move to another page between versions.",
+  "beta.not": "Not on this machine",
+  "beta.notBody": "A model listed as “not in this build” has no verified download for your computer yet. The list says so instead of failing later.",
+  "beta.before": "Before you rely on it",
+  "beta.beforeBody": "Dictate a paragraph in your own language and record a short meeting. If something breaks, the About page names the version to quote."
 }

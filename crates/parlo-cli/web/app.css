@@ -7040,68 +7040,78 @@ body.nav-closed .masthead {
   margin: 0;
 }
 
-.beta-note {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin: 0 0 18px;
-  padding: 16px 18px;
-  border: 1px solid rgba(18, 18, 19, 0.18);
-  border-left: 3px solid var(--accent);
-  background: rgba(255, 225, 74, 0.13);
+.beta-list {
+  display: grid;
+  gap: 14px;
+  margin: 18px 0 0;
 }
 
-.beta-note[hidden] {
-  display: none;
-}
-
-.beta-note-text {
+.beta-list div {
   display: grid;
   gap: 4px;
-  max-width: 64ch;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
 }
 
-.beta-note-kicker {
-  margin: 0;
-  color: var(--muted);
-  font-family: var(--font-label);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.beta-note-title {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.3;
-}
-
-.beta-note-copy {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
-.beta-note-close {
-  flex: none;
-  padding: 7px 11px;
-  border: 1px solid rgba(18, 18, 19, 0.24);
-  background: transparent;
-  color: var(--ink);
+.beta-list dt {
   font-family: var(--font-label);
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  cursor: pointer;
+  color: var(--muted);
 }
 
-.beta-note-close:hover {
-  border-color: var(--ink);
+.beta-list dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-soft);
 }
 
 body.nav-closed .masthead .rail a {
   margin-inline: auto;
+}
+
+.catalog-search {
+  margin: 0 0 14px;
+}
+
+.catalog-search .field-input {
+  width: 100%;
+  max-width: 420px;
+}
+
+.beta-badge {
+  text-decoration: none;
+}
+
+.beta-badge:hover {
+  color: var(--accent);
+}
+
+@media (min-width: 1180px) {
+  #studio-panel-voices:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  #studio-panel-voices > .studio-compose {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+  }
+
+  #studio-panel-voices > .studio-takes {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    background: rgba(18, 18, 19, 0.03);
+  }
+
+  #studio-panel-voices > *:not(.studio-compose):not(.studio-takes) {
+    grid-column: 2;
+  }
 }

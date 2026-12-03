@@ -1780,7 +1780,7 @@ const CATALOG_CATEGORIES = [
   ["dictation", "Dictation"],
   ["voice", "Voice"],
   ["translation", "Translation"],
-  ["speakers", "Meetings"],
+  ["meetings", "Meetings"],
   ["text", "Text"],
 ];
 let catalogPairLang = "";
@@ -6202,6 +6202,10 @@ function pairLanguageName(code) {
 function catalogCard(entry, items) {
   const card = document.createElement("article");
   card.className = "model-card";
+  card.dataset.search = [entry.name, entry.purpose, entry.note, (entry.languages || []).join(" ")]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
 
   const head = document.createElement("div");
   head.className = "model-card-head";
@@ -6315,12 +6319,20 @@ function renderCatalog(entries) {
     return;
   }
   const sections = new Map();
-  for (const entry of entries) {
-    const key = entry.category || "other";
+  const add = (key, entry) => {
     if (!sections.has(key)) {
       sections.set(key, []);
     }
-    sections.get(key).push(entry);
+    if (!sections.get(key).includes(entry)) {
+      sections.get(key).push(entry);
+    }
+  };
+  for (const entry of entries) {
+    const key = entry.category === "speakers" ? "meetings" : entry.category || "other";
+    add(key, entry);
+    for (const extra of entry.also || []) {
+      add(extra, entry);
+    }
   }
   for (const items of sections.values()) {
     items.sort(
@@ -6348,6 +6360,22 @@ function renderCatalog(entries) {
     catalogTabs.append(tab);
   }
   renderCatalogRecommendation(entries);
+  const search = document.createElement("div");
+  search.className = "catalog-search";
+  const input = document.createElement("input");
+  input.type = "search";
+  input.className = "field-input";
+  input.placeholder = t("catalog.search", "Search by name, purpose or language");
+  input.setAttribute("aria-label", input.placeholder);
+  input.addEventListener("input", () => {
+    const query = input.value.trim().toLowerCase();
+    for (const card of catalogList.querySelectorAll(".model-card")) {
+      card.hidden = Boolean(query) && !(card.dataset.search || "").includes(query);
+    }
+  });
+  search.append(input);
+  catalogList.append(search);
+
   const all = sections.get(catalogTab) || [];
   let items = all;
   if (catalogTab === "translation") {
@@ -7059,6 +7087,7 @@ const NAV_TREE = {
       hash: "settings/advanced",
       label: ["settings.tabs.advanced", "Advanced"],
       children: [
+        { hash: "settings/advanced/beta", label: ["beta.kicker", "Beta"] },
         { hash: "settings/advanced/updates", label: ["text.Updates", "Updates"] },
         { hash: "settings/advanced/cleanup", label: ["settings.tabs.cleanup", "Cleanup"] },
         { hash: "settings/advanced/provider", label: ["settings.tabs.provider", "Provider"] },
@@ -7325,23 +7354,6 @@ if (navScrim) {
   });
 }
 
-const betaNote = document.getElementById("beta-note");
-const betaClose = document.getElementById("beta-note-close");
-
-if (betaNote && betaClose) {
-  let hidden = false;
-  try {
-    hidden = localStorage.getItem("parlo.beta") === "hidden";
-  } catch (error) {}
-  betaNote.hidden = hidden;
-  betaClose.addEventListener("click", () => {
-    betaNote.hidden = true;
-    try {
-      localStorage.setItem("parlo.beta", "hidden");
-    } catch (error) {}
-  });
-}
-
 document.querySelector(".masthead")?.addEventListener("click", (event) => {
   if (event.target.closest("a") && !navWide.matches) {
     foldNavOnLeave();
@@ -7459,7 +7471,7 @@ const SETTINGS_TABS = {
   microphone: ["microphone"],
   shortcuts: ["shortcuts"],
   you: ["you"],
-  advanced: ["updates", "intelligence", "provider", "privacy", "about"],
+  advanced: ["beta", "updates", "intelligence", "provider", "privacy", "about"],
 };
 
 let settingsTab = "dictation";
@@ -7469,6 +7481,7 @@ const SETTINGS_LEAVES = {
   writing: { style: ["writing"], programs: ["programs"] },
   models: { installed: ["models"], library: ["catalog"] },
   advanced: {
+    beta: ["beta"],
     updates: ["updates"],
     cleanup: ["intelligence"],
     provider: ["provider"],

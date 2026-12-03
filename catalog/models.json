@@ -1499,7 +1499,10 @@
         "better": "higher",
         "speed": 1,
         "source": "Alibaba's published Qwen2.5 table (MMLU)"
-      }
+      },
+      "also": [
+        "meetings"
+      ]
     },
     {
       "id": "phi-3-mini-4k-instruct",
@@ -1524,7 +1527,10 @@
         "better": "higher",
         "speed": 1,
         "source": "Microsoft's Phi-3 report (MMLU)"
-      }
+      },
+      "also": [
+        "meetings"
+      ]
     },
     {
       "id": "mistral-7b-instruct",
@@ -1553,7 +1559,10 @@
         "better": "higher",
         "speed": 1,
         "source": "Mistral's model card (MMLU)"
-      }
+      },
+      "also": [
+        "meetings"
+      ]
     },
     {
       "id": "whisper-large-v3-turbo",
@@ -1720,7 +1729,10 @@
         "better": "higher",
         "speed": 1,
         "source": "Alibaba's published Qwen2.5 table (MMLU)"
-      }
+      },
+      "also": [
+        "meetings"
+      ]
     },
     {
       "id": "qwen2.5-1.5b-instruct",
@@ -1764,7 +1776,10 @@
         "better": "higher",
         "speed": 1,
         "source": "Alibaba's published Qwen2.5 table (MMLU)"
-      }
+      },
+      "also": [
+        "meetings"
+      ]
     },
     {
       "id": "qwen2.5-3b-instruct",
@@ -1808,7 +1823,10 @@
         "better": "higher",
         "speed": 1,
         "source": "Alibaba's published Qwen2.5 table (MMLU)"
-      }
+      },
+      "also": [
+        "meetings"
+      ]
     },
     {
       "id": "llama-3.2-1b-instruct",
@@ -1840,7 +1858,10 @@
         "better": "higher",
         "speed": 1,
         "source": "Meta's Llama 3.2 model card (MMLU)"
-      }
+      },
+      "also": [
+        "meetings"
+      ]
     },
     {
       "id": "llama-3.2-3b-instruct",
@@ -1872,7 +1893,10 @@
         "better": "higher",
         "speed": 1,
         "source": "Meta's Llama 3.2 model card (MMLU)"
-      }
+      },
+      "also": [
+        "meetings"
+      ]
     },
     {
       "id": "gemma-2-2b-it",
@@ -1897,7 +1921,10 @@
         "better": "higher",
         "speed": 1,
         "source": "Google's Gemma 2 report (MMLU)"
-      }
+      },
+      "also": [
+        "meetings"
+      ]
     },
     {
       "id": "piper-voice-nl-nl-mls",

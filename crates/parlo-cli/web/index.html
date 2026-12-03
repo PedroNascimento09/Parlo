@@ -120,7 +120,7 @@ try {
     <p class="nav-kicker" id="nav-kicker"></p>
     <nav class="rail-sub" id="nav-sub" aria-label="Sections" data-i18n-aria-label="nav.sections" hidden></nav>
     <div class="masthead-foot">
-      <span class="beta-badge" title="Beta build: dictation, translation and captions are tested on one machine and have not been validated by other people.">Beta</span>
+      <a class="beta-badge" href="#settings/advanced/beta" title="Beta build: dictation, translation and captions are tested on one machine and have not been validated by other people.">Beta</a>
       <span class="version" id="status-version"></span>
     </div>
   </div>
@@ -188,14 +188,7 @@ try {
   <p class="crumbs" id="crumbs" aria-label="Path"></p>
 </div>
 
-<section class="beta-note" id="beta-note" aria-labelledby="beta-note-title" hidden>
-  <div class="beta-note-text">
-    <p class="beta-note-kicker" data-i18n="beta.kicker">Early beta</p>
-    <h2 class="beta-note-title" id="beta-note-title" data-i18n="beta.title">Parlo is still an early beta, and it changes every week</h2>
-    <p class="beta-note-copy" data-i18n="beta.copy">Dictation, meetings, voice and translation are built and tested on one machine. Things can still break, and the design keeps moving. Nothing you say leaves this computer.</p>
-  </div>
-  <button class="beta-note-close" id="beta-note-close" type="button" data-i18n="beta.close">Hide this</button>
-</section>
+
 
 <section class="update" id="update" aria-live="polite" hidden>
   <p id="update-text"><span data-i18n="update.availablePrefix">Parlo</span> <strong id="update-version"></strong> <span data-i18n="update.availableSuffix">is available.</span></p>
@@ -1052,6 +1045,31 @@ try {
       <button id="intelligence-test" class="install" type="button" data-i18n="text.Send a test sentence">Send a test sentence</button>
       <p class="settings-note field-wide" id="intelligence-test-note" aria-live="polite"></p>
     </div>
+  </section>
+
+  <section class="settings" id="beta" aria-labelledby="beta-title">
+    <div class="settings-head">
+      <h2 id="beta-title" data-i18n="beta.title">Parlo is still an early beta, and it changes every week</h2>
+      <p class="settings-note" data-i18n="beta.copy">Dictation, meetings, voice and translation are built and tested on one machine. Things can still break, and the design keeps moving. Nothing you say leaves this computer.</p>
+    </div>
+    <dl class="beta-list">
+      <div>
+        <dt data-i18n="beta.done">Working and tested</dt>
+        <dd data-i18n="beta.doneBody">Dictation with the models in Settings, transcripts in Library, dubbing a file, voice packs and the translation packs.</dd>
+      </div>
+      <div>
+        <dt data-i18n="beta.moving">Moving this month</dt>
+        <dd data-i18n="beta.movingBody">Meeting summaries, voice cloning and the shape of these screens. A setting can move to another page between versions.</dd>
+      </div>
+      <div>
+        <dt data-i18n="beta.not">Not on this machine</dt>
+        <dd data-i18n="beta.notBody">A model listed as “not in this build” has no verified download for your computer yet. The list says so instead of failing later.</dd>
+      </div>
+      <div>
+        <dt data-i18n="beta.before">Before you rely on it</dt>
+        <dd data-i18n="beta.beforeBody">Dictate a paragraph in your own language and record a short meeting. If something breaks, the About page names the version to quote.</dd>
+      </div>
+    </dl>
   </section>
 
   <section class="settings" id="about" aria-labelledby="about-title">

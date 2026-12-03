@@ -52,6 +52,7 @@ pub fn as_json() -> String {
                 "latency_ms": optional("latency_ms"),
                 "unit": optional("unit"),
                 "note": optional("note"),
+                "also": optional("also"),
             })
         })
         .collect();
@@ -72,6 +73,52 @@ mod tests {
                 .unwrap_or("");
             assert!(known.contains(&category), "{artifact:?}");
         }
+    }
+
+    #[test]
+    fn every_extra_section_names_a_section_that_exists() {
+        let known = [
+            "dictation",
+            "voice",
+            "translation",
+            "text",
+            "speakers",
+            "meetings",
+        ];
+        for artifact in artifacts() {
+            let Some(also) = artifact.get("also").and_then(|value| value.as_array()) else {
+                continue;
+            };
+            for section in also {
+                let name = section.as_str().unwrap_or("");
+                assert!(
+                    known.contains(&name),
+                    "{name} is not a section of the library"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_meetings_tab_lists_more_than_the_speaker_model() {
+        let entries = as_json();
+        let document: serde_json::Value = serde_json::from_str(&entries).expect("catalog json");
+        let rows = document.as_array().cloned().unwrap_or_default();
+        let listed = rows
+            .iter()
+            .filter(|row| {
+                let category = row.get("category").and_then(|value| value.as_str());
+                let also = row.get("also").and_then(|value| value.as_array());
+                category == Some("speakers")
+                    || also
+                        .map(|list| list.iter().any(|one| one.as_str() == Some("meetings")))
+                        .unwrap_or(false)
+            })
+            .count();
+        assert!(
+            listed > 1,
+            "meetings should offer the summarisers too, found {listed}"
+        );
     }
 
     #[test]
