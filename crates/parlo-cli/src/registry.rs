@@ -1379,4 +1379,88 @@ mod tests {
         assert!(!units.contains(&"parakeet"));
         assert!(!units.contains(&"whisper"));
     }
+
+    fn repo(path: &str) -> String {
+        let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .join(path);
+        std::fs::read_to_string(&file)
+            .unwrap_or_else(|error| panic!("{} could not be read: {error}", file.display()))
+    }
+
+    fn repo_root() -> std::path::PathBuf {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+    }
+
+    #[test]
+    fn every_engine_is_named_and_measured_in_the_docs() {
+        let engines = repo("docs/ENGINES.md").to_lowercase();
+        let benchmarks = repo("docs/BENCHMARKS.md").to_lowercase();
+        let mut missing: Vec<String> = Vec::new();
+        for engine in SYNTHESIS {
+            if !engines.contains(engine.id) {
+                missing.push(format!(
+                    "{} is in the registry and not in docs/ENGINES.md",
+                    engine.id
+                ));
+            }
+            if !benchmarks.contains(engine.id) {
+                missing.push(format!(
+                    "{} has no row in docs/BENCHMARKS.md, and a new engine ships not measured until one exists",
+                    engine.id
+                ));
+            }
+        }
+        assert!(missing.is_empty(), "{}", missing.join("\n"));
+    }
+
+    #[test]
+    fn an_engine_and_its_adapter_folder_never_drift_apart() {
+        let mut missing: Vec<String> = docs_adapters(&repo("docs/ENGINES.md"))
+            .into_iter()
+            .filter(|adapter| {
+                !SYNTHESIS
+                    .iter()
+                    .any(|engine| engine.sidecar.ends_with(adapter.as_str()))
+            })
+            .map(|adapter| {
+                format!("docs/ENGINES.md names engines/{adapter} and no engine declares it")
+            })
+            .collect();
+        for engine in SYNTHESIS {
+            if !repo_root().join(engine.sidecar).is_dir() {
+                missing.push(format!(
+                    "{} names {} and that folder is not in the tree",
+                    engine.id, engine.sidecar
+                ));
+            }
+        }
+        assert!(missing.is_empty(), "{}", missing.join("\n"));
+    }
+
+    fn docs_adapters(docs: &str) -> Vec<String> {
+        let mut adapters: Vec<String> = Vec::new();
+        for (at, _) in docs.match_indices("engines/tts-") {
+            let name: String = docs[at + "engines/".len()..]
+                .chars()
+                .take_while(|character| character.is_ascii_alphanumeric() || *character == '-')
+                .collect();
+            if !adapters.contains(&name) {
+                adapters.push(name);
+            }
+        }
+        adapters
+    }
+
+    #[test]
+    fn an_adapter_the_docs_name_is_found_even_when_no_engine_declares_it() {
+        let found = docs_adapters("it runs in `engines/tts-piper` and `engines/tts-ghost`");
+        assert_eq!(found, vec!["tts-piper", "tts-ghost"]);
+        assert!(SYNTHESIS
+            .iter()
+            .any(|engine| engine.sidecar == "engines/tts-piper"));
+        assert!(!SYNTHESIS
+            .iter()
+            .any(|engine| engine.sidecar == "engines/tts-ghost"));
+    }
 }

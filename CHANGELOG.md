@@ -104,6 +104,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The build fails when an engine drifts out of its own documentation. Every
+  engine in the registry must be named in `docs/ENGINES.md`, carry a row in
+  `docs/BENCHMARKS.md` and point at an adapter folder that exists, and every
+  adapter the document names must be an engine the registry declares, so the
+  engine list and the documents cannot claim different things.
+
 - Stories, audiobooks and dubbing choose a voice by engine and voice instead of
   by name alone. A voice no engine declares is refused before a render starts,
   with the engine and the voice in the sentence, and the Brazilian Piper voice
