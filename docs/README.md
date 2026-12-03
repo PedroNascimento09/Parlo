@@ -12,8 +12,8 @@ release notes under [releases/](releases/).
 | Local API and automation | [API](API.md), [Intelligence](INTELLIGENCE.md), [Plugins](PLUGIN_DEVELOPMENT.md) |
 | How the pieces fit | [Architecture](ARCHITECTURE.md), [Engines](ENGINES.md), [Virtual microphone](VIRTUAL_MIC.md) |
 | Models, languages, quality | [Model manager](MODEL_MANAGER.md), [Model policy](MODEL_POLICY.md), [Model licences](MODEL_LICENSES.md), [Languages](LANGUAGES.md), [Licences](LICENSES.md) |
-| Privacy and security | [Privacy](PRIVACY.md), [Threat model](THREAT-MODEL.md), [Compliance](COMPLIANCE.md), [Code signing policy](CODE_SIGNING_POLICY.md), [Signing readiness](SIGNING_READINESS_CHECKLIST.md), [Windows signing reality](WINDOWS_SIGNING_REALITY.md), [False positives](SECURITY_FALSE_POSITIVE.md), [Store path](MSIX_STORE_PATH.md) |
-| Testing and trying it | [Testing](TESTING.md), [Testers](TESTERS.md), [Release proposal](RELEASE_PROPOSAL.md) |
+| Privacy and security | [Privacy](PRIVACY.md), [Threat model](THREAT-MODEL.md), [Compliance](COMPLIANCE.md), [Code signing policy](CODE_SIGNING_POLICY.md), [Windows signing reality](WINDOWS_SIGNING_REALITY.md), [False positives](SECURITY_FALSE_POSITIVE.md) |
+| Testing and trying it | [Testing](TESTING.md), [Testers](TESTERS.md) |
 | Plan and releases | [Roadmap](ROADMAP.md), [Changelog](../CHANGELOG.md), [Releases](releases/) |
 
 The same version rule applies everywhere: a milestone is a roadmap label,
