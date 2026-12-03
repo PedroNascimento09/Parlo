@@ -615,7 +615,7 @@ def main() -> int:
         separation_note = "Background was not requested."
         if args.keep_background:
             background, separation_mode, separation_note = separation.separate(
-                ffmpeg, args.source, work / "background.wav", work
+                ffmpeg, ffprobe, args.source, work / "background.wav", work, media
             )
             if background is not None:
                 track = np.clip(track + read_wav(background) * BACKGROUND_GAIN, -1.0, 1.0)

@@ -1,11 +1,20 @@
+import importlib.util
+import math
 import subprocess
+import sys
 import wave
 from pathlib import Path
 
 import numpy as np
 
 SAMPLE_RATE = 16_000
+SEPARATOR_RATE = 44_100
 MIN_SIDE_RMS = 0.004
+MODEL = "htdemucs"
+TIMEOUT_FLOOR = 120
+TIMEOUT_PER_SECOND = 6
+TIMEOUT_CEILING = 1800
+DETAIL_LIMIT = 200
 
 
 def write_wav(path: Path, samples: np.ndarray) -> None:
@@ -29,10 +38,48 @@ def center_side(stereo: np.ndarray) -> np.ndarray:
     return np.clip((stereo[:, 0] - stereo[:, 1]) * 0.5, -1.0, 1.0)
 
 
-def separate(ffmpeg: str, source: Path, target: Path, work: Path) -> tuple[Path | None, str, str | None]:
-    if not source.is_file():
-        return None, "ducking", "the source file is missing, so the background was ducked"
-    stereo_path = work / "source-stereo.wav"
+def separator_available() -> bool:
+    return importlib.util.find_spec("demucs") is not None
+
+
+def timeout_for(seconds: float) -> int:
+    if not math.isfinite(seconds) or seconds <= 0:
+        return TIMEOUT_FLOOR
+    return int(min(max(seconds * TIMEOUT_PER_SECOND, TIMEOUT_FLOOR), TIMEOUT_CEILING))
+
+
+def channels(ffprobe: str, source: Path) -> int | None:
+    try:
+        result = subprocess.run(
+            [
+                ffprobe,
+                "-v",
+                "error",
+                "-select_streams",
+                "a:0",
+                "-show_entries",
+                "stream=channels",
+                "-of",
+                "default=nw=1:nk=1",
+                str(source),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return None
+    if result.returncode != 0:
+        return None
+    lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    if not lines:
+        return None
+    try:
+        return int(lines[0])
+    except ValueError:
+        return None
+
+
+def decode(ffmpeg: str, source: Path, target: Path, count: int, rate: int) -> str | None:
     try:
         result = subprocess.run(
             [
@@ -45,35 +92,123 @@ def separate(ffmpeg: str, source: Path, target: Path, work: Path) -> tuple[Path 
                 str(source),
                 "-vn",
                 "-ac",
-                "2",
+                str(count),
                 "-ar",
-                str(SAMPLE_RATE),
+                str(rate),
                 "-c:a",
                 "pcm_s16le",
-                str(stereo_path),
+                str(target),
             ],
             capture_output=True,
             text=True,
         )
     except OSError as error:
-        return None, "ducking", f"the separator could not start: {error}"
+        return f"the separator could not start: {error}"
     if result.returncode != 0:
-        return None, "ducking", "the separator could not read this file, so the background was ducked"
+        return "the separator could not read this file"
+    if not target.is_file() or target.stat().st_size == 0:
+        return "the separator produced no audio"
+    return None
+
+
+def separate_stems(
+    ffmpeg: str, source: Path, target: Path, work: Path, seconds: float
+) -> tuple[Path | None, str]:
+    limit = timeout_for(seconds)
+    out = work / "separated"
+    try:
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "demucs",
+                "--two-stems",
+                "vocals",
+                "-n",
+                MODEL,
+                "-o",
+                str(out),
+                str(source),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=limit,
+        )
+    except subprocess.TimeoutExpired:
+        return None, f"the separator took longer than {limit} s"
+    except OSError as error:
+        return None, f"the separator could not start: {error}"
+    if result.returncode != 0:
+        lines = [line.strip() for line in result.stderr.splitlines() if line.strip()]
+        detail = lines[-1][:DETAIL_LIMIT] if lines else f"status {result.returncode}"
+        return None, f"the separator failed: {detail}"
+    stem = out / MODEL / source.stem / "no_vocals.wav"
+    if not stem.is_file():
+        return None, "the separator produced no background track"
+    failure = decode(ffmpeg, stem, target, 1, SAMPLE_RATE)
+    if failure:
+        return None, failure
+    return target, f"The {MODEL} separator removed the voice and kept the music."
+
+
+def ducked(reason: str) -> tuple[None, str, str]:
+    return None, "ducking", f"{reason}, so the background was ducked"
+
+
+def fallback(
+    ffmpeg: str,
+    source_channels: int | None,
+    source: Path,
+    target: Path,
+    work: Path,
+    reason: str,
+) -> tuple[Path | None, str, str]:
+    if source_channels == 1:
+        return ducked(f"{reason}, and the source is mono")
+    stereo_path = work / "source-stereo.wav"
+    failure = decode(ffmpeg, source, stereo_path, 2, SAMPLE_RATE)
+    if failure:
+        return ducked(f"{reason}, and {failure}")
     try:
         stereo = read_stereo(stereo_path)
     except (OSError, wave.Error):
-        return None, "ducking", "the separator could not inspect this file, so the background was ducked"
+        return ducked(f"{reason}, and the stereo track could not be read")
     if stereo is None or len(stereo) == 0:
-        return None, "ducking", "the source is mono, so the original speech could not be separated"
+        return ducked(f"{reason}, and the source is mono")
     side = center_side(stereo)
     mid = (stereo[:, 0] + stereo[:, 1]) * 0.5
     side_rms = float(np.sqrt(np.mean(side * side)))
     mid_rms = float(np.sqrt(np.mean(mid * mid)))
     if side_rms < max(MIN_SIDE_RMS, mid_rms * 0.05):
-        return (
-            None,
-            "ducking",
-            "the stereo channels carry the same signal, so separation would remove the music too",
+        return ducked(
+            f"{reason}, and the stereo channels carry the same signal, "
+            "so separation would remove the music too"
         )
     write_wav(target, np.clip(side * 2.0, -1.0, 1.0))
-    return target, "center", "Center speech was removed; the stereo music is kept."
+    return target, "center", f"{reason}, so the stereo centre was cut instead."
+
+
+def separate(
+    ffmpeg: str,
+    ffprobe: str,
+    source: Path,
+    target: Path,
+    work: Path,
+    seconds: float = 0.0,
+) -> tuple[Path | None, str, str | None]:
+    if not source.is_file():
+        return None, "ducking", "the source file is missing, so the background was ducked"
+    count = channels(ffprobe, source)
+    if separator_available():
+        wide = work / "source-wide.wav"
+        failure = decode(ffmpeg, source, wide, 2, SEPARATOR_RATE)
+        if failure:
+            reason = failure
+        else:
+            background, note = separate_stems(ffmpeg, wide, target, work, seconds)
+            if background is not None:
+                return background, "stems", note
+            reason = note
+    else:
+        reason = "the separator is not installed"
+    return fallback(ffmpeg, count, source, target, work, reason)
