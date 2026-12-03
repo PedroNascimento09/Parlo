@@ -31,7 +31,7 @@ It also translates what you say, shows captions, keeps a meeting and dubs a file
 </p>
 
 <p align="center">
-  <sub><b>Settings</b>, dark theme. Seven tabs, and the options a first session does not need stay folded away. Light and dark share the same paper, ink and highlighter, so the window does not change character at night.</sub>
+  <sub><b>Settings</b>, dark theme. Nine tabs, and the options a first session does not need stay folded away. Light and dark share the same paper, ink and highlighter, so the window does not change character at night.</sub>
 </p>
 
 <p align="center">

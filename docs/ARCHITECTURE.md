@@ -69,7 +69,7 @@ These are real and should be fixed before a 1.0 release:
 
 ## Frontend: the app.js split, planned not started
 
-`crates/parlo-cli/web/app.js` is one 9 000-line classic script: top-level, no modules, shared global scope, 278 functions and 210 listeners. Splitting it is deferred, deliberately, until a browser pass exists, for three measured reasons:
+`crates/parlo-cli/web/app.js` is one 10 154-line classic script: top-level, no modules, shared global scope, 314 functions and 215 listeners. Splitting it is deferred, deliberately, until a browser pass exists, for three measured reasons:
 
 - Eleven test files read `app.js` as text (`interface.rs`, the Node suite, the serve tests) and slice named functions out of the source. A split must move those readers to a concatenated view of the new files or the suite goes red for the wrong reason.
 - A per-file `node --check` cannot see a duplicate top-level `const` across two classic scripts sharing one global scope; that collision breaks the page at runtime with no signal in CI today.
