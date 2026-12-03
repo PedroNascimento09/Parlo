@@ -10,6 +10,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `parlo voice say` reads a sentence or a `--script` file aloud into a wave file
+  through Pocket TTS, which needs no account and runs on the processor: 4.24 s of
+  Portuguese at 24 kHz from 1.78 s of load and 5.66 s of generation on this
+  machine. The audio is measured before it takes its name, a rejected run leaves
+  no file behind, and a failure names what is missing. With `--profile` the
+  profile chooses the language and the command records that cloning was skipped
+  because its weights are gated on Hugging Face.
+
 - `parlo voice record` keeps a voice profile from a recording instead of a
   database: the reference is measured before it is saved (one channel, 16 to
   48 kHz, 10 to 30 seconds, no more than 1% of samples at full scale, no gap

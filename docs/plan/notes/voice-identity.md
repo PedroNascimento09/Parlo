@@ -78,6 +78,57 @@ cloning weights need a Hugging Face login. A machine without that login still
 speaks; it just cannot speak with a profile, and the app has to say so where a
 profile is played instead of failing at the last moment.
 
+## Narration, 3 December 2026
+
+`parlo voice say` reads text or a `--script` file into a wave file through
+Pocket TTS with one of the catalogue voices, and the engine sits behind
+`narration::Engine` so the gated cloning path can be added without touching the
+call site. The trait takes a `Request` (text, language, optional voice, optional
+profile, optional reference) and writes to the path it is given; `narrate` owns
+the guarantees around it: it writes to a hidden part file, parses what came back,
+measuring it before it is allowed to take the real name, and removes the part
+file on any rejection. The Python bridge (`engines/tts-pocket/say.py`) answers
+one JSON line with the timings and the voice it used, or one with an error code
+and a sentence.
+
+What the run does and says:
+
+- The language comes from `--language`, or from the profile when `--profile`
+  names one; the voice is the catalogue default for that language (rafael for
+  Portuguese, estelle for French, giovanni for Italian, lola for Spanish,
+  juergen for German, daan for Dutch, alba otherwise) unless `--voice` overrides
+  it.
+- The produced audio is measured, not assumed: at least 0.5 s, no longer than an
+  hour, a peak of at least 0.05, and a voice in at least 30% of the 20 ms frames.
+  A failure there deletes the part file and writes nothing under the name asked
+  for.
+- Every rejection names what is missing: no interpreter with `pocket-tts`, no
+  model for that language, a voice outside the catalogue, no such profile.
+- A profile that asked for cloning says so: the command prints, and writes into
+  the `.json` beside the wave, that the voice cloning weights are gated on
+  `huggingface.co/kyutai/pocket-tts` and were not accepted, so a catalogue voice
+  read the text instead.
+
+Measured here on Windows 11, 12 cores, no GPU, `pocket-tts` 4.0.1, the Portuguese
+model, no Hugging Face login:
+
+| Run | Text | Model load | Generate | Audio | Real time factor |
+|---|---|---|---|---|---|
+| 1 | 71 characters, Portuguese | 1.78 s | 5.66 s | 4.24 s | 1.34 |
+| 2 | the same text through a profile | 1.45 s | 4.26 s | 2.40 s | 1.78 |
+| 3 | 70 characters from `--script`, no `--language` so the configured English was used, first English run | 16.05 s | 8.15 s | 4.72 s | 1.73 |
+| 4 | 54 characters, Portuguese | 1.71 s | 5.83 s | 3.28 s | 1.78 |
+
+The audio is 24 kHz mono, the loudest sample between 0.28 and 0.48, and speech in
+70 to 79% of the frames. Conditioning a catalogue voice costs almost nothing
+(0.002 s) because its state ships with the model; the standalone probe that took
+3.27 s was paying for a download.
+
+Deliberately deferred: cloning. It needs the maintainer to accept the terms on
+Hugging Face and log in, and `say.py` refuses a reference with a sentence that
+says exactly that instead of pretending. There is no synthetic marker in the
+wave file itself and no app surface yet; both belong with the cloning path.
+
 ## What comes next in the phase
 
 1. A cloning engine behind the P1 registry, picked on licence, CPU cost and

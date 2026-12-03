@@ -50,6 +50,7 @@ mod mcp;
 mod meeting;
 mod mic;
 mod models;
+mod narration;
 #[cfg(test)]
 mod network;
 mod notes;
@@ -156,6 +157,9 @@ fn print_help() {
     );
     println!(
         "  voice record|check|profiles|forget  keep a voice from a recording, measure one, list them, delete one"
+    );
+    println!(
+        "  voice say <text|--script FILE>   read it aloud into a wave file through Pocket TTS"
     );
     println!(
         "  voice design|presets|remove      keep a starting voice from words, list it, or remove it"

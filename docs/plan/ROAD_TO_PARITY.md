@@ -393,16 +393,27 @@ Done:
   failed. Ten tests cover the six checks, the store, a duplicate name, a missing
   consent, and a portrait that is not a picture.
 
+- Narration exists: `parlo voice say` reads a sentence or a `--script` file
+  through Pocket TTS into a wave file, behind a `narration::Engine` seam so the
+  cloning path can land later without touching the call site. The audio is
+  measured before it takes its name (0.5 s minimum, a peak above 0.05, a voice
+  in 30% of the frames) and a rejected run leaves no file behind. Failures name
+  what is missing: no interpreter with `pocket-tts`, no model for the language,
+  a voice outside the catalogue, no such profile. Measured here without a
+  Hugging Face login: 4.24 s of Portuguese at 24 kHz from 1.78 s of load and
+  5.66 s of generation, 1.34 times real time.
+- A profile is honoured for the language of the narration, and when one is named
+  the command and the `.json` beside the wave both record that cloning was
+  skipped because the gated weights were not accepted.
+
 Still open in this phase:
 
-- The cloning engine. Pocket TTS is the choice on evidence, measured here at a
-  2.456 real time factor for Portuguese at 24 kHz and measured at 1.54 s to load
-  and 3.27 s to condition a built in voice, with MIT code and CC-BY-4.0 weights.
-  Its voice cloning weights are gated on Hugging Face and need the maintainer to
-  accept the terms and log in, so profiles cannot speak yet: the engine with its
-  catalog voices comes first, and the profile path follows that login.
+- Cloning itself. Pocket TTS is still the choice, but its voice cloning weights
+  are gated on Hugging Face and need the maintainer to accept the terms and log
+  in; that is a decision only the maintainer can make, and the run states the
+  reason instead of guessing.
 - Nothing lists a profile beside the built in voices yet, the app has no surface
-  for any of it, and the synthetic marker on export lands with the engine.
+  for any of it, and the synthetic marker on export lands with the cloning path.
 
 
 ### P4 status, 3 December 2026

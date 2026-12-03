@@ -217,6 +217,7 @@ pub fn command(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("design") => create(&root, &args[1..]),
         Some("record") => record(&root, &args[1..]),
+        Some("say") => say(&root, &args[1..]),
         Some("check") => {
             let path = args
                 .get(1)
@@ -369,6 +370,132 @@ fn record(root: &Path, args: &[String]) -> Result<(), String> {
         "the reference is kept in {} and the consent is written with it",
         profile.id
     );
+    Ok(())
+}
+
+fn say(root: &Path, args: &[String]) -> Result<(), String> {
+    let mut text = String::new();
+    let mut script = None;
+    let mut profile = None;
+    let mut voice = None;
+    let mut language = None;
+    let mut out = PathBuf::from("narration.wav");
+    let mut index = 0;
+    while index < args.len() {
+        let argument = args[index].as_str();
+        match argument {
+            "--script" | "--profile" | "--voice" | "--language" | "--out" => {
+                let value = args
+                    .get(index + 1)
+                    .ok_or_else(|| format!("{argument} needs a value"))?;
+                match argument {
+                    "--script" => script = Some(PathBuf::from(value)),
+                    "--profile" => profile = Some(value.clone()),
+                    "--voice" => voice = Some(value.clone()),
+                    "--language" => language = Some(value.clone()),
+                    _ => out = PathBuf::from(value),
+                }
+                index += 2;
+            }
+            other if other.starts_with("--") => {
+                return Err(format!(
+                    "there is no {other} flag; say takes --script, --profile, --voice, --language and --out"
+                ))
+            }
+            other => {
+                if !text.is_empty() {
+                    return Err("a narration takes one piece of text, or --script FILE".to_string());
+                }
+                text = other.to_string();
+                index += 1;
+            }
+        }
+    }
+    let body = match (script.as_deref(), text.is_empty()) {
+        (Some(path), _) => fs::read_to_string(path)
+            .map_err(|error| format!("cannot read {}: {error}", path.display()))?,
+        (None, false) => text,
+        (None, true) => {
+            return Err(
+                "say what to read, as parlo voice say \"uma frase\" or parlo voice say --script notes.txt"
+                    .to_string(),
+            )
+        }
+    };
+    let (language, profile_name) = match profile {
+        Some(name) => {
+            let wanted = name.trim().to_lowercase();
+            let held = crate::profiles::load(root)?
+                .into_iter()
+                .find(|profile| profile.id == wanted || profile.name.to_lowercase() == wanted)
+                .ok_or_else(|| {
+                    format!(
+                        "there is no voice profile called \"{name}\"; parlo voice profiles lists them"
+                    )
+                })?;
+            (held.language, Some(held.name))
+        }
+        None => (language.unwrap_or_else(|| crate::config::load().from), None),
+    };
+    let request = crate::narration::Request {
+        text: body,
+        language: language.clone(),
+        voice: voice.clone(),
+        profile: profile_name.clone(),
+        reference: None,
+    };
+    use crate::narration::Engine as _;
+
+    let engine = crate::narration::Pocket;
+    let summary = crate::narration::narrate(&engine, &request, &out)?;
+    println!(
+        "voice {} for {language} through {}",
+        summary.voice,
+        engine.name()
+    );
+    println!(
+        "loaded the model in {:.2} s, conditioned the voice in {:.2} s, generated in {:.2} s",
+        summary.timing.load, summary.timing.condition, summary.timing.generate
+    );
+    println!(
+        "wrote {} ({:.2} s at {} Hz, loudest sample {:.2}, speech in {:.0}% of it)",
+        out.display(),
+        summary.seconds,
+        summary.rate,
+        summary.peak,
+        summary.speech * 100.0
+    );
+    let cloning = match &profile_name {
+        Some(name) => {
+            println!(
+                "profile \"{name}\" chose the language; {}",
+                crate::narration::skipped_cloning()
+            );
+            crate::narration::skipped_cloning().to_string()
+        }
+        None => String::new(),
+    };
+    let metadata = serde_json::json!({
+        "engine": engine.name(),
+        "voice": summary.voice,
+        "language": language,
+        "profile": profile_name,
+        "cloning": cloning,
+        "seconds": summary.seconds,
+        "rate": summary.rate,
+        "peak": summary.peak,
+        "speech": summary.speech,
+        "load": summary.timing.load,
+        "condition": summary.timing.condition,
+        "generate": summary.timing.generate,
+    });
+    let sidecar = out.with_extension("json");
+    fs::write(
+        &sidecar,
+        serde_json::to_string_pretty(&metadata).unwrap_or_else(|_| metadata.to_string()),
+    )
+    .map_err(|error| format!("cannot write {}: {error}", sidecar.display()))?;
+    println!("the run is written beside it in {}", sidecar.display());
     Ok(())
 }
 
