@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "Een fragment maakt van een korte zin een langere tekst, zoals je afsluiting.",
   "vocabulary.empty": "Nog niets hier. Voeg een naam toe die Parlo nog verkeerd schrijft, of een fragment voor een langere zin.",
   "vocabulary.count": "{count} op deze computer.",
-  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer."
+  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "text.Paste the whole link, starting with http or https.": "Plak de hele link, beginnend met http of https.",
+  "text.Only http and https links can be dubbed.": "Alleen http- en https-links kunnen worden gedubd.",
+  "text.{clock} of audio": "{clock} audio",
+  "text.Speaker": "Spreker",
+  "text.Pace": "Tempo",
+  "text.The render stopped before it finished.": "Het renderen stopte voordat het klaar was.",
+  "text.The finished render is missing its file.": "Het bestand van de afgeronde render ontbreekt."
 }

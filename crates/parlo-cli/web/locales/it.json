@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "Uno snippet trasforma una frase breve in un testo più lungo, come la tua chiusura.",
   "vocabulary.empty": "Ancora niente qui. Aggiungi un nome che Parlo sbaglia ancora, o uno snippet che vale una frase più lunga.",
   "vocabulary.count": "{count} su questo computer.",
-  "island.firstLoad": "Il primo dettato dopo l'avvio carica il motore, quindi può richiedere qualche secondo in più."
+  "island.firstLoad": "Il primo dettato dopo l'avvio carica il motore, quindi può richiedere qualche secondo in più.",
+  "text.Paste the whole link, starting with http or https.": "Incolla il link completo, a partire da http o https.",
+  "text.Only http and https links can be dubbed.": "Si possono doppiare solo link http e https.",
+  "text.{clock} of audio": "{clock} di audio",
+  "text.Speaker": "Parlante",
+  "text.Pace": "Ritmo",
+  "text.The render stopped before it finished.": "Il rendering si è fermato prima di finire.",
+  "text.The finished render is missing its file.": "Manca il file del rendering finito."
 }

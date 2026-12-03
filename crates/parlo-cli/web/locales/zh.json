@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "片段会把一个短句变成更长的文字，比如你的落款。",
   "vocabulary.empty": "这里还是空的。添加一个 Parlo 总写错的名字，或一段代表更长句子的片段。",
   "vocabulary.count": "这台电脑上有 {count}。",
-  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer."
+  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "text.Paste the whole link, starting with http or https.": "请粘贴完整链接，以 http 或 https 开头。",
+  "text.Only http and https links can be dubbed.": "只能配音 http 和 https 链接。",
+  "text.{clock} of audio": "音频 {clock}",
+  "text.Speaker": "说话人",
+  "text.Pace": "语速",
+  "text.The render stopped before it finished.": "渲染在完成前停止。",
+  "text.The finished render is missing its file.": "缺少已完成渲染的文件。"
 }

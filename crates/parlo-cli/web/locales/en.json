@@ -1448,5 +1448,12 @@
   "beta.not": "Not on this machine",
   "beta.notBody": "A model listed as “not in this build” has no verified download for your computer yet. The list says so instead of failing later.",
   "beta.before": "Before you rely on it",
-  "beta.beforeBody": "Dictate a paragraph in your own language and record a short meeting. If something breaks, the About page names the version to quote."
+  "beta.beforeBody": "Dictate a paragraph in your own language and record a short meeting. If something breaks, the About page names the version to quote.",
+  "text.Paste the whole link, starting with http or https.": "Paste the whole link, starting with http or https.",
+  "text.Only http and https links can be dubbed.": "Only http and https links can be dubbed.",
+  "text.{clock} of audio": "{clock} of audio",
+  "text.Speaker": "Speaker",
+  "text.Pace": "Pace",
+  "text.The render stopped before it finished.": "The render stopped before it finished.",
+  "text.The finished render is missing its file.": "The finished render is missing its file."
 }

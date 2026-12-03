@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "Un extrait transforme une phrase courte en un texte plus long, comme votre formule de politesse.",
   "vocabulary.empty": "Rien ici pour l'instant. Ajoutez un nom que Parlo se trompe encore à écrire, ou un extrait qui vaut une phrase plus longue.",
   "vocabulary.count": "{count} sur cet ordinateur.",
-  "island.firstLoad": "La première dictée après le démarrage charge le moteur, elle peut donc prendre quelques secondes de plus."
+  "island.firstLoad": "La première dictée après le démarrage charge le moteur, elle peut donc prendre quelques secondes de plus.",
+  "text.Paste the whole link, starting with http or https.": "Collez le lien complet, en commençant par http ou https.",
+  "text.Only http and https links can be dubbed.": "Seuls les liens http et https peuvent être doublés.",
+  "text.{clock} of audio": "{clock} d’audio",
+  "text.Speaker": "Locuteur",
+  "text.Pace": "Rythme",
+  "text.The render stopped before it finished.": "Le rendu s’est arrêté avant la fin.",
+  "text.The finished render is missing its file.": "Il manque le fichier du rendu terminé."
 }

@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "Un fragment transformă o frază scurtă într-un text mai lung, ca semnătura ta.",
   "vocabulary.empty": "Încă nimic aici. Adaugă un nume pe care Parlo îl scrie greșit sau un fragment pentru o frază mai lungă.",
   "vocabulary.count": "{count} pe acest computer.",
-  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer."
+  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "text.Paste the whole link, starting with http or https.": "Lipește linkul întreg, care începe cu http sau https.",
+  "text.Only http and https links can be dubbed.": "Se pot dubla doar linkuri http și https.",
+  "text.{clock} of audio": "{clock} de audio",
+  "text.Speaker": "Vorbitor",
+  "text.Pace": "Ritm",
+  "text.The render stopped before it finished.": "Randarea s-a oprit înainte de final.",
+  "text.The finished render is missing its file.": "Lipsește fișierul randării terminate."
 }

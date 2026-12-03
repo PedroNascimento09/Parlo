@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "Um trecho transforma uma frase curta num texto mais longo, como a tua despedida.",
   "vocabulary.empty": "Ainda nada aqui. Adiciona um nome que o Parlo continua a errar, ou um trecho que vale por uma frase maior.",
   "vocabulary.count": "{count} neste computador.",
-  "island.firstLoad": "O primeiro ditado depois de arrancar carrega o motor, por isso pode demorar mais uns segundos."
+  "island.firstLoad": "O primeiro ditado depois de arrancar carrega o motor, por isso pode demorar mais uns segundos.",
+  "text.Paste the whole link, starting with http or https.": "Cola a ligação completa, a começar por http ou https.",
+  "text.Only http and https links can be dubbed.": "Só é possível dobrar ligações http e https.",
+  "text.{clock} of audio": "{clock} de áudio",
+  "text.Speaker": "Orador",
+  "text.Pace": "Ritmo",
+  "text.The render stopped before it finished.": "A renderização parou antes de terminar.",
+  "text.The finished render is missing its file.": "Falta o ficheiro da renderização terminada."
 }

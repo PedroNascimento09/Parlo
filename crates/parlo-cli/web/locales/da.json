@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "Et uddrag gør en kort sætning til en længere tekst, som din afslutning.",
   "vocabulary.empty": "Intet her endnu. Tilføj et navn, Parlo stadig skriver forkert, eller et uddrag for en længere sætning.",
   "vocabulary.count": "{count} på denne computer.",
-  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer."
+  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "text.Paste the whole link, starting with http or https.": "Indsæt hele linket, der starter med http eller https.",
+  "text.Only http and https links can be dubbed.": "Kun http- og https-links kan dubbes.",
+  "text.{clock} of audio": "{clock} lyd",
+  "text.Speaker": "Taler",
+  "text.Pace": "Tempo",
+  "text.The render stopped before it finished.": "Renderingen stoppede, før den blev færdig.",
+  "text.The finished render is missing its file.": "Den færdige renderings fil mangler."
 }

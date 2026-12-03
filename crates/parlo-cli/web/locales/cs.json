@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "Úryvek promění krátkou frázi v delší text, třeba váš podpis.",
   "vocabulary.empty": "Zatím tu nic není. Přidejte jméno, které Parlo pořád píše špatně, nebo úryvek za delší větu.",
   "vocabulary.count": "{count} na tomto počítači.",
-  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer."
+  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "text.Paste the whole link, starting with http or https.": "Vložte celý odkaz, který začíná na http nebo https.",
+  "text.Only http and https links can be dubbed.": "Dabovat lze jen odkazy http a https.",
+  "text.{clock} of audio": "{clock} zvuku",
+  "text.Speaker": "Mluvčí",
+  "text.Pace": "Tempo",
+  "text.The render stopped before it finished.": "Vykreslování se zastavilo před dokončením.",
+  "text.The finished render is missing its file.": "Chybí soubor hotového vykreslení."
 }

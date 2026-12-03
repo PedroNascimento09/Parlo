@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "يحوّل المقطع عبارة قصيرة إلى نص أطول، مثل توقيعك.",
   "vocabulary.empty": "لا شيء هنا بعد. أضف اسمًا يخطئ بارلو في كتابته، أو مقطعًا يمثل جملة أطول.",
   "vocabulary.count": "{count} على هذا الكمبيوتر.",
-  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer."
+  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "text.Paste the whole link, starting with http or https.": "الصق الرابط كاملًا، بدءًا من http أو https.",
+  "text.Only http and https links can be dubbed.": "لا يمكن دبلجة روابط http و https فقط.",
+  "text.{clock} of audio": "صوت {clock}",
+  "text.Speaker": "المتحدث",
+  "text.Pace": "السرعة",
+  "text.The render stopped before it finished.": "توقف التصيير قبل أن يكتمل.",
+  "text.The finished render is missing its file.": "ملف التصيير المكتمل مفقود."
 }

@@ -748,7 +748,9 @@ async function finish() {
       body: wav,
     });
     if (response.status === 401) {
-      throw new Error("Parlo lost the connection to its engine. Close Parlo and open it again.");
+      throw new Error(
+        tx("Parlo lost the connection to its engine. Close Parlo and open it again."),
+      );
     }
     if (!response.ok) {
       const detail = await response.json().catch(() => ({}));
@@ -2061,6 +2063,10 @@ function t(key, fallback, values = {}) {
   return text;
 }
 
+function tx(english, values = {}) {
+  return t("text." + english, english, values);
+}
+
 function statusWord(value) {
   const keys = {
     ready: "common.ready",
@@ -2248,7 +2254,7 @@ async function saveSettings() {
     return;
   }
   if (dubbing) {
-    showError("Wait for the file to finish dubbing before changing the languages.");
+    showError(tx("Wait for the file to finish dubbing before changing the languages."));
     return;
   }
 
@@ -2286,7 +2292,9 @@ async function saveSettings() {
     });
     const detail = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      throw new Error("Parlo lost the connection to its engine. Close Parlo and open it again.");
+      throw new Error(
+        tx("Parlo lost the connection to its engine. Close Parlo and open it again."),
+      );
     }
     if (!response.ok) {
       throw new Error(detail.error || "Parlo could not change the languages.");
@@ -2714,12 +2722,17 @@ function chooseFile(file) {
 
 function describeDubError(detail) {
   if (/ffmpeg/i.test(detail || "")) {
-    return "This machine is missing ffmpeg, the tool Parlo uses to read video. Install ffmpeg, then try again.";
+    return tx(
+      "This machine is missing ffmpeg, the tool Parlo uses to read video. Install ffmpeg, then try again.",
+    );
   }
   if (/no speech/i.test(detail || "")) {
-    return "No speech was found in that file, so there was nothing to dub.";
+    return tx("No speech was found in that file, so there was nothing to dub.");
   }
-  return detail || "The file could not be dubbed. Check that the models are installed and try again.";
+  return (
+    detail ||
+    tx("The file could not be dubbed. Check that the models are installed and try again.")
+  );
 }
 
 function showDub(result) {
@@ -2751,9 +2764,9 @@ function showDub(result) {
   dubExports.hidden = dubExports.childElementCount === 0;
   if (result.separation && result.separation !== "off") {
     dubSeparation.hidden = false;
+    const note = result.separation_note || tx("The background was kept.");
     dubSeparation.textContent =
-      (result.separation === "ducking" ? "Degraded: " : "") +
-      (result.separation_note || "The background was kept.");
+      result.separation === "ducking" ? tx("Degraded: {note}", { note }) : note;
   } else {
     dubSeparation.hidden = true;
   }
@@ -2770,11 +2783,11 @@ function showDub(result) {
   dubCurrentId = result.id || "";
   renderDubRetry(result.id || "", retryable.length);
   dubCount.textContent =
-    lines.length +
-    (lines.length === 1 ? " line" : " lines") +
+    t(lines.length === 1 ? "dub.lineOne" : "dub.lineMany", "{count} lines", {
+      count: lines.length,
+    }) +
     " · " +
-    formatClock(result.seconds) +
-    " of audio" +
+    tx("{clock} of audio", { clock: formatClock(result.seconds) }) +
     (result.to ? " · " + languageName(result.to) : "") +
     (result.timing && result.timing !== "natural"
       ? " · " + t("timing." + result.timing, TIMING_NAMES[result.timing] || result.timing)
@@ -2794,10 +2807,14 @@ function showDub(result) {
     translated.className = "dub-translated";
     translated.textContent =
       line.translated ||
-      (line.failed ? "This line failed." : line.skipped ? "This line is skipped." : "");
+      (line.failed
+        ? tx("This line failed.")
+        : line.skipped
+          ? tx("This line is skipped.")
+          : "");
     if (line.translated) {
       const listen = listenButton(line.translated);
-      listen.title = "Hear this dubbed line aloud";
+      listen.title = tx("Hear this dubbed line aloud");
       translated.append(document.createTextNode(" "), listen);
     }
     const source = document.createElement("p");
@@ -2820,8 +2837,10 @@ function showDub(result) {
       const reason = document.createElement("p");
       reason.className = "dub-source";
       reason.textContent = line.failed
-        ? "Failed: " + (line.failure || t("dub.lineFailed", "the engine could not render it"))
-        : "Skipped. Retry it to put the line back.";
+        ? tx("Failed: {reason}", {
+            reason: line.failure || t("dub.lineFailed", "the engine could not render it"),
+          })
+        : tx("Skipped. Retry it to put the line back.");
       body.append(reason);
     }
     if ((line.issues || []).length || line.failed || line.skipped) {
@@ -2929,11 +2948,13 @@ async function retryFlagged(button) {
 
 async function lineAction(action, dubId, lineId, button) {
   if (!dubId || !lineId) {
-    setDubStatus("This line cannot be changed.");
+    setDubStatus(tx("This line cannot be changed."));
     return;
   }
   button.disabled = true;
-  setDubStatus(action === "retry" ? "Retrying this line…" : "Skipping this line…");
+  setDubStatus(
+    action === "retry" ? tx("Retrying this line…") : tx("Skipping this line…"),
+  );
   try {
     const response = await fetch(
       "/dub/" + encodeURIComponent(dubId) + "/" + action,
@@ -2947,13 +2968,13 @@ async function lineAction(action, dubId, lineId, button) {
     );
     const detail = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(detail.error || "That line could not be changed.");
+      throw new Error(detail.error || tx("That line could not be changed."));
     }
     showDub(detail);
-    setDubStatus(action === "retry" ? "Line retried." : "Line skipped.");
+    setDubStatus(action === "retry" ? tx("Line retried.") : tx("Line skipped."));
   } catch (failure) {
     setDubStatus("");
-    showError(failure.message || "That line could not be changed.");
+    showError(failure.message || tx("That line could not be changed."));
   } finally {
     button.disabled = false;
   }
@@ -2962,7 +2983,7 @@ async function lineAction(action, dubId, lineId, button) {
 function jumpIssue(direction) {
   const items = Array.from(dubLines.querySelectorAll(".dub-line.issue"));
   if (items.length === 0) {
-    setDubStatus("There are no issues to jump to.");
+    setDubStatus(tx("There are no issues to jump to."));
     return;
   }
   issueCursor = (issueCursor + direction + items.length) % items.length;
@@ -3051,7 +3072,8 @@ function showProject(project) {
     for (const voice of voices) {
       const option = document.createElement("option");
       option.value = voice.id;
-      option.textContent = voice.name + (voice.installed ? "" : " · not installed");
+      option.textContent =
+        voice.name + (voice.installed ? "" : " · " + t("common.notInstalled", "not installed"));
       select.append(option);
     }
     select.value = voices.some((voice) => voice.id === selected) ? selected : "";
@@ -3066,7 +3088,7 @@ function showProject(project) {
     const name = document.createElement("span");
     name.className = "dub-cast-name";
     name.textContent = speaker;
-    const select = voiceSelect(cast[speaker], "No voice yet");
+    const select = voiceSelect(cast[speaker], tx("No voice yet"));
     select.classList.add("dub-cast-voice");
     row.append(name, select);
     dubCastRows.append(row);
@@ -3094,19 +3116,19 @@ function showProject(project) {
     end.min = "0";
     end.required = true;
     end.value = ((line.end_ms || 0) / 1000).toFixed(3);
-    times.append(field("Start (s)", start), field("End (s)", end));
+    times.append(field(tx("Start (s)"), start), field(tx("End (s)"), end));
     const speaker = document.createElement("input");
     speaker.className = "dub-input dub-speaker";
     speaker.type = "text";
     speaker.maxLength = 120;
-    speaker.placeholder = "Optional";
+    speaker.placeholder = tx("Optional");
     speaker.value = line.speaker || "";
     const pace = document.createElement("select");
     pace.className = "dub-input dub-pace";
     for (const [value, label] of [
-      ["0.9", "Slower"],
-      ["1", "Natural"],
-      ["1.1", "Faster"],
+      ["0.9", tx("Slower")],
+      ["1", tx("Natural")],
+      ["1.1", tx("Faster")],
     ]) {
       const option = document.createElement("option");
       option.value = value;
@@ -3121,10 +3143,10 @@ function showProject(project) {
     text.value = line.source_text || "";
     body.append(
       times,
-      field("Speaker", speaker),
-      field("Voice", voiceSelect(line.voice_id, "Speaker voice")),
-      field("Pace", pace),
-      field("Text", text)
+      field(tx("Speaker"), speaker),
+      field(tx("Voice"), voiceSelect(line.voice_id, tx("Speaker voice"))),
+      field(tx("Pace"), pace),
+      field(tx("Text"), text)
     );
     const revisions = Array.isArray(line.revisions) ? line.revisions : [];
     if (revisions.length) {
@@ -3132,12 +3154,12 @@ function showProject(project) {
       history.className = "dub-history";
       revisions.forEach((text, index) => {
         const stored = document.createElement("li");
-        stored.textContent = "Version " + (index + 1) + ": " + text;
+        stored.textContent = tx("Version {number}: {text}", { number: index + 1, text });
         history.append(stored);
       });
       const current = document.createElement("p");
       current.className = "dub-original";
-      current.textContent = "Current: " + (line.source_text || "");
+      current.textContent = tx("Current: ") + (line.source_text || "");
       body.append(history, current);
     }
 
@@ -3204,7 +3226,7 @@ async function openProject(id) {
   });
   const detail = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(detail.error || "The project could not be opened.");
+    throw new Error(detail.error || tx("The project could not be opened."));
   }
   showProject(detail);
   document.getElementById("dub").scrollIntoView({ block: "start" });
@@ -3214,7 +3236,7 @@ async function recoverProject(id, button) {
   const label = button.textContent;
   button.disabled = true;
   button.textContent = t("text.Recovering…", "Recovering…");
-  setDubStatus("Recovering the project from the saved source.");
+  setDubStatus(tx("Recovering the project from the saved source."));
   try {
     const response = await fetch("/dub/project/" + encodeURIComponent(id) + "/recover", {
       method: "POST",
@@ -3222,15 +3244,15 @@ async function recoverProject(id, button) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(result.error || "The project could not be recovered.");
+      throw new Error(result.error || tx("The project could not be recovered."));
     }
     await openProject(id);
     showDub(result);
-    setDubStatus("Recovered. The exports are ready again.");
+    setDubStatus(tx("Recovered. The exports are ready again."));
     await loadDubProjects();
   } catch (failure) {
     setDubStatus("");
-    showError(failure.message || "The project could not be recovered.");
+    showError(failure.message || tx("The project could not be recovered."));
   } finally {
     button.disabled = false;
     button.textContent = label;
@@ -3253,7 +3275,7 @@ async function removeProject(project) {
   });
   const detail = await response.json().catch(() => ({}));
   if (!response.ok) {
-    showError(detail.error || "The project could not be removed.");
+    showError(detail.error || tx("The project could not be removed."));
     return;
   }
   if (dubProject && dubProject.id === project.id) {
@@ -3264,11 +3286,21 @@ async function removeProject(project) {
   await loadDubProjects();
 }
 
+const PROJECT_ERRORS = {
+  "the render stopped before it finished": "The render stopped before it finished.",
+  "the finished render is missing its file": "The finished render is missing its file.",
+};
+
+function projectErrorText(message) {
+  const english = PROJECT_ERRORS[message];
+  return english ? tx(english) : message;
+}
+
 function renderDubProjects(projects) {
   const items = projects.map((project) => {
     const body = [];
     if (project.error) {
-      body.push(mediaMessage(project.error, "error"));
+      body.push(mediaMessage(projectErrorText(project.error), "error"));
     }
     const actions = [];
     if (project.status !== "invalid") {
@@ -3335,12 +3367,16 @@ async function loadDubProjects() {
     });
     const payload = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(payload.error || "The projects could not be listed.");
+      throw new Error(payload.error || tx("The projects could not be listed."));
     }
     renderDubProjects(Array.isArray(payload.projects) ? payload.projects : []);
     dubProjectsNote.textContent = t("text.Finished and interrupted renders stay here after a restart.", "Finished and interrupted renders stay here after a restart.");
   } catch (failure) {
-    setNote(dubProjectsNote, failure.message || "The projects could not be listed.", "error");
+    setNote(
+      dubProjectsNote,
+      failure.message || tx("The projects could not be listed."),
+      "error",
+    );
   }
 }
 
@@ -4357,10 +4393,10 @@ function editedProjectSegments() {
     const end = Number(row.querySelector(".dub-end").value);
     const sourceText = row.querySelector(".dub-text").value;
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
-      throw new Error("Each line needs a start before its end.");
+      throw new Error(tx("Each line needs a start before its end."));
     }
     if (!sourceText.trim()) {
-      throw new Error("Each line needs text.");
+      throw new Error(tx("Each line needs text."));
     }
     return {
       id: row.dataset.segment,
@@ -4398,7 +4434,7 @@ async function saveProject() {
     return;
   }
   dubSave.disabled = true;
-  setDubStatus("Saving the edited lines on this computer.");
+  setDubStatus(tx("Saving the edited lines on this computer."));
   try {
     const response = await fetch("/dub/project/" + encodeURIComponent(dubProject.id), {
       method: "POST",
@@ -4410,16 +4446,18 @@ async function saveProject() {
     });
     const detail = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      throw new Error("Parlo lost the connection to its engine. Close Parlo and open it again.");
+      throw new Error(
+        tx("Parlo lost the connection to its engine. Close Parlo and open it again."),
+      );
     }
     if (!response.ok) {
-      throw new Error(detail.error || "The edited lines could not be saved.");
+      throw new Error(detail.error || tx("The edited lines could not be saved."));
     }
     showProject(detail);
-    setDubStatus("Saved. The next dub uses these lines.");
+    setDubStatus(tx("Saved. The next dub uses these lines."));
   } catch (failure) {
     setDubStatus("");
-    showError(failure.message || "The edited lines could not be saved.");
+    showError(failure.message || tx("The edited lines could not be saved."));
   } finally {
     dubSave.disabled = false;
   }
@@ -4453,10 +4491,10 @@ function describeLinkProblem(value) {
   try {
     parsed = new URL(value);
   } catch {
-    return "Paste the whole link, starting with http or https.";
+    return tx("Paste the whole link, starting with http or https.");
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-    return "Only http and https links can be dubbed.";
+    return tx("Only http and https links can be dubbed.");
   }
   return "";
 }
@@ -4471,10 +4509,10 @@ function timingHeaders() {
     const fastest = Number(dubFastest.value);
     const slowest = Number(dubSlowest.value);
     if (!(fastest >= 1 && fastest <= 4)) {
-      throw new Error("Smart Fit needs a fastest speed between 1 and 4.");
+      throw new Error(tx("Smart Fit needs a fastest speed between 1 and 4."));
     }
     if (!(slowest >= 0.25 && slowest <= 1)) {
-      throw new Error("Smart Fit needs a slowest speed between 0.25 and 1.");
+      throw new Error(tx("Smart Fit needs a slowest speed between 0.25 and 1."));
     }
     headers["X-Parlo-Fastest"] = String(fastest);
     headers["X-Parlo-Slowest"] = String(slowest);
@@ -4488,7 +4526,7 @@ async function startDubUrl(value) {
     return;
   }
   if (recording) {
-    showError("Let go of the record button before dubbing a link.");
+    showError(tx("Let go of the record button before dubbing a link."));
     return;
   }
   const problem = describeLinkProblem(url);
@@ -4507,9 +4545,9 @@ async function startDubUrl(value) {
   const started = Date.now();
   const tick = () =>
     setDubStatus(
-      "Downloading and dubbing the link locally, " +
-        formatClock((Date.now() - started) / 1000) +
-        " elapsed.",
+      tx("Downloading and dubbing the link locally, {clock}.", {
+        clock: formatClock((Date.now() - started) / 1000),
+      }),
     );
   tick();
   dubTimer = setInterval(tick, 1000);
@@ -4532,19 +4570,30 @@ async function startDubUrl(value) {
     const response = await fetch("/dub", { method: "POST", headers });
     const detail = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      throw new Error("Parlo lost the connection to its engine. Close Parlo and open it again.");
+      throw new Error(
+        tx("Parlo lost the connection to its engine. Close Parlo and open it again."),
+      );
     }
     if (!response.ok) {
-      throw new Error(detail.error || "The link could not be dubbed.");
+      throw new Error(detail.error || tx("The link could not be dubbed."));
     }
     showDub(detail);
     if (dubProject && detail.project_id) {
       refreshDubProject(detail.to);
     }
-    setDubStatus("Dubbed from the link in " + formatClock((Date.now() - started) / 1000) + ". Download it above, or keep using Parlo.");
+    setDubStatus(
+      tx("Dubbed from the link in {clock}. Download it above, or keep using Parlo.", {
+        clock: formatClock((Date.now() - started) / 1000),
+      }),
+    );
   } catch (failure) {
     setDubStatus("");
-    showError(failure.message || "The link could not be dubbed. Check that it points at a video or audio file and try again.");
+    showError(
+      failure.message ||
+        tx(
+          "The link could not be dubbed. Check that it points at a video or audio file and try again.",
+        ),
+    );
   } finally {
     clearInterval(dubTimer);
     dubTimer = null;
@@ -4562,7 +4611,7 @@ async function importSubtitles(file) {
   clearError();
   dubImport.disabled = true;
   dubStart.disabled = true;
-  setDubStatus("Reading " + file.name + " on this computer.");
+  setDubStatus(tx("Reading {file} on this computer.", { file: file.name }));
   try {
     const response = await fetch("/dub/import", {
       method: "POST",
@@ -4577,27 +4626,34 @@ async function importSubtitles(file) {
     });
     const detail = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      throw new Error("Parlo lost the connection to its engine. Close Parlo and open it again.");
+      throw new Error(
+        tx("Parlo lost the connection to its engine. Close Parlo and open it again."),
+      );
     }
     if (!response.ok) {
-      throw new Error(detail.error || "The subtitle file could not be imported.");
+      throw new Error(detail.error || tx("The subtitle file could not be imported."));
     }
     const reload = await fetch("/dub/project/" + encodeURIComponent(detail.id), {
       headers: { Authorization: "Bearer " + token },
     });
     const project = await reload.json().catch(() => ({}));
     if (!reload.ok) {
-      throw new Error(project.error || "The imported project could not be reloaded.");
+      throw new Error(project.error || tx("The imported project could not be reloaded."));
     }
     showProject(project);
+    const cues = (project.segments || []).length;
     setDubStatus(
-      "Imported " +
-        (project.segments || []).length +
-        " cues ready. Choose a file, then press Dub this file.",
+      t(
+        cues === 1
+          ? "text.{count} cue ready. Choose a file, then press Dub this file."
+          : "text.{count} cues ready. Choose a file, then press Dub this file.",
+        "{count} cues ready. Choose a file, then press Dub this file.",
+        { count: cues },
+      ),
     );
   } catch (failure) {
     setDubStatus("");
-    showError(failure.message || "The subtitle file could not be imported.");
+    showError(failure.message || tx("The subtitle file could not be imported."));
   } finally {
     dubImport.disabled = false;
     dubStart.disabled = !chosenFile;
@@ -4609,7 +4665,7 @@ async function startDub() {
     return;
   }
   if (recording) {
-    showError("Let go of the record button before dubbing a file.");
+    showError(tx("Let go of the record button before dubbing a file."));
     return;
   }
   clearError();
@@ -4623,9 +4679,9 @@ async function startDub() {
   const started = Date.now();
   const tick = () =>
     setDubStatus(
-      "Dubbing locally, " +
-        formatClock((Date.now() - started) / 1000) +
-        " elapsed. This can take a few minutes.",
+      tx("Dubbing locally, {clock}.", {
+        clock: formatClock((Date.now() - started) / 1000),
+      }),
     );
   tick();
   dubTimer = setInterval(tick, 1000);
@@ -4650,7 +4706,9 @@ async function startDub() {
     });
     const detail = await response.json().catch(() => ({}));
     if (response.status === 401) {
-      throw new Error("Parlo lost the connection to its engine. Close Parlo and open it again.");
+      throw new Error(
+        tx("Parlo lost the connection to its engine. Close Parlo and open it again."),
+      );
     }
     if (!response.ok) {
       throw new Error(describeDubError(detail.error));
@@ -4659,10 +4717,17 @@ async function startDub() {
     if (dubProject && detail.project_id) {
       refreshDubProject(detail.to);
     }
-    setDubStatus("Dubbed in " + formatClock((Date.now() - started) / 1000) + ". Download it above, or keep using Parlo.");
+    setDubStatus(
+      tx("Dubbed in {clock}. Download it above, or keep using Parlo.", {
+        clock: formatClock((Date.now() - started) / 1000),
+      }),
+    );
   } catch (failure) {
     setDubStatus("");
-    showError(failure.message || "The file could not be dubbed. Check that the models are installed and try again.");
+    showError(
+      failure.message ||
+        tx("The file could not be dubbed. Check that the models are installed and try again."),
+    );
   } finally {
     clearInterval(dubTimer);
     dubTimer = null;
@@ -4715,7 +4780,7 @@ dubClear.addEventListener("click", () => {
   dubCast.hidden = true;
   dubResult.hidden = true;
   dubLanguage.hidden = true;
-  setDubStatus("Imported subtitles removed. The next dub will use speech recognition.");
+  setDubStatus(tx("Imported subtitles removed. The next dub will use speech recognition."));
 });
 
 document.addEventListener("dragover", (event) => {

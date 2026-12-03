@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "Fragment zamienia krótką frazę w dłuższy tekst, na przykład twoje pożegnanie.",
   "vocabulary.empty": "Jeszcze nic tu nie ma. Dodaj nazwę, którą Parlo wciąż zapisuje źle, albo fragment zastępujący dłuższe zdanie.",
   "vocabulary.count": "{count} na tym komputerze.",
-  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer."
+  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "text.Paste the whole link, starting with http or https.": "Wklej cały link, zaczynający się od http lub https.",
+  "text.Only http and https links can be dubbed.": "Dubbingować można tylko linki http i https.",
+  "text.{clock} of audio": "{clock} dźwięku",
+  "text.Speaker": "Mówca",
+  "text.Pace": "Tempo",
+  "text.The render stopped before it finished.": "Renderowanie zatrzymało się przed końcem.",
+  "text.The finished render is missing its file.": "Brakuje pliku gotowego renderu."
 }

@@ -1448,5 +1448,12 @@
   "vocabulary.hint": "Un fragmento convierte una frase corta en un texto más largo, como tu despedida.",
   "vocabulary.empty": "Todavía nada aquí. Añade un nombre que Parlo sigue confundiendo o un fragmento que valga por una frase más larga.",
   "vocabulary.count": "{count} en este ordenador.",
-  "island.firstLoad": "El primer dictado tras el arranque carga el motor, así que puede tardar unos segundos más."
+  "island.firstLoad": "El primer dictado tras el arranque carga el motor, así que puede tardar unos segundos más.",
+  "text.Paste the whole link, starting with http or https.": "Pega el enlace completo, empezando por http o https.",
+  "text.Only http and https links can be dubbed.": "Solo se pueden doblar enlaces http y https.",
+  "text.{clock} of audio": "{clock} de audio",
+  "text.Speaker": "Hablante",
+  "text.Pace": "Ritmo",
+  "text.The render stopped before it finished.": "El render se detuvo antes de terminar.",
+  "text.The finished render is missing its file.": "Falta el archivo del render terminado."
 }
