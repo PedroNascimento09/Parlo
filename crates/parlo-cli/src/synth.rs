@@ -18,6 +18,9 @@ const MAX_REPLY: usize = 64 * 1024 * 1024;
 const START_TIMEOUT: Duration = Duration::from_secs(30);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(180);
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(2);
+const MAX_ATTEMPTS: u32 = 5;
+const FIRST_WAIT: Duration = Duration::from_millis(250);
+const LAST_WAIT: Duration = Duration::from_secs(8);
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Voice {
@@ -348,9 +351,48 @@ fn voices_directory() -> PathBuf {
 }
 
 static ENGINE: OnceLock<Mutex<Option<Synth>>> = OnceLock::new();
+static RESTARTS: OnceLock<Mutex<Backoff>> = OnceLock::new();
 
 fn engine() -> &'static Mutex<Option<Synth>> {
     ENGINE.get_or_init(|| Mutex::new(None))
+}
+
+fn restarts() -> &'static Mutex<Backoff> {
+    RESTARTS.get_or_init(|| Mutex::new(Backoff::default()))
+}
+
+#[derive(Debug, Default)]
+pub struct Backoff {
+    failed: u32,
+}
+
+impl Backoff {
+    pub fn attempt(&self) -> u32 {
+        self.failed + 1
+    }
+
+    pub fn wait(&self) -> Option<Duration> {
+        if self.failed >= MAX_ATTEMPTS {
+            return None;
+        }
+        Some(delay(self.failed))
+    }
+
+    pub fn record(&mut self) {
+        self.failed = (self.failed + 1).min(MAX_ATTEMPTS);
+    }
+
+    pub fn reset(&mut self) {
+        self.failed = 0;
+    }
+}
+
+fn delay(failed: u32) -> Duration {
+    if failed == 0 {
+        return Duration::ZERO;
+    }
+    let steps = 1u32 << (failed - 1).min(5);
+    (FIRST_WAIT * steps).min(LAST_WAIT)
 }
 
 pub fn speak(text: &str, voice: &str, speed: f32) -> Result<(Vec<u8>, u32), String> {
@@ -358,16 +400,50 @@ pub fn speak(text: &str, voice: &str, speed: f32) -> Result<(Vec<u8>, u32), Stri
         .lock()
         .map_err(|_| "the speech engine is unavailable".to_string())?;
     if guard.is_none() {
-        *guard = Some(Synth::start(&script_path(), &voices_directory())?);
+        let (attempt, wait) = {
+            let backoff = restarts()
+                .lock()
+                .map_err(|_| "the restart state is unavailable".to_string())?;
+            let Some(wait) = backoff.wait() else {
+                return Err(format!(
+                    "the speech engine stopped {MAX_ATTEMPTS} times in a row; check that piper starts, then try again"
+                ));
+            };
+            (backoff.attempt(), wait)
+        };
+        if !wait.is_zero() {
+            eprintln!(
+                "the speech engine stopped; attempt {attempt} of {MAX_ATTEMPTS} in {} ms",
+                wait.as_millis()
+            );
+            thread::sleep(wait);
+        }
+        match Synth::start(&script_path(), &voices_directory()) {
+            Ok(synth) => *guard = Some(synth),
+            Err(error) => {
+                if let Ok(mut backoff) = restarts().lock() {
+                    backoff.record();
+                }
+                return Err(error);
+            }
+        }
     }
-    let attempt = guard
+    let outcome = guard
         .as_ref()
         .ok_or_else(|| "the speech engine did not start".to_string())?
         .speak(text, voice, speed);
-    if attempt.is_err() && guard.as_ref().map(Synth::is_dead).unwrap_or(false) {
+    if outcome.is_err() && guard.as_ref().map(Synth::is_dead).unwrap_or(false) {
         *guard = None;
+        if let Ok(mut backoff) = restarts().lock() {
+            backoff.record();
+        }
     }
-    attempt
+    if outcome.is_ok() {
+        if let Ok(mut backoff) = restarts().lock() {
+            backoff.reset();
+        }
+    }
+    outcome
 }
 
 pub struct Status {
@@ -563,6 +639,41 @@ for line in sys.stdin:
         assert!(!audio.is_empty());
         assert_eq!(rate, 22_050);
         assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn the_restart_waits_grow_to_the_cap_and_then_stop() {
+        let mut backoff = Backoff::default();
+        let mut waits = Vec::new();
+        while let Some(wait) = backoff.wait() {
+            assert!(backoff.attempt() <= MAX_ATTEMPTS, "{backoff:?}");
+            waits.push(wait.as_millis() as u64);
+            backoff.record();
+        }
+        assert_eq!(waits, vec![0, 250, 500, 1_000, 2_000]);
+        assert_eq!(backoff.attempt(), MAX_ATTEMPTS + 1);
+        assert_eq!(backoff.wait(), None);
+    }
+
+    #[test]
+    fn a_sentence_that_comes_back_clears_the_ladder() {
+        let mut backoff = Backoff::default();
+        backoff.record();
+        backoff.record();
+        assert_eq!(backoff.attempt(), 3);
+        assert_eq!(backoff.wait(), Some(Duration::from_millis(500)));
+        backoff.reset();
+        assert_eq!(backoff.attempt(), 1);
+        assert_eq!(backoff.wait(), Some(Duration::ZERO));
+    }
+
+    #[test]
+    fn the_ladder_never_waits_longer_than_the_cap() {
+        for failed in 0..40 {
+            assert!(delay(failed) <= LAST_WAIT, "{failed} waits too long");
+        }
+        assert_eq!(delay(1), FIRST_WAIT);
+        assert_eq!(delay(2), FIRST_WAIT * 2);
     }
 
     #[test]
