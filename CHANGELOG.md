@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Dubbing keeps the music without the original voice when a stem separator is installed. `--keep-background` now runs `htdemucs` when `demucs` is present, and falls back to the stereo centre cut and then to ducking with the reason written into the report, so a machine without the separator dubs as before.
+
 ## [0.3.0] - 21 November 2026
 
 ### Added

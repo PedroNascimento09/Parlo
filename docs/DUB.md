@@ -24,7 +24,7 @@ On Windows use `.venv/Scripts/python`. The other direction is `--to pt --from en
 | `--from` | `pt` | Language spoken in the file |
 | `--out` | the input name with the target language appended | Where the dubbed file goes |
 | `--srt` | the output name with `.srt` | Where the subtitles go |
-| `--keep-background` | off | Keep the original music and effects, ducked under each translated line |
+| `--keep-background` | off | Keep the original music and effects. A stem separator removes the original voice when it is installed; without one the stereo centre is cut, and ducking is the last fallback |
 | `--json` | off | Write every line with its times, source text and translation |
 
 The input can be a video (`mp4`, `mkv`, `mov`, `webm`, `avi`, `m4v`) or an audio file. A file without a video stream produces audio only. The link box in the app accepts a public video page and downloads it with yt-dlp; a direct media link skips that step. Private, age-gated and members-only videos are refused, and Parlo does not read cookies.
@@ -50,13 +50,15 @@ Watched folders sit above the queue. Point one at a folder, choose the source an
 
 The recognition backend is the same one the live path uses: Parakeet by default, Whisper with `PARLO_CASCADE_STT=whisper` and `PARLO_CASCADE_MODEL`. See [../engines/cascade/README.md](../engines/cascade/README.md).
 
+Optional: a stem separator for `--keep-background`. `pip install demucs` in the same environment adds `htdemucs`, a 4-stem model, and the next dub uses it; without it the dub still finishes. The first separation downloads 83.9 MB of weights into the Hugging Face cache. The code is MIT, but the maintainer states the weights are not covered by that licence and are provided for scientific purposes only, so Parlo ships neither the code nor the weights and never fetches them on its own.
+
 ## How it works
 
 1. ffmpeg decodes the file to 16 kHz mono, the only format the cascade accepts.
 2. The audio is split into sentences on pauses of about 0.28 s, with a 15 s ceiling so a long monologue still fits one recognition call.
 3. Each segment is recognised, translated with the OPUS-MT package of the pair, and synthesised with the Piper voice of the target language.
 4. Every line is placed at the moment the original sentence started. If the translation does not fit its slot, it is synthesised again up to about 18 percent faster.
-5. With `--keep-background` the original audio is mixed under the new track, following a ducking envelope built from the line times: 0.55 while nobody speaks, about 0.10 under a translated line, with a 0.15 s fade on each side.
+5. With `--keep-background` the separator runs first when `demucs` is installed: `htdemucs` splits the track, and everything except the voice is mixed under the new one at 0.55. Without the separator the stereo centre is cut when the two channels differ. Otherwise, and for a mono source, the original is kept and lowered under each line by a ducking envelope built from the line times: 0.55 away from a line, 0.18 inside it, with a 0.15 s fade on each side. The report records which of the three ran and why.
 6. ffmpeg copies the video stream unchanged, replaces the audio with the new track, and the translated lines are written as `.srt`.
 
 ## Measured
@@ -71,13 +73,27 @@ Windows 11, Parakeet TDT 0.6B v3 on 4 threads, one 6.6 s Portuguese clip dubbed 
 | Subtitle | one cue, 00:00:00,040 to 00:00:06,727 |
 | Ducking envelope | 1.0 far from a line, 0.18 inside it, 0.317 one fade edge away |
 
+Stem separation, same machine, `demucs` 4.1.0 with `htdemucs` on the CPU, the committed 5.85 s fixture (a synthetic voice at the centre, two tones on the sides):
+
+| What | Result |
+|---|---|
+| Wall time, weights already downloaded | **9.6 s** for 5.85 s of audio |
+| State in the report | `stems` |
+| Voice left in the kept background | correlation **0.01** |
+| Voice in the separated stem | correlation **0.99** |
+| Mono source | `stems` as well, through the same path |
+| Without `demucs` | `center` when the channels differ, `ducking` for a mono source or identical channels, and the note names the reason |
+
+A 15-minute file is not measured.
+
 No timing quality metric exists yet: the line starts where the sentence started, and nothing measures whether the dub stays in sync over a long file. No end-to-end duration on a long file has been measured either. The clip above is a synthetic voice, not a person, and one file is not a benchmark.
 
 ## Known limitations
 
 - Timing is approximate. Each line starts at the right second, but it is a fresh recording of a different sentence length, so it drifts inside the sentence.
 - Fast speech overlaps the next line. If a translation is still longer than its slot after the speed-up, the two lines are audible at once.
-- `--keep-background` keeps music and effects, and the original speech with them: the original sits at 0.55 between lines and about 0.10 while the dub speaks, so the music comes back up between sentences but the original voice is audible there too. No source separation is performed.
+- `--keep-background` without the separator keeps the original speech: the original sits at 0.55 between lines and 0.18 while the dub speaks, so the original voice is audible there too. With `demucs` installed the voice is removed, and the 4-stem weights are marked non-commercial in [MODEL_LICENSES.md](MODEL_LICENSES.md).
+- The separator is bounded at 1800 s. Above that, or whenever it fails, the run falls back and says why instead of stopping the dub.
 - A video page can redirect yt-dlp to a media address on another host. Parlo checks the page address before the download and does not re-check every redirect after it.
 - Everything runs on the CPU. A long file takes minutes, and the terminal prints one line per segment while it works.
 - Machine translation quality, not human quality, and the voice is a neutral one, not the speaker's.

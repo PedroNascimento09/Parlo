@@ -30,6 +30,14 @@ The single source of truth is [`catalog/models.json`](../catalog/models.json). T
 | Qwen3-ASR 0.6B | asr | Apache-2.0 | Verified, experimental in Parlo | Notices only |
 | Hibiki-Zero | tts | CC BY-NC-SA 4.0 | Verified, non commercial | Required, and never the default |
 
+## The optional stem separator
+
+| Artefact | Kind | Licence | State | Attribution |
+|---|---|---|---|---|
+| Demucs `htdemucs` | stems | Code MIT; weights not MIT, stated by the maintainer as provided for scientific purposes only | Verified, non commercial | Not redistributed: the user installs `demucs` and it downloads its own weights |
+
+Parlo does not ship the separator, does not list it in [`catalog/models.json`](../catalog/models.json) and never fetches it. The user installs `demucs` in the cascade environment, and the 83.9 MB of weights arrive on the first `--keep-background` render into the Hugging Face cache. The separator is never a default: a machine without it dubs exactly as before, with the centre cut or with ducking.
+
 ## Rules the code follows
 
 1. No weights, voices or language packages are inside a release archive.

@@ -34,7 +34,8 @@ and `lip-sync`.
   of the mid level, because below that the two channels carry one signal and a
   cut removes the music with the voice.
 - Separator: a bounded run, `max(120 s, 6 s per source second)` capped at
-  1800 s. A source of 15 minutes gets 900 s; a source of two hours gets the cap.
+  1800 s. A 15-minute source reaches the cap at 1800 s, and so does a two-hour
+  one.
 - Subtitle export: SRT, WebVTT, ASS and karaoke ASS carry the same line times;
   the burned variant re-encodes the picture.
 
@@ -72,7 +73,18 @@ before. The separator is never required for a dub to finish.
 
 The licence row is in [../../MODEL_LICENSES.md](../../MODEL_LICENSES.md) and the
 weights are fetched once, by the separator itself, into its own cache. Parlo
-does not ship them and does not need an account to fetch them.
+does not ship them and does not need an account to fetch them. The code is MIT
+and the weights are not: the maintainer states they are provided for scientific
+purposes only, so the row is marked non-commercial and the separator is never a
+default.
+
+Measured on this machine on 3 December 2026, `demucs` 4.1.0 with `htdemucs` on
+the CPU, the committed 5.85 s fixture (synthetic voice at the centre, two tones
+on the sides): 9.6 s wall with warm weights, the kept background correlates 0.01
+with the voice fixture and the separated stem 0.99, and a mono source goes
+through the same path. The fixture is synthetic, so this is not a music quality
+score, and a 15-minute file is not measured.
+
 
 ### Retiming, second pass, subtitles, takes, channels, recovery, scale
 

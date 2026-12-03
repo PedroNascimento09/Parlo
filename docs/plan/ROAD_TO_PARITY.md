@@ -486,6 +486,35 @@ is missing is the part that decides whether a dub sounds professional.
 Done when: a long video is dubbed with separated music, fitted timing, styled
 subtitles and a second-pass timing check, and the run survives a kill and resume.
 
+### P5 status, 3 December 2026
+
+Done on this machine:
+
+- Stems: `--keep-background` runs `python -m demucs --two-stems vocals -n
+  htdemucs` when `demucs` is installed, so the background is the `no_vocals`
+  stem of a 4-stem model instead of the centre/side trick. Detection is
+  `importlib.util.find_spec`, so a machine without the separator dubs as
+  before. The run is bounded at `max(120 s, 6 s per source second)` capped at
+  1800 s. Failures, timeouts and a missing separator fall back to the centre
+  cut and then to ducking, and the report's `separation_note` names the reason.
+  Mono is detected with `ffprobe`, and without a separator a mono source says
+  so instead of pretending a centre cut happened.
+- Measured: the committed 5.85 s stereo fixture through `demucs` 4.1.0 on the
+  CPU took 9.6 s warm; the kept background correlates 0.01 with the voice
+  fixture and the separated stem 0.99. The rows are in `docs/BENCHMARKS.md`.
+- Licence: the separator's code is MIT, but the weights are not, and the
+  maintainer states they are for scientific purposes only. The row in
+  `docs/MODEL_LICENSES.md` is marked non-commercial, Parlo ships neither code
+  nor weights, and nothing downloads them unless the user installs `demucs`.
+
+Not done yet in this phase:
+
+- Retiming that slows the video, a second recognition pass with per-line drift,
+  takes, the extra translation channels, per-stage checkpoints and resume
+  after a kill, and the 15-minute end-to-end run. All of them are `not
+  measured` above and none is claimed here.
+- 5 of 8 bullets remain; the lane's acceptance line is not true yet.
+
 ## P6. Dictation depth
 
 Can run beside P1 to P3. This is the product's core, so it is never blocked by
