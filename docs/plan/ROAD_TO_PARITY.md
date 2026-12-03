@@ -556,7 +556,7 @@ Done:
   test covers the list, the comparison and the refusal on every platform, and
   another proves the whole store, re-transcribe, compare and delete flow over
   HTTP on Windows through   the recording engine the suite already uses;
-  `cargo test -p parlo-cli` runs 635 tests here. No model is installed in
+  `cargo test -p parlo-cli` runs 642 tests here. No model is installed in
   the suite, so the parakeet path itself is not exercised without one.
 
 - Per-program profiles, done on 3 December 2026: a profile carries the
@@ -570,7 +570,7 @@ Done:
   `punctuation`) and the island shows it under the sentence beside what was
   cleaned. Two settings tests and one cleanup test cover the profile, the
   island test reads the overlay, and the dictation route test asserts it in
-  the reply; the whole workspace holds 820 tests here.
+  the reply; the whole workspace holds 827 tests here.
 
 Still open in this phase: insertion verified on Windows from the suite.
 
@@ -588,6 +588,31 @@ Still open in this phase: insertion verified on Windows from the suite.
 
 Done when: a book and a short story are produced end to end from the app, and a
 recipe can be saved and run twice with the same result.
+
+### P7 status, 3 December 2026
+
+Done:
+
+- Workflows are a local recipe runner in
+  `crates/parlo-cli/src/workflow.rs`, added on 3 December 2026: a recipe is a
+  name and a list of steps beside it, each step is `normalise`, `transcribe`
+  or `batch`, and `parlo workflow check <recipe.json>` refuses a bad recipe
+  by naming the step and what it needs: a name, at least one step, a known
+  kind, an input for a source step, a folder and a source step for a batch,
+  and a suffix that starts with a dot. `parlo workflow run` runs the steps
+  beside the recipe, prints one line per step as `done`, `needs setup` or
+  `failed`, then the counts, and a run that is not all `done` ends with the
+  first problem and a non zero exit. A normalise step writes the wave at the
+  measured peak of 0.89 through `parlo_core::gain::normalize`, a transcribe
+  step writes `<name>.txt` with the text and its word count through the
+  engine the app installs, and a batch repeats one source step over every
+  `*.wav` in a folder in name order. A transcription that cannot run says
+  what is missing: the engine's own message lands as `needs setup` instead
+  of an empty file. Seven tests cover the refusals, the measured peak, the
+  text and the three states, the batch order, a missing folder, and the
+  command itself; `docs/plan/notes/workflows.md` records the design.
+
+Still open in this phase: stories, the audiobook import, and the tool pages.
 
 ## P8. Distribution
 

@@ -82,6 +82,7 @@ mod update;
 mod voice;
 mod voicefile;
 mod watch;
+mod workflow;
 
 pub(crate) const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub(crate) const ENGINE_LATENCY_MS: u32 = 1_500;
@@ -117,6 +118,7 @@ fn main() -> ExitCode {
         Some("config") => config_cmd::command(&args[1..]),
         Some("snippet") => snippets::command(&args[1..]),
         Some("pair") => translate::pair(&args[1..]),
+        Some("workflow") => workflow::command(&args[1..]),
         Some("engines") => engines_cmd::list_engines(),
         Some("speakers") => engines_cmd::list_speakers(),
         Some("install") => engines_cmd::install(&args[1..]),
@@ -194,6 +196,9 @@ fn print_help() {
     println!("            [--window S] [--no-copy]        no translation and no voice");
     println!(
         "  snippet add|list|remove [cue] [text]  say a cue and Parlo types the phrase you saved"
+    );
+    println!(
+        "  workflow check|run <recipe.json>   run a local recipe of steps, check says it is valid"
     );
     println!("  serve [--port N] [--token T]       local authenticated api on 127.0.0.1");
     println!(

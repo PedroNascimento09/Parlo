@@ -17,6 +17,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   pastes nothing, and a hook that fails or runs past it leaves the text the
   rules left; the island records the change beside the others.
 
+- `parlo workflow` runs a local recipe of steps beside its file: `normalise`
+  writes a wave at the measured peak of 0.89, `transcribe` writes the text
+  and its word count through the engine the app installs, and `batch`
+  repeats one of them over every `*.wav` in a folder in name order.
+  `parlo workflow check` refuses a bad recipe by naming the step and what it
+  needs, and a step that cannot run says `needs setup` with the engine's own
+  reason instead of failing silently; a run that is not all done exits non
+  zero with the first problem.
+
 - A profile now shapes the punctuation of the program it names: `POST
   /profiles` accepts `punctuation` as `auto` or `off` and refuses anything
   else, `GET /profiles` lists it, and the dictation applies it before
