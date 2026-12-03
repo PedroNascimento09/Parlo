@@ -1733,11 +1733,6 @@ const vocabularyNote = document.getElementById("vocabulary-note");
 const meetingLive = document.getElementById("meeting-live");
 const meetingLiveNote = document.getElementById("meeting-live-note");
 const meetingPause = document.getElementById("meeting-pause");
-const meetingSystem = document.getElementById("meeting-system");
-const meetingSpeakers = document.getElementById("meeting-speakers");
-const meetingNotesRow = document.getElementById("meeting-notes-row");
-const meetingNotes = document.getElementById("meeting-notes");
-const meetingNoteAdd = document.getElementById("meeting-note-add");
 const meetingExport = document.getElementById("meeting-export");
 const meetingSearch = document.getElementById("meeting-search");
 const meetingSummary = document.getElementById("meeting-summary");
@@ -1748,50 +1743,36 @@ const meetingAsk = document.getElementById("meeting-ask");
 const meetingAskAll = document.getElementById("meeting-ask-all");
 const meetingAnswer = document.getElementById("meeting-answer");
 const meetingCitations = document.getElementById("meeting-citations");
-const callBanner = document.getElementById("call-banner");
-const callText = document.getElementById("call-text");
-const callRecord = document.getElementById("call-record");
-const callDismiss = document.getElementById("call-dismiss");
-const callsIgnored = new Set();
+const meetingLiveStrip = document.getElementById("meeting-live-strip");
+const meetingsMain = document.getElementById("meetings-main");
+const meetingDetail = document.getElementById("meeting-detail");
+const meetingDetailTitle = document.getElementById("meeting-detail-title");
+const meetingDetailMeta = document.getElementById("meeting-detail-meta");
+const meetingDetailSummary = document.getElementById("meeting-detail-summary");
+const meetingDetailSpeakers = document.getElementById("meeting-detail-speakers");
+const meetingDetailLines = document.getElementById("meeting-detail-lines");
+const meetingDetailModel = document.getElementById("meeting-detail-model");
+const meetingDetailModelText = document.getElementById("meeting-detail-model-text");
+const meetingDetailAnswer = document.getElementById("meeting-detail-answer");
+const meetingDetailCitations = document.getElementById("meeting-detail-citations");
+const meetingDetailQuestion = document.getElementById("meeting-detail-question");
+const meetingDetailForm = document.getElementById("meeting-detail-form");
+const meetingDetailFile = document.getElementById("meeting-detail-file");
+const meetingDetailRename = document.getElementById("meeting-detail-rename");
+const meetingDetailDelete = document.getElementById("meeting-detail-delete");
+const meetingDetailSummarise = document.getElementById("meeting-detail-summarise");
+const homeMeeting = document.getElementById("home-meeting");
+const homeMeetingText = document.getElementById("home-meeting-text");
+let meetingsCache = [];
+let meetingDetailId = "";
+let meetingDetailPainted = "";
+const meetingDetailLooked = new Set();
 
-async function checkCall() {
-  if (!callBanner || meetingLive.getAttribute("aria-pressed") === "true") {
-    return;
-  }
-  try {
-    const response = await fetch("/call", {
-      cache: "no-store",
-      headers: { Authorization: "Bearer " + token },
-    });
-    if (!response.ok) {
-      callBanner.hidden = true;
-      return;
-    }
-    const call = await response.json();
-    if (!call.app || callsIgnored.has(call.app)) {
-      callBanner.hidden = true;
-      return;
-    }
-    callText.dataset.app = call.app;
-    callText.textContent = call.app + " is open on this computer. Record this meeting?";
-    callBanner.hidden = false;
-  } catch (failure) {
-    callBanner.hidden = true;
-  }
+async function refreshMeetings() {
+  await loadMeetings();
 }
 
-callRecord.addEventListener("click", () => {
-  callBanner.hidden = true;
-  meetingLive.click();
-});
-
-callDismiss.addEventListener("click", () => {
-  callsIgnored.add(callText.dataset.app || "");
-  callBanner.hidden = true;
-});
-
-window.setInterval(checkCall, 20000);
-checkCall();
+window.setInterval(refreshMeetings, 15000);
 const catalogList = document.getElementById("catalog-list");
 const catalogNote = document.getElementById("catalog-note");
 const catalogTabs = document.getElementById("catalog-tabs");
@@ -4803,126 +4784,281 @@ function setNote(node, text, kind) {
   node.hidden = !text;
 }
 
+function meetingDuration(meeting) {
+  const last = (meeting.segments || []).reduce(
+    (most, segment) => Math.max(most, segment.at_ms || 0),
+    0,
+  );
+  if (last < 1000) {
+    return "";
+  }
+  const minutes = Math.round(last / 60000);
+  return minutes >= 1 ? minutes + " min" : meetingClock(last);
+}
+
+function meetingWatch(meeting) {
+  const last = (meeting.segments || []).reduce(
+    (most, segment) => Math.max(most, segment.at_ms || 0),
+    0,
+  );
+  return Date.now() - ((meeting.started_at || 0) + last) < 45000;
+}
+
+function meetingFirstLine(meeting) {
+  const spoken = (meeting.segments || []).find(
+    (segment) => segment.speaker !== "Note" && (segment.text || "").trim(),
+  );
+  return spoken ? spoken.text.trim() : "";
+}
+
+function paintMeetingLines(meeting, host) {
+  host.replaceChildren();
+  for (const segment of (meeting.segments || []).filter((part) => part.speaker !== "Note")) {
+    const line = document.createElement("li");
+    line.className = "meeting-line";
+    const when = document.createElement("span");
+    when.className = "meeting-when";
+    when.textContent = meetingClock(segment.at_ms);
+    const who = document.createElement("span");
+    who.className = segment.named ? "meeting-who named" : "meeting-who";
+    who.textContent = segment.spoken_by || segment.speaker;
+    const said = document.createElement("p");
+    said.className = "meeting-said";
+    said.textContent = segment.text;
+    said.append(document.createTextNode(" "), listenButton(segment.text, "meeting-listen"));
+    line.append(when, who, said);
+    host.append(line);
+  }
+  for (const note of (meeting.segments || []).filter((segment) => segment.speaker === "Note")) {
+    const line = document.createElement("li");
+    line.className = "meeting-line meeting-line-note";
+    const when = document.createElement("span");
+    when.className = "meeting-when";
+    when.textContent = meetingClock(note.at_ms);
+    const said = document.createElement("p");
+    said.className = "meeting-said";
+    said.textContent = note.text;
+    line.append(when, said);
+    host.append(line);
+  }
+}
+
+function meetingAgreed(meeting, host) {
+  host.replaceChildren();
+  for (const decision of meeting.decisions || []) {
+    const line = document.createElement("li");
+    line.textContent = t("text.Agreed · {speaker} · {text}", "Agreed · {speaker} · {text}", {
+      speaker: decision.speaker,
+      text: decision.text,
+    });
+    host.append(line);
+  }
+  for (const action of meeting.actions || []) {
+    const line = document.createElement("li");
+    line.textContent = action.due
+      ? t("text.To do · {owner} · {due} · {text}", "To do · {owner} · {due} · {text}", action)
+      : t("text.To do · {owner} · {text}", "To do · {owner} · {text}", action);
+    host.append(line);
+  }
+  if (!host.childElementCount) {
+    const line = document.createElement("li");
+    line.className = "meeting-agreed-empty";
+    line.textContent = t(
+      "text.Nothing was marked as agreed in this meeting.",
+      "Nothing was marked as agreed in this meeting.",
+    );
+    host.append(line);
+  }
+}
+
+function meetingSpeakersRow(meeting, host) {
+  host.replaceChildren();
+  const speakers = (meeting.speakers || []).filter((name) => name !== "Note");
+  if (!speakers.length) {
+    return;
+  }
+  const label = document.createElement("span");
+  label.className = "meeting-label";
+  label.textContent = t("text.Speakers", "Speakers");
+  host.append(label);
+  for (const speaker of speakers) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "swap speaker-chip";
+    chip.textContent = speaker;
+    chip.title = t(
+      "text.Name this speaker everywhere in this meeting",
+      "Name this speaker everywhere in this meeting",
+    );
+    chip.addEventListener("click", () => nameSpeaker(meeting, speaker));
+    host.append(chip);
+  }
+}
+
+function paintMeetingLiveStrip() {
+  const newest = meetingsCache[0];
+  if (!meetingLiveStrip) {
+    return;
+  }
+  const live = Boolean(newest && meetingWatch(newest));
+  meetingLiveStrip.hidden = !live;
+  if (!live) {
+    return;
+  }
+  const title = document.getElementById("meeting-live-title");
+  const meta = document.getElementById("meeting-live-meta");
+  if (title) {
+    title.textContent = newest.title || t("text.Untitled", "Untitled");
+  }
+  if (meta) {
+    const lines = (newest.segments || []).length;
+    meta.textContent = [meetingDuration(newest), lines + (lines === 1 ? " line" : " lines")]
+      .filter(Boolean)
+      .join(" · ");
+  }
+  meetingLiveStrip.href = "#meetings/" + newest.id;
+}
+
+function paintHomeMeeting() {
+  if (!homeMeeting || !homeMeetingText) {
+    return;
+  }
+  const newest = meetingsCache[0];
+  if (!newest) {
+    homeMeeting.hidden = true;
+    return;
+  }
+  const live = meetingWatch(newest);
+  homeMeeting.hidden = false;
+  homeMeeting.dataset.live = live ? "1" : "0";
+  homeMeeting.href = "#meetings/" + newest.id;
+  const title = newest.title || t("text.Untitled", "Untitled");
+  const label = live
+    ? t("home.meetingLive", "Recording now")
+    : t("home.meetingLast", "Last meeting");
+  homeMeetingText.textContent = [label, title, meetingDuration(newest)]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function paintMeetingDetail() {
+  if (!meetingDetail || !meetingDetailTitle) {
+    return;
+  }
+  const meeting = meetingsCache.find((item) => item.id === meetingDetailId);
+  if (!meeting) {
+    meetingDetailTitle.textContent = t("text.Looking for that meeting", "Looking for that meeting");
+    meetingDetailMeta.textContent = "";
+    meetingDetailSummary.replaceChildren();
+    meetingDetailSpeakers.replaceChildren();
+    meetingDetailLines.replaceChildren();
+    if (!meetingDetailLooked.has(meetingDetailId)) {
+      meetingDetailLooked.add(meetingDetailId);
+      loadMeetings();
+    }
+    return;
+  }
+  const fresh = meetingDetailPainted !== meeting.id;
+  const day = new Date(meeting.started_at || 0);
+  const lines = (meeting.segments || []).length;
+  meetingDetailTitle.textContent = meeting.title || t("text.Untitled", "Untitled");
+  meetingDetailMeta.textContent = [
+    day.toLocaleDateString(),
+    meetingDuration(meeting),
+    lines
+      ? t(
+          lines === 1 ? "text.{count} line of audio" : "text.{count} lines of audio",
+          "",
+          { count: lines },
+        )
+      : "",
+    meetingWatch(meeting) ? t("text.Recording now", "Recording now") : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  meetingAgreed(meeting, meetingDetailSummary);
+  meetingSpeakersRow(meeting, meetingDetailSpeakers);
+  paintMeetingLines(meeting, meetingDetailLines);
+  meetingDetailFile.href = "/meetings/" + encodeURIComponent(meeting.id) + "/markdown";
+  meetingDetailFile.dataset.id = meeting.id;
+  if (fresh) {
+    meetingDetailModel.textContent = "";
+    meetingDetailModelText.hidden = true;
+    meetingDetailModelText.textContent = "";
+    meetingDetailAnswer.textContent = "";
+    meetingDetailCitations.replaceChildren();
+    meetingDetailQuestion.value = "";
+  }
+  meetingDetailPainted = meeting.id;
+}
+
+function showMeetingView() {
+  if (!meetingDetail || !meetingsMain) {
+    return;
+  }
+  const parsed = ParloRoutes.parseHash(location.hash);
+  const id = parsed.route === "meetings" ? parsed.tab : "";
+  if (!id) {
+    meetingDetailId = "";
+    meetingDetailPainted = "";
+    meetingDetail.hidden = true;
+    meetingsMain.hidden = false;
+    return;
+  }
+  meetingDetailId = id;
+  meetingDetail.hidden = false;
+  meetingsMain.hidden = true;
+  paintMeetingDetail();
+}
+
 function renderMeetings(meetings) {
-  const heading = meetingList.previousElementSibling;
-  const ask = document.getElementById("meetings").querySelector("details.more");
-  if (heading && heading.classList.contains("meeting-group")) {
+  meetingsCache = meetings;
+  const heading = document.getElementById("meeting-list-section");
+  const ask = document.getElementById("meeting-ask-section");
+  if (heading) {
     heading.hidden = !meetings.length;
   }
   if (ask) {
     ask.hidden = !meetings.length;
   }
   const items = meetings.map((meeting) => {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "swap";
+    open.textContent = t("text.Open", "Open");
+    open.addEventListener("click", () => {
+      location.hash = "#meetings/" + meeting.id;
+    });
     const body = [];
-    const spoken = (meeting.segments || []).filter((segment) => segment.speaker !== "Note");
-    if (spoken.length) {
-      const lines = document.createElement("ol");
-      lines.className = "meeting-lines";
-      for (const segment of spoken) {
-        const line = document.createElement("li");
-        line.className = "meeting-line";
-        const when = document.createElement("span");
-        when.className = "meeting-when";
-        when.textContent = meetingClock(segment.at_ms);
-        const who = document.createElement("span");
-        who.className = segment.named ? "meeting-who named" : "meeting-who";
-        who.textContent = segment.spoken_by || segment.speaker;
-        const said = document.createElement("p");
-        said.className = "meeting-said";
-        said.textContent = segment.text;
-        said.append(document.createTextNode(" "), listenButton(segment.text, "meeting-listen"));
-        line.append(when, who, said);
-        lines.append(line);
-      }
-      body.push(lines);
+    const preview = meetingFirstLine(meeting);
+    if (preview) {
+      const said = document.createElement("p");
+      said.className = "meeting-card-preview";
+      said.textContent = preview.length > 190 ? preview.slice(0, 190).trimEnd() + "…" : preview;
+      body.push(said);
     }
-    const speakers = (meeting.speakers || []).filter((name) => name !== "Note");
-    if (speakers.length) {
-      const row = document.createElement("div");
-      row.className = "meeting-row";
-      const label = document.createElement("span");
-      label.className = "meeting-label";
-      label.textContent = t("text.Speakers", "Speakers");
-      row.append(label);
-      for (const speaker of speakers) {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "swap speaker-chip";
-        chip.textContent = speaker;
-        chip.title = t(
-          "text.Name this speaker everywhere in this meeting",
-          "Name this speaker everywhere in this meeting",
-        );
-        chip.addEventListener("click", () => nameSpeaker(meeting, speaker));
-        row.append(chip);
-      }
-      body.push(row);
-    }
-    const summary = document.createElement("ul");
-    summary.className = "meeting-summary";
-    for (const decision of meeting.decisions || []) {
-      const line = document.createElement("li");
-      line.textContent = t("text.Agreed · {speaker} · {text}", "Agreed · {speaker} · {text}", {
-        speaker: decision.speaker,
-        text: decision.text,
-      });
-      summary.append(line);
-    }
-    for (const action of meeting.actions || []) {
-      const line = document.createElement("li");
-      line.textContent = action.due
-        ? t("text.To do · {owner} · {due} · {text}", "To do · {owner} · {due} · {text}", action)
-        : t("text.To do · {owner} · {text}", "To do · {owner} · {text}", action);
-      summary.append(line);
-    }
-    if (summary.childElementCount) {
-      body.push(summary);
-    }
-    for (const note of (meeting.segments || []).filter((segment) => segment.speaker === "Note")) {
-      const line = document.createElement("p");
-      line.className = "meeting-note";
-      line.textContent = t("text.Note · {time} · {text}", "Note · {time} · {text}", {
-        time: meetingClock(note.at_ms),
-        text: note.text,
-      });
-      body.push(line);
-    }
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "swap";
-    remove.textContent = t("text.Delete", "Delete");
-    remove.addEventListener("click", () => deleteMeeting(meeting.id));
-    const download = document.createElement("button");
-    download.type = "button";
-    download.className = "swap";
-    download.textContent = t("text.Save this meeting as a Markdown file", "Save as Markdown");
-    download.addEventListener("click", () => downloadMeeting(meeting));
     const day = new Date(meeting.started_at || 0);
-    const lines = (meeting.segments || []).length;
+    const count = (meeting.segments || []).length;
     return mediaCard({
       title: meeting.title || t("text.Untitled", "Untitled"),
       meta: [
         day.toLocaleDateString(),
-        lines
-          ? t(
-              lines === 1 ? "text.{count} line of audio" : "text.{count} lines of audio",
-              "",
-              { count: lines },
-            )
-          : "",
+        meetingDuration(meeting),
+        count ? t(count === 1 ? "text.{count} line" : "text.{count} lines", "", { count }) : "",
       ]
         .filter(Boolean)
         .join(" · "),
+      state: meetingWatch(meeting) ? t("text.Recording now", "Recording now") : "",
       body,
-      actions: [remove, download],
+      actions: [open],
     });
   });
   renderMedia(meetingList, items, {
     kicker: t("text.No transcript yet", "No transcript yet"),
     title: t("text.A meeting becomes text, line by line", "A meeting becomes text, line by line"),
     text: t(
-      "text.Give it a title and press Record a meeting. Every line lands here with the time it was said, and with speaker separation installed, who said it. The transcript never leaves this computer.",
-      "Give it a title and press Record a meeting. The transcript never leaves this computer.",
+      "text.Press Ctrl+Alt+Shift+M anywhere and press Start meeting. Every line lands here with the time it was said, and with speaker separation installed, who said it. The transcript never leaves this computer.",
+      "Press Ctrl+Alt+Shift+M anywhere and press Start meeting. The transcript never leaves this computer.",
     ),
     hint: t(
       "text.Or import a transcript you already have.",
@@ -4943,6 +5079,14 @@ function renderMeetings(meetings) {
         )
       : "",
   );
+  paintHomeMeeting();
+  paintMeetingLiveStrip();
+  if (meetingDetailId && !meetingDetail.hidden) {
+    const meeting = meetingsCache.find((item) => item.id === meetingDetailId);
+    if (meeting && (meetingDetailPainted !== meeting.id || meetingWatch(meeting))) {
+      paintMeetingDetail();
+    }
+  }
 }
 
 
@@ -5090,6 +5234,127 @@ meetingQuestion.addEventListener("keydown", (event) => {
   }
 });
 
+function detailCitation(citation) {
+  const term = document.createElement("dt");
+  term.textContent = citation.speaker + " · " + meetingClock(citation.at_ms);
+  const detail = document.createElement("dd");
+  detail.textContent = citation.text;
+  meetingDetailCitations.append(term, detail);
+}
+
+async function askDetail() {
+  if (!meetingDetailId) {
+    return;
+  }
+  const question = meetingDetailQuestion.value.trim();
+  if (!question) {
+    meetingDetailAnswer.textContent = t("text.Ask a question first.", "Ask a question first.");
+    return;
+  }
+  meetingDetailAnswer.textContent = t("text.Reading the stored lines…", "Reading the stored lines…");
+  meetingDetailCitations.replaceChildren();
+  try {
+    const response = await fetch("/meeting/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ id: meetingDetailId, question }),
+    });
+    const detail = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(detail.error || "The question was refused.");
+    }
+    meetingDetailAnswer.textContent = detail.answer || t("text.No answer.", "No answer.");
+    for (const citation of detail.citations || []) {
+      detailCitation(citation);
+    }
+  } catch (failure) {
+    meetingDetailAnswer.textContent = failure.message || "The question could not be answered.";
+  }
+}
+
+meetingDetailForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  askDetail();
+});
+
+meetingDetailSummarise.addEventListener("click", async () => {
+  if (!meetingDetailId) {
+    return;
+  }
+  meetingDetailModel.textContent = t("text.Reading the lines…", "Reading the lines…");
+  meetingDetailModelText.hidden = true;
+  try {
+    const response = await fetch("/meeting/summary", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ id: meetingDetailId }),
+    });
+    const detail = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(detail.error || "The summary could not be written.");
+    }
+    meetingDetailModelText.textContent = detail.summary || "";
+    meetingDetailModelText.hidden = !meetingDetailModelText.textContent;
+    meetingDetailModel.textContent =
+      detail.by === "local"
+        ? t("text.Written by the local model.", "Written by the local model.")
+        : detail.note
+          ? t("text.Written from the transcript. {note}", "Written from the transcript. {note}", {
+              note: detail.note,
+            })
+          : t(
+              "text.Written from the decisions and action items in the transcript.",
+              "Written from the decisions and action items in the transcript.",
+            );
+  } catch (failure) {
+    meetingDetailModel.textContent = failure.message || "The summary could not be written.";
+  }
+});
+
+meetingDetailRename.addEventListener("click", async () => {
+  const meeting = meetingsCache.find((item) => item.id === meetingDetailId);
+  if (!meeting) {
+    return;
+  }
+  const name = window.prompt(t("text.Name this meeting", "Name this meeting"), meeting.title || "");
+  if (name === null || !name.trim()) {
+    return;
+  }
+  try {
+    const response = await fetch("/meeting/title", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ id: meeting.id, title: name.trim() }),
+    });
+    if (!response.ok) {
+      throw new Error("status " + response.status);
+    }
+    await loadMeetings();
+  } catch (failure) {
+    meetingDetailModel.textContent = t("text.The meeting could not be renamed. Try again.", "The meeting could not be renamed. Try again.");
+  }
+});
+
+meetingDetailDelete.addEventListener("click", async () => {
+  const meeting = meetingsCache.find((item) => item.id === meetingDetailId);
+  if (!meeting) {
+    return;
+  }
+  if (!window.confirm(t("text.Delete this meeting for good?", "Delete this meeting for good?"))) {
+    return;
+  }
+  await deleteMeeting(meeting.id);
+  location.hash = "#meetings";
+});
+
+meetingDetailFile.addEventListener("click", (event) => {
+  event.preventDefault();
+  const meeting = meetingsCache.find((item) => item.id === meetingDetailId);
+  if (meeting) {
+    downloadMeeting(meeting);
+  }
+});
+
 function vocabularyHeaders() {
   return { "Content-Type": "application/json", Authorization: "Bearer " + token };
 }
@@ -5226,7 +5491,7 @@ function meetingElapsed() {
 }
 
 function meetingSource() {
-  return meetingSystem.checked ? "the computer's sound" : "the microphone";
+  return "this computer's sound";
 }
 
 function meetingStatus(last) {
@@ -5323,23 +5588,14 @@ async function startMeeting() {
     return;
   }
   clearError();
-  const useSystem = Boolean(meetingSystem.checked);
   try {
-    if (useSystem) {
-      await ensureSystemAudio();
-    } else {
-      await ensureAudio();
-    }
+    await ensureSystemAudio();
   } catch (failure) {
-    micEl.textContent = useSystem ? t("text.not used", "not used") : "blocked";
-    showError(useSystem ? describeSystemAudioError(failure) : describeMicrophoneError(failure));
+    micEl.textContent = t("text.not used", "not used");
+    showError(describeSystemAudioError(failure));
     return;
   }
   const request = { title: meetingTitle.value.trim() || "Meeting" };
-  const speakers = meetingSpeakers ? Number.parseInt(meetingSpeakers.value, 10) : NaN;
-  if (Number.isInteger(speakers)) {
-    request.speakers = speakers;
-  }
   try {
     const response = await fetch("/meeting/start", {
       method: "POST",
@@ -5357,22 +5613,19 @@ async function startMeeting() {
     return;
   }
   meetingRecording = true;
-  meetingHint = Number.isInteger(speakers) ? speakers : null;
+  meetingHint = null;
   meetingPaused = false;
   meetingPausedAt = 0;
   meetingPausedTotal = 0;
   meetingPause.textContent = t("text.Pause", "Pause");
   meetingPause.setAttribute("aria-pressed", "false");
   meetingPause.disabled = false;
-  meetingSystem.disabled = true;
-  meetingNotesRow.hidden = false;
-  meetingNotes.value = "";
   meetingStarted = performance.now();
   meetingLines = 0;
   meetingFailures = 0;
   chunks = [];
   meetingLive.setAttribute("aria-pressed", "true");
-  micEl.textContent = useSystem ? t("text.not used", "not used") : "recording";
+  micEl.textContent = t("text.not used", "not used");
   meetingStatus("");
   clearTimeout(meetingTimer);
   meetingTimer = setTimeout(meetingStep, 200);
@@ -5407,34 +5660,6 @@ function resumeMeeting() {
   meetingTimer = setTimeout(meetingStep, 200);
 }
 
-async function addMeetingNote() {
-  const text = meetingNotes.value.trim();
-  if (!meetingRecording) {
-    return;
-  }
-  if (!text) {
-    meetingLiveNote.textContent = t("text.Write the note before adding it.", "Write the note before adding it.");
-    return;
-  }
-  const at = meetingElapsed();
-  try {
-    const response = await fetch("/meeting/segment", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ id: meetingId, speaker: "Note", text, at_ms: at }),
-    });
-    const detail = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(detail.error || "The note could not be kept.");
-    }
-    meetingNotes.value = "";
-    await loadMeetings();
-    meetingLiveNote.textContent = "Note kept at " + meetingClock(at) + ".";
-  } catch (failure) {
-    meetingLiveNote.textContent = failure.message || "The note could not be kept.";
-  }
-}
-
 async function stopMeeting(message) {
   if (!meetingRecording) {
     if (message) {
@@ -5449,9 +5674,6 @@ async function stopMeeting(message) {
   meetingPause.textContent = t("text.Pause", "Pause");
   meetingPause.setAttribute("aria-pressed", "false");
   meetingPause.disabled = true;
-  meetingSystem.disabled = false;
-  meetingNotesRow.hidden = true;
-  meetingNotes.value = "";
   clearTimeout(meetingTimer);
   meetingTimer = null;
   meetingLive.setAttribute("aria-pressed", "false");
@@ -5612,22 +5834,6 @@ meetingPause.addEventListener("click", () => {
   }
 });
 
-meetingSystem.addEventListener("change", () => {
-  if (meetingRecording) {
-    return;
-  }
-  meetingLiveNote.textContent = meetingSystem.checked
-    ? "Records the computer's sound. Press Record a meeting, choose a tab or window, and tick Share audio."
-    : "Records the microphone into a transcript, a few seconds behind. With Speaker separation installed, every line says who spoke.";
-});
-
-meetingNoteAdd.addEventListener("click", () => addMeetingNote());
-meetingNotes.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    addMeetingNote();
-  }
-});
 
 const CATALOG_KINDS = {
   asr: "Speech recognition",
@@ -6715,6 +6921,7 @@ function routeNow() {
   libraryTab = parsed.libraryTab;
   settingsTab = parsed.settingsTab;
   showRoute(parsed.route);
+  showMeetingView();
   if (changedRoute) {
     window.scrollTo(0, 0);
     requestAnimationFrame(() => window.scrollTo(0, 0));

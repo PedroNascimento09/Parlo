@@ -607,6 +607,12 @@ async function stop() {
   actionButton.textContent = t("pad.start", "Start meeting");
   setState(t("pad.kept", "Kept"));
   noteEl.textContent = t("pad.saved", "The transcript is in Parlo, under Meetings.");
+  const openEl = document.getElementById("open");
+  if (openEl && meetingId) {
+    openEl.href =
+      "/?t=" + encodeURIComponent(token) + "#meetings/" + encodeURIComponent(meetingId);
+    openEl.textContent = t("pad.read", "Read the meeting");
+  }
 }
 
 actionButton.addEventListener("click", () => {

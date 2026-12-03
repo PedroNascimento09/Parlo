@@ -375,6 +375,7 @@ const ROUTES: &[(&str, &str, bool)] = &[
     ("POST", "/meetings/clear", true),
     ("ANY", "/meeting/import", false),
     ("ANY", "/meeting/delete", false),
+    ("ANY", "/meeting/title", false),
     ("POST", "/meeting/start", true),
     ("POST", "/meeting/segment", true),
     ("POST", "/meeting/ask", true),

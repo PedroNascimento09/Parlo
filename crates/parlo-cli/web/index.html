@@ -206,6 +206,11 @@ try {
       <h1 class="home-greeting" id="home-greeting">Hello again</h1>
       <p class="home-lede" data-i18n="home.lede">Say it once. Parlo writes it where the cursor is, and nothing leaves this computer.</p>
     </header>
+    <a class="home-meeting" id="home-meeting" href="#meetings" hidden>
+      <span class="meeting-live-dot" aria-hidden="true"></span>
+      <span class="home-meeting-text" id="home-meeting-text"></span>
+      <span class="home-meeting-go" data-i18n="text.Open">Open</span>
+    </a>
 
     <div class="home-primary">
       <p class="home-eyebrow" data-i18n="text.Dictation">Dictation</p>
@@ -289,34 +294,18 @@ try {
   </section>
 
 <section class="settings library-panel meetings-page" id="meetings" aria-labelledby="meetings-title">
+    <div id="meetings-main">
     <div class="settings-head">
       <h2 id="meetings-title" data-i18n="text.Meetings">Meetings</h2>
       <p class="settings-note" id="meetings-note" aria-live="polite"></p>
     </div>
     <p class="settings-note" id="meeting-pad-note">Press <kbd id="meeting-key">Ctrl+Alt+Shift+M</kbd> anywhere to start a meeting in the thin pad on the right of the screen; the same key hides it, and the recording keeps going.</p>
-    <div class="call-banner" id="call-banner" hidden>
-      <p class="call-text" id="call-text" aria-live="polite"></p>
-      <div class="meeting-actions">
-        <button id="call-record" class="install" type="button" data-i18n="text.Record this meeting">Record this meeting</button>
-        <button id="call-dismiss" class="swap" type="button" data-i18n="text.Not now">Not now</button>
-      </div>
-    </div>
-    <div class="settings-row meeting-compose">
-      <label class="field" for="meeting-title">
-        <span class="field-label" data-i18n="text.Title">Title</span>
-        <input id="meeting-title" class="field-input" type="text" maxlength="60" placeholder="Name this meeting" autocomplete="off">
-      </label>
-      <button id="meeting-live" class="live" type="button" aria-pressed="false">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span data-i18n="text.Record a meeting">Record a meeting</span>
-      </button>
-      <button id="meeting-pause" class="swap" type="button" aria-pressed="false" disabled data-i18n="text.Pause">Pause</button>
-      <label class="check field-wide" for="meeting-system" title="Share a tab or window with its audio. The sound is processed on this computer.">
-        <input id="meeting-system" type="checkbox">
-        Record the computer's sound, not the microphone
-      </label>
-      <p class="settings-note field-wide" id="meeting-live-note" aria-live="polite" data-i18n="text.Records the microphone, or the computer's sound when that option is ticked, a few seconds behind. With Speaker separation installed, every line says who spoke.">Records the microphone, or the computer's sound when that option is ticked, a few seconds behind. With Speaker separation installed, every line says who spoke.</p>
-    </div>
+    <a class="meeting-live-strip" id="meeting-live-strip" href="#meetings" hidden>
+      <span class="meeting-live-dot" aria-hidden="true"></span>
+      <strong id="meeting-live-title"></strong>
+      <span class="meeting-live-meta" id="meeting-live-meta"></span>
+      <span class="meeting-live-go" data-i18n="text.Read the lines">Read the lines</span>
+    </a>
     <div class="settings-row">
       <label class="field field-wide" for="meeting-search">
         <span class="field-label" data-i18n="text.Search every transcript">Search every transcript</span>
@@ -361,13 +350,6 @@ try {
       </div>
     </section>
     </details>
-    <div class="settings-row" id="meeting-notes-row" hidden>
-      <label class="field field-wide" for="meeting-notes">
-        <span class="field-label" data-i18n="text.Note">Note</span>
-        <input id="meeting-notes" class="field-input" type="text" maxlength="280" autocomplete="off" spellcheck="false" placeholder="Something worth keeping beside the transcript">
-      </label>
-      <button id="meeting-note-add" class="install" type="button" data-i18n="text.Add note">Add note</button>
-    </div>
     <h3 class="meeting-group section" id="meeting-list-section" data-i18n="text.Transcripts">Transcripts</h3>
     <div class="media-list section" id="meeting-list"></div>
     
@@ -393,6 +375,56 @@ try {
       <button id="retention-delete" class="install" type="button" hidden data-i18n="text.Delete these meetings permanently">Delete these meetings permanently</button>
     </div>
     </details>
+    <details class="more section settings-nested" id="meeting-local">
+      <summary data-i18n="text.Record this computer's sound">Record this computer's sound</summary>
+      <p class="settings-note" data-i18n="text.Use this when the talking happens in another window: pick that window with its audio when the browser asks, and Parlo writes down what plays, never the microphone.">Use this when the talking happens in another window: pick that window with its audio when the browser asks, and Parlo writes down what plays, never the microphone.</p>
+      <div class="settings-row meeting-compose">
+        <label class="field" for="meeting-title">
+          <span class="field-label" data-i18n="text.Title">Title</span>
+          <input id="meeting-title" class="field-input" type="text" maxlength="60" placeholder="Name this meeting" autocomplete="off">
+        </label>
+        <button id="meeting-live" class="live" type="button" aria-pressed="false">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span data-i18n="text.Record this computer's sound">Record this computer's sound</span>
+        </button>
+        <button id="meeting-pause" class="swap" type="button" aria-pressed="false" disabled data-i18n="text.Pause">Pause</button>
+        <p class="settings-note field-wide" id="meeting-live-note" aria-live="polite"></p>
+      </div>
+    </details>
+    </div>
+    <section class="meeting-detail" id="meeting-detail" hidden aria-labelledby="meeting-detail-title">
+      <a class="meeting-back" id="meeting-detail-back" href="#meetings" data-i18n="text.All meetings">All meetings</a>
+      <div class="meeting-detail-head">
+        <h2 id="meeting-detail-title">Meeting</h2>
+        <p class="settings-note" id="meeting-detail-meta"></p>
+      </div>
+      <div class="meeting-detail-tools">
+        <a class="swap" id="meeting-detail-file" href="#" data-i18n="text.Save as Markdown">Save as Markdown</a>
+        <button class="swap" type="button" id="meeting-detail-rename" data-i18n="text.Rename">Rename</button>
+        <button class="swap" type="button" id="meeting-detail-delete" data-i18n="text.Delete">Delete</button>
+      </div>
+      <div class="meeting-detail-grid">
+        <div class="meeting-detail-main">
+          <h3 class="meeting-detail-label" data-i18n="text.What was agreed">What was agreed</h3>
+          <ul class="meeting-summary" id="meeting-detail-summary"></ul>
+          <div class="meeting-row" id="meeting-detail-speakers"></div>
+          <button class="swap" type="button" id="meeting-detail-summarise" data-i18n="text.Summarise with the local model">Summarise with the local model</button>
+          <p class="settings-note" id="meeting-detail-model" aria-live="polite"></p>
+          <pre class="meeting-detail-model-text" id="meeting-detail-model-text" hidden></pre>
+          <h3 class="meeting-detail-label" data-i18n="text.The conversation">The conversation</h3>
+          <ol class="meeting-lines" id="meeting-detail-lines"></ol>
+        </div>
+        <aside class="meeting-detail-ask">
+          <h3 class="meeting-detail-label" data-i18n="text.Ask this meeting">Ask this meeting</h3>
+          <form class="meeting-detail-form" id="meeting-detail-form">
+            <input id="meeting-detail-question" class="field-input" type="search" autocomplete="off" placeholder="What did we agree about the launch?">
+            <button class="install" type="submit" data-i18n="text.Ask">Ask</button>
+          </form>
+          <p class="settings-note" id="meeting-detail-answer" aria-live="polite"></p>
+          <dl class="status" id="meeting-detail-citations"></dl>
+        </aside>
+      </div>
+    </section>
   </section>
 
   <div class="settings-layout" id="settings-layout">

@@ -4,8 +4,9 @@ use super::super::{json_string, meeting_json, rooms, Flow, Session};
 use crate::serve::http::Stream;
 use parlo_core::wav::read_pcm16;
 
-const PATHS: [&str; 9] = [
+const PATHS: [&str; 10] = [
     "/meeting/window",
+    "/meeting/title",
     "/meeting/summary",
     "/meetings/clear",
     "/meeting/import",
@@ -192,7 +193,10 @@ fn handle(
     }
 
     if method == "POST"
-        && (path == "/meeting/import" || path == "/meeting/name" || path == "/meeting/delete")
+        && (path == "/meeting/import"
+            || path == "/meeting/name"
+            || path == "/meeting/delete"
+            || path == "/meeting/title")
     {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
@@ -228,6 +232,34 @@ fn handle(
             }
             return respond_json(stream, "200 OK", &meeting_json(meeting).to_string())
                 .map(|()| Flow::Serve);
+        }
+
+        if path == "/meeting/title" {
+            let mut meeting = match crate::meeting::load(&field("id")) {
+                Ok(meeting) => meeting,
+                Err(error) => {
+                    return respond_json(stream, "404 Not Found", &error_json(&error))
+                        .map(|()| Flow::Serve);
+                }
+            };
+            let title = field("title");
+            if title.is_empty() {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &error_json("a meeting needs a name"),
+                )
+                .map(|()| Flow::Serve);
+            }
+            meeting.title = title;
+            return match crate::meeting::save(&meeting) {
+                Ok(()) => respond_json(stream, "200 OK", &meeting_json(meeting).to_string())
+                    .map(|()| Flow::Serve),
+                Err(error) => {
+                    respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                        .map(|()| Flow::Serve)
+                }
+            };
         }
 
         if path == "/meeting/delete" {
