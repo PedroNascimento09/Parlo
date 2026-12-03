@@ -93,6 +93,8 @@ The window is for setup and review. Daily use happens through the shortcut, the 
 - **Meetings** keeps recordings, transcripts and speakers.
 - **The menu** has two columns: a narrow rail of icons for Home, Meetings, Library and Settings, and beside it the tree of the section you are in — the four sections, then the tabs, then the pages inside a tab. On Home and Meetings the rail is all that shows. Library › Voice leads to the voices, the comparison, the packs and the pronunciation, each with its own address. Groups fold with the arrow beside their name, a path line above the page says where you are, and the arrow at the bottom of the rail hides the menu (Alt+B brings it back).
 - **Translation packs** in Settings › Models › Library list one row per direction, each saying which language it turns into which, and the tab has a language picker: Opus-MT is Helsinki-NLP's open translator, run on this machine.
+- **Voice** is its own section: your voices, compare, packs and pronunciation, each a page of its own.
+- **Insights** counts the words you dictated, the minutes spoken and where the text landed.
 - **Library** opens on the dictation history, then the studio tools, each with its own tab: **Dub** a file, **Voice** (your voices, comparison, packs, pronunciation), **Batch** and **Stories**.
 - **Settings** has seven tabs: You, Languages, Dictation, Vocabulary, Models, Shortcuts and Advanced. **Voice** records a 10 to 30 second sample, seals it with your Windows account if you ask, plays it back, exports it marked as synthetic, or deletes it with the profile; **Insights** counts words, minutes and programs, and the last four weeks, from what stays on this computer.
 

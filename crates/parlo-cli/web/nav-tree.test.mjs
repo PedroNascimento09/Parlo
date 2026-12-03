@@ -18,10 +18,14 @@ test("a leaf deep link keeps both levels", () => {
   assert.equal(settings.settingsLeaf, "library");
   assert.equal(settings.canonical, "settings/models/library");
 
-  const voice = routes.parseHash("#library/voice/compare");
-  assert.equal(voice.libraryTab, "voice");
-  assert.equal(voice.libraryLeaf, "compare");
-  assert.equal(voice.canonical, "library/voice/compare");
+  const voice = routes.parseHash("#voice/compare");
+  assert.equal(voice.route, "voice");
+  assert.equal(voice.voiceLeaf, "compare");
+  assert.equal(voice.canonical, "voice/compare");
+
+  const legacy = routes.parseHash("#library/voice/packs");
+  assert.equal(legacy.route, "voice");
+  assert.equal(legacy.canonical, "voice/packs");
 });
 
 test("an unknown leaf falls back to the page above it", () => {

@@ -79,7 +79,7 @@
   "dub.theDubbedFile": "o arquivo dublado",
   "dub.thisProject": "este projeto",
   "dub.untitledProject": "Projeto sem título",
-  "footer.keys": "Alt+1 a Alt+4 muda de secção.",
+  "footer.keys": "Alt+1 a Alt+6 mudam de secção.",
   "footer.privacy": "O Parlo funciona neste computador. A tua voz nunca é enviada, e não há conta nem telemetria.",
   "gate.continue": "Continuar",
   "gate.finish": "Começar a usar o Parlo",
@@ -249,7 +249,7 @@
   "models.installed": "{count} instalados · {size}",
   "models.noneInstalled": "ainda nada instalado",
   "nav.home": "Início",
-  "nav.insights": "Estatísticas",
+  "nav.insights": "Dados",
   "nav.library": "Biblioteca",
   "nav.libraryTabs": "Biblioteca",
   "nav.meetings": "Reuniões",
@@ -1418,5 +1418,9 @@
   "vocabulary.hint": "Um trecho transforma uma frase curta num texto mais longo, como a tua despedida.",
   "vocabulary.empty": "Ainda nada aqui. Adiciona um nome que o Parlo continua a errar, ou um trecho que vale por uma frase maior.",
   "vocabulary.count": "{count} neste computador.",
-  "island.firstLoad": "O primeiro ditado depois de arrancar carrega o motor, por isso pode demorar mais uns segundos."
+  "island.firstLoad": "O primeiro ditado depois de arrancar carrega o motor, por isso pode demorar mais uns segundos.",
+  "beta.kicker": "Beta inicial",
+  "beta.title": "O Parlo ainda é uma beta inicial e muda todas as semanas",
+  "beta.copy": "Ditado, reuniões, voz e tradução são construídos e testados numa só máquina. Ainda pode falhar e o desenho continua a mudar. Nada do que dizes sai deste computador.",
+  "beta.close": "Esconder"
 }

@@ -6953,7 +6953,8 @@ const ROUTES = {
     "status-list",
   ],
   meetings: ["meetings"],
-  library: ["library", "library-tabs", "dub", "voice", "batch", "stories", "history"],
+  library: ["library", "library-tabs", "dub", "batch", "stories", "history"],
+  voice: ["voice"],
   insights: ["insights"],
   settings: [
     "settings-tabs",
@@ -7014,18 +7015,20 @@ const NAV_TREE = {
   library: [
     { hash: "library/history", label: ["library.tabs.history", "Transcripts"] },
     { hash: "library/files", label: ["library.tabs.files", "Dubbing"] },
-    {
-      hash: "library/voice",
-      label: ["library.tabs.voice", "Voice"],
-      children: [
-        { hash: "library/voice/voices", label: ["studio.profiles", "Your voices"] },
-        { hash: "library/voice/compare", label: ["studio.compare", "Compare voices"] },
-        { hash: "library/voice/packs", label: ["studio.packs", "Voice packs"] },
-        { hash: "library/voice/pronounce", label: ["studio.pronounce", "Pronunciation"] },
-      ],
-    },
     { hash: "library/batch", gap: true, label: ["library.tabs.batch", "Batch"] },
     { hash: "library/stories", label: ["library.tabs.stories", "Stories"] },
+  ],
+  voice: [
+    {
+      hash: "voice",
+      label: ["nav.voice", "Voice"],
+      children: [
+        { hash: "voice/voices", label: ["studio.profiles", "Your voices"] },
+        { hash: "voice/compare", gap: true, label: ["studio.compare", "Compare voices"] },
+        { hash: "voice/packs", label: ["studio.packs", "Voice packs"] },
+        { hash: "voice/pronounce", label: ["studio.pronounce", "Pronunciation"] },
+      ],
+    },
   ],
   settings: [
     { hash: "settings/dictation", label: ["settings.tabs.dictation", "Dictation"] },
@@ -7132,7 +7135,9 @@ function buildNavItem(node, current) {
 const NAV_TITLES = {
   home: ["nav.home", "Home"],
   meetings: ["nav.meetings", "Meetings"],
+  voice: ["nav.voice", "Voice"],
   library: ["nav.library", "Library"],
+  insights: ["nav.insights", "Insights"],
   settings: ["nav.settings", "Settings"],
 };
 
@@ -7164,10 +7169,11 @@ function crumbTrail() {
     return [];
   }
   const current = currentPath();
-  const section = currentRoute === "library" ? t("nav.library", "Library") : t("nav.settings", "Settings");
+  const sectionName = NAV_TITLES[currentRoute] || ["", ""];
+  const section = t(sectionName[0], sectionName[1]);
   for (const node of tree) {
     if (node.hash === current || current.startsWith(node.hash + "/")) {
-      const trail = [section, navLabel(node)];
+      const trail = node.hash === currentRoute ? [navLabel(node)] : [section, navLabel(node)];
       for (const child of node.children || []) {
         if (child.hash === current) {
           trail.push(navLabel(child));
@@ -7219,8 +7225,8 @@ function showRoute(name) {
   }
   showLibraryTab(libraryTab);
   showSettingsTab(settingsTab, settingsLeaf);
-  if (route === "library" && libraryTab === "voice" && libraryLeaf && studioReady) {
-    showStudioTab(libraryLeaf);
+  if (route === "voice" && voiceLeaf && studioReady) {
+    showStudioTab(voiceLeaf);
   }
   renderNavSub();
   paintCrumbs();
@@ -7237,6 +7243,7 @@ function routeNow() {
   const changedRoute = parsed.route !== currentRoute;
   libraryTab = parsed.libraryTab;
   libraryLeaf = parsed.libraryLeaf;
+  voiceLeaf = parsed.voiceLeaf;
   settingsTab = parsed.settingsTab;
   settingsLeaf = parsed.settingsLeaf;
   showRoute(parsed.route);
@@ -7318,6 +7325,23 @@ if (navScrim) {
   });
 }
 
+const betaNote = document.getElementById("beta-note");
+const betaClose = document.getElementById("beta-note-close");
+
+if (betaNote && betaClose) {
+  let hidden = false;
+  try {
+    hidden = localStorage.getItem("parlo.beta") === "hidden";
+  } catch (error) {}
+  betaNote.hidden = hidden;
+  betaClose.addEventListener("click", () => {
+    betaNote.hidden = true;
+    try {
+      localStorage.setItem("parlo.beta", "hidden");
+    } catch (error) {}
+  });
+}
+
 document.querySelector(".masthead")?.addEventListener("click", (event) => {
   if (event.target.closest("a") && !navWide.matches) {
     foldNavOnLeave();
@@ -7339,7 +7363,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-const ROUTE_KEYS = { 1: "home", 2: "meetings", 3: "library", 4: "settings" };
+const ROUTE_KEYS = { 1: "home", 2: "meetings", 3: "voice", 4: "library", 5: "insights", 6: "settings" };
 
 document.addEventListener("keydown", (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey) {
@@ -7368,7 +7392,6 @@ document.addEventListener("keydown", (event) => {
 
 const LIBRARY_TABS = {
   files: ["dub"],
-  voice: ["voice"],
   batch: ["batch"],
   stories: ["stories"],
   history: ["history"],
@@ -7384,6 +7407,7 @@ const LIBRARY_LOADERS = {
 
 let libraryTab = "history";
 let libraryLeaf = "";
+let voiceLeaf = "";
 let studioReady = false;
 let batchBusy = false;
 let lastBatches = [];
@@ -8022,8 +8046,8 @@ const studioClear = document.getElementById("studio-clear");
 const studioTakesClear = document.getElementById("studio-takes-clear");
 const studioTabs = Array.from(document.querySelectorAll("[data-studio-tab]"));
 studioReady = true;
-if (currentRoute === "library" && libraryTab === "voice" && libraryLeaf) {
-  showStudioTab(libraryLeaf);
+if (currentRoute === "voice" && voiceLeaf) {
+  showStudioTab(voiceLeaf);
 }
 
 function paintStudioCount() {
@@ -8082,7 +8106,7 @@ for (const tab of studioTabs) {
   });
 }
 
-if (studioTabs.length && !(currentRoute === "library" && libraryTab === "voice" && libraryLeaf)) {
+if (studioTabs.length && !(currentRoute === "voice" && voiceLeaf)) {
   showStudioTab("voices");
 }
 

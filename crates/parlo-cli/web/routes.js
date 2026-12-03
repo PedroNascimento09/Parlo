@@ -6,7 +6,7 @@
   }
 })(typeof globalThis === "object" ? globalThis : this, function () {
   const ROUTES = ["home", "meetings", "library", "voice", "insights", "settings"];
-  const LIBRARY_TABS = ["history", "files", "voice", "batch", "stories"];
+  const LIBRARY_TABS = ["history", "files", "batch", "stories"];
   const SETTINGS_TABS = [
     "dictation",
     "languages",
@@ -19,16 +19,18 @@
     "advanced",
   ];
   const STUDIO_TABS = ["voices", "compare", "packs", "pronounce"];
-  const LIBRARY_LEAVES = { voice: STUDIO_TABS };
+  const LIBRARY_LEAVES = {};
+  const VOICE_LEAVES = STUDIO_TABS;
   const SETTINGS_LEAVES = {
     writing: ["style", "programs"],
     models: ["installed", "library"],
     advanced: ["updates", "cleanup", "provider", "privacy", "about"],
   };
-  const ALIASES = { "library/meetings": "meetings", voice: "library/voice" };
+  const ALIASES = { "library/meetings": "meetings" };
 
   function parseHash(hash) {
     let raw = String(hash || "#home").replace(/^#/, "");
+    raw = raw.replace(/^library\/voice(?=\/|$)/, "voice");
     raw = ALIASES[raw] || raw;
     const parts = raw.split("/");
     const name = parts[0] || "home";
@@ -41,9 +43,12 @@
     const settingsTab =
       route === "settings" && SETTINGS_TABS.includes(tab) ? tab : "dictation";
     const libraryLeaf = route === "library" ? leaves(LIBRARY_LEAVES, libraryTab) : "";
+    const voiceLeaf = route === "voice" && STUDIO_TABS.includes(tab) ? tab : "";
     const settingsLeaf = route === "settings" ? leaves(SETTINGS_LEAVES, settingsTab) : "";
     let canonical = route;
-    if (route === "library") {
+    if (route === "voice") {
+      canonical = "voice" + (voiceLeaf ? "/" + voiceLeaf : "");
+    } else if (route === "library") {
       canonical = "library/" + libraryTab + (libraryLeaf ? "/" + libraryLeaf : "");
     } else if (route === "settings") {
       canonical = "settings/" + settingsTab + (settingsLeaf ? "/" + settingsLeaf : "");
@@ -54,6 +59,7 @@
       leaf,
       libraryTab,
       libraryLeaf,
+      voiceLeaf,
       settingsTab,
       settingsLeaf,
       canonical,
@@ -66,6 +72,7 @@
     SETTINGS_TABS,
     STUDIO_TABS,
     LIBRARY_LEAVES,
+    VOICE_LEAVES,
     SETTINGS_LEAVES,
     ALIASES,
     parseHash,

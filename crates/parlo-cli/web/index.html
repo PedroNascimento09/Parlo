@@ -41,10 +41,16 @@ try {
     <a href="#meetings" data-route="meetings" aria-keyshortcuts="Alt+2"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.2" cy="8.6" r="3"/><path d="M3.8 19c0-2.9 2.4-4.7 5.4-4.7s5.4 1.8 5.4 4.7"/><path d="M16 6.4a3 3 0 0 1 0 5.8"/><path d="M17.9 14.6c1.8.6 3 2 3 4.4"/></svg>
       <span class="rail-word" data-i18n="nav.meetings">Meetings</span>
     </a>
-    <a href="#library" data-route="library" aria-keyshortcuts="Alt+3"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h9"/><path d="M17 17.5h3"/></svg>
+    <a href="#voice" data-route="voice" aria-keyshortcuts="Alt+3"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.2" rx="2.8"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V20.4"/><path d="M8.6 20.4h6.8"/></svg>
+      <span class="rail-word" data-i18n="nav.voice">Voice</span>
+    </a>
+    <a href="#library" data-route="library" aria-keyshortcuts="Alt+4"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h9"/><path d="M17 17.5h3"/></svg>
       <span class="rail-word" data-i18n="nav.library">Library</span>
     </a>
-    <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+4"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
+    <a href="#insights" data-route="insights" aria-keyshortcuts="Alt+5"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 20h18.4"/><path d="M6.6 20v-6.2"/><path d="M12 20V7.4"/><path d="M17.4 20v-9.6"/></svg>
+      <span class="rail-word" data-i18n="nav.insights">Insights</span>
+    </a>
+    <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+6"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
       <span class="rail-word" data-i18n="nav.settings">Settings</span>
     </a>
   </nav>
@@ -122,7 +128,74 @@ try {
 <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
 <div class="workspace">
 
-<p class="crumbs" id="crumbs" aria-label="Path"></p>
+<div class="app-bar">
+  <a class="app-mark" href="#home" aria-label="Parlo"><svg class="app-mark-svg" aria-hidden="true" viewBox="0 0 144.19 64" role="img" aria-label="Parlo">
+        <rect x="0.00" y="16.86" width="1.91" height="45.12" rx="0.96" />
+        <rect x="3.23" y="14.85" width="1.91" height="49.15" rx="0.96" />
+        <rect x="6.47" y="17.38" width="1.91" height="44.09" rx="0.96" />
+        <rect x="9.70" y="18.50" width="1.91" height="7.01" rx="0.96" />
+        <rect x="9.70" y="39.03" width="1.91" height="8.29" rx="0.96" />
+        <rect x="12.93" y="16.31" width="1.91" height="7.56" rx="0.96" />
+        <rect x="12.93" y="41.34" width="1.91" height="6.75" rx="0.96" />
+        <rect x="16.17" y="16.35" width="1.91" height="7.63" rx="0.96" />
+        <rect x="16.17" y="39.61" width="1.91" height="9.18" rx="0.96" />
+        <rect x="19.40" y="15.55" width="1.91" height="33.34" rx="0.96" />
+        <rect x="22.64" y="18.18" width="1.91" height="27.79" rx="0.96" />
+        <rect x="25.87" y="18.80" width="1.91" height="25.96" rx="0.96" />
+        <rect x="29.10" y="22.11" width="1.91" height="18.90" rx="0.96" />
+        <rect x="35.57" y="32.07" width="1.91" height="13.97" rx="0.96" />
+        <rect x="38.80" y="17.93" width="1.91" height="6.84" rx="0.96" />
+        <rect x="38.80" y="29.65" width="1.91" height="18.66" rx="0.96" />
+        <rect x="42.04" y="16.44" width="1.91" height="7.45" rx="0.96" />
+        <rect x="42.04" y="29.43" width="1.91" height="18.52" rx="0.96" />
+        <rect x="45.27" y="16.49" width="1.91" height="6.18" rx="0.96" />
+        <rect x="45.27" y="28.26" width="1.91" height="6.60" rx="0.96" />
+        <rect x="45.27" y="41.09" width="1.91" height="7.55" rx="0.96" />
+        <rect x="48.50" y="16.40" width="1.91" height="6.21" rx="0.96" />
+        <rect x="48.50" y="28.11" width="1.91" height="5.58" rx="0.96" />
+        <rect x="48.50" y="40.82" width="1.91" height="7.20" rx="0.96" />
+        <rect x="51.74" y="16.26" width="1.91" height="10.33" rx="0.96" />
+        <rect x="51.74" y="27.85" width="1.91" height="5.22" rx="0.96" />
+        <rect x="51.74" y="36.17" width="1.91" height="9.44" rx="0.96" />
+        <rect x="54.97" y="15.56" width="1.91" height="33.48" rx="0.96" />
+        <rect x="58.21" y="19.08" width="1.91" height="28.04" rx="0.96" />
+        <rect x="61.44" y="23.67" width="1.91" height="23.14" rx="0.96" />
+        <rect x="71.14" y="15.93" width="1.91" height="32.73" rx="0.96" />
+        <rect x="74.37" y="15.96" width="1.91" height="32.67" rx="0.96" />
+        <rect x="77.61" y="18.03" width="1.91" height="28.54" rx="0.96" />
+        <rect x="80.84" y="18.22" width="1.91" height="9.18" rx="0.96" />
+        <rect x="84.07" y="16.06" width="1.91" height="9.09" rx="0.96" />
+        <rect x="87.31" y="16.20" width="1.91" height="8.82" rx="0.96" />
+        <rect x="93.78" y="4.07" width="1.91" height="41.61" rx="0.96" />
+        <rect x="97.01" y="1.88" width="1.91" height="45.99" rx="0.96" />
+        <rect x="100.24" y="0.00" width="1.91" height="49.75" rx="0.96" />
+        <rect x="103.48" y="2.68" width="1.91" height="44.39" rx="0.96" />
+        <rect x="109.94" y="25.55" width="1.91" height="13.78" rx="0.96" />
+        <rect x="113.18" y="19.79" width="1.91" height="25.15" rx="0.96" />
+        <rect x="116.41" y="17.06" width="1.91" height="30.61" rx="0.96" />
+        <rect x="119.64" y="17.90" width="1.91" height="28.93" rx="0.96" />
+        <rect x="122.88" y="16.49" width="1.91" height="7.95" rx="0.96" />
+        <rect x="122.88" y="39.60" width="1.91" height="9.05" rx="0.96" />
+        <rect x="126.11" y="16.02" width="1.91" height="7.57" rx="0.96" />
+        <rect x="126.11" y="41.44" width="1.91" height="6.70" rx="0.96" />
+        <rect x="129.35" y="16.30" width="1.91" height="8.17" rx="0.96" />
+        <rect x="129.35" y="39.56" width="1.91" height="9.13" rx="0.96" />
+        <rect x="132.58" y="16.96" width="1.91" height="30.52" rx="0.96" />
+        <rect x="135.81" y="19.11" width="1.91" height="26.07" rx="0.96" />
+        <rect x="139.05" y="19.79" width="1.91" height="24.87" rx="0.96" />
+        <rect x="142.28" y="24.09" width="1.91" height="15.97" rx="0.96" />
+      </svg></a>
+  <p class="crumbs" id="crumbs" aria-label="Path"></p>
+</div>
+
+<section class="beta-note" id="beta-note" aria-labelledby="beta-note-title" hidden>
+  <div class="beta-note-text">
+    <p class="beta-note-kicker" data-i18n="beta.kicker">Early beta</p>
+    <h2 class="beta-note-title" id="beta-note-title" data-i18n="beta.title">Parlo is still an early beta, and it changes every week</h2>
+    <p class="beta-note-copy" data-i18n="beta.copy">Dictation, meetings, voice and translation are built and tested on one machine. Things can still break, and the design keeps moving. Nothing you say leaves this computer.</p>
+  </div>
+  <button class="beta-note-close" id="beta-note-close" type="button" data-i18n="beta.close">Hide this</button>
+</section>
 
 <section class="update" id="update" aria-live="polite" hidden>
   <p id="update-text"><span data-i18n="update.availablePrefix">Parlo</span> <strong id="update-version"></strong> <span data-i18n="update.availableSuffix">is available.</span></p>
@@ -486,7 +559,7 @@ try {
       <div class="field field-wide">
         <span class="field-label" data-i18n="nav.sections">Sections</span>
         <div class="tool-actions">
-          <a class="home-link" href="#library/voice" data-i18n="nav.voice">Voice</a>
+          <a class="home-link" href="#voice" data-i18n="nav.voice">Voice</a>
           <a class="home-link" href="#insights" data-i18n="nav.insights">Insights</a>
         </div>
       </div>
@@ -1275,7 +1348,7 @@ try {
   </section>
   </section>
 
-  <section class="voice studio" id="voice" aria-labelledby="voice-title">
+<section class="voice studio" id="voice" aria-labelledby="voice-title">
     <header class="studio-head">
       <div class="studio-intro">
         <p class="page-kicker" data-i18n="studio.kicker">Voice Studio</p>
@@ -1472,11 +1545,13 @@ try {
     </nav>
   </section>
 
+  
+
 </main>
 
 <footer>
   <p data-i18n="footer.privacy">Parlo works on this computer. Your voice is never uploaded, and there is no account and no telemetry.</p>
-  <p class="foot-keys" data-i18n="footer.keys">Alt+1 to Alt+4 moves between sections.</p>
+  <p class="foot-keys" data-i18n="footer.keys">Alt+1 to Alt+6 moves between sections.</p>
 </footer>
 
 </div>

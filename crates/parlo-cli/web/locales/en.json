@@ -79,7 +79,7 @@
   "dub.theDubbedFile": "the dubbed file",
   "dub.thisProject": "this project",
   "dub.untitledProject": "Untitled project",
-  "footer.keys": "Alt+1 to Alt+4 moves between sections.",
+  "footer.keys": "Alt+1 to Alt+6 moves between sections.",
   "footer.privacy": "Parlo works on this computer. Your voice is never uploaded, and there is no account and no telemetry.",
   "gate.continue": "Continue",
   "gate.finish": "Start using Parlo",
@@ -1418,5 +1418,9 @@
   "vocabulary.hint": "A snippet turns a short phrase into a longer piece of text, like your sign off.",
   "vocabulary.empty": "Nothing here yet. Add a name Parlo keeps getting wrong, or a snippet that stands for a longer line.",
   "vocabulary.count": "{count} on this computer.",
-  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer."
+  "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "beta.kicker": "Early beta",
+  "beta.title": "Parlo is still an early beta, and it changes every week",
+  "beta.copy": "Dictation, meetings, voice and translation are built and tested on one machine. Things can still break, and the design keeps moving. Nothing you say leaves this computer.",
+  "beta.close": "Hide this"
 }

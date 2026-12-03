@@ -24,6 +24,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The masthead carries the mark and nothing else.
 - The Meetings page fits on one screen.
 - Recording a meeting now happens in the pad alone.
+- Parlo now has six sections in the rail — Home, Meetings, Voice, Library, Insights and Settings — so the voice studio and the numbers about what you dictated are one click away instead of buried under Library. Alt+1 to Alt+6 follow the rail, the old `#library/voice` links keep working, and the wordmark now sits in the page header so the app is named outside the menu too.
+- A short early-beta notice at the top of every page says the app is still moving and that nothing leaves the computer; it can be hidden and stays hidden.
+- The fold arrow moved out of the icon column's corner and into its own row above the icons, so nothing overlaps the home button any more.
 - Under 960 px the menu could not be closed: a leftover rule put the rail and the column back on screen once they were hidden, so the switch did nothing and the hamburger landed on top of the logo. The drawer now slides off, closes on Escape, on the scrim and on any link, and keeps the four section icons on a 56 px rail when it is folded on a wide window.
 - The tree is grouped with hairlines (dictation and languages, writing and vocabulary, models, then the rest), settings gain their own separators, and three vague names became Transcripts, Dubbing and Your details. Routes fade in, icons scale on hover and the whole motion layer turns itself off under prefers-reduced-motion.
 - Every Opus-MT row in the model library now says what it is and which way it goes, the `pt-de→direct` row that read like a filename is fixed, and the translation tab has a language picker so the English and Portuguese pairs stop crowding out Spanish, French, German, Italian, Dutch, Russian, Polish, Swedish, Czech, Danish, Finnish, Greek, Romanian, Hungarian, Turkish, Ukrainian and Catalan.
