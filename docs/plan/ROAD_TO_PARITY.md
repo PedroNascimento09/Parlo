@@ -305,10 +305,21 @@ Still open in this phase:
 - The emotion setting has a default and an environment variable, and no control
   in the app; P4 owns an interface for it, and the measurement of what it does
   to the delivery is not done.
-- Piper's memory with several voices loaded in one process, and whether an 8 GB
-  machine keeps two engines resident, are both unmeasured.
+- Whether an 8 GB machine keeps two engines resident is unmeasured: this
+  machine has no second engine installed beside Piper.
 - Kokoro declares one English voice. Its 54 speakers and the languages beside
   English are P4 work.
+
+Done on 3 December 2026 for several voices in one adapter process: the
+Python cascade client speaks protocol v1 again. `parlo_cascade/tts.py` sends
+`hello`/`speak` with a voice id and reads the PCM reply, where it still
+expected the old `available` handshake the P1 adapter had dropped, so the
+Python voice path had been dead since P1. One adapter process now declares
+and holds four Piper voices at once and switches by id without a restart:
+585.3 MB of resident memory for the four, 620.4 MB across the process tree,
+and 22.2 s to load and speak one sentence with each. The rows are in
+`docs/BENCHMARKS.md`, `model_memory.py --unit voices` reproduces them, and
+`test_tts.py` covers one process with two voices.
 
 What P2 unblocks: P3 can choose a device per engine because the registry already
 carries the device list and the doctor prints it; P4 receives `voice-kokoro-en`

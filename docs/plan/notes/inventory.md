@@ -22,7 +22,7 @@ and quality lanes merged: by counting files and rows, not by estimating.
 | Locales | 21 plus `meta.json` |
 | Rust tests | 848 across 17 suites |
 | Node test files | 14 |
-| Python test functions | 390 |
+| Python test functions | 393 |
 | Docs pages | 32 |
 | CI workflows | 4: ci, codeql, release, smoke |
 

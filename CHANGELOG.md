@@ -247,6 +247,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- The Python cascade path speaks to the piper adapter again, on the
+  protocol v1 the P1 adapter already speaks; one adapter process can hold
+  and switch several voices, measured at 585 MB for four.
+
 - A language can no longer lose a key without the build saying so. The guard
   compared each language against the English defaults already merged under it,
   so a missing translation was filled in silently and the check could never

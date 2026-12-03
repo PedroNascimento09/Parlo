@@ -106,14 +106,42 @@ Size on disk says nothing about what a model does to the computer when it runs. 
 |---|---|---|---|---|
 | Parakeet TDT 0.6B v3 int8 | 671 MB | 746 MB | 0.206 real time | one 6.35 s FalAR parliamentary clip |
 | Whisper base int8 | 145 MB | 148 MB | 0.239 real time | the same clip |
-| Voice pt-PT (Tugão) | 63 MB | 2 MB | 0.157 real time | one 2.33 s sentence |
-| Voice en-US (Lessac) | 63 MB | 2 MB | 0.119 real time | one 3.58 s sentence |
+| Voice pt-PT (Tugão) | 63 MB | 189 MB | 0.157 real time | one 2.33 s sentence |
+| Voice en-US (Lessac) | 63 MB | 120 MB | 0.119 real time | one 3.58 s sentence |
 | OPUS-MT pt to en | 83 MB | 112 MB | 278 ms per sentence | one business sentence |
 | OPUS-MT en to pt | 83 MB | 111 MB | 510 ms per sentence | the same sentence, other direction |
 
-Reading: the recogniser is the only model that costs real memory, which is why the first-start suggestion treats it as the one that has to be affordable. The voices cost almost nothing to hold and little to run. The translation pairs sit in between, and the en to pt direction is nearly twice as slow as the other.
+Reading: the recogniser is the only model that costs real memory, which is why the first-start suggestion treats it as the one that has to be affordable. The voices cost little to run and 120 to 189 MB each to hold once the adapter process is counted; the old 2 MB was the script alone, before the adapter became its own process. The translation pairs sit in between, and the en to pt direction is nearly twice as slow as the other.
 
 The measurement is one warm call, so it is an order of magnitude and not a corpus average. Memory is the change in resident set size, not a peak. The clip is a real recording; the sentences are the project's own.
+
+### Several voices in one adapter process
+
+One Piper adapter declares and holds several voices at once, switching by
+voice id without a restart. Measured on Windows 11 on 3 December 2026, one
+adapter process, the four installed medium voices, one sentence with each,
+resident memory summed across the process tree:
+
+| Voice | Growth as it loads | Speed |
+|---|---|---|
+| `pt_PT-tugão` (first) | **188.9 MB** | one 2.4 s sentence |
+| `pt_BR-faber` | **128.1 MB** | one sentence |
+| `pt_BR-cadu` | **147.9 MB** | one sentence |
+| `en_US-lessac` | **120.4 MB** | one sentence |
+
+The whole tree held **620.4 MB** with the four loaded, **585.3 MB** more
+than the baseline process, and **22.2 s** to load and speak with each. The
+first voice pays for the adapter process; the next three cost 120 to 148 MB
+each. Conditions: Windows 11, the project's `.venv` on Python 3.12, `piper`
+installed, the models 63 MB on disk each, one call per voice, no gpu.
+
+Reading: four voices fit inside 8 GB beside the recogniser, because 620 MB
+plus 746 MB leaves most of the machine free. Two engines resident is still
+`not measured`: no second engine is installed here to hold beside Piper.
+
+```bash
+python engines/cascade/scripts/model_memory.py --unit voices
+```
 
 That run also produced a visible failure worth keeping: en to pt turned *the delivery deadline is day 23 of March* into *o prato de entrega é dia vinte e três de março*, where "deadline" became "prato". The pair's gate scores stay where they are; the sentence is a reminder that a count is not a reading.
 

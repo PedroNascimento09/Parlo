@@ -1,5 +1,8 @@
 import importlib.util
+import json
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -31,36 +34,66 @@ class Voice:
         yield from self.chunks
 
 
-class SynthesizeTest(unittest.TestCase):
+def engine_for(voice, name="voice.onnx", voice_id="voice"):
+    directory = Path(tempfile.mkdtemp())
+    (directory / name).write_bytes(b"")
+    declared = [{"id": voice_id, "file": name, "languages": ["pt"]}]
+    environment = {
+        "PARLO_TTS_MODELS_DIR": str(directory),
+        "PARLO_TTS_MODELS": json.dumps(declared),
+    }
+    module = load_adapter()
+    with mock.patch.dict(os.environ, environment):
+        return module.Engine()
+
+
+def fake_piper(voice):
+    module = type(sys)("piper")
+    module.PiperVoice = type("PiperVoice", (), {"load": staticmethod(lambda path: voice)})
+    return module
+
+
+class SpeakTest(unittest.TestCase):
     def test_text_without_phonemes_answers_with_silence(self):
-        audio, rate = load_adapter().synthesize(Voice([]), "...")
+        voice = Voice([])
+        with mock.patch.dict(sys.modules, {"piper": fake_piper(voice)}):
+            audio, rate = engine_for(voice).speak(1, "...", "voice", None)
         self.assertEqual(audio, b"")
         self.assertEqual(rate, 22050)
 
     def test_chunks_are_joined_in_order(self):
-        voice = Voice([Chunk(b"\x01\x00", 22050), Chunk(b"\x02\x00", 22050)])
-        audio, rate = load_adapter().synthesize(voice, "Bom dia.")
+        voice = Voice([Chunk(b"\x01\x00", 22050), Chunk(b"\x02\x00", 24000)])
+        with mock.patch.dict(sys.modules, {"piper": fake_piper(voice)}):
+            audio, rate = engine_for(voice).speak(1, "Bom dia.", "voice", None)
         self.assertEqual(audio, b"\x01\x00\x02\x00")
-        self.assertEqual(rate, 22050)
+        self.assertEqual(rate, 24000)
         self.assertEqual(voice.syn_configs, [None])
 
-    def test_length_scale_builds_a_piper_synthesis_config(self):
+    def test_speed_builds_a_piper_synthesis_config(self):
         class SynthesisConfig:
             def __init__(self, **values):
                 self.values = values
 
-        fake = type(sys)("piper")
-        fake.SynthesisConfig = SynthesisConfig
         voice = Voice([Chunk(b"\x01\x00", 22050)])
-        with mock.patch.dict(sys.modules, {"piper": fake}):
-            audio, _ = load_adapter().synthesize(voice, "Bom dia.", 0.8)
-
+        piper = fake_piper(voice)
+        piper.SynthesisConfig = SynthesisConfig
+        with mock.patch.dict(sys.modules, {"piper": piper}):
+            audio, _ = engine_for(voice).speak(1, "Bom dia.", "voice", 0.8)
         self.assertEqual(audio, b"\x01\x00")
         self.assertEqual(voice.syn_configs[0].values, {"length_scale": 0.8})
 
-    def test_length_scale_outside_the_range_is_refused(self):
-        with self.assertRaisesRegex(ValueError, "length_scale"):
-            load_adapter().synthesize(Voice([]), "Bom dia.", 2.5)
+    def test_an_unknown_voice_is_refused_by_name(self):
+        engine = engine_for(Voice([]))
+        with self.assertRaisesRegex(Exception, "no voice named other"):
+            engine.load("other")
+
+    def test_a_cancelled_request_stops_between_chunks(self):
+        voice = Voice([Chunk(b"\x01\x00", 22050), Chunk(b"\x02\x00", 22050)])
+        engine = engine_for(voice)
+        engine.cancelled.add(1)
+        with mock.patch.dict(sys.modules, {"piper": fake_piper(voice)}):
+            with self.assertRaisesRegex(Exception, "cancelled"):
+                engine.speak(1, "Bom dia.", "voice", None)
 
 
 if __name__ == "__main__":

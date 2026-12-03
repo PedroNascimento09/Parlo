@@ -23,6 +23,15 @@ def adapter_dir() -> Path:
     return Path(__file__).resolve().parent.parent.parent / "tts-piper"
 
 
+def voice_id(path: Path) -> str:
+    return Path(path).stem
+
+
+def voice_languages(path: Path) -> list[str]:
+    prefix = Path(path).stem.split("_")[0].split("-")[0]
+    return [prefix] if prefix else []
+
+
 class PiperVoice:
     engine = "piper"
 
@@ -31,21 +40,41 @@ class PiperVoice:
         voice: Path,
         python: str | None = None,
         directory: Path | None = None,
+        voices: list[Path] | None = None,
     ):
         self.voice = Path(voice).expanduser().absolute()
+        self.voices = [Path(item).expanduser().absolute() for item in (voices or [])]
+        if self.voice not in self.voices:
+            self.voices.insert(0, self.voice)
         self.directory = Path(directory) if directory else adapter_dir()
         self.python = python or os.environ.get("PARLO_PIPER_PYTHON") or sys.executable
         self._process: subprocess.Popen | None = None
         self._errors: collections.deque[str] = collections.deque(maxlen=4)
         self._drain: threading.Thread | None = None
         self._lock = threading.RLock()
+        self._next = 0
 
     @property
     def script(self) -> Path:
         return self.directory / "serve.py"
 
+    @property
+    def default(self) -> str:
+        return voice_id(self.voice)
+
     def installed(self) -> bool:
         return self.script.is_file() and self.voice.is_file()
+
+    def declared(self) -> str:
+        entries = [
+            {
+                "id": voice_id(path),
+                "file": path.name,
+                "languages": voice_languages(path),
+            }
+            for path in self.voices
+        ]
+        return json.dumps(entries)
 
     def start(self) -> subprocess.Popen:
         with self._lock:
@@ -67,7 +96,8 @@ class PiperVoice:
                 "run engines/cascade/scripts/setup_models.py"
             )
         environment = dict(os.environ)
-        environment["PARLO_PIPER_VOICE"] = str(self.voice)
+        environment["PARLO_TTS_MODELS_DIR"] = str(self.voice.parent)
+        environment["PARLO_TTS_MODELS"] = self.declared()
         try:
             process = subprocess.Popen(
                 [self.python, str(self.script)],
@@ -91,29 +121,54 @@ class PiperVoice:
         except VoiceUnavailable:
             self.close()
             raise
-        if not response.get("available", False):
+        if response.get("op") != "hello":
+            self.close()
+            raise VoiceUnavailable("the piper adapter did not say hello")
+        listed = [
+            item.get("id")
+            for item in response.get("voices") or []
+            if isinstance(item, dict)
+        ]
+        if self.default not in listed:
+            detail = response.get("detail")
             self.close()
             raise VoiceUnavailable(
-                str(response.get("error") or "the piper adapter is not usable")
+                str(detail or f"the piper adapter has no voice {self.default}")
             )
         return process
 
-    def synthesize(self, text: str, length_scale: float | None = None) -> tuple[bytes, int]:
+    def synthesize(
+        self, text: str, length_scale: float | None = None, voice: str | None = None
+    ) -> tuple[bytes, int]:
         try:
-            return self._synthesize(text, length_scale)
+            return self._synthesize(text, length_scale, voice)
         except _Stopped:
-            return self._synthesize(text, length_scale)
+            return self._synthesize(text, length_scale, voice)
 
-    def _synthesize(self, text: str, length_scale: float | None = None) -> tuple[bytes, int]:
+    def _synthesize(
+        self, text: str, length_scale: float | None = None, voice: str | None = None
+    ) -> tuple[bytes, int]:
         with self._lock:
             self.start()
-            request = {"op": "synthesize", "text": text}
+            self._next += 1
+            request = {
+                "op": "speak",
+                "id": self._next,
+                "text": text,
+                "voice": voice or self.default,
+            }
             if length_scale is not None:
-                request["length_scale"] = length_scale
+                request["speed"] = 1.0 / length_scale
             self._send(request)
             response = self._read()
-            if "error" in response:
-                raise VoiceUnavailable(str(response["error"]))
+            if response.get("op") == "error":
+                raise VoiceUnavailable(
+                    str(response.get("message") or response.get("code") or "the piper adapter failed")
+                )
+            if response.get("op") != "speak":
+                raise VoiceUnavailable("the piper adapter answered without speaking")
+            if response.get("id") != request["id"]:
+                raise VoiceUnavailable("the piper adapter answered another request")
             payload = response.get("pcm16")
             if not isinstance(payload, str):
                 raise VoiceUnavailable("the piper adapter returned no audio")

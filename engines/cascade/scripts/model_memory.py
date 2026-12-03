@@ -54,6 +54,18 @@ def read_clip(path: Path) -> np.ndarray:
     return np.frombuffer(frames, dtype="<i2").astype("float32") / 32768.0
 
 
+def tree_mb() -> float:
+    import psutil
+
+    total = psutil.Process().memory_info().rss
+    for child in psutil.Process().children(recursive=True):
+        try:
+            total += child.memory_info().rss
+        except psutil.Error:
+            pass
+    return round(total / (1024 * 1024), 1)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--unit", required=True)
@@ -99,6 +111,40 @@ def main() -> int:
                 "text": text,
             }
         )
+    elif args.unit == "voices":
+        from parlo_cascade.tts import PiperVoice, voice_id
+
+        names = [
+            "pt_PT-tugão-medium.onnx",
+            "pt_BR-faber-medium.onnx",
+            "pt_BR-cadu-medium.onnx",
+            "en_US-lessac-medium.onnx",
+        ]
+        paths = []
+        for name in names:
+            path = ROOT / "models" / name
+            if not path.is_file():
+                raise SystemExit(f"{name} is not installed under {ROOT / 'models'}")
+            paths.append(path)
+        sentences = {"pt": SENTENCE, "en": "the delivery is due on 23 March"}
+        started_at = time.perf_counter()
+        voice = PiperVoice(paths[0], voices=paths)
+        held = []
+        for path in paths:
+            language = "en" if path.name.startswith("en_") else "pt"
+            before_mb = tree_mb()
+            voice.synthesize(sentences[language], voice=voice_id(path))
+            held.append(
+                {
+                    "name": path.name,
+                    "id": voice_id(path),
+                    "memory_mb": round(tree_mb() - before_mb, 1),
+                }
+            )
+        result["memory_after_mb"] = tree_mb()
+        voice.close()
+        result["voices"] = held
+        result["load_seconds"] = round(time.perf_counter() - started_at, 2)
     elif args.unit.startswith("voice"):
         engine = CascadeEngine(source="pt", target="en")
         name = "en_US-lessac-medium.onnx" if args.unit == "voice-en" else "pt_PT-tugão-medium.onnx"
@@ -138,7 +184,8 @@ def main() -> int:
         raise SystemExit(f"unknown unit {args.unit}")
 
     gc.collect()
-    result["memory_after_mb"] = memory_mb()
+    if args.unit != "voices":
+        result["memory_after_mb"] = memory_mb()
     result["memory_delta_mb"] = round(result["memory_after_mb"] - before, 1)
     print(json.dumps(result, ensure_ascii=False))
     if args.out:
