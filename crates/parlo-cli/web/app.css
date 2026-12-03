@@ -5849,19 +5849,30 @@ main {
   border-top: 1px solid var(--line);
 }
 
-.meeting-pad-strip {
-  margin: 0 0 22px;
-  padding: 16px 18px;
-  border: 1px solid var(--edge);
-  border-left: 3px solid var(--accent);
-  background: var(--surface-sunken);
-}
-
-.meeting-pad-strip .home-label {
+#meeting-pad-note {
+  max-width: none;
   margin: 0 0 6px;
+  color: var(--ink-soft);
 }
 
-.meeting-pad-strip .settings-note {
-  margin: 0;
-  color: var(--ink-soft);
+.meetings-page .settings-head {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.models-detail {
+  margin-top: 6px;
+}
+
+.models-detail summary {
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.models-detail[open] summary {
+  margin-bottom: 4px;
 }

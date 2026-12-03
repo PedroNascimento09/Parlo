@@ -50,7 +50,7 @@ test("the pad has its own window over every program", () => {
 });
 
 test("the app points at the pad and lets the shortcut change", () => {
-  assert.match(index, /id="meeting-pad-strip"/);
+  assert.match(index, /id="meeting-pad-note"/);
   assert.match(index, /id="meeting-key"/);
   assert.match(app, /values\.meeting \|\| "Ctrl\+Alt\+Shift\+M"/);
   assert.match(index, /id="settings-meeting"/);

@@ -293,12 +293,7 @@ try {
       <h2 id="meetings-title" data-i18n="text.Meetings">Meetings</h2>
       <p class="settings-note" id="meetings-note" aria-live="polite"></p>
     </div>
-    <nav class="subnav" aria-label="Meeting sections">
-      <a href="#meeting-record" data-subnav="meeting-record" data-i18n="text.Record a meeting">Record a meeting</a>
-      <a href="#meeting-import-label" data-subnav="meeting-import-label" data-i18n="text.Import a transcript instead">Import a transcript instead</a>
-      <a href="#meeting-find-section" data-subnav="meeting-find-section" data-i18n="text.Find it again">Find it again</a>
-      <a href="#meeting-list-section" data-subnav="meeting-list-section" data-i18n="text.Transcripts">Transcripts</a>
-    </nav>
+    <p class="settings-note" id="meeting-pad-note">Press <kbd id="meeting-key">Ctrl+Alt+Shift+M</kbd> anywhere to start a meeting in the thin pad on the right of the screen; the same key hides it, and the recording keeps going.</p>
     <div class="call-banner" id="call-banner" hidden>
       <p class="call-text" id="call-text" aria-live="polite"></p>
       <div class="meeting-actions">
@@ -306,21 +301,10 @@ try {
         <button id="call-dismiss" class="swap" type="button" data-i18n="text.Not now">Not now</button>
       </div>
     </div>
-    <div class="meeting-pad-strip" id="meeting-pad-strip">
-      <div>
-        <p class="home-label" data-i18n="text.Meeting pad">Meeting pad</p>
-        <p class="settings-note" id="meeting-pad-note">Press <kbd id="meeting-key">Ctrl+Alt+Shift+M</kbd> in any program. A thin panel opens on the right with Start meeting, and it keeps writing while you work; press the shortcut again to hide it.</p>
-      </div>
-    </div>
-    <h3 class="meeting-group section" id="meeting-record" data-i18n="text.Record a meeting">Record a meeting</h3>
     <div class="settings-row meeting-compose">
       <label class="field" for="meeting-title">
         <span class="field-label" data-i18n="text.Title">Title</span>
         <input id="meeting-title" class="field-input" type="text" maxlength="60" placeholder="Name this meeting" autocomplete="off">
-      </label>
-      <label class="field" for="meeting-speakers">
-        <span class="field-label" data-i18n="text.Voices">Voices</span>
-        <input id="meeting-speakers" class="field-input" type="number" min="1" max="20" step="1" placeholder="Auto" autocomplete="off">
       </label>
       <button id="meeting-live" class="live" type="button" aria-pressed="false">
         <span class="live-dot" aria-hidden="true"></span>
@@ -333,7 +317,6 @@ try {
       </label>
       <p class="settings-note field-wide" id="meeting-live-note" aria-live="polite" data-i18n="text.Records the microphone, or the computer's sound when that option is ticked, a few seconds behind. With Speaker separation installed, every line says who spoke.">Records the microphone, or the computer's sound when that option is ticked, a few seconds behind. With Speaker separation installed, every line says who spoke.</p>
     </div>
-    <h3 class="meeting-group section" id="meeting-find-section" data-i18n="text.Find it again">Find it again</h3>
     <div class="settings-row">
       <label class="field field-wide" for="meeting-search">
         <span class="field-label" data-i18n="text.Search every transcript">Search every transcript</span>
@@ -358,7 +341,8 @@ try {
       <dl class="status" id="meeting-citations"></dl>
     </details>
 
-    <h3 class="meeting-group section" id="meeting-import-label" data-i18n="text.Import a transcript instead">Import a transcript instead</h3>
+    <details class="more section" id="meeting-import-label">
+      <summary data-i18n="text.Import a transcript instead">Import a transcript instead</summary>
     <section class="meeting-import section" aria-labelledby="meeting-import-title">
       <div class="settings-row meeting-compose">
         <label class="field field-wide" for="meeting-import-title">
@@ -376,6 +360,7 @@ try {
         </div>
       </div>
     </section>
+    </details>
     <div class="settings-row" id="meeting-notes-row" hidden>
       <label class="field field-wide" for="meeting-notes">
         <span class="field-label" data-i18n="text.Note">Note</span>
@@ -387,11 +372,9 @@ try {
     <div class="media-list section" id="meeting-list"></div>
     
 
-<section class="settings settings-nested" id="retention" aria-labelledby="retention-title">
-    <div class="settings-head">
-      <h2 id="retention-title" data-i18n="text.Meeting retention">Meeting retention</h2>
-      <p class="settings-note" data-i18n="text.Meetings older than the window can be removed. Preview first; nothing is deleted until you confirm.">Meetings older than the window can be removed. Preview first; nothing is deleted until you confirm.</p>
-    </div>
+<details class="more section settings-nested" id="retention">
+    <summary data-i18n="text.Meeting retention">Meeting retention</summary>
+    <p class="settings-note" data-i18n="text.Meetings older than the window can be removed. Preview first; nothing is deleted until you confirm.">Meetings older than the window can be removed. Preview first; nothing is deleted until you confirm.</p>
     <div class="settings-row">
       <label class="field" for="retention-days">
         <span class="field-label" data-i18n="text.Older than">Older than</span>
@@ -409,7 +392,7 @@ try {
       <p class="settings-note field-wide" id="retention-count"></p>
       <button id="retention-delete" class="install" type="button" hidden data-i18n="text.Delete these meetings permanently">Delete these meetings permanently</button>
     </div>
-  </section>
+    </details>
   </section>
 
   <div class="settings-layout" id="settings-layout">
@@ -730,21 +713,24 @@ try {
     <button id="models-install" class="install models-install" type="button" hidden data-i18n="text.Download models">Download models</button>
     <button id="models-dictation" class="install models-install quiet" type="button" hidden data-i18n="text.Only what dictation needs">Only what dictation needs</button>
     <button id="models-cancel" class="install models-install quiet" type="button" hidden data-i18n="text.Stop the download">Stop the download</button>
-    <div class="settings-row">
-      <label class="field field-wide" for="models-folder">
-        <span class="field-label" data-i18n="text.Keep the models in this folder">Keep the models in this folder</span>
-        <input id="models-folder" class="field-input" type="text" autocomplete="off" spellcheck="false" placeholder="D:/Parlo models">
-      </label>
-      <button id="models-move" class="install quiet" type="button" data-i18n="text.Move the models">Move the models</button>
-    </div>
-    <p class="settings-note" id="models-move-note" aria-live="polite"></p>
-    <div class="settings-row">
-      <div class="field field-wide">
-        <span class="field-label" data-i18n="text.Engines on this computer">Engines on this computer</span>
-        <p class="settings-note" id="tools-profile"></p>
+    <details class="more section" id="models-storage">
+      <summary data-i18n="text.Where the models live">Where the models live</summary>
+      <div class="settings-row">
+        <label class="field field-wide" for="models-folder">
+          <span class="field-label" data-i18n="text.Keep the models in this folder">Keep the models in this folder</span>
+          <input id="models-folder" class="field-input" type="text" autocomplete="off" spellcheck="false" placeholder="D:/Parlo models">
+        </label>
+        <button id="models-move" class="install quiet" type="button" data-i18n="text.Move the models">Move the models</button>
       </div>
-    </div>
-    <div class="media-list" id="tools-engine-list"></div>
+      <p class="settings-note" id="models-move-note" aria-live="polite"></p>
+      <div class="settings-row">
+        <div class="field field-wide">
+          <span class="field-label" data-i18n="text.Engines on this computer">Engines on this computer</span>
+          <p class="settings-note" id="tools-profile"></p>
+        </div>
+      </div>
+      <div class="media-list" id="tools-engine-list"></div>
+    </details>
   </section>
 <section class="settings" id="catalog" aria-labelledby="catalog-title">
     <div class="settings-head">

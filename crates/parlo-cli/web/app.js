@@ -1236,10 +1236,16 @@ function describeModels(state) {
       : model.kind || "";
     name.append(kind);
 
+    const detail = document.createElement("details");
+    detail.className = "models-detail";
+    const detailSummary = document.createElement("summary");
+    detailSummary.textContent = t("text.Details", "Details");
+    detail.append(detailSummary);
+
     const reason = document.createElement("span");
     reason.className = "models-kind models-reason";
     reason.textContent = model.reason || "";
-    name.append(reason);
+    detail.append(reason);
 
     if (model.state === "loaded" || model.state === "installed" || model.state === "in use") {
       const badge = document.createElement("span");
@@ -1259,21 +1265,24 @@ function describeModels(state) {
       const policy = document.createElement("span");
       policy.className = "models-kind models-policy-note";
       policy.textContent = lifecycle;
-      name.append(policy);
+      detail.append(policy);
     }
 
     if (model.licence) {
       const licence = document.createElement("span");
       licence.className = "models-kind models-licence";
       licence.textContent = model.licence;
-      name.append(licence);
+      detail.append(licence);
     }
 
     if (model.quality) {
       const quality = document.createElement("span");
       quality.className = "models-kind models-quality";
       quality.textContent = model.quality;
-      name.append(quality);
+      detail.append(quality);
+    }
+    if (detail.children.length > 1) {
+      name.append(detail);
     }
 
     const fact = document.createElement("span");
@@ -5327,7 +5336,7 @@ async function startMeeting() {
     return;
   }
   const request = { title: meetingTitle.value.trim() || "Meeting" };
-  const speakers = Number.parseInt(meetingSpeakers.value, 10);
+  const speakers = meetingSpeakers ? Number.parseInt(meetingSpeakers.value, 10) : NaN;
   if (Number.isInteger(speakers)) {
     request.speakers = speakers;
   }
