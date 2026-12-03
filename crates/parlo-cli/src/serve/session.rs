@@ -486,7 +486,8 @@ impl Session {
         text: &str,
     ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
-        let engine = crate::voice::default_engine()
+        let engine = crate::registry::engine_of(voice)
+            .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;
         crate::synth::speak_as(engine.id, text, choice.model.id, 1.0)
