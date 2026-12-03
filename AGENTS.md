@@ -60,13 +60,17 @@ When the local `.skills/` folder exists, use its skills in this order of precede
 ## Reference study
 
 Gate: no parity feature starts without reading the method and the note for its
-area. Note first, our code second.
+area. For engine and synthesis work that note is
+[`docs/plan/notes/engines-synthesis.md`](docs/plan/notes/engines-synthesis.md).
+Note first, our code second.
 
 - Method: [`docs/plan/STUDY_METHOD.md`](docs/plan/STUDY_METHOD.md).
 - Order and phases: [`docs/plan/ROAD_TO_PARITY.md`](docs/plan/ROAD_TO_PARITY.md).
-- Notes, one per area: [`docs/plan/notes/`](docs/plan/notes/). If the note for
-  the area does not exist, writing it is the first task of the change; code
-  without a note is not ready.
+- Area notes: [`docs/plan/notes/`](docs/plan/notes/), one per area, starting
+  with
+  [`docs/plan/notes/engines-synthesis.md`](docs/plan/notes/engines-synthesis.md).
+  If the note for the area does not exist, writing it is the first task of the
+  change; code without a note is not ready.
 - Study behaviour, states, limits, formats, protocols and tests. Never copy
   source, comments, user-facing strings, assets or documentation prose from
   another project into this tree, even a single function.
