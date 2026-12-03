@@ -169,16 +169,7 @@ pub fn profile_for(cores: usize, gpu_memory_mb: Option<u32>) -> Profile {
 }
 
 pub fn detect_gpu_memory_mb() -> Option<u32> {
-    let output = std::process::Command::new("nvidia-smi")
-        .args(["--query-gpu=memory.total", "--format=csv,noheader,nounits"])
-        .output()
-        .ok()?;
-    if !output.status.success() {
-        return None;
-    }
-    String::from_utf8_lossy(&output.stdout)
-        .lines()
-        .find_map(|line| line.trim().parse::<u32>().ok())
+    crate::devices::detect().best_memory_mb()
 }
 
 pub fn fidelity_for(profile: Profile) -> Fidelity {

@@ -3,7 +3,7 @@ use std::process::Command;
 
 use parlo_core::{AudioFormat, LatencyBudget};
 
-use crate::{config, engines, models, sidecar, ENGINE_LATENCY_MS, VERSION};
+use crate::{config, devices, engines, models, registry, sidecar, ENGINE_LATENCY_MS, VERSION};
 
 pub(crate) fn doctor() -> Result<(), String> {
     let input = AudioFormat::mono(48_000).map_err(|e| e.to_string())?;
@@ -66,6 +66,17 @@ pub(crate) fn doctor() -> Result<(), String> {
         engines::fidelity_for(profile)
     );
     println!();
+    let report = devices::detect();
+    println!("devices");
+    for line in device_lines(&report) {
+        println!("  {line}");
+    }
+    println!();
+    println!("synthesis devices");
+    for line in synthesis_device_lines(&report, &config::load().compute) {
+        println!("  {line}");
+    }
+    println!();
     println!("licences");
     let licences = licence_checks();
     let mut failed = licences.iter().filter(|(ok, _)| !ok).count();
@@ -92,6 +103,44 @@ pub(crate) fn doctor() -> Result<(), String> {
     }
     println!("status            ready for a first session");
     Ok(())
+}
+
+fn device_lines(report: &devices::Report) -> Vec<String> {
+    let mut lines = Vec::new();
+    for card in &report.accelerators {
+        let state = if card.usable {
+            devices::memory_label(card.memory_bytes)
+        } else {
+            "not usable by any installed runtime".to_string()
+        };
+        lines.push(format!("{:<7} {} · {state}", card.family.id(), card.name));
+    }
+    lines.push(format!(
+        "{:<7} {} cores · {} memory",
+        devices::Family::Cpu.id(),
+        report.cores,
+        devices::memory_label(report.memory_bytes)
+    ));
+    lines
+}
+
+fn synthesis_device_lines(report: &devices::Report, compute: &str) -> Vec<String> {
+    let mut lines = Vec::new();
+    for engine in registry::SYNTHESIS {
+        let device = devices::pick(engine, report, compute);
+        let weights: u64 = registry::MODELS
+            .iter()
+            .filter(|model| engine.voices.contains(&model.id))
+            .map(|model| model.bytes)
+            .sum();
+        lines.push(format!("{:<8} {}", engine.id, device.reason));
+        lines.push(format!(
+            "         {} of voice models against {} available",
+            devices::memory_label(weights),
+            devices::memory_label(report.available(device.family))
+        ));
+    }
+    lines
 }
 
 fn licence_checks() -> Vec<(bool, String)> {
@@ -331,6 +380,50 @@ fn ffmpeg_version() -> String {
 }
 
 #[cfg(test)]
+mod device_tests {
+    use super::*;
+
+    #[test]
+    fn the_doctor_names_the_device_the_reason_and_the_budget() {
+        let report = devices::Report {
+            accelerators: Vec::new(),
+            cores: 12,
+            memory_bytes: 16 * 1024 * 1024 * 1024,
+        };
+        let lines = synthesis_device_lines(&report, "auto");
+        assert!(!lines.is_empty());
+        assert!(lines[0].contains("piper"), "{}", lines[0]);
+        assert!(lines[0].contains("processor"), "{}", lines[0]);
+        assert!(lines[1].contains("of voice models"), "{}", lines[1]);
+        assert!(lines[1].contains("16.0 GB"), "{}", lines[1]);
+        let devices = device_lines(&report);
+        assert_eq!(devices.len(), 1);
+        assert!(devices[0].contains("12 cores"), "{}", devices[0]);
+    }
+
+    #[test]
+    fn a_card_the_runtime_cannot_use_is_shown_as_such() {
+        let report = devices::Report {
+            accelerators: vec![devices::Accelerator {
+                family: devices::Family::Rocm,
+                name: "AMD Radeon RX 6600".to_string(),
+                memory_bytes: 0,
+                usable: false,
+            }],
+            cores: 8,
+            memory_bytes: 8 * 1024 * 1024 * 1024,
+        };
+        let lines = device_lines(&report);
+        assert!(lines[0].contains("rocm"), "{}", lines[0]);
+        assert!(
+            lines[0].contains("not usable by any installed runtime"),
+            "{}",
+            lines[0]
+        );
+    }
+}
+
+#[cfg(test)]
 mod licence_tests {
     use super::*;
     use crate::registry::{ModelSpec, SynthSpec};
@@ -424,11 +517,7 @@ mod licence_tests {
         let checks = licence_checks_for(&[ENGINE], &[broken]);
         assert!(!checks[0].0);
         assert!(checks[0].1.contains("voice-pt"), "{}", checks[0].1);
-        assert!(
-            checks[0].1.contains("name no licence"),
-            "{}",
-            checks[0].1
-        );
+        assert!(checks[0].1.contains("name no licence"), "{}", checks[0].1);
     }
 
     #[test]

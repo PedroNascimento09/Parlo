@@ -24,6 +24,7 @@ mod compare;
 mod config;
 mod config_cmd;
 mod decisions;
+mod devices;
 mod diarize;
 mod dictate;
 mod doctor;
