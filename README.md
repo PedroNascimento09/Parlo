@@ -91,7 +91,7 @@ The window is for setup and review. Daily use happens through the shortcut, the 
 
 - **Home** shows whether it is ready, which engine and model it found, whether the microphone opened, and the last sentence with the program it landed in.
 - **Meetings** keeps recordings, transcripts and speakers.
-- **Library** keeps the files you dub, the batch jobs, the stories and the dictation history.
+- **Library** opens on the dictation history, then the studio tools, each with its own tab: **Dub** a file, **Voice** (your voices, comparison, packs, pronunciation), **Batch** and **Stories**.
 - **Settings** has seven tabs: You, Languages, Dictation, Vocabulary, Models, Shortcuts and Advanced. **Voice** records a 10 to 30 second sample, seals it with your Windows account if you ask, plays it back, exports it marked as synthetic, or deletes it with the profile; **Insights** counts words, minutes and programs, and the last four weeks, from what stays on this computer.
 
 The tray lists the three modes above a separator and the sections below it, and a left click opens the bar. First-run setup is four steps: your name, the language pair, the microphone, and one sentence you say and watch appear. One **Skip the guide** leaves all four at once, and setup does not return once finished; the writing style and the shortcut wait in Settings.

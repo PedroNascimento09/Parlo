@@ -3199,7 +3199,7 @@ function renderDubProjects(projects) {
     });
   });
   renderMedia(dubProjectList, items, {
-    kicker: t("library.tabs.files", "Files"),
+    kicker: t("library.tabs.files", "Dub"),
     title: t(
       "dub.noProjects",
       "No projects yet. Import subtitles or dub a file to start one.",
@@ -6890,8 +6890,7 @@ const ROUTES = {
     "status-list",
   ],
   meetings: ["meetings"],
-  library: ["library", "library-tabs", "dub", "batch", "stories", "history"],
-  voice: ["voice"],
+  library: ["library", "library-tabs", "dub", "voice", "batch", "stories", "history"],
   insights: ["insights"],
   settings: [
     "settings-tabs",
@@ -7025,6 +7024,7 @@ document.addEventListener("keydown", (event) => {
 
 const LIBRARY_TABS = {
   files: ["dub"],
+  voice: ["voice"],
   batch: ["batch"],
   stories: ["stories"],
   history: ["history"],
@@ -7032,6 +7032,7 @@ const LIBRARY_TABS = {
 
 const LIBRARY_LOADERS = {
   files: [loadDubProjects],
+  voice: [loadVoices],
   batch: [loadBatches, loadWatch],
   stories: [loadStories],
   history: [loadHistory],

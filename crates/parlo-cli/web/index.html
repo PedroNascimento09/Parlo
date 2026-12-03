@@ -460,7 +460,7 @@ try {
       <div class="field field-wide">
         <span class="field-label" data-i18n="nav.sections">Sections</span>
         <div class="tool-actions">
-          <a class="home-link" href="#voice" data-i18n="nav.voice">Voice</a>
+          <a class="home-link" href="#library/voice" data-i18n="nav.voice">Voice</a>
           <a class="home-link" href="#insights" data-i18n="nav.insights">Insights</a>
         </div>
       </div>
@@ -804,6 +804,13 @@ try {
       <button id="settings-captions-save" class="install" type="button" data-i18n="text.Save captions">Save captions</button>
     </div>
     <div class="settings-row">
+      <label class="field field-wide" for="settings-meeting">
+        <span class="field-label">Meeting pad shortcut (opens the side panel over any program)</span>
+        <input id="settings-meeting" class="field-input shortcut-capture" type="text" readonly placeholder="Click, then press the keys" autocomplete="off" spellcheck="false" />
+      </label>
+      <button id="settings-meeting-save" class="install" type="button">Save meeting pad</button>
+    </div>
+    <div class="settings-row">
       <label class="field field-wide" for="settings-command">
         <span class="field-label">Command mode shortcut (Windows)</span>
         <input id="settings-command" class="field-input shortcut-capture" type="text" readonly placeholder="Click, then press the keys" autocomplete="off" spellcheck="false" />
@@ -825,13 +832,6 @@ try {
         <input id="settings-undo" class="field-input shortcut-capture" type="text" readonly placeholder="Click, then press the keys" autocomplete="off" spellcheck="false" />
       </label>
       <button id="settings-undo-save" class="install" type="button" data-i18n="text.Save undo">Save undo</button>
-    </div>
-    <div class="settings-row">
-      <label class="field field-wide" for="settings-meeting">
-        <span class="field-label">Meeting pad shortcut (opens the side panel over any program)</span>
-        <input id="settings-meeting" class="field-input shortcut-capture" type="text" readonly placeholder="Click, then press the keys" autocomplete="off" spellcheck="false" />
-      </label>
-      <button id="settings-meeting-save" class="install" type="button">Save meeting pad</button>
     </div>
   </section>
 
@@ -982,7 +982,8 @@ try {
     </header>
     <nav class="tabs" id="library-tabs" role="tablist" aria-label="Library" data-i18n-aria-label="nav.libraryTabs">
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="history" data-i18n="library.tabs.history">History</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="files" data-i18n="library.tabs.files">Files</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="files" data-i18n="library.tabs.files">Dub</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="voice" data-i18n="library.tabs.voice">Voice</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="batch" data-i18n="library.tabs.batch">Batch</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="stories" data-i18n="library.tabs.stories">Stories</button>
     </nav>

@@ -7,6 +7,7 @@ import test from "node:test";
 const here = dirname(fileURLToPath(import.meta.url));
 const index = readFileSync(join(here, "index.html"), "utf8").replace(/\r\n/g, "\n");
 const app = readFileSync(join(here, "app.js"), "utf8").replace(/\r\n/g, "\n");
+const routeSource = readFileSync(join(here, "routes.js"), "utf8").replace(/\r\n/g, "\n");
 
 test("the rail carries four destinations", () => {
   const nav = index.slice(index.indexOf('<nav class="rail"'), index.indexOf("</nav>"));
@@ -14,9 +15,10 @@ test("the rail carries four destinations", () => {
   assert.deepEqual(routes, ["home", "meetings", "library", "settings"]);
 });
 
-test("the two secondary screens stay one click from settings", () => {
-  assert.match(index, /<a class="home-link" href="#voice"/);
+test("the two secondary screens stay one click away", () => {
+  assert.match(index, /<a class="home-link" href="#library\/voice" data-i18n="nav.voice">/);
   assert.match(index, /<a class="home-link" href="#insights"/);
+  assert.match(routeSource, /voice: "library\/voice"/);
 });
 
 test("the number keys follow the rail", () => {

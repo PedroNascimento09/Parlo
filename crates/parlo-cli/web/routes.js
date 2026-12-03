@@ -6,7 +6,7 @@
   }
 })(typeof globalThis === "object" ? globalThis : this, function () {
   const ROUTES = ["home", "meetings", "library", "voice", "insights", "settings"];
-  const LIBRARY_TABS = ["history", "files", "batch", "stories"];
+  const LIBRARY_TABS = ["history", "files", "voice", "batch", "stories"];
   const SETTINGS_TABS = [
     "dictation",
     "languages",
@@ -16,7 +16,7 @@
     "you",
     "advanced",
   ];
-  const ALIASES = { "library/meetings": "meetings" };
+  const ALIASES = { "library/meetings": "meetings", voice: "library/voice" };
 
   function parseHash(hash) {
     let raw = String(hash || "#home").replace(/^#/, "");
