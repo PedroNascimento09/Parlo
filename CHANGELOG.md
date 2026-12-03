@@ -10,6 +10,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The speech engines stay inside the memory the machine reports. An engine idle
+  for 30 minutes is released, and when the engine about to speak would not fit
+  beside the ones already loaded on its device, the one used longest ago goes
+  first and the release says which budget it made room for. `parlo doctor`
+  prints the rule under the budget it already showed. The five tests cover the
+  decision; no real card was available here to try it against.
+
 - An expressive voice sits behind a switch. Chatterbox, MIT and retired by its
   author, installs as 3.2 GB of weights and reads English with a single
   exaggeration number for emotion; it stays off until `PARLO_TTS_EXPRESSIVE=1`

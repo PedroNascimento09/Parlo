@@ -58,6 +58,11 @@ Reference read: `backend/core/device_caps.py`, `backend/core/health_device.py`,
 - `parlo doctor` prints the chosen device per engine, the reason (no card, a
   card the runtime cannot use, or the setting), and the memory budget against
   the installed voice models.
+- The pool enforces that budget instead of only printing it: a resident engine
+  weighs the installed voices it declares, one idle for 30 minutes is released,
+  and an engine that would not fit releases the residents used longest ago,
+  with a line naming the budget. A device with no reported memory releases
+  nothing for size.
 - We drop the reference's per-architecture remapping and its remote GPU path:
   Parlo has no remote compute and no ROCm build to remap onto.
 

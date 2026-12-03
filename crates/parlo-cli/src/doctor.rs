@@ -144,6 +144,10 @@ fn synthesis_device_lines(
             devices::memory_label(report.available(device.family))
         ));
     }
+    lines.push(format!(
+        "pool     releases an engine idle for {} minutes and keeps residents inside the device budget",
+        crate::synth::IDLE.as_secs() / 60
+    ));
     lines
 }
 

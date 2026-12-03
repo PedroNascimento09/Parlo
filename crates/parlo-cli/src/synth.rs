@@ -24,6 +24,7 @@ const CLOSE_TIMEOUT: Duration = Duration::from_secs(2);
 const MAX_ATTEMPTS: u32 = 5;
 const FIRST_WAIT: Duration = Duration::from_millis(250);
 const LAST_WAIT: Duration = Duration::from_secs(8);
+pub const IDLE: Duration = Duration::from_secs(30 * 60);
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Voice {
@@ -402,6 +403,13 @@ fn engine_spec(id: &str) -> Result<&'static SynthSpec, String> {
 struct Slot {
     synth: Option<Synth>,
     backoff: Backoff,
+    used: Option<Instant>,
+}
+
+struct Resident {
+    id: &'static str,
+    bytes: u64,
+    used: Instant,
 }
 
 static ENGINES: OnceLock<Mutex<HashMap<&'static str, Slot>>> = OnceLock::new();
@@ -444,6 +452,81 @@ fn delay(failed: u32) -> Duration {
     (FIRST_WAIT * steps).min(LAST_WAIT)
 }
 
+fn weight_of(engine: &SynthSpec, models: &[crate::models::Model]) -> u64 {
+    models
+        .iter()
+        .filter(|model| model.installed && engine.voices.contains(&model.id))
+        .map(|model| model.bytes)
+        .sum()
+}
+
+fn reclaim_plan(
+    residents: &[Resident],
+    incoming: u64,
+    budget: u64,
+    now: Instant,
+) -> Vec<&'static str> {
+    let (idle, mut keep): (Vec<&Resident>, Vec<&Resident>) = residents
+        .iter()
+        .partition(|resident| now.duration_since(resident.used) >= IDLE);
+    let mut released: Vec<&'static str> = idle.iter().map(|resident| resident.id).collect();
+    if budget == 0 {
+        return released;
+    }
+    keep.sort_by_key(|resident| resident.used);
+    let mut total: u64 = keep.iter().map(|resident| resident.bytes).sum();
+    for resident in keep {
+        if total + incoming <= budget {
+            break;
+        }
+        total = total.saturating_sub(resident.bytes);
+        released.push(resident.id);
+    }
+    released
+}
+
+fn release_for(
+    slots: &mut HashMap<&'static str, Slot>,
+    incoming: &SynthSpec,
+) -> Result<(), String> {
+    let models = crate::models::status();
+    let residents: Vec<Resident> = slots
+        .iter()
+        .filter_map(|(id, slot)| {
+            slot.synth.as_ref()?;
+            let engine = crate::registry::engine(id)?;
+            Some(Resident {
+                id,
+                bytes: weight_of(engine, &models),
+                used: slot.used?,
+            })
+        })
+        .collect();
+    if residents.is_empty() {
+        return Ok(());
+    }
+    let settings = crate::config::load();
+    let report = crate::devices::detect();
+    let preference = settings.engine_devices.get(incoming.id).map(String::as_str);
+    let device = crate::devices::pick(incoming, &report, &settings.compute, preference);
+    let budget = report.available(device.family);
+    let wanted = weight_of(incoming, &models);
+    for id in reclaim_plan(&residents, wanted, budget, Instant::now()) {
+        let Some(slot) = slots.get_mut(id) else {
+            continue;
+        };
+        slot.synth = None;
+        slot.used = None;
+        eprintln!(
+            "released the {id} speech engine so {} fits in the {} of the {}",
+            incoming.id,
+            crate::devices::memory_label(budget),
+            device.family.id()
+        );
+    }
+    Ok(())
+}
+
 pub fn speak_as(
     engine: &str,
     text: &str,
@@ -454,6 +537,7 @@ pub fn speak_as(
     let mut slots = engines()
         .lock()
         .map_err(|_| "the speech engines are unavailable".to_string())?;
+    release_for(&mut slots, spec)?;
     let slot = slots.entry(spec.id).or_default();
     if slot.synth.is_none() {
         let Some(wait) = slot.backoff.wait() else {
@@ -473,7 +557,10 @@ pub fn speak_as(
         }
         let extra = [("PARLO_TTS_MODELS", models_for(spec))];
         match Synth::start_with(&script_for(spec), &voices_directory(), &extra) {
-            Ok(synth) => slot.synth = Some(synth),
+            Ok(synth) => {
+                slot.synth = Some(synth);
+                slot.used = Some(Instant::now());
+            }
             Err(error) => {
                 slot.backoff.record();
                 return Err(error);
@@ -490,6 +577,7 @@ pub fn speak_as(
     }
     if outcome.is_ok() {
         slot.backoff.reset();
+        slot.used = Some(Instant::now());
     }
     outcome
 }
@@ -992,5 +1080,66 @@ for line in sys.stdin:
         assert!(synth.shutdown().is_ok());
         assert!(!synth.running());
         assert_eq!(fs::read_to_string(&bye).unwrap().trim(), "bye");
+    }
+
+    fn resident(id: &'static str, bytes: u64, seconds: u64, now: Instant) -> Resident {
+        Resident {
+            id,
+            bytes,
+            used: now - Duration::from_secs(seconds),
+        }
+    }
+
+    #[test]
+    fn an_engine_over_the_budget_releases_the_one_used_longest_ago() {
+        let now = Instant::now();
+        let residents = [
+            resident("piper", 300, 120, now),
+            resident("sherpa", 400, 30, now),
+        ];
+        assert_eq!(reclaim_plan(&residents, 500, 1000, now), vec!["piper"]);
+        assert_eq!(reclaim_plan(&residents, 200, 1000, now), Vec::<&str>::new());
+    }
+
+    #[test]
+    fn the_budget_releases_as_many_engines_as_it_needs() {
+        let now = Instant::now();
+        let residents = [
+            resident("piper", 400, 90, now),
+            resident("sherpa", 400, 60, now),
+            resident("kokoro", 400, 30, now),
+        ];
+        assert_eq!(
+            reclaim_plan(&residents, 400, 1000, now),
+            vec!["piper", "sherpa"]
+        );
+    }
+
+    #[test]
+    fn an_engine_idle_for_half_an_hour_is_released_even_with_room() {
+        let now = Instant::now();
+        let residents = [
+            resident("piper", 100, 31 * 60, now),
+            resident("sherpa", 100, 60, now),
+        ];
+        assert_eq!(reclaim_plan(&residents, 100, 1_000_000, now), vec!["piper"]);
+    }
+
+    #[test]
+    fn a_machine_that_reports_no_memory_keeps_engines_resident() {
+        let now = Instant::now();
+        let residents = [
+            resident("piper", 100, 60, now),
+            resident("sherpa", 100, 30, now),
+        ];
+        assert_eq!(reclaim_plan(&residents, 100, 0, now), Vec::<&str>::new());
+    }
+
+    #[test]
+    fn an_incoming_engine_that_fits_releases_nothing() {
+        let now = Instant::now();
+        let residents = [resident("piper", 100, 60, now)];
+        assert_eq!(reclaim_plan(&residents, 100, 200, now), Vec::<&str>::new());
+        assert_eq!(reclaim_plan(&residents, 150, 200, now), vec!["piper"]);
     }
 }
