@@ -10,6 +10,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `parlo doctor` shows what the machine can accelerate on. It names every
+  graphics device it finds with the memory the driver reports, marks a card no
+  installed runtime can use instead of hiding it, and prints the device each
+  speech engine would run on with the reason, beside the weight of its voice
+  models against the memory available there.
+
 - Each speech engine runs as its own process. The client keeps one engine per
   sidecar, starts only the engine a voice belongs to, and asks every engine for
   the voice ids the registry declares, so a second synthesizer can be installed

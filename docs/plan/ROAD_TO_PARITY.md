@@ -237,6 +237,39 @@ benchmark row and a licence entry, and no surface assumes Piper.
 Done when: a GPU machine uses the GPU, a machine without one falls back without
 an error dialog, and the doctor explains both.
 
+### P3 status, 3 December 2026
+
+Done:
+
+- Device detection in `crates/parlo-cli/src/devices.rs`: cuda through
+  `nvidia-smi`, rocm through `rocm-smi`, metal on macOS, vulkan when only the
+  loader answers, the processor always, each carrying the memory the driver
+  reports. A card the operating system lists but no installed runtime reports
+  stays in the report as not usable, so an AMD owner is told why instead of
+  "no GPU". The probe never fails: a missing or broken command contributes no
+  card. On this machine it finds an AMD Radeon RX 6500 XT marked not usable,
+  and 15.9 GB of memory over 12 cores.
+- `parlo doctor` prints every device, the device it picked for each synthesis
+  engine with the reason, and the budget: the weight of the voice models
+  against the memory available on that device. `devices::pick` is the one
+  decision, in the order the plan asks for it: the setting, then a usable card
+  the engine declares, then the processor with the reason (no card, or a card
+  no runtime reports).
+- The `profile` hint reads the same probe, so a machine's memory figure has one
+  source.
+
+Still open in this phase, and why:
+
+- A per-engine preference. The setting is one choice for every engine, so
+  naming a device per engine needs a field in the settings and a control in the
+  window.
+- The automatic fallback when a model fails to load, and one resident model per
+  device unless the budget allows more. Both need an engine that can actually
+  run on a card; the first is P2's, so the decision they read (`devices::pick`
+  and `Report::available`) exists and waits for a caller.
+- The preset probe. It exists to refuse a broken runtime before it becomes the
+  default, and no preset is saved today, so it would guard nothing yet.
+
 ## P4. Voice identity
 
 The surface that makes people install a voice app instead of a dictation tool.
