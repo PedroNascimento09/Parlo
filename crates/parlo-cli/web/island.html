@@ -2179,6 +2179,10 @@ async function stop() {
     lastText = text;
     showRecovery(text, false);
     recoveryShown = true;
+    const cleaned = (result.cleaned || []).map((change) => change.rule);
+    const cleaning = cleaned.length
+      ? t("island.cleaned", "Cleaned: {rules}.", { rules: cleaned.join(", ") })
+      : "";
     const written = liveUncertain
       ? { written: false, reason: "Live writing was not confirmed. Check the field before pasting." }
       : await writeFinal(text, result.latency_ms, liveInserted);
@@ -2186,11 +2190,11 @@ async function stop() {
       return;
     }
     if (written.written) {
-      setState("Written", result.note || t("text.The sentence is in your field. Undo brings back the words before cleanup.", "The sentence is in your field. Undo brings back the words before cleanup."), false);
+      setState("Written", [result.note, cleaning].filter(Boolean).join(" ") || t("text.The sentence is in your field. Undo brings back the words before cleanup.", "The sentence is in your field. Undo brings back the words before cleanup."), false);
       showUndo();
       hideAfterDelay(4000);
     } else {
-      setState(t("text.Ready to copy", "Ready to copy"), written.reason || result.note || "Review and copy the text, then paste it into your field.", false);
+      setState(t("text.Ready to copy", "Ready to copy"), [written.reason || result.note, cleaning].filter(Boolean).join(" ") || "Review and copy the text, then paste it into your field.", false);
     }
   } catch (failure) {
     if (ticket !== session) {
