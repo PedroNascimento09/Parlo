@@ -12,8 +12,9 @@ release notes under [releases/](releases/).
 | Local API and automation | [API](API.md), [Intelligence](INTELLIGENCE.md), [Plugins](PLUGIN_DEVELOPMENT.md) |
 | How the pieces fit | [Architecture](ARCHITECTURE.md), [Engines](ENGINES.md), [Virtual microphone](VIRTUAL_MIC.md) |
 | Models, languages, quality | [Model manager](MODEL_MANAGER.md), [Model policy](MODEL_POLICY.md), [Model licences](MODEL_LICENSES.md), [Languages](LANGUAGES.md), [Licences](LICENSES.md) |
+| Features, voices and their licences | [Features](FEATURES.md), the checked inventory the build compares with the code |
 | Privacy and security | [Privacy](PRIVACY.md), [Threat model](THREAT-MODEL.md), [Compliance](COMPLIANCE.md), [Code signing policy](CODE_SIGNING_POLICY.md), [Windows signing reality](WINDOWS_SIGNING_REALITY.md), [False positives](SECURITY_FALSE_POSITIVE.md) |
-| Testing and trying it | [Testing](TESTING.md), [Testers](TESTERS.md) |
+| Testing and trying it | [Testing](TESTING.md), [Testers](TESTERS.md), [Interface sweep](QA_SWEEP.md) |
 | Plan and releases | [Roadmap](ROADMAP.md), [Changelog](../CHANGELOG.md), [Releases](releases/) |
 
 The same version rule applies everywhere: a milestone is a roadmap label,

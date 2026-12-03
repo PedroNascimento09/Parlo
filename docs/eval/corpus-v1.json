@@ -1,0 +1,37 @@
+{
+  "version": "v1",
+  "fixed": "2026-12-03",
+  "conditions": "Each line is fixed text. A run records its own recording conditions, machine and models beside the numbers it prints; no audio is committed to this repository.",
+  "sentences": [
+    {
+      "id": "pt-01",
+      "language": "pt",
+      "text": "O comboio das oito parte da plataforma três."
+    },
+    {
+      "id": "pt-02",
+      "language": "pt",
+      "text": "Deixei o livro azul em cima da mesa da cozinha."
+    },
+    {
+      "id": "pt-03",
+      "language": "pt",
+      "text": "Amanhã de manhã precisamos de comprar pão e fruta."
+    },
+    {
+      "id": "en-01",
+      "language": "en",
+      "text": "The eight o'clock train leaves from platform three."
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "text": "I left the blue book on the kitchen table."
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "text": "Tomorrow morning we need to buy bread and fruit."
+    }
+  ]
+}

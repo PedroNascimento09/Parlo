@@ -9,7 +9,7 @@ pub(crate) const LATEST: &str =
     "https://api.github.com/repos/PedroNascimento09/Parlo/releases/latest";
 pub(crate) const RELEASES: &str =
     "https://api.github.com/repos/PedroNascimento09/Parlo/releases?per_page=30";
-pub const CHANNELS: [&str; 2] = ["stable", "preview"];
+pub const CHANNELS: [&str; 2] = ["stable", "beta"];
 
 pub struct Latest {
     pub version: String,
@@ -238,6 +238,9 @@ fn compare_prerelease(left: &str, right: &str) -> Ordering {
 
 pub fn check_channel(value: &str) -> Result<String, String> {
     let wanted = value.trim().to_ascii_lowercase();
+    if wanted == "preview" {
+        return Ok("beta".to_string());
+    }
     if CHANNELS.contains(&wanted.as_str()) {
         Ok(wanted)
     } else {
@@ -249,7 +252,7 @@ pub fn check_channel(value: &str) -> Result<String, String> {
 }
 
 pub fn feed_url(channel: &str) -> &'static str {
-    if channel == "preview" {
+    if channel == "beta" || channel == "preview" {
         RELEASES
     } else {
         LATEST
@@ -282,7 +285,7 @@ fn select(channel: &str, document: &serde_json::Value) -> Result<Latest, String>
                 .unwrap_or(false)
         })
         .filter(|item| {
-            channel == "preview"
+            channel == "beta"
                 || !item
                     .get("prerelease")
                     .and_then(serde_json::Value::as_bool)
@@ -295,7 +298,7 @@ fn select(channel: &str, document: &serde_json::Value) -> Result<Latest, String>
         })
         .max_by(|left, right| compare(tag(left), tag(right)))
         .ok_or_else(|| {
-            if channel == "preview" {
+            if channel == "beta" {
                 "the release feed has no release".to_string()
             } else {
                 "the release feed has no stable release".to_string()
@@ -729,13 +732,13 @@ mod tests {
     }
 
     #[test]
-    fn a_preview_build_updates_to_the_newer_preview() {
+    fn a_beta_build_updates_to_the_newer_beta() {
         let feed = serde_json::json!([
             release("0.5.0-preview.1", true),
             release("0.5.0-preview.0", true),
             release("0.4.9", false)
         ]);
-        let chosen = select("preview", &feed).unwrap();
+        let chosen = select("beta", &feed).unwrap();
         assert_eq!(chosen.version, "0.5.0-preview.1");
         assert!(is_newer("0.5.0-preview.0", &chosen.version));
         assert_eq!(
@@ -745,13 +748,13 @@ mod tests {
     }
 
     #[test]
-    fn a_preview_build_updates_to_a_newer_stable() {
+    fn a_beta_build_updates_to_a_newer_stable() {
         let feed = serde_json::json!([
             release("0.4.0", false),
             release("0.3.9", false),
             release("0.3.9-preview.2", true)
         ]);
-        let chosen = select("preview", &feed).unwrap();
+        let chosen = select("beta", &feed).unwrap();
         assert_eq!(chosen.version, "0.4.0");
         assert!(is_newer("0.4.0-preview.9", &chosen.version));
     }
@@ -773,8 +776,9 @@ mod tests {
     }
 
     #[test]
-    fn stable_and_preview_read_different_feeds() {
+    fn stable_and_beta_read_different_feeds() {
         assert_eq!(feed_url("stable"), LATEST);
+        assert_eq!(feed_url("beta"), RELEASES);
         assert_eq!(feed_url("preview"), RELEASES);
         assert!(RELEASES.starts_with(LATEST.trim_end_matches("/latest")));
         assert!(RELEASES.contains("releases?"));
@@ -783,8 +787,10 @@ mod tests {
     #[test]
     fn an_unknown_channel_is_refused() {
         assert!(check_channel("nightly").is_err());
-        assert_eq!(check_channel(" Preview ").unwrap(), "preview");
+        assert_eq!(check_channel(" Beta ").unwrap(), "beta");
         assert_eq!(check_channel("stable").unwrap(), "stable");
+        assert_eq!(check_channel("preview").unwrap(), "beta");
+        assert_eq!(CHANNELS, ["stable", "beta"]);
     }
 
     #[test]

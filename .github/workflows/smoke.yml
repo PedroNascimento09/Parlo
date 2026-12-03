@@ -1,0 +1,70 @@
+name: Install smoke
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Smoke ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PARLO_DIR: ${{ runner.temp }}/parlo
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the latest published build
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1 -Dest "$PARLO_DIR" -NoLaunch
+          else
+            bash scripts/install.sh
+          fi
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            exe="$PARLO_DIR/parlo.exe"
+          else
+            exe="$PARLO_DIR/parlo"
+          fi
+          test -x "$exe"
+          echo "PARLO_EXE=$exe" >> "$GITHUB_ENV"
+
+      - name: The version is the one the installer carried
+        shell: bash
+        run: |
+          "$PARLO_EXE" --version
+          "$PARLO_EXE" --version | grep -E '^parlo [0-9]+\.[0-9]+\.[0-9]+'
+
+      - name: First sound, without a microphone or a model
+        shell: bash
+        run: |
+          "$PARLO_EXE" demo "$RUNNER_TEMP/first.wav"
+          test -s "$RUNNER_TEMP/first.wav"
+
+      - name: The app can read the release feed for an update
+        shell: bash
+        run: |
+          "$PARLO_EXE" update --check
+
+      - name: Uninstall leaves no install directory
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            copy="$RUNNER_TEMP/parlo-uninstall.exe"
+            cp "$PARLO_EXE" "$copy"
+          else
+            copy="$RUNNER_TEMP/parlo-uninstall"
+            cp "$PARLO_EXE" "$copy"
+            chmod +x "$copy"
+          fi
+          "$copy" uninstall
+          test ! -d "$PARLO_DIR"

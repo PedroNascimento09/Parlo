@@ -886,7 +886,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "Apasă Confirmă anularea pentru a elimina textul salvat sau copiază-l.",
   "text.Press the button beside it to save this combination.": "Apăsați butonul de lângă acesta pentru a salva această combinație.",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "Build-urile de previzualizare ajung mai devreme și se pot rupe. Versiunile stabile încă le înlocuiesc atunci când sunt mai noi.",
-  "text.Preview, early builds": "Previzualizare, versiuni timpurii",
+  "text.Preview, early builds": "Beta, versiuni timpurii",
   "text.Previous issue": "Problema anterioară",
   "text.Processing": "Se procesează",
   "text.Program": "Program",

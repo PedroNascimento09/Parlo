@@ -123,6 +123,7 @@ parlo dictate                      # one phrase to the clipboard
 parlo listen --play --speaker 3    # the microphone, translated into another output
 parlo dub talk.mp4 --srt talk.srt  # a dubbed file and its subtitles
 parlo doctor                       # whether capture and engine are healthy
+parlo diagnostics                  # one file to attach to a report, with no audio and no text
 ```
 
 The local API is documented in [docs/API.md](docs/API.md), and every command is listed in `parlo --help`.

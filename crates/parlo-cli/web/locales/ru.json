@@ -886,7 +886,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "Нажмите «Подтвердить отклонение», чтобы удалить сохранённый текст, или скопируйте его.",
   "text.Press the button beside it to save this combination.": "Нажмите кнопку рядом с ним, чтобы сохранить эту комбинацию.",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "Предварительные сборки выходят раньше и могут сломаться. Стабильные выпуски по-прежнему заменяют их, когда они становятся новее.",
-  "text.Preview, early builds": "Предварительный просмотр, ранние сборки",
+  "text.Preview, early builds": "Beta, ранние сборки",
   "text.Previous issue": "Предыдущий выпуск",
   "text.Processing": "Обработка",
   "text.Program": "Программа",

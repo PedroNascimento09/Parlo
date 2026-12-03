@@ -153,3 +153,11 @@ Install the MSVC build tools and use the `stable-x86_64-pc-windows-msvc` toolcha
 ## Nothing here solved it
 
 Open an issue with the output of `parlo doctor`, your operating system, and the exact command you ran.
+
+## A report someone can act on
+
+Run `parlo diagnostics`. It writes `parlo-diagnostics-<version>.txt` in the Parlo data folder and prints the path; `parlo doctor` prints that folder too. The file has one block for versions, platform, devices, models, engines and the last errors.
+
+Audio and text are excluded by default: the command never opens a recording or a transcript, and it never reads your settings or a provider key. The errors block is the session log, which records process starts, clean exits and panic locations, capped at twenty entries of three hundred characters.
+
+Attach the file to the issue, with what you were doing and what you expected. The folder is `%APPDATA%\parlo` on Windows, `~/Library/Application Support/parlo` on macOS, and `~/.local/share/parlo` on Linux, or whatever `PARLO_DATA_DIR` names.

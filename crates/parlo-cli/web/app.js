@@ -2277,7 +2277,8 @@ async function loadSettings() {
       settingsCompute.value = values.compute === "cpu" ? "cpu" : "auto";
     }
     if (settingsChannel) {
-      settingsChannel.value = values.channel === "preview" ? "preview" : "stable";
+      settingsChannel.value =
+        values.channel === "beta" || values.channel === "preview" ? "beta" : "stable";
     }
     if (settingsShare) {
       settingsShare.checked = values.share === true;
@@ -2437,9 +2438,9 @@ if (settingsChannel) {
       if (!response.ok) {
         throw new Error(detail.error || "That update channel cannot be used.");
       }
-      channelNote.textContent = settingsChannel.value === "preview"
-        ? "Preview builds arrive sooner and can break. Stable releases still replace them when they are newer."
-        : "Only tested releases arrive. A preview build installed earlier still updates to the next stable.";
+      channelNote.textContent = settingsChannel.value === "beta"
+        ? "Beta builds arrive sooner and can break. A stable release still replaces them when it is newer."
+        : "Only tested releases arrive.";
       updateBox.hidden = true;
       await checkLocalUpdate();
     } catch (failure) {
@@ -7419,6 +7420,7 @@ const NAV_TREE = {
       children: [
         { hash: "settings/advanced/beta", label: ["beta.kicker", "Beta"] },
         { hash: "settings/advanced/updates", label: ["text.Updates", "Updates"] },
+        { hash: "settings/advanced/logs", label: ["text.Logs", "Logs"] },
         { hash: "settings/advanced/cleanup", label: ["settings.tabs.cleanup", "Cleanup"] },
         { hash: "settings/advanced/provider", label: ["settings.tabs.provider", "Provider"] },
         { hash: "settings/advanced/privacy", label: ["settings.tabs.privacy", "Privacy"] },
@@ -7852,7 +7854,7 @@ const SETTINGS_TABS = {
   microphone: ["microphone"],
   shortcuts: ["shortcuts"],
   you: ["you"],
-  advanced: ["beta", "updates", "intelligence", "provider", "privacy", "about"],
+  advanced: ["beta", "updates", "intelligence", "provider", "privacy", "logs", "about"],
 };
 
 let settingsTab = "dictation";
@@ -7867,6 +7869,7 @@ const SETTINGS_LEAVES = {
     cleanup: ["intelligence"],
     provider: ["provider"],
     privacy: ["privacy"],
+    logs: ["logs"],
     about: ["about"],
   },
 };
@@ -7894,6 +7897,9 @@ function showSettingsTab(name, leaf) {
   }
   for (const button of document.querySelectorAll("#settings-tabs .tab")) {
     button.setAttribute("aria-selected", String(button.dataset.tab === chosen));
+  }
+  if (chosen === "advanced" && settingsLeaf === "logs") {
+    loadLogs();
   }
 }
 
@@ -9888,6 +9894,8 @@ const toolsMic = document.getElementById("tools-mic");
 const toolsProfile = document.getElementById("tools-profile");
 const toolsEngineList = document.getElementById("tools-engine-list");
 const toolsHardware = document.getElementById("tools-hardware");
+const logsList = document.getElementById("logs-list");
+const logsNote = document.getElementById("logs-note");
 const toolsModelsPath = document.getElementById("tools-models-path");
 const toolsMcp = document.getElementById("tools-mcp");
 const toolsRecordNote = document.getElementById("tools-record-note");
@@ -9971,6 +9979,27 @@ function paintTools(snapshot) {
     toolsMcp.textContent = snapshot.mcp.command + " " + snapshot.mcp.args.join(" ");
   }
   paintEngines(snapshot);
+}
+
+function describeLog(entry) {
+  const when = new Date(entry.at * 1000).toLocaleString();
+  const detail = entry.location ? entry.location + ": " + entry.message : entry.message || "";
+  return when + "  " + entry.event + (detail ? "  " + detail : "");
+}
+
+function loadLogs() {
+  return toolsFetch("/logs")
+    .then((payload) => {
+      const limit = payload.limit || 200;
+      const entries = (payload.entries || []).slice(0, limit);
+      logsList.textContent = entries.length
+        ? entries.map(describeLog).join("\n")
+        : "No session has been recorded yet.";
+      logsNote.textContent = entries.length + " of the last " + limit + " entries.";
+    })
+    .catch((error) => {
+      logsNote.textContent = error.message;
+    });
 }
 
 function loadTools() {
@@ -10152,3 +10181,14 @@ if (document.getElementById("tools-soak")) {
 restDubQc();
 
 loadTools();
+
+document.getElementById("logs-copy").addEventListener("click", () => {
+  navigator.clipboard
+    .writeText(logsList.textContent || "")
+    .then(() => {
+      logsNote.textContent = "Copied.";
+    })
+    .catch((error) => {
+      logsNote.textContent = error.message;
+    });
+});

@@ -28,13 +28,17 @@ mod config_cmd;
 mod decisions;
 mod design;
 mod devices;
+mod diagnostics;
 mod diarize;
 mod dictate;
 mod doctor;
+#[cfg(test)]
+mod drift;
 mod dub;
 mod dub_jobs;
 mod engines;
 mod engines_cmd;
+mod evaluation;
 mod hardware;
 mod history;
 mod ingest;
@@ -96,6 +100,8 @@ fn main() -> ExitCode {
         Some("doctor") => doctor::doctor(),
         Some("demo") => engines_cmd::demo(args.get(1).map(String::as_str)),
         Some("bench") => engines_cmd::bench(&args[1..]),
+        Some("diagnostics") => diagnostics::bundle(&args[1..]),
+        Some("eval") => evaluation::command(&args[1..]),
         Some("translate") => translate::translate(&args[1..]),
         Some("stream") => translate::stream(&args[1..]),
         Some("dub") => dub_command(&args[1..]),
@@ -170,6 +176,8 @@ fn print_help() {
     println!("  undo                               take back what the last dictation wrote");
     println!("  autostart [on|off]                 start Parlo when you sign in");
     println!("  demo [out.wav]                     run the pipeline on synthetic speech");
+    println!("  diagnostics [--out FILE]           write versions, devices, model and engine states and the last errors to one file");
+    println!("  eval --run FILE                    print word error rate, speaker similarity, the rating proxy and dub drift for one run");
     println!("  bench [--json]                     measure every engine on this machine");
     println!("  bench dictate [--runs N] [--json]  measure end of audio to text, with the stages");
     println!("  app [--from X --to Y] [--stt NAME] open the Parlo window");
