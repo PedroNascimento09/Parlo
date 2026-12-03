@@ -533,12 +533,17 @@ Done:
   adaptation. The end of the stream reports the measured result:
   `aec.frames` and `aec.double_talk`. `crates/parlo-core/src/aec.rs` holds
   the canceller and the websocket test covers the switch and the counters.
+- The cleaner is a hook the person owns, done on 3 December 2026: an executable
+  at `parlo/hooks/transcription`, or the command in `PARLO_CLEAN_HOOK`, reads
+  the final text on its input and what it writes lands, minus one trailing
+  newline. Thirty seconds is the limit, an empty output pastes nothing, a hook
+  that fails or runs past it leaves the text the rules left, and the change is
+  recorded beside the others as `hook`. Five tests cover the rewrite, a failing
+  hook, an empty output, a hook killed at the limit, and no hook at all. No key
+  and no account take part.
 
-Still open in this phase: captures, per-program profiles, insertion verified
-on Windows from the suite, and the model cleaner, which runs through a local
-hook the user owns rather than an endpoint: an executable that reads the text
-on its input and writes the text to paste on its output, bounded at 30 s, with
-the text left as it was when the hook fails. No key and no account take part.
+Still open in this phase: captures, per-program profiles, and insertion
+verified on Windows from the suite.
 
 ## P7. Creation surfaces
 

@@ -1,3 +1,10 @@
+use std::io::{Read, Write};
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::sync::mpsc;
+use std::thread;
+use std::time::Duration;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
     pub rule: &'static str,
@@ -59,6 +66,78 @@ pub fn as_json(changes: &[Change]) -> String {
         })
         .collect();
     serde_json::Value::Array(rows).to_string()
+}
+
+pub const HOOK_TIMEOUT: Duration = Duration::from_secs(30);
+
+pub fn configured() -> Option<String> {
+    if let Ok(configured) = std::env::var("PARLO_CLEAN_HOOK") {
+        let trimmed = configured.trim();
+        if !trimmed.is_empty() {
+            return Some(trimmed.to_string());
+        }
+    }
+    let path: PathBuf = crate::config::data_root()
+        .join("hooks")
+        .join("transcription");
+    if path.is_file() {
+        return Some(path.to_string_lossy().to_string());
+    }
+    None
+}
+
+pub fn run(text: &str, command: &str, timeout: Duration) -> Option<String> {
+    let mut parts = command.split_whitespace();
+    let program = parts.next()?;
+    let mut child = Command::new(program)
+        .args(parts)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    if let Some(mut input) = child.stdin.take() {
+        let _ = input.write_all(text.as_bytes());
+    }
+    let mut output = child.stdout.take()?;
+    let (sender, receiver) = mpsc::channel();
+    thread::spawn(move || {
+        let mut read = String::new();
+        let _ = output.read_to_string(&mut read);
+        let _ = sender.send(read);
+    });
+    let written = match receiver.recv_timeout(timeout) {
+        Ok(written) => written,
+        Err(_) => {
+            let _ = child.kill();
+            let _ = child.wait();
+            return None;
+        }
+    };
+    let status = child.wait().ok()?;
+    if !status.success() {
+        return None;
+    }
+    let trimmed = written.strip_suffix('\n').unwrap_or(&written);
+    if trimmed.trim().is_empty() {
+        return None;
+    }
+    Some(trimmed.to_string())
+}
+
+pub fn with_hook(cleaned: Cleaned, hook: Option<&str>, timeout: Duration) -> Cleaned {
+    let Some(command) = hook else {
+        return cleaned;
+    };
+    let Some(text) = run(&cleaned.text, command, timeout) else {
+        return cleaned;
+    };
+    if text == cleaned.text {
+        return cleaned;
+    }
+    let mut changes = cleaned.changes;
+    changes.push(Change::new("hook", &cleaned.text, &text));
+    Cleaned { text, changes }
 }
 
 fn clip(text: &str) -> String {
@@ -248,6 +327,32 @@ fn tidy_punctuation(text: &str, french: bool, changes: &mut Vec<Change>) -> Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
+    use std::path::Path;
+
+    fn scratch(name: &str) -> PathBuf {
+        let folder =
+            std::env::temp_dir().join(format!("parlo-cleanup-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        fs::create_dir_all(&folder).unwrap();
+        folder
+    }
+
+    fn python() -> Option<String> {
+        let program = std::env::var("PARLO_PYTHON").unwrap_or_else(|_| "python".to_string());
+        let ready = Command::new(&program).arg("--version").output().is_ok();
+        if ready {
+            Some(program)
+        } else {
+            None
+        }
+    }
+
+    fn script(folder: &Path, name: &str, body: &str) -> String {
+        let path = folder.join(name);
+        fs::write(&path, body).unwrap();
+        path.to_string_lossy().to_string()
+    }
 
     #[test]
     fn a_hesitation_goes_and_the_sentence_is_recorded() {
@@ -343,5 +448,92 @@ mod tests {
         let rows: Vec<serde_json::Value> = serde_json::from_str(&json).unwrap();
         assert!(rows.len() <= 8, "{json}");
         assert!(rows.is_empty() || rows[0]["before"].as_str().unwrap().chars().count() <= 80);
+    }
+
+    #[test]
+    fn a_hook_rewrites_the_text_and_the_change_is_recorded() {
+        let Some(python) = python() else {
+            return;
+        };
+        let folder = scratch("rewrite");
+        let path = script(
+            &folder,
+            "hook.py",
+            "import sys\ntext = sys.stdin.read()\nsys.stdout.write(text.replace('pallo', 'Parlo'))\n",
+        );
+        let command = format!("{python} {path}");
+        assert_eq!(
+            run("hello pallo", &command, Duration::from_secs(10)),
+            Some("hello Parlo".to_string())
+        );
+        let cleaned = with_hook(
+            clean("hello pallo", "en"),
+            Some(&command),
+            Duration::from_secs(10),
+        );
+        assert_eq!(cleaned.text, "Hello Parlo.");
+        assert_eq!(cleaned.changes.last().unwrap().rule, "hook");
+        assert_eq!(cleaned.changes.last().unwrap().before, "Hello pallo.");
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_failing_hook_leaves_the_text_the_rules_left() {
+        let Some(python) = python() else {
+            return;
+        };
+        let folder = scratch("failing");
+        let path = script(&folder, "fail.py", "import sys\nsys.exit(1)\n");
+        let command = format!("{python} {path}");
+        let cleaned = with_hook(
+            clean("good morning", "en"),
+            Some(&command),
+            Duration::from_secs(10),
+        );
+        assert_eq!(cleaned.text, "Good morning.");
+        assert!(cleaned.changes.iter().all(|change| change.rule != "hook"));
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_hook_that_writes_nothing_pastes_nothing() {
+        let Some(python) = python() else {
+            return;
+        };
+        let folder = scratch("empty");
+        let path = script(&folder, "empty.py", "import sys\nsys.stdin.read()\n");
+        let command = format!("{python} {path}");
+        assert_eq!(run("hello", &command, Duration::from_secs(10)), None);
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_hook_past_the_limit_is_killed_and_the_text_stays() {
+        let Some(python) = python() else {
+            return;
+        };
+        let folder = scratch("slow");
+        let path = script(
+            &folder,
+            "slow.py",
+            "import sys, time\nsys.stdin.read()\ntime.sleep(30)\n",
+        );
+        let command = format!("{python} {path}");
+        let started = std::time::Instant::now();
+        let cleaned = with_hook(
+            clean("good morning", "en"),
+            Some(&command),
+            Duration::from_millis(200),
+        );
+        assert!(started.elapsed() < Duration::from_secs(10));
+        assert_eq!(cleaned.text, "Good morning.");
+        assert!(cleaned.changes.iter().all(|change| change.rule != "hook"));
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn no_hook_changes_nothing() {
+        let cleaned = clean("good morning", "en");
+        assert_eq!(with_hook(cleaned.clone(), None, HOOK_TIMEOUT), cleaned);
     }
 }

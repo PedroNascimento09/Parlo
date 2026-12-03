@@ -373,6 +373,11 @@ fn handle(
         let text = crate::style::shape(&text, &style);
         let text = crate::refine::text(&text);
         let cleaned = crate::cleanup::clean(&text, &from);
+        let cleaned = crate::cleanup::with_hook(
+            cleaned,
+            crate::cleanup::configured().as_deref(),
+            crate::cleanup::HOOK_TIMEOUT,
+        );
         let cleared = crate::cleanup::as_json(&cleaned.changes);
         let text = cleaned.text;
         let mut entry =

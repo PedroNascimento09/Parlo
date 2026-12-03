@@ -53,8 +53,13 @@ Reference read: `backend/services/dictation_cleanup.py`,
   doubled spaces, space before punctuation and the closing sentence. It
   records every change it makes, and the dictation reply carries the list so
   the app can show what was cleaned beside the text.
-- A model cleaner stays opt-in and runs only on the endpoint and key the user
-  brings; the app names which one answered.
+- The cleaner is a hook the person owns, not an endpoint: an executable at
+  `parlo/hooks/transcription` in the data folder, or the command in
+  `PARLO_CLEAN_HOOK`. The final text goes to its input, and what it writes
+  to its output is what lands, minus one trailing newline. Thirty seconds is
+  the limit, an empty output pastes nothing, and a hook that fails or runs
+  past the limit leaves the text the rules left. Its change is recorded beside
+  the others, so the island still says what it cleaned.
 - The dictation stream can cancel the echo of the far end with `?aec=1`. In
   aec mode each binary frame carries a 1-byte tag (0x01 for the playback,
   anything else for the microphone), the microphone samples are cleaned by

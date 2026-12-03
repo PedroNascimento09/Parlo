@@ -10,6 +10,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The final dictation can be handed to a hook the person owns instead of an
+  endpoint: an executable at `parlo/hooks/transcription`, or the command in
+  `PARLO_CLEAN_HOOK`, reads the text on its input and what it writes lands,
+  minus one trailing newline. Thirty seconds is the limit, an empty output
+  pastes nothing, and a hook that fails or runs past it leaves the text the
+  rules left; the island records the change beside the others.
+
 - `parlo voice say` reads a sentence or a `--script` file aloud into a wave file
   through Pocket TTS, which needs no account and runs on the processor: 4.24 s of
   Portuguese at 24 kHz from 1.78 s of load and 5.66 s of generation on this
