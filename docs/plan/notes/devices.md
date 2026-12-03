@@ -61,6 +61,20 @@ Reference read: `backend/core/device_caps.py`, `backend/core/health_device.py`,
 - We drop the reference's per-architecture remapping and its remote GPU path:
   Parlo has no remote compute and no ROCm build to remap onto.
 
+## The preference, decided 3 December 2026
+
+- `engine_devices` in the settings maps an engine id to one value. `auto`
+  leaves the choice to the setting every engine shares; `cpu` keeps that one
+  engine on the processor; a family id asks for that family.
+- `check_device` accepts automatic, processor, cuda, rocm, vulkan and metal,
+  and refuses anything else with the list.
+- `devices::pick` reads the preference first and records why it could not
+  honour it: the engine does not offer that device, no installed runtime
+  reports the card, or the machine has none.
+- A preset probe is not built. No preset is saved, because a profile comes
+  from the measured probe, so nothing could be refused before saving. The
+  probe returns with the first preset a user can save.
+
 ## Open questions
 
 - The first engine that really runs on a GPU has to prove the fallback: start

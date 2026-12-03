@@ -28,6 +28,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   licence, its model card and a manifest with the published digests, so the app
   can offer a second voice without touching the Piper one already installed.
 
+- One speech engine can pick its own device. The Models page offers a device
+  beside each engine, the choice is stored per engine, and the doctor says why
+  a choice cannot be honoured: the engine does not offer that device, no
+  runtime reports the card, or the machine has none. The setting for every
+  engine still applies when one engine has no choice of its own.
+
 - Each speech engine runs as its own process. The client keeps one engine per
   sidecar, starts only the engine a voice belongs to, and asks every engine for
   the voice ids the registry declares, so a second synthesizer can be installed

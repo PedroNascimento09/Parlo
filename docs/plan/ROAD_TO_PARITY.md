@@ -279,8 +279,9 @@ adapter, a manifest, a catalogue row and a registry entry.
   automatically when the model fails to load.
 - Memory budget: load, unload, idle delay, one model resident per device unless
   the budget allows more.
-- Performance profiles: a preset is validated by a short offline probe before it
-  is saved, so a broken runtime never becomes the default.
+- Performance profiles: a profile is derived from the measured probe, and no
+  preset is saved, so a probe before saving is dropped from this phase until
+  a saved preset exists.
 - `parlo doctor` reports the chosen device, the fallback reason and the budget.
 
 Done when: a GPU machine uses the GPU, a machine without one falls back without
@@ -307,17 +308,26 @@ Done:
 - The `profile` hint reads the same probe, so a machine's memory figure has one
   source.
 
-Still open in this phase, and why:
+Done on 3 December 2026 for the per-engine preference: `engine_devices` in the
+settings holds one value per engine, the Models page offers a device beside each
+engine, and `parlo doctor` prints the reason when the setting cannot be
+honoured: the engine does not offer that device, no installed runtime reports
+the card, or this machine has none. A value of `auto` leaves the choice to the
+setting for every engine, and `check_device` refuses a value that is not a
+device, naming the six it accepts.
 
-- A per-engine preference. The setting is one choice for every engine, so
-  naming a device per engine needs a field in the settings and a control in the
-  window.
+Decided for this phase. The preset probe is gone: a profile is derived from the
+measured probe, no preset is saved, and a check before saving would guard a
+file that does not exist. It comes back with the first saved preset.
+
+Blocked on P2:
+
 - The automatic fallback when a model fails to load, and one resident model per
-  device unless the budget allows more. Both need an engine that can actually
-  run on a card; the first is P2's, so the decision they read (`devices::pick`
-  and `Report::available`) exists and waits for a caller.
-- The preset probe. It exists to refuse a broken runtime before it becomes the
-  default, and no preset is saved today, so it would guard nothing yet.
+  device unless the budget allows more. Both need an engine that really runs on
+  a card. The decision they will read exists (`devices::pick`,
+  `Report::available`), but nothing can call it until such an engine ships, and
+a test with a fake engine would prove our own arithmetic instead of the
+  fallback.
 
 ## P4. Voice identity
 
