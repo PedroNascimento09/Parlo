@@ -1,0 +1,89 @@
+# The speech engine protocol
+
+Synthesis engines speak JSON Lines over stdin and stdout: one object per line,
+one request id per reply. The client is `crates/parlo-cli/src/synth.rs`; the
+Piper adapter is `engines/tts-piper/serve.py`; the tests drive a fake engine
+that implements the same contract.
+
+The protocol version is `1`. A client refuses an engine that answers with a
+different version, so an adapter and the app cannot drift apart silently.
+
+## Lifecycle
+
+One process serves one engine, not one voice. The voice travels in every
+`speak` request, so switching voice reuses the process and the models already
+loaded in it. The client keeps that process for the whole session and closes it
+with `bye`.
+
+## `hello`
+
+The engine sends it before reading any request.
+
+```json
+{"op": "hello", "protocol": 1, "engine": "piper",
+ "voices": [{"id": "pt_BR-faber-medium", "language": "pt-BR", "installed": true}],
+ "capabilities": ["speak", "cancel"],
+ "detail": null}
+```
+
+`voices` is what the engine can serve now, read from the voice models that are
+installed, not from a catalogue. `detail` explains an empty or partial list in
+one sentence, and the client shows it instead of a generic failure. `capabilities`
+says which operations are meaningful; a client that needs `speak` refuses an
+engine that does not advertise it.
+
+## `speak`
+
+```json
+{"op": "speak", "id": 7, "text": "Ola.", "voice": "pt_BR-faber-medium", "speed": 1.0}
+```
+
+`text` is non empty and at most 4000 characters. `speed` is a number between
+0.5 and 2.0. The engine answers on the same id with base64 PCM:
+
+```json
+{"op": "speak", "id": 7, "voice": "pt_BR-faber-medium",
+ "pcm16": "AAAA...", "sample_rate": 22050}
+```
+
+The engine may work on the request while it keeps reading stdin, which is what
+makes `cancel` reachable during synthesis. It serves one `speak` at a time; a
+second request while the first runs is answered with `busy` rather than queued
+silently.
+
+## `cancel`
+
+```json
+{"op": "cancel", "id": 7}
+```
+
+The engine records the id, the running job stops at its next chunk boundary,
+and the request ends with `cancelled` on that id. Cancelling an id that is not
+running is not an error. The process stays alive and the next `speak` works.
+
+## `bye`
+
+```json
+{"op": "bye"}
+```
+
+The engine finishes an in-flight job up to a bounded wait, cancels it if it is
+still running, answers `{"op": "bye"}`, and exits with status 0. The client reads
+that answer, waits two seconds for the process to end, and kills it only if it
+does not. Dropping the client also closes the engine, so no orphan process
+survives a page reload.
+
+## Errors
+
+An error is a reply with the request id, a stable code and a readable sentence:
+
+```json
+{"op": "error", "id": 7, "code": "unknown_voice",
+ "message": "the engine has no voice named x; installed voices: pt_BR-faber-medium"}
+```
+
+Codes: `bad_json`, `bad_request`, `bad_text`, `text_too_long`, `bad_voice`,
+`bad_speed`, `unknown_op`, `unknown_voice`, `voice_unreadable`, `piper_missing`,
+`busy`, `cancelled`, `engine_error`. The client turns them into the same
+sentence it would show for a local failure, and a malformed line or a closed
+pipe is reported as an engine error, never as a panic or an endless wait.

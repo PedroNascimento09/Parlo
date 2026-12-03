@@ -433,20 +433,19 @@ impl Session {
     pub(super) fn speak_in(&self, text: &str, language: &str) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
         let chosen = self.chosen();
-        let cascade = chosen.engine == "cascade";
-        let voice = crate::registry::voice_file(language);
-        if cascade {
-            let (name, file) =
-                voice.ok_or_else(|| format!("Parlo has no voice for {language} yet"))?;
+        if chosen.engine == "cascade" {
+            let (name, file) = crate::registry::voice_file(language)
+                .ok_or_else(|| format!("Parlo has no voice for {language} yet"))?;
             if !crate::models::models_root().join(file).is_file() {
                 return Err(format!(
                     "the {name} is not installed; download it in Models before reading aloud"
                 ));
             }
+            drop(chosen);
+            let voice = file.trim_end_matches(".onnx");
+            return crate::synth::speak(text, voice, 1.0);
         }
-        let installed = voice.map(|(_, file)| crate::models::models_root().join(file));
-        let shared = chosen.to == language
-            && (!cascade || crate::registry::ENGINE_VOICES.contains(&language));
+        let shared = chosen.to == language;
         if shared {
             drop(chosen);
             return self
@@ -464,15 +463,10 @@ impl Session {
         drop(chosen);
         let source = std::env::var("PARLO_CASCADE_SOURCE").ok();
         let target = std::env::var("PARLO_CASCADE_TARGET").ok();
-        let previous = std::env::var("PARLO_CASCADE_VOICE").ok();
-        if let (true, Some(path)) = (cascade, installed.as_ref()) {
-            std::env::set_var("PARLO_CASCADE_VOICE", path);
-        }
         let started = build(&source_language, language, &engine, &stt);
         for (key, value) in [
             ("PARLO_CASCADE_SOURCE", source),
             ("PARLO_CASCADE_TARGET", target),
-            ("PARLO_CASCADE_VOICE", previous),
         ] {
             match value {
                 Some(value) => std::env::set_var(key, value),
@@ -491,17 +485,11 @@ impl Session {
         text: &str,
     ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
-        let chosen = self.chosen();
-        let previous = std::env::var("PARLO_CASCADE_VOICE").ok();
-        std::env::set_var("PARLO_CASCADE_VOICE", file);
-        let started = build(&chosen.from, &chosen.to, &chosen.engine, &chosen.stt);
-        match previous {
-            Some(value) => std::env::set_var("PARLO_CASCADE_VOICE", value),
-            None => std::env::remove_var("PARLO_CASCADE_VOICE"),
-        }
-        drop(chosen);
-        let mut pipeline = started?;
-        pipeline.speak(text).map_err(|error| error.to_string())
+        let voice = file
+            .file_stem()
+            .and_then(|stem| stem.to_str())
+            .ok_or_else(|| "the voice file has no usable name".to_string())?;
+        crate::synth::speak(text, voice, 1.0)
     }
 
     pub(super) fn diarize(

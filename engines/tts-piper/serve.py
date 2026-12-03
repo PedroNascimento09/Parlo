@@ -3,97 +3,225 @@ import json
 import math
 import os
 import sys
+import threading
+
+PROTOCOL = 1
+
+sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+MAX_TEXT = 4_000
+MAX_SPEED = 2.0
+MIN_SPEED = 0.5
+
+write_lock = threading.Lock()
+cancel_lock = threading.Lock()
 
 
 def reply(payload: dict) -> None:
-    sys.stdout.write(json.dumps(payload) + "\n")
-    sys.stdout.flush()
+    with write_lock:
+        sys.stdout.write(json.dumps(payload) + "\n")
+        sys.stdout.flush()
 
 
-def synthesize(voice, text: str, length_scale: float | None = None) -> tuple[bytes, int]:
-    if length_scale is None:
-        chunks = voice.synthesize(text)
-    else:
-        if (
-            not isinstance(length_scale, (int, float))
-            or isinstance(length_scale, bool)
-            or not math.isfinite(length_scale)
-            or not 0.5 <= length_scale <= 2.0
-        ):
-            raise ValueError("length_scale must be between 0.5 and 2.0")
-        from piper import SynthesisConfig
-
-        chunks = voice.synthesize(text, syn_config=SynthesisConfig(length_scale=float(length_scale)))
-    rate = int(voice.config.sample_rate)
-    audio = bytearray()
-    for chunk in chunks:
-        rate = int(chunk.sample_rate)
-        audio.extend(chunk.audio_int16_bytes)
-    return bytes(audio), rate
+class EngineError(Exception):
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
 
 
-def main() -> int:
-    voice_path = os.environ.get("PARLO_PIPER_VOICE")
-    if not voice_path:
-        reply({"op": "hello", "available": False, "error": "PARLO_PIPER_VOICE is not set"})
-        return 2
+def language_of(voice: str) -> str:
+    head = voice.split("-", 1)[0]
+    return head.replace("_", "-") if "_" in head else head
 
-    try:
-        from piper import PiperVoice
-    except Exception as error:
-        reply(
-            {
-                "op": "hello",
-                "available": False,
-                "error": f"piper is not installed: {error}",
-            }
-        )
-        return 2
 
-    try:
-        voice = PiperVoice.load(str(voice_path))
-    except Exception as error:
-        reply(
-            {
-                "op": "hello",
-                "available": False,
-                "error": f"cannot load {voice_path}: {error}",
-            }
-        )
-        return 2
+class Engine:
+    def __init__(self) -> None:
+        self.directory = os.environ.get("PARLO_PIPER_VOICES") or ""
+        self.voices = {}
+        self.loaded = {}
+        self.synthesize_lock = threading.Lock()
+        self.cancelled = set()
+        self._scan()
 
-    reply({"op": "hello", "engine": "piper", "available": True})
-
-    for line in sys.stdin:
-        if not line.strip():
-            continue
+    def _scan(self) -> None:
+        if not self.directory or not os.path.isdir(self.directory):
+            return
         try:
-            request = json.loads(line)
-        except json.JSONDecodeError:
-            reply({"op": "error", "error": "invalid json"})
-            continue
-        if not isinstance(request, dict):
-            reply({"op": "error", "error": "request must be an object"})
-            continue
-        if request.get("op") != "synthesize":
-            reply({"op": "error", "error": f"unknown op: {request.get('op')}"})
-            continue
-        text = request.get("text")
-        if not isinstance(text, str) or not text.strip():
-            reply({"op": "error", "error": "text must be a non empty string"})
-            continue
+            names = os.listdir(self.directory)
+        except OSError:
+            return
+        for name in sorted(names):
+            if name.endswith(".onnx"):
+                self.voices[name[:-5]] = os.path.join(self.directory, name)
+
+    def listed(self) -> list:
+        return [
+            {"id": voice, "language": language_of(voice), "installed": True}
+            for voice in sorted(self.voices)
+        ]
+
+    def load(self, voice: str):
+        if voice in self.loaded:
+            return self.loaded[voice]
+        path = self.voices.get(voice)
+        if path is None:
+            known = ", ".join(sorted(self.voices)) or "none"
+            raise EngineError(
+                "unknown_voice",
+                f"the engine has no voice named {voice}; installed voices: {known}",
+            )
         try:
-            pcm16, rate = synthesize(voice, text, request.get("length_scale"))
+            from piper import PiperVoice
         except Exception as error:
-            reply({"op": "error", "error": str(error)})
-            continue
+            raise EngineError("piper_missing", f"piper is not installed: {error}")
+        try:
+            model = PiperVoice.load(path)
+        except Exception as error:
+            raise EngineError("voice_unreadable", f"cannot load {voice}: {error}")
+        self.loaded[voice] = model
+        return model
+
+    def is_cancelled(self, request_id: int) -> bool:
+        with cancel_lock:
+            return request_id in self.cancelled
+
+    def speak(self, request_id: int, text: str, voice: str, speed: float):
+        model = self.load(voice)
+        if speed is None or speed == 1.0:
+            frames = model.synthesize(text)
+        else:
+            from piper import SynthesisConfig
+
+            frames = model.synthesize(text, syn_config=SynthesisConfig(length_scale=speed))
+        rate = int(model.config.sample_rate)
+        audio = bytearray()
+        for chunk in frames:
+            if self.is_cancelled(request_id):
+                with cancel_lock:
+                    self.cancelled.discard(request_id)
+                raise EngineError("cancelled", "the request was cancelled")
+            rate = int(chunk.sample_rate)
+            audio.extend(chunk.audio_int16_bytes)
+        return bytes(audio), rate
+
+
+def speak_job(engine: Engine, request_id: int, text: str, voice: str, speed: float) -> None:
+    try:
+        with engine.synthesize_lock:
+            pcm16, rate = engine.speak(request_id, text, voice, speed)
         reply(
             {
-                "op": "synthesized",
+                "op": "speak",
+                "id": request_id,
+                "voice": voice,
                 "pcm16": base64.b64encode(pcm16).decode("ascii"),
                 "sample_rate": rate,
             }
         )
+    except EngineError as error:
+        reply({"op": "error", "id": request_id, "code": error.code, "message": str(error)})
+    except Exception as error:
+        reply({"op": "error", "id": request_id, "code": "engine_error", "message": str(error)})
+
+
+def request_id(request: dict):
+    value = request.get("id")
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise EngineError("bad_request", "id must be a positive integer")
+    return value
+
+
+def main() -> int:
+    engine = Engine()
+    detail = None
+    if not engine.directory:
+        detail = "PARLO_PIPER_VOICES is not set, so no voice can be loaded"
+    elif not engine.voices:
+        detail = f"no .onnx voice model is installed in {engine.directory}"
+    reply(
+        {
+            "op": "hello",
+            "protocol": PROTOCOL,
+            "engine": "piper",
+            "voices": engine.listed(),
+            "capabilities": ["speak", "cancel"],
+            "detail": detail,
+        }
+    )
+
+    worker = None
+    pending = None
+    for line in sys.stdin:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            request = json.loads(line)
+        except json.JSONDecodeError:
+            reply({"op": "error", "code": "bad_json", "message": "the request is not valid JSON"})
+            continue
+        if not isinstance(request, dict):
+            reply({"op": "error", "code": "bad_request", "message": "the request must be an object"})
+            continue
+        op = request.get("op")
+        try:
+            if op == "bye":
+                if worker is not None and worker.is_alive():
+                    worker.join(timeout=30)
+                if worker is not None and worker.is_alive() and pending is not None:
+                    with cancel_lock:
+                        engine.cancelled.add(pending)
+                    worker.join(timeout=5)
+                reply({"op": "bye"})
+                return 0
+            if op == "cancel":
+                request_id(request)
+                with cancel_lock:
+                    engine.cancelled.add(request["id"])
+                reply({"op": "cancelled", "id": request["id"], "running": True})
+                continue
+            if op != "speak":
+                raise EngineError("unknown_op", f"unknown op: {op}")
+            request_id(request)
+            text = request.get("text")
+            if not isinstance(text, str) or not text.strip():
+                raise EngineError("bad_text", "text must be a non empty string")
+            if len(text) > MAX_TEXT:
+                raise EngineError("text_too_long", f"text is longer than {MAX_TEXT} characters")
+            voice = request.get("voice")
+            if not isinstance(voice, str) or not voice:
+                raise EngineError("bad_voice", "voice must be a non empty string")
+            speed = request.get("speed", 1.0)
+            if (
+                speed is not None
+                and (
+                    isinstance(speed, bool)
+                    or not isinstance(speed, (int, float))
+                    or not math.isfinite(speed)
+                    or not MIN_SPEED <= float(speed) <= MAX_SPEED
+                )
+            ):
+                raise EngineError("bad_speed", "speed must be a number between 0.5 and 2.0")
+            if worker is not None and worker.is_alive():
+                raise EngineError("busy", "the engine is still speaking the previous request")
+            worker = threading.Thread(
+                target=speak_job,
+                args=(engine, request["id"], text, voice, None if speed is None else float(speed)),
+                daemon=True,
+            )
+            worker.start()
+            pending = request["id"]
+            continue
+        except EngineError as error:
+            reply(
+                {
+                    "op": "error",
+                    "id": request.get("id") if isinstance(request.get("id"), int) else None,
+                    "code": error.code,
+                    "message": str(error),
+                }
+            )
+            continue
     return 0
 
 

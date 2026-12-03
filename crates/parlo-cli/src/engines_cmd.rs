@@ -67,6 +67,15 @@ pub(crate) fn list_engines() -> Result<(), String> {
         };
         println!("           {} | {terms} | {}", engine.name, engine.sidecar);
     }
+    let status = crate::synth::status();
+    let state = if status.running { "running" } else { "stopped" };
+    println!(
+        "           state {state} | {}/{} voice models installed | protocol {}",
+        status.installed, status.declared, status.protocol
+    );
+    if let Some(detail) = status.detail {
+        println!("           {detail}");
+    }
     Ok(())
 }
 

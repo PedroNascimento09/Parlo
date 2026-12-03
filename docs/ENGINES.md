@@ -200,3 +200,20 @@ The 0.3 milestone asked whether the windowed pipeline stays or a native streamin
 - `Qwen/Qwen3-ASR-0.6B` is Apache-2.0 and lists Portuguese without distinguishing Portugal from Brazil. Its streaming path needs vLLM on a GPU, and its CPU path is a community ONNX export rather than an official release. That is not a local-first default.
 
 What would change the decision: an approved licence, a measured CPU runtime on these clips, and a word error rate at or below Parakeet's 0.243 with a real time factor under 1. Until then reprocessing is the shipped answer, and the plan's criterion is met where it can be measured on this machine.
+
+## The speech engine protocol
+
+Synthesis engines are separate processes that speak JSON Lines, and the
+protocol is documented in [ENGINE_PROTOCOL.md](ENGINE_PROTOCOL.md): `hello`
+carries the protocol version, the installed voices and the capabilities,
+`speak` asks for audio for one voice and speed, `cancel` stops a running
+request, and `bye` closes the process. One process serves one engine and keeps
+its models loaded while the voice changes, which is why switching voice no
+longer pays the model load again.
+
+The Piper adapter in `engines/tts-piper/serve.py` lists the `.onnx` models in
+the models directory, loads each voice once and reuses it, and answers with a
+readable error when piper or a voice model is missing, so a machine without the
+runtime degrades to a sentence instead of a stack trace. `parlo engines` prints
+the same state: the protocol version, the declared voices and how many of them
+are installed on this machine.

@@ -1,0 +1,727 @@
+use std::io::{BufRead, BufReader, Write};
+use std::path::{Path, PathBuf};
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::mpsc::{self, Receiver};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use base64::engine::general_purpose::STANDARD as BASE64;
+use base64::Engine as _;
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+pub const PROTOCOL: u8 = 1;
+const MAX_TEXT: usize = 4_000;
+const MAX_REPLY: usize = 64 * 1024 * 1024;
+const START_TIMEOUT: Duration = Duration::from_secs(30);
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(180);
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(2);
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Voice {
+    pub id: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Hello {
+    pub protocol: u8,
+    pub engine: String,
+    #[serde(default)]
+    pub voices: Vec<Voice>,
+    #[serde(default)]
+    pub capabilities: Vec<String>,
+    #[serde(default)]
+    pub detail: Option<String>,
+}
+
+struct Inner {
+    stdin: Mutex<ChildStdin>,
+    lines: Mutex<Receiver<String>>,
+    hello: Hello,
+    next: AtomicU64,
+    dead: AtomicBool,
+}
+
+pub struct Synth {
+    child: Child,
+    inner: Arc<Inner>,
+}
+
+impl Synth {
+    pub fn start(script: &Path, voices: &Path) -> Result<Self, String> {
+        Self::start_with(script, voices, &[])
+    }
+
+    pub fn start_with(
+        script: &Path,
+        voices: &Path,
+        extra: &[(&str, String)],
+    ) -> Result<Self, String> {
+        if !script.is_file() {
+            return Err(format!(
+                "the speech engine is missing at {}; install the piper adapter",
+                script.display()
+            ));
+        }
+        let python = std::env::var("PARLO_PYTHON").unwrap_or_else(|_| "python".to_string());
+        let mut command = Command::new(&python);
+        command
+            .arg(script)
+            .env("PARLO_PIPER_VOICES", voices)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null());
+        for (key, value) in extra {
+            command.env(key, value);
+        }
+        let mut child = command
+            .spawn()
+            .map_err(|error| format!("cannot start the speech engine with {python}: {error}"))?;
+        let stdin = child
+            .stdin
+            .take()
+            .ok_or_else(|| "the speech engine has no standard input".to_string())?;
+        let stdout = child
+            .stdout
+            .take()
+            .ok_or_else(|| "the speech engine has no standard output".to_string())?;
+        let (sender, lines) = mpsc::channel();
+        thread::spawn(move || {
+            for line in BufReader::new(stdout).lines() {
+                let Ok(line) = line else { break };
+                if sender.send(line).is_err() {
+                    break;
+                }
+            }
+        });
+        let hello = match read_line(&lines, START_TIMEOUT).and_then(|line| {
+            serde_json::from_str::<Hello>(&line)
+                .map_err(|error| format!("the speech engine sent an invalid hello: {error}"))
+        }) {
+            Ok(hello) => hello,
+            Err(error) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(error);
+            }
+        };
+        if hello.protocol != PROTOCOL {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(format!(
+                "the speech engine speaks protocol {} and this build speaks {PROTOCOL}",
+                hello.protocol
+            ));
+        }
+        if hello.engine.trim().is_empty() {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err("the speech engine did not name itself".to_string());
+        }
+        let inner = Arc::new(Inner {
+            stdin: Mutex::new(stdin),
+            lines: Mutex::new(lines),
+            hello,
+            next: AtomicU64::new(1),
+            dead: AtomicBool::new(false),
+        });
+        Ok(Self { child, inner })
+    }
+
+    pub fn hello(&self) -> &Hello {
+        &self.inner.hello
+    }
+
+    pub fn next_request_id(&self) -> u64 {
+        self.inner.next.fetch_add(1, Ordering::SeqCst)
+    }
+
+    pub fn is_dead(&self) -> bool {
+        self.inner.dead.load(Ordering::SeqCst)
+    }
+
+    pub fn running(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(None))
+    }
+}
+
+impl Synth {
+    fn send(&self, value: &Value) -> Result<(), String> {
+        if self.inner.dead.load(Ordering::SeqCst) {
+            return Err("the speech engine is not running".to_string());
+        }
+        let line = format!("{value}\n");
+        let mut stdin = self
+            .inner
+            .stdin
+            .lock()
+            .map_err(|_| "the speech engine writer is poisoned".to_string())?;
+        stdin
+            .write_all(line.as_bytes())
+            .and_then(|()| stdin.flush())
+            .map_err(|error| {
+                self.inner.dead.store(true, Ordering::SeqCst);
+                format!("the speech engine stopped: {error}")
+            })
+    }
+
+    fn read(&self, timeout: Duration) -> Result<String, String> {
+        let lines = self
+            .inner
+            .lines
+            .lock()
+            .map_err(|_| "the speech engine reader is poisoned".to_string())?;
+        let outcome = read_line(&lines, timeout);
+        if outcome.is_err() {
+            self.inner.dead.store(true, Ordering::SeqCst);
+        }
+        outcome
+    }
+
+    pub fn speak(&self, text: &str, voice: &str, speed: f32) -> Result<(Vec<u8>, u32), String> {
+        self.speak_with_id(self.next_request_id(), text, voice, speed)
+    }
+
+    pub fn speak_with_id(
+        &self,
+        id: u64,
+        text: &str,
+        voice: &str,
+        speed: f32,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err("there is nothing to speak".to_string());
+        }
+        if text.chars().count() > MAX_TEXT {
+            return Err(format!("the text is longer than {MAX_TEXT} characters"));
+        }
+        if !(0.5..=2.0).contains(&speed) {
+            return Err("the speed must be between 0.5 and 2.0".to_string());
+        }
+        if !self
+            .inner
+            .hello
+            .capabilities
+            .iter()
+            .any(|capability| capability == "speak")
+        {
+            return Err("the speech engine does not offer speak".to_string());
+        }
+        if !self.inner.hello.voices.is_empty()
+            && !self
+                .inner
+                .hello
+                .voices
+                .iter()
+                .any(|candidate| candidate.id == voice)
+        {
+            let installed: Vec<&str> = self
+                .inner
+                .hello
+                .voices
+                .iter()
+                .map(|candidate| candidate.id.as_str())
+                .collect();
+            return Err(format!(
+                "the speech engine has no voice named {voice}; installed voices: {}",
+                installed.join(", ")
+            ));
+        }
+        self.send(&json!({
+            "op": "speak",
+            "id": id,
+            "text": text,
+            "voice": voice,
+            "speed": speed,
+        }))?;
+        loop {
+            let line = self.read(REQUEST_TIMEOUT)?;
+            let reply: Value = serde_json::from_str(&line).map_err(|error| {
+                self.inner.dead.store(true, Ordering::SeqCst);
+                format!("the speech engine sent an invalid answer: {error}")
+            })?;
+            if reply.get("id").and_then(Value::as_u64) != Some(id) {
+                continue;
+            }
+            match reply.get("op").and_then(Value::as_str).unwrap_or("") {
+                "speak" => {
+                    let payload = reply
+                        .get("pcm16")
+                        .and_then(Value::as_str)
+                        .ok_or_else(|| "the speech engine returned no audio".to_string())?;
+                    let pcm = BASE64.decode(payload).map_err(|error| {
+                        format!("the speech engine returned unreadable audio: {error}")
+                    })?;
+                    let rate = reply
+                        .get("sample_rate")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(0);
+                    if rate == 0 {
+                        return Err("the speech engine returned no sample rate".to_string());
+                    }
+                    return Ok((pcm, rate as u32));
+                }
+                "cancelled" => return Err("the speech request was cancelled".to_string()),
+                "error" => {
+                    let code = reply
+                        .get("code")
+                        .and_then(Value::as_str)
+                        .unwrap_or("engine_error");
+                    let message = reply
+                        .get("message")
+                        .and_then(Value::as_str)
+                        .unwrap_or("the speech engine failed");
+                    return Err(format!("{message} ({code})"));
+                }
+                other => return Err(format!("the speech engine sent an unknown answer: {other}")),
+            }
+        }
+    }
+
+    #[cfg(test)]
+    pub fn cancel(&self, id: u64) -> Result<(), String> {
+        self.send(&json!({ "op": "cancel", "id": id }))
+    }
+
+    pub fn shutdown(&mut self) -> Result<(), String> {
+        if !self.running() {
+            self.inner.dead.store(true, Ordering::SeqCst);
+            return Ok(());
+        }
+        if self.send(&json!({ "op": "bye" })).is_ok() {
+            let _ = self.read(CLOSE_TIMEOUT);
+        }
+        let deadline = Instant::now() + CLOSE_TIMEOUT;
+        while Instant::now() < deadline {
+            match self.child.try_wait() {
+                Ok(Some(_)) => {
+                    self.inner.dead.store(true, Ordering::SeqCst);
+                    return Ok(());
+                }
+                Ok(None) => thread::sleep(Duration::from_millis(20)),
+                Err(error) => return Err(format!("cannot wait for the speech engine: {error}")),
+            }
+        }
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        Err("the speech engine did not close within 2 seconds".to_string())
+    }
+}
+
+impl Drop for Synth {
+    fn drop(&mut self) {
+        if self.running() {
+            let _ = self.shutdown();
+        }
+        self.inner.dead.store(true, Ordering::SeqCst);
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn read_line(lines: &Receiver<String>, timeout: Duration) -> Result<String, String> {
+    match lines.recv_timeout(timeout) {
+        Ok(line) if line.len() <= MAX_REPLY => Ok(line),
+        Ok(_) => Err("the speech engine sent a reply larger than 64 MB".to_string()),
+        Err(mpsc::RecvTimeoutError::Timeout) => Err(format!(
+            "the speech engine did not answer within {} seconds",
+            timeout.as_secs()
+        )),
+        Err(mpsc::RecvTimeoutError::Disconnected) => {
+            Err("the speech engine exited before answering".to_string())
+        }
+    }
+}
+
+pub fn script_path() -> PathBuf {
+    if let Ok(directory) = std::env::var("PARLO_PIPER_DIR") {
+        return PathBuf::from(directory).join("serve.py");
+    }
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engines/tts-piper/serve.py")
+}
+
+fn voices_directory() -> PathBuf {
+    crate::models::models_root()
+}
+
+static ENGINE: OnceLock<Mutex<Option<Synth>>> = OnceLock::new();
+
+fn engine() -> &'static Mutex<Option<Synth>> {
+    ENGINE.get_or_init(|| Mutex::new(None))
+}
+
+pub fn speak(text: &str, voice: &str, speed: f32) -> Result<(Vec<u8>, u32), String> {
+    let mut guard = engine()
+        .lock()
+        .map_err(|_| "the speech engine is unavailable".to_string())?;
+    if guard.is_none() {
+        *guard = Some(Synth::start(&script_path(), &voices_directory())?);
+    }
+    let attempt = guard
+        .as_ref()
+        .ok_or_else(|| "the speech engine did not start".to_string())?
+        .speak(text, voice, speed);
+    if attempt.is_err() && guard.as_ref().map(Synth::is_dead).unwrap_or(false) {
+        *guard = None;
+    }
+    attempt
+}
+
+pub struct Status {
+    pub protocol: u8,
+    pub declared: usize,
+    pub installed: usize,
+    pub running: bool,
+    pub detail: Option<String>,
+}
+
+pub fn status() -> Status {
+    let script = script_path().is_file();
+    let installed = crate::models::status()
+        .iter()
+        .filter(|model| model.kind == "voice" && model.installed)
+        .count();
+    let declared = crate::registry::SYNTHESIS
+        .iter()
+        .find(|engine| engine.default)
+        .map(|engine| engine.voices.len())
+        .unwrap_or(0);
+    let live = engine().lock().ok().and_then(|guard| {
+        guard
+            .as_ref()
+            .map(|synth| (synth.hello().detail.clone(), synth.hello().voices.len()))
+    });
+    let mut detail = live.as_ref().and_then(|(detail, _)| detail.clone());
+    let running = engine()
+        .lock()
+        .map(|guard| guard.is_some())
+        .unwrap_or(false);
+    if detail.is_none() && live.as_ref().map(|(_, voices)| *voices) == Some(0) {
+        detail = Some("the running speech engine has no voices".to_string());
+    }
+    if detail.is_none() {
+        detail = if !script {
+            Some("the piper adapter is missing".to_string())
+        } else if installed == 0 {
+            Some("no voice model is installed".to_string())
+        } else {
+            None
+        };
+    }
+    Status {
+        protocol: PROTOCOL,
+        declared,
+        installed,
+        running,
+        detail,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    const FAKE: &str = r#"
+import base64, json, os, sys, threading, time
+
+mode = os.environ.get("FAKE_MODE", "ok")
+pid_file = os.environ.get("FAKE_PID_FILE")
+started_file = os.environ.get("FAKE_STARTED_FILE")
+bye_file = os.environ.get("FAKE_BYE_FILE")
+
+def write(payload):
+    sys.stdout.write(json.dumps(payload) + "\n")
+    sys.stdout.flush()
+
+def note(path, value):
+    if path:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(value + "\n")
+
+write({"op": "hello", "protocol": 1, "engine": "fake",
+       "voices": [{"id": "a", "language": "pt"}, {"id": "b", "language": "en"}],
+       "capabilities": ["speak", "cancel"]})
+
+cancelled = set()
+
+def slow(rid):
+    while rid not in cancelled:
+        time.sleep(0.02)
+    write({"op": "cancelled", "id": rid})
+
+for line in sys.stdin:
+    line = line.strip()
+    if not line:
+        continue
+    request = json.loads(line)
+    op = request.get("op")
+    if op == "bye":
+        note(bye_file, "bye")
+        write({"op": "bye"})
+        break
+    if op == "cancel":
+        cancelled.add(request.get("id"))
+        write({"op": "cancelled", "id": request.get("id")})
+        continue
+    if op == "speak":
+        rid = request["id"]
+        note(pid_file, str(os.getpid()))
+        note(started_file, str(rid))
+        if mode == "die":
+            os._exit(3)
+        if mode == "garbage":
+            sys.stdout.write("not json\n")
+            sys.stdout.flush()
+            continue
+        if mode == "slow" and request.get("text", "").startswith("slow"):
+            threading.Thread(target=slow, args=(rid,), daemon=True).start()
+            continue
+        write({"op": "speak", "id": rid, "voice": request.get("voice"),
+               "pcm16": base64.b64encode(b"\x00\x00" * 8).decode("ascii"),
+               "sample_rate": 16000})
+"#;
+
+    fn python_available() -> bool {
+        let candidate = std::env::var("PARLO_PYTHON").unwrap_or_else(|_| "python".to_string());
+        Command::new(candidate)
+            .arg("--version")
+            .output()
+            .map(|output| output.status.success())
+            .unwrap_or(false)
+    }
+
+    struct Fixture {
+        dir: PathBuf,
+    }
+
+    impl Fixture {
+        fn new(name: &str) -> Self {
+            let dir =
+                std::env::temp_dir().join(format!("parlo-synth-{}-{name}", std::process::id()));
+            let _ = fs::remove_dir_all(&dir);
+            fs::create_dir_all(&dir).expect("a temporary directory");
+            Self { dir }
+        }
+
+        fn script(&self) -> PathBuf {
+            let path = self.dir.join("fake_engine.py");
+            fs::write(&path, FAKE).expect("the fake engine");
+            path
+        }
+
+        fn voices(&self) -> PathBuf {
+            self.dir.join("voices")
+        }
+
+        fn file(&self, name: &str) -> PathBuf {
+            self.dir.join(name)
+        }
+    }
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    fn wait_for(path: &Path, expected: &str) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while Instant::now() < deadline {
+            if let Ok(text) = fs::read_to_string(path) {
+                if text.lines().any(|line| line.trim() == expected) {
+                    return;
+                }
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+        panic!("{} never received {expected}", path.display());
+    }
+
+    fn extra(values: &[(&'static str, &Path)]) -> Vec<(&'static str, String)> {
+        values
+            .iter()
+            .map(|(key, value)| (*key, value.display().to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn the_real_adapter_speaks_when_models_are_present() {
+        let directory = std::env::var("PARLO_TEST_MODELS").unwrap_or_default();
+        if directory.is_empty() || !python_available() {
+            return;
+        }
+        let mut synth = Synth::start(&script_path(), Path::new(&directory)).unwrap();
+        let started = Instant::now();
+        let (audio, rate) = synth
+            .speak("Ola, isto e um teste.", "pt_PT-tugao-medium", 1.0)
+            .expect("the real adapter speaks");
+        eprintln!("real adapter took {:?}", started.elapsed());
+        assert!(!audio.is_empty());
+        assert_eq!(rate, 22_050);
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn two_requests_share_one_engine_process() {
+        if !python_available() {
+            eprintln!("python is not on PATH, skipping the engine lifecycle test");
+            return;
+        }
+        let fixture = Fixture::new("reuse");
+        fs::create_dir_all(fixture.voices()).unwrap();
+        let pid_file = fixture.file("pids");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[("FAKE_MODE", "ok".to_string())]
+                .into_iter()
+                .chain(extra(&[("FAKE_PID_FILE", &pid_file)]))
+                .collect::<Vec<_>>(),
+        )
+        .unwrap();
+        let hello = synth.hello();
+        assert_eq!(hello.protocol, PROTOCOL);
+        assert_eq!(hello.voices.len(), 2);
+        assert_eq!(hello.voices[0].id, "a");
+        let (first, rate) = synth.speak("one", "a", 1.0).unwrap();
+        let (second, _) = synth.speak("two", "b", 1.0).unwrap();
+        assert_eq!(first.len(), 16);
+        assert_eq!(second.len(), 16);
+        assert_eq!(rate, 16_000);
+        let pids = fs::read_to_string(&pid_file).unwrap();
+        let lines: Vec<&str> = pids.lines().collect();
+        assert_eq!(lines.len(), 2, "{pids}");
+        assert_eq!(lines[0], lines[1], "{pids}");
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn a_missing_voice_model_is_a_readable_error() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("empty");
+        let voices = fixture.voices();
+        fs::create_dir_all(&voices).unwrap();
+        let mut synth = Synth::start(&script_path(), &voices).unwrap();
+        assert!(synth.hello().voices.is_empty());
+        let detail = synth.hello().detail.clone().unwrap_or_default();
+        assert!(detail.contains("no .onnx voice model"), "{detail}");
+        let error = synth.speak("hello", "pt_PT-tugao-medium", 1.0).unwrap_err();
+        assert!(error.contains("no voice named"), "{error}");
+        assert!(error.contains("installed voices: none"), "{error}");
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn an_unknown_voice_names_the_installed_ones() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("unknown");
+        fs::create_dir_all(fixture.voices()).unwrap();
+        let synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[("FAKE_MODE", "ok".to_string())],
+        )
+        .unwrap();
+        let error = synth.speak("hello", "zzz", 1.0).unwrap_err();
+        assert!(error.contains("no voice named zzz"), "{error}");
+        assert!(error.contains("a, b"), "{error}");
+    }
+
+    #[test]
+    fn cancel_ends_a_request_and_keeps_the_engine() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("cancel");
+        fs::create_dir_all(fixture.voices()).unwrap();
+        let started = fixture.file("started");
+        let synth = Arc::new(
+            Synth::start_with(
+                &fixture.script(),
+                &fixture.voices(),
+                &[("FAKE_MODE", "slow".to_string())]
+                    .into_iter()
+                    .chain(extra(&[("FAKE_STARTED_FILE", &started)]))
+                    .collect::<Vec<_>>(),
+            )
+            .unwrap(),
+        );
+        let id = synth.next_request_id();
+        let speaker = {
+            let synth = Arc::clone(&synth);
+            thread::spawn(move || synth.speak_with_id(id, "slow line", "a", 1.0))
+        };
+        wait_for(&started, &id.to_string());
+        synth.cancel(id).unwrap();
+        let outcome = speaker.join().unwrap();
+        assert!(outcome.unwrap_err().contains("cancelled"));
+        let (audio, _) = synth.speak("quick", "a", 1.0).unwrap();
+        assert_eq!(audio.len(), 16);
+    }
+
+    #[test]
+    fn a_dead_engine_reports_instead_of_hanging() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("die");
+        fs::create_dir_all(fixture.voices()).unwrap();
+        let synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[("FAKE_MODE", "die".to_string())],
+        )
+        .unwrap();
+        let started = Instant::now();
+        let error = synth.speak("hello", "a", 1.0).unwrap_err();
+        assert!(started.elapsed() < Duration::from_secs(10));
+        assert!(error.contains("exited before answering"), "{error}");
+        assert!(synth.is_dead());
+    }
+
+    #[test]
+    fn malformed_answers_are_reported() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("garbage");
+        fs::create_dir_all(fixture.voices()).unwrap();
+        let synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[("FAKE_MODE", "garbage".to_string())],
+        )
+        .unwrap();
+        let error = synth.speak("hello", "a", 1.0).unwrap_err();
+        assert!(error.contains("invalid answer"), "{error}");
+        assert!(synth.is_dead());
+    }
+
+    #[test]
+    fn bye_closes_the_process_and_leaves_no_orphan() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("bye");
+        fs::create_dir_all(fixture.voices()).unwrap();
+        let bye = fixture.file("bye");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &extra(&[("FAKE_BYE_FILE", &bye)]),
+        )
+        .unwrap();
+        synth.speak("hello", "a", 1.0).unwrap();
+        assert!(synth.shutdown().is_ok());
+        assert!(!synth.running());
+        assert_eq!(fs::read_to_string(&bye).unwrap().trim(), "bye");
+    }
+}

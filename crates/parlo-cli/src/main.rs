@@ -70,6 +70,7 @@ mod story;
 mod style;
 mod subtitles;
 mod summary;
+mod synth;
 mod translate;
 mod update;
 mod voicefile;
