@@ -2,7 +2,7 @@
 
 Tracked with the repository, so every checkout and every agent sees it.
 No dates, no deadlines. This file fixes the order and the dependency between
-steps. `docs/plan/PARITY_LEDGER.md` records status; a row is Done only with
+steps, and each phase records its own status below. A step is Done only with
 evidence.
 
 ## Why they have 22 engines and we have one
