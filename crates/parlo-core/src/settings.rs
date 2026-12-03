@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::shortcut::HANDS_FREE as DEFAULT_HANDS_FREE;
 use crate::shortcut::{
     CAPTIONS as DEFAULT_CAPTIONS, COMMAND as DEFAULT_COMMAND, DEFAULT as DEFAULT_SHORTCUT,
-    UNDO as DEFAULT_UNDO,
+    MEETING as DEFAULT_MEETING, UNDO as DEFAULT_UNDO,
 };
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -26,6 +26,7 @@ pub struct Config {
     pub hands_free: String,
     pub captions: String,
     pub command: String,
+    pub meeting: String,
     pub copy_shortcut: String,
     pub undo: String,
     pub name: String,
@@ -142,6 +143,7 @@ impl Default for Config {
             shortcut: DEFAULT_SHORTCUT.to_string(),
             hands_free: DEFAULT_HANDS_FREE.to_string(),
             captions: DEFAULT_CAPTIONS.to_string(),
+            meeting: DEFAULT_MEETING.to_string(),
             command: DEFAULT_COMMAND.to_string(),
             copy_shortcut: String::new(),
             undo: DEFAULT_UNDO.to_string(),

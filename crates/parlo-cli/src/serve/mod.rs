@@ -55,6 +55,7 @@ const LANGUAGES_TABLE: &str = include_str!("../../web/languages.json");
 const ISLAND: &str = include_str!("../../web/island.html");
 const CAPTIONS: &str = include_str!("../../web/captions.html");
 const LIVE: &str = include_str!("../../web/live.html");
+const MEETING_PAD: &str = include_str!("../../web/meeting-pad.html");
 
 #[derive(serde::Deserialize)]
 struct Settings {

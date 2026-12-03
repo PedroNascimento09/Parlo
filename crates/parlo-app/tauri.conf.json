@@ -66,6 +66,24 @@
         "visible": false,
         "focus": false,
         "backgroundColor": "#00000000"
+      },
+      {
+        "label": "meeting",
+        "title": "Parlo Meeting",
+        "width": 400,
+        "height": 760,
+        "minWidth": 320,
+        "minHeight": 320,
+        "resizable": true,
+        "maximizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "focus": false,
+        "backgroundColor": "#00000000"
       }
     ],
     "security": {

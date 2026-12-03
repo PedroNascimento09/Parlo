@@ -37,6 +37,7 @@ const progressNote = document.getElementById("update-note");
 const engineEl = document.getElementById("status-engine");
 const shortcutEl = document.getElementById("status-shortcut");
 const undoShortcutEl = document.getElementById("status-undo-shortcut");
+const meetingKeyEl = document.getElementById("meeting-key");
 const insightsKey = document.getElementById("insights-key");
 const languagesEl = document.getElementById("status-languages");
 const modeEl = document.getElementById("status-mode");
@@ -815,6 +816,9 @@ async function refreshHealth() {
     shortcutEl.textContent = currentShortcut;
     if (undoShortcutEl) {
       undoShortcutEl.textContent = values.undo || "Ctrl+Alt+Z";
+    }
+    if (meetingKeyEl) {
+      meetingKeyEl.textContent = values.meeting || "Ctrl+Alt+Shift+M";
     }
     insightsKey.textContent = currentShortcut;
     const translating = values.write
@@ -1702,6 +1706,8 @@ const settingsCopyShortcutSave = document.getElementById("settings-copy-shortcut
 const settingsCopyShortcutClear = document.getElementById("settings-copy-shortcut-clear");
 const shortcutsNote = document.getElementById("shortcuts-note");
 const settingsUndo = document.getElementById("settings-undo");
+const settingsMeeting = document.getElementById("settings-meeting");
+const settingsMeetingSave = document.getElementById("settings-meeting-save");
 const settingsUndoSave = document.getElementById("settings-undo-save");
 const meetingTitle = document.getElementById("meeting-title");
 const meetingText = document.getElementById("meeting-text");
@@ -1923,6 +1929,9 @@ function reflectSettings(values) {
   if (settingsUndo) {
     settingsUndo.value = values.undo || "Ctrl+Alt+Z";
   }
+  if (settingsMeeting) {
+    settingsMeeting.value = values.meeting || "Ctrl+Alt+Shift+M";
+  }
   savedSettings = {
     from: settingsFrom.value,
     to: settingsTo.value,
@@ -1986,6 +1995,15 @@ settingsCommandSave.addEventListener("click", () =>
     "The old combination stops working.",
   ),
 );
+if (settingsMeetingSave) {
+  settingsMeetingSave.addEventListener("click", () =>
+    saveShortcut(
+      "meeting",
+      settingsMeeting,
+      "The old combination stops working.",
+    ),
+  );
+}
 settingsCopyShortcutSave.addEventListener("click", () =>
   saveShortcut("copy_shortcut", settingsCopyShortcut, "Use it to copy the last dictation."),
 );
@@ -2033,7 +2051,7 @@ function captureShortcut(input, note) {
   });
 }
 
-for (const input of [settingsShortcut, settingsHandsFree, settingsCaptions, settingsCommand, settingsCopyShortcut, settingsUndo]) {
+for (const input of [settingsShortcut, settingsHandsFree, settingsCaptions, settingsCommand, settingsCopyShortcut, settingsUndo, settingsMeeting]) {
   if (input) {
     captureShortcut(input, shortcutsNote);
   }

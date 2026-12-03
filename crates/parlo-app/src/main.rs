@@ -20,6 +20,8 @@ const READY_TIMEOUT: Duration = Duration::from_secs(240);
 const ISLAND_WIDTH: f64 = 640.0;
 const ISLAND_HEIGHT: f64 = 132.0;
 const ISLAND_MARGIN: f64 = 64.0;
+const MEETING_WIDTH: f64 = 400.0;
+const MEETING_MARGIN: f64 = 24.0;
 
 struct Engine(Mutex<Option<Child>>);
 
@@ -166,6 +168,71 @@ fn post(port: u16, token: &str, path: &str) -> Result<String, String> {
         .read_to_string(&mut answer)
         .map_err(|error| error.to_string())?;
     Ok(answer.lines().last().unwrap_or("").trim().to_string())
+}
+
+pub fn meeting_toggle(handle: &tauri::AppHandle) {
+    let Some(window) = handle.get_webview_window("meeting") else {
+        note("the meeting pad is missing from the window list");
+        return;
+    };
+    if window.is_visible().unwrap_or(false) {
+        let _ = window.hide();
+        return;
+    }
+    let address = handle
+        .try_state::<Address>()
+        .and_then(|address| address.0.lock().ok().and_then(|slot| slot.clone()));
+    let Some((port, token)) = address else {
+        note("the meeting pad needs the engine address, which is not ready yet");
+        return;
+    };
+    let loaded = window
+        .url()
+        .map(|url| url.path().starts_with("/meeting-pad"))
+        .unwrap_or(false);
+    if !loaded {
+        match Url::parse(&format!("http://127.0.0.1:{port}/meeting-pad?t={token}")) {
+            Ok(url) => {
+                if let Err(error) = window.navigate(url) {
+                    note(&format!("cannot open the meeting pad: {error}"));
+                    return;
+                }
+                place_meeting(&window);
+            }
+            Err(error) => {
+                note(&format!("cannot build the meeting pad address: {error}"));
+                return;
+            }
+        }
+    }
+    if let Err(error) = window.show() {
+        note(&format!("the meeting pad did not appear: {error}"));
+    }
+    let _ = window.set_focus();
+}
+
+fn place_meeting(window: &WebviewWindow) {
+    let monitor = window
+        .cursor_position()
+        .ok()
+        .and_then(|cursor| window.monitor_from_point(cursor.x, cursor.y).ok().flatten())
+        .or_else(|| window.current_monitor().ok().flatten())
+        .or_else(|| window.primary_monitor().ok().flatten());
+    let Some(monitor) = monitor else {
+        note("no monitor was reported, the meeting pad keeps its default place");
+        return;
+    };
+    let scale = monitor.scale_factor();
+    let area = monitor.work_area();
+    let origin = area.position;
+    let screen = area.size;
+    let margin = (MEETING_MARGIN * scale) as i32;
+    let width = ((MEETING_WIDTH * scale) as u32).min(screen.width);
+    let height = screen.height.saturating_sub((margin * 2) as u32).max(320);
+    let _ = window.set_size(PhysicalSize::new(width, height));
+    let x = origin.x + screen.width as i32 - width as i32 - margin;
+    let y = origin.y + margin;
+    let _ = window.set_position(PhysicalPosition::new(x.max(origin.x), y.max(origin.y)));
 }
 
 pub fn live_toggle(handle: &tauri::AppHandle) {

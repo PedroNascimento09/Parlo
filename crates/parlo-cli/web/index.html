@@ -306,6 +306,12 @@ try {
         <button id="call-dismiss" class="swap" type="button" data-i18n="text.Not now">Not now</button>
       </div>
     </div>
+    <div class="meeting-pad-strip" id="meeting-pad-strip">
+      <div>
+        <p class="home-label" data-i18n="text.Meeting pad">Meeting pad</p>
+        <p class="settings-note" id="meeting-pad-note">Press <kbd id="meeting-key">Ctrl+Alt+Shift+M</kbd> in any program. A thin panel opens on the right with Start meeting, and it keeps writing while you work; press the shortcut again to hide it.</p>
+      </div>
+    </div>
     <h3 class="meeting-group section" id="meeting-record" data-i18n="text.Record a meeting">Record a meeting</h3>
     <div class="settings-row meeting-compose">
       <label class="field" for="meeting-title">
@@ -797,6 +803,13 @@ try {
         <input id="settings-undo" class="field-input shortcut-capture" type="text" readonly placeholder="Click, then press the keys" autocomplete="off" spellcheck="false" />
       </label>
       <button id="settings-undo-save" class="install" type="button" data-i18n="text.Save undo">Save undo</button>
+    </div>
+    <div class="settings-row">
+      <label class="field field-wide" for="settings-meeting">
+        <span class="field-label">Meeting pad shortcut (opens the side panel over any program)</span>
+        <input id="settings-meeting" class="field-input shortcut-capture" type="text" readonly placeholder="Click, then press the keys" autocomplete="off" spellcheck="false" />
+      </label>
+      <button id="settings-meeting-save" class="install" type="button">Save meeting pad</button>
     </div>
   </section>
 

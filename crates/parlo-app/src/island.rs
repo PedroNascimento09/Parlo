@@ -112,6 +112,8 @@ pub fn listen(handle: AppHandle) {
     static CAPTIONS_MODS: AtomicU32 = AtomicU32::new(0);
     static COMMAND_KEY: AtomicU32 = AtomicU32::new(0);
     static COMMAND_MODS: AtomicU32 = AtomicU32::new(0);
+    static MEETING_KEY: AtomicU32 = AtomicU32::new(0);
+    static MEETING_MODS: AtomicU32 = AtomicU32::new(0);
     static UNDO_KEY: AtomicU32 = AtomicU32::new(0);
     static UNDO_MODS: AtomicU32 = AtomicU32::new(0);
     static COPY_SHORTCUT: AtomicU32 = AtomicU32::new(0);
@@ -121,6 +123,7 @@ pub fn listen(handle: AppHandle) {
     static FREE_LATCH: AtomicBool = AtomicBool::new(false);
     static CAPTIONS_LATCH: AtomicBool = AtomicBool::new(false);
     static COMMAND_LATCH: AtomicBool = AtomicBool::new(false);
+    static MEETING_LATCH: AtomicBool = AtomicBool::new(false);
     static UNDO_LATCH: AtomicBool = AtomicBool::new(false);
     static COPY_LATCH: AtomicBool = AtomicBool::new(false);
     static COPY_HELD_KEY: AtomicU32 = AtomicU32::new(0);
@@ -353,6 +356,9 @@ pub fn listen(handle: AppHandle) {
                 if entry.vk == COMMAND_KEY.load(Ordering::Relaxed) {
                     COMMAND_LATCH.store(false, Ordering::Relaxed);
                 }
+                if entry.vk == MEETING_KEY.load(Ordering::Relaxed) {
+                    MEETING_LATCH.store(false, Ordering::Relaxed);
+                }
                 if entry.vk == UNDO_KEY.load(Ordering::Relaxed) {
                     UNDO_LATCH.store(false, Ordering::Relaxed);
                 }
@@ -419,6 +425,15 @@ pub fn listen(handle: AppHandle) {
                         COMMAND_LATCH.store(false, Ordering::Relaxed);
                     }
                 } else if matches(
+                    MEETING_KEY.load(Ordering::Relaxed),
+                    MEETING_MODS.load(Ordering::Relaxed),
+                ) {
+                    if pressed && !MEETING_LATCH.swap(true, Ordering::Relaxed) {
+                        with_app(crate::meeting_toggle);
+                    } else if released {
+                        MEETING_LATCH.store(false, Ordering::Relaxed);
+                    }
+                } else if matches(
                     UNDO_KEY.load(Ordering::Relaxed),
                     UNDO_MODS.load(Ordering::Relaxed),
                 ) {
@@ -475,6 +490,7 @@ pub fn listen(handle: AppHandle) {
     let captions = optional("captions", &stored.captions, parlo_core::shortcut::CAPTIONS);
     let command = optional("command", &stored.command, parlo_core::shortcut::COMMAND);
     let undo = optional("undo", &stored.undo, parlo_core::shortcut::UNDO);
+    let meeting = optional("meeting", &stored.meeting, parlo_core::shortcut::MEETING);
     let set_copy = |text: &str| {
         let parsed = Shortcut::parse(text).ok();
         COPY_SHORTCUT.store(
@@ -493,6 +509,8 @@ pub fn listen(handle: AppHandle) {
     COMMAND_MODS.store(command.modifiers, Ordering::Relaxed);
     UNDO_KEY.store(undo.key, Ordering::Relaxed);
     UNDO_MODS.store(undo.modifiers, Ordering::Relaxed);
+    MEETING_KEY.store(meeting.key, Ordering::Relaxed);
+    MEETING_MODS.store(meeting.modifiers, Ordering::Relaxed);
     std::thread::spawn(move || {
         let mut seen = (
             stored.shortcut.clone(),
@@ -501,6 +519,7 @@ pub fn listen(handle: AppHandle) {
             stored.undo.clone(),
             stored.copy_shortcut.clone(),
             stored.command.clone(),
+            stored.meeting.clone(),
         );
         loop {
             std::thread::sleep(Duration::from_millis(750));
@@ -512,19 +531,23 @@ pub fn listen(handle: AppHandle) {
                 latest.undo.clone(),
                 latest.copy_shortcut.clone(),
                 latest.command.clone(),
+                latest.meeting.clone(),
             );
             if now == seen {
                 continue;
             }
             seen = now;
             set_copy(&latest.copy_shortcut);
-            if let Some((dictation, free, captions, undo, command)) = parlo_core::shortcut::resolve(
-                &latest.shortcut,
-                &latest.hands_free,
-                &latest.captions,
-                &latest.undo,
-                &latest.command,
-            ) {
+            if let Some((dictation, free, captions, undo, command, meeting)) =
+                parlo_core::shortcut::resolve(
+                    &latest.shortcut,
+                    &latest.hands_free,
+                    &latest.captions,
+                    &latest.undo,
+                    &latest.command,
+                    &latest.meeting,
+                )
+            {
                 KEY.store(dictation.key, Ordering::Relaxed);
                 MODS.store(dictation.modifiers, Ordering::Relaxed);
                 FREE_KEY.store(free.key, Ordering::Relaxed);
@@ -535,14 +558,17 @@ pub fn listen(handle: AppHandle) {
                 COMMAND_MODS.store(command.modifiers, Ordering::Relaxed);
                 UNDO_KEY.store(undo.key, Ordering::Relaxed);
                 UNDO_MODS.store(undo.modifiers, Ordering::Relaxed);
+                MEETING_KEY.store(meeting.key, Ordering::Relaxed);
+                MEETING_MODS.store(meeting.modifiers, Ordering::Relaxed);
             }
             crate::note(&format!(
-                "the shortcuts changed: {} dictates, {} stays listening, {} toggles captions, {} runs a command, {} undoes the last dictation",
+                "the shortcuts changed: {} dictates, {} stays listening, {} toggles captions, {} runs a command, {} undoes the last dictation, {} opens the meeting pad",
                 latest.shortcut,
                 free.text(),
                 captions.text(),
                 latest.command,
-                latest.undo
+                latest.undo,
+                meeting.text()
             ));
         }
     });
@@ -556,12 +582,13 @@ pub fn listen(handle: AppHandle) {
             return;
         }
         crate::note(&format!(
-            "shortcuts listening: {} opens the panel on a tap and records while held, {} stays listening, {} toggles captions, {} runs a command, {} undoes the last dictation",
+            "shortcuts listening: {} opens the panel on a tap and records while held, {} stays listening, {} toggles captions, {} runs a command, {} undoes the last dictation, {} opens the meeting pad",
             shortcut.text(),
             free.text(),
             captions.text(),
             command.text(),
-            undo.text()
+            undo.text(),
+            meeting.text()
         ));
         let mut message: Message = std::mem::zeroed();
         while GetMessageW(&mut message, std::ptr::null_mut(), 0, 0) > 0 {

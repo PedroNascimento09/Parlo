@@ -80,7 +80,7 @@ When the first sentence is written, turn on **Start at login** in the tray or ru
 |---|---|
 | Dictate | `Ctrl+Alt+D` opens the bar. Speak, and when you let go the sentence is typed into the window you were in, at the cursor, while that window is still in front. If the window moved, Parlo puts the sentence on the clipboard instead and says so. Use Review dictation in the tray menu to focus and review the full result, then press Ctrl+Enter to copy it. Copy dictation in the tray copies it directly. `Ctrl+Alt+Shift+D` keeps listening without holding a key. |
 | Read while you speak | Live text shows your speech and the translation in two columns, in windows of about 2.5 seconds. `Ctrl+Alt+C` puts the same stream in a thin caption bar over a call or a video. |
-| Keep a meeting | Parlo records the room and writes a transcript with a time and a speaker on each line. Rename a speaker once and every line follows. Search it, ask what was decided, jump from an answer to the line and time behind it, and copy all of it as Markdown. |
+| Keep a meeting | Press `Ctrl+Alt+Shift+M` in any program and a thin pad opens on the right edge of the screen: one **Start meeting** button, then every line lands under it with a time and a speaker while you keep working. Hide the pad with the same key and the transcript keeps growing. Rename a speaker once and every line in the archive follows; search it, ask what was decided, jump from an answer to the line and time behind it, and copy all of it as Markdown. |
 | Dub a file | Drop a video or audio file and get the same content in the other language, with subtitles synced to the original. The original background can stay under the new voice. |
 | Hear the sentence | The translated sentence is read aloud in a local voice for the language it was translated into, in the same window. |
 | Teach it names | A local vocabulary fixes the names the recogniser keeps missing, one word at a time, before any model reads the sentence. The history keeps what was said, what was written and the program it landed in, and one click puts a line back on the clipboard. |
@@ -105,6 +105,7 @@ The tray lists the three modes above a separator and the sections below it, and 
 | `Ctrl+Alt+C` | Opens or closes captions |
 | `Ctrl+Alt+Z` | Removes the text Parlo typed last, while that window is still in front |
 | `Escape` | Discards the phrase, or stops live text, captions or a meeting in progress |
+| `Ctrl+Alt+Shift+M` | Opens the meeting pad over any program, and hides it again |
 
 The dictation, hands-free and captions shortcuts can be changed in Settings. An optional global copy shortcut is disabled until you choose one. Parlo checks combinations on save and reports conflicts detected by Windows; other keyboard hooks may not be detectable. Global shortcuts are available on Windows only.
 

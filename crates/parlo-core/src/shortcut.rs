@@ -5,6 +5,7 @@ pub const HANDS_FREE: &str = "Ctrl+Alt+Shift+D";
 pub const CAPTIONS: &str = "Ctrl+Alt+C";
 pub const UNDO: &str = "Ctrl+Alt+Z";
 pub const COMMAND: &str = "Ctrl+Alt+M";
+pub const MEETING: &str = "Ctrl+Alt+Shift+M";
 
 pub const ALT: u32 = 0x0001;
 pub const CONTROL: u32 = 0x0002;
@@ -115,7 +116,8 @@ pub fn resolve(
     captions: &str,
     undo: &str,
     command: &str,
-) -> Option<(Shortcut, Shortcut, Shortcut, Shortcut, Shortcut)> {
+    meeting: &str,
+) -> Option<(Shortcut, Shortcut, Shortcut, Shortcut, Shortcut, Shortcut)> {
     let fallback = |text: &str, default: &str| {
         Shortcut::parse(text)
             .or_else(|_| Shortcut::parse(default))
@@ -127,6 +129,7 @@ pub fn resolve(
         fallback(captions, CAPTIONS),
         fallback(undo, UNDO),
         fallback(command, COMMAND),
+        fallback(meeting, MEETING),
     ))
 }
 

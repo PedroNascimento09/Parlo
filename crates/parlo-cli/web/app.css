@@ -5848,3 +5848,20 @@ main {
   padding-top: 16px;
   border-top: 1px solid var(--line);
 }
+
+.meeting-pad-strip {
+  margin: 0 0 22px;
+  padding: 16px 18px;
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--accent);
+  background: var(--surface-sunken);
+}
+
+.meeting-pad-strip .home-label {
+  margin: 0 0 6px;
+}
+
+.meeting-pad-strip .settings-note {
+  margin: 0;
+  color: var(--ink-soft);
+}

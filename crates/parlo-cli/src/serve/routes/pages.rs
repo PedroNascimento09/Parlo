@@ -1,8 +1,8 @@
 use super::super::auth::authorised;
 use super::super::http::{error_json, respond, respond_json, Stream};
 use super::super::{
-    Flow, CAPTIONS, INDEX, ISLAND, LANGUAGES, LANGUAGES_TABLE, LIVE, ROUTES_SCRIPT, SCRIPT,
-    STYLESHEET, VERSION,
+    Flow, CAPTIONS, INDEX, ISLAND, LANGUAGES, LANGUAGES_TABLE, LIVE, MEETING_PAD, ROUTES_SCRIPT,
+    SCRIPT, STYLESHEET, VERSION,
 };
 use crate::captions;
 use crate::config;
@@ -26,6 +26,8 @@ pub(crate) fn route(
                 | "/captions.html"
                 | "/live"
                 | "/live.html"
+                | "/meeting-pad"
+                | "/meeting-pad.html"
                 | "/app.js"
                 | "/routes.js"
                 | "/languages.js"
@@ -143,6 +145,25 @@ fn handle(
             .map(|()| Flow::Serve);
         }
         let page = LIVE.replace("__PARLO_VERSION__", VERSION);
+        return respond(
+            stream,
+            "200 OK",
+            "text/html; charset=utf-8",
+            page.as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && (path == "/meeting-pad" || path == "/meeting-pad.html") {
+        if !config::load().features.translation {
+            return respond_json(
+                stream,
+                "409 Conflict",
+                "{\"error\":\"meetings are switched off in Settings\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
+        let page = MEETING_PAD.replace("__PARLO_VERSION__", VERSION);
         return respond(
             stream,
             "200 OK",
