@@ -538,11 +538,28 @@ Done:
   the final text on its input and what it writes lands, minus one trailing
   newline. Thirty seconds is the limit, an empty output pastes nothing, a hook
   that fails or runs past it leaves the text the rules left, and the change is
-  recorded beside the others as `hook`. Five tests cover the rewrite, a failing
+  recorded beside the others as `hook`.   Five tests cover the rewrite, a failing
   hook, an empty output, a hook killed at the limit, and no hook at all. No key
   and no account take part.
+- Captures are opt-in and sealed, done on 3 December 2026: `x-parlo-capture: on`
+  on a dictation keeps its 16 kHz mono samples, sealed with
+  `parlo_core::crypto::seal` (the same seal the pending recovery uses) in
+  `parlo/captures/<id>.pcm` under the data folder; nothing is written when
+  the switch is off, and a platform without the seal refuses and says so
+  instead of writing plain audio. `GET /history/captures` lists what still has
+  audio, `POST /history/retranscribe` runs the stored samples through the same
+  pipeline and answers with the text before and after and whether it changed,
+  and `POST /history/compare` judges an edit without the engine. A capture
+  without audio is refused with a sentence, and deleting or clearing a
+  dictation removes its audio. Eight capture tests live in `captures.rs`:
+  seven run on Windows, where the seal exists, and five elsewhere. A route
+  test covers the list, the comparison and the refusal on every platform, and
+  another proves the whole store, re-transcribe, compare and delete flow over
+  HTTP on Windows through the recording engine the suite already uses;
+  `cargo test -p parlo-cli` runs 634 tests here. No model is installed in
+  the suite, so the parakeet path itself is not exercised without one.
 
-Still open in this phase: captures, per-program profiles, and insertion
+Still open in this phase: per-program profiles and insertion
 verified on Windows from the suite.
 
 ## P7. Creation surfaces

@@ -17,6 +17,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   pastes nothing, and a hook that fails or runs past it leaves the text the
   rules left; the island records the change beside the others.
 
+- A dictation can keep its audio when the request asks for it with
+  `x-parlo-capture: on`, and nothing is written otherwise: the 16 kHz mono
+  samples are sealed with the same seal the pending recovery uses and land in
+  `parlo/captures/<id>.pcm`, so another platform refuses the capture and says
+  so instead of writing plain audio. `GET /history/captures` lists what still
+  has audio, `POST /history/retranscribe` runs the sealed samples through the
+  same pipeline and answers with the text before and after and whether it
+  changed, and `POST /history/compare` compares a stored line with a text so an
+  edit is judged without the engine. A capture without audio is refused with a
+  sentence, and deleting or clearing a dictation removes its audio.
+
 - `parlo voice say` reads a sentence or a `--script` file aloud into a wave file
   through Pocket TTS, which needs no account and runs on the processor: 4.24 s of
   Portuguese at 24 kHz from 1.78 s of load and 5.66 s of generation on this

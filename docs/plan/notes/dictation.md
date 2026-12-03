@@ -68,6 +68,28 @@ Reference read: `backend/services/dictation_cleanup.py`,
   freezes the adaptation. The end of the stream reports the measured result:
   `aec.frames` and `aec.double_talk`.
 
+- Captures are opt-in, added on 3 December 2026: a dictation keeps its
+  16 kHz mono samples only when the request says `x-parlo-capture: on`, and
+  the sealed audio lands in `parlo/captures/<id>.pcm` under the data folder.
+  The seal is the one the pending recovery already uses, so another platform
+  refuses to store a capture and says so instead of writing plain audio, and a
+  part file takes the name only once the bytes are on disk.
+  `GET /history/captures` lists the captures that still have audio,
+  `POST /history/retranscribe` reads the sealed audio, runs it through the
+  same pipeline as a dictation with the current snippets, style and cleaner,
+  and answers with the text before and after and whether it changed, and
+  `POST /history/compare` compares a stored line with the text the person
+  passes so an edit is judged without the engine. A capture without audio is
+  refused with a sentence, and deleting or clearing a dictation removes its
+  audio from disk.
+  The whole flow is asserted over HTTP here, on Windows: the dictation keeps
+  the audio, `POST /history/retranscribe` answers with the text before and
+  after, an edited line shows both with `changed`, and deleting the dictation
+  removes the file. The suite never installs a recogniser, so that route test
+  injects the recording engine the suite already uses and the parakeet path
+  itself stays unexercised without a model; elsewhere the capture is refused
+  because the seal is the Windows account protection.
+
 ## Open questions
 
 - Whether a second dictation model may be demoted after a silent decode, and

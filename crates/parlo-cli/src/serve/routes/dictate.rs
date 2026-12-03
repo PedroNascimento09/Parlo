@@ -2,7 +2,6 @@ use super::super::auth::authorised;
 use super::super::http::{error_json, header, respond_json, Stream};
 use super::super::session::Session;
 use super::super::{absorb, dictation_target, json_string, respond_audio, Flow};
-use crate::commands;
 use parlo_core::wav::{read_pcm16, write_pcm16};
 use parlo_core::{AudioFormat, Wav};
 use std::time::{Duration, Instant};
@@ -39,6 +38,37 @@ fn requested_clean(header: &str, configured: &str) -> String {
         ("on", "original") => "light".to_string(),
         _ => configured.to_string(),
     }
+}
+
+pub(crate) fn style_for(app: &str, stored: &parlo_core::settings::Config) -> String {
+    if let Some(profile) = stored.profiles.get(&app.to_ascii_lowercase()) {
+        if crate::style::is_known(&profile.style) {
+            return profile.style.clone();
+        }
+    }
+    if crate::style::is_known(&stored.style) {
+        stored.style.clone()
+    } else {
+        String::new()
+    }
+}
+
+pub(crate) fn finish(
+    text: &str,
+    from: &str,
+    snippets: &std::collections::BTreeMap<String, String>,
+    style: &str,
+) -> crate::cleanup::Cleaned {
+    let text = crate::commands::apply(text, from);
+    let text = crate::snippets::apply(&text, snippets);
+    let text = crate::style::shape(&text, style);
+    let text = crate::refine::text(&text);
+    let cleaned = crate::cleanup::clean(&text, from);
+    crate::cleanup::with_hook(
+        cleaned,
+        crate::cleanup::configured().as_deref(),
+        crate::cleanup::HOOK_TIMEOUT,
+    )
 }
 
 pub(crate) fn route(
@@ -262,6 +292,12 @@ fn handle(
             )
             .map(|()| Flow::Serve);
         }
+        let want_capture = matches!(
+            header(headers, "x-parlo-capture")
+                .unwrap_or_default()
+                .trim(),
+            "on" | "1" | "true"
+        );
         let stored = crate::config::load();
         let clean = Some(requested_clean(&clean_header, &stored.intelligence.clean));
         let style_header = header(headers, "x-parlo-style")
@@ -279,20 +315,12 @@ fn handle(
         let app = session
             .target_app()
             .unwrap_or_else(|| "unknown".to_string());
-        let profile = stored.profiles.get(&app.to_ascii_lowercase());
         let style = if !style_header.is_empty() {
             style_header
-        } else if let Some(wanted) = profile.map(|profile| profile.style.clone()) {
-            if crate::style::is_known(&wanted) {
-                wanted
-            } else {
-                String::new()
-            }
-        } else if crate::style::is_known(&stored.style) {
-            stored.style.clone()
         } else {
-            String::new()
+            style_for(&app, &stored)
         };
+        let profile = stored.profiles.get(&app.to_ascii_lowercase());
         let write = if !write.is_empty() {
             write
         } else {
@@ -368,16 +396,7 @@ fn handle(
         if written == from {
             translation.clear();
         }
-        let text = commands::apply(&text, &from);
-        let text = crate::snippets::apply(&text, &stored.snippets);
-        let text = crate::style::shape(&text, &style);
-        let text = crate::refine::text(&text);
-        let cleaned = crate::cleanup::clean(&text, &from);
-        let cleaned = crate::cleanup::with_hook(
-            cleaned,
-            crate::cleanup::configured().as_deref(),
-            crate::cleanup::HOOK_TIMEOUT,
-        );
+        let cleaned = finish(&text, &from, &stored.snippets, &style);
         let cleared = crate::cleanup::as_json(&cleaned.changes);
         let text = cleaned.text;
         let mut entry =
@@ -386,16 +405,48 @@ fn handle(
         if let Err(error) = crate::history::append(&entry) {
             println!("could not store the dictation: {error}");
         }
+        let captured = if want_capture {
+            if pcm16.is_empty() {
+                return respond_json(
+                    stream,
+                    "409 Conflict",
+                    "{\"error\":\"a capture needs the audio, and this request carried text\"}",
+                )
+                .map(|()| Flow::Serve);
+            }
+            let id = crate::history::recent(1)
+                .first()
+                .map(|entry| entry.id.clone())
+                .unwrap_or_default();
+            if id.is_empty() {
+                String::new()
+            } else {
+                match crate::captures::store(&id, &pcm16) {
+                    Ok(_) => id,
+                    Err(error) => {
+                        return respond_json(
+                            stream,
+                            "500 Internal Server Error",
+                            &error_json(&error),
+                        )
+                        .map(|()| Flow::Serve);
+                    }
+                }
+            }
+        } else {
+            String::new()
+        };
         println!(
             "dictated {seconds:.1} s in {} ms",
             started.elapsed().as_millis()
         );
         let body = format!(
-            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared}}}",
+            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared},\"capture\":\"{}\"}}",
             json_string(&text),
             json_string(&translation),
             started.elapsed().as_millis(),
-            json_string(&note)
+            json_string(&note),
+            json_string(&captured)
         );
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }

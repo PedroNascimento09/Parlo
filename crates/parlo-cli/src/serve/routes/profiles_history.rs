@@ -28,6 +28,8 @@ pub(crate) fn route(
                 "/hardware" | "/catalog" | "/history" | "/history/export" | "/locale"
             ))
         || (method == "POST" && path == "/history/clear")
+        || (method == "GET" && path == "/history/captures")
+        || (method == "POST" && matches!(path, "/history/retranscribe" | "/history/compare"))
         || (method == "POST"
             && matches!(
                 path,
@@ -223,7 +225,15 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
                 .map(|()| Flow::Serve);
         }
         return match crate::history::clear() {
-            Ok(()) => respond_json(stream, "200 OK", "{\"cleared\":true}").map(|()| Flow::Serve),
+            Ok(()) => {
+                let captures = crate::captures::clear().unwrap_or(0);
+                respond_json(
+                    stream,
+                    "200 OK",
+                    &format!("{{\"cleared\":true,\"captures\":{captures}}}"),
+                )
+                .map(|()| Flow::Serve)
+            }
             Err(error) => respond_json(
                 stream,
                 "500 Internal Server Error",
@@ -278,7 +288,11 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
                 value.to_string()
             })
         } else {
-            crate::history::remove(&id).map(|()| "{\"deleted\":true}".to_string())
+            let outcome = crate::history::remove(&id);
+            if outcome.is_ok() {
+                let _ = crate::captures::forget(&id);
+            }
+            outcome.map(|()| "{\"deleted\":true}".to_string())
         };
         return match outcome {
             Ok(answer) => respond_json(stream, "200 OK", &answer).map(|()| Flow::Serve),
@@ -286,6 +300,100 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
                 respond_json(stream, "404 Not Found", &error_json(&error)).map(|()| Flow::Serve)
             }
         };
+    }
+
+    if method == "GET" && path == "/history/captures" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let captures: Vec<serde_json::Value> = crate::history::recent(50)
+            .iter()
+            .filter(|entry| crate::captures::stored(&entry.id))
+            .map(|entry| {
+                serde_json::json!({
+                    "id": entry.id,
+                    "text": entry.text,
+                    "app": entry.app,
+                    "seconds": entry.seconds,
+                })
+            })
+            .collect();
+        return respond_json(
+            stream,
+            "200 OK",
+            &serde_json::json!({"captures": captures}).to_string(),
+        )
+        .map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/history/retranscribe" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let request: serde_json::Value = match serde_json::from_slice(body) {
+            Ok(request) => request,
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve);
+            }
+        };
+        let id = text_field(&request, "id");
+        let Some(entry) = crate::history::get(&id) else {
+            return respond_json(
+                stream,
+                "404 Not Found",
+                &error_json(&format!("no dictation carries {id}")),
+            )
+            .map(|()| Flow::Serve);
+        };
+        let stored = crate::config::load();
+        let style = super::dictate::style_for(&entry.app, &stored);
+        let from = entry.from.clone();
+        let outcome = crate::captures::retranscribe(&id, &entry.text, &from, |pcm, from| {
+            let (text, _) = session.write(pcm, from, Some(from))?;
+            Ok(super::dictate::finish(&text, from, &stored.snippets, &style).text)
+        });
+        return match outcome {
+            Ok(comparison) => {
+                let mut value: serde_json::Value =
+                    serde_json::from_str(&comparison.json()).unwrap_or_default();
+                value["id"] = serde_json::json!(id);
+                respond_json(stream, "200 OK", &value.to_string()).map(|()| Flow::Serve)
+            }
+            Err(error) => {
+                respond_json(stream, "409 Conflict", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
+    }
+
+    if method == "POST" && path == "/history/compare" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let request: serde_json::Value = match serde_json::from_slice(body) {
+            Ok(request) => request,
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve);
+            }
+        };
+        let id = text_field(&request, "id");
+        let Some(entry) = crate::history::get(&id) else {
+            return respond_json(
+                stream,
+                "404 Not Found",
+                &error_json(&format!("no dictation carries {id}")),
+            )
+            .map(|()| Flow::Serve);
+        };
+        let comparison = crate::captures::compare(&entry.text, &text_field(&request, "text"));
+        let mut value: serde_json::Value =
+            serde_json::from_str(&comparison.json()).unwrap_or_default();
+        value["id"] = serde_json::json!(id);
+        return respond_json(stream, "200 OK", &value.to_string()).map(|()| Flow::Serve);
     }
 
     if method == "GET" && path == "/locale" {

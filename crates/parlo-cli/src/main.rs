@@ -17,6 +17,7 @@ mod bench;
 mod calls;
 mod captions;
 mod captions_cmd;
+mod captures;
 mod catalog;
 mod cleanup;
 mod clipboard;
