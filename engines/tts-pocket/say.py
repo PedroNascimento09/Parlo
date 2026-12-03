@@ -69,7 +69,7 @@ def main() -> int:
         respond(
             {
                 "error": "cloning_gated",
-                "message": "voice cloning needs weights that are gated on huggingface.co/kyutai/pocket-tts; accept the terms there, log in with hf auth login, and the profile path can use them",
+                "message": "voice cloning needs weights behind an automatic gate on huggingface.co/kyutai/pocket-tts; one free account accepts it once with hf auth login, and Parlo itself holds no account and no token",
             }
         )
         return 1

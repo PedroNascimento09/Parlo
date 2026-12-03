@@ -64,13 +64,20 @@ catalog voice is conditioned in 3.27 s, and 2.24 s of speech came back in 5.50 s
 a real time factor of 2.456 at 24 kHz. That is far past Chatterbox's 9.6 and
 close enough to Piper's 0.05 to be a real voice for read aloud.
 
-One thing blocks the cloning half: the voice cloning weights are gated on
-Hugging Face. `get_state_for_audio_prompt` with a path of our own answers that
-the weights could not be downloaded and asks for `hf auth login` after accepting
-the terms at `huggingface.co/kyutai/pocket-tts`. The catalog voices work without
-an account, so the engine itself is usable today; a profile from a recording is
-not. Accepting those terms is the maintainer's act, not the app's, and no code
-path may pretend otherwise.
+One thing blocks the cloning half, and it is not the maintainer's account: the
+voice cloning weights sit behind an automatic gate (`gated: auto` in the public
+API, and an unauthenticated `resolve/main` answers 401).
+`get_state_for_audio_prompt` with a path of our own answers that the weights
+could not be downloaded and asks for `hf auth login` at
+`huggingface.co/kyutai/pocket-tts`. Acceptance is one click on a free account,
+taken by the person who wants a profile, and the project holds no account and
+no token for it. Every other weight is a plain HTTPS read of `resolve/main`
+with the published digest and no login, which is the path `setup_models.py`
+already takes for the Parakeet files, the twenty Piper voices and the
+translation packages; a mirror that serves a gated file without its gate is not
+one of those paths, because it would break the terms the licence ships with.
+The catalog voices work without an account, so the engine itself is usable
+today; a profile from a recording is not. No code path may pretend otherwise.
 
 What that means for the phase: the engine goes in behind the same registry as
 the others, with the catalog voices as the default and a card that says the

@@ -32,8 +32,10 @@ any name from the catalogue that `say.py` prints when the name is wrong.
 - English, Portuguese, French, German, Spanish, Italian and Dutch. A language
   without a model is refused with the list of the ones that have one.
 - No speed control: the text is read at the model's pace.
-- Voice cloning is not wired up. The cloning weights are gated on
-  `huggingface.co/kyutai/pocket-tts` and need the terms accepted and a login;
+- Voice cloning is not wired up yet. Its weights sit behind an automatic gate
+  on `huggingface.co/kyutai/pocket-tts`, which one free account accepts with a
+  click; Parlo holds no account and no token for it, and every other file is
+  read from `resolve/main` over HTTPS with the published digest and no login.
   `say.py` refuses a reference rather than pretending, and a profile only
   chooses the language for now.
 - A profile's wave is never sent anywhere: the model runs on this machine and

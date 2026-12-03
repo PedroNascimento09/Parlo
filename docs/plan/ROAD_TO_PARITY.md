@@ -416,10 +416,11 @@ Done:
 
 Still open in this phase:
 
-- Cloning itself. Pocket TTS is still the choice, but its voice cloning weights
-  are gated on Hugging Face and need the maintainer to accept the terms and log
-  in; that is a decision only the maintainer can make, and the run states the
-  reason instead of guessing.
+- Cloning itself. Pocket TTS is still the choice, and its voice cloning weights
+  sit behind an automatic gate that one free account accepts with a click at the
+  moment a profile is wanted; the project holds no account and no token for it,
+  every other model keeps downloading without one, and the run states the reason
+  instead of guessing.
 - Nothing lists a profile beside the built in voices yet, the app has no surface
   for any of it, and the synthetic marker on export lands with the cloning path.
 

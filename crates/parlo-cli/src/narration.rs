@@ -357,7 +357,7 @@ fn python() -> PathBuf {
 }
 
 pub fn skipped_cloning() -> &'static str {
-    "cloning was skipped: the voice cloning weights are gated on huggingface.co/kyutai/pocket-tts and were not accepted, so this run used a catalogue voice"
+    "cloning was skipped: the voice cloning weights sit behind an automatic gate on huggingface.co/kyutai/pocket-tts that no free account on this machine has accepted, so this run used a catalogue voice"
 }
 
 #[cfg(test)]
