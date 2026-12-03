@@ -78,6 +78,8 @@ struct Settings {
     #[serde(default)]
     command: Option<String>,
     #[serde(default)]
+    meeting: Option<String>,
+    #[serde(default)]
     copy_shortcut: Option<String>,
     #[serde(default)]
     undo: Option<String>,

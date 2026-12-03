@@ -19,6 +19,7 @@ pub(super) struct Chosen {
     pub(super) hands_free: String,
     pub(super) captions: String,
     pub(super) command: String,
+    pub(super) meeting: String,
     pub(super) copy_shortcut: String,
     pub(super) undo: String,
 }
@@ -172,6 +173,7 @@ impl Session {
                 shortcut: stored.shortcut,
                 hands_free: stored.hands_free,
                 captions: stored.captions,
+                meeting: stored.meeting,
                 command: stored.command,
                 copy_shortcut: stored.copy_shortcut,
                 undo: stored.undo,
@@ -197,13 +199,14 @@ impl Session {
         let chosen = self.chosen();
         let same_backend = chosen.engine == engine && chosen.stt == stt;
         let same_pair = chosen.from == from && chosen.to == to;
-        let (shortcut, hands_free, captions, command, copy_shortcut, undo) = (
+        let (shortcut, hands_free, captions, command, copy_shortcut, undo, meeting) = (
             chosen.shortcut.clone(),
             chosen.hands_free.clone(),
             chosen.captions.clone(),
             chosen.command.clone(),
             chosen.copy_shortcut.clone(),
             chosen.undo.clone(),
+            chosen.meeting.clone(),
         );
         let mut kept = same_backend;
         if same_backend && !same_pair {
@@ -236,6 +239,7 @@ impl Session {
                 hands_free,
                 captions,
                 command,
+                meeting,
                 copy_shortcut,
                 undo,
             };
@@ -600,7 +604,7 @@ impl Session {
         let chosen = self.chosen();
         let stored = crate::config::load();
         format!(
-            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"name\":\"{}\",\"history_days\":{},\"compute\":\"{}\",\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{}}}",
+            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"name\":\"{}\",\"history_days\":{},\"compute\":\"{}\",\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{}}}",
             json_string(&chosen.engine),
             json_string(&chosen.stt),
             json_string(&chosen.from),
@@ -612,6 +616,7 @@ impl Session {
             json_string(&chosen.command),
             json_string(&chosen.copy_shortcut),
             json_string(&chosen.undo),
+            json_string(&chosen.meeting),
             stored.manage_memory,
             stored.unload,
             json_string(&stored.name),

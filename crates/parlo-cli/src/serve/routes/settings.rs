@@ -67,6 +67,7 @@ fn handle(
             ("undo", requested.undo.as_deref()),
             ("copy", requested.copy_shortcut.as_deref()),
             ("command", requested.command.as_deref()),
+            ("meeting pad", requested.meeting.as_deref()),
         ];
         if wanted_keys.iter().any(|(_, text)| text.is_some()) {
             let mut config = crate::config::load();
@@ -77,6 +78,7 @@ fn handle(
                 config.undo.clone(),
                 config.copy_shortcut.clone(),
                 config.command.clone(),
+                config.meeting.clone(),
             ];
             let mut after = before.clone();
             for (index, (label, text)) in wanted_keys.iter().enumerate() {
@@ -113,7 +115,8 @@ fn handle(
                             "captions",
                             "undo",
                             "copy",
-                            "command"
+                            "command",
+                            "meeting pad"
                         ][other]
                     );
                     return respond_json(
@@ -142,6 +145,7 @@ fn handle(
             config.undo = after[3].clone();
             config.copy_shortcut = after[4].clone();
             config.command = after[5].clone();
+            config.meeting = after[6].clone();
             if let Err(error) = crate::config::save(&config) {
                 return respond_json(
                     stream,
@@ -158,6 +162,7 @@ fn handle(
                 chosen.undo = after[3].clone();
                 chosen.copy_shortcut = after[4].clone();
                 chosen.command = after[5].clone();
+                chosen.meeting = after[6].clone();
             }
             let only_shortcut = requested.engine.is_none()
                 && requested.stt.is_none()
