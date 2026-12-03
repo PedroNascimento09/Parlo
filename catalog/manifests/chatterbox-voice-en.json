@@ -1,0 +1,102 @@
+{
+  "manifest_version": 1,
+  "id": "chatterbox-voice-en",
+  "name": "Chatterbox English",
+  "version": "0.1.7",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "ResembleAI/chatterbox",
+  "url": "https://huggingface.co/ResembleAI/chatterbox/resolve/main/conds.pt",
+  "checksum": "sha256:6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e",
+  "files": [
+    {
+      "name": "chatterbox/conds.pt",
+      "sha256": "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e",
+      "bytes": 107374
+    },
+    {
+      "name": "chatterbox/t3_cfg.safetensors",
+      "sha256": "914cb1696f47527fe8852ca8f1fe1fa63cb34f76f9c715e84e067b744dd0da81",
+      "bytes": 2129653744
+    },
+    {
+      "name": "chatterbox/s3gen.safetensors",
+      "sha256": "2b78103c654207393955e4900aac14a12de8ef25f4b09424f1ef91941f161d4e",
+      "bytes": 1056484620
+    },
+    {
+      "name": "chatterbox/ve.safetensors",
+      "sha256": "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c",
+      "bytes": 5695784
+    },
+    {
+      "name": "chatterbox/tokenizer.json",
+      "sha256": "d71e3a44eabb1784df9a68e9f95b251ecbf1a7af6a9f50835856b2ca9d8c14a5",
+      "bytes": 25470
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "weights": "MIT",
+    "weights_verified": true,
+    "attribution": "Chatterbox weights and code, MIT, by Resemble AI; the runtime needs torch, torchaudio and librosa, which is a much larger dependency tree than the other voices",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "en"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "chatterbox",
+    "min_version": "0.1.7",
+    "formats": [
+      "safetensors",
+      "pt"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu",
+      "cuda"
+    ]
+  },
+  "resources": {
+    "ram_gb": 6.4,
+    "disk_gb": 4.2,
+    "vram_gb": 0,
+    "quantization": "none"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": false,
+    "language_detection": false,
+    "cloning": false,
+    "watermark": true,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "English only in this build, with the one built in voice",
+    "emotion is a single exaggeration number, set with PARLO_TTS_EXAGGERATION",
+    "no speed control, so a speed other than 1.0 is refused",
+    "slow on a processor without a graphics card",
+    "off until PARLO_TTS_EXPRESSIVE=1 is set"
+  ],
+  "benchmarks": {},
+  "maintenance": "retired"
+}

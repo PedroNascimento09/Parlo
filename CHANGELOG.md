@@ -10,6 +10,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- An expressive voice sits behind a switch. Chatterbox, MIT and retired by its
+  author, installs as 3.2 GB of weights and reads English with a single
+  exaggeration number for emotion; it stays off until `PARLO_TTS_EXPRESSIVE=1`
+  is set, refuses a speed it cannot honour, and costs 9.6 times real time on
+  this processor, which the card and the benchmark table both say.
+
 - `parlo doctor` shows what the machine can accelerate on. It names every
   graphics device it finds with the memory the driver reports, marks a card no
   installed runtime can use instead of hiding it, and prints the device each

@@ -24,7 +24,24 @@ pub fn default_engine() -> Option<&'static SynthSpec> {
 }
 
 pub fn resolve(engine: &str, voice: &str) -> Result<Choice<'static>, String> {
+    switched_on(engine)?;
     resolve_in(registry::SYNTHESIS, engine, voice)
+}
+
+fn switched_on(engine: &str) -> Result<(), String> {
+    let Some(flag) = registry::flag_for(engine) else {
+        return Ok(());
+    };
+    let Some(spec) = registry::engine(engine) else {
+        return Ok(());
+    };
+    if registry::enabled(spec) {
+        Ok(())
+    } else {
+        Err(format!(
+            "the {engine} speech engine stays off until {flag}=1 is set"
+        ))
+    }
 }
 
 pub fn resolve_in<'a>(
@@ -65,6 +82,7 @@ pub fn resolve_in<'a>(
 }
 
 pub fn for_language(engine: &str, language: &str) -> Result<Choice<'static>, String> {
+    switched_on(engine)?;
     for_language_in(registry::SYNTHESIS, engine, language)
 }
 
@@ -236,6 +254,13 @@ mod tests {
         assert!(refused.contains("kokoro"), "{refused}");
         assert!(refused.contains("pt"), "{refused}");
         assert!(refused.contains("it reads en"), "{refused}");
+    }
+
+    #[test]
+    fn an_engine_behind_a_switch_says_which_one() {
+        let refused = resolve("chatterbox", "voice-chatterbox-en").unwrap_err();
+        assert!(refused.contains("chatterbox"), "{refused}");
+        assert!(refused.contains("PARLO_TTS_EXPRESSIVE"), "{refused}");
     }
 
     #[test]

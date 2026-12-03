@@ -53,6 +53,23 @@
       "category": "voice"
     },
     {
+      "id": "chatterbox-voice-en",
+      "kind": "voice",
+      "version": "0.1.7",
+      "license": "MIT",
+      "status": "documented",
+      "source": "https://huggingface.co/ResembleAI/chatterbox",
+      "attribution": "Chatterbox, MIT, by Resemble AI, archived as retired research; the Perth watermarker ships with it",
+      "name": "Chatterbox English",
+      "purpose": "Expressive read aloud, behind a switch",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 3044,
+      "unit": "voice-chatterbox-en",
+      "category": "voice"
+    },
+    {
       "id": "speaker-separation",
       "kind": "speaker",
       "category": "speakers",

@@ -447,6 +447,20 @@ pub const MODELS: &[ModelSpec] = &[
         default: false,
     },
     ModelSpec {
+        id: "voice-chatterbox-en",
+        name: "Chatterbox English",
+        kind: "voice",
+        feature: "Expressive read aloud",
+        unit: Some("voice"),
+        licence: "MIT",
+        languages: &["en"],
+        devices: CPU,
+        bytes: 3_191_966_992,
+        capabilities: &["speak", "emotion"],
+        source: Source::Voice("chatterbox/conds.pt"),
+        default: false,
+    },
+    ModelSpec {
         id: "speakers",
         name: "Speaker separation",
         kind: "speaker",
@@ -1078,7 +1092,41 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         voices: &["voice-kokoro-en"],
         default: false,
     },
+    SynthSpec {
+        id: "chatterbox",
+        name: "Chatterbox",
+        licence: "MIT weights and runtime, BSD-3 torch and librosa beside them",
+        commercial: true,
+        devices: CPU,
+        sidecar: "engines/tts-chatterbox",
+        protocol: 1,
+        voices: &["voice-chatterbox-en"],
+        default: false,
+    },
 ];
+
+const FLAGS: &[(&str, &str)] = &[("chatterbox", "PARLO_TTS_EXPRESSIVE")];
+
+pub fn flag_for(engine: &str) -> Option<&'static str> {
+    FLAGS
+        .iter()
+        .find(|(id, _)| *id == engine)
+        .map(|(_, flag)| *flag)
+}
+
+pub fn switched_on(value: Option<&str>) -> bool {
+    match value {
+        Some(setting) => !setting.is_empty() && setting != "0",
+        None => false,
+    }
+}
+
+pub fn enabled(engine: &SynthSpec) -> bool {
+    match flag_for(engine.id) {
+        Some(flag) => switched_on(std::env::var(flag).ok().as_deref()),
+        None => true,
+    }
+}
 
 pub fn model(id: &str) -> Option<&'static ModelSpec> {
     MODELS.iter().find(|spec| spec.id == id)
@@ -1221,6 +1269,21 @@ mod tests {
                 .count();
             assert_eq!(owners, 1, "{} has {owners} synthesis engines", spec.id);
         }
+    }
+
+    #[test]
+    fn one_engine_waits_behind_a_switch() {
+        let switched: Vec<&str> = SYNTHESIS
+            .iter()
+            .filter(|engine| flag_for(engine.id).is_some())
+            .map(|engine| engine.id)
+            .collect();
+        assert_eq!(switched, ["chatterbox"]);
+        assert_eq!(flag_for("chatterbox"), Some("PARLO_TTS_EXPRESSIVE"));
+        assert!(!switched_on(None), "an unset switch keeps the engine off");
+        assert!(!switched_on(Some("0")), "zero keeps the engine off");
+        assert!(!switched_on(Some("")), "an empty value keeps it off");
+        assert!(switched_on(Some("1")));
     }
 
     #[test]

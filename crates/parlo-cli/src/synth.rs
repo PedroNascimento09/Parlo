@@ -377,7 +377,7 @@ fn models_for(engine: &SynthSpec) -> String {
 }
 
 fn engine_spec(id: &str) -> Result<&'static SynthSpec, String> {
-    crate::registry::engine(id).ok_or_else(|| {
+    let engine = crate::registry::engine(id).ok_or_else(|| {
         let offered: Vec<&str> = crate::registry::SYNTHESIS
             .iter()
             .map(|engine| engine.id)
@@ -386,7 +386,16 @@ fn engine_spec(id: &str) -> Result<&'static SynthSpec, String> {
             "there is no {id} speech engine in this build; it offers {}",
             offered.join(", ")
         )
-    })
+    })?;
+    if let Some(flag) = crate::registry::flag_for(engine.id) {
+        if !crate::registry::enabled(engine) {
+            return Err(format!(
+                "the {} speech engine stays off until {flag}=1 is set",
+                engine.id
+            ));
+        }
+    }
+    Ok(engine)
 }
 
 #[derive(Default)]
@@ -760,6 +769,27 @@ for line in sys.stdin:
             .expect("the sherpa adapter speaks");
         assert!(!audio.is_empty());
         assert_eq!(rate, 22_050);
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn the_real_chatterbox_adapter_speaks_when_its_models_are_present() {
+        let directory = std::env::var("PARLO_TEST_CHATTERBOX").unwrap_or_default();
+        if directory.is_empty() || !python_available() {
+            return;
+        }
+        let engine = crate::registry::engine("chatterbox").expect("the chatterbox engine");
+        let mut synth = Synth::start_with(
+            &script_for(engine),
+            Path::new(&directory),
+            &[("PARLO_TTS_MODELS", models_for(engine))],
+        )
+        .unwrap();
+        let (audio, rate) = synth
+            .speak("Hello, this is a test.", "voice-chatterbox-en", 1.0)
+            .expect("the chatterbox adapter speaks");
+        assert!(!audio.is_empty());
+        assert_eq!(rate, 24_000);
         assert!(synth.shutdown().is_ok());
     }
 

@@ -210,6 +210,27 @@ KOKORO_FILES = (
     ("kokoro-v1.0.onnx", "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5", 325532387),
     ("voices-v1.0.bin", "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d", 28214398),
 )
+CHATTERBOX_REPO = "ResembleAI/chatterbox"
+CHATTERBOX_BASE = f"https://huggingface.co/{CHATTERBOX_REPO}/resolve/main"
+CHATTERBOX_FILES = (
+    ("conds.pt", "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e", 107374),
+    (
+        "t3_cfg.safetensors",
+        "914cb1696f47527fe8852ca8f1fe1fa63cb34f76f9c715e84e067b744dd0da81",
+        2129653744,
+    ),
+    (
+        "s3gen.safetensors",
+        "2b78103c654207393955e4900aac14a12de8ef25f4b09424f1ef91941f161d4e",
+        1056484620,
+    ),
+    ("ve.safetensors", "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c", 5695784),
+    (
+        "tokenizer.json",
+        "d71e3a44eabb1784df9a68e9f95b251ecbf1a7af6a9f50835856b2ca9d8c14a5",
+        25470,
+    ),
+)
 
 
 def metadata(repo: str, path: str) -> tuple[str | None, int]:
@@ -339,6 +360,16 @@ def install_kokoro() -> None:
         download(f"{KOKORO_BASE}/{name}", MODELS / name, digest, size)
 
 
+def install_chatterbox() -> None:
+    for name, digest, size in CHATTERBOX_FILES:
+        download(
+            f"{CHATTERBOX_BASE}/{name}?download=true",
+            MODELS / "chatterbox" / name,
+            digest,
+            size,
+        )
+
+
 def install_sherpa(units) -> None:
     import tarfile
 
@@ -405,6 +436,7 @@ UNITS = (
     "voice-uk",
     "voice-ca",
     "voice-kokoro-en",
+    "voice-chatterbox-en",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-pt-en",
@@ -526,6 +558,9 @@ def main(argv=None) -> int:
 
     if only and "voice-kokoro-en" in only:
         install_kokoro()
+
+    if only and "voice-chatterbox-en" in only:
+        install_chatterbox()
 
     if only:
         install_sherpa([unit for unit in SHERPA_BUNDLES if unit in only])

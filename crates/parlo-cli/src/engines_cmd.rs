@@ -46,7 +46,9 @@ pub(crate) fn list_engines() -> Result<(), String> {
     println!();
     println!("synthesis");
     for engine in crate::registry::SYNTHESIS.iter() {
-        let state = if engine.default {
+        let state = if !crate::registry::enabled(engine) {
+            "off"
+        } else if engine.default {
             "default"
         } else {
             "available"
@@ -79,6 +81,11 @@ pub(crate) fn list_engines() -> Result<(), String> {
         );
         if let Some(detail) = status.detail {
             println!("           {detail}");
+        }
+        if let Some(flag) = crate::registry::flag_for(engine.id) {
+            if !crate::registry::enabled(engine) {
+                println!("           off until {flag}=1");
+            }
         }
     }
     Ok(())

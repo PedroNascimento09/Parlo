@@ -255,6 +255,7 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "voice-en" => "the English voice for read aloud",
         "voice-de" => "the German voice for read aloud",
         "voice-fr" => "the French voice for read aloud",
+        "voice-chatterbox-en" => "the expressive English voice, off until its switch is on",
         "voice-es" => "the Spanish voice for read aloud",
         "voice-it" => "the Italian voice for read aloud",
         "voice-nl" => "the Dutch voice for read aloud",
@@ -281,6 +282,9 @@ fn quality_for(model: &Model) -> &'static str {
         }
         "voice-sherpa-pt" | "voice-sherpa-en" => {
             "0.29 real time in Portuguese and 0.22 in English here, Windows 11, two threads, no GPU"
+        }
+        "voice-chatterbox-en" => {
+            "9.6 times real time for a 2.48 s English sentence here, Windows 11, 12 cores, no GPU"
         }
         _ => "no quality number measured",
     }
@@ -371,10 +375,16 @@ fn engine_rows(models: &[Model]) -> Vec<serde_json::Value> {
                     .map(|model| model.bytes)
                     .sum::<u64>(),
                 "languages": languages,
-                "state": match installed {
-                    0 => "missing",
-                    count if count == voices.len() => "installed",
-                    _ => "partial",
+                "enabled": crate::registry::enabled(engine),
+                "flag": crate::registry::flag_for(engine.id),
+                "state": if !crate::registry::enabled(engine) {
+                    "behind a switch"
+                } else {
+                    match installed {
+                        0 => "missing",
+                        count if count == voices.len() => "installed",
+                        _ => "partial",
+                    }
                 },
                 "voices": voices,
             })
