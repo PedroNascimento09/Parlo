@@ -95,13 +95,66 @@ pub fn strings(locale: &str) -> Map<String, Value> {
 }
 
 #[cfg(test)]
+fn placeholders(text: &str) -> Vec<String> {
+    let mut found: Vec<String> = Vec::new();
+    let mut rest = text;
+    while let Some(start) = rest.find('{') {
+        let tail = &rest[start + 1..];
+        let Some(end) = tail.find('}') else {
+            break;
+        };
+        let name = &tail[..end];
+        if !name.is_empty()
+            && name
+                .chars()
+                .all(|character| character.is_ascii_alphanumeric() || character == '_')
+        {
+            let token = format!("{{{name}}}");
+            if !found.contains(&token) {
+                found.push(token);
+            }
+        }
+        rest = &tail[end + 1..];
+    }
+    found.sort();
+    found
+}
+
+#[cfg(test)]
+fn gaps(reference: &Map<String, Value>, other: &Map<String, Value>) -> Vec<String> {
+    let mut gaps = Vec::new();
+    for (key, english) in reference {
+        let english = english.as_str().unwrap_or("");
+        match other.get(key).and_then(Value::as_str) {
+            None => gaps.push(format!("{key} is missing")),
+            Some(text) if text.trim().is_empty() => gaps.push(format!("{key} is empty")),
+            Some(text) => {
+                let wanted = placeholders(english);
+                let got = placeholders(text);
+                if wanted != got {
+                    gaps.push(format!(
+                        "{key} carries {got:?} where English carries {wanted:?}"
+                    ));
+                }
+            }
+        }
+    }
+    for key in other.keys() {
+        if !reference.contains_key(key) {
+            gaps.push(format!("{key} is here and not in English"));
+        }
+    }
+    gaps
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn every_locale_has_every_key_and_nothing_is_empty() {
-        let keys = strings("en").keys().cloned().collect::<Vec<String>>();
-        assert!(!keys.is_empty());
+        let reference = table(DEFAULT);
+        assert!(!reference.is_empty());
         assert_eq!(locales().len(), 21);
         assert_eq!(STRINGS.len(), locales().len());
         for (code, _) in STRINGS {
@@ -110,17 +163,63 @@ mod tests {
                 "{code} is not listed"
             );
         }
+        let mut found: Vec<String> = Vec::new();
         for locale in locales() {
-            let table = strings(&locale);
-            for key in &keys {
-                let value = table
-                    .get(key)
-                    .and_then(Value::as_str)
-                    .unwrap_or_else(|| panic!("{locale} misses {key}"));
-                assert!(!value.trim().is_empty(), "{locale} leaves {key} empty");
+            for gap in gaps(&reference, &table(&locale)) {
+                found.push(format!("{locale}: {gap}"));
             }
-            assert_eq!(table.len(), keys.len(), "{locale} carries an extra key");
         }
+        assert!(found.is_empty(), "{}", found.join("\n"));
+    }
+
+    #[test]
+    fn a_missing_key_an_empty_one_and_an_extra_are_each_named() {
+        let reference = table(DEFAULT);
+        let mut other = Map::new();
+        other.insert("nav.settings".to_string(), Value::from("Definições"));
+        other.insert("settings.title".to_string(), Value::from("   "));
+        other.insert("nav.extra".to_string(), Value::from("Extra"));
+        let found = gaps(&reference, &other);
+        assert!(
+            found.contains(&"nav.home is missing".to_string()),
+            "{}",
+            found.len()
+        );
+        assert!(
+            found.contains(&"settings.title is empty".to_string()),
+            "{}",
+            found.len()
+        );
+        assert!(
+            found.contains(&"nav.extra is here and not in English".to_string()),
+            "{}",
+            found.len()
+        );
+    }
+
+    #[test]
+    fn a_placeholder_this_locale_dropped_is_named_with_both_sides() {
+        let mut reference = Map::new();
+        reference.insert(
+            "mode.writing".to_string(),
+            Value::from("writing in {language}"),
+        );
+        let mut other = Map::new();
+        other.insert("mode.writing".to_string(), Value::from("a escrever"));
+        let found = gaps(&reference, &other);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains("{language}"), "{found:?}");
+    }
+
+    #[test]
+    fn placeholders_are_found_once_each_and_sorted() {
+        assert_eq!(
+            placeholders("{count} of {total}, then {count} again"),
+            vec!["{count}", "{total}"]
+        );
+        assert!(placeholders("no placeholder here").is_empty());
+        assert!(placeholders("an empty {} is not one").is_empty());
+        assert!(placeholders("an unclosed {count is not one").is_empty());
     }
 
     #[test]

@@ -595,8 +595,25 @@ naming `engines/tts-ghost` is found, and no engine declares it.
 
 Still open for docs drift: features and voices, and a document that promises a
 capability the code no longer has.
-- Locales: keep every locale complete as surfaces grow; the test that fails on a
-  missing key stays.
+- Locales: keep every locale complete as surfaces grow; the test that fails on
+  a missing key stays.
+
+Done on 3 December 2026 for the locale guard: the check existed and could not
+fail. It compared every language against `strings()`, which starts from English
+and lays the translation on top, so a missing key arrived filled in from English
+and the missing branch was dead code. The guard now reads each language's own
+table and names what is wrong: a key missing, a value empty or whitespace, a key
+that English does not have, and a `{placeholder}` the translation dropped or
+invented. It was seen to fail before it was seen to pass: deleting `nav.home`
+from `pt.json` failed the build with `pt: nav.home is missing`, and the file was
+restored byte for byte. The first run of the fixed guard found real drift of its
+own: English carried `translating` and `writing` where `app.js` substitutes
+`{language}` and all twenty other languages name it, so the English window was
+the one that said less.
+
+Still open for locales: a new interface string still needs a person to write it
+in twenty one languages; the guard keeps the set complete once someone does, and
+it says nothing about whether the words read well.
 
 Done when: every release carries its numbers, a failing sweep blocks the merge,
 and a stranger can file a useful report from the bundle.

@@ -180,6 +180,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- A language can no longer lose a key without the build saying so. The guard
+  compared each language against the English defaults already merged under it,
+  so a missing translation was filled in silently and the check could never
+  fail; it now reads each language's own file and names the missing key, the
+  empty value, the extra key and any `{placeholder}` a translation dropped.
+  English itself had lost `{language}` in the two mode sentences, so an English
+  window said "translating" where every other language named the language, and
+  the new guard caught it.
+
 - The menu button names itself in the chosen language. Its label is written again once the translations arrive, so the drawer is no longer called "Open the menu" in a Portuguese window, and "Keep music and background" and the cookies hint are translated too.
 - The retry count reads **Retry flagged lines (1)** instead of "Retry 1 flagged lines", and the summary reads **Lines to check: 1**, so one flagged line no longer drags a plural with it.
 - Opening the window on Settings, Library or Meetings no longer leaves the page empty. A microphone variable was read before it existed, which stopped the script at startup and left the checkboxes unticked, the name blank and the device list missing; the state now exists before the first route runs, and a test keeps that order.
