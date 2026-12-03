@@ -130,8 +130,8 @@ mod tests {
             let name = line.split(':').next().unwrap().trim();
             tabs += 1;
             assert!(
-                page.contains(&format!("data-tab=\"{name}\"")),
-                "the {name} tab has no button"
+                APP.contains(&format!("hash: \"settings/{name}\"")),
+                "the {name} tab is not in the menu"
             );
             for id in line.split('"').skip(1).step_by(2) {
                 assert!(

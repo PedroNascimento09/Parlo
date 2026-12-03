@@ -36,8 +36,8 @@ test("the number keys follow the rail", () => {
 
 test("the menu sits in a sidebar that folds away", () => {
   const header = index.slice(index.indexOf('<header class="masthead"'), index.indexOf("</header>"));
-  assert.match(header, /id="library-tabs"/);
-  assert.match(header, /id="settings-tabs"/);
+  assert.match(header, /id="nav-sub"/);
+  assert.match(app, /const NAV_TREE = \{/);
   assert.match(header, /<button class="nav-toggle" id="nav-toggle"/);
   assert.match(index, /<button class="nav-open" id="nav-open"/);
   assert.match(index, /localStorage\.getItem\("parlo\.nav"\)/);

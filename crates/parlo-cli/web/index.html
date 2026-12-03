@@ -104,29 +104,14 @@ try {
     <a href="#library" data-route="library" aria-keyshortcuts="Alt+3" data-i18n="nav.library">Library</a>
     <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+4" data-i18n="nav.settings">Settings</a>
   </nav>
-<nav class="tabs rail-sub" id="library-tabs" role="tablist" aria-label="Library" data-i18n-aria-label="nav.libraryTabs">
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="history" data-i18n="library.tabs.history">History</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="files" data-i18n="library.tabs.files">Dub</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="voice" data-i18n="library.tabs.voice">Voice</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="batch" data-i18n="library.tabs.batch">Batch</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="stories" data-i18n="library.tabs.stories">Stories</button>
-    </nav>
-<nav class="tabs rail-sub" id="settings-tabs" role="tablist" aria-label="Settings" data-i18n-aria-label="nav.settingsTabs">
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="dictation" data-i18n="settings.tabs.dictation">Dictation</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="languages" data-i18n="settings.tabs.languages">Languages</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="writing" data-i18n="settings.tabs.writing">Writing</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="vocabulary" data-i18n="settings.tabs.vocabulary">Vocabulary</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="models" data-i18n="text.Models">Models</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="microphone" data-i18n="settings.tabs.microphone">Microphone</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="shortcuts" data-i18n="settings.tabs.shortcuts">Shortcuts</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="you" data-i18n="settings.tabs.you">You</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="advanced" data-i18n="settings.tabs.advanced">Advanced</button>
-  </nav>
+<nav class="rail-sub" id="nav-sub" aria-label="Sections" data-i18n-aria-label="nav.sections" hidden></nav>
   <div class="masthead-foot">
     <span class="version" id="status-version"></span>
   </div>
 </header>
 <div class="workspace">
+
+<p class="crumbs" id="crumbs" aria-label="Path"></p>
 
 <section class="update" id="update" aria-live="polite" hidden>
   <p id="update-text"><span data-i18n="update.availablePrefix">Parlo</span> <strong id="update-version"></strong> <span data-i18n="update.availableSuffix">is available.</span></p>

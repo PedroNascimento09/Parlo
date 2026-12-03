@@ -2143,6 +2143,8 @@ async function applyLocale() {
     if (settingsLocale && settingsLocale.value) {
       showRecommendation(settingsLocale.value);
     }
+    renderNavSub();
+    paintCrumbs();
     paintHome();
     paintStyleControls();
     refreshHealth();
@@ -6955,6 +6957,172 @@ if (subnavLinks.length && "IntersectionObserver" in window) {
 
 let currentRoute = "home";
 
+const NAV_TREE = {
+  library: [
+    { hash: "library/history", label: ["library.tabs.history", "History"] },
+    { hash: "library/files", label: ["library.tabs.files", "Dub"] },
+    {
+      hash: "library/voice",
+      label: ["library.tabs.voice", "Voice"],
+      children: [
+        { hash: "library/voice/voices", label: ["studio.profiles", "Your voices"] },
+        { hash: "library/voice/compare", label: ["studio.compare", "Compare voices"] },
+        { hash: "library/voice/packs", label: ["studio.packs", "Voice packs"] },
+        { hash: "library/voice/pronounce", label: ["studio.pronounce", "Pronunciation"] },
+      ],
+    },
+    { hash: "library/batch", label: ["library.tabs.batch", "Batch"] },
+    { hash: "library/stories", label: ["library.tabs.stories", "Stories"] },
+  ],
+  settings: [
+    { hash: "settings/dictation", label: ["settings.tabs.dictation", "Dictation"] },
+    { hash: "settings/languages", label: ["settings.tabs.languages", "Languages"] },
+    {
+      hash: "settings/writing",
+      label: ["settings.tabs.writing", "Writing"],
+      children: [
+        { hash: "settings/writing/style", label: ["settings.tabs.style", "Style"] },
+        { hash: "settings/writing/programs", label: ["settings.tabs.programs", "Programs"] },
+      ],
+    },
+    { hash: "settings/vocabulary", label: ["settings.tabs.vocabulary", "Vocabulary"] },
+    {
+      hash: "settings/models",
+      label: ["text.Models", "Models"],
+      children: [
+        { hash: "settings/models/installed", label: ["settings.tabs.installed", "Installed"] },
+        { hash: "settings/models/library", label: ["nav.library", "Library"] },
+      ],
+    },
+    { hash: "settings/microphone", label: ["settings.tabs.microphone", "Microphone"] },
+    { hash: "settings/shortcuts", label: ["settings.tabs.shortcuts", "Shortcuts"] },
+    { hash: "settings/you", label: ["settings.tabs.you", "You"] },
+    {
+      hash: "settings/advanced",
+      label: ["settings.tabs.advanced", "Advanced"],
+      children: [
+        { hash: "settings/advanced/updates", label: ["text.Updates", "Updates"] },
+        { hash: "settings/advanced/cleanup", label: ["settings.tabs.cleanup", "Cleanup"] },
+        { hash: "settings/advanced/provider", label: ["settings.tabs.provider", "Provider"] },
+        { hash: "settings/advanced/privacy", label: ["settings.tabs.privacy", "Privacy"] },
+        { hash: "settings/advanced/about", label: ["settings.tabs.about", "About"] },
+      ],
+    },
+  ],
+};
+
+const navSub = document.getElementById("nav-sub");
+const crumbs = document.getElementById("crumbs");
+const openGroups = new Set(["library/voice", "settings/writing", "settings/models", "settings/advanced"]);
+
+function navLabel(node) {
+  return t(node.label[0], node.label[1]);
+}
+
+function currentPath() {
+  return location.hash.replace(/^#/, "");
+}
+
+function buildNavItem(node, current) {
+  const wrap = document.createElement("div");
+  wrap.className = "nav-group";
+  const link = document.createElement("a");
+  link.className = "nav-item";
+  link.href = "#" + node.hash;
+  link.dataset.hash = node.hash;
+  link.textContent = navLabel(node);
+  if (current === node.hash) {
+    link.setAttribute("aria-current", "page");
+  } else if (current.startsWith(node.hash + "/")) {
+    link.classList.add("nav-in-path");
+  }
+  wrap.append(link);
+  if (node.children) {
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "nav-fold";
+    toggle.setAttribute("aria-label", navLabel(node));
+    const open = openGroups.has(node.hash) || current.startsWith(node.hash + "/");
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = "›";
+    const kids = document.createElement("div");
+    kids.className = "nav-children";
+    kids.hidden = !open;
+    for (const child of node.children) {
+      kids.append(buildNavItem(child, current));
+    }
+    toggle.addEventListener("click", () => {
+      const opening = kids.hidden;
+      kids.hidden = !opening;
+      toggle.setAttribute("aria-expanded", String(opening));
+      if (opening) {
+        openGroups.add(node.hash);
+      } else {
+        openGroups.delete(node.hash);
+      }
+    });
+    wrap.append(toggle, kids);
+  }
+  return wrap;
+}
+
+function renderNavSub() {
+  if (!navSub) {
+    return;
+  }
+  const tree = NAV_TREE[currentRoute];
+  navSub.hidden = !tree;
+  navSub.replaceChildren();
+  if (!tree) {
+    return;
+  }
+  const current = currentPath();
+  for (const node of tree) {
+    navSub.append(buildNavItem(node, current));
+  }
+}
+
+function crumbTrail() {
+  const tree = NAV_TREE[currentRoute];
+  if (!tree) {
+    return [];
+  }
+  const current = currentPath();
+  const section = currentRoute === "library" ? t("nav.library", "Library") : t("nav.settings", "Settings");
+  for (const node of tree) {
+    if (node.hash === current || current.startsWith(node.hash + "/")) {
+      const trail = [section, navLabel(node)];
+      for (const child of node.children || []) {
+        if (child.hash === current) {
+          trail.push(navLabel(child));
+        }
+      }
+      return trail;
+    }
+  }
+  return [];
+}
+
+function paintCrumbs() {
+  if (!crumbs) {
+    return;
+  }
+  const trail = crumbTrail();
+  crumbs.replaceChildren();
+  crumbs.hidden = trail.length === 0;
+  trail.forEach((label, index) => {
+    if (index) {
+      const separator = document.createElement("span");
+      separator.className = "crumb-sep";
+      separator.textContent = "›";
+      crumbs.append(separator);
+    }
+    const part = document.createElement("span");
+    part.textContent = label;
+    crumbs.append(part);
+  });
+}
+
 function showRoute(name) {
   const route = ROUTES[name] ? name : "home";
   currentRoute = route;
@@ -6974,14 +7142,21 @@ function showRoute(name) {
     }
   }
   showLibraryTab(libraryTab);
-  showSettingsTab(settingsTab);
+  showSettingsTab(settingsTab, settingsLeaf);
+  if (route === "library" && libraryTab === "voice" && libraryLeaf && typeof showStudioTab === "function") {
+    showStudioTab(libraryLeaf);
+  }
+  renderNavSub();
+  paintCrumbs();
 }
 
 function routeNow() {
   const parsed = ParloRoutes.parseHash(location.hash);
   const changedRoute = parsed.route !== currentRoute;
   libraryTab = parsed.libraryTab;
+  libraryLeaf = parsed.libraryLeaf;
   settingsTab = parsed.settingsTab;
+  settingsLeaf = parsed.settingsLeaf;
   showRoute(parsed.route);
   showMeetingView();
   if (changedRoute) {
@@ -7108,6 +7283,7 @@ const LIBRARY_LOADERS = {
 };
 
 let libraryTab = "history";
+let libraryLeaf = "";
 let batchBusy = false;
 let lastBatches = [];
 let batchRowsShown = 12;
@@ -7162,15 +7338,38 @@ const SETTINGS_TABS = {
 };
 
 let settingsTab = "dictation";
+let settingsLeaf = "";
 
-function showSettingsTab(name) {
+const SETTINGS_LEAVES = {
+  writing: { style: ["writing"], programs: ["programs"] },
+  models: { installed: ["models"], library: ["catalog"] },
+  advanced: {
+    updates: ["updates"],
+    cleanup: ["intelligence"],
+    provider: ["provider"],
+    privacy: ["privacy"],
+    about: ["about"],
+  },
+};
+
+function settingsSectionIds(name, leaf) {
+  const leaves = SETTINGS_LEAVES[name];
+  if (leaf && leaves && leaves[leaf]) {
+    return leaves[leaf];
+  }
+  return SETTINGS_TABS[name] || [];
+}
+
+function showSettingsTab(name, leaf) {
   const chosen = SETTINGS_TABS[name] ? name : "dictation";
   settingsTab = chosen;
-  for (const [key, ids] of Object.entries(SETTINGS_TABS)) {
+  settingsLeaf = leaf || "";
+  const visible = new Set(settingsSectionIds(chosen, leaf));
+  for (const ids of Object.values(SETTINGS_TABS)) {
     for (const id of ids) {
       const element = document.getElementById(id);
       if (element) {
-        element.classList.toggle("tab-away", key !== chosen);
+        element.classList.toggle("tab-away", !visible.has(id));
       }
     }
   }
@@ -7749,7 +7948,14 @@ function showStudioTab(name, moveFocus) {
 }
 
 for (const tab of studioTabs) {
-  tab.addEventListener("click", () => showStudioTab(tab.dataset.studioTab));
+  tab.addEventListener("click", () => {
+    const name = tab.dataset.studioTab;
+    showStudioTab(name);
+    const hash = "#library/voice/" + name;
+    if (location.hash !== hash) {
+      location.hash = hash;
+    }
+  });
   tab.addEventListener("keydown", (event) => {
     const step = document.documentElement.dir === "rtl" ? -1 : 1;
     const index = studioTabs.indexOf(tab);

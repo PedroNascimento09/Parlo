@@ -91,7 +91,7 @@ The window is for setup and review. Daily use happens through the shortcut, the 
 
 - **Home** shows whether it is ready, which engine and model it found, whether the microphone opened, and the last sentence with the program it landed in.
 - **Meetings** keeps recordings, transcripts and speakers.
-- **The menu** is a column on the left. It carries the four sections and, under the one you are in, its own tabs, so every page starts with its content instead of a second row of buttons. The arrow at its top folds it away and Alt+B brings it back.
+- **The menu** is a column on the left, and it is a tree: the four sections, then the tabs of the one you are in, then the pages inside a tab — Library › Voice leads to the voices, the comparison, the packs and the pronunciation, each with its own address. Groups fold with the arrow beside their name, a path line above the page says where you are, the arrow at the top folds the whole menu away and Alt+B brings it back.
 - **Library** opens on the dictation history, then the studio tools, each with its own tab: **Dub** a file, **Voice** (your voices, comparison, packs, pronunciation), **Batch** and **Stories**.
 - **Settings** has seven tabs: You, Languages, Dictation, Vocabulary, Models, Shortcuts and Advanced. **Voice** records a 10 to 30 second sample, seals it with your Windows account if you ask, plays it back, exports it marked as synthetic, or deletes it with the profile; **Insights** counts words, minutes and programs, and the last four weeks, from what stays on this computer.
 
