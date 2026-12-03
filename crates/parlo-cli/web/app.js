@@ -7012,6 +7012,7 @@ const NAV_TREE = {
 };
 
 const navSub = document.getElementById("nav-sub");
+const navKicker = document.getElementById("nav-kicker");
 const crumbs = document.getElementById("crumbs");
 const openGroups = new Set(["library/voice", "settings/writing", "settings/models", "settings/advanced"]);
 
@@ -7066,11 +7067,24 @@ function buildNavItem(node, current) {
   return wrap;
 }
 
+const NAV_TITLES = {
+  home: ["nav.home", "Home"],
+  meetings: ["nav.meetings", "Meetings"],
+  library: ["nav.library", "Library"],
+  settings: ["nav.settings", "Settings"],
+};
+
 function renderNavSub() {
   if (!navSub) {
     return;
   }
+  if (navKicker) {
+    const title = NAV_TITLES[currentRoute];
+    navKicker.textContent = title ? t(title[0], title[1]) : "";
+    navKicker.hidden = !title;
+  }
   const tree = NAV_TREE[currentRoute];
+  document.body.classList.toggle("nav-slim", !tree);
   navSub.hidden = !tree;
   navSub.replaceChildren();
   if (!tree) {
