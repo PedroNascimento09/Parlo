@@ -372,6 +372,9 @@ fn handle(
         let text = crate::snippets::apply(&text, &stored.snippets);
         let text = crate::style::shape(&text, &style);
         let text = crate::refine::text(&text);
+        let cleaned = crate::cleanup::clean(&text, &from);
+        let cleared = crate::cleanup::as_json(&cleaned.changes);
+        let text = cleaned.text;
         let mut entry =
             crate::history::Entry::now(&text, &translation, &from, &written, &app, "dictate");
         entry.seconds = f64::from(seconds);
@@ -383,7 +386,7 @@ fn handle(
             started.elapsed().as_millis()
         );
         let body = format!(
-            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\"}}",
+            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared}}}",
             json_string(&text),
             json_string(&translation),
             started.elapsed().as_millis(),

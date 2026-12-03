@@ -18,6 +18,7 @@ mod calls;
 mod captions;
 mod captions_cmd;
 mod catalog;
+mod cleanup;
 mod clipboard;
 mod commands;
 mod compare;
