@@ -53,6 +53,31 @@ Reference read: `backend/api/routers/profiles.py`,
   with the cloning engine, which is the next piece of this phase.
 - No upload, no account, no marketplace. A profile never leaves the machine.
 
+## Engine evidence, 3 December 2026
+
+Pocket TTS (Kyutai) is the candidate worth the measurement: MIT for the Python
+side, Apache-2.0 for the Rust backend, CC-BY-4.0 for the weights with an
+attribution requirement, about 100 million parameters, and seven languages
+including Portuguese. Measured here with `pocket-tts` 4.0.1 on Python 3.12,
+Windows 11, 12 cores, no GPU: the Portuguese model loads in 1.54 s, a built in
+catalog voice is conditioned in 3.27 s, and 2.24 s of speech came back in 5.50 s,
+a real time factor of 2.456 at 24 kHz. That is far past Chatterbox's 9.6 and
+close enough to Piper's 0.05 to be a real voice for read aloud.
+
+One thing blocks the cloning half: the voice cloning weights are gated on
+Hugging Face. `get_state_for_audio_prompt` with a path of our own answers that
+the weights could not be downloaded and asks for `hf auth login` after accepting
+the terms at `huggingface.co/kyutai/pocket-tts`. The catalog voices work without
+an account, so the engine itself is usable today; a profile from a recording is
+not. Accepting those terms is the maintainer's act, not the app's, and no code
+path may pretend otherwise.
+
+What that means for the phase: the engine goes in behind the same registry as
+the others, with the catalog voices as the default and a card that says the
+cloning weights need a Hugging Face login. A machine without that login still
+speaks; it just cannot speak with a profile, and the app has to say so where a
+profile is played instead of failing at the last moment.
+
 ## What comes next in the phase
 
 1. A cloning engine behind the P1 registry, picked on licence, CPU cost and
