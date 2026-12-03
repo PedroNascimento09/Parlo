@@ -43,6 +43,30 @@ pub(crate) fn list_engines() -> Result<(), String> {
         engines::default_engine().id,
         engines::default_engine().license.label()
     );
+    println!();
+    println!("synthesis");
+    for engine in crate::registry::SYNTHESIS.iter() {
+        let state = if engine.default {
+            "default"
+        } else {
+            "available"
+        };
+        println!(
+            "  {:<8} {:<9} {:<42} {} voices | protocol {} | {}",
+            engine.id,
+            state,
+            engine.licence,
+            engine.voices.len(),
+            engine.protocol,
+            engine.devices.join(",")
+        );
+        let terms = if engine.commercial {
+            "commercial use ok"
+        } else {
+            "check the model terms"
+        };
+        println!("           {} | {terms} | {}", engine.name, engine.sidecar);
+    }
     Ok(())
 }
 

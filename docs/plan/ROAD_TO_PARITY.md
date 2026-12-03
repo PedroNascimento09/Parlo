@@ -339,3 +339,26 @@ independent bullet in the same phase. It never invents a result to look finished
 P1, bullet one: `docs/plan/notes/engines-synthesis.md`, then `SynthSpec` and the
 JSON Lines `hello`/`speak` protocol, with the Piper adapter moved onto it and a
 fake engine in the tests. Everything else waits for that boundary.
+
+## Breadth: every area, not only engines
+
+P1 is a dependency, not the theme. Parity is judged across ten areas, and each
+one has its own phase and its own evidence. A release that ships twenty engines
+and nothing else has not moved on this table.
+
+| Area | What "their level" means here | Phase |
+|---|---|---|
+| Speech engines | Several engines per task, each with licence, languages, device and a benchmark | P1 to P3 |
+| Voice identity | Clone from a sample, design from words, presets, profiles that every surface can use | P4 |
+| Dubbing | Stems, retiming, takes, styled subtitles, second-pass timing, more translation channels | P5 |
+| Dictation | Validated cleanup, echo cancellation, iterable captures, per-program profiles | P6 |
+| Longform | A story timeline and a book pipeline with import, chapters and M4B | P7 |
+| Tools | Isolation, watermark, conversion, trim, each a page with one job | P7 |
+| Reach | Web surface, LAN share, phone companion, remote backend | P8 |
+| Distribution | Signing, one store, update channels, install smokes | P9 |
+| Quality | Evaluation harness, diagnostic bundle, logs, route sweeps, docs drift | P10 |
+| Business | Site, paid tier and cloud only if they buy something real | P11 |
+
+P6 can run beside P1 to P3 because dictation does not need synthesis. Every
+other area waits for the one above it, and no area is closed by another area's
+code.

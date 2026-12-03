@@ -241,8 +241,8 @@ mod tests {
 
     #[test]
     fn a_saved_change_reaches_the_keys_without_a_restart() {
-        let before = resolve(DEFAULT, HANDS_FREE, CAPTIONS, UNDO, COMMAND).unwrap();
-        let after = resolve("Ctrl+Shift+K", HANDS_FREE, CAPTIONS, UNDO, COMMAND).unwrap();
+        let before = resolve(DEFAULT, HANDS_FREE, CAPTIONS, UNDO, COMMAND, MEETING).unwrap();
+        let after = resolve("Ctrl+Shift+K", HANDS_FREE, CAPTIONS, UNDO, COMMAND, MEETING).unwrap();
         assert_ne!(before.0, after.0);
         assert_eq!(after.0.key, 0x4B);
         assert_eq!(after.1, before.1);
@@ -250,6 +250,6 @@ mod tests {
 
     #[test]
     fn an_unusable_dictation_keeps_the_keys_already_listening() {
-        assert!(resolve("nonsense", HANDS_FREE, CAPTIONS, UNDO, COMMAND).is_none());
+        assert!(resolve("nonsense", HANDS_FREE, CAPTIONS, UNDO, COMMAND, MEETING).is_none());
     }
 }

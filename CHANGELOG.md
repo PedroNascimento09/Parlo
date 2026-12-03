@@ -10,6 +10,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `parlo engines` lists the synthesis engines beside the pipelines, with the
+  runtime licence, the declared voices, the device, the sidecar and the
+  protocol version, so the one synthesizer Parlo ships is visible instead of
+  implied.
+
 - A dub run now says which lines came out wrong. The report marks a line the fitter had to cut short and a line pinned at the fastest speed, read from the timing Parlo already records while it renders, so judging a take costs no second pass and no guesswork.
 - One button renders the flagged lines again. **Retry flagged lines (n)** under the Dub page re-renders only those lines from the existing run and updates the report in place, and it stays off with the reason written beside it when there is no run or nothing to retry.
 - The quality labels speak every language Parlo ships. The issue names, the retry action, its three reasons and the menu's accessible name exist in all 21 locales, so a Portuguese or Japanese window no longer falls back to English there.

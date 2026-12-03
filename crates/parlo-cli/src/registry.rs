@@ -971,6 +971,34 @@ pub const ENGINE_VOICES: [&str; 19] = [
     "tr", "uk", "ca",
 ];
 
+pub struct SynthSpec {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub licence: &'static str,
+    pub commercial: bool,
+    pub devices: &'static [&'static str],
+    pub sidecar: &'static str,
+    pub protocol: u8,
+    pub voices: &'static [&'static str],
+    pub default: bool,
+}
+
+pub const SYNTHESIS: &[SynthSpec] = &[SynthSpec {
+    id: "piper",
+    name: "Piper",
+    licence: "GPL-3.0-or-later runtime, MIT voices",
+    commercial: true,
+    devices: CPU,
+    sidecar: "engines/tts-piper",
+    protocol: 1,
+    voices: &[
+        "voice-pt", "voice-en", "voice-es", "voice-fr", "voice-de", "voice-it", "voice-nl",
+        "voice-ru", "voice-pl", "voice-sv", "voice-cs", "voice-da", "voice-fi", "voice-el",
+        "voice-ro", "voice-hu", "voice-tr", "voice-uk", "voice-ca",
+    ],
+    default: true,
+}];
+
 pub fn model(id: &str) -> Option<&'static ModelSpec> {
     MODELS.iter().find(|spec| spec.id == id)
 }
@@ -1070,6 +1098,50 @@ mod tests {
             MODELS.iter().find(|spec| spec.default).map(|spec| spec.id),
             Some("parakeet")
         );
+    }
+
+    #[test]
+    fn every_synthesis_voice_is_a_declared_voice_model() {
+        for engine in SYNTHESIS {
+            assert!(!engine.voices.is_empty(), "{} has no voices", engine.id);
+            for voice in engine.voices {
+                let spec = model(voice).unwrap_or_else(|| panic!("{voice} is not a model"));
+                assert_eq!(spec.kind, "voice", "{voice} is not a voice");
+            }
+        }
+    }
+
+    #[test]
+    fn every_voice_model_belongs_to_one_synthesis_engine() {
+        for spec in MODELS.iter().filter(|spec| spec.kind == "voice") {
+            let owners = SYNTHESIS
+                .iter()
+                .filter(|engine| engine.voices.contains(&spec.id))
+                .count();
+            assert_eq!(owners, 1, "{} has {owners} synthesis engines", spec.id);
+        }
+    }
+
+    #[test]
+    fn exactly_one_synthesis_engine_is_the_default() {
+        assert_eq!(SYNTHESIS.iter().filter(|engine| engine.default).count(), 1);
+    }
+
+    #[test]
+    fn every_synthesis_engine_names_its_sidecar_and_protocol() {
+        for engine in SYNTHESIS {
+            assert!(engine.protocol >= 1, "{} has no protocol", engine.id);
+            assert!(!engine.licence.trim().is_empty());
+            let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../..")
+                .join(engine.sidecar);
+            assert!(
+                directory.is_dir(),
+                "{} has no sidecar at {}",
+                engine.id,
+                directory.display()
+            );
+        }
     }
 
     #[test]
