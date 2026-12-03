@@ -150,6 +150,21 @@ mod tests {
     }
 
     #[test]
+    fn every_translation_row_says_which_way_it_goes() {
+        for artifact in artifacts()
+            .into_iter()
+            .filter(|artifact| artifact["category"].as_str() == Some("translation"))
+        {
+            let note = artifact["note"].as_str().unwrap_or("");
+            assert!(
+                note.contains(" into "),
+                "{} does not say what it translates: {artifact:?}",
+                artifact["id"].as_str().unwrap_or("a row")
+            );
+        }
+    }
+
+    #[test]
     fn the_page_receives_id_kind_and_licence_for_every_entry() {
         let entries: Vec<serde_json::Value> =
             serde_json::from_str(&as_json()).expect("the catalogue is valid json");

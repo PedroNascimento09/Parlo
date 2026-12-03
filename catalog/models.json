@@ -532,7 +532,8 @@
       "memory_mb": 112,
       "speed": "278 ms per sentence here",
       "category": "translation",
-      "pair": "pt→en"
+      "pair": "pt→en",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Portuguese into English."
     },
     {
       "id": "opus-mt-en-pt",
@@ -554,7 +555,8 @@
       "memory_mb": 111,
       "speed": "510 ms per sentence here",
       "category": "translation",
-      "pair": "en→pt"
+      "pair": "en→pt",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Portuguese."
     },
     {
       "id": "whisper-small",
@@ -862,12 +864,12 @@
       "name": "Opus-MT",
       "purpose": "Translation",
       "languages": [
-        "direct",
-        "pt-de"
+        "pt",
+        "de"
       ],
-      "note": "Translates correctly as an ONNX export; no export is published, so the folder is built locally as docs/MODEL_MANAGER.md describes, and the engine loads it before any other pair.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Portuguese into German, translating straight from the source without a stop in English.",
       "category": "translation",
-      "pair": "pt-de→direct"
+      "pair": "pt→de"
     },
     {
       "id": "whisper-tiny",
@@ -1432,7 +1434,7 @@
       ],
       "size_mb": 83,
       "unit": null,
-      "note": "The same family as the Portuguese pairs. Not in this build yet; listed so the choice is visible.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into German.",
       "pair": "en→de"
     },
     {
@@ -1452,7 +1454,7 @@
       ],
       "size_mb": 83,
       "unit": null,
-      "note": "A French to English pair, 83 MB like the others. Not in this build yet; listed so the choice is visible.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns French into English.",
       "pair": "fr→en"
     },
     {
@@ -1986,7 +1988,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-pt-es",
-      "note": "Portuguese to Spanish, the same family as the pairs already here.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Portuguese into Spanish.",
       "pair": "pt→es"
     },
     {
@@ -2006,7 +2008,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-es-pt",
-      "note": "Spanish to Portuguese.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Spanish into Portuguese.",
       "pair": "es→pt"
     },
     {
@@ -2026,7 +2028,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-pt-fr",
-      "note": "Portuguese to French.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Portuguese into French.",
       "pair": "pt→fr"
     },
     {
@@ -2046,7 +2048,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-fr-pt",
-      "note": "French to Portuguese.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns French into Portuguese.",
       "pair": "fr→pt"
     },
     {
@@ -2066,7 +2068,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-pt-it",
-      "note": "Portuguese to Italian.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Portuguese into Italian.",
       "pair": "pt→it"
     },
     {
@@ -2086,7 +2088,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-pt-nl",
-      "note": "Portuguese to Dutch.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Portuguese into Dutch.",
       "pair": "pt→nl"
     },
     {
@@ -2106,7 +2108,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-pt-ru",
-      "note": "Portuguese to Russian.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Portuguese into Russian.",
       "pair": "pt→ru"
     },
     {
@@ -2126,7 +2128,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-es",
-      "note": "English to Spanish.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Spanish.",
       "pair": "en→es"
     },
     {
@@ -2146,7 +2148,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-fr",
-      "note": "English to French.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into French.",
       "pair": "en→fr"
     },
     {
@@ -2166,7 +2168,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-it",
-      "note": "English to Italian.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Italian.",
       "pair": "en→it"
     },
     {
@@ -2186,7 +2188,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-de-en",
-      "note": "German to English.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns German into English.",
       "pair": "de→en"
     },
     {
@@ -2206,7 +2208,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-fr-de",
-      "note": "French to German.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns French into German.",
       "pair": "fr→de"
     },
     {
@@ -2226,7 +2228,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-es-en",
-      "note": "Spanish to English.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Spanish into English.",
       "pair": "es→en"
     },
     {
@@ -2520,7 +2522,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-pl",
-      "note": "English to Polish. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Polish.",
       "pair": "en→pl"
     },
     {
@@ -2540,7 +2542,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-sv",
-      "note": "English to Swedish. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Swedish.",
       "pair": "en→sv"
     },
     {
@@ -2560,7 +2562,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-cs",
-      "note": "English to Czech. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Czech.",
       "pair": "en→cs"
     },
     {
@@ -2580,7 +2582,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-da",
-      "note": "English to Danish. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Danish.",
       "pair": "en→da"
     },
     {
@@ -2600,7 +2602,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-fi",
-      "note": "English to Finnish. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Finnish.",
       "pair": "en→fi"
     },
     {
@@ -2620,7 +2622,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-el",
-      "note": "English to Greek. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Greek.",
       "pair": "en→el"
     },
     {
@@ -2640,7 +2642,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-ro",
-      "note": "English to Romanian. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Romanian.",
       "pair": "en→ro"
     },
     {
@@ -2660,7 +2662,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-hu",
-      "note": "English to Hungarian. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Hungarian.",
       "pair": "en→hu"
     },
     {
@@ -2680,7 +2682,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-tr",
-      "note": "English to Turkish. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Turkish.",
       "pair": "en→tr"
     },
     {
@@ -2700,7 +2702,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-uk",
-      "note": "English to Ukrainian. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Ukrainian.",
       "pair": "en→uk"
     },
     {
@@ -2720,7 +2722,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-en-ca",
-      "note": "English to Catalan. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns English into Catalan.",
       "pair": "en→ca"
     },
     {
@@ -2740,7 +2742,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-pl-en",
-      "note": "Polish to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Polish into English.",
       "pair": "pl→en"
     },
     {
@@ -2760,7 +2762,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-sv-en",
-      "note": "Swedish to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Swedish into English.",
       "pair": "sv→en"
     },
     {
@@ -2780,7 +2782,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-cs-en",
-      "note": "Czech to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Czech into English.",
       "pair": "cs→en"
     },
     {
@@ -2800,7 +2802,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-da-en",
-      "note": "Danish to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Danish into English.",
       "pair": "da→en"
     },
     {
@@ -2820,7 +2822,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-fi-en",
-      "note": "Finnish to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Finnish into English.",
       "pair": "fi→en"
     },
     {
@@ -2840,7 +2842,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-el-en",
-      "note": "Greek to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Greek into English.",
       "pair": "el→en"
     },
     {
@@ -2860,7 +2862,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-ro-en",
-      "note": "Romanian to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Romanian into English.",
       "pair": "ro→en"
     },
     {
@@ -2880,7 +2882,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-hu-en",
-      "note": "Hungarian to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Hungarian into English.",
       "pair": "hu→en"
     },
     {
@@ -2900,7 +2902,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-tr-en",
-      "note": "Turkish to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Turkish into English.",
       "pair": "tr→en"
     },
     {
@@ -2920,7 +2922,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-uk-en",
-      "note": "Ukrainian to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Ukrainian into English.",
       "pair": "uk→en"
     },
     {
@@ -2940,7 +2942,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-ca-en",
-      "note": "Catalan to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Catalan into English.",
       "pair": "ca→en"
     },
     {
@@ -2960,7 +2962,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-it-en",
-      "note": "Italian to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Italian into English.",
       "pair": "it→en"
     },
     {
@@ -2980,7 +2982,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-nl-en",
-      "note": "Dutch to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Dutch into English.",
       "pair": "nl→en"
     },
     {
@@ -3000,7 +3002,7 @@
       ],
       "size_mb": 83,
       "unit": "mt-ru-en",
-      "note": "Russian to English. Downloaded on demand from the Argos index; quality not measured yet.",
+      "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Russian into English.",
       "pair": "ru→en"
     }
   ]

@@ -1783,6 +1783,7 @@ const CATALOG_CATEGORIES = [
   ["speakers", "Meetings"],
   ["text", "Text"],
 ];
+let catalogPairLang = "";
 let catalogTab = "dictation";
 let catalogLast = [];
 
@@ -6189,6 +6190,15 @@ function catalogLanguages(entry) {
   return row;
 }
 
+function pairLanguageName(code) {
+  try {
+    const names = new Intl.DisplayNames([document.documentElement.lang || "en"], { type: "language" });
+    return names.of(code) || code.toUpperCase();
+  } catch (error) {
+    return languageName(code);
+  }
+}
+
 function catalogCard(entry, items) {
   const card = document.createElement("article");
   card.className = "model-card";
@@ -6338,7 +6348,50 @@ function renderCatalog(entries) {
     catalogTabs.append(tab);
   }
   renderCatalogRecommendation(entries);
-  const items = sections.get(catalogTab) || [];
+  const all = sections.get(catalogTab) || [];
+  let items = all;
+  if (catalogTab === "translation") {
+    const codes = [
+      ...new Set(
+        all
+          .flatMap((entry) => String(entry.pair || "").split("→"))
+          .filter((code) => /^[a-z]{2}$/.test(code)),
+      ),
+    ].sort();
+    if (!codes.includes(catalogPairLang)) {
+      catalogPairLang = "";
+    }
+    const bar = document.createElement("div");
+    bar.className = "catalog-filter";
+    const label = document.createElement("label");
+    label.className = "field";
+    const title = document.createElement("span");
+    title.className = "field-label";
+    title.textContent = t("catalog.pairLabel", "Pairs with");
+    const select = document.createElement("select");
+    select.className = "field-input";
+    const any = document.createElement("option");
+    any.value = "";
+    any.textContent = t("catalog.anyLanguage", "Any language");
+    select.append(any);
+    for (const code of codes) {
+      const option = document.createElement("option");
+      option.value = code;
+      option.textContent = pairLanguageName(code);
+      select.append(option);
+    }
+    select.value = catalogPairLang;
+    select.addEventListener("change", () => {
+      catalogPairLang = select.value;
+      renderCatalog(entries);
+    });
+    label.append(title, select);
+    bar.append(label);
+    catalogList.append(bar);
+    items = catalogPairLang
+      ? all.filter((entry) => String(entry.pair || "").split("→").includes(catalogPairLang))
+      : all;
+  }
   for (const entry of items) {
     catalogList.append(catalogCard(entry, items));
   }
@@ -7157,7 +7210,7 @@ function showRoute(name) {
   }
   showLibraryTab(libraryTab);
   showSettingsTab(settingsTab, settingsLeaf);
-  if (route === "library" && libraryTab === "voice" && libraryLeaf && typeof showStudioTab === "function") {
+  if (route === "library" && libraryTab === "voice" && libraryLeaf && studioReady) {
     showStudioTab(libraryLeaf);
   }
   renderNavSub();
@@ -7238,6 +7291,14 @@ if (navOpen) {
   });
 }
 
+const navScrim = document.getElementById("nav-scrim");
+
+if (navScrim) {
+  navScrim.addEventListener("click", () => {
+    setNavClosed(true, false);
+  });
+}
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !navWide.matches && !document.body.classList.contains("nav-closed")) {
     setNavClosed(true, false);
@@ -7298,6 +7359,7 @@ const LIBRARY_LOADERS = {
 
 let libraryTab = "history";
 let libraryLeaf = "";
+let studioReady = false;
 let batchBusy = false;
 let lastBatches = [];
 let batchRowsShown = 12;
@@ -7934,6 +7996,10 @@ const studioCount = document.getElementById("studio-count");
 const studioClear = document.getElementById("studio-clear");
 const studioTakesClear = document.getElementById("studio-takes-clear");
 const studioTabs = Array.from(document.querySelectorAll("[data-studio-tab]"));
+studioReady = true;
+if (currentRoute === "library" && libraryTab === "voice" && libraryLeaf) {
+  showStudioTab(libraryLeaf);
+}
 
 function paintStudioCount() {
   if (studioText && studioCount) {
@@ -7991,7 +8057,7 @@ for (const tab of studioTabs) {
   });
 }
 
-if (studioTabs.length) {
+if (studioTabs.length && !(currentRoute === "library" && libraryTab === "voice" && libraryLeaf)) {
   showStudioTab("voices");
 }
 
