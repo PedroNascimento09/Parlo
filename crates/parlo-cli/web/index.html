@@ -16,11 +16,28 @@ try {
 </script>
 <title>Parlo</title>
 <link rel="stylesheet" href="/app.css">
+<script>
+  try {
+    if (localStorage.getItem("parlo.nav") === "closed") {
+      document.documentElement.classList.add("nav-preclosed");
+    }
+  } catch (error) {}
+</script>
 </head>
 <body>
+<button class="nav-open" id="nav-open" type="button" aria-controls="masthead" aria-expanded="false">
+  <span class="nav-toggle-bar" aria-hidden="true"></span>
+  <span class="nav-toggle-bar" aria-hidden="true"></span>
+  <span class="nav-toggle-bar" aria-hidden="true"></span>
+  <span class="skip-label">Menu</span>
+</button>
 <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
 <div class="shell">
 <header class="masthead">
+  <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="true" aria-controls="masthead">
+    <span class="nav-toggle-icon" aria-hidden="true">‹</span>
+    <span class="skip-label">Menu</span>
+  </button>
   <div class="brand">
                   <svg class="wordmark-mark" viewBox="0 0 144.19 64" role="img" aria-label="Parlo">
         <rect x="0.00" y="16.86" width="1.91" height="45.12" rx="0.96" />
@@ -80,13 +97,34 @@ try {
       </svg>
   </div>
   <span class="beta-badge" title="Beta build: dictation, translation and captions are tested on one machine and have not been validated by other people.">Beta</span>
+  <span class="masthead-spacer" aria-hidden="true"></span>
   <nav class="rail" aria-label="Sections" data-i18n-aria-label="nav.sections">
     <a href="#home" data-route="home" aria-keyshortcuts="Alt+1" data-i18n="nav.home">Home</a>
     <a href="#meetings" data-route="meetings" aria-keyshortcuts="Alt+2" data-i18n="nav.meetings">Meetings</a>
     <a href="#library" data-route="library" aria-keyshortcuts="Alt+3" data-i18n="nav.library">Library</a>
     <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+4" data-i18n="nav.settings">Settings</a>
   </nav>
-  <span class="version" id="status-version"></span>
+<nav class="tabs rail-sub" id="library-tabs" role="tablist" aria-label="Library" data-i18n-aria-label="nav.libraryTabs">
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="history" data-i18n="library.tabs.history">History</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="files" data-i18n="library.tabs.files">Dub</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="voice" data-i18n="library.tabs.voice">Voice</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="batch" data-i18n="library.tabs.batch">Batch</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="stories" data-i18n="library.tabs.stories">Stories</button>
+    </nav>
+<nav class="tabs rail-sub" id="settings-tabs" role="tablist" aria-label="Settings" data-i18n-aria-label="nav.settingsTabs">
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="dictation" data-i18n="settings.tabs.dictation">Dictation</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="languages" data-i18n="settings.tabs.languages">Languages</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="writing" data-i18n="settings.tabs.writing">Writing</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="vocabulary" data-i18n="settings.tabs.vocabulary">Vocabulary</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="models" data-i18n="text.Models">Models</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="microphone" data-i18n="settings.tabs.microphone">Microphone</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="shortcuts" data-i18n="settings.tabs.shortcuts">Shortcuts</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="you" data-i18n="settings.tabs.you">You</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="advanced" data-i18n="settings.tabs.advanced">Advanced</button>
+  </nav>
+  <div class="masthead-foot">
+    <span class="version" id="status-version"></span>
+  </div>
 </header>
 <div class="workspace">
 
@@ -432,15 +470,7 @@ try {
   </section>
 
   <div class="settings-layout" id="settings-layout">
-<nav class="tabs" id="settings-tabs" role="tablist" aria-label="Settings" data-i18n-aria-label="nav.settingsTabs">
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="dictation" data-i18n="settings.tabs.dictation">Dictation</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="languages" data-i18n="settings.tabs.languages">Languages</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="models" data-i18n="text.Models">Models</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="shortcuts" data-i18n="settings.tabs.shortcuts">Shortcuts</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="vocabulary" data-i18n="settings.tabs.vocabulary">Vocabulary</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="you" data-i18n="settings.tabs.you">You</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="advanced" data-i18n="settings.tabs.advanced">Advanced</button>
-  </nav>
+
   <div class="settings-panes">
 
   <section class="settings" id="you" aria-labelledby="you-title">
@@ -508,22 +538,33 @@ try {
     </div>
     <p class="settings-note" id="features-note" aria-live="polite"></p>
     <div class="settings-row">
-      <div class="field field-wide">
-        <span class="field-label" data-i18n="text.Microphone check">Microphone check</span>
-        <p class="settings-note" id="tools-inputs"></p>
-        <p class="settings-note" id="tools-outputs"></p>
-        <p class="settings-note" id="tools-mic"></p>
-        <div class="tool-actions">
-          <button id="tools-mic-check" class="swap" type="button" data-i18n="text.Check devices">Check devices</button>
-          <button id="tools-record" class="swap" type="button" data-i18n="text.Record 3 seconds">Record 3 seconds</button>
-          <button id="tools-listen" class="swap" type="button" data-i18n="text.Open the listen window">Open the listen window</button>
-        </div>
-        <p class="settings-note" id="tools-record-note" aria-live="polite"></p>
-      </div>
+      <label class="field field-wide" for="settings-stt">
+              <span class="field-label" data-i18n="text.Recogniser">Recogniser</span>
+              <select id="settings-stt" class="field-input">
+                <option value="parakeet" data-i18n="text.Parakeet, more accurate">Parakeet, more accurate</option>
+                <option value="whisper" data-i18n="text.Whisper, smaller download">Whisper, smaller download</option>
+              </select>
+            </label>
     </div>
     <div class="settings-row">
+      <label class="field field-wide" for="settings-compute">
+        <span class="field-label" data-i18n="text.Work on">Work on</span>
+        <select id="settings-compute" class="field-input">
+          <option value="auto" data-i18n="text.This computer decides, using the graphics card when it helps">This computer decides, using the graphics card when it helps</option>
+          <option value="cpu" data-i18n="text.The processor only">The processor only</option>
+        </select>
+      </label>
+      <p class="settings-note field-wide" id="compute-note" aria-live="polite" data-i18n="text.The processor is slower but leaves the graphics card to other programs.">The processor is slower but leaves the graphics card to other programs.</p>
+    </div>
+    </section>
+
+
+  <section class="settings" id="writing" aria-labelledby="writing-title">
+    <div class="settings-head">
+      <h2 id="writing-title" data-i18n="style.title">Writing style</h2>
+    </div>
+<div class="settings-row">
       <div class="field field-wide">
-        <span class="field-label" data-i18n="style.title">Writing style</span>
         <div class="style-cards style-cards-settings" role="group" aria-label="Writing style" data-i18n-aria-label="style.title">
         <button class="style-card" data-style="formal" type="button" aria-pressed="false">
           <span class="style-card-main">
@@ -549,85 +590,8 @@ try {
         </div>
         <p class="settings-note" data-i18n="style.note">Shapes the punctuation everywhere you dictate.</p>
       </div>
-      <label class="check" for="settings-manage-memory">
-        <input id="settings-manage-memory" type="checkbox">
-        <span data-i18n="text.Let Parlo manage model memory">Let Parlo manage model memory</span>
-      </label>
-      <p class="settings-note field-wide" id="memory-note" aria-live="polite" data-i18n="text.A model is freed after the delay beside it and loaded again the next time it is needed.">A model is freed after the delay beside it and loaded again the next time it is needed.</p>
-    </div>
-    <div class="settings-row">
-      <label class="field field-wide" for="settings-stt">
-        <span class="field-label" data-i18n="text.Recogniser">Recogniser</span>
-        <select id="settings-stt" class="field-input">
-          <option value="parakeet" data-i18n="text.Parakeet, more accurate">Parakeet, more accurate</option>
-          <option value="whisper" data-i18n="text.Whisper, smaller download">Whisper, smaller download</option>
-        </select>
-      </label>
-      <label class="field" for="settings-unload">
-        <span class="field-label" data-i18n="text.Unload unused models after">Unload unused models after</span>
-        <select id="settings-unload" class="field-input">
-          <option value="10" data-i18n="text.10 minutes idle">10 minutes idle</option>
-          <option value="15" data-i18n="text.15 minutes idle">15 minutes idle</option>
-          <option value="30" data-i18n="text.30 minutes idle">30 minutes idle</option>
-          <option value="60" data-i18n="text.1 hour idle">1 hour idle</option>
-          <option value="120" data-i18n="text.2 hours idle">2 hours idle</option>
-          <option value="240" data-i18n="text.4 hours idle">4 hours idle</option>
-          <option value="0" data-i18n="text.Never">Never</option>
-        </select>
-      </label>
-    </div>
-    <div class="settings-row">
-      <label class="field field-wide" for="settings-compute">
-        <span class="field-label" data-i18n="text.Work on">Work on</span>
-        <select id="settings-compute" class="field-input">
-          <option value="auto" data-i18n="text.This computer decides, using the graphics card when it helps">This computer decides, using the graphics card when it helps</option>
-          <option value="cpu" data-i18n="text.The processor only">The processor only</option>
-        </select>
-      </label>
-      <p class="settings-note field-wide" id="compute-note" aria-live="polite" data-i18n="text.The processor is slower but leaves the graphics card to other programs.">The processor is slower but leaves the graphics card to other programs.</p>
-    </div>
-    <div class="settings-row">
-      <label class="field field-wide" for="settings-channel">
-        <span class="field-label" data-i18n="text.Updates">Updates</span>
-        <select id="settings-channel" class="field-input">
-          <option value="stable" data-i18n="text.Stable, tested releases">Stable, tested releases</option>
-          <option value="preview" data-i18n="text.Preview, early builds">Preview, early builds</option>
-        </select>
-      </label>
-      <p class="settings-note field-wide" id="channel-note" aria-live="polite" data-i18n="text.Only tested releases arrive. A preview build installed earlier still updates to the next stable.">Only tested releases arrive. A preview build installed earlier still updates to the next stable.</p>
-    </div>
-    <div class="settings-row">
-      <label class="check" for="settings-share">
-        <input id="settings-share" type="checkbox">
-        <span data-i18n="settings.sharing">Share with a phone on this network</span>
-      </label>
-      <label class="field" for="settings-share-pin">
-        <span class="field-label" data-i18n="text.PIN, four to eight digits">PIN, four to eight digits</span>
-        <input id="settings-share-pin" class="field-input" type="text" inputmode="numeric" maxlength="8" autocomplete="off" spellcheck="false" placeholder="1234">
-      </label>
-      <button id="settings-share-save" class="install" type="button" data-i18n="text.Save sharing">Save sharing</button>
-      <p class="settings-note field-wide" id="share-note" aria-live="polite" data-i18n="text.Off by default. Every request on the network port needs the PIN. Restart Parlo after changing it.">Off by default. Every request on the network port needs the PIN. Restart Parlo after changing it.</p>
-    </div>
-    <dl class="stage-facts" id="settings-facts">
-      <div>
-        <dt data-i18n="text.Microphone">Microphone</dt>
-        <dd id="status-mic" data-i18n="text.not opened yet">not opened yet</dd>
-      </div>
-      <div>
-        <dt data-i18n="text.Engine">Engine</dt>
-        <dd id="status-engine" data-i18n="text.starting">starting</dd>
-      </div>
-      <div>
-        <dt data-i18n="text.Last translation">Last translation</dt>
-        <dd id="status-latency" data-i18n="text.nothing yet">nothing yet</dd>
-      </div>
-      <div>
-        <dt data-i18n="text.Models">Models</dt>
-        <dd><span id="status-models" data-i18n="text.checking">checking</span> <a id="status-models-manage" href="#library/models" data-i18n="text.manage">manage</a></dd>
-      </div>
-    </dl>
+          </div>
   </section>
-
   <section class="settings" id="programs" aria-labelledby="programs-title">
     <div class="settings-head">
       <h2 id="programs-title" data-i18n="text.A style for each program">A style for each program</h2>
@@ -695,6 +659,57 @@ try {
       <p class="settings-note field-wide" id="locale-recommendation" aria-live="polite"></p>
     </div>
   
+  </section>
+
+  <section class="settings" id="microphone" aria-labelledby="microphone-title">
+    <div class="settings-head">
+      <h2 id="microphone-title" data-i18n="settings.tabs.microphone">Microphone</h2>
+      <p class="settings-note" data-i18n="text.Check what Parlo hears and what it plays back.">Check what Parlo hears and what it plays back.</p>
+    </div>
+<div class="settings-row">
+      <div class="field field-wide">
+        <span class="field-label" data-i18n="text.Microphone check">Microphone check</span>
+        <p class="settings-note" id="tools-inputs"></p>
+        <p class="settings-note" id="tools-outputs"></p>
+        <p class="settings-note" id="tools-mic"></p>
+        <div class="tool-actions">
+          <button id="tools-mic-check" class="swap" type="button" data-i18n="text.Check devices">Check devices</button>
+          <button id="tools-record" class="swap" type="button" data-i18n="text.Record 3 seconds">Record 3 seconds</button>
+          <button id="tools-listen" class="swap" type="button" data-i18n="text.Open the listen window">Open the listen window</button>
+        </div>
+        <p class="settings-note" id="tools-record-note" aria-live="polite"></p>
+      </div>
+    </div>
+<div class="settings-row">
+      <label class="check" for="settings-share">
+        <input id="settings-share" type="checkbox">
+        <span data-i18n="settings.sharing">Share with a phone on this network</span>
+      </label>
+      <label class="field" for="settings-share-pin">
+        <span class="field-label" data-i18n="text.PIN, four to eight digits">PIN, four to eight digits</span>
+        <input id="settings-share-pin" class="field-input" type="text" inputmode="numeric" maxlength="8" autocomplete="off" spellcheck="false" placeholder="1234">
+      </label>
+      <button id="settings-share-save" class="install" type="button" data-i18n="text.Save sharing">Save sharing</button>
+      <p class="settings-note field-wide" id="share-note" aria-live="polite" data-i18n="text.Off by default. Every request on the network port needs the PIN. Restart Parlo after changing it.">Off by default. Every request on the network port needs the PIN. Restart Parlo after changing it.</p>
+    </div>
+    <dl class="stage-facts" id="settings-facts">
+      <div>
+        <dt data-i18n="text.Microphone">Microphone</dt>
+        <dd id="status-mic" data-i18n="text.not opened yet">not opened yet</dd>
+      </div>
+      <div>
+        <dt data-i18n="text.Engine">Engine</dt>
+        <dd id="status-engine" data-i18n="text.starting">starting</dd>
+      </div>
+      <div>
+        <dt data-i18n="text.Last translation">Last translation</dt>
+        <dd id="status-latency" data-i18n="text.nothing yet">nothing yet</dd>
+      </div>
+      <div>
+        <dt data-i18n="text.Models">Models</dt>
+        <dd><span id="status-models" data-i18n="text.checking">checking</span> <a id="status-models-manage" href="#library/models" data-i18n="text.manage">manage</a></dd>
+      </div>
+    </dl>
   </section>
 <section class="settings" id="vocabulary" aria-labelledby="vocabulary-title">
     <div class="settings-head">
@@ -767,7 +782,30 @@ try {
       </div>
       <div class="media-list" id="tools-engine-list"></div>
     </details>
-  </section>
+  
+    <div class="settings-row">
+      <label class="check" for="settings-manage-memory">
+              <input id="settings-manage-memory" type="checkbox">
+              <span data-i18n="text.Let Parlo manage model memory">Let Parlo manage model memory</span>
+            </label>
+            <p class="settings-note field-wide" id="memory-note" aria-live="polite" data-i18n="text.A model is freed after the delay beside it and loaded again the next time it is needed.">A model is freed after the delay beside it and loaded again the next time it is needed.</p>
+    </div>
+    <div class="settings-row">
+      
+      <label class="field" for="settings-unload">
+        <span class="field-label" data-i18n="text.Unload unused models after">Unload unused models after</span>
+        <select id="settings-unload" class="field-input">
+          <option value="10" data-i18n="text.10 minutes idle">10 minutes idle</option>
+          <option value="15" data-i18n="text.15 minutes idle">15 minutes idle</option>
+          <option value="30" data-i18n="text.30 minutes idle">30 minutes idle</option>
+          <option value="60" data-i18n="text.1 hour idle">1 hour idle</option>
+          <option value="120" data-i18n="text.2 hours idle">2 hours idle</option>
+          <option value="240" data-i18n="text.4 hours idle">4 hours idle</option>
+          <option value="0" data-i18n="text.Never">Never</option>
+        </select>
+      </label>
+    </div>
+</section>
 <section class="settings" id="catalog" aria-labelledby="catalog-title">
     <div class="settings-head">
       <h2 id="catalog-title" data-i18n="text.Model library">Model library</h2>
@@ -835,6 +873,22 @@ try {
     </div>
   </section>
 
+
+  <section class="settings" id="updates" aria-labelledby="updates-title">
+    <div class="settings-head">
+      <h2 id="updates-title" data-i18n="text.Updates">Updates</h2>
+    </div>
+<div class="settings-row">
+      <label class="field field-wide" for="settings-channel">
+        <span class="field-label" data-i18n="text.Updates">Updates</span>
+        <select id="settings-channel" class="field-input">
+          <option value="stable" data-i18n="text.Stable, tested releases">Stable, tested releases</option>
+          <option value="preview" data-i18n="text.Preview, early builds">Preview, early builds</option>
+        </select>
+      </label>
+      <p class="settings-note field-wide" id="channel-note" aria-live="polite" data-i18n="text.Only tested releases arrive. A preview build installed earlier still updates to the next stable.">Only tested releases arrive. A preview build installed earlier still updates to the next stable.</p>
+    </div>
+  </section>
   <section class="settings" id="intelligence" aria-labelledby="intelligence-title">
     <div class="settings-head">
       <h2 id="intelligence-title" data-i18n="text.How dictation is cleaned up">How dictation is cleaned up</h2>
@@ -980,13 +1034,7 @@ try {
     <header class="settings-head">
       <h1 id="library-title" data-i18n="nav.library">Library</h1>
     </header>
-    <nav class="tabs" id="library-tabs" role="tablist" aria-label="Library" data-i18n-aria-label="nav.libraryTabs">
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="history" data-i18n="library.tabs.history">History</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="files" data-i18n="library.tabs.files">Dub</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="voice" data-i18n="library.tabs.voice">Voice</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="batch" data-i18n="library.tabs.batch">Batch</button>
-      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="stories" data-i18n="library.tabs.stories">Stories</button>
-    </nav>
+    
 <section class="dub library-panel" id="dub" aria-labelledby="dub-title">
     <div class="dub-head">
       <h2 id="dub-title" data-i18n="text.Dub a file">Dub a file</h2>

@@ -10,9 +10,11 @@
   const SETTINGS_TABS = [
     "dictation",
     "languages",
-    "models",
-    "shortcuts",
+    "writing",
     "vocabulary",
+    "models",
+    "microphone",
+    "shortcuts",
     "you",
     "advanced",
   ];

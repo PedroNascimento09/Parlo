@@ -141,8 +141,8 @@ mod tests {
             }
         }
         assert_eq!(
-            tabs, 7,
-            "the app keeps seven settings tabs: you, languages, dictation, vocabulary, models, shortcuts, advanced"
+            tabs, 9,
+            "the app keeps nine settings tabs: dictation, languages, writing, vocabulary, models, microphone, shortcuts, you, advanced"
         );
     }
 }

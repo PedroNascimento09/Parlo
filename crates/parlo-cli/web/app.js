@@ -5508,6 +5508,14 @@ let meetingLines = 0;
 let meetingFailures = 0;
 let meetingHint = null;
 
+for (const link of document.querySelectorAll(".rail a, .rail-sub .tab")) {
+  link.addEventListener("click", () => {
+    if (!navWide.matches) {
+      setNavClosed(true, false);
+    }
+  });
+}
+
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && meetingRecording) {
     event.preventDefault();
@@ -6899,11 +6907,14 @@ const ROUTES = {
     "you",
     "languages",
     "settings",
+    "writing",
     "programs",
     "vocabulary",
     "models",
     "catalog",
+    "microphone",
     "shortcuts",
+    "updates",
     "intelligence",
     "provider",
     "privacy",
@@ -6995,6 +7006,64 @@ function navigate(route, tab) {
   }
 }
 
+const navToggle = document.getElementById("nav-toggle");
+const navOpen = document.getElementById("nav-open");
+const navWide = window.matchMedia("(min-width: 961px)");
+
+function navStored() {
+  try {
+    return localStorage.getItem("parlo.nav");
+  } catch (error) {
+    return null;
+  }
+}
+
+function setNavClosed(closed, remember) {
+  document.documentElement.classList.remove("nav-preclosed");
+  document.body.classList.toggle("nav-closed", closed);
+  if (navToggle) {
+    navToggle.setAttribute("aria-expanded", String(!closed));
+  }
+  if (navOpen) {
+    navOpen.setAttribute("aria-expanded", String(!closed));
+  }
+  if (remember) {
+    try {
+      localStorage.setItem("parlo.nav", closed ? "closed" : "open");
+    } catch (error) {}
+  }
+}
+
+const navPreference = navStored();
+setNavClosed(navPreference === "closed" || (navPreference === null && !navWide.matches), false);
+
+if (navToggle) {
+  navToggle.addEventListener("click", () => {
+    setNavClosed(!document.body.classList.contains("nav-closed"), true);
+  });
+}
+
+if (navOpen) {
+  navOpen.addEventListener("click", () => {
+    setNavClosed(false, true);
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !navWide.matches && !document.body.classList.contains("nav-closed")) {
+    setNavClosed(true, false);
+    return;
+  }
+  if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "b") {
+    const target = event.target;
+    if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) {
+      return;
+    }
+    event.preventDefault();
+    setNavClosed(!document.body.classList.contains("nav-closed"), true);
+  }
+});
+
 const ROUTE_KEYS = { 1: "home", 2: "meetings", 3: "library", 4: "settings" };
 
 document.addEventListener("keydown", (event) => {
@@ -7081,13 +7150,15 @@ for (const button of document.querySelectorAll("#library-tabs .tab")) {
 }
 
 const SETTINGS_TABS = {
-  you: ["you"],
+  dictation: ["settings"],
   languages: ["languages"],
-  dictation: ["settings", "programs"],
+  writing: ["writing", "programs"],
   vocabulary: ["vocabulary"],
   models: ["models", "catalog"],
+  microphone: ["microphone"],
   shortcuts: ["shortcuts"],
-  advanced: ["intelligence", "provider", "privacy", "about"],
+  you: ["you"],
+  advanced: ["updates", "intelligence", "provider", "privacy", "about"],
 };
 
 let settingsTab = "dictation";
