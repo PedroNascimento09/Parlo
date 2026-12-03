@@ -82,6 +82,10 @@ VIDEO_SUFFIXES = {".mp4", ".mkv", ".mov", ".webm", ".avi", ".m4v"}
 
 
 
+def pinned(tempo: float, fastest: float) -> bool:
+    return tempo > 1.005 and abs(tempo - fastest) < 0.005
+
+
 def speak(engine: CascadeEngine, text: str, pace: float = 1.0) -> np.ndarray:
     if pace == 1.0:
         audio = engine._synthesize(text)
@@ -222,10 +226,12 @@ def render_line(
     if not translated:
         raise ValueError("nothing was translated")
     audio = speak(engine, translated, cue.pace if cue is not None else 1.0)
+    dropped = 0
     if mode == "concise":
         words = translated.split()
         while len(words) > 1 and len(audio) / SAMPLE_RATE > piece.seconds():
             words.pop()
+            dropped += 1
             translated = " ".join(words)
             audio = speak(engine, translated, cue.pace if cue is not None else 1.0)
     start = piece.start / SAMPLE_RATE
@@ -262,9 +268,27 @@ def render_line(
             voice=voice,
             slot_end=piece.end / SAMPLE_RATE,
             file=name,
+            tempo=placed.tempo,
+            dropped=dropped,
+            capped=pinned(placed.tempo, fastest),
         ),
         audio,
     )
+
+
+def cues_from_lines(lines: list[Line]) -> list[Cue]:
+    cues = []
+    for number, line in enumerate(lines):
+        end = line.slot_end if line.slot_end is not None else line.end
+        cues.append(
+            Cue(
+                id=line.id or f"auto-{number + 1}",
+                start=line.start,
+                end=max(end, line.start + 0.05),
+                source=line.source,
+            )
+        )
+    return cues
 
 
 def retry_line(
@@ -278,11 +302,12 @@ def retry_line(
     video: bool,
     work: Path,
     lines_dir: Path,
+    identifier: str,
 ) -> Line:
     pieces = cue_pieces(cues, len(samples))
-    position = next((number for number, (_, cue) in enumerate(pieces) if cue.id == args.retry), None)
+    position = next((number for number, (_, cue) in enumerate(pieces) if cue.id == identifier), None)
     if position is None:
-        raise SystemExit(f"line {args.retry} is not inside the audio")
+        raise SystemExit(f"line {identifier} is not inside the audio")
     piece, cue = pieces[position]
     next_start = (
         pieces[position + 1][0].start / SAMPLE_RATE
@@ -525,8 +550,6 @@ def main() -> int:
         raise SystemExit("the MP3 bitrate must be between 64 and 320")
 
     cues = load_cues(args.cues) if args.cues else None
-    if resume and cues is None:
-        raise SystemExit("retrying or skipping a line needs imported subtitles")
 
     ffmpeg = require("ffmpeg")
     ffprobe = require("ffprobe")
@@ -566,17 +589,34 @@ def main() -> int:
             except (OSError, json.JSONDecodeError) as error:
                 raise SystemExit(f"cannot read the previous dub report: {error}") from error
             lines = [line_from_document(item) for item in previous.get("lines", [])]
-            identifier = args.retry or args.skip
-            matches = [number for number, line in enumerate(lines) if line.id == identifier]
-            if len(matches) != 1:
-                raise SystemExit(f"line {identifier} is not part of this render")
-            index = matches[0]
+            if cues is None:
+                cues = cues_from_lines(lines)
+            wanted = [
+                part.strip()
+                for part in (args.retry or args.skip or "").split(",")
+                if part.strip()
+            ]
+            matches = [number for number, line in enumerate(lines) if line.id in wanted]
+            if not matches:
+                raise SystemExit(f"line {', '.join(wanted)} is not part of this render")
             engine = CascadeEngine(source=args.source_language, target=args.to)
             if args.retry:
-                lines[index] = retry_line(
-                    lines, index, cues, samples, args, engine, ffmpeg, video, work, lines_dir
-                )
+                for index in matches:
+                    lines[index] = retry_line(
+                        lines,
+                        index,
+                        cues,
+                        samples,
+                        args,
+                        engine,
+                        ffmpeg,
+                        video,
+                        work,
+                        lines_dir,
+                        lines[index].id,
+                    )
             else:
+                index = matches[0]
                 previous_line = lines[index]
                 if previous_line.file:
                     (lines_dir / previous_line.file).unlink(missing_ok=True)

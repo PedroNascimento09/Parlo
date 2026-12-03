@@ -77,6 +77,8 @@ const dubQc = document.getElementById("dub-qc");
 const dubIssues = document.getElementById("dub-issues");
 const dubPrev = document.getElementById("dub-prev");
 const dubNext = document.getElementById("dub-next");
+const dubRetry = document.getElementById("dub-retry-flagged");
+const dubRetryWhy = document.getElementById("dub-retry-why");
 const dubImport = document.getElementById("dub-import");
 const dubSubtitles = document.getElementById("dub-subtitles");
 const dubProjectLabel = document.getElementById("dub-project");
@@ -2128,6 +2130,19 @@ async function applyLocale() {
         node.setAttribute("aria-label", value);
       }
     });
+    const navButton = document.getElementById("nav-toggle");
+    const navDrawer = document.getElementById("nav-open");
+    const navClosed = document.body.classList.contains("nav-closed");
+    if (navButton) {
+      navButton.setAttribute(
+        "aria-label",
+        navClosed ? t("nav.openMenu", "Open the menu") : t("nav.closeMenu", "Close the menu"),
+      );
+    }
+    if (navDrawer) {
+      navDrawer.setAttribute("aria-label", t("nav.openMenu", "Open the menu"));
+    }
+    renderDubRetry(dubCurrentId, dubFlaggedCount);
     const steps = Array.from(document.querySelectorAll(".gate-step"));
     const visible = steps.findIndex((step) => !step.hidden);
     if (visible !== -1) {
@@ -2692,6 +2707,7 @@ function chooseFile(file) {
   dubFile.textContent = file.name + " · " + describeBytes(file.size);
   dubStart.disabled = false;
   dubResult.hidden = true;
+  restDubQc();
   clearError();
   setDubStatus("");
 }
@@ -2742,14 +2758,17 @@ function showDub(result) {
     dubSeparation.hidden = true;
   }
   const flagged = lines.filter((line) => (line.issues || []).length > 0);
+  const retryable = flagged.filter((line) => !line.skipped && line.id);
   issueCursor = -1;
   dubQc.hidden = false;
   dubIssues.textContent =
     flagged.length === 0
-      ? "No issues"
-      : flagged.length + (flagged.length === 1 ? " line needs" : " lines need") + " a look";
+      ? t("dub.qc.clean", "No issues")
+      : t("dub.qc.flagged", "Lines to check: {count}", { count: flagged.length });
   dubPrev.disabled = flagged.length === 0;
   dubNext.disabled = flagged.length === 0;
+  dubCurrentId = result.id || "";
+  renderDubRetry(result.id || "", retryable.length);
   dubCount.textContent =
     lines.length +
     (lines.length === 1 ? " line" : " lines") +
@@ -2792,7 +2811,7 @@ function showDub(result) {
       for (const issue of line.issues) {
         const badge = document.createElement("li");
         badge.className = "dub-issue";
-        badge.textContent = issue;
+        badge.textContent = dubIssueLabel(issue);
         labels.append(badge);
       }
       body.append(labels);
@@ -2835,6 +2854,77 @@ function showDub(result) {
     dubLines.append(item);
   }
   dubResult.hidden = false;
+}
+
+function renderDubRetry(dubId, count) {
+  dubFlaggedCount = count;
+  dubQc.hidden = false;
+  if (!dubRetry) {
+    return;
+  }
+  dubRetry.textContent = t("dub.qc.retryAll", "Retry flagged lines ({count})", { count });
+  dubRetry.disabled = !dubId || !count;
+  let reason = "";
+  if (!dubId) {
+    reason = t("dub.qc.noRun", "Dub a file first: the check has nothing to look at yet.");
+  } else if (!count) {
+    reason = t("dub.qc.nothing", "Nothing to retry: every line in this run came out clean.");
+  } else {
+    reason = t(
+      "dub.qc.why",
+      "Only the flagged lines are rendered again; the rest of the take stays as it is.",
+    );
+  }
+  dubRetry.title = reason;
+  if (dubRetryWhy) {
+    dubRetryWhy.textContent = reason;
+  }
+  if (dubPrev) {
+    dubPrev.hidden = !count;
+  }
+  if (dubNext) {
+    dubNext.hidden = !count;
+  }
+}
+
+function restDubQc() {
+  dubCurrentId = "";
+  renderDubRetry("", 0);
+  dubIssues.textContent = "";
+  dubPrev.disabled = true;
+  dubNext.disabled = true;
+}
+
+async function retryFlagged(button) {
+  const dubId = dubCurrentId;
+  if (!dubId) {
+    return;
+  }
+  button.disabled = true;
+  setDubStatus(t("dub.qc.retrying", "Rendering the flagged lines again…"));
+  try {
+    const response = await fetch(
+      "/dub/" + encodeURIComponent(dubId) + "/retry-flagged",
+      {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token },
+      },
+    );
+    const detail = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(
+        detail.error || t("dub.qc.retryFailed", "The flagged lines could not be rendered again."),
+      );
+    }
+    showDub(detail);
+    setDubStatus(t("dub.qc.retried", "The flagged lines were rendered again."));
+  } catch (failure) {
+    setDubStatus("");
+    showError(
+      failure.message || t("dub.qc.retryFailed", "The flagged lines could not be rendered again."),
+    );
+    renderDubRetry(dubId, dubFlaggedCount);
+  }
 }
 
 async function lineAction(action, dubId, lineId, button) {
@@ -2885,6 +2975,10 @@ function jumpIssue(direction) {
 }
 
 dubPrev.addEventListener("click", () => jumpIssue(-1));
+if (dubRetry) {
+  dubRetry.addEventListener("click", () => retryFlagged(dubRetry));
+}
+
 dubNext.addEventListener("click", () => jumpIssue(1));
 
 function fillDubTargets(project, chosen) {
@@ -3052,6 +3146,24 @@ function showProject(project) {
   }
   dubResult.hidden = false;
 }
+
+const DUB_ISSUES = {
+  "cut-short": ["dub.issue.cutShort", "cut short"],
+  "speed-capped": ["dub.issue.speedCapped", "at the speed limit"],
+  overlong: ["dub.issue.overlong", "overruns its cue"],
+  clipped: ["dub.issue.clipped", "past the end"],
+  unverified: ["dub.issue.unverified", "not checked"],
+  failed: ["dub.issue.failed", "failed"],
+  skipped: ["dub.issue.skipped", "skipped"],
+};
+
+function dubIssueLabel(code) {
+  const entry = DUB_ISSUES[code];
+  return entry ? t(entry[0], entry[1]) : code;
+}
+
+let dubCurrentId = "";
+let dubFlaggedCount = 0;
 
 const DUB_STATUS = {
   done: "dub.ready",
@@ -9858,5 +9970,7 @@ if (document.getElementById("tools-bench")) {
 if (document.getElementById("tools-soak")) {
   document.getElementById("tools-soak").addEventListener("click", () => runJob("soak", 20));
 }
+
+restDubQc();
 
 loadTools();

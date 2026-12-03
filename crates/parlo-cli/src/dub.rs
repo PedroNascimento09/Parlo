@@ -32,6 +32,16 @@ pub struct Line {
     pub skipped: bool,
     #[serde(default)]
     pub cached: bool,
+    #[serde(default = "one")]
+    pub tempo: f64,
+    #[serde(default)]
+    pub dropped: u32,
+    #[serde(default)]
+    pub capped: bool,
+}
+
+fn one() -> f64 {
+    1.0
 }
 
 #[derive(Deserialize)]

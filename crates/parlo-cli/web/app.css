@@ -7128,3 +7128,52 @@ body.nav-closed .masthead .rail a {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.dub-qc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--surface);
+}
+
+.dub-qc #dub-issues {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+#dub-retry-flagged:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+#dub-retry-flagged:disabled {
+  opacity: 0.5;
+}
+
+.dub-qc .dub-why {
+  flex: 1 1 280px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.dub-qc #dub-prev,
+.dub-qc #dub-next {
+  margin-left: 0;
+}
+
+.dub-qc #dub-next {
+  margin-left: auto;
+}

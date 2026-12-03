@@ -28,6 +28,9 @@ class Line:
     failure: str | None = None
     skipped: bool = False
     cached: bool = False
+    tempo: float = 1.0
+    dropped: int = 0
+    capped: bool = False
 
 
 @dataclass(frozen=True)
@@ -75,6 +78,9 @@ def line_document(line: Line) -> dict:
         "failure": line.failure,
         "skipped": line.skipped,
         "cached": line.cached,
+        "tempo": round(line.tempo, 3),
+        "dropped": line.dropped,
+        "capped": line.capped,
     }
 
 
@@ -95,6 +101,9 @@ def line_from_document(item: dict) -> Line:
         failure=item.get("failure"),
         skipped=bool(item.get("skipped")),
         cached=bool(item.get("cached")),
+        tempo=float(item.get("tempo", 1.0)),
+        dropped=int(item.get("dropped", 0)),
+        capped=bool(item.get("capped", False)),
     )
 
 

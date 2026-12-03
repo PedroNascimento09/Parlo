@@ -16,6 +16,10 @@ def inspect(line: Line, media: float) -> Line:
     if line.skipped:
         return replace(line, issues=("skipped", "unverified"))
     issues = []
+    if line.dropped > 0:
+        issues.append("cut-short")
+    if line.capped:
+        issues.append("speed-capped")
     slot = line.slot_end if line.slot_end is not None else line.end
     if line.end > slot + 0.02:
         issues.append("overlong")

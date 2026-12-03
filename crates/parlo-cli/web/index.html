@@ -1148,7 +1148,7 @@ try {
         <button id="dub-url-start" class="swap" type="submit" data-i18n="text.Dub this link">Dub this link</button>
       </div>
       <div class="dub-url-row">
-        <input id="dub-cookies" class="dub-input" type="text" placeholder="Cookies file for a sign-in (optional)" spellcheck="false" aria-label="Cookies file for a signed-in link">
+        <input id="dub-cookies" class="dub-input" type="text" placeholder="Cookies file for a sign-in (optional)" data-i18n-placeholder="text.Cookies file for a sign-in (optional)" spellcheck="false" aria-label="Cookies file for a signed-in link">
       </div>
       <p class="dub-url-hint" data-i18n="text.A public video page or a direct audio or video file. Only http and https links; the download happens on this machine. For a video behind a sign-in, export the browser cookies as a Netscape cookies.txt file and paste its path.">A public video page or a direct audio or video file. Only http and https links; the download happens on this machine. For a video behind a sign-in, export the browser cookies as a Netscape cookies.txt file and paste its path.</p>
     </form>
@@ -1182,7 +1182,7 @@ try {
       </span>
       <label class="dub-background" for="dub-background">
         <input id="dub-background" type="checkbox">
-        Keep music and background
+        <span data-i18n="text.Keep music and background">Keep music and background</span>
       </label>
     </div>
     <p class="progress dub-status" id="dub-status" aria-live="polite" hidden></p>
@@ -1191,16 +1191,18 @@ try {
       <p class="dub-cast-note" data-i18n="text.Give every speaker a voice. A line can override it below.">Give every speaker a voice. A line can override it below.</p>
       <div class="dub-cast-rows" id="dub-cast-rows"></div>
     </div>
+    <div class="dub-qc" id="dub-qc" hidden>
+      <span id="dub-issues"></span>
+      <button id="dub-retry-flagged" class="swap" type="button" disabled>Retry flagged lines</button>
+      <span class="dub-why" id="dub-retry-why"></span>
+      <button id="dub-prev" class="swap" type="button" data-i18n="text.Previous issue">Previous issue</button>
+      <button id="dub-next" class="swap" type="button" data-i18n="text.Next issue">Next issue</button>
+    </div>
     <div class="dub-result" id="dub-result" hidden>
       <a id="dub-download" class="dub-download" href="#" download data-i18n="text.Download the dubbed file">Download the dubbed file</a>
       <p class="dub-count" id="dub-count"></p>
       <p class="dub-separation" id="dub-separation" hidden></p>
       <div class="dub-exports" id="dub-exports" hidden></div>
-      <div class="dub-qc" id="dub-qc" hidden>
-        <span id="dub-issues"></span>
-        <button id="dub-prev" class="swap" type="button" data-i18n="text.Previous issue">Previous issue</button>
-        <button id="dub-next" class="swap" type="button" data-i18n="text.Next issue">Next issue</button>
-      </div>
       <ol class="dub-lines" id="dub-lines" aria-label="Translated lines"></ol>
     </div>
   </section>

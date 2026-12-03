@@ -10,6 +10,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A dub run now says which lines came out wrong. The report marks a line the fitter had to cut short and a line pinned at the fastest speed, read from the timing Parlo already records while it renders, so judging a take costs no second pass and no guesswork.
+- One button renders the flagged lines again. **Retry flagged lines (n)** under the Dub page re-renders only those lines from the existing run and updates the report in place, and it stays off with the reason written beside it when there is no run or nothing to retry.
+- The quality labels speak every language Parlo ships. The issue names, the retry action, its three reasons and the menu's accessible name exist in all 21 locales, so a Portuguese or Japanese window no longer falls back to English there.
 - Every page says its name when you arrive. A polite live region carries the visible heading of the page and the main region takes the focus, so a screen reader reports where the navigation landed instead of leaving the cursor on the link.
 - Dictation drops the recogniser's loops. A word said six times in a row, or a syllable repeated without spaces, is written once; anything shorter or ordinary is left exactly as it was.
 - The catalogue says why a model cannot be downloaded. The button carries the reason, and a model that would not fit on this disk stays off with the numbers in its tooltip, instead of starting a download that fails halfway.
@@ -18,6 +21,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The dubbing check sits below the controls instead of inside the result, so it is on screen before the first run and can say why it cannot be used yet.
 - The menu buttons say what they do. Open and close have their own accessible names, `aria-controls` points at the tree, and with the drawer open the page behind it leaves the tab order until it closes.
 - Every stored preference survives a locked profile. Route, theme, style, microphone state and the guide flag go through one guarded write, so a browser that blocks storage no longer breaks navigation.
 - The catalogue search keeps what you typed when you move to another tab and come back, and it says so when nothing matches instead of showing an empty grid.
@@ -59,6 +63,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- The menu button names itself in the chosen language. Its label is written again once the translations arrive, so the drawer is no longer called "Open the menu" in a Portuguese window, and "Keep music and background" and the cookies hint are translated too.
+- The retry count reads **Retry flagged lines (1)** instead of "Retry 1 flagged lines", and the summary reads **Lines to check: 1**, so one flagged line no longer drags a plural with it.
 - Opening the window on Settings, Library or Meetings no longer leaves the page empty. A microphone variable was read before it existed, which stopped the script at startup and left the checkboxes unticked, the name blank and the device list missing; the state now exists before the first route runs, and a test keeps that order.
 - A deep link no longer hides the tab strip behind the header. The browser anchors the page to `#settings` before the script settles, which scrolled the tabs under the masthead; the window turns off scroll restoration and returns to the top when the section changes.
 - A microphone that never starts no longer freezes Parlo. Windows can refuse to open a capture stream at all, and every command that records waited forever with no message and no way out; opening the stream now has five seconds before it reports that the microphone did not start, so `parlo record`, `parlo listen`, `parlo captions` and the window's own recorder stay usable.
