@@ -216,6 +216,27 @@ pub fn command(args: &[String]) -> Result<(), String> {
     let root = crate::config::data_root();
     match args.first().map(String::as_str) {
         Some("design") => create(&root, &args[1..]),
+        Some("record") => record(&root, &args[1..]),
+        Some("check") => {
+            let path = args
+                .get(1)
+                .ok_or("name the recording to check, as parlo voice check ana.wav")?;
+            let report = crate::profiles::check(Path::new(path))?;
+            println!("{}", report.line());
+            Ok(())
+        }
+        Some("profiles") => list_profiles(&root),
+        Some("forget") => {
+            let name = args
+                .get(1)
+                .ok_or("name the profile to forget, as parlo voice forget \"Ana\"")?;
+            let profile = crate::profiles::forget(&root, name)?;
+            println!(
+                "forgot the voice profile \"{}\" and deleted its reference",
+                profile.name
+            );
+            Ok(())
+        }
         Some("presets") => list(&root),
         Some("remove") => {
             let name = args
@@ -280,7 +301,7 @@ fn create(root: &Path, args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-fn record(root: &Path, args: &[&str]) -> Result<(), String> {
+fn record(root: &Path, args: &[String]) -> Result<(), String> {
     let mut reference = None;
     let mut name = String::new();
     let mut language = crate::config::load().to;
@@ -290,7 +311,7 @@ fn record(root: &Path, args: &[&str]) -> Result<(), String> {
     let mut portrait = None;
     let mut index = 0;
     while index < args.len() {
-        let argument = args[index];
+        let argument = args[index].as_str();
         match argument {
             "--name" | "--language" | "--transcript" | "--licence" | "--consent"
             | "--portrait" => {
@@ -298,12 +319,12 @@ fn record(root: &Path, args: &[&str]) -> Result<(), String> {
                     .get(index + 1)
                     .ok_or_else(|| format!("{argument} needs a value"))?;
                 match argument {
-                    "--name" => name = value.to_string(),
-                    "--language" => language = value.to_string(),
-                    "--transcript" => transcript = value.to_string(),
-                    "--licence" => licence = value.to_string(),
-                    "--consent" => consent = value.to_string(),
-                    _ => portrait = Some(value.to_string()),
+                    "--name" => name = value.clone(),
+                    "--language" => language = value.clone(),
+                    "--transcript" => transcript = value.clone(),
+                    "--licence" => licence = value.clone(),
+                    "--consent" => consent = value.clone(),
+                    _ => portrait = Some(value.clone()),
                 }
                 index += 2;
             }
@@ -318,6 +339,7 @@ fn record(root: &Path, args: &[&str]) -> Result<(), String> {
                 }
                 reference = Some(other.to_string());
                 index += 1;
+
             }
         }
     }
@@ -330,18 +352,23 @@ fn record(root: &Path, args: &[&str]) -> Result<(), String> {
     let profile = crate::profiles::create(
         root,
         Path::new(&reference),
-        &name,
-        &language,
-        &transcript,
-        &licence,
-        &consent,
         portrait.as_deref().map(Path::new),
+        &crate::profiles::Draft {
+            name,
+            language,
+            transcript,
+            licence,
+            consent,
+        },
     )?;
     println!(
         "saved \"{}\" for {}, {:.1} s of reference at {} Hz",
         profile.name, profile.language, profile.seconds, profile.rate
     );
-    println!("the reference is kept in {} and the consent is written with it", profile.id);
+    println!(
+        "the reference is kept in {} and the consent is written with it",
+        profile.id
+    );
     Ok(())
 }
 

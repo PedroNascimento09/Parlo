@@ -10,6 +10,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `parlo voice record` keeps a voice profile from a recording instead of a
+  database: the reference is measured before it is saved (one channel, 16 to
+  48 kHz, 10 to 30 seconds, no more than 1% of samples at full scale, no gap
+  over 2 seconds, speech in at least half the frames) and a rejection says which
+  check failed and what it measured. `parlo voice check`, `parlo voice profiles`
+  and `parlo voice forget` go with it, and a profile carries its transcript, its
+  licence and the consent of the person who recorded it.
+
 - A voice can start from words. `parlo voice design "Warm Ana" --language pt
   --age older --pace slow` picks a declared voice for the language, sets the
   pace this build can honour, and keeps the words beside it; `parlo voice
