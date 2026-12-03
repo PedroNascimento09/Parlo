@@ -377,6 +377,40 @@ can only speak through one hardcoded Piper voice.
 Done when: a person records a sample, saves a profile, hears it read a sentence
 in the app, exports it marked synthetic, and deletes it, all offline.
 
+### P4 status, 3 December 2026
+
+Done on this machine:
+
+- Profiles with a consent record, an optional encrypted sample, an export
+  marked synthetic, an import that refuses a revoked voice, and a deletion that
+  takes the sample with it (`crates/parlo_core/src/voice.rs`,
+  `crates/parlo-cli/src/voicefile.rs`).
+- Design from words, the part that can be honest without a design engine: age,
+  gender, pace, timbre and an optional accent, each with a fixed vocabulary and
+  a refusal that names the values it accepts. The mapper picks a declared voice
+  for the language, turns the pace into a speed, and stores the words beside the
+  pair; a language nothing reads is refused with the list of languages that are.
+- `parlo voice design "Warm Ana" --language pt --age older --pace slow` keeps
+  the preset in `voice-presets.json` under the data folder, `parlo voice
+  presets` lists it and `parlo voice remove` drops it. A duplicate name is
+  refused whatever its case, and a file that cannot be read is named instead of
+  being replaced.
+- The note the command prints separates what was designed from what was written
+  down: the pace and the voice are real, the timbre is not, because no engine in
+  this build turns words into a timbre.
+
+Still open in this phase:
+
+- The cloning engine, and with it the profile that can speak. Until one is
+  measured here, a profile keeps a consent record and a sample and cannot read a
+  sentence.
+- The seed, the divergence flag and the locked take the reference keeps around a
+  design: they mean nothing until an engine renders a design, so they wait for
+  it.
+- The gallery: search, favourites and a preview beside the built-in voices, and
+  every surface listing a preset.
+
+
 ## P5. Dubbing depth
 
 Parlo already has cast, five timing modes, background keep, QC and retry. What

@@ -25,6 +25,8 @@ mod compare;
 mod config;
 mod config_cmd;
 mod decisions;
+mod design;
+mod profiles;
 mod devices;
 mod diarize;
 mod dictate;
@@ -106,6 +108,7 @@ fn main() -> ExitCode {
         Some("serve") => serve_command(&args[1..]),
         Some("soak") => soak::command(&args[1..]),
         Some("pronounce") => pronounce::command(&args[1..]),
+        Some("voice") => design::command(&args[1..]),
         Some("undo") => undo_command(),
         Some("autostart") => autostart_cmd::command(&args[1..]),
         Some("update") => update_command(&args[1..]),
@@ -150,6 +153,12 @@ fn print_help() {
     );
     println!(
         "  pronounce [word] [--text TEXT]   show how a name is spoken before the engine says it"
+    );
+    println!(
+        "  voice record|check|profiles|forget  keep a voice from a recording, measure one, list them, delete one"
+    );
+    println!(
+        "  voice design|presets|remove      keep a starting voice from words, list it, or remove it"
     );
     println!("  undo                               take back what the last dictation wrote");
     println!("  autostart [on|off]                 start Parlo when you sign in");

@@ -10,6 +10,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A voice can start from words. `parlo voice design "Warm Ana" --language pt
+  --age older --pace slow` picks a declared voice for the language, sets the
+  pace this build can honour, and keeps the words beside it; `parlo voice
+  presets` lists them and `parlo voice remove` drops one. The note it prints
+  says what was designed and what was only written down, because no engine here
+  turns words into a timbre.
+
 - The speech engines stay inside the memory the machine reports. An engine idle
   for 30 minutes is released, and when the engine about to speak would not fit
   beside the ones already loaded on its device, the one used longest ago goes

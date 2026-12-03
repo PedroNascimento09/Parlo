@@ -1,0 +1,491 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+use crate::registry;
+
+pub const AXES: &str = "age, gender, pace and timbre";
+
+const AGES: &[&str] = &["young", "adult", "older"];
+const GENDERS: &[&str] = &["low", "middle", "high"];
+const PACES: &[&str] = &["slow", "steady", "brisk"];
+const TIMBRES: &[&str] = &["warm", "clear", "bright"];
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Words {
+    pub age: String,
+    pub gender: String,
+    pub pace: String,
+    pub timbre: String,
+    #[serde(default)]
+    pub accent: String,
+}
+
+impl Default for Words {
+    fn default() -> Self {
+        Words {
+            age: "adult".to_string(),
+            gender: "middle".to_string(),
+            pace: "steady".to_string(),
+            timbre: "clear".to_string(),
+            accent: String::new(),
+        }
+    }
+}
+
+impl Words {
+    pub fn set(&mut self, axis: &str, value: &str) -> Result<(), String> {
+        let value = value.trim().to_ascii_lowercase();
+        if axis == "accent" {
+            if value.is_empty() {
+                return Err("accent cannot be empty".to_string());
+            }
+            self.accent = value;
+            return Ok(());
+        }
+        let (slot, allowed) = match axis {
+            "age" => (&mut self.age, AGES),
+            "gender" => (&mut self.gender, GENDERS),
+            "pace" => (&mut self.pace, PACES),
+            "timbre" => (&mut self.timbre, TIMBRES),
+            _ => {
+                return Err(format!(
+                    "there is no {axis} to choose; the words are {AXES} and accent"
+                ))
+            }
+        };
+        if !allowed.contains(&value.as_str()) {
+            return Err(format!(
+                "{axis} is one of {}, not \"{value}\"",
+                allowed.join(", ")
+            ));
+        }
+        *slot = value;
+        Ok(())
+    }
+
+    pub fn speed(&self) -> f32 {
+        match self.pace.as_str() {
+            "slow" => 0.85,
+            "brisk" => 1.15,
+            _ => 1.0,
+        }
+    }
+
+    pub fn label(&self) -> String {
+        let mut label = format!("{} {} {} voice", self.age, self.timbre, self.gender);
+        if !self.accent.is_empty() {
+            label.push_str(&format!(" with a {} accent", self.accent));
+        }
+        label
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Preset {
+    pub name: String,
+    pub language: String,
+    pub engine: String,
+    pub voice: String,
+    pub speed: f32,
+    pub words: Words,
+}
+
+pub fn design(name: &str, language: &str, words: &Words) -> Result<Preset, String> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 40 {
+        return Err("a preset needs a name between 1 and 40 characters".to_string());
+    }
+    let language = language.trim().to_ascii_lowercase().replace('_', "-");
+    let (engine, voice) = voice_for(&language)?;
+    Ok(Preset {
+        name: name.to_string(),
+        language,
+        engine: engine.to_string(),
+        voice: voice.to_string(),
+        speed: words.speed(),
+        words: words.clone(),
+    })
+}
+
+pub fn note(preset: &Preset) -> String {
+    format!(
+        "This build sets the pace ({:.2}) and picks {} {} for {}. The {} is written down, not designed: no engine here turns words into a timbre, so the voice sounds as it already does.",
+        preset.speed,
+        preset.engine,
+        preset.voice,
+        preset.language,
+        preset.words.label()
+    )
+}
+
+fn base(language: &str) -> &str {
+    language.split('-').next().unwrap_or("")
+}
+
+fn voice_for(language: &str) -> Result<(&'static str, &'static str), String> {
+    let code = base(language);
+    let mut read: Vec<&'static str> = Vec::new();
+    for engine in registry::SYNTHESIS {
+        if registry::flag_for(engine.id).is_some() && !registry::enabled(engine) {
+            continue;
+        }
+        for id in engine.voices {
+            let Some(model) = registry::MODELS.iter().find(|model| model.id == *id) else {
+                continue;
+            };
+            for tag in model.languages {
+                if !read.contains(tag) {
+                    read.push(tag);
+                }
+            }
+            if model.languages.contains(&code) {
+                return Ok((engine.id, id));
+            }
+        }
+    }
+    read.sort_unstable();
+    Err(format!(
+        "no voice in this build reads {language}; it reads {}",
+        read.join(", ")
+    ))
+}
+
+pub fn path(root: &Path) -> PathBuf {
+    root.join("voice-presets.json")
+}
+
+pub fn load(root: &Path) -> Result<Vec<Preset>, String> {
+    let file = path(root);
+    if !file.is_file() {
+        return Ok(Vec::new());
+    }
+    let text = fs::read_to_string(&file)
+        .map_err(|error| format!("cannot read {}: {error}", file.display()))?;
+    let mut presets: Vec<Preset> = serde_json::from_str(&text).map_err(|_| {
+        format!(
+            "{} is not a readable preset file; move it away and design again",
+            file.display()
+        )
+    })?;
+    presets.sort_by_key(|preset| preset.name.to_lowercase());
+    Ok(presets)
+}
+
+pub fn keep(root: &Path, preset: &Preset) -> Result<(), String> {
+    let mut presets = load(root)?;
+    if presets
+        .iter()
+        .any(|item| item.name.to_lowercase() == preset.name.to_lowercase())
+    {
+        return Err(format!(
+            "\"{}\" is already a preset; remove it first or pick another name",
+            preset.name
+        ));
+    }
+    presets.push(preset.clone());
+    write(root, &presets)
+}
+
+pub fn remove(root: &Path, name: &str) -> Result<(), String> {
+    let name = name.trim();
+    let mut presets = load(root)?;
+    let before = presets.len();
+    presets.retain(|item| item.name.to_lowercase() != name.to_lowercase());
+    if presets.len() == before {
+        return Err(format!("there is no preset called \"{name}\""));
+    }
+    write(root, &presets)
+}
+
+fn write(root: &Path, presets: &[Preset]) -> Result<(), String> {
+    fs::create_dir_all(root)
+        .map_err(|error| format!("cannot create {}: {error}", root.display()))?;
+    let file = path(root);
+    let temporary = file.with_extension("json.tmp");
+    let text = serde_json::to_string_pretty(presets)
+        .map_err(|error| format!("cannot write the presets: {error}"))?;
+    fs::write(&temporary, text)
+        .map_err(|error| format!("cannot write {}: {error}", temporary.display()))?;
+    fs::rename(&temporary, &file)
+        .map_err(|error| format!("cannot keep {}: {error}", file.display()))
+}
+
+pub fn command(args: &[String]) -> Result<(), String> {
+    let root = crate::config::data_root();
+    match args.first().map(String::as_str) {
+        Some("design") => create(&root, &args[1..]),
+        Some("presets") => list(&root),
+        Some("remove") => {
+            let name = args
+                .get(1)
+                .ok_or("name the preset to remove, as parlo voice remove \"Warm Ana\"")?;
+            remove(&root, name.as_str())?;
+            println!("removed the preset \"{}\"", name.trim());
+            Ok(())
+        }
+        Some(other) => Err(format!(
+            "there is no voice {other} command; it offers record, check, profiles, forget, design, presets and remove"
+        )),
+        None => Err(
+            "say what to do with a voice: parlo voice record ana.wav --name Ana, parlo voice profiles, or parlo voice design \"Warm Ana\" --language pt"
+                .to_string(),
+        ),
+    }
+}
+
+fn create(root: &Path, args: &[String]) -> Result<(), String> {
+    let mut name = String::new();
+    let mut language = crate::config::load().to;
+    let mut words = Words::default();
+    let mut index = 0;
+    while index < args.len() {
+        let argument = args[index].as_str();
+        match argument {
+            "--language" | "--age" | "--gender" | "--pace" | "--timbre" | "--accent" => {
+                let value = args
+                    .get(index + 1)
+                    .ok_or_else(|| format!("{argument} needs a value"))?;
+                if argument == "--language" {
+                    language = value.clone();
+                } else {
+                    words.set(&argument[2..], value.as_str())?;
+                }
+                index += 2;
+            }
+            other if other.starts_with("--") => {
+                return Err(format!(
+                    "there is no {other} flag; design takes --language, --age, --gender, --pace, --timbre and --accent"
+                ))
+            }
+            other => {
+                if !name.is_empty() {
+                    return Err(format!(
+                        "a preset takes one name, and it already has \"{name}\""
+                    ));
+                }
+                name = other.to_string();
+                index += 1;
+            }
+        }
+    }
+    let preset = design(&name, &language, &words)?;
+    keep(root, &preset)?;
+    println!(
+        "{} for {}, at {:.2} speed through {} {}",
+        preset.name, preset.language, preset.speed, preset.engine, preset.voice
+    );
+    println!("{}", note(&preset));
+    Ok(())
+}
+
+fn record(root: &Path, args: &[&str]) -> Result<(), String> {
+    let mut reference = None;
+    let mut name = String::new();
+    let mut language = crate::config::load().to;
+    let mut transcript = String::new();
+    let mut licence = String::new();
+    let mut consent = String::new();
+    let mut portrait = None;
+    let mut index = 0;
+    while index < args.len() {
+        let argument = args[index];
+        match argument {
+            "--name" | "--language" | "--transcript" | "--licence" | "--consent"
+            | "--portrait" => {
+                let value = args
+                    .get(index + 1)
+                    .ok_or_else(|| format!("{argument} needs a value"))?;
+                match argument {
+                    "--name" => name = value.to_string(),
+                    "--language" => language = value.to_string(),
+                    "--transcript" => transcript = value.to_string(),
+                    "--licence" => licence = value.to_string(),
+                    "--consent" => consent = value.to_string(),
+                    _ => portrait = Some(value.to_string()),
+                }
+                index += 2;
+            }
+            other if other.starts_with("--") => {
+                return Err(format!(
+                    "there is no {other} flag; record takes --name, --language, --transcript, --licence, --consent and --portrait"
+                ))
+            }
+            other => {
+                if reference.is_some() {
+                    return Err("a profile takes one recording".to_string());
+                }
+                reference = Some(other.to_string());
+                index += 1;
+            }
+        }
+    }
+    let reference = reference.ok_or(
+        "name the recording, as parlo voice record ana.wav --name Ana --transcript \"what it says\" --licence \"recorded by me\" --consent \"I agree\"",
+    )?;
+    if name.trim().is_empty() {
+        return Err("--name says what to call the profile".to_string());
+    }
+    let profile = crate::profiles::create(
+        root,
+        Path::new(&reference),
+        &name,
+        &language,
+        &transcript,
+        &licence,
+        &consent,
+        portrait.as_deref().map(Path::new),
+    )?;
+    println!(
+        "saved \"{}\" for {}, {:.1} s of reference at {} Hz",
+        profile.name, profile.language, profile.seconds, profile.rate
+    );
+    println!("the reference is kept in {} and the consent is written with it", profile.id);
+    Ok(())
+}
+
+fn list_profiles(root: &Path) -> Result<(), String> {
+    let profiles = crate::profiles::load(root)?;
+    if profiles.is_empty() {
+        println!(
+            "no voice profiles yet; parlo voice record ana.wav --name Ana --transcript \"what it says\" --licence \"recorded by me\" --consent \"I agree\" makes one"
+        );
+        return Ok(());
+    }
+    for profile in profiles {
+        println!(
+            "{} for {}, {:.1} s of reference at {} Hz",
+            profile.name, profile.language, profile.seconds, profile.rate
+        );
+    }
+    Ok(())
+}
+
+fn list(root: &Path) -> Result<(), String> {
+    let presets = load(root)?;
+    if presets.is_empty() {
+        println!("no voice presets yet; parlo voice design \"Warm Ana\" --language pt makes one");
+        return Ok(());
+    }
+    for preset in presets {
+        println!(
+            "{} for {}, {:.2} speed, {} {}",
+            preset.name, preset.language, preset.speed, preset.engine, preset.voice
+        );
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn scratch(name: &str) -> PathBuf {
+        let folder =
+            std::env::temp_dir().join(format!("parlo-design-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        fs::create_dir_all(&folder).unwrap();
+        folder
+    }
+
+    fn words(pairs: &[(&str, &str)]) -> Words {
+        let mut words = Words::default();
+        for (axis, value) in pairs {
+            words.set(axis, value).unwrap();
+        }
+        words
+    }
+
+    #[test]
+    fn the_pace_becomes_a_speed_every_engine_can_honour() {
+        assert_eq!(words(&[("pace", "slow")]).speed(), 0.85);
+        assert_eq!(words(&[("pace", "brisk")]).speed(), 1.15);
+        assert_eq!(Words::default().speed(), 1.0);
+    }
+
+    #[test]
+    fn a_value_outside_the_words_names_the_ones_it_accepts() {
+        let mut words = Words::default();
+        let refused = words.set("age", "ancient").unwrap_err();
+        assert!(refused.contains("young, adult, older"), "{refused}");
+        let refused = words.set("volume", "loud").unwrap_err();
+        assert!(
+            refused.contains("age, gender, pace and timbre"),
+            "{refused}"
+        );
+    }
+
+    #[test]
+    fn a_language_nothing_reads_names_the_languages_that_are_read() {
+        let refused = design("Mine", "tlh", &Words::default()).unwrap_err();
+        assert!(
+            refused.contains("It reads") || refused.contains("it reads"),
+            "{refused}"
+        );
+        assert!(refused.contains("pt"), "{refused}");
+    }
+
+    #[test]
+    fn a_design_picks_a_real_voice_and_says_what_it_did_not_design() {
+        let preset = design(
+            "Warm Ana",
+            "pt_PT",
+            &words(&[("age", "older"), ("timbre", "warm")]),
+        )
+        .unwrap();
+        assert_eq!(preset.language, "pt-pt");
+        assert_eq!(preset.voice, "voice-pt");
+        assert_eq!(preset.engine, "piper");
+        let note = note(&preset);
+        assert!(
+            note.contains("no engine here turns words into a timbre"),
+            "{note}"
+        );
+        assert!(note.contains("older warm middle voice"), "{note}");
+    }
+
+    #[test]
+    fn a_preset_is_saved_listed_and_removed() {
+        let root = scratch("keep");
+        let preset = design("Warm Ana", "pt", &Words::default()).unwrap();
+        keep(&root, &preset).unwrap();
+        assert_eq!(load(&root).unwrap(), vec![preset.clone()]);
+        remove(&root, "warm ana").unwrap();
+        assert!(load(&root).unwrap().is_empty());
+        assert!(remove(&root, "warm ana").is_err());
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn the_same_name_twice_is_refused_whatever_its_case() {
+        let root = scratch("duplicate");
+        let preset = design("Warm Ana", "pt", &Words::default()).unwrap();
+        keep(&root, &preset).unwrap();
+        let refused = keep(&root, &preset).unwrap_err();
+        assert!(refused.contains("already a preset"), "{refused}");
+        let mut other = preset.clone();
+        other.name = "warm ana".to_string();
+        assert!(keep(&root, &other).is_err());
+        assert_eq!(load(&root).unwrap().len(), 1);
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_corrupt_file_is_named_instead_of_overwritten() {
+        let root = scratch("corrupt");
+        fs::write(path(&root), b"not json").unwrap();
+        let refused = load(&root).unwrap_err();
+        assert!(refused.contains("not a readable preset file"), "{refused}");
+        assert!(keep(&root, &design("Mine", "pt", &Words::default()).unwrap()).is_err());
+        assert_eq!(fs::read_to_string(path(&root)).unwrap(), "not json");
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn no_file_yet_is_no_preset_yet() {
+        let root = scratch("empty");
+        assert!(load(&root).unwrap().is_empty());
+        fs::remove_dir_all(&root).unwrap();
+    }
+}
