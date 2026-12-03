@@ -304,6 +304,71 @@ fn state_of(model: &Model, lifecycle: &Lifecycle, pair: &str, working: bool) -> 
     }
 }
 
+fn engine_rows(models: &[Model]) -> Vec<serde_json::Value> {
+    crate::registry::SYNTHESIS
+        .iter()
+        .map(|engine| {
+            let voices: Vec<serde_json::Value> = engine
+                .voices
+                .iter()
+                .filter_map(|voice| crate::registry::model(voice))
+                .map(|spec| {
+                    let installed = models
+                        .iter()
+                        .any(|model| model.id == spec.id && model.installed);
+                    serde_json::json!({
+                        "id": spec.id,
+                        "name": spec.name,
+                        "languages": spec.languages,
+                        "bytes": spec.bytes,
+                        "installed": installed,
+                    })
+                })
+                .collect();
+            let installed = voices
+                .iter()
+                .filter(|voice| voice["installed"] == true)
+                .count();
+            let mut languages: Vec<&str> = voices
+                .iter()
+                .filter_map(|voice| voice["languages"].as_array())
+                .flatten()
+                .filter_map(|language| language.as_str())
+                .collect();
+            languages.sort_unstable();
+            languages.dedup();
+            serde_json::json!({
+                "id": engine.id,
+                "name": engine.name,
+                "licence": engine.licence,
+                "commercial": engine.commercial,
+                "devices": engine.devices,
+                "protocol": engine.protocol,
+                "installed": installed,
+                "total": voices.len(),
+                "bytes": engine
+                    .voices
+                    .iter()
+                    .filter_map(|voice| crate::registry::model(voice))
+                    .map(|spec| spec.bytes)
+                    .sum::<u64>(),
+                "installed_bytes": models
+                    .iter()
+                    .filter(|model| model.installed && engine.voices.contains(&model.id))
+                    .map(|model| model.bytes)
+                    .sum::<u64>(),
+                "languages": languages,
+                "state": match installed {
+                    0 => "missing",
+                    count if count == voices.len() => "installed",
+                    _ => "partial",
+                },
+                "voices": voices,
+            })
+        })
+        .collect()
+}
+
 pub fn as_json(models: &[Model], lifecycle: &Lifecycle, pair: &str, working: bool) -> String {
     let machine = device::profile();
     let described = machine.describe();
@@ -327,6 +392,7 @@ pub fn as_json(models: &[Model], lifecycle: &Lifecycle, pair: &str, working: boo
                 "bytes": model.bytes,
                 "licence": crate::registry::model(model.id).map(|spec| spec.licence).unwrap_or_default(),
                 "reason": reason_for(model, &described),
+                "engine": crate::registry::engine_of(model.id).map(|engine| engine.id),
                 "quality": quality_for(model),
                 "previous": has_previous(model.id),
             })
@@ -334,6 +400,7 @@ pub fn as_json(models: &[Model], lifecycle: &Lifecycle, pair: &str, working: boo
         .collect();
     serde_json::json!({
         "models": rows,
+        "engines": engine_rows(models),
         "ready": ready(models),
         "dictation": dictation_ready(models),
         "downloading": downloading(models),

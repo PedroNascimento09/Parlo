@@ -1211,6 +1211,35 @@ function describeLifecycle(model) {
   return parts.join(", ");
 }
 
+function engineGroup(engine) {
+  const group = document.createElement("li");
+  group.className = "models-engine";
+  const head = document.createElement("div");
+  head.className = "models-engine-head";
+  const title = document.createElement("span");
+  title.className = "models-name models-engine-name";
+  const label = document.createElement("span");
+  label.className = "models-name-label";
+  label.textContent = engine.name || engine.id;
+  const count = document.createElement("span");
+  count.className = "models-kind";
+  count.textContent = t("models.installed", "{count} installed · {size}", {
+    count: engine.installed + " / " + engine.total,
+    size: formatSize(engine.bytes),
+  });
+  title.append(label, count);
+  const licence = document.createElement("span");
+  licence.className = "models-kind models-licence";
+  licence.textContent = [engine.licence, (engine.languages || []).join(", ")]
+    .filter(Boolean)
+    .join(" · ");
+  head.append(title, licence);
+  const voices = document.createElement("ul");
+  voices.className = "models-voices";
+  group.append(head, voices);
+  return { group, voices };
+}
+
 function describeModels(state) {
   modelState = state;
   modelsCancel.hidden = !state.downloading;
@@ -1219,6 +1248,7 @@ function describeModels(state) {
     modelsFolder.dataset.filled = "1";
   }
   modelsList.replaceChildren();
+  const groups = new Map();
   for (const model of state.models || []) {
     const row = document.createElement("li");
     row.className = "models-row";
@@ -1352,7 +1382,15 @@ function describeModels(state) {
     actions.append(action);
 
     row.append(name, fact, actions);
-    modelsList.append(row);
+    if (model.engine && !groups.has(model.engine)) {
+      const engine = (state.engines || []).find((entry) => entry.id === model.engine);
+      if (engine) {
+        const grouped = engineGroup(engine);
+        modelsList.append(grouped.group);
+        groups.set(model.engine, grouped.voices);
+      }
+    }
+    (groups.get(model.engine) || modelsList).append(row);
   }
   modelsBox.hidden = false;
 

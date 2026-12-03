@@ -158,9 +158,15 @@ Done on this machine:
 - Tests: 514 in `parlo-cli` with seven new for the engine lifecycle, and the
   `parlo-core` suite green.
 
-Still open in this phase: the Models page rows per engine, `(engine, voice)`
-resolution in dub lines, story cast and audiobook, the restart with backoff, and
-the licence gate in `parlo doctor`.
+Done on 3 December 2026 for the Models page: `/models` carries one entry per
+synthesis engine with its licence, devices, protocol, languages, the voices
+installed out of the voices it declares and the size the whole engine weighs,
+the page opens a heading per engine and puts each voice row under it with its
+own install, remove, load and policy, and `engine_rows` fails when a declared
+voice is missing from its engine.
+
+Still open in this phase: `(engine, voice)` resolution in dub lines, story cast
+and audiobook, the restart with backoff, and the licence gate in `parlo doctor`.
 
 What P1 unblocks: P2 can add an engine as an adapter plus a manifest, because
 the process boundary, the protocol, the registry entry and the fake engine

@@ -1004,6 +1004,12 @@ pub fn model(id: &str) -> Option<&'static ModelSpec> {
     MODELS.iter().find(|spec| spec.id == id)
 }
 
+pub fn engine_of(voice: &str) -> Option<&'static SynthSpec> {
+    SYNTHESIS
+        .iter()
+        .find(|engine| engine.voices.contains(&voice))
+}
+
 pub fn voice_file(language: &str) -> Option<(&'static str, &'static str)> {
     MODELS
         .iter()

@@ -24,6 +24,48 @@ fn every_offered_language_has_a_shipped_pack() {
     }
 }
 
+#[test]
+fn every_voice_model_is_listed_under_the_engine_that_offers_it() {
+    let models = vec![
+        Model {
+            id: "voice-pt",
+            name: "Portuguese voice".into(),
+            kind: "voice",
+            feature: "Read aloud",
+            installed: true,
+            bytes: 63,
+        },
+        Model {
+            id: "voice-de",
+            name: "German voice".into(),
+            kind: "voice",
+            feature: "Read aloud",
+            installed: false,
+            bytes: 0,
+        },
+    ];
+    let rows = engine_rows(&models);
+    let listed: usize = rows
+        .iter()
+        .map(|row| row["voices"].as_array().map(Vec::len).unwrap_or(0))
+        .sum();
+    let declared = crate::registry::MODELS
+        .iter()
+        .filter(|spec| spec.kind == "voice")
+        .count();
+    assert_eq!(listed, declared);
+    let piper = rows
+        .iter()
+        .find(|row| row["id"] == "piper")
+        .expect("the piper engine");
+    assert_eq!(piper["state"], "partial");
+    assert_eq!(piper["installed"], 1);
+    assert_eq!(piper["total"], declared);
+    assert!(piper["bytes"].as_u64().unwrap_or(0) > 0);
+    assert!(piper["languages"].as_array().map(Vec::len).unwrap_or(0) > 1);
+    assert!(!piper["licence"].as_str().unwrap_or("").is_empty());
+}
+
 fn held(units: &[&str]) -> Vec<UnitState> {
     units
         .iter()

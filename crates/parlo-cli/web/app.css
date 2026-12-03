@@ -1573,6 +1573,32 @@ textarea.field-input {
   overflow-wrap: anywhere;
 }
 
+.models-engine {
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.models-engine-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.models-engine-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.models-voices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .models-name-line {
   display: flex;
   flex-wrap: wrap;

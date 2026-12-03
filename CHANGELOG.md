@@ -38,6 +38,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The Models page is grouped by engine. Each engine is a heading with its
+  runtime licence, its languages, the voices installed out of the voices it
+  declares and the size of the whole set, and its voices sit under it, so a
+  person choosing a voice for another language reads one section instead of
+  nineteen rows in a flat list.
+
 - The Dub page speaks the chosen language. The status while a file renders, the elapsed clock, the completion sentence, the line and project actions, the cue editor's fields, the summary under the result and the errors the page raises itself now come from the dictionary in all 21 locales instead of English literals in the script; only the transcript being dubbed stays in its own language.
 - The dubbing check sits below the controls instead of inside the result, so it is on screen before the first run and can say why it cannot be used yet.
 - The menu buttons say what they do. Open and close have their own accessible names, `aria-controls` points at the tree, and with the drawer open the page behind it leaves the tab order until it closes.
