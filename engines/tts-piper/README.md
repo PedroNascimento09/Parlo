@@ -32,16 +32,7 @@ Each voice has its own terms, published by its author. The catalogue records the
 
 ## Protocol
 
-One JSON object per line on stdin and stdout.
-
-```json
-{"op": "hello"}
-{"op": "hello", "engine": "piper", "available": true}
-
-{"op": "synthesize", "text": "bom dia", "length_scale": 0.9}
-{"op": "synthesized", "pcm16": "<base64 little endian pcm16>", "sample_rate": 22050}
-
-`length_scale` is optional and must be between 0.5 and 2.0. Values below 1 speak faster; values above 1 speak slower.
-```
-
-An error answers `{"op": "error", "error": "..."}` and the process stays alive.
+One JSON object per line on stdin and stdout, with `hello`, `speak`, `cancel`
+and `bye`. The contract, the voice ids and the two variables that tell this
+process which voices to serve are in
+[`docs/ENGINE_PROTOCOL.md`](../../docs/ENGINE_PROTOCOL.md).

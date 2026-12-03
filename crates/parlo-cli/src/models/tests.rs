@@ -60,7 +60,13 @@ fn every_voice_model_is_listed_under_the_engine_that_offers_it() {
         .expect("the piper engine");
     assert_eq!(piper["state"], "partial");
     assert_eq!(piper["installed"], 1);
-    assert_eq!(piper["total"], declared);
+    assert_eq!(
+        piper["total"],
+        crate::registry::engine("piper")
+            .expect("the piper engine")
+            .voices
+            .len()
+    );
     assert!(piper["bytes"].as_u64().unwrap_or(0) > 0);
     assert!(piper["languages"].as_array().map(Vec::len).unwrap_or(0) > 1);
     assert!(!piper["licence"].as_str().unwrap_or("").is_empty());

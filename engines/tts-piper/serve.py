@@ -9,6 +9,7 @@ PROTOCOL = 1
 MAX_TEXT = 4_000
 MAX_SPEED = 2.0
 MIN_SPEED = 0.5
+BUSY_WAIT = 2.0
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -114,7 +115,9 @@ class Engine:
         return bytes(audio), rate
 
 
-def speak_job(engine: Engine, request_id: int, text: str, voice: str, speed: float) -> None:
+def speak_job(
+    engine: Engine, request_id: int, text: str, voice: str, speed: float, done: threading.Event
+) -> None:
     try:
         with engine.synthesize_lock:
             pcm16, rate = engine.speak(request_id, text, voice, speed)
@@ -131,6 +134,8 @@ def speak_job(engine: Engine, request_id: int, text: str, voice: str, speed: flo
         reply({"op": "error", "id": request_id, "code": error.code, "message": str(error)})
     except Exception as error:
         reply({"op": "error", "id": request_id, "code": "engine_error", "message": str(error)})
+    finally:
+        done.set()
 
 
 def request_id(request: dict):
@@ -162,6 +167,8 @@ def main() -> int:
 
     worker = None
     pending = None
+    done = threading.Event()
+    done.set()
     for line in sys.stdin:
         line = line.strip()
         if not line:
@@ -213,11 +220,15 @@ def main() -> int:
                 )
             ):
                 raise EngineError("bad_speed", "speed must be a number between 0.5 and 2.0")
-            if worker is not None and worker.is_alive():
+            if not done.is_set():
+                done.wait(timeout=BUSY_WAIT)
+            if not done.is_set():
                 raise EngineError("busy", "the engine is still speaking the previous request")
+            engine.load(voice)
+            done = threading.Event()
             worker = threading.Thread(
                 target=speak_job,
-                args=(engine, request["id"], text, voice, None if speed is None else float(speed)),
+                args=(engine, request["id"], text, voice, None if speed is None else float(speed), done),
                 daemon=True,
             )
             worker.start()

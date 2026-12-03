@@ -275,6 +275,9 @@ fn quality_for(model: &Model) -> &'static str {
         "mt-en-pt" => {
             "numbers and negations 1.000, clocks and names 0.980 on this project's gate corpus"
         }
+        "voice-kokoro-en" => {
+            "0.47 of real time for a 2.67 s English sentence here, Windows 11, 12 cores, no GPU"
+        }
         _ => "no quality number measured",
     }
 }

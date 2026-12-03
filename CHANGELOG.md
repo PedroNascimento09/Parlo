@@ -16,6 +16,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   speech engine would run on with the reason, beside the weight of its voice
   models against the memory available there.
 
+- Parlo speaks with a second engine. Kokoro 82M installs from the Models page
+  like any other model, reads English at 0.47 of real time on this machine, and
+  runs beside Piper in its own process; the engine carries its Apache-2.0
+  licence, its model card and a manifest with the published digests, so the app
+  can offer a second voice without touching the Piper one already installed.
+
 - Each speech engine runs as its own process. The client keeps one engine per
   sidecar, starts only the engine a voice belongs to, and asks every engine for
   the voice ids the registry declares, so a second synthesizer can be installed

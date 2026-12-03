@@ -2,6 +2,23 @@
   "schema": 1,
   "artifacts": [
     {
+      "id": "kokoro-voice-en",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro English",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 354,
+      "unit": "voice-kokoro-en",
+      "category": "voice"
+    },
+    {
       "id": "speaker-separation",
       "kind": "speaker",
       "category": "speakers",

@@ -1,0 +1,84 @@
+{
+  "manifest_version": 1,
+  "id": "kokoro-voice-en",
+  "name": "Kokoro 82M English",
+  "version": "1.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "thewh1teagle/kokoro-onnx",
+  "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
+  "checksum": "sha256:7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+  "files": [
+    {
+      "name": "kokoro-v1.0.onnx",
+      "sha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+      "bytes": 325532387
+    },
+    {
+      "name": "voices-v1.0.bin",
+      "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+      "bytes": 28214398
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "weights": "Apache-2.0",
+    "weights_verified": true,
+    "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT; the phonemiser uses the GPL-3.0 espeak-ng data",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "en"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "kokoro",
+    "min_version": "1.0",
+    "formats": [
+      "onnx"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu"
+    ]
+  },
+  "resources": {
+    "ram_gb": 1.2,
+    "disk_gb": 0.36,
+    "vram_gb": 0,
+    "quantization": "none"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": false,
+    "language_detection": false,
+    "cloning": false,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "English only in this build, with one speaker",
+    "no voice cloning: fixed speaker per model",
+    "quality not measured by this project",
+    "a request cannot be cancelled once the model starts"
+  ],
+  "benchmarks": {},
+  "maintenance": "active"
+}

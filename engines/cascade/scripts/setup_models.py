@@ -192,6 +192,11 @@ SPEAKER_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/"
     "speaker-recongition-models/" + SPEAKER_FILE
 )
+KOKORO_BASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
+KOKORO_FILES = (
+    ("kokoro-v1.0.onnx", "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5", 325532387),
+    ("voices-v1.0.bin", "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d", 28214398),
+)
 
 
 def metadata(repo: str, path: str) -> tuple[str | None, int]:
@@ -316,6 +321,11 @@ def install_speakers() -> None:
     download(SPEAKER_URL, MODELS / SPEAKER_FILE)
 
 
+def install_kokoro() -> None:
+    for name, digest, size in KOKORO_FILES:
+        download(f"{KOKORO_BASE}/{name}", MODELS / name, digest, size)
+
+
 def install_pack(source: str, target: str) -> None:
     from parlo_cascade import packs
 
@@ -364,6 +374,7 @@ UNITS = (
     "voice-tr",
     "voice-uk",
     "voice-ca",
+    "voice-kokoro-en",
     "mt-pt-en",
     "mt-en-pt",
     "mt-pt-es",
@@ -480,6 +491,9 @@ def main(argv=None) -> int:
 
     if only and "speakers" in only:
         install_speakers()
+
+    if only and "voice-kokoro-en" in only:
+        install_kokoro()
 
     directions = []
     if only is None:

@@ -405,6 +405,20 @@ pub const MODELS: &[ModelSpec] = &[
         default: false,
     },
     ModelSpec {
+        id: "voice-kokoro-en",
+        name: "Kokoro English",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages: &["en"],
+        devices: CPU,
+        bytes: 353_746_785,
+        capabilities: &["speak"],
+        source: Source::Voice("kokoro-v1.0.onnx"),
+        default: false,
+    },
+    ModelSpec {
         id: "speakers",
         name: "Speaker separation",
         kind: "speaker",
@@ -998,21 +1012,34 @@ pub struct SynthSpec {
     pub default: bool,
 }
 
-pub const SYNTHESIS: &[SynthSpec] = &[SynthSpec {
-    id: "piper",
-    name: "Piper",
-    licence: "GPL-3.0-or-later runtime, MIT voices",
-    commercial: true,
-    devices: CPU,
-    sidecar: "engines/tts-piper",
-    protocol: 1,
-    voices: &[
-        "voice-pt", "voice-br", "voice-en", "voice-es", "voice-fr", "voice-de", "voice-it",
-        "voice-nl", "voice-ru", "voice-pl", "voice-sv", "voice-cs", "voice-da", "voice-fi",
-        "voice-el", "voice-ro", "voice-hu", "voice-tr", "voice-uk", "voice-ca",
-    ],
-    default: true,
-}];
+pub const SYNTHESIS: &[SynthSpec] = &[
+    SynthSpec {
+        id: "piper",
+        name: "Piper",
+        licence: "GPL-3.0-or-later runtime, MIT voices",
+        commercial: true,
+        devices: CPU,
+        sidecar: "engines/tts-piper",
+        protocol: 1,
+        voices: &[
+            "voice-pt", "voice-br", "voice-en", "voice-es", "voice-fr", "voice-de", "voice-it",
+            "voice-nl", "voice-ru", "voice-pl", "voice-sv", "voice-cs", "voice-da", "voice-fi",
+            "voice-el", "voice-ro", "voice-hu", "voice-tr", "voice-uk", "voice-ca",
+        ],
+        default: true,
+    },
+    SynthSpec {
+        id: "kokoro",
+        name: "Kokoro 82M",
+        licence: "Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes",
+        commercial: true,
+        devices: CPU,
+        sidecar: "engines/tts-kokoro",
+        protocol: 1,
+        voices: &["voice-kokoro-en"],
+        default: false,
+    },
+];
 
 pub fn model(id: &str) -> Option<&'static ModelSpec> {
     MODELS.iter().find(|spec| spec.id == id)

@@ -86,7 +86,8 @@ pub fn for_language_in<'a>(
         .find(|spec| spec.languages.contains(&language))
     else {
         return Err(format!(
-            "the {engine} speech engine has no voice that reads {language}"
+            "the {engine} speech engine has no voice that reads {language}; it reads {}",
+            chosen.languages().join(", ")
         ));
     };
     let Source::Voice(file) = model.source else {
@@ -227,5 +228,21 @@ mod tests {
         let refused = for_language("piper", "ja").unwrap_err();
         assert!(refused.contains("piper"), "{refused}");
         assert!(refused.contains("ja"), "{refused}");
+    }
+
+    #[test]
+    fn a_second_engine_refuses_a_language_with_the_ones_it_reads() {
+        let refused = for_language("kokoro", "pt").unwrap_err();
+        assert!(refused.contains("kokoro"), "{refused}");
+        assert!(refused.contains("pt"), "{refused}");
+        assert!(refused.contains("it reads en"), "{refused}");
+    }
+
+    #[test]
+    fn the_english_kokoro_voice_is_its_own_engine() {
+        let choice = resolve("kokoro", "voice-kokoro-en").expect("the Kokoro English voice");
+        assert_eq!(choice.engine.id, "kokoro");
+        assert_eq!(choice.file, "kokoro-v1.0.onnx");
+        assert_eq!(choice.model.languages, ["en"]);
     }
 }
