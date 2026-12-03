@@ -7012,8 +7012,8 @@ let currentRoute = "home";
 
 const NAV_TREE = {
   library: [
-    { hash: "library/history", label: ["library.tabs.history", "History"] },
-    { hash: "library/files", label: ["library.tabs.files", "Dub"] },
+    { hash: "library/history", label: ["library.tabs.history", "Transcripts"] },
+    { hash: "library/files", label: ["library.tabs.files", "Dubbing"] },
     {
       hash: "library/voice",
       label: ["library.tabs.voice", "Voice"],
@@ -7024,7 +7024,7 @@ const NAV_TREE = {
         { hash: "library/voice/pronounce", label: ["studio.pronounce", "Pronunciation"] },
       ],
     },
-    { hash: "library/batch", label: ["library.tabs.batch", "Batch"] },
+    { hash: "library/batch", gap: true, label: ["library.tabs.batch", "Batch"] },
     { hash: "library/stories", label: ["library.tabs.stories", "Stories"] },
   ],
   settings: [
@@ -7032,6 +7032,7 @@ const NAV_TREE = {
     { hash: "settings/languages", label: ["settings.tabs.languages", "Languages"] },
     {
       hash: "settings/writing",
+      gap: true,
       label: ["settings.tabs.writing", "Writing"],
       children: [
         { hash: "settings/writing/style", label: ["settings.tabs.style", "Style"] },
@@ -7041,15 +7042,16 @@ const NAV_TREE = {
     { hash: "settings/vocabulary", label: ["settings.tabs.vocabulary", "Vocabulary"] },
     {
       hash: "settings/models",
+      gap: true,
       label: ["text.Models", "Models"],
       children: [
         { hash: "settings/models/installed", label: ["settings.tabs.installed", "Installed"] },
-        { hash: "settings/models/library", label: ["nav.library", "Library"] },
+        { hash: "settings/models/library", label: ["text.Model library", "Model library"] },
       ],
     },
     { hash: "settings/microphone", label: ["settings.tabs.microphone", "Microphone"] },
     { hash: "settings/shortcuts", label: ["settings.tabs.shortcuts", "Shortcuts"] },
-    { hash: "settings/you", label: ["settings.tabs.you", "You"] },
+    { hash: "settings/you", gap: true, label: ["settings.tabs.you", "Your details"] },
     {
       hash: "settings/advanced",
       label: ["settings.tabs.advanced", "Advanced"],
@@ -7065,6 +7067,13 @@ const NAV_TREE = {
 };
 
 const navSub = document.getElementById("nav-sub");
+
+function foldNavOnLeave() {
+  if (!navWide.matches) {
+    setNavClosed(true, false);
+  }
+}
+
 const navKicker = document.getElementById("nav-kicker");
 const crumbs = document.getElementById("crumbs");
 const openGroups = new Set(["library/voice", "settings/writing", "settings/models", "settings/advanced"]);
@@ -7079,7 +7088,7 @@ function currentPath() {
 
 function buildNavItem(node, current) {
   const wrap = document.createElement("div");
-  wrap.className = "nav-group";
+  wrap.className = node.gap ? "nav-group nav-sep" : "nav-group";
   const link = document.createElement("a");
   link.className = "nav-item";
   link.href = "#" + node.hash;
@@ -7215,6 +7224,12 @@ function showRoute(name) {
   }
   renderNavSub();
   paintCrumbs();
+  const shell = document.querySelector(".shell");
+  if (shell) {
+    shell.classList.remove("route-in");
+    void shell.offsetWidth;
+    shell.classList.add("route-in");
+  }
 }
 
 function routeNow() {
@@ -7265,6 +7280,10 @@ function setNavClosed(closed, remember) {
   document.body.classList.toggle("nav-closed", closed);
   if (navToggle) {
     navToggle.setAttribute("aria-expanded", String(!closed));
+    const icon = navToggle.querySelector(".nav-toggle-icon");
+    if (icon) {
+      icon.textContent = closed ? "›" : "‹";
+    }
   }
   if (navOpen) {
     navOpen.setAttribute("aria-expanded", String(!closed));
@@ -7298,6 +7317,12 @@ if (navScrim) {
     setNavClosed(true, false);
   });
 }
+
+document.querySelector(".masthead")?.addEventListener("click", (event) => {
+  if (event.target.closest("a") && !navWide.matches) {
+    foldNavOnLeave();
+  }
+});
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !navWide.matches && !document.body.classList.contains("nav-closed")) {
