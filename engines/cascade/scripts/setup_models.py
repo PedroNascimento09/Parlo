@@ -192,6 +192,19 @@ SPEAKER_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/"
     "speaker-recongition-models/" + SPEAKER_FILE
 )
+SHERPA_BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
+SHERPA_BUNDLES = {
+    "voice-sherpa-pt": (
+        "vits-piper-pt_PT-tugao-medium-int8",
+        "8f4c5e4a5994d0d1a2c10fb3035631add0460ea5c776f5ea40d3d6051140dbc3",
+        21253211,
+    ),
+    "voice-sherpa-en": (
+        "vits-piper-en_US-amy-low-int8",
+        "93070ac9fadf512e56c46bdd0c5d2ce96b424fdc4e683d560167410bd2c4df7d",
+        21099246,
+    ),
+}
 KOKORO_BASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
 KOKORO_FILES = (
     ("kokoro-v1.0.onnx", "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5", 325532387),
@@ -326,6 +339,23 @@ def install_kokoro() -> None:
         download(f"{KOKORO_BASE}/{name}", MODELS / name, digest, size)
 
 
+def install_sherpa(units) -> None:
+    import tarfile
+
+    for unit in units:
+        bundle, digest, size = SHERPA_BUNDLES[unit]
+        target = MODELS / "sherpa" / bundle
+        if any(target.glob("*.onnx")):
+            print(f"present   {bundle}")
+            continue
+        archive = MODELS / "sherpa" / f"{bundle}.tar.bz2"
+        download(f"{SHERPA_BASE}/{bundle}.tar.bz2", archive, digest, size)
+        with tarfile.open(archive) as handle:
+            handle.extractall(MODELS / "sherpa", filter="data")
+        archive.unlink()
+        print(f"unpacked  {bundle}")
+
+
 def install_pack(source: str, target: str) -> None:
     from parlo_cascade import packs
 
@@ -375,6 +405,8 @@ UNITS = (
     "voice-uk",
     "voice-ca",
     "voice-kokoro-en",
+    "voice-sherpa-pt",
+    "voice-sherpa-en",
     "mt-pt-en",
     "mt-en-pt",
     "mt-pt-es",
@@ -494,6 +526,9 @@ def main(argv=None) -> int:
 
     if only and "voice-kokoro-en" in only:
         install_kokoro()
+
+    if only:
+        install_sherpa([unit for unit in SHERPA_BUNDLES if unit in only])
 
     directions = []
     if only is None:

@@ -16,6 +16,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   speech engine would run on with the reason, beside the weight of its voice
   models against the memory available there.
 
+- A third engine reads Portuguese and English through sherpa-onnx. Both voices
+  install from the Models page as a folder with the model, its tokens and the
+  espeak-ng data, the runtime is pinned below 2.0 because that release dropped
+  the frontend these models need, and the engine speaks at 0.29 of real time in
+  Portuguese and 0.22 in English on this machine.
+
 - Parlo speaks with a second engine. Kokoro 82M installs from the Models page
   like any other model, reads English at 0.47 of real time on this machine, and
   runs beside Piper in its own process; the engine carries its Apache-2.0

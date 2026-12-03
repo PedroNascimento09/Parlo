@@ -695,6 +695,75 @@ for line in sys.stdin:
     }
 
     #[test]
+    fn each_engine_hands_its_sidecar_only_its_own_voices() {
+        for engine in crate::registry::SYNTHESIS {
+            let declared: Vec<Value> =
+                serde_json::from_str(&models_for(engine)).expect("a list of voices");
+            let ids: Vec<&str> = declared
+                .iter()
+                .filter_map(|row| row["id"].as_str())
+                .collect();
+            assert_eq!(ids, engine.voices.to_vec(), "{}", engine.id);
+            for row in declared {
+                let file = row["file"].as_str().unwrap_or_default();
+                assert!(!file.is_empty(), "{} has no file", engine.id);
+                assert!(
+                    row["languages"]
+                        .as_array()
+                        .is_some_and(|list| !list.is_empty()),
+                    "{file} declares no language"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn two_engines_start_two_different_adapters() {
+        let piper = crate::registry::engine("piper").expect("the piper engine");
+        let sherpa = crate::registry::engine("sherpa").expect("the sherpa engine");
+        assert_ne!(script_for(piper), script_for(sherpa));
+        assert!(
+            script_for(piper).is_file(),
+            "{}",
+            script_for(piper).display()
+        );
+        assert!(
+            script_for(sherpa).is_file(),
+            "{}",
+            script_for(sherpa).display()
+        );
+    }
+
+    #[test]
+    fn an_unknown_engine_names_the_ones_in_the_build() {
+        let refused = engine_spec("nemo").err().expect("nemo is not an engine");
+        assert!(refused.contains("nemo"), "{refused}");
+        assert!(refused.contains("piper"), "{refused}");
+        assert!(refused.contains("sherpa"), "{refused}");
+    }
+
+    #[test]
+    fn the_real_sherpa_adapter_speaks_when_its_models_are_present() {
+        let directory = std::env::var("PARLO_TEST_SHERPA").unwrap_or_default();
+        if directory.is_empty() || !python_available() {
+            return;
+        }
+        let engine = crate::registry::engine("sherpa").expect("the sherpa engine");
+        let mut synth = Synth::start_with(
+            &script_for(engine),
+            Path::new(&directory),
+            &[("PARLO_TTS_MODELS", models_for(engine))],
+        )
+        .unwrap();
+        let (audio, rate) = synth
+            .speak("Ola, isto e um teste.", "voice-sherpa-pt", 1.0)
+            .expect("the sherpa adapter speaks");
+        assert!(!audio.is_empty());
+        assert_eq!(rate, 22_050);
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
     fn the_restart_waits_grow_to_the_cap_and_then_stop() {
         let mut backoff = Backoff::default();
         let mut waits = Vec::new();

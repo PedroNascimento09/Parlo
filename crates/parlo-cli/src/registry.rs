@@ -405,6 +405,34 @@ pub const MODELS: &[ModelSpec] = &[
         default: false,
     },
     ModelSpec {
+        id: "voice-sherpa-pt",
+        name: "Portuguese voice (sherpa)",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "MIT",
+        languages: &["pt"],
+        devices: CPU,
+        bytes: 36_679_687,
+        capabilities: &["speak"],
+        source: Source::Voice("sherpa/vits-piper-pt_PT-tugao-medium-int8/pt_PT-tugao-medium.onnx"),
+        default: false,
+    },
+    ModelSpec {
+        id: "voice-sherpa-en",
+        name: "English voice (sherpa)",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "MIT",
+        languages: &["en"],
+        devices: CPU,
+        bytes: 36_654_416,
+        capabilities: &["speak"],
+        source: Source::Voice("sherpa/vits-piper-en_US-amy-low-int8/en_US-amy-low.onnx"),
+        default: false,
+    },
+    ModelSpec {
         id: "voice-kokoro-en",
         name: "Kokoro English",
         kind: "voice",
@@ -1029,6 +1057,17 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         default: true,
     },
     SynthSpec {
+        id: "sherpa",
+        name: "sherpa-onnx",
+        licence: "Apache-2.0 runtime, MIT voices, GPL espeak-ng phonemes",
+        commercial: true,
+        devices: CPU,
+        sidecar: "engines/tts-sherpa",
+        protocol: 1,
+        voices: &["voice-sherpa-pt", "voice-sherpa-en"],
+        default: false,
+    },
+    SynthSpec {
         id: "kokoro",
         name: "Kokoro 82M",
         licence: "Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes",
@@ -1119,7 +1158,11 @@ mod tests {
         .expect("the model setup script");
         for spec in MODELS.iter().filter(|spec| spec.kind == "voice") {
             if let Source::Voice(file) = spec.source {
-                let name = file.trim_end_matches(".onnx");
+                let name = file
+                    .rsplit('/')
+                    .next()
+                    .unwrap_or(file)
+                    .trim_end_matches(".onnx");
                 assert!(catalogue.contains(name), "{name} is not in the catalogue");
             }
         }

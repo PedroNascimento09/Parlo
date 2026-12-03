@@ -2,6 +2,40 @@
   "schema": 1,
   "artifacts": [
     {
+      "id": "sherpa-voice-pt",
+      "kind": "voice",
+      "version": "medium-int8",
+      "license": "MIT",
+      "status": "documented",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models",
+      "attribution": "Piper voice pt_PT-tugao-medium, MIT, exported to int8 by k2-fsa/sherpa-onnx, Apache-2.0",
+      "name": "Portuguese voice (sherpa)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 37,
+      "unit": "voice-sherpa-pt",
+      "category": "voice"
+    },
+    {
+      "id": "sherpa-voice-en",
+      "kind": "voice",
+      "version": "low-int8",
+      "license": "MIT",
+      "status": "documented",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models",
+      "attribution": "Piper voice en_US-amy-low, MIT, exported to int8 by k2-fsa/sherpa-onnx, Apache-2.0",
+      "name": "English voice (sherpa)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 37,
+      "unit": "voice-sherpa-en",
+      "category": "voice"
+    },
+    {
       "id": "kokoro-voice-en",
       "kind": "voice",
       "version": "1.0",

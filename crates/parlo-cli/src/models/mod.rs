@@ -216,9 +216,10 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
     let spec = crate::registry::model(id)?;
     Some(match spec.source {
         crate::registry::Source::Parakeet => vec![root.join("parakeet")],
-        crate::registry::Source::Voice(file) => {
-            vec![root.join(file), root.join(format!("{file}.json"))]
-        }
+        crate::registry::Source::Voice(file) => match file.split_once('/') {
+            Some((folder, _)) => vec![root.join(folder)],
+            None => vec![root.join(file), root.join(format!("{file}.json"))],
+        },
         crate::registry::Source::Translation(source, target) => {
             translation_paths(&root, source, target)
         }
@@ -277,6 +278,9 @@ fn quality_for(model: &Model) -> &'static str {
         }
         "voice-kokoro-en" => {
             "0.47 of real time for a 2.67 s English sentence here, Windows 11, 12 cores, no GPU"
+        }
+        "voice-sherpa-pt" | "voice-sherpa-en" => {
+            "0.29 real time in Portuguese and 0.22 in English here, Windows 11, two threads, no GPU"
         }
         _ => "no quality number measured",
     }

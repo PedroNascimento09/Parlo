@@ -1,0 +1,89 @@
+{
+  "manifest_version": 1,
+  "id": "sherpa-voice-en",
+  "name": "sherpa-onnx voice en_US-amy-low int8",
+  "version": "low-int8",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "k2-fsa/sherpa-onnx",
+  "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-low-int8.tar.bz2",
+  "checksum": "sha256:93070ac9fadf512e56c46bdd0c5d2ce96b424fdc4e683d560167410bd2c4df7d",
+  "files": [
+    {
+      "name": "sherpa/vits-piper-en_US-amy-low-int8/en_US-amy-low.onnx",
+      "sha256": "f1718264d28bf04916d67b388d4954647e0fd56a2093b1a409eae2a287ec8820",
+      "bytes": 18657565
+    },
+    {
+      "name": "sherpa/vits-piper-en_US-amy-low-int8/tokens.txt",
+      "sha256": "42d1a69ed2b91a51928a711aa228ed9f3dc021c6d359a3e9c4f37eb1d20f80bd",
+      "bytes": 763
+    },
+    {
+      "name": "sherpa/vits-piper-en_US-amy-low-int8/en_US-amy-low.onnx.json",
+      "sha256": "2250a9a605b8dc35a116717fadc5056695dd809e34a15d02f72a0f52d53d3ebb",
+      "bytes": 4164
+    }
+  ],
+  "license": {
+    "code": "Apache-2.0",
+    "weights": "MIT",
+    "weights_verified": true,
+    "attribution": "Piper voice en_US-amy-low from rhasspy/piper-voices, MIT, exported to int8 by k2-fsa/sherpa-onnx, Apache-2.0; the espeak-ng data is GPL-3.0",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "en"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "sherpa",
+    "min_version": "1.10",
+    "formats": [
+      "onnx"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu"
+    ]
+  },
+  "resources": {
+    "ram_gb": 0.5,
+    "disk_gb": 0.04,
+    "vram_gb": 0,
+    "quantization": "int8"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": false,
+    "language_detection": false,
+    "cloning": false,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "sherpa-onnx 2.0 dropped the built-in espeak frontend, so this engine pins 1.x",
+    "no voice cloning: fixed voice per model",
+    "quality not measured by this project",
+    "a request cannot be cancelled once the model starts"
+  ],
+  "benchmarks": {},
+  "maintenance": "active"
+}
