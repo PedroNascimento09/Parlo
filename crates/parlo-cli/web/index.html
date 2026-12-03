@@ -330,6 +330,8 @@ try {
       <dl class="status" id="meeting-citations"></dl>
     </details>
 
+    <h3 class="meeting-group section" id="meeting-list-section" data-i18n="text.Transcripts">Transcripts</h3>
+    <div class="media-list section" id="meeting-list"></div>
     <details class="more section" id="meeting-import-label">
       <summary data-i18n="text.Import a transcript instead">Import a transcript instead</summary>
     <section class="meeting-import section" aria-labelledby="meeting-import-title">
@@ -350,11 +352,24 @@ try {
       </div>
     </section>
     </details>
-    <h3 class="meeting-group section" id="meeting-list-section" data-i18n="text.Transcripts">Transcripts</h3>
-    <div class="media-list section" id="meeting-list"></div>
     
-
-<details class="more section settings-nested" id="retention">
+    <details class="more section settings-nested" id="meeting-local">
+      <summary data-i18n="text.Record this computer's sound">Record this computer's sound</summary>
+      <p class="settings-note" data-i18n="text.Use this when the talking happens in another window: pick that window with its audio when the browser asks, and Parlo writes down what plays, never the microphone.">Use this when the talking happens in another window: pick that window with its audio when the browser asks, and Parlo writes down what plays, never the microphone.</p>
+      <div class="settings-row meeting-compose">
+        <label class="field" for="meeting-title">
+          <span class="field-label" data-i18n="text.Title">Title</span>
+          <input id="meeting-title" class="field-input" type="text" maxlength="60" placeholder="Name this meeting" autocomplete="off">
+        </label>
+        <button id="meeting-live" class="live" type="button" aria-pressed="false">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span data-i18n="text.Record this computer's sound">Record this computer's sound</span>
+        </button>
+        <button id="meeting-pause" class="swap" type="button" aria-pressed="false" disabled data-i18n="text.Pause">Pause</button>
+        <p class="settings-note field-wide" id="meeting-live-note" aria-live="polite"></p>
+      </div>
+    </details>
+    <details class="more section settings-nested" id="retention">
     <summary data-i18n="text.Meeting retention">Meeting retention</summary>
     <p class="settings-note" data-i18n="text.Meetings older than the window can be removed. Preview first; nothing is deleted until you confirm.">Meetings older than the window can be removed. Preview first; nothing is deleted until you confirm.</p>
     <div class="settings-row">
@@ -375,28 +390,17 @@ try {
       <button id="retention-delete" class="install" type="button" hidden data-i18n="text.Delete these meetings permanently">Delete these meetings permanently</button>
     </div>
     </details>
-    <details class="more section settings-nested" id="meeting-local">
-      <summary data-i18n="text.Record this computer's sound">Record this computer's sound</summary>
-      <p class="settings-note" data-i18n="text.Use this when the talking happens in another window: pick that window with its audio when the browser asks, and Parlo writes down what plays, never the microphone.">Use this when the talking happens in another window: pick that window with its audio when the browser asks, and Parlo writes down what plays, never the microphone.</p>
-      <div class="settings-row meeting-compose">
-        <label class="field" for="meeting-title">
-          <span class="field-label" data-i18n="text.Title">Title</span>
-          <input id="meeting-title" class="field-input" type="text" maxlength="60" placeholder="Name this meeting" autocomplete="off">
-        </label>
-        <button id="meeting-live" class="live" type="button" aria-pressed="false">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span data-i18n="text.Record this computer's sound">Record this computer's sound</span>
-        </button>
-        <button id="meeting-pause" class="swap" type="button" aria-pressed="false" disabled data-i18n="text.Pause">Pause</button>
-        <p class="settings-note field-wide" id="meeting-live-note" aria-live="polite"></p>
-      </div>
-    </details>
     </div>
     <section class="meeting-detail" id="meeting-detail" hidden aria-labelledby="meeting-detail-title">
       <a class="meeting-back" id="meeting-detail-back" href="#meetings" data-i18n="text.All meetings">All meetings</a>
       <div class="meeting-detail-head">
         <h2 id="meeting-detail-title">Meeting</h2>
         <p class="settings-note" id="meeting-detail-meta"></p>
+        <form class="meeting-rename" id="meeting-rename-form" hidden>
+          <input id="meeting-rename-input" class="field-input" type="text" maxlength="60" autocomplete="off" aria-label="Meeting name">
+          <button class="install" type="submit" data-i18n="text.Save">Save</button>
+          <button class="swap" type="button" id="meeting-rename-cancel" data-i18n="text.Cancel">Cancel</button>
+        </form>
       </div>
       <div class="meeting-detail-tools">
         <a class="swap" id="meeting-detail-file" href="#" data-i18n="text.Save as Markdown">Save as Markdown</a>
@@ -429,12 +433,12 @@ try {
 
   <div class="settings-layout" id="settings-layout">
 <nav class="tabs" id="settings-tabs" role="tablist" aria-label="Settings" data-i18n-aria-label="nav.settingsTabs">
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="you" data-i18n="settings.tabs.you">You</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="languages" data-i18n="settings.tabs.languages">Languages</button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="dictation" data-i18n="settings.tabs.dictation">Dictation</button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="vocabulary" data-i18n="settings.tabs.vocabulary">Vocabulary</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="languages" data-i18n="settings.tabs.languages">Languages</button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="models" data-i18n="text.Models">Models</button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="shortcuts" data-i18n="settings.tabs.shortcuts">Shortcuts</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="vocabulary" data-i18n="settings.tabs.vocabulary">Vocabulary</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab="you" data-i18n="settings.tabs.you">You</button>
     <button type="button" class="tab" role="tab" aria-selected="false" data-tab="advanced" data-i18n="settings.tabs.advanced">Advanced</button>
   </nav>
   <div class="settings-panes">

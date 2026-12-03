@@ -5132,6 +5132,9 @@ async function importMeeting() {
     meetingText.value = "";
     if (meetingImportTitle) meetingImportTitle.value = "";
     await loadMeetings();
+    if (detail.id) {
+      location.hash = "#meetings/" + detail.id;
+    }
   } catch (failure) {
     setNote(meetingNote, failure.message || "The transcript could not be imported.", "error");
   }
@@ -5311,27 +5314,54 @@ meetingDetailSummarise.addEventListener("click", async () => {
   }
 });
 
-meetingDetailRename.addEventListener("click", async () => {
+const meetingRenameForm = document.getElementById("meeting-rename-form");
+const meetingRenameInput = document.getElementById("meeting-rename-input");
+const meetingRenameCancel = document.getElementById("meeting-rename-cancel");
+
+function closeRename() {
+  if (meetingRenameForm) {
+    meetingRenameForm.hidden = true;
+  }
+}
+
+meetingDetailRename.addEventListener("click", () => {
   const meeting = meetingsCache.find((item) => item.id === meetingDetailId);
-  if (!meeting) {
+  if (!meeting || !meetingRenameForm) {
     return;
   }
-  const name = window.prompt(t("text.Name this meeting", "Name this meeting"), meeting.title || "");
-  if (name === null || !name.trim()) {
+  meetingRenameForm.hidden = false;
+  meetingRenameInput.value = meeting.title || "";
+  meetingRenameInput.focus();
+  meetingRenameInput.select();
+});
+
+meetingRenameCancel.addEventListener("click", closeRename);
+
+meetingRenameForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const meeting = meetingsCache.find((item) => item.id === meetingDetailId);
+  const name = meetingRenameInput.value.trim();
+  if (!meeting || !name) {
+    closeRename();
     return;
   }
   try {
     const response = await fetch("/meeting/title", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ id: meeting.id, title: name.trim() }),
+      body: JSON.stringify({ id: meeting.id, title: name }),
     });
     if (!response.ok) {
       throw new Error("status " + response.status);
     }
+    closeRename();
+    meetingDetailPainted = "";
     await loadMeetings();
   } catch (failure) {
-    meetingDetailModel.textContent = t("text.The meeting could not be renamed. Try again.", "The meeting could not be renamed. Try again.");
+    meetingDetailModel.textContent = t(
+      "text.The meeting could not be renamed. Try again.",
+      "The meeting could not be renamed. Try again.",
+    );
   }
 });
 

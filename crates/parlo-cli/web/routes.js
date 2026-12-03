@@ -8,12 +8,12 @@
   const ROUTES = ["home", "meetings", "library", "voice", "insights", "settings"];
   const LIBRARY_TABS = ["history", "files", "batch", "stories"];
   const SETTINGS_TABS = [
-    "you",
-    "languages",
     "dictation",
-    "vocabulary",
+    "languages",
     "models",
     "shortcuts",
+    "vocabulary",
+    "you",
     "advanced",
   ];
   const ALIASES = { "library/meetings": "meetings" };

@@ -63,6 +63,16 @@ test("the rare meeting tools fold away", () => {
   assert.match(index, /<details class="more section settings-nested" id="retention">/);
 });
 
+test("reading comes before adding, and the add tools sit together", () => {
+  const list = index.indexOf('id="meeting-list-section"');
+  const importAt = index.indexOf('id="meeting-import-label"');
+  const recordAt = index.indexOf('id="meeting-local"');
+  const retentionAt = index.indexOf('id="retention"');
+  assert.ok(list > 0 && importAt > list, "the transcript list comes first");
+  assert.ok(recordAt > importAt, "recording from this computer follows import");
+  assert.ok(retentionAt > recordAt, "retention is the last thing on the page");
+});
+
 test("the model rows hide their reference numbers", () => {
   assert.match(app, /className = "models-detail"/);
   assert.match(app, /detail\.append\(reason\)/);
