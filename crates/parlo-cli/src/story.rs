@@ -14,10 +14,11 @@ pub const DONE: &str = "done";
 pub const FAILED: &str = "failed";
 pub const PENDING: &str = "pending";
 
+#[cfg(test)]
 const VOICES: [&str; 3] = [
     "pt_PT-tugão-medium",
-    "pt_BR-cadu-medium",
     "pt_BR-faber-medium",
+    "en_US-lessac-medium",
 ];
 const MAX_CHARACTERS: usize = 12;
 const MAX_CHAPTERS: usize = 50;
@@ -34,7 +35,15 @@ pub struct Character {
     #[serde(default)]
     pub id: String,
     pub name: String,
+    #[serde(default = "default_voice_engine")]
+    pub engine: String,
     pub voice: String,
+}
+
+fn default_voice_engine() -> String {
+    crate::voice::default_engine()
+        .map(|engine| engine.id.to_string())
+        .unwrap_or_default()
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -170,20 +179,21 @@ fn optional(value: Option<String>, field: &str, max: usize) -> Result<Option<Str
     Ok(Some(value.to_string()))
 }
 
-pub fn voice_installed(voice: &str) -> bool {
-    crate::models::models_root()
-        .join(format!("{voice}.onnx"))
-        .is_file()
-}
-
 pub fn voices() -> Vec<serde_json::Value> {
-    VOICES
+    let Some(engine) = crate::voice::default_engine() else {
+        return Vec::new();
+    };
+    engine
+        .voices
         .iter()
-        .map(|voice| {
+        .filter_map(|id| crate::registry::model(id))
+        .map(|spec| {
             serde_json::json!({
-                "id": voice,
-                "installed": voice_installed(voice),
-                "label": voice.replace(['-', '_'], " "),
+                "id": crate::voice::stem(spec),
+                "engine": engine.id,
+                "installed": crate::voice::model_path(spec).is_file(),
+                "label": spec.name,
+                "languages": spec.languages,
             })
         })
         .collect()
@@ -233,11 +243,20 @@ fn normalize(draft: Draft) -> Result<Story, String> {
         if !names.insert(name.to_lowercase()) {
             return Err(format!("the character name {name} appears twice"));
         }
-        let voice = character.voice.trim().to_string();
-        if !VOICES.contains(&voice.as_str()) {
-            return Err(format!("{voice} is not a story voice"));
-        }
-        characters.push(Character { id, name, voice });
+        let engine = match character.engine.trim() {
+            "" => crate::voice::default_engine()
+                .map(|engine| engine.id.to_string())
+                .ok_or_else(|| "no speech engine is in this build".to_string())?,
+            chosen => chosen.to_string(),
+        };
+        let choice = crate::voice::resolve(&engine, &character.voice)
+            .map_err(|error| format!("{error}, for the character {name}"))?;
+        characters.push(Character {
+            id,
+            name,
+            engine,
+            voice: crate::voice::stem(choice.model).to_string(),
+        });
     }
     if draft.chapters.is_empty() {
         return Err("a story needs at least one chapter".to_string());
@@ -366,19 +385,28 @@ pub fn list() -> Result<Vec<Story>, String> {
     Ok(stories)
 }
 
+fn cast(characters: &[Character]) -> Result<std::collections::HashMap<&str, &'static str>, String> {
+    let mut voices = std::collections::HashMap::new();
+    for character in characters {
+        let choice = crate::voice::resolve(&character.engine, &character.voice)
+            .map_err(|error| format!("{error}, for the character {}", character.name))?;
+        if !crate::voice::path(&choice).is_file() {
+            return Err(format!(
+                "the voice {} is not installed for {}",
+                choice.model.name, character.name
+            ));
+        }
+        voices.insert(character.id.as_str(), crate::voice::stem(choice.model));
+    }
+    Ok(voices)
+}
+
 pub fn start(id: &str) -> Result<Story, String> {
     let mut story = read(id)?;
     if story.state == RENDERING {
         return Err("this story is already rendering".to_string());
     }
-    for character in &story.characters {
-        if !voice_installed(&character.voice) {
-            return Err(format!(
-                "the voice {} is not installed for {}",
-                character.voice, character.name
-            ));
-        }
-    }
+    cast(&story.characters)?;
     let batch = crate::batch::create_story(&story.id, &story.title, &story.language)?;
     story.batch = Some(batch.id.clone());
     story.state = RENDERING.to_string();
@@ -407,11 +435,7 @@ pub fn render(
     let lines_dir = story_dir.join("lines");
     fs::create_dir_all(&lines_dir)
         .map_err(|error| format!("cannot create {}: {error}", lines_dir.display()))?;
-    let voices: std::collections::HashMap<&str, &str> = story
-        .characters
-        .iter()
-        .map(|character| (character.id.as_str(), character.voice.as_str()))
-        .collect();
+    let voices = cast(&story.characters)?;
     let mut lines = Vec::new();
     for chapter in &story.chapters {
         for line in &chapter.lines {
@@ -487,6 +511,7 @@ pub fn render(
 
 pub fn audiobook(id: &str) -> Result<(PathBuf, String), String> {
     let story = read(id)?;
+    cast(&story.characters)?;
     if story.state != DONE {
         return Err("render the story before packaging the audiobook".to_string());
     }
@@ -598,16 +623,19 @@ mod tests {
                 Character {
                     id: String::new(),
                     name: "Ana".to_string(),
+                    engine: "piper".to_string(),
                     voice: VOICES[0].to_string(),
                 },
                 Character {
                     id: String::new(),
                     name: "Beto".to_string(),
+                    engine: "piper".to_string(),
                     voice: VOICES[1].to_string(),
                 },
                 Character {
                     id: String::new(),
                     name: "Carla".to_string(),
+                    engine: "piper".to_string(),
                     voice: VOICES[2].to_string(),
                 },
             ],
@@ -667,9 +695,52 @@ mod tests {
     }
 
     #[test]
+    fn a_voice_no_engine_declares_is_refused_with_the_engine_name() {
+        let mut request = draft();
+        request.characters[0].voice = "pt_BR-cadu-medium".to_string();
+        let refused = normalize(request).unwrap_err();
+        assert!(refused.contains("piper"), "{refused}");
+        assert!(refused.contains("pt_BR-cadu-medium"), "{refused}");
+    }
+
+    #[test]
     fn a_voice_outside_the_cast_list_is_rejected() {
         let mut request = draft();
         request.characters[0].voice = "missing".to_string();
         assert!(normalize(request).is_err());
+    }
+
+    #[test]
+    fn a_character_on_an_unknown_engine_is_refused_with_both_names() {
+        let mut request = draft();
+        request.characters[1].engine = "sherpa".to_string();
+        request.characters[1].voice = "voice-pt".to_string();
+        let refused = normalize(request).unwrap_err();
+        assert!(refused.contains("sherpa"), "{refused}");
+        assert!(refused.contains("Beto"), "{refused}");
+    }
+
+    #[test]
+    fn the_audiobook_packages_only_a_cast_the_engine_can_speak() {
+        let characters = vec![Character {
+            id: "c1".to_string(),
+            name: "Ana".to_string(),
+            engine: "piper".to_string(),
+            voice: "pt_BR-cadu-medium".to_string(),
+        }];
+        let refused = cast(&characters).unwrap_err();
+        assert!(refused.contains("piper"), "{refused}");
+        assert!(refused.contains("pt_BR-cadu-medium"), "{refused}");
+        assert!(refused.contains("Ana"), "{refused}");
+    }
+
+    #[test]
+    fn a_voice_is_stored_under_the_engine_that_speaks_it() {
+        let mut request = draft();
+        request.characters[0].engine.clear();
+        request.characters[0].voice = "voice-pt".to_string();
+        let story = normalize(request).unwrap();
+        assert_eq!(story.characters[0].engine, "piper");
+        assert_eq!(story.characters[0].voice, "pt_PT-tugão-medium");
     }
 }

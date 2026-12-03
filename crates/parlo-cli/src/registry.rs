@@ -139,6 +139,20 @@ pub const MODELS: &[ModelSpec] = &[
         default: false,
     },
     ModelSpec {
+        id: "voice-br",
+        name: "Brazilian voice",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "MIT",
+        languages: &["pt"],
+        devices: CPU,
+        bytes: 63_000_000,
+        capabilities: &["speak"],
+        source: Source::Voice("pt_BR-faber-medium.onnx"),
+        default: false,
+    },
+    ModelSpec {
         id: "voice-en",
         name: "English voice",
         kind: "voice",
@@ -993,9 +1007,9 @@ pub const SYNTHESIS: &[SynthSpec] = &[SynthSpec {
     sidecar: "engines/tts-piper",
     protocol: 1,
     voices: &[
-        "voice-pt", "voice-en", "voice-es", "voice-fr", "voice-de", "voice-it", "voice-nl",
-        "voice-ru", "voice-pl", "voice-sv", "voice-cs", "voice-da", "voice-fi", "voice-el",
-        "voice-ro", "voice-hu", "voice-tr", "voice-uk", "voice-ca",
+        "voice-pt", "voice-br", "voice-en", "voice-es", "voice-fr", "voice-de", "voice-it",
+        "voice-nl", "voice-ru", "voice-pl", "voice-sv", "voice-cs", "voice-da", "voice-fi",
+        "voice-el", "voice-ro", "voice-hu", "voice-tr", "voice-uk", "voice-ca",
     ],
     default: true,
 }];

@@ -3766,20 +3766,44 @@ function fillStoryLanguages() {
   storyLanguage.value = LANGUAGE_NAMES[savedSettings.from] ? savedSettings.from : "pt";
 }
 
+function fillVoiceSelect(select, chosen) {
+  const previous = chosen ?? select.value;
+  const language = storyLanguage.value || "";
+  const groups = new Map();
+  for (const voice of storyVoices) {
+    const languages = voice.languages || [];
+    if (language && languages.length && !languages.includes(language)) {
+      continue;
+    }
+    const engine = voice.engine || "";
+    if (!groups.has(engine)) {
+      groups.set(engine, []);
+    }
+    groups.get(engine).push(voice);
+  }
+  select.replaceChildren();
+  for (const [engine, voices] of groups) {
+    const group = document.createElement("optgroup");
+    group.label = engine;
+    for (const voice of voices) {
+      const option = document.createElement("option");
+      option.value = voice.id;
+      option.dataset.engine = voice.engine || "";
+      option.textContent =
+        voice.label + (voice.installed ? "" : " · " + t("common.notInstalled", "not installed"));
+      group.append(option);
+    }
+    select.append(group);
+  }
+  const offered = Array.from(select.querySelectorAll("option")).map((option) => option.value);
+  select.value = offered.includes(previous) ? previous : offered[0] || "";
+  return select;
+}
+
 function storyVoiceOptions(selected) {
   const select = document.createElement("select");
   select.className = "field-input story-voice";
-  for (const voice of storyVoices) {
-    const option = document.createElement("option");
-    option.value = voice.id;
-    option.textContent =
-      voice.label + (voice.installed ? "" : " · " + t("common.notInstalled", "not installed"));
-    select.append(option);
-  }
-  select.value = storyVoices.some((voice) => voice.id === selected)
-    ? selected
-    : storyVoices[0]?.id || "";
-  return select;
+  return fillVoiceSelect(select, selected);
 }
 
 function storyCharacterRow(character) {
@@ -4020,11 +4044,15 @@ function collectStory() {
     series: storySeries.value.trim() || null,
     comment: storyComment.value.trim() || null,
     language: storyLanguage.value,
-    characters: Array.from(storyCharacters.querySelectorAll("[data-character]")).map((row) => ({
-      id: row.dataset.character,
-      name: row.querySelector(".story-name").value.trim(),
-      voice: row.querySelector(".story-voice").value,
-    })),
+    characters: Array.from(storyCharacters.querySelectorAll("[data-character]")).map((row) => {
+      const voice = row.querySelector(".story-voice");
+      return {
+        id: row.dataset.character,
+        name: row.querySelector(".story-name").value.trim(),
+        engine: voice.selectedOptions[0]?.dataset.engine || "",
+        voice: voice.value,
+      };
+    }),
     chapters: Array.from(storyChapters.querySelectorAll("[data-chapter]")).map((card) => ({
       id: card.dataset.chapter,
       title: card.querySelector(".story-chapter-title").value.trim(),
@@ -4181,9 +4209,20 @@ async function renderStory() {
 
 async function loadStoryVoices() {
   const fallback = [
-    { id: "pt_PT-tugão-medium", label: "Portuguese Portugal · tugão", installed: false },
-    { id: "pt_BR-cadu-medium", label: "Portuguese Brazil · cadu", installed: false },
-    { id: "pt_BR-faber-medium", label: "Portuguese Brazil · faber", installed: false },
+    {
+      id: "pt_PT-tugão-medium",
+      engine: "piper",
+      languages: ["pt"],
+      label: "Portuguese voice",
+      installed: false,
+    },
+    {
+      id: "pt_BR-faber-medium",
+      engine: "piper",
+      languages: ["pt"],
+      label: "Brazilian voice",
+      installed: false,
+    },
   ];
   try {
     const response = await fetch("/stories/voices", {
@@ -4198,6 +4237,12 @@ async function loadStoryVoices() {
   fillStoryEditor(null);
   await loadStories();
 }
+
+storyLanguage.addEventListener("change", () => {
+  for (const select of storyCharacters.querySelectorAll(".story-voice")) {
+    fillVoiceSelect(select, select.value);
+  }
+});
 
 storyAddCharacter.addEventListener("click", () => {
   storyCharacters.append(

@@ -73,6 +73,7 @@ mod summary;
 mod synth;
 mod translate;
 mod update;
+mod voice;
 mod voicefile;
 mod watch;
 
@@ -266,6 +267,15 @@ fn dub_command(args: &[String]) -> Result<(), String> {
     println!("  output      {}", result.out);
     println!("  subtitles   {}", result.srt);
     println!("  lines       {}", result.lines.len());
+    println!("  engine      {}", result.engine);
+    println!(
+        "  voice       {}",
+        if result.voices.is_empty() {
+            "the engine default".to_string()
+        } else {
+            result.voices.join(", ")
+        }
+    );
     Ok(())
 }
 

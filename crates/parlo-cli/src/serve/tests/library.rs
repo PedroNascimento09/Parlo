@@ -90,6 +90,7 @@ fn the_library_payloads_carry_the_fields_the_panels_read() {
         characters: vec![crate::story::Character {
             id: "c1".to_string(),
             name: "Keeper".to_string(),
+            engine: "piper".to_string(),
             voice: "pt_PT-tugão-medium".to_string(),
         }],
         chapters: vec![crate::story::Chapter {

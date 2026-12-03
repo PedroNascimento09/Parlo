@@ -19,6 +19,8 @@ pub struct Line {
     #[serde(default)]
     pub voice: Option<String>,
     #[serde(default)]
+    pub engine: Option<String>,
+    #[serde(default)]
     pub slot_end: Option<f64>,
     #[serde(default)]
     pub file: Option<String>,
@@ -57,6 +59,10 @@ pub struct Dub {
     pub srt: String,
     pub seconds: f64,
     pub lines: Vec<Line>,
+    #[serde(default)]
+    pub engine: String,
+    #[serde(default)]
+    pub voices: Vec<String>,
     #[serde(default)]
     pub exports: Vec<Export>,
     #[serde(default)]
@@ -159,6 +165,10 @@ pub fn run(request: &Request) -> Result<Dub, String> {
         ));
     }
 
+    let engine = crate::voice::default_engine()
+        .ok_or_else(|| "no speech engine is in this build".to_string())?;
+    crate::voice::for_language(engine.id, request.to)?;
+
     let python = crate::sidecar::python_for(&engine_dir);
     let fastest = request.fastest.to_string();
     let slowest = request.slowest.to_string();
@@ -225,7 +235,27 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     if request.report.is_none() {
         fs::remove_file(&report).ok();
     }
-    serde_json::from_str(&text).map_err(|error| format!("invalid dub report: {error}"))
+    let mut dub: Dub =
+        serde_json::from_str(&text).map_err(|error| format!("invalid dub report: {error}"))?;
+    dub.engine = engine.id.to_string();
+    dub.voices = record_voices(&mut dub.lines, engine.id)?;
+    Ok(dub)
+}
+
+pub(crate) fn record_voices(lines: &mut [Line], engine: &str) -> Result<Vec<String>, String> {
+    let mut used: Vec<String> = Vec::new();
+    for line in lines {
+        let Some(voice) = line.voice.clone() else {
+            continue;
+        };
+        let choice = crate::voice::resolve(engine, &voice)?;
+        line.engine = Some(choice.engine.id.to_string());
+        let id = choice.model.id.to_string();
+        if !used.contains(&id) {
+            used.push(id);
+        }
+    }
+    Ok(used)
 }
 
 pub fn run_lines(request: &LinesRequest) -> Result<LinesReport, String> {
@@ -363,5 +393,44 @@ mod tests {
             .unwrap_err()
             .contains("slowest"));
         assert!(check_timing("smart-fit", f64::NAN, 0.9).is_err());
+    }
+
+    fn line(voice: Option<&str>) -> Line {
+        Line {
+            start: 0.0,
+            end: 1.0,
+            source: "Olá.".to_string(),
+            translated: "Hello.".to_string(),
+            voice: voice.map(str::to_string),
+            ..Line::default()
+        }
+    }
+
+    #[test]
+    fn the_report_says_which_engine_and_voice_played() {
+        let mut lines = vec![
+            line(Some("pt_PT-tugão-medium")),
+            line(Some("voice-pt")),
+            line(None),
+        ];
+        let used = record_voices(&mut lines, "piper").unwrap();
+        assert_eq!(lines[0].engine.as_deref(), Some("piper"));
+        assert_eq!(lines[1].engine.as_deref(), Some("piper"));
+        assert_eq!(lines[2].engine, None);
+        assert_eq!(used, vec!["voice-pt".to_string()]);
+    }
+
+    #[test]
+    fn a_line_in_a_voice_the_engine_lacks_names_both() {
+        let mut lines = vec![line(Some("pt_BR-cadu-medium"))];
+        let refused = record_voices(&mut lines, "piper").unwrap_err();
+        assert!(refused.contains("piper"), "{refused}");
+        assert!(refused.contains("pt_BR-cadu-medium"), "{refused}");
+    }
+
+    #[test]
+    fn a_target_language_the_engine_cannot_read_is_refused_before_it_starts() {
+        let refused = crate::voice::for_language("piper", "ja").unwrap_err();
+        assert!(refused.contains("ja"), "{refused}");
     }
 }

@@ -170,6 +170,23 @@
       "kind": "voice",
       "version": "medium",
       "license": "MIT",
+      "status": "documented",
+      "source": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium",
+      "attribution": "Voice from rhasspy/piper-voices, repository declared MIT",
+      "name": "Brazilian voice (Faber)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt-BR"
+      ],
+      "size_mb": 63,
+      "unit": "voice-br",
+      "category": "voice"
+    },
+    {
+      "id": "piper-voice-pt-br-faber",
+      "kind": "voice",
+      "version": "medium",
+      "license": "MIT",
       "status": "verified",
       "source": "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium",
       "attribution": "Voice from rhasspy/piper-voices, repository declared MIT",

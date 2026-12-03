@@ -334,6 +334,17 @@ pub(super) fn apply_dub(
             } else {
                 "dubbed".to_string()
             };
+            if let Some(voice) = line.voice.as_deref() {
+                let engine = line
+                    .engine
+                    .clone()
+                    .or_else(|| crate::voice::default_engine().map(|engine| engine.id.to_string()));
+                if let Some(engine) = engine {
+                    if let Ok(choice) = crate::voice::resolve(&engine, voice) {
+                        segment.voice_id = Some(choice.model.id.to_string());
+                    }
+                }
+            }
         }
     }
     if !project.targets.iter().any(|target| target == language) {

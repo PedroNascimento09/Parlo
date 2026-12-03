@@ -10,6 +10,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The dub says what spoke. Every line of the report carries the engine that
+  rendered it, a run names the engine and the voices it used, and a project
+  keeps the voice each line was dubbed with.
+
 - Every voice Parlo declares can now be installed. Seventeen Piper manifests
   join the catalogue, each with the upstream `sha256` and byte size for its model
   and its config, and a test fails when the registry declares a voice that has
@@ -37,6 +41,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The icon ships at every size Windows asks for. The mark is now rendered at 16, 24, 32, 48, 64, 128 and 256 pixels, and the `.ico` carries all of them, so the taskbar, the Start menu and the Alt-Tab switcher no longer borrow one bitmap and blur it.
 
 ### Changed
+
+- Stories, audiobooks and dubbing choose a voice by engine and voice instead of
+  by name alone. A voice no engine declares is refused before a render starts,
+  with the engine and the voice in the sentence, and the Brazilian Piper voice
+  is now declared, so a Brazilian cast can use it.
 
 - The Models page is grouped by engine. Each engine is a heading with its
   runtime licence, its languages, the voices installed out of the voices it

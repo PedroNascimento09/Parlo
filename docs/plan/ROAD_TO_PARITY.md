@@ -165,8 +165,17 @@ the page opens a heading per engine and puts each voice row under it with its
 own install, remove, load and policy, and `engine_rows` fails when a declared
 voice is missing from its engine.
 
-Still open in this phase: `(engine, voice)` resolution in dub lines, story cast
-and audiobook, the restart with backoff, and the licence gate in `parlo doctor`.
+Done on 3 December 2026 for `(engine, voice)`: `crates/parlo-cli/src/voice.rs`
+resolves a pair to one engine, one voice model and one file, and names both
+sides when the pair does not exist. The three surfaces that cast a voice read
+that one resolution: the story cast stores the engine beside the voice and
+`cast` refuses a character the engine cannot speak, the audiobook packages only
+a story whose cast passes the same `cast`, and the dub resolves the voice the
+target language needs before it starts and records the engine and the voice
+every line played in its result.
+
+Still open in this phase: the restart with backoff, and the licence gate in
+`parlo doctor`.
 
 What P1 unblocks: P2 can add an engine as an adapter plus a manifest, because
 the process boundary, the protocol, the registry entry and the fake engine
