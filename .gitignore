@@ -27,7 +27,11 @@ crates/parlo-app/gen/
 
 # Internal master plan, its sources and its built artefacts
 Parlo_Plano_Mestre_*
-docs/plan/
+docs/plan/*
+!docs/plan/STUDY_METHOD.md
+!docs/plan/ROAD_TO_PARITY.md
+!docs/plan/notes/
+!docs/plan/notes/**
 /build/
 /engines/cascade/build/
 
