@@ -183,6 +183,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The plan's inventory is counted again at four engines, twenty-four
+  voices, twenty-seven manifests and 848 tests, and its licence rows name
+  the four engines; `docs/plan/notes/inventory.md` records the gap map.
+
 - The build fails when an engine drifts out of its own documentation. Every
   engine in the registry must be named in `docs/ENGINES.md`, carry a row in
   `docs/BENCHMARKS.md` and point at an adapter folder that exists, and every

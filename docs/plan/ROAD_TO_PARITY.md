@@ -87,8 +87,42 @@ Before code, make the inventory match reality.
   which are blocked by a missing feature.
 - A note in `docs/plan/notes/inventory.md` records it.
 
-Done when: the numbers in the README, the ledger and the registry agree, and
-the licence table has a row for every model the app can install.
+Done when: the numbers in the README, `docs/FEATURES.md`, `catalog/models.json`
+and the registry agree, and the licence table has a row for every model the app
+can install. This used to name the ledger: `docs/plan/PARITY_LEDGER.md` was
+dropped on 3 December 2026, so the checked inventory took its place.
+
+### P0 status, 3 December 2026
+
+Counted in the tree on `68e490b`, after the dubbing and quality lanes merged:
+
+- Counts: 4 pipelines, 4 synthesis engines (piper, sherpa, kokoro, chatterbox),
+  24 voices declared in `MODELS`, 27 manifests in `catalog/manifests`, 98
+  artefacts in `catalog/models.json`, 40 translation pairs with 2 manifests,
+  1 recogniser manifest, 21 locales plus `meta.json`, 6 UI sections, 4 library
+  tabs, 4 voice tabs, 9 settings tabs, 848 Rust tests across 17 suites, 14 Node
+  test files, 390 Python tests, 32 docs pages and 4 CI workflows.
+- Licence map: the four engines and the 24 voices are in `docs/FEATURES.md`,
+  and `drift.rs` compares it with the registry in both directions; the
+  catalogue carries `license`, `source` and `status` for every artefact, and
+  `docs/MODEL_LICENSES.md` now carries a row for the sherpa voices, the
+  Kokoro voice and Chatterbox.
+- Baseline: the four numbers in the note are measured, with their conditions
+  in `docs/BENCHMARKS.md`.
+- Gap map: rewritten in `docs/plan/notes/inventory.md`, split between what the
+  engine boundary blocks and what a missing feature blocks.
+
+Still open in this phase:
+
+- The three voice rows added on 3 December 2026 are `documented`, not
+  `verified`: that is the catalogue's own status, and each upstream card is
+  read before one of them becomes a shipped default.
+- `python tools/licenses.py check` does not start here: it refuses because
+  `sherpa-onnx` is not installed in the cascade environment, so the catalogue
+  check itself is not exercised on this machine.
+- Not measured, and named as such: synthesis quality, speaker similarity, GPU
+  throughput, a long dub, and any engine other than the cascade.
+
 
 ## P1. Engine boundary
 
@@ -385,13 +419,16 @@ Done:
   reference re-encoded as 16 bit mono PCM, and an optional portrait. Creating,
   listing and forgetting one goes through `parlo voice record`, `parlo voice
   profiles` and `parlo voice forget`, and the profile carries its transcript, its
-  licence and the consent of the person who recorded it.
+  licence and the consent of the person who recorded it. The sample is sealed
+  and encrypted when asked, an import refuses a revoked voice, and a deletion
+  takes the sample with it (`crates/parlo_core/src/voice.rs`,
+  `crates/parlo-cli/src/voicefile.rs`).
 - The door measures the reference instead of weighing it: one channel, 16 to
   48 kHz, 10 to 30 seconds, under 1% of samples at full scale, no gap over two
   seconds, speech in at least half of the 20 ms frames. `parlo voice check`
   prints the six numbers, and every rejection names its check and the value that
-  failed. Ten tests cover the six checks, the store, a duplicate name, a missing
-  consent, and a portrait that is not a picture.
+  failed. Ten tests cover the six checks, the store, a duplicate name, a
+  missing consent, and a portrait that is not a picture.
 
 - Narration exists: `parlo voice say` reads a sentence or a `--script` file
   through Pocket TTS into a wave file, behind a `narration::Engine` seam so the
@@ -414,25 +451,6 @@ Done:
   added by `narrate` after the measurement, the bytes are measured again before
   they get the real name, and no engine or call site knows about it.
 
-Still open in this phase:
-
-- Cloning itself. Pocket TTS is still the choice, and its voice cloning weights
-  sit behind an automatic gate that one free account accepts with a click at the
-  moment a profile is wanted; the project holds no account and no token for it,
-  every other model keeps downloading without one, and the run states the reason
-  instead of guessing.
-- Nothing lists a profile beside the built in voices yet, the app has no surface
-  for any of it, and the synthetic marker on export lands with the cloning path.
-
-
-### P4 status, 3 December 2026
-
-Done on this machine:
-
-- Profiles with a consent record, an optional encrypted sample, an export
-  marked synthetic, an import that refuses a revoked voice, and a deletion that
-  takes the sample with it (`crates/parlo_core/src/voice.rs`,
-  `crates/parlo-cli/src/voicefile.rs`).
 - Design from words, the part that can be honest without a design engine: age,
   gender, pace, timbre and an optional accent, each with a fixed vocabulary and
   a refusal that names the values it accepts. The mapper picks a declared voice
@@ -450,14 +468,16 @@ Done on this machine:
 Still open in this phase:
 
 - The cloning engine, and with it the profile that can speak. Until one is
-  measured here, a profile keeps a consent record and a sample and cannot read a
-  sentence.
-- The seed, the divergence flag and the locked take the reference keeps around a
-  design: they mean nothing until an engine renders a design, so they wait for
-  it.
+  measured here, a profile keeps a consent record and a sample and cannot read
+  a sentence.
+- Nothing lists a profile beside the built in voices yet, the app has no surface
+  for any of it, and the synthetic marker on export lands with the cloning
+  path.
+- The seed, the divergence flag and the locked take the reference keeps around
+  a design: they mean nothing until an engine renders a design, so they wait
+  for it.
 - The gallery: search, favourites and a preview beside the built-in voices, and
   every surface listing a preset.
-
 
 ## P5. Dubbing depth
 
@@ -790,7 +810,7 @@ unfinished bullet, and stops only when that bullet is true.
 4. `cargo test`, `clippy -D warnings`, `fmt --check`, and the Python suites that
    the change touches.
 5. Commit, 5 to 10 English words, straight to `main`.
-6. Update the ledger row with what is now true, and what is still not measured.
+6. Update the phase status block with what is now true, and what is still not measured.
 7. One line in `CHANGELOG.md` under `[Unreleased]`.
 8. Only then start the next bullet.
 
