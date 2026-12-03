@@ -1233,7 +1233,37 @@ function engineGroup(engine) {
   licence.textContent = [engine.licence, (engine.languages || []).join(", ")]
     .filter(Boolean)
     .join(" · ");
-  head.append(title, licence);
+  const device = document.createElement("select");
+  device.className = "field-input models-device";
+  device.setAttribute(
+    "aria-label",
+    t("models.deviceFor", "Device for {name}", { name: engine.name || engine.id }),
+  );
+  for (const family of ["auto", ...(engine.devices || [])]) {
+    const option = document.createElement("option");
+    option.value = family;
+    option.textContent = family === "cpu" ? t("models.processor", "processor") : family;
+    device.append(option);
+  }
+  device.value = engine.preference || "auto";
+  device.dataset.saved = device.value;
+  device.addEventListener("change", () => {
+    fetch("/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ engine_devices: { [engine.id]: device.value } }),
+    })
+      .then((response) => (response.ok ? null : response.json()))
+      .then((detail) => {
+        if (detail) {
+          device.value = device.dataset.saved || "auto";
+          return;
+        }
+        device.dataset.saved = device.value;
+      })
+      .catch(() => {});
+  });
+  head.append(title, licence, device);
   const voices = document.createElement("ul");
   voices.className = "models-voices";
   group.append(head, voices);

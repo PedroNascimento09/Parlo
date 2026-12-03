@@ -1593,6 +1593,12 @@ textarea.field-input {
   align-items: baseline;
 }
 
+.models-device {
+  width: auto;
+  max-width: 10rem;
+  margin-left: auto;
+}
+
 .models-voices {
   margin: 0;
   padding: 0;
