@@ -66,9 +66,15 @@ pub(crate) fn doctor() -> Result<(), String> {
         engines::fidelity_for(profile)
     );
     println!();
+    println!("licences");
+    let licences = licence_checks();
+    let mut failed = licences.iter().filter(|(ok, _)| !ok).count();
+    for (ok, line) in &licences {
+        println!("  {:<4} {line}", if *ok { "ok" } else { "fail" });
+    }
+    println!();
     println!("first session");
     let checks = first_session_checks();
-    let mut failed = 0;
     for (ok, line) in &checks {
         if !ok {
             failed += 1;
@@ -86,6 +92,81 @@ pub(crate) fn doctor() -> Result<(), String> {
     }
     println!("status            ready for a first session");
     Ok(())
+}
+
+fn licence_checks() -> Vec<(bool, String)> {
+    licence_checks_for(crate::registry::SYNTHESIS, crate::registry::MODELS)
+}
+
+fn licence_checks_for(
+    engines: &[crate::registry::SynthSpec],
+    models: &[crate::registry::ModelSpec],
+) -> Vec<(bool, String)> {
+    engines
+        .iter()
+        .map(|engine| {
+            if engine.licence.trim().is_empty() {
+                return (
+                    false,
+                    format!(
+                        "{} names no runtime licence, so it cannot be offered",
+                        engine.id
+                    ),
+                );
+            }
+            let mut unknown = Vec::new();
+            let mut unlicensed = Vec::new();
+            for voice in engine.voices {
+                match models.iter().find(|spec| spec.id == *voice) {
+                    Some(spec) if spec.licence.trim().is_empty() => unlicensed.push(*voice),
+                    Some(_) => {}
+                    None => unknown.push(*voice),
+                }
+            }
+            if !unknown.is_empty() {
+                return (
+                    false,
+                    format!(
+                        "{} declares voices the catalogue does not name: {}",
+                        engine.id,
+                        unknown.join(", ")
+                    ),
+                );
+            }
+            if !unlicensed.is_empty() {
+                return (
+                    false,
+                    format!(
+                        "{} voices name no licence: {}",
+                        engine.id,
+                        unlicensed.join(", ")
+                    ),
+                );
+            }
+            if !engine.commercial && engine.default {
+                return (
+                    false,
+                    format!(
+                        "{} is the default and its licence forbids commercial use; choose another default",
+                        engine.id
+                    ),
+                );
+            }
+            (
+                true,
+                format!(
+                    "{} {} · {}",
+                    engine.id,
+                    engine.licence,
+                    if engine.commercial {
+                        "commercial use ok"
+                    } else {
+                        "non commercial, never the default"
+                    }
+                ),
+            )
+        })
+        .collect()
 }
 
 fn next_step(failed: usize, missing: &[String]) -> Option<String> {
@@ -246,6 +327,128 @@ fn ffmpeg_version() -> String {
             .trim()
             .to_string(),
         _ => "not found, dubbing needs it".to_string(),
+    }
+}
+
+#[cfg(test)]
+mod licence_tests {
+    use super::*;
+    use crate::registry::{ModelSpec, SynthSpec};
+
+    const ENGINE: SynthSpec = SynthSpec {
+        id: "piper",
+        name: "Piper",
+        licence: "GPL-3.0-or-later runtime, MIT voices",
+        commercial: true,
+        devices: &["cpu"],
+        sidecar: "engines/tts-piper",
+        protocol: 1,
+        voices: &["voice-pt"],
+        default: true,
+    };
+
+    const VOICE: ModelSpec = ModelSpec {
+        id: "voice-pt",
+        name: "Portuguese voice",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "MIT",
+        languages: &["pt"],
+        devices: &["cpu"],
+        bytes: 63_000_000,
+        capabilities: &["speak"],
+        source: crate::registry::Source::Voice("pt_PT-tugão-medium.onnx"),
+        default: false,
+    };
+
+    #[test]
+    fn a_commercial_engine_with_licensed_voices_passes() {
+        let checks = licence_checks_for(&[ENGINE], &[VOICE]);
+        assert_eq!(checks.len(), 1);
+        assert!(checks[0].0, "{}", checks[0].1);
+        assert!(checks[0].1.contains("commercial use ok"), "{}", checks[0].1);
+    }
+
+    #[test]
+    fn an_engine_without_a_runtime_licence_is_refused() {
+        let broken = SynthSpec {
+            licence: "  ",
+            ..ENGINE
+        };
+        let checks = licence_checks_for(&[broken], &[VOICE]);
+        assert!(!checks[0].0);
+        assert!(checks[0].1.contains("piper"), "{}", checks[0].1);
+        assert!(
+            checks[0].1.contains("no runtime licence"),
+            "{}",
+            checks[0].1
+        );
+    }
+
+    #[test]
+    fn a_non_commercial_engine_is_never_the_default() {
+        let broken = SynthSpec {
+            licence: "CC BY-NC-SA 4.0",
+            commercial: false,
+            ..ENGINE
+        };
+        let refused = licence_checks_for(&[broken], &[VOICE]);
+        assert!(!refused[0].0);
+        assert!(
+            refused[0].1.contains("forbids commercial use"),
+            "{}",
+            refused[0].1
+        );
+        let optional = SynthSpec {
+            licence: "CC BY-NC-SA 4.0",
+            commercial: false,
+            default: false,
+            ..ENGINE
+        };
+        let passed = licence_checks_for(&[optional], &[VOICE]);
+        assert!(passed[0].0, "{}", passed[0].1);
+        assert!(
+            passed[0].1.contains("non commercial, never the default"),
+            "{}",
+            passed[0].1
+        );
+    }
+
+    #[test]
+    fn a_voice_without_a_licence_is_refused() {
+        let broken = ModelSpec {
+            licence: " ",
+            ..VOICE
+        };
+        let checks = licence_checks_for(&[ENGINE], &[broken]);
+        assert!(!checks[0].0);
+        assert!(checks[0].1.contains("voice-pt"), "{}", checks[0].1);
+        assert!(
+            checks[0].1.contains("name no licence"),
+            "{}",
+            checks[0].1
+        );
+    }
+
+    #[test]
+    fn a_voice_the_catalogue_does_not_name_is_refused() {
+        let broken = SynthSpec {
+            voices: &["voice-gone"],
+            ..ENGINE
+        };
+        let checks = licence_checks_for(&[broken], &[VOICE]);
+        assert!(!checks[0].0);
+        assert!(checks[0].1.contains("voice-gone"), "{}", checks[0].1);
+    }
+
+    #[test]
+    fn the_shipped_registry_passes_the_gate() {
+        let checks = licence_checks();
+        assert_eq!(checks.len(), crate::registry::SYNTHESIS.len());
+        for (ok, line) in checks {
+            assert!(ok, "{line}");
+        }
     }
 }
 
