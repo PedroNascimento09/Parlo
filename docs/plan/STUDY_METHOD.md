@@ -1,6 +1,7 @@
 # Study method: read the reference, write our own
 
-This file is local only. `docs/plan/` is ignored by git and never published.
+Tracked with the repository, so every checkout and every agent sees it. It
+describes a reference checkout that stays outside the repository.
 
 ## Why
 
