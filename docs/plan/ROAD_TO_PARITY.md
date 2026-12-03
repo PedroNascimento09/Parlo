@@ -578,8 +578,9 @@ Done on this machine:
   The release notes link sits beside the install button, and the version the
   app reports is the manifest version.
 - The release workflow now refuses a tag whose number does not match
-  `Cargo.toml`, on every operating system, before anything is built. A test in
-  the suite refuses a version without `docs/releases/vX.Y.Z.md`.
+  `Cargo.toml`, refuses a release with no `docs/releases/vX.Y.Z.md`, and
+  refuses notes without a `Measured` section, before anything is built. A test
+  in the suite refuses a version without its notes file.
 - `.github/workflows/smoke.yml` installs the published build on Windows, macOS
   and Linux, runs `parlo --version`, writes a first sound with `parlo demo`
   without a microphone or a model, reads the release feed with
