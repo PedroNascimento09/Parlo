@@ -524,10 +524,18 @@ Done:
 - Text commands already exist in `commands.rs` for English, Portuguese,
   Spanish, French and German, are bounded to three words per phrase, and run
   before the cleanup. `docs/plan/notes/dictation.md` documents them.
+- Echo: the dictation stream cancels the echo of the far end while audio
+  plays. The stream accepts `?aec=1`; every binary frame then carries a
+  1-byte tag (0x01 for the playback, anything else for the microphone), the
+  microphone frames are cleaned before they reach the pipeline, a far end
+  older than 250 ms is passed through, and double talk freezes the
+  adaptation. The end of the stream reports the measured result:
+  `aec.frames` and `aec.double_talk`. `crates/parlo-core/src/aec.rs` holds
+  the canceller and the websocket test covers the switch and the counters.
 
-Still open in this phase: echo, captures, per-program profiles, insertion
-verified on Windows from the suite, and the model cleaner, which runs only on
-the endpoint and key the user brings.
+Still open in this phase: captures, per-program profiles, insertion verified
+on Windows from the suite, and the model cleaner, which runs only on the
+endpoint and key the user brings.
 
 ## P7. Creation surfaces
 

@@ -1,3 +1,4 @@
+pub mod aec;
 pub mod audio;
 pub mod autostart;
 pub mod crypto;

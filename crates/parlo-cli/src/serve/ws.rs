@@ -6,7 +6,8 @@ use tungstenite::protocol::{Message, Role, WebSocket, WebSocketConfig};
 
 use super::auth::authorised;
 use super::http::{error_json, header, origin_allowed, respond_json};
-use super::{Flow, Session};
+use super::routes::stream::Listener;
+use super::Flow;
 use crate::serve::http::Stream;
 
 pub(crate) const PROTOCOL: &str = "parlo.speech.v1";
@@ -21,14 +22,14 @@ pub(crate) fn stream(
     token: &str,
     query_token: &str,
     query_ticket: &str,
-    port: u16,
-    session: &Session,
+    listener: &Listener,
+    aec: bool,
 ) -> Result<Flow, String> {
     if !authorised(headers, token) && query_token != token && !super::ticket::redeem(query_ticket) {
         return respond_json(stream, "401 Unauthorized", &error_json("wrong token"))
             .map(|()| Flow::Serve);
     }
-    if !origin_allowed(headers, port) {
+    if !origin_allowed(headers, listener.port) {
         return respond_json(
             stream,
             "403 Forbidden",
@@ -94,7 +95,9 @@ pub(crate) fn stream(
         }),
     )?;
 
+    let session = listener.session;
     let mut pending = Vec::new();
+    let mut canceller = parlo_core::aec::EchoCanceller::new();
     loop {
         let message = match socket.read() {
             Ok(message) => message,
@@ -108,16 +111,42 @@ pub(crate) fn stream(
         };
         match message {
             Message::Binary(bytes) => {
-                pending.extend_from_slice(&bytes);
-                let usable = pending.len() - pending.len() % 2;
-                if usable == 0 {
-                    continue;
-                }
-                let samples: Vec<f32> = pending[..usable]
-                    .chunks_exact(2)
-                    .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32_768.0)
-                    .collect();
-                pending.drain(..usable);
+                let samples: Vec<f32> = if aec {
+                    if bytes.is_empty() {
+                        continue;
+                    }
+                    let tag = bytes[0];
+                    let payload = &bytes[1..];
+                    if payload.len() % 2 != 0 {
+                        send_error(
+                            &mut socket,
+                            &id,
+                            "an aec frame must carry whole int16 samples",
+                        )?;
+                        continue;
+                    }
+                    let parsed: Vec<f32> = payload
+                        .chunks_exact(2)
+                        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32_768.0)
+                        .collect();
+                    if tag == 0x01 {
+                        canceller.push_far_end(&parsed);
+                        continue;
+                    }
+                    canceller.process_near_end(&parsed)
+                } else {
+                    pending.extend_from_slice(&bytes);
+                    let usable = pending.len() - pending.len() % 2;
+                    if usable == 0 {
+                        continue;
+                    }
+                    let samples: Vec<f32> = pending[..usable]
+                        .chunks_exact(2)
+                        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32_768.0)
+                        .collect();
+                    pending.drain(..usable);
+                    samples
+                };
                 match session.stream_window(&samples, None) {
                     Ok(pieces) => emit(&mut socket, &id, &pieces)?,
                     Err(error) => send_error(&mut socket, &id, &error)?,
@@ -127,13 +156,17 @@ pub(crate) fn stream(
                 Control::End => match session.finish_stream() {
                     Ok(pieces) => {
                         emit(&mut socket, &id, &pieces)?;
-                        send(
-                            &mut socket,
-                            serde_json::json!({
-                                "type": "input_audio.end",
-                                "session_id": id,
-                            }),
-                        )?;
+                        let mut end = serde_json::json!({
+                            "type": "input_audio.end",
+                            "session_id": id,
+                        });
+                        if aec {
+                            end["aec"] = serde_json::json!({
+                                "frames": canceller.frames_processed(),
+                                "double_talk": canceller.double_talk_frames(),
+                            });
+                        }
+                        send(&mut socket, end)?;
                     }
                     Err(error) => send_error(&mut socket, &id, &error)?,
                 },

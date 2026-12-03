@@ -70,6 +70,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   English stutters, a lowercase `i`, shouting, doubled spaces and a space
   before punctuation are fixed without a model, and the island says what it
   cleaned beside the sentence.
+- The dictation stream cancels the echo of the far end while audio plays.
+  With `?aec=1` the stream accepts binary frames tagged as playback (0x01)
+  or microphone (0x00), the microphone is cleaned before it reaches the
+  pipeline, a far end older than 250 ms is passed through and double talk
+  freezes the adaptation; the end of the stream reports how many frames
+  were processed and how many were held back for double talk.
 
 - One speech engine can pick its own device. The Models page offers a device
   beside each engine, the choice is stored per engine, and the doctor says why

@@ -1,8 +1,12 @@
 # Dictation
 
 Reference read: `backend/services/dictation_cleanup.py`,
-`backend/api/routers/dictation.py`, `docs/features/dictation.md`,
-`backend/services/sherpa_dictation.py`.
+`backend/api/routers/dictation.py`,
+`docs/features/dictation.md`,
+`backend/services/sherpa_dictation.py`,
+`backend/services/aec.py`,
+`backend/api/routers/capture_ws.py`,
+`tests/backend/services/test_aec.py`.
 
 ## What the reference does
 
@@ -51,6 +55,13 @@ Reference read: `backend/services/dictation_cleanup.py`,
   the app can show what was cleaned beside the text.
 - A model cleaner stays opt-in and runs only on the endpoint and key the user
   brings; the app names which one answered.
+- The dictation stream can cancel the echo of the far end with `?aec=1`. In
+  aec mode each binary frame carries a 1-byte tag (0x01 for the playback,
+  anything else for the microphone), the microphone samples are cleaned by
+  the canceller in `crates/parlo-core/src/aec.rs` before they reach the
+  pipeline, a far end older than 250 ms is passed through, and double talk
+  freezes the adaptation. The end of the stream reports the measured result:
+  `aec.frames` and `aec.double_talk`.
 
 ## Open questions
 

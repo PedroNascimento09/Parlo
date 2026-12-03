@@ -18,14 +18,15 @@ pub(crate) fn route(
     listener: Listener,
 ) -> Option<Result<Flow, String>> {
     if method == "GET" && path == "/v1/audio/transcriptions/stream" {
+        let aec = matches!(parameter(query, "aec").as_str(), "1" | "true" | "on");
         return Some(ws::stream(
             stream,
             headers,
             token,
             &parameter(query, "t"),
             &parameter(query, "ticket"),
-            listener.port,
-            listener.session,
+            &listener,
+            aec,
         ));
     }
     None
