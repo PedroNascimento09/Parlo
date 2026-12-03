@@ -92,6 +92,7 @@ mod tests {
             locale: "en".to_string(),
             device: Some(2),
             compute: "auto".to_string(),
+            engine_devices: Default::default(),
             unload: 15,
             manage_memory: true,
             policies: Default::default(),

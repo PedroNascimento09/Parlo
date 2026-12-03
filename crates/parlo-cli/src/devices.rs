@@ -318,13 +318,57 @@ fn system_memory_bytes() -> u64 {
     }
 }
 
-pub fn pick(engine: &SynthSpec, report: &Report, compute: &str) -> Device {
+pub fn pick(
+    engine: &SynthSpec,
+    report: &Report,
+    compute: &str,
+    preference: Option<&str>,
+) -> Device {
     let wanted: Vec<Family> = engine
         .devices
         .iter()
         .filter_map(|id| family_from_id(id))
         .filter(|family| *family != Family::Cpu)
         .collect();
+    let chosen = preference
+        .map(str::trim)
+        .filter(|value| !value.is_empty() && !value.eq_ignore_ascii_case("auto"))
+        .and_then(family_from_id);
+    if let Some(family) = chosen {
+        if family == Family::Cpu {
+            return Device {
+                family,
+                reason: format!("the setting for {} keeps it on the processor", engine.id),
+            };
+        }
+        if !wanted.contains(&family) {
+            return Device {
+                family: Family::Cpu,
+                reason: format!(
+                    "the setting for {} asks for {}, which {} does not offer, so it stays on the processor",
+                    engine.id,
+                    family.id(),
+                    engine.id
+                ),
+            };
+        }
+        if let Some(card) = usable(report, family) {
+            return Device {
+                family,
+                reason: format!(
+                    "{} uses {}, {} because its setting asks for {}",
+                    engine.id,
+                    card.name,
+                    memory_label(card.memory_bytes),
+                    family.id()
+                ),
+            };
+        }
+        return Device {
+            family: Family::Cpu,
+            reason: fallback(engine, &[family], report),
+        };
+    }
     if wanted.is_empty() {
         return Device {
             family: Family::Cpu,
@@ -337,22 +381,34 @@ pub fn pick(engine: &SynthSpec, report: &Report, compute: &str) -> Device {
             reason: format!("the setting keeps {} on the processor", engine.id),
         };
     }
-    if let Some(card) = report
+    for family in &wanted {
+        if let Some(card) = usable(report, *family) {
+            return Device {
+                family: *family,
+                reason: format!(
+                    "{} uses {}, {}",
+                    engine.id,
+                    card.name,
+                    memory_label(card.memory_bytes)
+                ),
+            };
+        }
+    }
+    Device {
+        family: Family::Cpu,
+        reason: fallback(engine, &wanted, report),
+    }
+}
+
+fn usable(report: &Report, family: Family) -> Option<&Accelerator> {
+    report
         .accelerators
         .iter()
-        .find(|card| card.usable && wanted.contains(&card.family))
-    {
-        return Device {
-            family: card.family,
-            reason: format!(
-                "{} uses {}, {}",
-                engine.id,
-                card.name,
-                memory_label(card.memory_bytes)
-            ),
-        };
-    }
-    let reason = match report
+        .find(|card| card.usable && card.family == family)
+}
+
+fn fallback(engine: &SynthSpec, wanted: &[Family], report: &Report) -> String {
+    match report
         .accelerators
         .iter()
         .find(|card| wanted.contains(&card.family))
@@ -364,12 +420,8 @@ pub fn pick(engine: &SynthSpec, report: &Report, compute: &str) -> Device {
         None => format!(
             "{} asks for {} and this machine has none, so it stays on the processor",
             engine.id,
-            names(&wanted)
+            names(wanted)
         ),
-    };
-    Device {
-        family: Family::Cpu,
-        reason,
     }
 }
 
@@ -468,7 +520,7 @@ mod tests {
 
     #[test]
     fn an_engine_that_only_names_the_processor_stays_there() {
-        let device = pick(&PIPER, &report(Vec::new()), "auto");
+        let device = pick(&PIPER, &report(Vec::new()), "auto", None);
         assert_eq!(device.family, Family::Cpu);
         assert_eq!(device.reason, "piper runs on the processor");
     }
@@ -476,7 +528,7 @@ mod tests {
     #[test]
     fn a_usable_card_is_chosen_over_the_processor() {
         let cards = parse_nvidia("NVIDIA GeForce RTX 3060, 12288\n");
-        let device = pick(&gpu_engine(), &report(cards), "auto");
+        let device = pick(&gpu_engine(), &report(cards), "auto", None);
         assert_eq!(device.family, Family::Cuda);
         assert!(
             device.reason.contains("NVIDIA GeForce RTX 3060"),
@@ -489,7 +541,7 @@ mod tests {
     #[test]
     fn the_setting_keeps_an_engine_on_the_processor() {
         let cards = parse_nvidia("NVIDIA GeForce RTX 3060, 12288\n");
-        let device = pick(&gpu_engine(), &report(cards), "cpu");
+        let device = pick(&gpu_engine(), &report(cards), "cpu", None);
         assert_eq!(device.family, Family::Cpu);
         assert!(device.reason.contains("the setting"), "{}", device.reason);
     }
@@ -497,7 +549,7 @@ mod tests {
     #[test]
     fn a_card_the_runtime_cannot_use_falls_back_with_the_reason() {
         let cards = parse_controllers("NVIDIA GeForce RTX 3060|0\n");
-        let device = pick(&gpu_engine(), &report(cards), "auto");
+        let device = pick(&gpu_engine(), &report(cards), "auto", None);
         assert_eq!(device.family, Family::Cpu);
         assert!(
             device.reason.contains("NVIDIA GeForce RTX 3060"),
@@ -514,9 +566,62 @@ mod tests {
     #[test]
     fn a_card_of_another_family_does_not_stand_in_for_the_one_asked_for() {
         let cards = parse_controllers("AMD Radeon RX 6600|0\n");
-        let device = pick(&gpu_engine(), &report(cards), "auto");
+        let device = pick(&gpu_engine(), &report(cards), "auto", None);
         assert_eq!(device.family, Family::Cpu);
         assert!(device.reason.contains("has none"), "{}", device.reason);
+    }
+
+    #[test]
+    fn a_setting_for_one_engine_beats_the_setting_for_all() {
+        let cards = parse_nvidia("NVIDIA GeForce RTX 3060, 12288\n");
+        let device = pick(&gpu_engine(), &report(cards), "cpu", Some("cuda"));
+        assert_eq!(device.family, Family::Cuda);
+        assert!(device.reason.contains("its setting"), "{}", device.reason);
+    }
+
+    #[test]
+    fn a_setting_the_engine_does_not_offer_is_explained() {
+        let cards = parse_nvidia("NVIDIA GeForce RTX 3060, 12288\n");
+        let device = pick(&PIPER, &report(cards), "auto", Some("cuda"));
+        assert_eq!(device.family, Family::Cpu);
+        assert!(
+            device.reason.contains("does not offer"),
+            "{}",
+            device.reason
+        );
+        assert!(device.reason.contains("cuda"), "{}", device.reason);
+    }
+
+    #[test]
+    fn a_setting_for_the_processor_keeps_the_engine_there() {
+        let cards = parse_nvidia("NVIDIA GeForce RTX 3060, 12288\n");
+        let device = pick(&gpu_engine(), &report(cards), "auto", Some("cpu"));
+        assert_eq!(device.family, Family::Cpu);
+        assert!(
+            device.reason.contains("the setting for sherpa"),
+            "{}",
+            device.reason
+        );
+        assert!(device.reason.contains("processor"), "{}", device.reason);
+    }
+
+    #[test]
+    fn a_setting_that_is_auto_leaves_the_global_choice_alone() {
+        let cards = parse_nvidia("NVIDIA GeForce RTX 3060, 12288\n");
+        let device = pick(&gpu_engine(), &report(cards), "auto", Some("auto"));
+        assert_eq!(device.family, Family::Cuda);
+    }
+
+    #[test]
+    fn a_setting_for_a_card_no_runtime_reports_falls_back() {
+        let cards = parse_controllers("NVIDIA GeForce RTX 3060|0\n");
+        let device = pick(&gpu_engine(), &report(cards), "auto", Some("cuda"));
+        assert_eq!(device.family, Family::Cpu);
+        assert!(
+            device.reason.contains("no installed runtime reports it"),
+            "{}",
+            device.reason
+        );
     }
 
     #[cfg(not(any(windows, target_os = "macos")))]
@@ -530,7 +635,7 @@ mod tests {
 
     #[test]
     fn a_machine_without_a_card_says_what_the_engine_asked_for() {
-        let device = pick(&gpu_engine(), &report(Vec::new()), "auto");
+        let device = pick(&gpu_engine(), &report(Vec::new()), "auto", None);
         assert_eq!(device.family, Family::Cpu);
         assert!(device.reason.contains("cuda"), "{}", device.reason);
         assert!(device.reason.contains("has none"), "{}", device.reason);

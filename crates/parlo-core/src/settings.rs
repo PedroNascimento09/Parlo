@@ -42,6 +42,7 @@ pub struct Config {
     pub locale: String,
     pub device: Option<usize>,
     pub compute: String,
+    pub engine_devices: BTreeMap<String, String>,
     pub unload: u32,
     pub manage_memory: bool,
     pub policies: BTreeMap<String, u32>,
@@ -160,6 +161,7 @@ impl Default for Config {
             locale: "en".to_string(),
             device: None,
             compute: "auto".to_string(),
+            engine_devices: BTreeMap::new(),
             unload: 30,
             manage_memory: true,
             policies: BTreeMap::new(),
@@ -184,6 +186,16 @@ pub fn check_compute(value: &str) -> Result<String, String> {
     match wanted.as_str() {
         "auto" | "cpu" => Ok(wanted),
         _ => Err("the processor setting is either auto or cpu".to_string()),
+    }
+}
+
+pub fn check_device(value: &str) -> Result<String, String> {
+    let wanted = value.trim().to_ascii_lowercase();
+    match wanted.as_str() {
+        "auto" | "cpu" | "cuda" | "rocm" | "vulkan" | "metal" => Ok(wanted),
+        _ => Err(format!(
+            "{wanted} is not a device; pick auto, cpu, cuda, rocm, vulkan or metal"
+        )),
     }
 }
 

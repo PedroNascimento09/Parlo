@@ -73,7 +73,7 @@ pub(crate) fn doctor() -> Result<(), String> {
     }
     println!();
     println!("synthesis devices");
-    for line in synthesis_device_lines(&report, &config::load().compute) {
+    for line in synthesis_device_lines(&report, &config::load()) {
         println!("  {line}");
     }
     println!();
@@ -124,10 +124,14 @@ fn device_lines(report: &devices::Report) -> Vec<String> {
     lines
 }
 
-fn synthesis_device_lines(report: &devices::Report, compute: &str) -> Vec<String> {
+fn synthesis_device_lines(
+    report: &devices::Report,
+    settings: &parlo_core::settings::Config,
+) -> Vec<String> {
     let mut lines = Vec::new();
     for engine in registry::SYNTHESIS {
-        let device = devices::pick(engine, report, compute);
+        let preference = settings.engine_devices.get(engine.id).map(String::as_str);
+        let device = devices::pick(engine, report, &settings.compute, preference);
         let weights: u64 = registry::MODELS
             .iter()
             .filter(|model| engine.voices.contains(&model.id))
@@ -384,13 +388,28 @@ mod device_tests {
     use super::*;
 
     #[test]
+    fn a_setting_for_one_engine_changes_the_line_the_doctor_prints() {
+        let report = devices::Report {
+            accelerators: Vec::new(),
+            cores: 12,
+            memory_bytes: 16 * 1024 * 1024 * 1024,
+        };
+        let mut settings = parlo_core::settings::Config::default();
+        settings
+            .engine_devices
+            .insert("piper".to_string(), "cuda".to_string());
+        let lines = synthesis_device_lines(&report, &settings);
+        assert!(lines[0].contains("does not offer"), "{}", lines[0]);
+    }
+
+    #[test]
     fn the_doctor_names_the_device_the_reason_and_the_budget() {
         let report = devices::Report {
             accelerators: Vec::new(),
             cores: 12,
             memory_bytes: 16 * 1024 * 1024 * 1024,
         };
-        let lines = synthesis_device_lines(&report, "auto");
+        let lines = synthesis_device_lines(&report, &parlo_core::settings::Config::default());
         assert!(!lines.is_empty());
         assert!(lines[0].contains("piper"), "{}", lines[0]);
         assert!(lines[0].contains("processor"), "{}", lines[0]);

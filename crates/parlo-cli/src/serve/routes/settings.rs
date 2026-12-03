@@ -269,6 +269,50 @@ fn handle(
             }
         }
 
+        if let Some(devices) = requested.engine_devices.as_ref() {
+            let mut config = crate::config::load();
+            for (engine, device) in devices {
+                if !crate::registry::SYNTHESIS
+                    .iter()
+                    .any(|spec| spec.id == engine)
+                {
+                    return respond_json(
+                        stream,
+                        "400 Bad Request",
+                        &format!(
+                            "{{\"error\":\"{}\"}}",
+                            json_string(&format!("{engine} is not a speech engine"))
+                        ),
+                    )
+                    .map(|()| Flow::Serve);
+                }
+                let wanted = match parlo_core::settings::check_device(device) {
+                    Ok(value) => value,
+                    Err(error) => {
+                        return respond_json(
+                            stream,
+                            "400 Bad Request",
+                            &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                        )
+                        .map(|()| Flow::Serve)
+                    }
+                };
+                if wanted == "auto" {
+                    config.engine_devices.remove(engine);
+                } else {
+                    config.engine_devices.insert(engine.clone(), wanted);
+                }
+            }
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
         if let Some(channel) = requested.channel.as_deref() {
             let wanted = match crate::update::check_channel(channel) {
                 Ok(value) => value,
@@ -392,6 +436,7 @@ fn handle(
             && requested.unload.is_none()
             && requested.manage_memory.is_none()
             && requested.compute.is_none()
+            && requested.engine_devices.is_none()
             && requested.channel.is_none()
             && requested.share.is_none()
             && requested.share_pin.is_none()

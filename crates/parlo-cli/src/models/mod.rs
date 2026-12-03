@@ -312,6 +312,7 @@ fn state_of(model: &Model, lifecycle: &Lifecycle, pair: &str, working: bool) -> 
 }
 
 fn engine_rows(models: &[Model]) -> Vec<serde_json::Value> {
+    let stored = crate::config::load();
     crate::registry::SYNTHESIS
         .iter()
         .map(|engine| {
@@ -350,6 +351,11 @@ fn engine_rows(models: &[Model]) -> Vec<serde_json::Value> {
                 "licence": engine.licence,
                 "commercial": engine.commercial,
                 "devices": engine.devices,
+                "preference": stored
+                    .engine_devices
+                    .get(engine.id)
+                    .cloned()
+                    .unwrap_or_else(|| "auto".to_string()),
                 "protocol": engine.protocol,
                 "installed": installed,
                 "total": voices.len(),
