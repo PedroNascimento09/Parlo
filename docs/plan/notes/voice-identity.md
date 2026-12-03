@@ -124,6 +124,46 @@ The audio is 24 kHz mono, the loudest sample between 0.28 and 0.48, and speech i
 (0.002 s) because its state ships with the model; the standalone probe that took
 3.27 s was paying for a download.
 
+## The marker inside the wave, 3 December 2026
+
+A wave that says nothing about itself is indistinguishable from a recording of a
+person, so every file `parlo voice say` writes now carries its own record inside
+the RIFF container. The chunk is a `LIST` of type `INFO` between `fmt ` and
+`data`, with three of the standard fields: `INAM` for the title, `ICMT` for the
+record itself and `ISFT` for the tool. The record reads, for example:
+
+```
+synthetic narration; engine=Pocket TTS; voice=rafael; language=pt; written=1796331270
+```
+
+and, when a profile was named, it adds `profile=Ana; cloning=skipped`. Nothing
+is appended after the `data` chunk, the RIFF size is patched to include the new
+chunk, and a player that does not know `INFO` skips it exactly as it skips any
+chunk it does not know. Copying or renaming the file keeps it, because it is
+inside the file.
+
+The write stays as it was: the engine renders to a hidden part file, `narrate`
+measures the audio, builds the marked bytes from the measured wave, reads them
+back and measures them again, and only then renames. A rejection at any point
+removes the part file.
+
+Verified against tools that do not share our code, on a real run of the
+Portuguese sentence (1.94 s load, 0.09 s to condition, 6.69 s to generate,
+4.24 s of audio at 24 kHz, loudest sample 0.34, speech in 80% of the frames):
+
+- `ffprobe -show_entries format_tags` returns `title=Parlo synthetic narration`,
+  the `comment` above and `encoder=Parlo 0.3.0`, beside
+  `pcm_s16le 24000 Hz mono 4.240000 s`.
+- `ffmpeg -i marked.wav -f null -` decodes the whole file with no error.
+- `cp marked.wav renamed.wav` and the comment is still there.
+- The profile run adds `profile=Ana; cloning=skipped` to the same field.
+- An unknown voice, a missing runtime and an unknown profile each exit non-zero
+  with a sentence naming the gap, and leave no wave behind.
+
+The marker is written by `narrate`, not by the engine, so a cloning engine that
+lands later inherits it without touching a call site: the seam still takes a
+request and writes audio, and the record is what the path adds on the way out.
+
 Deliberately deferred: cloning. It needs the maintainer to accept the terms on
 Hugging Face and log in, and `say.py` refuses a reference with a sentence that
 says exactly that instead of pretending. There is no synthetic marker in the

@@ -495,6 +495,9 @@ fn say(root: &Path, args: &[String]) -> Result<(), String> {
         serde_json::to_string_pretty(&metadata).unwrap_or_else(|_| metadata.to_string()),
     )
     .map_err(|error| format!("cannot write {}: {error}", sidecar.display()))?;
+    println!(
+        "the wave itself says it is synthetic narration, with the engine, the voice and the language inside it"
+    );
     println!("the run is written beside it in {}", sidecar.display());
     Ok(())
 }

@@ -153,7 +153,7 @@ pub fn narrate(engine: &dyn Engine, request: &Request, out: &Path) -> Result<Sum
     }
     let part = part_path(out);
     let rendered = engine.render(request, &part)?;
-    let summary = match inspect(&part, &rendered) {
+    let summary = match mark(&part, engine.name(), request, &rendered) {
         Ok(summary) => summary,
         Err(error) => {
             let _ = fs::remove_file(&part);
@@ -167,7 +167,12 @@ pub fn narrate(engine: &dyn Engine, request: &Request, out: &Path) -> Result<Sum
     Ok(summary)
 }
 
-fn inspect(path: &Path, rendered: &Rendered) -> Result<Summary, String> {
+fn mark(
+    path: &Path,
+    engine: &str,
+    request: &Request,
+    rendered: &Rendered,
+) -> Result<Summary, String> {
     let bytes =
         fs::read(path).map_err(|error| format!("cannot read what the engine wrote: {error}"))?;
     let wave = wav::read_pcm16(&bytes).map_err(|error| {
@@ -180,7 +185,16 @@ fn inspect(path: &Path, rendered: &Rendered) -> Result<Summary, String> {
             rendered.rate
         ));
     }
-    check_audio(&wave, rate).map(|(seconds, peak, speech)| Summary {
+    let (seconds, peak, speech) = check_audio(&wave, rate)?;
+    let marked = with_info(&wave, &provenance(engine, request, rendered));
+    let reread = wav::read_pcm16(&marked)
+        .map_err(|error| format!("the marker left a wave no reader can open: {error}"))?;
+    let (marked_seconds, _, _) = check_audio(&reread, rate)?;
+    if reread.samples.len() != wave.samples.len() || (marked_seconds - seconds).abs() > 0.001 {
+        return Err("the marker changed the audio it was written over".to_string());
+    }
+    fs::write(path, &marked).map_err(|error| format!("cannot write the marker: {error}"))?;
+    Ok(Summary {
         seconds,
         rate,
         peak,
@@ -188,6 +202,71 @@ fn inspect(path: &Path, rendered: &Rendered) -> Result<Summary, String> {
         voice: rendered.voice.clone(),
         timing: rendered.timing,
     })
+}
+
+pub fn provenance(
+    engine: &str,
+    request: &Request,
+    rendered: &Rendered,
+) -> Vec<(&'static str, String)> {
+    let mut comment = format!(
+        "synthetic narration; engine={engine}; voice={}; language={}",
+        rendered.voice, request.language
+    );
+    if let Some(profile) = &request.profile {
+        comment.push_str(&format!("; profile={profile}; cloning=skipped"));
+    }
+    let written = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs())
+        .unwrap_or_default();
+    comment.push_str(&format!("; written={written}"));
+    vec![
+        ("INAM", "Parlo synthetic narration".to_string()),
+        ("ICMT", comment),
+        ("ISFT", format!("Parlo {}", env!("CARGO_PKG_VERSION"))),
+    ]
+}
+
+fn with_info(wave: &Wav, fields: &[(&str, String)]) -> Vec<u8> {
+    let mut list = Vec::new();
+    list.extend_from_slice(b"INFO");
+    for (id, value) in fields {
+        let mut payload = value.as_bytes().to_vec();
+        payload.push(0);
+        list.extend_from_slice(id.as_bytes());
+        list.extend_from_slice(&(payload.len() as u32).to_le_bytes());
+        list.extend_from_slice(&payload);
+        if payload.len() % 2 == 1 {
+            list.push(0);
+        }
+    }
+    let channels = wave.format.channels();
+    let rate = wave.format.sample_rate();
+    let data_len = (wave.samples.len() * 2) as u32;
+    let mut out = Vec::with_capacity(44 + list.len() + 8 + data_len as usize);
+    out.extend_from_slice(b"RIFF");
+    out.extend_from_slice(&0u32.to_le_bytes());
+    out.extend_from_slice(b"WAVEfmt ");
+    out.extend_from_slice(&16u32.to_le_bytes());
+    out.extend_from_slice(&1u16.to_le_bytes());
+    out.extend_from_slice(&channels.to_le_bytes());
+    out.extend_from_slice(&rate.to_le_bytes());
+    out.extend_from_slice(&(rate * channels as u32 * 2).to_le_bytes());
+    out.extend_from_slice(&(channels * 2).to_le_bytes());
+    out.extend_from_slice(&16u16.to_le_bytes());
+    out.extend_from_slice(b"LIST");
+    out.extend_from_slice(&(list.len() as u32).to_le_bytes());
+    out.extend_from_slice(&list);
+    out.extend_from_slice(b"data");
+    out.extend_from_slice(&data_len.to_le_bytes());
+    for sample in &wave.samples {
+        let value = (sample.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
+        out.extend_from_slice(&value.to_le_bytes());
+    }
+    let size = (out.len() - 8) as u32;
+    out[4..8].copy_from_slice(&size.to_le_bytes());
+    out
 }
 
 pub fn check_audio(wave: &Wav, rate: u32) -> Result<(f32, f32, f32), String> {
@@ -470,6 +549,76 @@ mod tests {
         let note = skipped_cloning();
         assert!(note.contains("huggingface.co/kyutai/pocket-tts"), "{note}");
         assert!(note.contains("catalogue voice"), "{note}");
+    }
+
+    fn chunks(bytes: &[u8]) -> Vec<(String, usize, usize)> {
+        let mut found = Vec::new();
+        let mut cursor = 12;
+        while cursor + 8 <= bytes.len() {
+            let id = String::from_utf8_lossy(&bytes[cursor..cursor + 4]).to_string();
+            let size = u32::from_le_bytes([
+                bytes[cursor + 4],
+                bytes[cursor + 5],
+                bytes[cursor + 6],
+                bytes[cursor + 7],
+            ]) as usize;
+            let start = cursor + 8;
+            found.push((id, start, size));
+            cursor = start + size + (size & 1);
+        }
+        found
+    }
+
+    #[test]
+    fn the_file_itself_says_what_it_is() {
+        let folder = scratch("marker");
+        let out = folder.join("out.wav");
+        let engine = Fake::new(tone(2.0));
+        let mut wanted = request();
+        wanted.profile = Some("Ana".to_string());
+        let summary = narrate(&engine, &wanted, &out).unwrap();
+        let bytes = fs::read(&out).unwrap();
+        let listed = chunks(&bytes);
+        let (_, start, size) = listed
+            .iter()
+            .find(|(id, _, _)| id == "LIST")
+            .expect("the wave carries a LIST chunk");
+        let info = &bytes[*start..*start + *size];
+        assert!(info.starts_with(b"INFO"));
+        let text = String::from_utf8_lossy(info);
+        for wanted in [
+            "synthetic narration",
+            "engine=Fake",
+            "voice=rafael",
+            "language=pt",
+            "profile=Ana",
+            "cloning=skipped",
+            "ICMT",
+            "INAM",
+            "ISFT",
+        ] {
+            assert!(text.contains(wanted), "{wanted} missing from {text}");
+        }
+        assert!(summary.seconds > 1.9);
+        let reread = parlo_core::wav::read_pcm16(&bytes).unwrap();
+        assert_eq!(reread.samples.len(), 48_000);
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn the_marker_sits_between_the_format_and_the_audio() {
+        let wave = Wav {
+            format: AudioFormat::mono(24_000).unwrap(),
+            samples: vec![0.0; 100],
+        };
+        let fields = vec![("ICMT", "synthetic narration".to_string())];
+        let bytes = with_info(&wave, &fields);
+        let listed = chunks(&bytes);
+        let ids: Vec<&str> = listed.iter().map(|(id, _, _)| id.as_str()).collect();
+        assert_eq!(ids, ["fmt ", "LIST", "data"]);
+        let declared = u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]]) as usize;
+        assert_eq!(declared, bytes.len() - 8);
+        assert_eq!(listed[2].2, 200);
     }
 
     #[test]

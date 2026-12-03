@@ -16,7 +16,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   machine. The audio is measured before it takes its name, a rejected run leaves
   no file behind, and a failure names what is missing. With `--profile` the
   profile chooses the language and the command records that cloning was skipped
-  because its weights are gated on Hugging Face.
+  because its weights are gated on Hugging Face. The wave itself says what it is:
+  a `LIST`/`INFO` chunk carries the title, the engine, the voice, the language
+  and the skipped cloning, so `ffprobe` reads it back and a copied file keeps it.
 
 - `parlo voice record` keeps a voice profile from a recording instead of a
   database: the reference is measured before it is saved (one channel, 16 to

@@ -405,6 +405,14 @@ Done:
 - A profile is honoured for the language of the narration, and when one is named
   the command and the `.json` beside the wave both record that cloning was
   skipped because the gated weights were not accepted.
+- The wave carries the record inside itself: a `LIST`/`INFO` chunk between `fmt `
+  and `data` with `INAM`, `ICMT` and `ISFT`, saying it is synthetic narration
+  with the engine, the voice and the language, plus the profile and the skipped
+  cloning when there was one. Read back on a real run with `ffprobe`, which
+  reports the three tags beside `pcm_s16le 24000 Hz mono`; `ffmpeg` decodes the
+  file with no error; a copied and renamed file keeps the record. The marker is
+  added by `narrate` after the measurement, the bytes are measured again before
+  they get the real name, and no engine or call site knows about it.
 
 Still open in this phase:
 
