@@ -359,7 +359,7 @@ fn handle(
             };
         let (readings, samples, rate) =
             match crate::compare::render(&specs, &request.text, |spec, text| {
-                session.speak_with_voice(&spec.file, text)
+                session.speak_with_voice(&spec.id, text)
             }) {
                 Ok(result) => result,
                 Err(error) => {

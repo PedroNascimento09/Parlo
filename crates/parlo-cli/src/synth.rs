@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -11,6 +12,8 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use serde::Deserialize;
 use serde_json::{json, Value};
+
+use crate::registry::{Source, SynthSpec};
 
 pub const PROTOCOL: u8 = 1;
 const MAX_TEXT: usize = 4_000;
@@ -53,10 +56,6 @@ pub struct Synth {
 }
 
 impl Synth {
-    pub fn start(script: &Path, voices: &Path) -> Result<Self, String> {
-        Self::start_with(script, voices, &[])
-    }
-
     pub fn start_with(
         script: &Path,
         voices: &Path,
@@ -73,6 +72,7 @@ impl Synth {
         command
             .arg(script)
             .env("PARLO_PIPER_VOICES", voices)
+            .env("PARLO_TTS_MODELS_DIR", voices)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
@@ -339,26 +339,66 @@ fn read_line(lines: &Receiver<String>, timeout: Duration) -> Result<String, Stri
     }
 }
 
-pub fn script_path() -> PathBuf {
-    if let Ok(directory) = std::env::var("PARLO_PIPER_DIR") {
-        return PathBuf::from(directory).join("serve.py");
+pub fn script_for(engine: &SynthSpec) -> PathBuf {
+    if engine.id == "piper" {
+        if let Ok(directory) = std::env::var("PARLO_PIPER_DIR") {
+            return PathBuf::from(directory).join("serve.py");
+        }
     }
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engines/tts-piper/serve.py")
+    project_root().join(engine.sidecar).join("serve.py")
+}
+
+fn project_root() -> PathBuf {
+    match std::env::var("PARLO_TTS_ROOT") {
+        Ok(directory) => PathBuf::from(directory),
+        Err(_) => Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
+    }
 }
 
 fn voices_directory() -> PathBuf {
     crate::models::models_root()
 }
 
-static ENGINE: OnceLock<Mutex<Option<Synth>>> = OnceLock::new();
-static RESTARTS: OnceLock<Mutex<Backoff>> = OnceLock::new();
-
-fn engine() -> &'static Mutex<Option<Synth>> {
-    ENGINE.get_or_init(|| Mutex::new(None))
+fn models_for(engine: &SynthSpec) -> String {
+    let rows: Vec<Value> = engine
+        .voices
+        .iter()
+        .filter_map(|id| crate::registry::model(id))
+        .filter_map(|spec| match spec.source {
+            Source::Voice(file) => Some(json!({
+                "id": spec.id,
+                "file": file,
+                "languages": spec.languages,
+            })),
+            _ => None,
+        })
+        .collect();
+    Value::Array(rows).to_string()
 }
 
-fn restarts() -> &'static Mutex<Backoff> {
-    RESTARTS.get_or_init(|| Mutex::new(Backoff::default()))
+fn engine_spec(id: &str) -> Result<&'static SynthSpec, String> {
+    crate::registry::engine(id).ok_or_else(|| {
+        let offered: Vec<&str> = crate::registry::SYNTHESIS
+            .iter()
+            .map(|engine| engine.id)
+            .collect();
+        format!(
+            "there is no {id} speech engine in this build; it offers {}",
+            offered.join(", ")
+        )
+    })
+}
+
+#[derive(Default)]
+struct Slot {
+    synth: Option<Synth>,
+    backoff: Backoff,
+}
+
+static ENGINES: OnceLock<Mutex<HashMap<&'static str, Slot>>> = OnceLock::new();
+
+fn engines() -> &'static Mutex<HashMap<&'static str, Slot>> {
+    ENGINES.get_or_init(|| Mutex::new(HashMap::new()))
 }
 
 #[derive(Debug, Default)]
@@ -395,53 +435,52 @@ fn delay(failed: u32) -> Duration {
     (FIRST_WAIT * steps).min(LAST_WAIT)
 }
 
-pub fn speak(text: &str, voice: &str, speed: f32) -> Result<(Vec<u8>, u32), String> {
-    let mut guard = engine()
+pub fn speak_as(
+    engine: &str,
+    text: &str,
+    voice: &str,
+    speed: f32,
+) -> Result<(Vec<u8>, u32), String> {
+    let spec = engine_spec(engine)?;
+    let mut slots = engines()
         .lock()
-        .map_err(|_| "the speech engine is unavailable".to_string())?;
-    if guard.is_none() {
-        let (attempt, wait) = {
-            let backoff = restarts()
-                .lock()
-                .map_err(|_| "the restart state is unavailable".to_string())?;
-            let Some(wait) = backoff.wait() else {
-                return Err(format!(
-                    "the speech engine stopped {MAX_ATTEMPTS} times in a row; check that piper starts, then try again"
-                ));
-            };
-            (backoff.attempt(), wait)
+        .map_err(|_| "the speech engines are unavailable".to_string())?;
+    let slot = slots.entry(spec.id).or_default();
+    if slot.synth.is_none() {
+        let Some(wait) = slot.backoff.wait() else {
+            return Err(format!(
+                "the {} speech engine stopped {MAX_ATTEMPTS} times in a row; check that {} starts, then try again",
+                spec.id, spec.name
+            ));
         };
+        let attempt = slot.backoff.attempt();
         if !wait.is_zero() {
             eprintln!(
-                "the speech engine stopped; attempt {attempt} of {MAX_ATTEMPTS} in {} ms",
+                "the {} speech engine stopped; attempt {attempt} of {MAX_ATTEMPTS} in {} ms",
+                spec.id,
                 wait.as_millis()
             );
             thread::sleep(wait);
         }
-        match Synth::start(&script_path(), &voices_directory()) {
-            Ok(synth) => *guard = Some(synth),
+        let extra = [("PARLO_TTS_MODELS", models_for(spec))];
+        match Synth::start_with(&script_for(spec), &voices_directory(), &extra) {
+            Ok(synth) => slot.synth = Some(synth),
             Err(error) => {
-                if let Ok(mut backoff) = restarts().lock() {
-                    backoff.record();
-                }
+                slot.backoff.record();
                 return Err(error);
             }
         }
     }
-    let outcome = guard
-        .as_ref()
-        .ok_or_else(|| "the speech engine did not start".to_string())?
-        .speak(text, voice, speed);
-    if outcome.is_err() && guard.as_ref().map(Synth::is_dead).unwrap_or(false) {
-        *guard = None;
-        if let Ok(mut backoff) = restarts().lock() {
-            backoff.record();
-        }
+    let Some(synth) = slot.synth.as_ref() else {
+        return Err("the speech engine did not start".to_string());
+    };
+    let outcome = synth.speak(text, voice, speed);
+    if outcome.is_err() && synth.is_dead() {
+        slot.synth = None;
+        slot.backoff.record();
     }
     if outcome.is_ok() {
-        if let Ok(mut backoff) = restarts().lock() {
-            backoff.reset();
-        }
+        slot.backoff.reset();
     }
     outcome
 }
@@ -454,42 +493,46 @@ pub struct Status {
     pub detail: Option<String>,
 }
 
-pub fn status() -> Status {
-    let script = script_path().is_file();
-    let installed = crate::models::status()
+pub fn status_of(engine: &SynthSpec) -> Status {
+    let script = script_for(engine);
+    let models = crate::models::status();
+    let installed = engine
+        .voices
         .iter()
-        .filter(|model| model.kind == "voice" && model.installed)
+        .filter(|id| {
+            models
+                .iter()
+                .any(|model| model.id == **id && model.installed)
+        })
         .count();
-    let declared = crate::registry::SYNTHESIS
-        .iter()
-        .find(|engine| engine.default)
-        .map(|engine| engine.voices.len())
-        .unwrap_or(0);
-    let live = engine().lock().ok().and_then(|guard| {
-        guard
-            .as_ref()
+    let slots = engines().lock().ok();
+    let live = slots.as_ref().and_then(|slots| {
+        slots
+            .get(engine.id)
+            .and_then(|slot| slot.synth.as_ref())
             .map(|synth| (synth.hello().detail.clone(), synth.hello().voices.len()))
     });
+    let running = live.is_some();
     let mut detail = live.as_ref().and_then(|(detail, _)| detail.clone());
-    let running = engine()
-        .lock()
-        .map(|guard| guard.is_some())
-        .unwrap_or(false);
     if detail.is_none() && live.as_ref().map(|(_, voices)| *voices) == Some(0) {
-        detail = Some("the running speech engine has no voices".to_string());
+        detail = Some(format!("the running {} engine has no voices", engine.id));
     }
     if detail.is_none() {
-        detail = if !script {
-            Some("the piper adapter is missing".to_string())
+        detail = if !script.is_file() {
+            Some(format!(
+                "the {} adapter is missing at {}",
+                engine.id,
+                script.display()
+            ))
         } else if installed == 0 {
-            Some("no voice model is installed".to_string())
+            Some(format!("no voice model is installed for {}", engine.name))
         } else {
             None
         };
     }
     Status {
         protocol: PROTOCOL,
-        declared,
+        declared: engine.voices.len(),
         installed,
         running,
         detail,
@@ -617,6 +660,10 @@ for line in sys.stdin:
         panic!("{} never received {expected}", path.display());
     }
 
+    fn piper() -> &'static SynthSpec {
+        crate::registry::engine("piper").expect("the piper engine is in the registry")
+    }
+
     fn extra(values: &[(&'static str, &Path)]) -> Vec<(&'static str, String)> {
         values
             .iter()
@@ -630,10 +677,16 @@ for line in sys.stdin:
         if directory.is_empty() || !python_available() {
             return;
         }
-        let mut synth = Synth::start(&script_path(), Path::new(&directory)).unwrap();
+        let engine = piper();
+        let mut synth = Synth::start_with(
+            &script_for(engine),
+            Path::new(&directory),
+            &[("PARLO_TTS_MODELS", models_for(engine))],
+        )
+        .unwrap();
         let started = Instant::now();
         let (audio, rate) = synth
-            .speak("Ola, isto e um teste.", "pt_PT-tugao-medium", 1.0)
+            .speak("Ola, isto e um teste.", "voice-pt", 1.0)
             .expect("the real adapter speaks");
         eprintln!("real adapter took {:?}", started.elapsed());
         assert!(!audio.is_empty());
@@ -718,11 +771,17 @@ for line in sys.stdin:
         let fixture = Fixture::new("empty");
         let voices = fixture.voices();
         fs::create_dir_all(&voices).unwrap();
-        let mut synth = Synth::start(&script_path(), &voices).unwrap();
+        let engine = piper();
+        let mut synth = Synth::start_with(
+            &script_for(engine),
+            &voices,
+            &[("PARLO_TTS_MODELS", models_for(engine))],
+        )
+        .unwrap();
         assert!(synth.hello().voices.is_empty());
         let detail = synth.hello().detail.clone().unwrap_or_default();
-        assert!(detail.contains("no .onnx voice model"), "{detail}");
-        let error = synth.speak("hello", "pt_PT-tugao-medium", 1.0).unwrap_err();
+        assert!(detail.contains("no voice model is installed"), "{detail}");
+        let error = synth.speak("hello", "voice-pt", 1.0).unwrap_err();
         assert!(error.contains("no voice named"), "{error}");
         assert!(error.contains("installed voices: none"), "{error}");
         assert!(synth.shutdown().is_ok());

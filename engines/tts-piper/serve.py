@@ -6,12 +6,12 @@ import sys
 import threading
 
 PROTOCOL = 1
-
-sys.stdin.reconfigure(encoding="utf-8", errors="replace")
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 MAX_TEXT = 4_000
 MAX_SPEED = 2.0
 MIN_SPEED = 0.5
+
+sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 write_lock = threading.Lock()
 cancel_lock = threading.Lock()
@@ -29,14 +29,22 @@ class EngineError(Exception):
         self.code = code
 
 
-def language_of(voice: str) -> str:
-    head = voice.split("-", 1)[0]
-    return head.replace("_", "-") if "_" in head else head
+def declared() -> list:
+    raw = os.environ.get("PARLO_TTS_MODELS")
+    if not raw:
+        return []
+    try:
+        entries = json.loads(raw)
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(entries, list):
+        return []
+    return [entry for entry in entries if isinstance(entry, dict) and entry.get("id") and entry.get("file")]
 
 
 class Engine:
     def __init__(self) -> None:
-        self.directory = os.environ.get("PARLO_PIPER_VOICES") or ""
+        self.directory = os.environ.get("PARLO_TTS_MODELS_DIR") or os.environ.get("PARLO_PIPER_VOICES") or ""
         self.voices = {}
         self.loaded = {}
         self.synthesize_lock = threading.Lock()
@@ -46,25 +54,26 @@ class Engine:
     def _scan(self) -> None:
         if not self.directory or not os.path.isdir(self.directory):
             return
-        try:
-            names = os.listdir(self.directory)
-        except OSError:
-            return
-        for name in sorted(names):
-            if name.endswith(".onnx"):
-                self.voices[name[:-5]] = os.path.join(self.directory, name)
+        for entry in declared():
+            name = entry["file"]
+            if not name.endswith(".onnx"):
+                continue
+            path = os.path.join(self.directory, name)
+            if os.path.isfile(path):
+                languages = entry.get("languages") or []
+                self.voices[entry["id"]] = (path, languages[0] if languages else "und")
 
     def listed(self) -> list:
         return [
-            {"id": voice, "language": language_of(voice), "installed": True}
-            for voice in sorted(self.voices)
+            {"id": voice, "language": language, "installed": True}
+            for voice, (_, language) in sorted(self.voices.items())
         ]
 
     def load(self, voice: str):
         if voice in self.loaded:
             return self.loaded[voice]
-        path = self.voices.get(voice)
-        if path is None:
+        held = self.voices.get(voice)
+        if held is None:
             known = ", ".join(sorted(self.voices)) or "none"
             raise EngineError(
                 "unknown_voice",
@@ -75,7 +84,7 @@ class Engine:
         except Exception as error:
             raise EngineError("piper_missing", f"piper is not installed: {error}")
         try:
-            model = PiperVoice.load(path)
+            model = PiperVoice.load(held[0])
         except Exception as error:
             raise EngineError("voice_unreadable", f"cannot load {voice}: {error}")
         self.loaded[voice] = model
@@ -135,9 +144,11 @@ def main() -> int:
     engine = Engine()
     detail = None
     if not engine.directory:
-        detail = "PARLO_PIPER_VOICES is not set, so no voice can be loaded"
+        detail = "PARLO_TTS_MODELS_DIR is not set, so no voice can be loaded"
+    elif not os.path.isdir(engine.directory):
+        detail = f"the voice folder {engine.directory} does not exist"
     elif not engine.voices:
-        detail = f"no .onnx voice model is installed in {engine.directory}"
+        detail = f"no voice model is installed in {engine.directory}"
     reply(
         {
             "op": "hello",

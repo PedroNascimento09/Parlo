@@ -1024,14 +1024,22 @@ pub fn engine_of(voice: &str) -> Option<&'static SynthSpec> {
         .find(|engine| engine.voices.contains(&voice))
 }
 
-pub fn voice_file(language: &str) -> Option<(&'static str, &'static str)> {
-    MODELS
-        .iter()
-        .find(|spec| spec.kind == "voice" && spec.languages == [language])
-        .and_then(|spec| match spec.source {
-            Source::Voice(file) => Some((spec.name, file)),
-            _ => None,
-        })
+pub fn engine(id: &str) -> Option<&'static SynthSpec> {
+    SYNTHESIS.iter().find(|engine| engine.id == id)
+}
+
+impl SynthSpec {
+    pub fn languages(&self) -> Vec<&'static str> {
+        let mut languages: Vec<&'static str> = self
+            .voices
+            .iter()
+            .filter_map(|id| model(id))
+            .flat_map(|spec| spec.languages.iter().copied())
+            .collect();
+        languages.sort_unstable();
+        languages.dedup();
+        languages
+    }
 }
 
 pub fn remaining_units() -> Vec<&'static str> {
@@ -1066,7 +1074,9 @@ mod tests {
         for spec in MODELS.iter().filter(|spec| spec.kind == "translation") {
             if let Source::Translation(_, target) = spec.source {
                 assert!(
-                    voice_file(target).is_some(),
+                    MODELS
+                        .iter()
+                        .any(|voice| voice.kind == "voice" && voice.languages == [target]),
                     "{target} has no voice to read it aloud"
                 );
             }

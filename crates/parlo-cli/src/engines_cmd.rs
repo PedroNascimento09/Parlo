@@ -65,16 +65,21 @@ pub(crate) fn list_engines() -> Result<(), String> {
         } else {
             "check the model terms"
         };
-        println!("           {} | {terms} | {}", engine.name, engine.sidecar);
-    }
-    let status = crate::synth::status();
-    let state = if status.running { "running" } else { "stopped" };
-    println!(
-        "           state {state} | {}/{} voice models installed | protocol {}",
-        status.installed, status.declared, status.protocol
-    );
-    if let Some(detail) = status.detail {
-        println!("           {detail}");
+        println!(
+            "           {} | {terms} | {} | reads {}",
+            engine.name,
+            engine.sidecar,
+            engine.languages().join(",")
+        );
+        let status = crate::synth::status_of(engine);
+        let live = if status.running { "running" } else { "stopped" };
+        println!(
+            "           state {live} | {}/{} voice models installed | protocol {}",
+            status.installed, status.declared, status.protocol
+        );
+        if let Some(detail) = status.detail {
+            println!("           {detail}");
+        }
     }
     Ok(())
 }

@@ -10,6 +10,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Each speech engine runs as its own process. The client keeps one engine per
+  sidecar, starts only the engine a voice belongs to, and asks every engine for
+  the voice ids the registry declares, so a second synthesizer can be installed
+  beside Piper without either one restarting the other's model.
+
 - The dub says what spoke. Every line of the report carries the engine that
   rendered it, a run names the engine and the voices it used, and a project
   keeps the voice each line was dubbed with.

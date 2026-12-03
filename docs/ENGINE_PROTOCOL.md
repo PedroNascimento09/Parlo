@@ -12,8 +12,24 @@ different version, so an adapter and the app cannot drift apart silently.
 
 One process serves one engine, not one voice. The voice travels in every
 `speak` request, so switching voice reuses the process and the models already
-loaded in it. The client keeps that process for the whole session and closes it
-with `bye`.
+loaded in it. The client keeps one process per engine — piper, kokoro and the
+rest can run side by side — and closes each one with `bye`.
+
+## How an engine finds its voices
+
+The client starts the engine with two variables, and the registry stays the
+single source of truth:
+
+- `PARLO_TTS_MODELS_DIR` is the model folder.
+- `PARLO_TTS_MODELS` is a JSON array of the voices that engine declares, each
+  one `{"id": "voice-pt", "file": "pt_PT-tugão-medium.onnx", "languages":
+  ["pt"]}`. A `file` is relative to the model folder and may point inside a
+  subfolder for an engine whose model is a directory.
+
+An engine lists only the declared voices whose file is present, so `hello`
+reports what can speak now and `detail` explains what is missing in one
+sentence. A voice the client sends that is not in that list is refused with
+`unknown_voice` and the installed ids.
 
 ## `hello`
 
@@ -21,10 +37,14 @@ The engine sends it before reading any request.
 
 ```json
 {"op": "hello", "protocol": 1, "engine": "piper",
- "voices": [{"id": "pt_BR-faber-medium", "language": "pt-BR", "installed": true}],
+ "voices": [{"id": "voice-br", "language": "pt", "installed": true}],
  "capabilities": ["speak", "cancel"],
  "detail": null}
 ```
+
+A voice id is the one the registry uses (`voice-pt`, `voice-kokoro-en`), never
+a file name, so the engine, the picker and the model card speak about the same
+thing. The language is the ISO code the registry declares.
 
 `voices` is what the engine can serve now, read from the voice models that are
 installed, not from a catalogue. `detail` explains an empty or partial list in
@@ -35,14 +55,14 @@ engine that does not advertise it.
 ## `speak`
 
 ```json
-{"op": "speak", "id": 7, "text": "Ola.", "voice": "pt_BR-faber-medium", "speed": 1.0}
+{"op": "speak", "id": 7, "text": "Ola.", "voice": "voice-pt", "speed": 1.0}
 ```
 
 `text` is non empty and at most 4000 characters. `speed` is a number between
 0.5 and 2.0. The engine answers on the same id with base64 PCM:
 
 ```json
-{"op": "speak", "id": 7, "voice": "pt_BR-faber-medium",
+{"op": "speak", "id": 7, "voice": "voice-pt",
  "pcm16": "AAAA...", "sample_rate": 22050}
 ```
 
@@ -79,7 +99,7 @@ An error is a reply with the request id, a stable code and a readable sentence:
 
 ```json
 {"op": "error", "id": 7, "code": "unknown_voice",
- "message": "the engine has no voice named x; installed voices: pt_BR-faber-medium"}
+ "message": "the engine has no voice named x; installed voices: voice-pt"}
 ```
 
 Codes: `bad_json`, `bad_request`, `bad_text`, `text_too_long`, `bad_voice`,

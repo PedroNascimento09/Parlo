@@ -434,16 +434,17 @@ impl Session {
         let _working = self.working();
         let chosen = self.chosen();
         if chosen.engine == "cascade" {
-            let (name, file) = crate::registry::voice_file(language)
-                .ok_or_else(|| format!("Parlo has no voice for {language} yet"))?;
-            if !crate::models::models_root().join(file).is_file() {
+            let engine = crate::voice::default_engine()
+                .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
+            let choice = crate::voice::for_language(engine.id, language)?;
+            if !crate::voice::path(&choice).is_file() {
                 return Err(format!(
-                    "the {name} is not installed; download it in Models before reading aloud"
+                    "the {} is not installed; download it in Models before reading aloud",
+                    choice.model.name
                 ));
             }
             drop(chosen);
-            let voice = file.trim_end_matches(".onnx");
-            return crate::synth::speak(text, voice, 1.0);
+            return crate::synth::speak_as(engine.id, text, choice.model.id, 1.0);
         }
         let shared = chosen.to == language;
         if shared {
@@ -481,15 +482,14 @@ impl Session {
 
     pub(super) fn speak_with_voice(
         &self,
-        file: &std::path::Path,
+        voice: &str,
         text: &str,
     ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
-        let voice = file
-            .file_stem()
-            .and_then(|stem| stem.to_str())
-            .ok_or_else(|| "the voice file has no usable name".to_string())?;
-        crate::synth::speak(text, voice, 1.0)
+        let engine = crate::voice::default_engine()
+            .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
+        let choice = crate::voice::resolve(engine.id, voice)?;
+        crate::synth::speak_as(engine.id, text, choice.model.id, 1.0)
     }
 
     pub(super) fn diarize(
