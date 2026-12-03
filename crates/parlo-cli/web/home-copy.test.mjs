@@ -25,7 +25,8 @@ test("the landing copy is wired to the page and not stale", () => {
   assert.doesNotMatch(index, /copy the sentence from the bar/i);
   assert.doesNotMatch(index, /copy the result and paste/i);
   assert.equal(locales.strings.en["home.lede"], "Say it once. Parlo writes it where the cursor is, and nothing leaves this computer.");
-  assert.equal(locales.strings.en["home.hint"], "Let go, and the sentence lands where the cursor is.");
+  assert.equal(locales.strings.en["home.hint"], "Let go, and the words land at the cursor, in any program.");
+  assert.ok(index.includes(`data-i18n="home.hint">${locales.strings.en["home.hint"]}`), "the fallback matches en.json");
 });
 
 test("the pair and mode line is visible", () => {
@@ -37,7 +38,7 @@ test("the last three dictations link to the library", () => {
   assert.match(index, /data-i18n="text\.Recent dictations"/);
   assert.match(index, /href="#library\/history"/);
   assert.match(app, /homeRecentList\.replaceChildren\(\)/);
-  assert.match(app, /homeRecent\.hidden = entries\.length === 0/);
+  assert.match(app, /homeRecentEmpty\.hidden = entries\.length > 0/);
   assert.match(app, /\.slice\(0, 3\)/);
 });
 

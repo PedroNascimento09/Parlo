@@ -3367,46 +3367,6 @@ input[type="checkbox"]:focus-visible,
   font-size: 14px;
 }
 
-.home-take {
-  display: grid;
-  justify-items: start;
-  gap: 10px;
-  margin-top: 4px;
-}
-
-.home-take-record {
-  min-width: 190px;
-  padding: 13px 24px;
-  font-size: 15px;
-}
-
-.home-take-meter {
-  width: 100%;
-  max-width: 320px;
-}
-
-.home-take-meter[hidden],
-.home-take-result[hidden],
-.home-take-copy[hidden] {
-  display: none;
-}
-
-.home-take-note {
-  max-width: 52ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.home-take-result {
-  width: 100%;
-}
-
-.home-take-result .field-input {
-  min-height: 76px;
-}
-
 .home-dot {
   width: 6px;
   height: 6px;
@@ -4173,23 +4133,6 @@ kbd {
   line-height: 1.55;
 }
 
-.home-take {
-  gap: 12px;
-  margin-top: 2px;
-}
-
-.home-take-record {
-  min-width: 0;
-  min-height: 46px;
-  padding: 0 24px;
-  border-radius: var(--radius-md);
-  font-size: 15px;
-}
-
-.home-take-note {
-  font-size: 13px;
-}
-
 .home-undo {
   margin-top: 6px;
   padding-top: 14px;
@@ -4295,12 +4238,7 @@ kbd {
   text-decoration: underline;
 }
 
-.home-prompt,
-.home-hint,
-.home-take-note,
-.home-undo,
-.stage-sub,
-.home-mic-note {
+.home-prompt, .home-hint, .home-undo, .stage-sub, .home-mic-note {
   margin: 0;
 }
 
@@ -4781,18 +4719,13 @@ body {
     grid-row: 2;
   }
 
-  .home-recent {
-    grid-column: 1;
-    grid-row: 3;
-  }
-
   .home-grid {
     display: contents;
   }
 
   .home-panel {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 2;
   }
 }
 :root {
@@ -5339,16 +5272,9 @@ kbd {
   letter-spacing: -0.015em;
 }
 
-.home-hint,
-.home-take-note,
-.home-undo,
-.stage-sub {
+.home-hint, .home-undo, .stage-sub {
   color: var(--muted);
   font-size: 12.5px;
-}
-
-.home-take-record {
-  min-height: 46px;
 }
 
 .home-dot {
@@ -5448,11 +5374,7 @@ kbd {
   overflow: hidden;
 }
 
-.meter-fill,
-.models-bar span,
-#gate-mic-meter,
-#home-mic-meter,
-#home-take-fill {
+.meter-fill, .models-bar span, #gate-mic-meter, #home-mic-meter {
   background: var(--accent);
 }
 
@@ -5614,13 +5536,6 @@ html {
   font-size: clamp(28px, 2.9vw, 40px);
 }
 
-.home-take-record {
-  min-height: 52px;
-  padding: 0 26px;
-  font-size: 10.5px;
-  letter-spacing: 0.15em;
-}
-
 .home-hint {
   font-size: 13px;
 }
@@ -5691,10 +5606,7 @@ body.gating main {
     border-radius: 0;
   }
 }
-.home-undo kbd,
-.home-take kbd,
-.gate-step kbd,
-.foot-keys kbd {
+.home-undo kbd, .gate-step kbd, .foot-keys kbd {
   border: 0;
   background: var(--bar);
   color: var(--bar-ink);
@@ -5719,12 +5631,6 @@ body.gating main {
 
   .home-prompt {
     font-size: clamp(34px, 3vw, 46px);
-  }
-
-  .home-take-record {
-    min-height: 56px;
-    padding: 0 30px;
-    font-size: 11px;
   }
 
   .home-panel,
@@ -5855,10 +5761,6 @@ main {
   letter-spacing: 0.18em;
 }
 
-.home-take-record {
-  min-height: 58px;
-}
-
 @media (min-width: 1040px) {
   .home-lede {
     max-width: 44ch;
@@ -5881,11 +5783,68 @@ main {
 
   .home-panel {
     grid-row: 2;
-    align-content: space-between;
   }
 }
 
 #status-list.home .home-primary,
 #status-list.home .home-panel {
   align-self: stretch;
+}
+
+.home-primary .home-recent {
+  margin-top: 4px;
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+
+.home-primary .home-recent-list {
+  gap: 0;
+}
+
+.home-primary .home-recent-item {
+  padding: 12px 0;
+}
+
+.home-primary .home-recent-item + .home-recent-item {
+  border-top: 1px solid var(--line);
+}
+
+.home-primary .home-recent-text {
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.home-primary .home-recent-empty {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.home-primary .home-link {
+  padding: 0;
+  border: 0;
+  text-decoration: none;
+}
+
+.home-primary .home-link:hover {
+  text-decoration: underline;
+}
+
+.home-primary .home-recent-list:empty {
+  display: none;
+}
+
+.home-primary .home-recent-empty {
+  margin: 8px 0 0;
+}
+
+.home-mic-check {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
