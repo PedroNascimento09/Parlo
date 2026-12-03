@@ -24,7 +24,7 @@
   const SETTINGS_LEAVES = {
     writing: ["style", "programs"],
     models: ["installed", "library"],
-    advanced: ["beta", "updates", "cleanup", "provider", "privacy", "about"],
+    advanced: ["beta", "updates", "cleanup", "provider", "privacy", "logs", "about"],
   };
   const ALIASES = { "library/meetings": "meetings", "library/dub": "library/files" };
 

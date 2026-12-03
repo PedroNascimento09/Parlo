@@ -885,7 +885,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "按“确认丢弃”删除已保存的文本，或复制它。",
   "text.Press the button beside it to save this combination.": "按旁边的按钮保存该组合。",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "预览版本会更快到达，并且可能会中断。当它们更新时，稳定版本仍然会取代它们。",
-  "text.Preview, early builds": "预览，早期构建",
+  "text.Preview, early builds": "Beta, early builds",
   "text.Previous issue": "上一期",
   "text.Processing": "处理中",
   "text.Program": "节目",

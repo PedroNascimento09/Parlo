@@ -885,7 +885,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "Zahoz text stisknutím Potvrdit zahození, nebo jej zkopíruj.",
   "text.Press the button beside it to save this combination.": "Stisknutím tlačítka vedle ní tuto kombinaci uložíte.",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "Náhledové sestavení dorazí dříve a mohou se zlomit. Stabilní verze je stále nahrazují, když jsou novější.",
-  "text.Preview, early builds": "Náhled, rané sestavení",
+  "text.Preview, early builds": "Beta, rané sestavení",
   "text.Previous issue": "Předchozí vydání",
   "text.Processing": "Zpracování",
   "text.Program": "Program",

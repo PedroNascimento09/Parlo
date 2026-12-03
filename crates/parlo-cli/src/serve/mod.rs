@@ -247,6 +247,10 @@ fn handle(
         return answer;
     }
 
+    if let Some(answer) = routes::logs::route(method, path, stream, &headers, token) {
+        return answer;
+    }
+
     if let Some(answer) = routes::pages::route(method, path, stream, &headers, token, &body) {
         return answer;
     }

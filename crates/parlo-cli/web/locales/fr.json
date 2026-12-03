@@ -885,7 +885,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "Appuyez sur Confirmer l'abandon pour supprimer le texte enregistré, ou copiez-le.",
   "text.Press the button beside it to save this combination.": "Appuyez sur le bouton à côté pour enregistrer cette combinaison.",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "Les versions préliminaires arrivent plus tôt et peuvent échouer. Les versions stables les remplacent toujours lorsqu'elles sont plus récentes.",
-  "text.Preview, early builds": "Aperçu, premières versions",
+  "text.Preview, early builds": "Beta, premières versions",
   "text.Previous issue": "Numéro précédent",
   "text.Processing": "Traitement…",
   "text.Program": "Programme",

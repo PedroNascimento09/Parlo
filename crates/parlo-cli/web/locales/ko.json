@@ -885,7 +885,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "저장한 텍스트를 지우려면 버리기 확인을 누르세요. 복사하려면 그냥 복사하세요.",
   "text.Press the button beside it to save this combination.": "이 조합을 저장하려면 옆에 있는 버튼을 누르세요.",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "Preview 빌드는 더 빨리 도착하며 중단될 수 있습니다. 안정적인 릴리스는 최신 버전일 때에도 이를 대체합니다.",
-  "text.Preview, early builds": "미리보기, 초기 빌드",
+  "text.Preview, early builds": "Beta, 초기 빌드",
   "text.Previous issue": "이전 호",
   "text.Processing": "처리 중",
   "text.Program": "프로그램",

@@ -885,7 +885,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "Poista tallennettu teksti painamalla Vahvista hylkäys, tai kopioi se.",
   "text.Press the button beside it to save this combination.": "Tallenna tämä yhdistelmä painamalla sen vieressä olevaa painiketta.",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "Esikatseluversiot saapuvat nopeammin ja voivat rikkoutua. Vakaat julkaisut korvaavat ne edelleen, kun ne ovat uudempia.",
-  "text.Preview, early builds": "Esikatselu, varhaiset versiot",
+  "text.Preview, early builds": "Beta, varhaiset versiot",
   "text.Previous issue": "Edellinen numero",
   "text.Processing": "Käsitellään",
   "text.Program": "Ohjelma",

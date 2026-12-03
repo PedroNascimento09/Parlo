@@ -9,6 +9,7 @@ pub(super) mod dub;
 pub(super) mod dub_root;
 pub(super) mod jobs;
 pub(super) mod listen;
+pub(super) mod logs;
 pub(super) mod mcp;
 pub(super) mod meeting_live;
 pub(super) mod meetings;

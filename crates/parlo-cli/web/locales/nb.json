@@ -885,7 +885,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "Trykk Bekreft forkasting for å fjerne lagret tekst, eller kopier den.",
   "text.Press the button beside it to save this combination.": "Trykk på knappen ved siden av for å lagre denne kombinasjonen.",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "Forhåndsvisningsbygg kommer tidligere og kan gå i stykker. Stabile utgivelser erstatter dem fortsatt når de er nyere.",
-  "text.Preview, early builds": "Forhåndsvisning, tidlige bygg",
+  "text.Preview, early builds": "Beta, tidlige bygg",
   "text.Previous issue": "Forrige nummer",
   "text.Processing": "Behandler",
   "text.Program": "Program",

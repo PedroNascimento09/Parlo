@@ -885,7 +885,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "保存したテキストを削除するには「破棄を確認」を押し、コピーする場合はそのままコピーしてください。",
   "text.Press the button beside it to save this combination.": "その横にあるボタンを押して、この組み合わせを保存します。",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "プレビュー ビルドはより早く到着するため、壊れる可能性があります。安定版リリースが新しい場合は、安定版リリースに置き換えられます。",
-  "text.Preview, early builds": "プレビュー、初期ビルド",
+  "text.Preview, early builds": "Beta, early builds",
   "text.Previous issue": "前号",
   "text.Processing": "処理中",
   "text.Program": "プログラム",

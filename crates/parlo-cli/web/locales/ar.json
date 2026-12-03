@@ -885,7 +885,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "اضغط تأكيد التجاهل لإزالة النص المحفوظ، أو انسخه بدلًا من ذلك.",
   "text.Press the button beside it to save this combination.": "اضغط على الزر الموجود بجانبه لحفظ هذه المجموعة.",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "تصل إصدارات المعاينة في وقت أقرب ويمكن أن تنقطع. لا تزال الإصدارات المستقرة تحل محلها عندما تكون أحدث.",
-  "text.Preview, early builds": "معاينة، بنيات مبكرة",
+  "text.Preview, early builds": "Beta, early builds",
   "text.Previous issue": "العدد السابق",
   "text.Processing": "جارٍ المعالجة",
   "text.Program": "البرنامج",

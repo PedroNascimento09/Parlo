@@ -885,7 +885,7 @@
   "text.Press Confirm discard to remove the saved text, or copy it instead.": "Натисніть «Підтвердити відхилення», щоб видалити збережений текст, або скопіюйте його.",
   "text.Press the button beside it to save this combination.": "Натисніть кнопку поруч, щоб зберегти цю комбінацію.",
   "text.Preview builds arrive sooner and can break. Stable releases still replace them when they are newer.": "Попередні збірки з’являються раніше і можуть зламатися. Стабільні випуски все ще замінюють їх, коли вони новіші.",
-  "text.Preview, early builds": "Попередній перегляд, ранні збірки",
+  "text.Preview, early builds": "Beta, ранні збірки",
   "text.Previous issue": "Попередній випуск",
   "text.Processing": "Обробка",
   "text.Program": "програма",

@@ -946,7 +946,7 @@ try {
         <span class="field-label" data-i18n="text.Updates">Updates</span>
         <select id="settings-channel" class="field-input">
           <option value="stable" data-i18n="text.Stable, tested releases">Stable, tested releases</option>
-          <option value="preview" data-i18n="text.Preview, early builds">Preview, early builds</option>
+          <option value="beta" data-i18n="text.Preview, early builds">Beta, early builds</option>
         </select>
       </label>
       <p class="settings-note field-wide" id="channel-note" aria-live="polite" data-i18n="text.Only tested releases arrive. A preview build installed earlier still updates to the next stable.">Only tested releases arrive. A preview build installed earlier still updates to the next stable.</p>
@@ -1071,6 +1071,22 @@ try {
         <dd data-i18n="beta.beforeBody">Dictate a paragraph in your own language and record a short meeting. If something breaks, the About page names the version to quote.</dd>
       </div>
     </dl>
+  </section>
+
+  <section class="settings" id="logs" aria-labelledby="logs-title">
+    <div class="settings-head">
+      <h2 id="logs-title">Logs</h2>
+      <p class="settings-note">The last 200 starts, clean exits and crash locations on this computer. No audio, no transcript and no setting is kept here.</p>
+    </div>
+    <div class="settings-row">
+      <div class="field field-wide">
+        <pre id="logs-list" class="settings-note mono" aria-live="polite"></pre>
+        <div class="tool-actions">
+          <button id="logs-copy" class="swap" type="button">Copy</button>
+        </div>
+        <p class="settings-note" id="logs-note" aria-live="polite"></p>
+      </div>
+    </div>
   </section>
 
   <section class="settings" id="about" aria-labelledby="about-title">

@@ -36,6 +36,14 @@ pub struct Last {
     pub message: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Sighting {
+    pub event: String,
+    pub at: u64,
+    pub message: String,
+    pub location: String,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Report {
     pub sessions: usize,
@@ -162,6 +170,20 @@ impl Log {
                     })
             })
             .map(|start| start.id)
+    }
+
+    pub fn recent(&self, limit: usize) -> Vec<Sighting> {
+        self.records()
+            .iter()
+            .rev()
+            .take(limit.min(MAX_RECORDS))
+            .map(|record| Sighting {
+                event: record.event.clone(),
+                at: record.at,
+                message: record.message.clone(),
+                location: record.location.clone(),
+            })
+            .collect()
     }
 
     fn records(&self) -> Vec<Record> {
