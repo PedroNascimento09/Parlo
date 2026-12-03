@@ -28,11 +28,11 @@ Parlo is different, and the difference is the boundary, not the model count:
   pipelines, not synthesizers.
 - Speech synthesis is stage four *inside* cascade, a single optional sidecar
   (`engines/tts-piper`) started with `PARLO_PIPER_VOICE`, one voice per process.
-- Voices are rows in `MODELS` (`voice-pt`, `voice-en`, `voice-de`, `voice-fr`,
-  `voice-es`, `voice-it`) but only three manifests exist in `catalog/manifests`,
-  so half the declared voices cannot even be installed.
-- Net: one synthesizer, six declared voices, three installable, one selectable
-  voice engine.
+- Voices are rows in `MODELS`, nineteen of them, and until 3 December 2026
+  only three manifests existed in `catalog/manifests`, so most declared voices
+  could not even be installed.
+- Net: one synthesizer, nineteen declared voices, every one of them installable
+  since 3 December 2026, one selectable voice engine.
 
 So the first code step is not "add 21 engines". It is to promote synthesis to a
 first-class engine with a registry, a manifest, declared capabilities
@@ -114,14 +114,59 @@ The keystone. Everything else multiplies from here.
 - Licence gate: an engine whose model forbids commercial use is labelled and is
   never the default; `parlo doctor` reports it.
 - Tests: a fake engine sidecar in the suite, a protocol contract test, a voice
-  resolution test, a registry/manifest drift test that fails when a declared
-  voice has no manifest.
+  resolution test.
 - Ship the Piper manifests already declared but missing (`de`, `fr`, `es`,
-  `it`) so the registry stops lying before new engines arrive.
+  `it`) so the registry stops lying before new engines arrive. **Done on 3
+  December 2026 for all seventeen**: every declared voice has a manifest, each
+  one carrying the upstream `sha256` and byte size, and
+  `every_declared_voice_has_a_manifest` fails when one goes missing.
 
 Done when: the app lists engines from the registry, speaks through the
 protocol, switches voice without restarting the process, and a test fails if the
 registry and the manifests disagree.
+
+### P1 status, 3 December 2026
+
+Done on this machine:
+
+- Protocol v1 over JSON Lines is documented in `docs/ENGINE_PROTOCOL.md` and
+  implemented on both sides: `hello` with the protocol version, the installed
+  voices, the capabilities and a one line detail; `speak` with text, voice,
+  speed and PCM back; `cancel` that stops a running request; `bye` that waits
+  for the job, answers and exits. Protocol errors become readable sentences.
+- `crates/parlo-cli/src/synth.rs` is the Rust client: one process per engine,
+  hello bounded at 30 s, replies matched by request id, 180 s per speech, 2 s
+  for `bye`, and a `Drop` that closes the engine. A killed engine is reported
+  as "exited before answering" and the next call starts a new one.
+- A fake engine in the suite covers success, an unknown voice, cancellation mid
+  request, an engine that dies mid request, a malformed reply and `bye`. Two
+  requests for two different voices land on one PID.
+- The Piper adapter keeps one process and loads each voice once; it lists the
+  `.onnx` models it finds and says `no .onnx voice model is installed` or
+  `piper is not installed` instead of failing blind. Tested against the real
+  adapter with an empty directory, and end to end on this machine: 84652 bytes
+  of PCM at 22050 Hz for a Portuguese sentence.
+- Read aloud on the cascade engine now resolves the voice file from the registry
+  and sends its stem through the protocol, so that path no longer sets
+  `PARLO_CASCADE_VOICE`. `parlo engines` prints `state stopped|running`, the
+  installed against declared voices and the protocol version.
+- Manifests: `catalog/manifests` now names all twenty Piper voices Parlo
+  declares, seventeen of them added on 3 December 2026 with the `sha256` and the
+  byte size read from `rhasspy/piper-voices`, and the scheduler of this phase
+  cannot declare a voice that has nothing to install: `every_declared_voice_has_a_manifest`
+  fails and names it.
+- Tests: 514 in `parlo-cli` with seven new for the engine lifecycle, and the
+  `parlo-core` suite green.
+
+Still open in this phase: the Models page rows per engine, `(engine, voice)`
+resolution in dub lines, story cast and audiobook, the restart with backoff, and
+the licence gate in `parlo doctor`.
+
+What P1 unblocks: P2 can add an engine as an adapter plus a manifest, because
+the process boundary, the protocol, the registry entry and the fake engine
+already exist; P3 resolves voices through the same registry; the read aloud
+path gets cancellation and a bounded start for free; and the models page and
+the licence gate read `SynthSpec` as their source of truth.
 
 ## P2. Engine breadth
 

@@ -1,0 +1,83 @@
+{
+  "manifest_version": 1,
+  "id": "piper-voice-da-medium",
+  "name": "Piper voice da_DK-talesyntese-medium",
+  "version": "medium",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "rhasspy/piper-voices",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/da/da_DK/talesyntese/medium/da_DK-talesyntese-medium.onnx",
+  "checksum": "sha256:b9271efd25f7b8494bbd28d48dd675c8c119daa284f3ee488008935f515f1241",
+  "files": [
+    {
+      "name": "da_DK-talesyntese-medium.onnx",
+      "sha256": "b9271efd25f7b8494bbd28d48dd675c8c119daa284f3ee488008935f515f1241",
+      "bytes": 63201294
+    },
+    {
+      "name": "da_DK-talesyntese-medium.onnx.json",
+      "sha256": "89fe13bd251406cc0088570d103ea7ac35823211d8466faf913268ab8506f41b",
+      "bytes": 4878
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "weights": "MIT",
+    "weights_verified": true,
+    "attribution": "Voice from rhasspy/piper-voices, repository declared MIT; runtime piper1-gpl is GPL-3.0-or-later",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "da-DK"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "piper",
+    "min_version": "0.2",
+    "formats": [
+      "onnx"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu"
+    ]
+  },
+  "resources": {
+    "ram_gb": 0.4,
+    "disk_gb": 0.13,
+    "vram_gb": 0,
+    "quantization": "none"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": false,
+    "language_detection": false,
+    "cloning": false,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "runtime is GPL-3.0-or-later and installed outside the core",
+    "no voice cloning: fixed voice per model",
+    "quality not measured by this project"
+  ],
+  "benchmarks": {},
+  "maintenance": "active"
+}

@@ -1,7 +1,7 @@
 # Inventory at the start
 
 Measured on commit `8e753d2`, by counting files and rows in this repository,
-not by estimating.
+not by estimating. The manifest count was taken again on 3 December 2026.
 
 ## What exists
 
@@ -10,7 +10,7 @@ not by estimating.
 | Product pipelines (`PIPELINES`) | 4: cascade, echo, hibiki, cloud |
 | Synthesis engines (`SYNTHESIS`) | 1: piper |
 | Voice models declared (`MODELS`) | 19 |
-| Voice manifests installable (`catalog/manifests`) | 3 |
+| Voice manifests installable (`catalog/manifests`) | 20 |
 | Translation pairs declared | 40 |
 | Translation manifests | 2 |
 | Recogniser manifests | 1 (Parakeet) |

@@ -55,5 +55,10 @@ Reference read: `backend/services/tts_backend.py`, `backend/engines/*`,
 
 ## Next code step
 
-`SynthSpec` plus the protocol, the Piper adapter moved onto it, one fake engine
-in the test suite, and the missing Piper manifests for de/fr/es/it.
+`SynthSpec` plus the protocol, the Piper adapter moved onto it, and one fake
+engine in the test suite; all three exist since 3 December 2026. The manifests
+that were missing for de/fr/es/it exist too, for seventeen voices, with the
+upstream `sha256` and byte size, so the registry no longer declares a voice that
+nothing can install. What is next is the Models page: one row per engine with
+its state, size, licence, languages and voices, grouped by engine and filtered
+by language.

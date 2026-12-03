@@ -966,6 +966,7 @@ pub const MODELS: &[ModelSpec] = &[
     },
 ];
 
+#[cfg(test)]
 pub const ENGINE_VOICES: [&str; 19] = [
     "pt", "en", "es", "fr", "de", "it", "nl", "ru", "pl", "sv", "cs", "da", "fi", "el", "ro", "hu",
     "tr", "uk", "ca",
@@ -1163,6 +1164,47 @@ mod tests {
             Source::Voice(file) => assert_eq!(file, "pt_PT-tugão-medium.onnx"),
             _ => panic!("the Portuguese voice must point at a file"),
         }
+    }
+
+    fn manifests() -> Vec<serde_json::Value> {
+        let directory =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog/manifests");
+        let entries = std::fs::read_dir(&directory)
+            .unwrap_or_else(|error| panic!("{} could not be read: {error}", directory.display()));
+        let mut manifests: Vec<serde_json::Value> = entries
+            .flatten()
+            .filter(|entry| entry.path().extension().is_some_and(|ext| ext == "json"))
+            .map(|entry| {
+                let text = std::fs::read_to_string(entry.path()).expect("a manifest file");
+                serde_json::from_str(&text).expect("a manifest in json")
+            })
+            .collect();
+        manifests.sort_by_key(|entry| entry["id"].as_str().unwrap_or_default().to_string());
+        manifests
+    }
+
+    #[test]
+    fn every_declared_voice_has_a_manifest() {
+        let named: Vec<String> = manifests()
+            .iter()
+            .filter(|entry| entry["task"] == "tts")
+            .filter_map(|entry| entry["files"][0]["name"].as_str().map(str::to_string))
+            .collect();
+        let missing: Vec<&str> = MODELS
+            .iter()
+            .filter(|spec| spec.kind == "voice")
+            .filter_map(|spec| match spec.source {
+                Source::Voice(file) => Some((spec.id, file)),
+                _ => None,
+            })
+            .filter(|(_, file)| !named.iter().any(|name| name == file))
+            .map(|(id, _)| id)
+            .collect();
+        assert!(
+            missing.is_empty(),
+            "{} declared with no manifest to install",
+            missing.join(", ")
+        );
     }
 
     #[test]

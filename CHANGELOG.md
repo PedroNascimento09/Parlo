@@ -10,6 +10,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Every voice Parlo declares can now be installed. Seventeen Piper manifests
+  join the catalogue, each with the upstream `sha256` and byte size for its model
+  and its config, and a test fails when the registry declares a voice that has
+  no manifest behind it.
+
+- Speech now leaves the app through a documented engine protocol. One process
+  per engine answers `hello`, `speak`, `cancel` and `bye` over JSON Lines, keeps
+  the loaded voice between requests, and reports a missing piper runtime, a
+  missing voice model or a dead engine as a sentence instead of a crash. Read
+  aloud on the cascade engine goes through it, and `parlo engines` shows the
+  measured state: protocol version, declared voices and how many are installed.
+
 - `parlo engines` lists the synthesis engines beside the pipelines, with the
   runtime licence, the declared voices, the device, the sidecar and the
   protocol version, so the one synthesizer Parlo ships is visible instead of

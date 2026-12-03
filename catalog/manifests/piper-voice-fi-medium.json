@@ -1,0 +1,83 @@
+{
+  "manifest_version": 1,
+  "id": "piper-voice-fi-medium",
+  "name": "Piper voice fi_FI-harri-medium",
+  "version": "medium",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "rhasspy/piper-voices",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fi/fi_FI/harri/medium/fi_FI-harri-medium.onnx",
+  "checksum": "sha256:315cd970fc5e3dbae98998cbe9926527196c0a3ebdc7e02e21bd9e7325fd085b",
+  "files": [
+    {
+      "name": "fi_FI-harri-medium.onnx",
+      "sha256": "315cd970fc5e3dbae98998cbe9926527196c0a3ebdc7e02e21bd9e7325fd085b",
+      "bytes": 63221984
+    },
+    {
+      "name": "fi_FI-harri-medium.onnx.json",
+      "sha256": "716ad6fd8cadcdf2f926e76d6f5ce757a93a3fe55e78077319006ea27e60777f",
+      "bytes": 6079
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "weights": "MIT",
+    "weights_verified": true,
+    "attribution": "Voice from rhasspy/piper-voices, repository declared MIT; runtime piper1-gpl is GPL-3.0-or-later",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "fi-FI"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "piper",
+    "min_version": "0.2",
+    "formats": [
+      "onnx"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu"
+    ]
+  },
+  "resources": {
+    "ram_gb": 0.4,
+    "disk_gb": 0.13,
+    "vram_gb": 0,
+    "quantization": "none"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": false,
+    "language_detection": false,
+    "cloning": false,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "runtime is GPL-3.0-or-later and installed outside the core",
+    "no voice cloning: fixed voice per model",
+    "quality not measured by this project"
+  ],
+  "benchmarks": {},
+  "maintenance": "active"
+}

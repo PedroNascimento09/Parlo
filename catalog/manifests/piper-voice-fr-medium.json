@@ -1,0 +1,83 @@
+{
+  "manifest_version": 1,
+  "id": "piper-voice-fr-medium",
+  "name": "Piper voice fr_FR-siwis-medium",
+  "version": "medium",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "rhasspy/piper-voices",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+  "checksum": "sha256:b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+  "files": [
+    {
+      "name": "fr_FR-siwis-medium.onnx",
+      "sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+      "bytes": 63221984
+    },
+    {
+      "name": "fr_FR-siwis-medium.onnx.json",
+      "sha256": "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43",
+      "bytes": 6369
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "weights": "MIT",
+    "weights_verified": true,
+    "attribution": "Voice from rhasspy/piper-voices, repository declared MIT; runtime piper1-gpl is GPL-3.0-or-later",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "fr-FR"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "piper",
+    "min_version": "0.2",
+    "formats": [
+      "onnx"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu"
+    ]
+  },
+  "resources": {
+    "ram_gb": 0.4,
+    "disk_gb": 0.13,
+    "vram_gb": 0,
+    "quantization": "none"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": false,
+    "language_detection": false,
+    "cloning": false,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "runtime is GPL-3.0-or-later and installed outside the core",
+    "no voice cloning: fixed voice per model",
+    "quality not measured by this project"
+  ],
+  "benchmarks": {},
+  "maintenance": "active"
+}

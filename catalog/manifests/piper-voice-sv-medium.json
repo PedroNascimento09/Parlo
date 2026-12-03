@@ -1,0 +1,83 @@
+{
+  "manifest_version": 1,
+  "id": "piper-voice-sv-medium",
+  "name": "Piper voice sv_SE-lisa-medium",
+  "version": "medium",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "rhasspy/piper-voices",
+  "url": "https://huggingface.co/rhasspy/piper-voices/resolve/main/sv/sv_SE/lisa/medium/sv_SE-lisa-medium.onnx",
+  "checksum": "sha256:94cae912b31d6e9140d3f5160f1815951588600c7a9e43d539ba1e81a110d131",
+  "files": [
+    {
+      "name": "sv_SE-lisa-medium.onnx",
+      "sha256": "94cae912b31d6e9140d3f5160f1815951588600c7a9e43d539ba1e81a110d131",
+      "bytes": 63511038
+    },
+    {
+      "name": "sv_SE-lisa-medium.onnx.json",
+      "sha256": "51e48b65d7427aee9e8e736b370ff4fe6e3e45e47a56e5d8819647b7076ffb0a",
+      "bytes": 7239
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "weights": "MIT",
+    "weights_verified": true,
+    "attribution": "Voice from rhasspy/piper-voices, repository declared MIT; runtime piper1-gpl is GPL-3.0-or-later",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "sv-SE"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "piper",
+    "min_version": "0.2",
+    "formats": [
+      "onnx"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu"
+    ]
+  },
+  "resources": {
+    "ram_gb": 0.4,
+    "disk_gb": 0.13,
+    "vram_gb": 0,
+    "quantization": "none"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": false,
+    "language_detection": false,
+    "cloning": false,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "runtime is GPL-3.0-or-later and installed outside the core",
+    "no voice cloning: fixed voice per model",
+    "quality not measured by this project"
+  ],
+  "benchmarks": {},
+  "maintenance": "active"
+}
