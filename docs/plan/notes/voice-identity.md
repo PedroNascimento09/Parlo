@@ -1,78 +1,63 @@
-# Voice identity
+# Voice profiles and the cloning boundary
 
-Reference read: `backend/core/describe_voice.py`,
-`backend/services/voice_design_profiles.py`,
-`backend/api/routers/describe_voice.py`,
-`tests/test_voice_design_profile_and_capability.py`, and the sample set under
-`backend/assets/samples/voice_design`.
+Reference read: `backend/api/routers/profiles.py`,
+`backend/migrations/versions/0003_voice_profile_consent.py`,
+`backend/migrations/versions/0002_voice_profile_demo_fields.py`,
+`backend/services/audio_quality.py`, `backend/services/pockettts/__init__.py`.
 
 ## What the reference does
 
-- Two ways into a voice, kept apart on purpose: a clone profile carries a
-  reference recording and its transcript, a design profile carries words.
-- A design is a short instruction phrase plus a seed. The phrase is built from
-  fixed vocabularies with rules per axis: gender, age, pitch and an English
-  accent, so the same picks always produce the same sentence for the engine.
-- A saved design keeps the audio it first rendered. While the instruction and
-  the seed are unchanged, a later render reuses that audio; change either and
-  the design is made again from the words and the profile is marked as having
-  diverged. A take the user locked wins over any seed, and editing the
-  instruction releases the lock.
-- Whether an engine can design at all is a declared capability on the
-  catalogue. An engine without it answers a design request with a refusal that
-  names the limit, and the call is not made, instead of quietly falling back to
-  plain speech. The same rule covers a saved design sample: an engine that
-  cannot take reference audio refuses a clone of it.
-- Derived descriptions of a voice (age, pitch, accent read from a sample) exist
-  as their own pass, so a person can see what was measured about a recording
-  before committing to it.
+- Profiles live in a SQLite table with an alembic migration per change, and the
+  reference audio sits in a voices directory beside the database. A profile
+  carries a name, a language, the reference file name, a demo transcript, and a
+  portrait path.
+- Consent is four columns rather than a policy: a flag, the statement that was
+  read aloud, the file name of that recording, and when it was recorded. The
+  flag gates the features that share a voice, never plain local synthesis, and
+  revoking it deletes the recording.
+- Reference quality is a byte floor: a reference under a thousand bytes is
+  refused as empty or too short, and a consent recording has the same floor.
+  There is no measurement of silence, level, channel count or sample rate at the
+  door; a bad reference is discovered later, by ear.
+- The profile endpoints are a large router: create from an upload, list, read,
+  update, delete, clone from another voice, and several sync and export paths.
+  Deletion cascades to the files.
+- Synthesis by profile goes through the engine registry, so a cloned voice is
+  one entry beside the built-in ones.
 
-## Limits and numbers
+## Numbers and limits that matter
 
-- The design phrase is sanitised against a tag vocabulary, so a free-form
-  sentence cannot reach an engine that expects tags.
-- A saved sample is reused only while both the instruction and the seed match.
-- A malformed or legacy recipe is dropped rather than guessed at, and the
-  profile keeps its validated tags alone.
+- A reference is expected to be a handful of seconds of clean speech; the floor
+  is expressed in bytes, which says nothing about whether a voice is in the file.
+- The consent statement is provenance, not a licence. A profile without it is
+  still usable locally.
+- The database is the only index; without it, the files are not a library.
 
-## Failures
+## What we will do differently
 
-- Engine cannot design: a refusal naming the capability, no call, no silent
-  fallback to plain speech.
-- Engine cannot clone: the same shape of refusal for reference audio.
-- A design profile with no sample still refuses a clone request.
+- A profile is a directory, not a row: `voices/<id>/profile.json`,
+  `reference.wav` and an optional `portrait.png`. Removing the profile removes
+  the directory, and a corrupt `profile.json` is named rather than overwritten.
+  Nothing else in the app needs a database, and a library a person can copy to
+  another machine is worth more here than a schema.
+- The door measures the reference rather than weighing it. Six checks in
+  `crates/parlo-cli/src/profiles.rs`, each naming itself when it fails: one
+  channel, a sample rate between 16 and 48 kHz, a duration between 10 and 30
+  seconds, under 1% of samples at full scale, no gap longer than 2 seconds, and
+  speech in at least half of the 20 ms frames. The report prints the numbers it
+  measured, so a person can see why a take was accepted.
+- The stored reference is re-encoded as 16 bit mono PCM from the parsed wave, so
+  every profile holds the same format whatever the recorder produced.
+- Consent is required, and it is text stored with the profile. There is no
+  synthetic marker in the file itself yet: the export path that carries it lands
+  with the cloning engine, which is the next piece of this phase.
+- No upload, no account, no marketplace. A profile never leaves the machine.
 
-## Data kept
+## What comes next in the phase
 
-- Profile row: label, language, kind of profile (clone or design), the
-  instruction tags, the seed, whether it diverged, whether a take is locked,
-  and the reference audio path when one exists.
-
-## Our version
-
-- Profiles already exist in `crates/parlo_core/src/voice.rs`: a label, a
-  language, a consent record with purpose, scope, notice version and a
-  revocation time, an optional encrypted sample, and artefacts. Export writes
-  the synthetic marker and import refuses a revoked profile.
-- Design from words lands as `crates/parlo-cli/src/design.rs` on 3 December
-  2026: age, gender, pace, timbre and an optional accent, each with a fixed
-  vocabulary and a refusal that names the allowed values. The mapper picks a
-  declared voice for the language and a speed for the pace, and it stores the
-  words beside them.
-- It does not pretend. Pace is real because the engine takes a speed; the voice
-  is real because it comes from the registry; the timbre is not, because this
-  build has no engine that designs a voice from words, and the note the preset
-  carries says exactly that.
-- Presets live in `voice-presets.json` under the data folder, refusing a
-  duplicate name, a corrupt file and an unknown value by name.
-- We drop the seed, the divergence flag and the locked take until an engine
-  exists that would make them mean something. We keep the reference's
-  distinction between clone and design, because a preset with no sample and a
-  profile with one are different promises.
-
-## Open questions
-
-- Which design engine to adopt, under which licence, and whether it runs on a
-  processor at all. Until one is measured here, design stays a starting preset.
-- Whether the words should reach a reader of the sample, which would need the
-  derived description pass the reference has and this build does not.
+1. A cloning engine behind the P1 registry, picked on licence, CPU cost and
+   language coverage, with its own card and a measured row.
+2. Read aloud, dub and the presets list every profile beside the built-in
+   voices, and refuse a language the engine does not declare.
+3. The app surface: record, play, export and delete from the Models page or a
+   Voices page, with the reference checks shown as they fail.
