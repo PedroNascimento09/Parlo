@@ -40,3 +40,7 @@ video/
 
 # Local scratch runs and measurements
 .tmp-*
+
+# Reference checkouts read for study, never published
+/CONSULTAR VOICESTUDIO E HANDY/
+/Consultar - voicestudio e handy/
