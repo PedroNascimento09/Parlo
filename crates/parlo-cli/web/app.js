@@ -1278,6 +1278,7 @@ function reflectFirstRun(ready, dictation, downloading) {
       setWelcomeStatus("");
       document.body.classList.remove("first-run");
       welcomeBox.hidden = true;
+      paintSetup();
       setProgress(
         (ready
           ? "The models are ready. Parlo works offline from now on."
@@ -1303,6 +1304,7 @@ function reflectFirstRun(ready, dictation, downloading) {
   }
   if (downloading) {
     welcomeInstall.hidden = true;
+    paintSetup();
     if (!welcomeTimer) {
       startWelcomeClock();
     }
@@ -1316,6 +1318,7 @@ function reflectFirstRun(ready, dictation, downloading) {
     whisper && whisper.size_mb
       ? "Start dictating now · " + whisper.size_mb + " MB first"
       : "Start dictating now";
+  paintSetup();
 }
 
 let modelState = { models: [], ready: false, dictation: false, downloading: false };
@@ -2112,7 +2115,8 @@ function paintSetup() {
     }
   }
   const seen = localStorage.getItem("parlo.setup") === "done";
-  homeSetup.hidden = seen || done === steps.length;
+  const banner = welcomeBox && !welcomeBox.hidden;
+  homeSetup.hidden = seen || banner || done === steps.length;
   if (done === steps.length && !seen) {
     remember("parlo.setup", "done");
   }

@@ -4265,7 +4265,7 @@ kbd {
 
 .home-setup {
   display: grid;
-  gap: 12px;
+  gap: 16px;
 }
 
 .home-setup-list {
@@ -4287,8 +4287,10 @@ kbd {
   display: grid;
   place-items: center;
   flex: none;
-  width: 22px;
-  height: 22px;
+  align-self: flex-start;
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   color: var(--accent-ink);
@@ -4317,8 +4319,8 @@ kbd {
   font-size: 13px;
 }
 
-.home-setup-item[data-done="true"] .home-setup-note {
-  text-decoration: line-through;
+.home-setup-item[data-done="true"] .home-setup-text strong {
+  color: var(--muted);
 }
 
 .home-label {
