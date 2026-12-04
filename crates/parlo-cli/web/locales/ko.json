@@ -1525,6 +1525,7 @@
   "vocabulary.empty": "아직 아무것도 없습니다. Parlo가 계속 틀리는 이름이나 긴 문장을 대신할 스니펫을 추가하세요.",
   "vocabulary.count": "이 컴퓨터에 {count}.",
   "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "island.secureField": "앞의 입력란은 비밀번호 입력란이므로 Parlo가 쓰지 않습니다.",
   "text.Paste the whole link, starting with http or https.": "http 또는 https로 시작하는 링크 전체를 붙여넣으세요.",
   "text.Only http and https links can be dubbed.": "http 및 https 링크만 더빙할 수 있습니다.",
   "text.{clock} of audio": "오디오 {clock}",

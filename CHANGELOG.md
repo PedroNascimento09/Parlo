@@ -10,6 +10,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A password field in front stops the dictation. Parlo reads the field that
+  holds the focus, from the window style and from UI Automation, and refuses
+  instead of typing: `GET /state` carries `secure`, `/dictate/begin`,
+  `/insert`, `/reinsert` and the live update answer 409 with one sentence, and
+  the island shows it with the record button disabled. Seen against a native
+  password box here.
+
 - A long dictation is written down to its last word. Past ten seconds Parlo
   cuts the recording in the pauses between sentences, reads each block and
   joins them without repeating the seam, so a five minute thought is no longer

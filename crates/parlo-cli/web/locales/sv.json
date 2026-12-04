@@ -1525,6 +1525,7 @@
   "vocabulary.empty": "Inget här än. Lägg till ett namn som Parlo fortfarande skriver fel, eller ett utdrag för en längre mening.",
   "vocabulary.count": "{count} på den här datorn.",
   "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "island.secureField": "Fältet framför är ett lösenordsfält, så Parlo skriver inte i det.",
   "text.Paste the whole link, starting with http or https.": "Klistra in hela länken, som börjar med http eller https.",
   "text.Only http and https links can be dubbed.": "Bara http- och https-länkar kan dubbas.",
   "text.{clock} of audio": "{clock} ljud",

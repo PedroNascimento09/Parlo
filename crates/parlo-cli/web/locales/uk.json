@@ -1525,6 +1525,7 @@
   "vocabulary.empty": "Тут поки нічого немає. Додайте ім'я, яке Parlo досі пише неправильно, або фрагмент замість довшої фрази.",
   "vocabulary.count": "{count} на цьому комп'ютері.",
   "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "island.secureField": "Поле попереду — це поле пароля, тому Parlo в нього не пише.",
   "text.Paste the whole link, starting with http or https.": "Вставте посилання повністю, починаючи з http або https.",
   "text.Only http and https links can be dubbed.": "Дублювати можна лише посилання http і https.",
   "text.{clock} of audio": "{clock} звуку",

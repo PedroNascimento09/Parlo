@@ -1525,6 +1525,7 @@
   "vocabulary.empty": "まだ何もありません。Parlo が間違える名前や、長い一文になるスニペットを追加してください。",
   "vocabulary.count": "このコンピューターに {count}。",
   "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "island.secureField": "前面の枠はパスワード枠なので、Parlo は書き込みません。",
   "text.Paste the whole link, starting with http or https.": "http または https で始まるリンク全体を貼り付けてください。",
   "text.Only http and https links can be dubbed.": "ダビングできるのは http と https のリンクだけです。",
   "text.{clock} of audio": "音声 {clock}",

@@ -1525,6 +1525,7 @@
   "vocabulary.empty": "Burada henüz bir şey yok. Parlo'nun yanlış yazdığı bir adı veya daha uzun bir cümle yerine geçen bir parçayı ekleyin.",
   "vocabulary.count": "Bu bilgisayarda {count}.",
   "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "island.secureField": "Öndeki alan bir parola alanı, bu yüzden Parlo oraya yazmaz.",
   "text.Paste the whole link, starting with http or https.": "Bağlantının tamamını http veya https ile başlayarak yapıştırın.",
   "text.Only http and https links can be dubbed.": "Yalnızca http ve https bağlantıları dublajlanabilir.",
   "text.{clock} of audio": "{clock} ses",

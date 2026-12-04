@@ -75,6 +75,7 @@ mod registry;
 mod remote;
 mod retention;
 mod sample;
+mod secure;
 mod serve;
 mod setup;
 mod sidecar;

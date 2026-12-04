@@ -47,6 +47,9 @@ impl Drop for Working<'_> {
     }
 }
 
+pub(super) const SECURE_FIELD: &str =
+    "The field in front is a password field, so Parlo will not write in it. Click a text field and try again.";
+
 pub(super) fn rooms() -> &'static Mutex<std::collections::HashMap<String, crate::speakers::Room>> {
     static ROOMS: std::sync::OnceLock<
         Mutex<std::collections::HashMap<String, crate::speakers::Room>>,
@@ -260,6 +263,9 @@ impl Session {
             .map_err(|_| "the target field is unavailable".to_string())?;
         *stored = None;
         self.clear_live();
+        if crate::secure::focused_is_password() {
+            return Err(SECURE_FIELD.to_string());
+        }
         let (window, app) = insert::foreground()?;
         *stored = Some(Target { window, app });
         Ok(())
@@ -313,6 +319,9 @@ impl Session {
         replace: &str,
         latency_ms: u64,
     ) -> Result<(), String> {
+        if crate::secure::focused_is_password() {
+            return Err(SECURE_FIELD.to_string());
+        }
         let window = self.target_window()?;
         let mut live = self
             .live_text
@@ -347,6 +356,9 @@ impl Session {
         if text.trim().is_empty() {
             return Err("Parlo will not insert an empty dictation.".to_string());
         }
+        if crate::secure::focused_is_password() {
+            return Err(SECURE_FIELD.to_string());
+        }
         let window = self.target_window()?;
         let field = insert::field();
         insert::replace_span(&*field, window, "", text)
@@ -355,6 +367,9 @@ impl Session {
     pub(super) fn live_text(&self, text: &str, replace: &str) -> Result<(), String> {
         if text.is_empty() {
             return Err("Parlo did not insert an empty live update.".to_string());
+        }
+        if crate::secure::focused_is_password() {
+            return Err(SECURE_FIELD.to_string());
         }
         let window = self.target_window()?;
         let mut live = self

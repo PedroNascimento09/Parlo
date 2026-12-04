@@ -1525,6 +1525,7 @@
   "vocabulary.empty": "لا شيء هنا بعد. أضف اسمًا يخطئ بارلو في كتابته، أو مقطعًا يمثل جملة أطول.",
   "vocabulary.count": "{count} على هذا الكمبيوتر.",
   "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "island.secureField": "الحقل في المقدمة حقل كلمة مرور، لذلك لا يكتب Parlo فيه.",
   "text.Paste the whole link, starting with http or https.": "الصق الرابط كاملًا، بدءًا من http أو https.",
   "text.Only http and https links can be dubbed.": "لا يمكن دبلجة روابط http و https فقط.",
   "text.{clock} of audio": "صوت {clock}",

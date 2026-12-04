@@ -1525,6 +1525,7 @@
   "vocabulary.empty": "Rien ici pour l'instant. Ajoutez un nom que Parlo se trompe encore à écrire, ou un extrait qui vaut une phrase plus longue.",
   "vocabulary.count": "{count} sur cet ordinateur.",
   "island.firstLoad": "La première dictée après le démarrage charge le moteur, elle peut donc prendre quelques secondes de plus.",
+  "island.secureField": "Le champ au premier plan est un champ de mot de passe, donc Parlo n'y écrit pas.",
   "text.Paste the whole link, starting with http or https.": "Collez le lien complet, en commençant par http ou https.",
   "text.Only http and https links can be dubbed.": "Seuls les liens http et https peuvent être doublés.",
   "text.{clock} of audio": "{clock} d’audio",

@@ -526,6 +526,7 @@
       <span class="line pending" id="line" role="status" aria-live="polite" aria-atomic="true"></span>
       <span class="recovery-text" id="recovery-text" role="region" aria-label="Dictation result" tabindex="0" hidden></span>
       <span class="hint" id="hint" role="status" aria-live="polite" hidden data-i18n="island.firstLoad">The first dictation after a start loads the engine, so it can take a few seconds longer.</span>
+      <span class="hint secure" id="secure" role="status" aria-live="polite" hidden data-i18n="island.secureField">The field in front is a password field, so Parlo will not write in it.</span>
     </div>
     <div class="actions">
       <button type="button" class="copy-recovery" id="copy-recovery" aria-keyshortcuts="Control+Enter" title="Copy text (Ctrl+Enter)">Copy text</button>
@@ -590,8 +591,31 @@ const PARTIAL_MS = 300;
 const WINDOW_SECONDS = 3;
 
 const stateEl = document.getElementById("state");
+
+let secureField = false;
+
+async function watchSecureField() {
+  try {
+    const response = await fetch("/state", { headers: { Authorization: "Bearer " + token } });
+    if (!response.ok) {
+      return;
+    }
+    const detail = await response.json();
+    const next = detail.secure === true;
+    if (next === secureField) {
+      return;
+    }
+    secureField = next;
+    secureEl.hidden = !next;
+    recordEl.disabled = next;
+  } catch (failure) {
+    return;
+  }
+}
+
 const lineEl = document.getElementById("line");
 const hintEl = document.getElementById("hint");
+const secureEl = document.getElementById("secure");
 const tidyEl = document.getElementById("tidy");
 const tidyHint = document.getElementById("tidy-hint");
 const whisperEl = document.getElementById("whisper");
@@ -599,6 +623,9 @@ const whisperHint = document.getElementById("whisper-hint");
 const recordEl = document.getElementById("record");
 const bars = [...document.querySelectorAll(".wave i")];
 let analyser = null;
+
+setInterval(watchSecureField, 2000);
+watchSecureField();
 let spectrum = null;
 const pauseEl = document.getElementById("pause");
 const copyRecoveryEl = document.getElementById("copy-recovery");

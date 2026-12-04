@@ -161,6 +161,27 @@ Reference read: `backend/services/dictation_cleanup.py`,
   not an answer is stopped instead of leaving the next request reading the
   previous one's reply.
 
+- A password field in front stops the dictation, added on 4 December 2026.
+  Windows has no Secure Event Input (that is the macOS answer Handy uses),
+  so Parlo asks for the field that holds the focus: `crates/parlo-cli/src/secure.rs`
+  reads `ES_PASSWORD` from the style of the focused window, falls back to
+  `UIA_IsPassword` from UI Automation, and caches the answer for half a second
+  per foreground window. `GET /state` carries `secure`, `POST /dictate/begin`,
+  `/insert`, `/reinsert` and the live update refuse with one sentence instead of
+  writing, and the island shows the sentence and disables the record button
+  while it polls `/state` every two seconds. The sentence is in all twenty one
+  locales.
+
+  Seen here against a native password box, an `ES_PASSWORD` edit window brought
+  to the front: `/state` answered `{"state":"idle","secure":true}`,
+  `/dictate/begin` and `/insert` both answered 409 with the sentence, and with a
+  plain window in front the same calls went through and `/state` said false. The
+  UI Automation half is unverified here: the probe windows that could be brought
+  forward (a WinForms text box and a bare edit) answer `E_INVALIDARG` for
+  `UIA_IsPassword`, so whether a browser's password input answers true has not
+  been seen on this machine, and a control that hides behind the person's own
+  windows stays unread.
+
 ## Open questions
 
 - Whether a second dictation model may be demoted after a silent decode, and

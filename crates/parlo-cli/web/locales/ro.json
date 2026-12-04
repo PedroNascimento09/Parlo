@@ -1525,6 +1525,7 @@
   "vocabulary.empty": "Încă nimic aici. Adaugă un nume pe care Parlo îl scrie greșit sau un fragment pentru o frază mai lungă.",
   "vocabulary.count": "{count} pe acest computer.",
   "island.firstLoad": "The first dictation after a start loads the engine, so it can take a few seconds longer.",
+  "island.secureField": "Câmpul din față este un câmp de parolă, așa că Parlo nu scrie în el.",
   "text.Paste the whole link, starting with http or https.": "Lipește linkul întreg, care începe cu http sau https.",
   "text.Only http and https links can be dubbed.": "Se pot dubla doar linkuri http și https.",
   "text.{clock} of audio": "{clock} de audio",

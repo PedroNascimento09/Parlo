@@ -701,6 +701,19 @@ stick holds one whole copy. `parlo doctor` prints `portable` beside the data
 folder it chose. Seen here: a copy of the binary with the marker wrote its
 session log into `parlo-data` next to itself, and `doctor` named that folder.
 
+Password fields are refused, done on 4 December 2026. Windows has no Secure
+Event Input, so `crates/parlo-cli/src/secure.rs` reads `ES_PASSWORD` from the
+style of the focused window and falls back to `UIA_IsPassword` from UI
+Automation, cached for 500 ms per foreground window; `GET /state` carries
+`secure`, and `POST /dictate/begin`, `/insert`, `/reinsert` and the live
+update answer 409 with one sentence instead of writing. The island shows that
+sentence, disables the record button and polls `/state` every two seconds, and
+the string is in all twenty one locales. Seen here with an `ES_PASSWORD` edit
+window in front: `/state` answered `secure: true` and both writing routes
+answered 409 with the sentence, while a plain window in front wrote as before.
+The UI Automation half is unverified here, since the probes that could come
+forward answer `E_INVALIDARG` for that property.
+
 Done on 4 December 2026 for a recording instead of a microphone: Home
 carries a drop card that takes an audio or video file, dropped on it or picked
 from disk, decodes it in the page to 16 kHz mono, sends it through the same

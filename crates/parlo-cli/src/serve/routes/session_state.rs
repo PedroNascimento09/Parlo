@@ -200,7 +200,11 @@ pub(crate) fn route(
                 );
             }
         }
-        let answer = format!("{{\"state\":\"{}\"}}", machine.state().as_str());
+        let answer = format!(
+            "{{\"state\":\"{}\",\"secure\":{}}}",
+            machine.state().as_str(),
+            crate::secure::focused_is_password()
+        );
         return Some(respond_json(stream, "200 OK", &answer).map(|()| Flow::Serve));
     }
 
