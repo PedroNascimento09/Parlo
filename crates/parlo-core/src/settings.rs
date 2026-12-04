@@ -30,6 +30,13 @@ pub struct Config {
     pub copy_shortcut: String,
     pub undo: String,
     pub name: String,
+    /// Works out the language of every dictation instead of trusting `from`.
+    #[serde(default)]
+    pub auto_language: bool,
+    /// The languages the guess may pick, first is the fallback; empty means
+    /// `from` and then `to`.
+    #[serde(default)]
+    pub languages: Vec<String>,
     pub history_days: u32,
     /// How many dictations to keep at most; 0 keeps every one still in
     /// `history_days`.
@@ -195,6 +202,8 @@ impl Default for Config {
             copy_shortcut: String::new(),
             undo: DEFAULT_UNDO.to_string(),
             name: String::new(),
+            auto_language: false,
+            languages: Vec::new(),
             history_days: 0,
             history_keep: 0,
             sounds: true,
@@ -220,6 +229,28 @@ impl Default for Config {
             intelligence: Intelligence::default(),
             features: Features::default(),
         }
+    }
+}
+
+impl Config {
+    /// The languages a guess may pick, in the order that breaks a tie. An
+    /// empty list follows the pair in use, so an old config keeps working.
+    pub fn preferred_languages(&self) -> Vec<String> {
+        let mut kept: Vec<String> = Vec::new();
+        for code in &self.languages {
+            let code = code.trim().to_ascii_lowercase();
+            let right = code.len() == 2 && code.chars().all(|letter| letter.is_ascii_alphabetic());
+            if right && !kept.contains(&code) {
+                kept.push(code);
+            }
+        }
+        if kept.is_empty() {
+            kept.push(self.from.to_ascii_lowercase());
+            if self.to.to_ascii_lowercase() != kept[0] {
+                kept.push(self.to.to_ascii_lowercase());
+            }
+        }
+        kept
     }
 }
 

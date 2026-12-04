@@ -740,6 +740,18 @@ try {
         </select>
       </label>
     </div>
+    <div class="settings-row">
+      <label class="check" for="settings-auto-language">
+        <input id="settings-auto-language" type="checkbox">
+        <span data-i18n="settings.detectLanguage">Detect the language of each dictation</span>
+      </label>
+      <label class="field" for="settings-languages">
+        <span class="field-label" data-i18n="settings.preferredLanguages">Preferred languages</span>
+        <input id="settings-languages" class="field-input" placeholder="pt, en">
+      </label>
+      <button id="settings-languages-save" class="install" type="button" data-i18n="settings.saveLanguages">Save languages</button>
+      <p class="settings-note field-wide" id="language-detect-note" aria-live="polite" data-i18n="settings.detectHint">Parlo works out the language from the first words it hears, and the list below breaks a close guess.</p>
+    </div>
       <div class="settings-row">
       <label class="field" for="settings-locale">
         <span class="field-label" data-i18n="settings.language">Interface language</span>

@@ -25,6 +25,14 @@ The default engine is the universal cascade, not a single end-to-end model, so d
 
 Hibiki-Zero translates **into English only**, needs an NVIDIA GPU with 8 to 12 GB of VRAM, and its weights are CC BY-NC-SA 4.0, which is non-commercial. It is never the default and never the only way to use Parlo.
 
+## Working out the spoken language
+
+Parakeet writes down every language it knows without saying which one it heard, so Parlo guesses from the first ten seconds of a recording: it transcribes them and scores the function words (`the`, `das`, `em`, `que`) and the letters that belong to one language (`ã`, `ñ`, `ß`) against the preferred list. The guess is made once per dictation, and the rest of the recording is read in it.
+
+The preferred list is `languages` in the config, in priority order, and an empty list follows the pair in use. `auto_language` turns the guess on; both are saved from Settings, Languages, or with `parlo config --languages pt,en --auto-language on`. A request may override the saved choice with `x-parlo-language: auto` for one guess or `x-parlo-language: en` for a language. An explicit language always wins over the guess, and a dictation already in the language the user wants written is not translated.
+
+The guess reads words, not audio: a very short sentence without a function word falls back to the configured language, and the languages it can tell apart are English, Portuguese, Spanish, French, German, Italian and Dutch. It only chooses from the preferred list, so listing `pt, en` never answers Spanish.
+
 ## Adding a language
 
 1. Confirm the engine supports the direction, not just the language.

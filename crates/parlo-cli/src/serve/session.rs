@@ -592,8 +592,10 @@ impl Session {
     pub(super) fn as_json(&self) -> String {
         let chosen = self.chosen();
         let stored = crate::config::load();
+        let languages = serde_json::to_string(&stored.preferred_languages())
+            .unwrap_or_else(|_| "[]".to_string());
         format!(
-            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{}}}",
+            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages}}}",
             json_string(&chosen.engine),
             json_string(&chosen.stt),
             json_string(&chosen.from),
@@ -619,7 +621,8 @@ impl Session {
             json_string(&stored.share_pin),
             stored.share_port,
             json_string(&stored.locale),
-            stored.features.translation
+            stored.features.translation,
+            stored.auto_language
         )
     }
 }

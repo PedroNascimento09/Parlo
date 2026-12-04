@@ -50,6 +50,7 @@ mod intelligence;
 #[cfg(test)]
 mod interface;
 mod jobs;
+mod language;
 mod licence;
 mod listen;
 mod locales;

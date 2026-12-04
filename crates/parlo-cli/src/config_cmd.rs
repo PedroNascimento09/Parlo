@@ -19,6 +19,16 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
             }
             "--from" => config.from = value,
             "--to" => config.to = value,
+            "--languages" => {
+                config.languages = crate::language::check_list(&crate::language::split(&value))?
+            }
+            "--auto-language" => {
+                config.auto_language = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("the language detection is either on or off".to_string()),
+                }
+            }
             "--shortcut" => config.shortcut = parlo_core::Shortcut::parse(&value)?.text(),
             "--port" => {
                 config.port = value
@@ -73,6 +83,11 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
     println!("  stt      {}", config.stt);
     println!("  from     {}", config.from);
     println!("  to       {}", config.to);
+    println!(
+        "  detect   {}",
+        if config.auto_language { "on" } else { "off" }
+    );
+    println!("  prefers  {}", config.preferred_languages().join(", "));
     println!("  shortcut {}", config.shortcut);
     println!("  port     {}", config.port);
     println!("  channel  {}", config.update_channel);

@@ -27,6 +27,34 @@ struct InsertRequest {
 }
 
 const POLISH_GRACE_MS: u64 = 400;
+/// The first seconds of a recording are enough for the language guess, so a
+/// ten minute file pays for one short decode and not a second full one.
+const DETECT_SECONDS: usize = 10;
+
+struct PairGuard<'a> {
+    session: &'a Session,
+    from: String,
+    to: String,
+    active: bool,
+}
+
+impl Drop for PairGuard<'_> {
+    fn drop(&mut self) {
+        if self.active {
+            let _ = self.session.pipeline().set_languages(&self.from, &self.to);
+        }
+    }
+}
+
+fn detect(session: &Session, pcm16: &[u8], preferred: &[String]) -> Option<crate::language::Guess> {
+    if pcm16.len() < 32_000 {
+        return None;
+    }
+    let mut end = (DETECT_SECONDS * 32_000).min(pcm16.len());
+    end -= end % 2;
+    let (heard, _) = session.write(&pcm16[..end], "", None).ok()?;
+    crate::language::guess(&heard, preferred)
+}
 /// A recording is written down in one go up to this much audio. A sentence
 /// per ten minutes keeps a whole meeting out of a dictation.
 const MAX_RECORDING_SECONDS: f32 = 600.0;
@@ -316,6 +344,21 @@ fn handle(
             )
             .map(|()| Flow::Serve);
         }
+        let wanted_language = header(headers, "x-parlo-language")
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase();
+        if !wanted_language.is_empty()
+            && wanted_language != "auto"
+            && !crate::config::check_language(&wanted_language)
+        {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"x-parlo-language needs auto or a two letter language code\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
         if seconds > MAX_RECORDING_SECONDS {
             return respond_json(
                 stream,
@@ -366,8 +409,46 @@ fn handle(
         let chosen = session.chosen();
         let from = chosen.from.clone();
         let to = chosen.to.clone();
-        let target = dictation_target(&write, &from, &to, stored.features.translation);
-        if streamed.is_some() && target != from {
+        let preferred = stored.preferred_languages();
+        let automatic =
+            wanted_language == "auto" || (wanted_language.is_empty() && stored.auto_language);
+        let mut detected: Option<crate::language::Guess> = None;
+        let mut source = if !wanted_language.is_empty() && wanted_language != "auto" {
+            wanted_language
+        } else if automatic {
+            match detect(session, &pcm16, &preferred) {
+                Some(guess) => {
+                    let language = guess.language.clone();
+                    detected = Some(guess);
+                    language
+                }
+                None => from.clone(),
+            }
+        } else {
+            from.clone()
+        };
+        // The engine refuses a pair of the same language twice, so a dictation
+        // already in the language they hear is read against the one it came
+        // from and written without a translation step.
+        let pair_to = if source == to {
+            from.clone()
+        } else {
+            to.clone()
+        };
+        let mut switched = source != from;
+        if switched {
+            if let Err(error) = session.pipeline().set_languages(&source, &pair_to) {
+                // A guess is a convenience: an engine that cannot change its
+                // pair for one request still writes the sentence down, in the
+                // language the pair already holds.
+                println!("the engine cannot read {source} for one dictation: {error}");
+                source = from.clone();
+                switched = false;
+                detected = None;
+            }
+        }
+        let target = dictation_target(&write, &source, &to, stored.features.translation);
+        if streamed.is_some() && target != source {
             return respond_json(
                 stream,
                 "409 Conflict",
@@ -375,10 +456,16 @@ fn handle(
             )
             .map(|()| Flow::Serve);
         }
+        let _pair = PairGuard {
+            session,
+            from: from.clone(),
+            to: to.clone(),
+            active: switched,
+        };
         let started = Instant::now();
         let _ = stream.set_write_timeout(Some(Duration::from_secs(120)));
         let (text, mut translation, mut note, mut written) =
-            match streamed.as_ref().filter(|_| target == from) {
+            match streamed.as_ref().filter(|_| target == source) {
                 Some(request) => match session.clean_text(request.text.trim(), clean.as_deref()) {
                     Ok(edited) => (edited, String::new(), String::new(), target.clone()),
                     Err(error) => {
@@ -392,14 +479,14 @@ fn handle(
                 },
                 None => match session.write(&pcm16, &target, clean.as_deref()) {
                     Ok((text, translation)) => (text, translation, String::new(), target.clone()),
-                    Err(error) if target != from && error.contains("no translation model") => {
-                        match session.write(&pcm16, &from, clean.as_deref()) {
+                    Err(error) if target != source && error.contains("no translation model") => {
+                        match session.write(&pcm16, &source, clean.as_deref()) {
                             Ok((text, translation)) => (
                                 text,
                                 translation,
                                 "The translation model is missing, so the sentence stayed in the language spoken."
                                     .to_string(),
-                                from.clone(),
+                                source.clone(),
                             ),
                             Err(error) => {
                                 return respond_json(
@@ -422,16 +509,16 @@ fn handle(
                 },
             };
         let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
-        if written != from && translation.trim().is_empty() && !text.trim().is_empty() {
+        if written != source && translation.trim().is_empty() && !text.trim().is_empty() {
             note =
                 "The translation was unavailable, so the sentence stayed in the language spoken."
                     .to_string();
-            written = from.clone();
+            written = source.clone();
         }
-        if written == from {
+        if written == source {
             translation.clear();
         }
-        let cleaned = finish(&text, &from, &stored.snippets, &style, &punctuation);
+        let cleaned = finish(&text, &source, &stored.snippets, &style, &punctuation);
         let tuned = serde_json::json!({
             "app": app,
             "style": style,
@@ -443,7 +530,7 @@ fn handle(
         let text = cleaned.text;
         let mode = if source == "file" { "file" } else { "dictate" };
         let mut entry =
-            crate::history::Entry::now(&text, &translation, &from, &written, &app, mode);
+            crate::history::Entry::now(&text, &translation, &source, &written, &app, mode);
         entry.seconds = f64::from(seconds);
         if let Err(error) = crate::history::append(&entry) {
             println!("could not store the dictation: {error}");
@@ -483,13 +570,18 @@ fn handle(
             "dictated {seconds:.1} s in {} ms",
             started.elapsed().as_millis()
         );
+        let detected_json = match &detected {
+            Some(guess) => serde_json::to_string(guess).unwrap_or_else(|_| "null".to_string()),
+            None => "null".to_string(),
+        };
         let body = format!(
-            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared},\"capture\":\"{}\",\"profile\":{tuned}}}",
+            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared},\"capture\":\"{}\",\"profile\":{tuned},\"language\":\"{}\",\"detected\":{detected_json}}}",
             json_string(&text),
             json_string(&translation),
             started.elapsed().as_millis(),
             json_string(&note),
-            json_string(&captured)
+            json_string(&captured),
+            json_string(&source)
         );
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }

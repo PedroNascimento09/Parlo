@@ -606,6 +606,21 @@ result lands at the cursor, is undoable, and is honest about what was cleaned.
 
 Done:
 
+- A dictation finds its own language, added on 4 December 2026: with
+  `auto_language` on, `POST /dictate` transcribes the first ten seconds, scores
+  the function words and letters of each preferred language in
+  `crates/parlo-cli/src/language.rs`, and reads the rest with the guess as the
+  source, switching the engine pair for that request only. The preferred list
+  (`languages`) and the switch are saved from Settings › Languages and by
+  `parlo config`, shown by `GET /settings`, and `x-parlo-language` overrides
+  them for one request. Three Portuguese piper recordings came back
+  `language: pt` with no translation while the pair stayed English to
+  Portuguese, three English ones came back `language: en` and translated, and
+  the same Portuguese take with `x-parlo-language: en` answered `language: en`.
+  The guess reads words, so a short sentence without a function word falls
+  back to the configured language; the languages it separates are English,
+  Portuguese, Spanish, French, German, Italian and Dutch.
+
 - Cleanup is a fixed floor in `crates/parlo-cli/src/cleanup.rs`, added on
   3 December 2026: hesitations (language-specific, so `um` stays a word in
   Portuguese), English stutters on short function words only, `i` to `I`,

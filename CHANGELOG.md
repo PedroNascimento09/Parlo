@@ -10,6 +10,16 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A dictation finds its own language. `auto_language` with a preferred list
+  (`languages`, saved in Settings › Languages or `parlo config --languages
+  pt,en --auto-language on`) makes Parlo read the first ten seconds, guess the
+  language from their words and letters, and write the rest in it, so a
+  Portuguese sentence lands in Portuguese while Settings still says the pair is
+  English to Portuguese. The reply carries `language` and `detected`, the
+  history stores the language that was used, `POST /dictate` takes
+  `x-parlo-language: auto` or a two letter code to override the saved choice
+  for one request, and a code that is not two letters answers 400.
+
 - The recogniser has its first measured row: `python tools/corpus_run.py` reads
   the fixed six sentences of `docs/eval/corpus-v1.json` aloud through piper,
   transcribes them through a running Parlo and writes the run file all four

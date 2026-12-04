@@ -90,6 +90,27 @@ Reference read: `backend/services/dictation_cleanup.py`,
   itself stays unexercised without a model; elsewhere the capture is refused
   because the seal is the Windows account protection.
 
+- The spoken language is worked out per dictation, added on 4 December 2026.
+  `POST /dictate` transcribes the first ten seconds, scores the function words
+  and the letters of each preferred language (`crates/parlo-cli/src/language.rs`)
+  and writes the rest with the guess as the source, switching the engine's pair
+  for that one request and putting it back afterwards. The preferred list is
+  `languages` in the config, an empty list follows the pair in use, and the
+  boolean `auto_language` turns the guess on; both are saved through
+  `POST /settings` (a code that is not two letters answers 400 with the value
+  it refused) and printed by `parlo config`. The reply carries `language` and
+  `detected` beside the text, the history stores the language that was used,
+  and a dropped recording says which language it was written in. An explicit
+  language wins: `x-parlo-language: en` on a request, `x-parlo-language: auto`
+  to ask for the guess once, the pair in Settings otherwise. A dictation
+  already in the language they hear is read against the other side of the pair
+  and not translated, because the engine refuses the same language twice.
+  Seen at the route with piper sentences: three Portuguese recordings came
+  back `language: pt, detected: {pt, score 0.56/0.38/0.06}` with no
+  translation, three English ones `language: en` translated to Portuguese, the
+  same Portuguese take with `x-parlo-language: en` answered `language: en`, and
+  the app showed "Escrito em Português" after a drop with no language chosen.
+
 - Profiles are per program, added on 3 December 2026: a profile names the
   program, the style, the language it writes in and the punctuation, and the
   punctuation is `auto` or `off`. `POST /profiles` refuses a value that is

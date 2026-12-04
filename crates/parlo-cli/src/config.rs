@@ -80,6 +80,8 @@ mod tests {
             copy_shortcut: "Ctrl+Alt+F10".to_string(),
             undo: "Ctrl+Alt+Z".to_string(),
             name: "Ana".to_string(),
+            auto_language: true,
+            languages: vec!["pt".to_string(), "en".to_string()],
             history_days: 30,
             history_keep: 0,
             sounds: true,

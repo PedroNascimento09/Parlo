@@ -120,6 +120,10 @@ const settingsTo = document.getElementById("settings-to");
 const settingsStt = document.getElementById("settings-stt");
 const settingsSwap = document.getElementById("settings-swap");
 const settingsApply = document.getElementById("settings-apply");
+const settingsAutoLanguage = document.getElementById("settings-auto-language");
+const settingsLanguages = document.getElementById("settings-languages");
+const settingsLanguagesSave = document.getElementById("settings-languages-save");
+const languageDetectNote = document.getElementById("language-detect-note");
 const settingsUnload = document.getElementById("settings-unload");
 const settingsManageMemory = document.getElementById("settings-manage-memory");
 const settingsCompute = document.getElementById("settings-compute");
@@ -2065,6 +2069,10 @@ async function writtenFrom(file) {
   if (!response.ok) {
     throw new Error(answer.error || t("studio.uploadError", "The recording could not be read."));
   }
+  return answer;
+}
+
+function heardText(answer) {
   return ((answer.translation || "").trim() || (answer.text || "").trim());
 }
 
@@ -2075,14 +2083,22 @@ async function transcribeRecording(file) {
   homeDropResult.hidden = true;
   showDropStatus(t("home.dropWorking", "Listening to {name}.", { name: file.name }));
   try {
-    const heard = await writtenFrom(file);
+    const answer = await writtenFrom(file);
+    const heard = heardText(answer);
     if (!heard) {
       showDropStatus(t("home.dropQuiet", "Nothing was heard in that recording."));
       return;
     }
     homeDropText.value = heard;
     homeDropResult.hidden = false;
-    showDropStatus(t("home.dropDone", "Written down, and kept in your history."));
+    const detected = answer.detected && answer.detected.language;
+    showDropStatus(
+      detected
+        ? t("home.dropHeard", "Written down in {language}, and kept in your history.", {
+            language: languageName(detected),
+          })
+        : t("home.dropDone", "Written down, and kept in your history."),
+    );
     await loadHistory();
     paintHome();
   } catch (failure) {
@@ -2176,6 +2192,12 @@ function reflectSettings(values) {
   settingsFrom.value = values.from || "en";
   settingsTo.value = values.to || "pt";
   settingsStt.value = values.stt || "parakeet";
+  if (settingsAutoLanguage) {
+    settingsAutoLanguage.checked = values.auto_language === true;
+  }
+  if (settingsLanguages) {
+    settingsLanguages.value = (values.languages || []).join(", ");
+  }
   settingsManageMemory.checked = values.manage_memory !== false;
   settingsUnload.value = String(typeof values.unload === "number" ? values.unload : 30);
   settingsUnload.disabled = !settingsManageMemory.checked;
@@ -2602,6 +2624,46 @@ settingsSwap.addEventListener("click", () => {
 });
 
 settingsApply.addEventListener("click", () => saveSettings());
+
+async function saveLanguages() {
+  const list = (settingsLanguages.value || "")
+    .split(/[,\s;]+/)
+    .map((code) => code.trim().toLowerCase())
+    .filter(Boolean);
+  settingsLanguagesSave.disabled = true;
+  try {
+    const response = await fetch("/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ auto_language: settingsAutoLanguage.checked, languages: list }),
+    });
+    const detail = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(detail.error || "Parlo did not save those languages.");
+    }
+    reflectSettings(detail);
+    languageDetectNote.textContent = settingsAutoLanguage.checked
+      ? t("settings.languagesSaved", "Saved. Parlo tries {languages} in that order.", {
+          languages: (detail.languages || []).join(", "),
+        })
+      : t("settings.detectHint", "Parlo works out the language from the first words it hears, and the list breaks a close guess.");
+  } catch (failure) {
+    languageDetectNote.textContent = failure.message;
+  } finally {
+    settingsLanguagesSave.disabled = false;
+  }
+}
+
+if (settingsLanguagesSave) {
+  settingsLanguagesSave.addEventListener("click", () => void saveLanguages());
+  settingsAutoLanguage.addEventListener("change", () => void saveLanguages());
+  settingsLanguages.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      void saveLanguages();
+    }
+  });
+}
 
 if (settingsCompute) {
   settingsCompute.addEventListener("change", async () => {

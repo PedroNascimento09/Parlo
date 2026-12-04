@@ -62,6 +62,10 @@ struct Settings {
     #[serde(default)]
     engine: Option<String>,
     #[serde(default)]
+    auto_language: Option<bool>,
+    #[serde(default)]
+    languages: Option<Vec<String>>,
+    #[serde(default)]
     stt: Option<String>,
     #[serde(default)]
     from: Option<String>,

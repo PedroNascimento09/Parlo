@@ -165,6 +165,8 @@ fn handle(
                 chosen.meeting = after[6].clone();
             }
             let only_shortcut = requested.engine.is_none()
+                && requested.auto_language.is_none()
+                && requested.languages.is_none()
                 && requested.stt.is_none()
                 && requested.from.is_none()
                 && requested.to.is_none()
@@ -260,6 +262,34 @@ fn handle(
                     .map(|()| Flow::Serve);
                 }
                 config.sound_volume = volume;
+            }
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
+        if requested.auto_language.is_some() || requested.languages.is_some() {
+            let mut config = crate::config::load();
+            if let Some(auto) = requested.auto_language {
+                config.auto_language = auto;
+            }
+            if let Some(list) = requested.languages.as_ref() {
+                match crate::language::check_list(list) {
+                    Ok(kept) => config.languages = kept,
+                    Err(error) => {
+                        return respond_json(
+                            stream,
+                            "400 Bad Request",
+                            &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                        )
+                        .map(|()| Flow::Serve)
+                    }
+                }
             }
             if let Err(error) = crate::config::save(&config) {
                 return respond_json(
@@ -477,6 +507,8 @@ fn handle(
         }
 
         let only_settings = requested.engine.is_none()
+            && requested.auto_language.is_none()
+            && requested.languages.is_none()
             && requested.stt.is_none()
             && requested.from.is_none()
             && requested.to.is_none()
