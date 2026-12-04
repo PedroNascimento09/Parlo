@@ -67,8 +67,7 @@ pub(crate) fn captions(args: &[String]) -> Result<(), String> {
         return Err("--window must be at least half a second".to_string());
     }
     set_direction(&from, &to)?;
-    config::check_stt(&stt)?;
-    env::set_var("PARLO_CASCADE_STT", &stt);
+    crate::inference::configure(&stt)?;
     env::set_var("PARLO_CASCADE_CAPTIONS", "1");
     env::set_var("PARLO_CASCADE_SEGMENT", format!("{window}"));
 

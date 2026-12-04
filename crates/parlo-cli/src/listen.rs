@@ -1,4 +1,3 @@
-use std::env;
 use std::fs;
 use std::path::PathBuf;
 
@@ -76,8 +75,7 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
     }
 
     set_direction(&from, &to)?;
-    config::check_stt(&stt)?;
-    env::set_var("PARLO_CASCADE_STT", &stt);
+    crate::inference::configure(&stt)?;
     let (microphone, input) = record::open_input(device)?;
     let output = AudioFormat::mono(16_000).map_err(|error| error.to_string())?;
     let mut pipeline = Pipeline::new(

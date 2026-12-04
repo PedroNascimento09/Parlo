@@ -31,6 +31,43 @@ Rules an adapter must follow:
 | `hibiki` | Voice preserved | NVIDIA 8 to 12 GB VRAM | CC BY-NC-SA 4.0 | Optional premium |
 | `cloud` | Voice | Any | Vendor terms | Opt-in, off by default |
 
+## Graphic acceleration
+
+Speech recognition can run on a graphics card when the build and the runtime
+allow it. The choice is made once, at start, from the cards the machine reports
+and from the `inference` setting: `auto` asks for CUDA when the NVIDIA driver
+answers `nvidia-smi`, asks for DirectML on Windows and Vulkan elsewhere for any
+other card, and stays on the processor when there is no card at all. `parlo
+config --inference auto|cuda|directml|vulkan|cpu` (or `inference` in `POST
+/settings`) pins it, and the reason is printed either way:
+`inference: cpu for parakeet because ...`.
+
+What a build may ask for is compiled in, because asking a runtime for a backend
+it does not carry is how an app dies on start:
+
+| Build | May ask for | Needs |
+|---|---|---|
+| `cargo build --release` | cpu | nothing |
+| `--features gpu-cuda` | cuda, cpu | an NVIDIA card, and a `sherpa-onnx` built for CUDA (parakeet) or `faster-whisper` with cuBLAS and cuDNN (whisper) |
+| `--features gpu-directml` | directml, cpu | Windows and a `sherpa-onnx` build that carries the DirectML provider; whisper has no DirectML backend and stays on the processor |
+| `--features gpu-vulkan` | vulkan, cpu | a Vulkan runtime; neither bundled recogniser exposes a Vulkan provider today, so it lands on the processor |
+| `--features gpu` | all three, cpu | as above |
+
+The sidecar refuses a backend its recogniser cannot drive before opening a
+model, and a backend that fails to open falls back to the processor with one
+line on the error stream: `inference: parakeet fell back to cpu because cuda
+could not start: ...`.
+
+Proven here: the choice and every reason, from a hardware report built by hand
+for NVIDIA, AMD, no card, an unknown vendor, a card the driver does not report
+usable and a backend this build cannot ask for
+(`crates/parlo-cli/src/inference.rs`); the recogniser refusing and falling back
+without a GPU (`engines/cascade/tests/test_inference.py`); and a dictation on
+this machine reading on the processor with that line in the log. Not proven: a
+run on a real card. This machine's Radeon is listed by Windows and no installed
+runtime reports it usable, so no CUDA or DirectML run has carried real audio
+here.
+
 ## Speech synthesis engines
 
 Speech synthesis is the fourth stage of the cascade and has its own engines, each one a separate process with its own licence:

@@ -11,6 +11,7 @@ use crate::{build_offline_engine, set_direction};
 
 pub(crate) fn translate(args: &[String]) -> Result<(), String> {
     let (input_path, output_path, engine_name) = parse_translate_args(args)?;
+    crate::inference::configure(&config::load().stt)?;
 
     let bytes = fs::read(input_path).map_err(|e| format!("{input_path}: {e}"))?;
     let wav = read_pcm16(&bytes).map_err(|e| format!("{input_path}: {e}"))?;
@@ -154,8 +155,7 @@ pub(crate) fn stream(args: &[String]) -> Result<(), String> {
         return Err("--chunk must be at least 20 ms".to_string());
     }
     set_direction(&from, &to)?;
-    config::check_stt(&stt)?;
-    env::set_var("PARLO_CASCADE_STT", &stt);
+    crate::inference::configure(&stt)?;
 
     let bytes = fs::read(&path).map_err(|error| format!("{}: {error}", path.display()))?;
     let wav = read_pcm16(&bytes).map_err(|error| format!("{}: {error}", path.display()))?;

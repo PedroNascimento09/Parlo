@@ -10,6 +10,13 @@ repository.workspace = true
 homepage.workspace = true
 default-run = "parlo"
 
+[features]
+default = []
+gpu = ["gpu-cuda", "gpu-directml", "gpu-vulkan"]
+gpu-cuda = []
+gpu-directml = []
+gpu-vulkan = []
+
 [[bin]]
 name = "parlo"
 path = "src/main.rs"

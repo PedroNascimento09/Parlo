@@ -324,7 +324,7 @@ impl Steps for Installed {
         let stored = crate::config::load();
         std::env::set_var("PARLO_CASCADE_SOURCE", language);
         std::env::set_var("PARLO_CASCADE_TARGET", language);
-        std::env::set_var("PARLO_CASCADE_STT", &stored.stt);
+        crate::inference::configure(&stored.stt).map_err(RunError::Needs)?;
         std::env::set_var("PARLO_CASCADE_DICTATE", "1");
         let engine = crate::build_engine(&stored.engine).map_err(RunError::Needs)?;
         let input = parlo_core::AudioFormat::mono(16_000)

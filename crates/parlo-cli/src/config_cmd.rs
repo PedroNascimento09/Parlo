@@ -17,6 +17,7 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
                 config::check_stt(&value)?;
                 config.stt = value
             }
+            "--inference" => config.inference = crate::inference::check(&value)?,
             "--from" => config.from = value,
             "--to" => config.to = value,
             "--languages" => {
@@ -97,6 +98,7 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
     println!("  prefers  {}", config.preferred_languages().join(", "));
     println!("  shortcut {}", config.shortcut);
     println!("  chunk    {} s", config.chunk);
+    println!("  infer    {}", config.inference);
     println!("  port     {}", config.port);
     println!("  channel  {}", config.update_channel);
     if config.share {

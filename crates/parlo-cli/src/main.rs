@@ -44,6 +44,7 @@ mod engines_cmd;
 mod evaluation;
 mod hardware;
 mod history;
+mod inference;
 mod ingest;
 mod insert;
 mod install;

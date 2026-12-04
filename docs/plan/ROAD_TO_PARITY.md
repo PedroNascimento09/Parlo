@@ -714,6 +714,26 @@ answered 409 with the sentence, while a plain window in front wrote as before.
 The UI Automation half is unverified here, since the probes that could come
 forward answer `E_INVALIDARG` for that property.
 
+Speech inference asks the machine which backend to use, done on 4 December 2026.
+`crates/parlo-cli/src/inference.rs` reads the report of `devices.rs` and the new
+`inference` setting and answers `cuda`, `directml`, `vulkan` or `cpu`, then sets
+`PARLO_CASCADE_DEVICE` for the engine and prints one line with the reason;
+`auto` takes CUDA from an NVIDIA card, DirectML on Windows and Vulkan elsewhere
+for any other card, and the processor when there is none. Cargo features
+`gpu-cuda`, `gpu-directml`, `gpu-vulkan` and `gpu` decide what a build may ask
+for, so an ordinary build answers the processor and names the missing backend in
+the reason. The sidecar asks `sherpa-onnx` for the provider (parakeet) or
+`faster-whisper` for the device (whisper), refuses a backend the recogniser has
+no provider for, and falls back to the processor with one line when a provider
+does not open. Twelve tests in `inference.rs` cover NVIDIA, AMD, no card, an
+unknown vendor, a card the driver does not report usable, each override and a
+build without the features, and eight in `engines/cascade/tests/test_inference.py`
+cover the request, the refusal and the fallback with a fake recogniser. Seen here:
+`parlo doctor` answered `cpu` with the reason under a `--inference cuda`
+override, and a real dictation read on the processor with `inference: cpu for
+parakeet because ...` in the log. Not seen: a run on a real card, because this
+machine's Radeon is listed by Windows and no installed runtime reports it usable.
+
 Done on 4 December 2026 for a recording instead of a microphone: Home
 carries a drop card that takes an audio or video file, dropped on it or picked
 from disk, decodes it in the page to 16 kHz mono, sends it through the same

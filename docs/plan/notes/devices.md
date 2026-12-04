@@ -80,6 +80,30 @@ Reference read: `backend/core/device_caps.py`, `backend/core/health_device.py`,
   from the measured probe, so nothing could be refused before saving. The
   probe returns with the first preset a user can save.
 
+## Speech inference, decided 4 December 2026
+
+- The recogniser is the piece that needs the card and it runs in the cascade
+  sidecar, so the decision is Rust's and the request reaches the engine as
+  `PARLO_CASCADE_DEVICE`. `crates/parlo-cli/src/inference.rs` holds it: `choose`
+  answers from the report and the `inference` setting, `configure` also sets the
+  variable and prints one line, and `built()` says which backends the binary was
+  compiled to ask for.
+- `auto` prefers CUDA when the driver reports an NVIDIA card, then DirectML and
+  then Vulkan for every other card, and the processor when nothing is present. A
+  build compiled without a backend names that in the reason instead of asking.
+- The sidecar maps the request per recogniser: `sherpa-onnx` providers for
+  parakeet, the `WhisperModel` device for whisper. A backend the recogniser has
+  no provider for never reaches a model, and a provider that does not open falls
+  back to the processor with one line on the error stream, keeping the words
+  coming.
+- Features `gpu-cuda`, `gpu-directml`, `gpu-vulkan` and `gpu` gate what a build
+  may ask for. The default build asks for nothing and says so in the reason.
+- `parlo doctor` prints the same choice and its reason beside the synthesis
+  devices.
+- The reference's remapping of consumer Radeon parts onto an architecture its
+  build ships is not copied: there is no ROCm build here to justify it, and
+  DirectML is the Windows answer for those cards.
+
 ## Open questions
 
 - The first engine that really runs on a GPU has to prove the fallback: start

@@ -26,6 +26,8 @@ REQUIRED_MODULES = ("numpy", "sherpa_onnx")
 DEFAULT_THREADS = 4
 KEPT_WRITERS = 2
 STT_BACKENDS = ("parakeet", "whisper")
+STT_DEVICES = {"parakeet": ("cuda", "directml"), "whisper": ("cuda",)}
+INFERENCE_BACKENDS = ("cpu", "cuda", "directml", "vulkan")
 WHISPER_SIZES = ("tiny", "base", "small", "medium", "large-v3")
 PARAKEET_DIR = MODEL_DIR / "parakeet"
 PARAKEET_FILES = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
@@ -208,6 +210,13 @@ class CascadeEngine:
             raise ValueError(
                 f"unknown whisper model {self.model_name}, expected {WHISPER_SIZES}"
             )
+        self.device_requested = os.environ.get("PARLO_CASCADE_DEVICE", "cpu").strip().lower()
+        if self.device_requested not in INFERENCE_BACKENDS:
+            raise ValueError(
+                f"unknown inference backend {self.device_requested}, expected {INFERENCE_BACKENDS}"
+            )
+        self.device = "cpu"
+        self.device_note = ""
         threads = os.environ.get("PARLO_CASCADE_THREADS")
         self.threads = int(threads) if threads else DEFAULT_THREADS
         self.captions = os.environ.get("PARLO_CASCADE_CAPTIONS") == "1"
@@ -277,6 +286,44 @@ class CascadeEngine:
     def _load_stt(self):
         if self._stt is not None:
             return self._stt
+        backend = self._stt_backend()
+        try:
+            self._stt = self._open_stt(backend)
+        except Exception as error:
+            if backend == "cpu":
+                raise
+            self.device_note = (
+                f"{backend} could not start: {error}, so the words are read on the processor"
+            )
+            print(
+                f"inference: {self.stt} fell back to cpu because {backend} could not start: {error}",
+                file=sys.stderr,
+                flush=True,
+            )
+            self._stt = self._open_stt("cpu")
+            self.device = "cpu"
+        else:
+            self.device = backend
+            print(f"inference: {self.stt} reads on {backend}", file=sys.stderr, flush=True)
+        return self._stt
+
+    def _stt_backend(self) -> str:
+        requested = self.device_requested
+        if requested == "cpu":
+            return "cpu"
+        if requested not in STT_DEVICES.get(self.stt, ()):
+            self.device_note = (
+                f"{self.stt} has no {requested} backend, so the words are read on the processor"
+            )
+            print(
+                f"inference: {self.stt} has no {requested} backend, so it reads on cpu",
+                file=sys.stderr,
+                flush=True,
+            )
+            return "cpu"
+        return requested
+
+    def _open_stt(self, backend: str):
         if self.stt == "parakeet":
             import sherpa_onnx
 
@@ -287,24 +334,23 @@ class CascadeEngine:
                 raise EngineUnavailable(
                     f"missing parakeet files {missing}; run engines/cascade/scripts/setup_models.py"
                 )
-            self._stt = sherpa_onnx.OfflineRecognizer.from_transducer(
+            return sherpa_onnx.OfflineRecognizer.from_transducer(
                 encoder=str(PARAKEET_DIR / "encoder.int8.onnx"),
                 decoder=str(PARAKEET_DIR / "decoder.int8.onnx"),
                 joiner=str(PARAKEET_DIR / "joiner.int8.onnx"),
                 tokens=str(PARAKEET_DIR / "tokens.txt"),
                 num_threads=self.threads,
                 model_type="nemo_transducer",
+                provider=backend,
             )
-        else:
-            from faster_whisper import WhisperModel
+        from faster_whisper import WhisperModel
 
-            self._stt = WhisperModel(
-                self.model_name,
-                device="cpu",
-                compute_type="int8",
-                cpu_threads=self.threads,
-            )
-        return self._stt
+        return WhisperModel(
+            self.model_name,
+            device=backend,
+            compute_type="int8" if backend == "cpu" else "float16",
+            cpu_threads=self.threads,
+        )
 
     def loaded_units(self) -> tuple[str, ...]:
         units = []

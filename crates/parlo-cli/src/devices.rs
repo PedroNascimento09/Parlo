@@ -436,6 +436,11 @@ fn names(families: &[Family]) -> String {
 }
 
 #[cfg(test)]
+pub(crate) fn parse_controllers_for_test(text: &str) -> Vec<Accelerator> {
+    parse_controllers(text)
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::registry::{RefWindow, SynthSpec};

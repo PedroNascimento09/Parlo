@@ -372,6 +372,30 @@ fn handle(
             }
         }
 
+        if let Some(inference) = requested.inference.as_deref() {
+            let wanted = match crate::inference::check(inference) {
+                Ok(value) => value,
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "400 Bad Request",
+                        &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                    )
+                    .map(|()| Flow::Serve)
+                }
+            };
+            let mut config = crate::config::load();
+            config.inference = wanted;
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
         if let Some(devices) = requested.engine_devices.as_ref() {
             let mut config = crate::config::load();
             for (engine, device) in devices {
@@ -542,6 +566,7 @@ fn handle(
             && requested.unload.is_none()
             && requested.manage_memory.is_none()
             && requested.compute.is_none()
+            && requested.inference.is_none()
             && requested.engine_devices.is_none()
             && requested.channel.is_none()
             && requested.share.is_none()

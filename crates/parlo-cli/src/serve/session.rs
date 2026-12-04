@@ -59,10 +59,9 @@ pub(super) fn rooms() -> &'static Mutex<std::collections::HashMap<String, crate:
 
 pub(super) fn build(from: &str, to: &str, engine: &str, stt: &str) -> Result<Pipeline, String> {
     crate::config::check_pair(from, to)?;
-    crate::config::check_stt(stt)?;
+    crate::inference::configure(stt)?;
     std::env::set_var("PARLO_CASCADE_SOURCE", from);
     std::env::set_var("PARLO_CASCADE_TARGET", to);
-    std::env::set_var("PARLO_CASCADE_STT", stt);
     let format = AudioFormat::mono(16_000).map_err(|error| error.to_string())?;
     Pipeline::new(
         PipelineConfig::new(format, format),
@@ -610,7 +609,7 @@ impl Session {
         let languages = serde_json::to_string(&stored.preferred_languages())
             .unwrap_or_else(|_| "[]".to_string());
         format!(
-            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages}}}",
+            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"inference\":\"{}\",\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages}}}",
             json_string(&chosen.engine),
             json_string(&chosen.stt),
             json_string(&chosen.from),
@@ -632,6 +631,7 @@ impl Session {
             stored.sounds,
             stored.sound_volume,
             json_string(&stored.compute),
+            json_string(&stored.inference),
             json_string(&stored.update_channel),
             stored.share,
             json_string(&stored.share_pin),

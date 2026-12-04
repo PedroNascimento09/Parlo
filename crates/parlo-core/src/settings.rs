@@ -59,6 +59,10 @@ pub struct Config {
     pub locale: String,
     pub device: Option<usize>,
     pub compute: String,
+    /// Which backend reads the speech: `auto`, `cuda`, `directml`, `vulkan`
+    /// or `cpu`.
+    #[serde(default = "default_inference")]
+    pub inference: String,
     pub engine_devices: BTreeMap<String, String>,
     pub unload: u32,
     /// Seconds of one block in a long recording; 0 keeps it in one piece.
@@ -222,6 +226,7 @@ impl Default for Config {
             locale: "en".to_string(),
             device: None,
             compute: "auto".to_string(),
+            inference: default_inference(),
             engine_devices: BTreeMap::new(),
             unload: 30,
             chunk: default_chunk(),
@@ -238,6 +243,10 @@ impl Default for Config {
 
 fn default_chunk() -> u32 {
     10
+}
+
+fn default_inference() -> String {
+    "auto".to_string()
 }
 
 impl Config {

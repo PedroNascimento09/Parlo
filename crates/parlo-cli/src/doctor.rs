@@ -77,6 +77,16 @@ pub(crate) fn doctor() -> Result<(), String> {
         println!("  {line}");
     }
     println!();
+    println!("inference");
+    let stored = config::load();
+    let choice = crate::inference::choose(
+        &stored.stt,
+        &report,
+        Some(&stored.inference),
+        crate::inference::built(),
+    );
+    println!("  {} ({})", choice.backend, choice.reason);
+    println!();
     println!("synthesis devices");
     for line in synthesis_device_lines(&report, &config::load()) {
         println!("  {line}");
