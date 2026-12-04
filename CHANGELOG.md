@@ -10,6 +10,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A dictation can use a chosen microphone, and the microphone can stay open.
+  The Microphone panel picks the device for the whole app, a program profile
+  can name its own, and "Always listening" keeps one session open so each
+  utterance is written as it ends instead of one press per sentence. A name
+  that is no longer plugged in is reported in one sentence and the default is
+  used, and a sleep or a closing lid finishes the utterance in flight before
+  the microphone is reopened.
+
 - The words that tidy a dictation can follow your own instructions. Settings >
   The model that tidies your words has an "Instructions for the model" field,
   up to six hundred characters, saved with the rest of the panel and applied to

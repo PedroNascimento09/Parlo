@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Puheentunnistus",
   "text.The speech model": "Puhemalli",
   "text.The volume only": "Vain äänenvoimakkuus",
-  "text.Instructions for the model": "Ohjeet mallille"
+  "text.Instructions for the model": "Ohjeet mallille",
+  "text.Microphone to use": "Käytettävä mikrofoni",
+  "text.Always listening": "Kuuntele aina",
+  "text.Save microphone": "Tallenna mikrofoni",
+  "island.gap": "Tietokone nukkui; tähänastiset sanat tallennettiin ja mikrofoni palaa.",
+  "island.micGone": "Mikrofonia {name} ei ole, joten Parlo käyttää oletusta."
 }

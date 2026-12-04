@@ -1540,5 +1540,10 @@
   "text.Speech detection": "음성 감지",
   "text.The speech model": "음성 모델",
   "text.The volume only": "음량만",
-  "text.Instructions for the model": "모델 지침"
+  "text.Instructions for the model": "모델 지침",
+  "text.Microphone to use": "사용할 마이크",
+  "text.Always listening": "항상 듣기",
+  "text.Save microphone": "마이크 저장",
+  "island.gap": "컴퓨터가 잠들었습니다. 지금까지의 말은 저장되었고 마이크를 다시 연결합니다.",
+  "island.micGone": "마이크 {name}이(가) 없어 기본 마이크를 사용합니다."
 }

@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Wykrywanie mowy",
   "text.The speech model": "Model mowy",
   "text.The volume only": "Tylko głośność",
-  "text.Instructions for the model": "Instrukcje dla modelu"
+  "text.Instructions for the model": "Instrukcje dla modelu",
+  "text.Microphone to use": "Mikrofon do użycia",
+  "text.Always listening": "Zawsze słuchaj",
+  "text.Save microphone": "Zapisz mikrofon",
+  "island.gap": "Komputer spał; dotychczasowe słowa zostały zapisane, a mikrofon wraca.",
+  "island.micGone": "Mikrofonu {name} nie ma, więc Parlo użyje domyślnego."
 }

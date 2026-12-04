@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Konuşma algılama",
   "text.The speech model": "Konuşma modeli",
   "text.The volume only": "Yalnızca ses düzeyi",
-  "text.Instructions for the model": "Model için talimatlar"
+  "text.Instructions for the model": "Model için talimatlar",
+  "text.Microphone to use": "Kullanılacak mikrofon",
+  "text.Always listening": "Her zaman dinle",
+  "text.Save microphone": "Mikrofonu kaydet",
+  "island.gap": "Bilgisayar uyudu; şimdiye kadarki sözcükler saklandı ve mikrofon geri geliyor.",
+  "island.micGone": "{name} mikrofonu yok, Parlo varsayılanı kullanıyor."
 }

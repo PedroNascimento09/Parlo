@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Talegenkendelse",
   "text.The speech model": "Talemodellen",
   "text.The volume only": "Kun lydstyrken",
-  "text.Instructions for the model": "Instrukser til modellen"
+  "text.Instructions for the model": "Instrukser til modellen",
+  "text.Microphone to use": "Mikrofon der bruges",
+  "text.Always listening": "Lytter altid",
+  "text.Save microphone": "Gem mikrofon",
+  "island.gap": "Computeren sov; ordene indtil nu er gemt, og mikrofonen kommer tilbage.",
+  "island.micGone": "Mikrofonen {name} er ikke her, så Parlo bruger standarden."
 }

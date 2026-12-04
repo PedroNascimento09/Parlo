@@ -326,6 +326,34 @@ fn handle(
             }
         }
 
+        if requested.microphone.is_some() || requested.always_on.is_some() {
+            let mut config = crate::config::load();
+            if let Some(name) = requested.microphone.as_deref() {
+                match crate::config::check_microphone(name) {
+                    Ok(kept) => config.microphone = kept,
+                    Err(error) => {
+                        return respond_json(
+                            stream,
+                            "400 Bad Request",
+                            &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                        )
+                        .map(|()| Flow::Serve)
+                    }
+                }
+            }
+            if let Some(on) = requested.always_on {
+                config.always_on = on;
+            }
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
         if let Some(name) = requested.name {
             let cleaned = name.split_whitespace().collect::<Vec<_>>().join(" ");
             if cleaned.chars().count() > 40 {

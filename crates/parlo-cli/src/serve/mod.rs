@@ -110,6 +110,10 @@ struct Settings {
     #[serde(default)]
     vad: Option<String>,
     #[serde(default)]
+    microphone: Option<String>,
+    #[serde(default)]
+    always_on: Option<bool>,
+    #[serde(default)]
     engine_devices: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
     channel: Option<String>,

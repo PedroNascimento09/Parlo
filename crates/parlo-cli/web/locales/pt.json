@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Deteção de fala",
   "text.The speech model": "O modelo de fala",
   "text.The volume only": "Só o volume",
-  "text.Instructions for the model": "Instruções para o modelo"
+  "text.Instructions for the model": "Instruções para o modelo",
+  "text.Microphone to use": "Microfone a usar",
+  "text.Always listening": "Sempre a ouvir",
+  "text.Save microphone": "Guardar microfone",
+  "island.gap": "O computador dormiu; as palavras até aqui ficaram guardadas e o microfone está a voltar.",
+  "island.micGone": "O microfone {name} não está aqui, por isso o Parlo usa o predefinido."
 }

@@ -73,6 +73,13 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
             let style = text_field(&request, "style").to_ascii_lowercase();
             let write = text_field(&request, "write").to_ascii_lowercase();
             let punctuation = text_field(&request, "punctuation").to_ascii_lowercase();
+            let input = match crate::config::check_microphone(&text_field(&request, "input")) {
+                Ok(kept) => kept,
+                Err(error) => {
+                    return respond_json(stream, "400 Bad Request", &error_json(&error))
+                        .map(|()| Flow::Serve)
+                }
+            };
             if program.is_empty() {
                 return respond_json(
                     stream,
@@ -107,7 +114,7 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
                 )
                 .map(|()| Flow::Serve);
             }
-            if style.is_empty() && write.is_empty() && punctuation.is_empty() {
+            if style.is_empty() && write.is_empty() && punctuation.is_empty() && input.is_empty() {
                 config.profiles.remove(&program);
             } else {
                 config.profiles.insert(
@@ -116,6 +123,7 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
                         style,
                         write,
                         punctuation,
+                        input,
                     },
                 );
             }

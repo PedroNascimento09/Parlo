@@ -815,6 +815,20 @@ try {
         <p class="settings-note" id="tools-record-note" aria-live="polite"></p>
       </div>
     </div>
+    <div class="settings-row">
+      <label class="field" for="settings-microphone">
+        <span class="field-label" data-i18n="text.Microphone to use">Microphone to use</span>
+        <select id="settings-microphone" class="field-input">
+          <option value="" data-i18n="text.Default">Default</option>
+        </select>
+      </label>
+      <label class="check" for="settings-always-on">
+        <input id="settings-always-on" type="checkbox">
+        <span data-i18n="text.Always listening">Always listening</span>
+      </label>
+      <button id="settings-microphone-save" class="install" type="button" data-i18n="text.Save microphone">Save microphone</button>
+      <p class="settings-note field-wide" id="microphone-note" aria-live="polite"></p>
+    </div>
 <div class="settings-row">
       <label class="check" for="settings-share">
         <input id="settings-share" type="checkbox">

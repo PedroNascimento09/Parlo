@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Spraakdetectie",
   "text.The speech model": "Het spraakmodel",
   "text.The volume only": "Alleen het volume",
-  "text.Instructions for the model": "Instructies voor het model"
+  "text.Instructions for the model": "Instructies voor het model",
+  "text.Microphone to use": "Microfoon om te gebruiken",
+  "text.Always listening": "Altijd luisteren",
+  "text.Save microphone": "Microfoon opslaan",
+  "island.gap": "De computer sliep; de woorden tot nu zijn bewaard en de microfoon komt terug.",
+  "island.micGone": "De microfoon {name} is er niet, dus Parlo gebruikt de standaard."
 }

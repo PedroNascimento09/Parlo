@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Detekce řeči",
   "text.The speech model": "Model řeči",
   "text.The volume only": "Jen hlasitost",
-  "text.Instructions for the model": "Pokyny pro model"
+  "text.Instructions for the model": "Pokyny pro model",
+  "text.Microphone to use": "Mikrofon k použití",
+  "text.Always listening": "Vždy poslouchat",
+  "text.Save microphone": "Uložit mikrofon",
+  "island.gap": "Počítač usnul; dosavadní slova jsou uložena a mikrofon se vrací.",
+  "island.micGone": "Mikrofon {name} tu není, Parlo použije výchozí."
 }

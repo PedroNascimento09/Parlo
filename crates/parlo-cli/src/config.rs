@@ -23,6 +23,20 @@ pub fn check_language(value: &str) -> bool {
             .all(|character| character.is_ascii_alphabetic())
 }
 
+pub fn check_microphone(value: &str) -> Result<String, String> {
+    let wanted = value.trim();
+    if wanted.is_empty() || matches!(wanted.to_ascii_lowercase().as_str(), "default" | "auto") {
+        return Ok(String::new());
+    }
+    if wanted.chars().count() > 120 {
+        return Err("that microphone name is longer than Parlo can store".to_string());
+    }
+    if wanted.chars().any(char::is_control) {
+        return Err("that microphone name has characters Parlo cannot use".to_string());
+    }
+    Ok(wanted.to_string())
+}
+
 pub fn check_pair(from: &str, to: &str) -> Result<(), String> {
     for (value, label) in [(from, "--from"), (to, "--to")] {
         if value.len() != 2
@@ -98,6 +112,8 @@ mod tests {
             device: Some(2),
             compute: "auto".to_string(),
             inference: "auto".to_string(),
+            microphone: "Microphone Array".to_string(),
+            always_on: true,
             vad: "silero".to_string(),
             engine_devices: Default::default(),
             unload: 15,
@@ -128,6 +144,22 @@ mod tests {
         assert!(!check_language(""));
         assert!(!check_language("eng"));
         assert!(!check_language("e1"));
+    }
+
+    #[test]
+    fn a_microphone_name_is_trimmed_and_defaults_are_empty() {
+        assert_eq!(check_microphone("  ").unwrap(), "");
+        assert_eq!(check_microphone("Default").unwrap(), "");
+        assert_eq!(
+            check_microphone("  Microphone Array ").unwrap(),
+            "Microphone Array"
+        );
+    }
+
+    #[test]
+    fn a_microphone_name_is_bounded_and_printable() {
+        assert!(check_microphone(&"m".repeat(121)).is_err());
+        assert!(check_microphone("a\tb").is_err());
     }
 
     #[test]

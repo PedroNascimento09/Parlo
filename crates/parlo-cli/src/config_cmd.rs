@@ -19,6 +19,14 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
             }
             "--inference" => config.inference = crate::inference::check(&value)?,
             "--vad" => config.vad = crate::vad::check(&value)?,
+            "--microphone" => config.microphone = config::check_microphone(&value)?,
+            "--always-on" => {
+                config.always_on = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("always listening is either on or off".to_string()),
+                }
+            }
             "--write" => {
                 if value.is_empty() || value == "off" {
                     config.write.clear();
@@ -112,6 +120,12 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
     println!("  chunk    {} s", config.chunk);
     println!("  infer    {}", config.inference);
     println!("  vad      {}", config.vad);
+    if config.microphone.is_empty() {
+        println!("  mic      the system default");
+    } else {
+        println!("  mic      {}", config.microphone);
+    }
+    println!("  always   {}", if config.always_on { "on" } else { "off" });
     if config.write.is_empty() {
         println!("  write    off");
     } else {

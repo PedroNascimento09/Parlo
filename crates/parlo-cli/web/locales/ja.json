@@ -1540,5 +1540,10 @@
   "text.Speech detection": "音声検出",
   "text.The speech model": "音声モデル",
   "text.The volume only": "音量のみ",
-  "text.Instructions for the model": "モデルへの指示"
+  "text.Instructions for the model": "モデルへの指示",
+  "text.Microphone to use": "使用するマイク",
+  "text.Always listening": "常に聞き取る",
+  "text.Save microphone": "マイクを保存",
+  "island.gap": "パソコンがスリープしました。ここまでの言葉は保存され、マイクを戻しています。",
+  "island.micGone": "マイク {name} がないため、既定のマイクを使います。"
 }

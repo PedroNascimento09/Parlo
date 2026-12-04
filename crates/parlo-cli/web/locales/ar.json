@@ -1540,5 +1540,10 @@
   "text.Speech detection": "كشف الكلام",
   "text.The speech model": "نموذج الكلام",
   "text.The volume only": "مستوى الصوت فقط",
-  "text.Instructions for the model": "تعليمات للنموذج"
+  "text.Instructions for the model": "تعليمات للنموذج",
+  "text.Microphone to use": "الميكروفون المستخدم",
+  "text.Always listening": "الاستماع دائمًا",
+  "text.Save microphone": "حفظ الميكروفون",
+  "island.gap": "نام الحاسوب؛ تم الاحتفاظ بالكلمات حتى الآن ويعود الميكروفون.",
+  "island.micGone": "الميكروفون {name} غير موجود، لذا يستخدم Parlo الميكروفون الافتراضي."
 }

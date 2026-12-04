@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Speech detection",
   "text.The speech model": "The speech model",
   "text.The volume only": "The volume only",
-  "text.Instructions for the model": "Instructions for the model"
+  "text.Instructions for the model": "Instructions for the model",
+  "text.Microphone to use": "Microphone to use",
+  "text.Always listening": "Always listening",
+  "text.Save microphone": "Save microphone",
+  "island.gap": "The computer slept; the words so far were kept and the microphone is coming back.",
+  "island.micGone": "The microphone {name} is not here, so Parlo uses the default one."
 }

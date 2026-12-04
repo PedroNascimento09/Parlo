@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Detectarea vorbirii",
   "text.The speech model": "Modelul de vorbire",
   "text.The volume only": "Doar volumul",
-  "text.Instructions for the model": "Instrucțiuni pentru model"
+  "text.Instructions for the model": "Instrucțiuni pentru model",
+  "text.Microphone to use": "Microfonul de folosit",
+  "text.Always listening": "Ascultă mereu",
+  "text.Save microphone": "Salvează microfonul",
+  "island.gap": "Calculatorul a dormit; cuvintele de până acum au fost păstrate și microfonul revine.",
+  "island.micGone": "Microfonul {name} nu este aici, așa că Parlo îl folosește pe cel implicit."
 }

@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Обнаружение речи",
   "text.The speech model": "Речевая модель",
   "text.The volume only": "Только громкость",
-  "text.Instructions for the model": "Инструкции для модели"
+  "text.Instructions for the model": "Инструкции для модели",
+  "text.Microphone to use": "Микрофон",
+  "text.Always listening": "Слушать всегда",
+  "text.Save microphone": "Сохранить микрофон",
+  "island.gap": "Компьютер спал; сказанное до этого сохранено, микрофон возвращается.",
+  "island.micGone": "Микрофона {name} нет, поэтому Parlo использует стандартный."
 }

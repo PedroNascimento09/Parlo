@@ -111,3 +111,48 @@ Reference read: `backend/core/device_caps.py`, `backend/core/health_device.py`,
   load, and record why. That belongs with the engine in P2.
 - Whether the Vulkan loader alone is worth a line in the doctor. It is a
   runtime, not a card, so for now it is only named when nothing else is.
+## Our capture, 4 December 2026
+
+- One microphone is chosen for the whole app (`microphone` in the config,
+  `parlo config --microphone`, the Microphone settings panel), and one profile
+  can name its own in `input` (`POST /profiles`), so a headset for the chat
+  window and the built in array elsewhere is one line each. Empty means the
+  system default, and `Default` or `auto` also clear it.
+- The name is trimmed, capped at 120 characters and refuses control
+  characters, so a paste cannot put a newline into the config. A wrong name
+  costs nothing: the island looks the name up in `enumerateDevices`, and when
+  it is not there it says so in one sentence and uses the default, which is
+  what happens when AirPods go back in their case.
+- `always_on` (config, `parlo config --always-on on|off`, the "Always
+  listening" box) opens the microphone when the island loads and keeps one
+  streaming session open instead of one session per press. The engine closes
+  each utterance with the VAD it already runs for `/listen/stream`, and the
+  island writes the finished text and keeps going.
+- Sleep and a closing lid look the same from the page: the audio callback
+  stops. A watchdog notices 2.5 s without audio while listening, sends the
+  audio it has, calls `/listen/stream-end` so the in-flight utterance is
+  finished rather than dropped, stops the tracks, says in one sentence that
+  the computer slept, and opens the microphone again by the same name.
+
+## What was proven here, and what was not
+
+Proven by tests: the config defaults (`always_on` off, no microphone), a JSON
+round trip that keeps `microphone` and `always_on`, a profile that keeps
+`input`, the name check (trimmed, `Default` and `auto` clear it, 121
+characters and a tab are refused), and the `intelligence` guards that already
+existed.
+
+Proven on a running server: `GET /settings` answered `microphone: ''` and
+`always_on: false`, `POST /settings` with a name and `true` was read back on
+the next `GET`, a name with a tab was refused with 400 and the sentence "that
+microphone name has characters Parlo cannot use", and `POST /profiles` stored
+`input: Headset Mic` and returned it.
+
+Not physically exercised, so not claimed: real AirPods, a real headset and a
+real lid close on this machine. The browser code that resolves the device and
+the watchdog that flushes on a sleep were written and syntax checked, but no
+browser session was run here, so the first hardware pass still has to watch
+that the island reopens the right device after a sleep and prints the sentence
+when a device disappears. That is the one check a person with the hardware has
+to do.
+

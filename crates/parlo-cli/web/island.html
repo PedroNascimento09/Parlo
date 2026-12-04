@@ -667,6 +667,9 @@ let quietPeak = 0;
 let quietBlocks = 0;
 let partials = null;
 let tidy = localStorage.getItem("parlo-tidy") === "on";
+let microphone = "";
+let alwaysOn = false;
+let lastAudioAt = 0;
 let whisper = localStorage.getItem("parlo-whisper") === "on";
 let liveBase = "";
 let liveConfirmed = "";
@@ -1183,10 +1186,12 @@ async function openMicrophone() {
   const ticket = ++attempt;
   let opened = null;
   try {
+    const wanted = selfTest ? "" : await micDeviceId();
     opened = selfTest
       ? silentStream()
       : await navigator.mediaDevices.getUserMedia({
           audio: {
+            ...(wanted ? { deviceId: { exact: wanted } } : {}),
             channelCount: 1,
             echoCancellation: true,
             noiseSuppression: true,
@@ -1227,6 +1232,7 @@ async function openMicrophone() {
     let voiceFrames = 0;
     const voiceThreshold = 0.015;
     processor.onaudioprocess = (event) => {
+      lastAudioAt = Date.now();
       if (paused || busy) {
         return;
       }
@@ -1390,6 +1396,45 @@ function endStream() {
     headers: { Authorization: "Bearer " + token },
     keepalive: true,
   }).catch(() => {});
+}
+
+setInterval(() => {
+  const listening = document.body.classList.contains("listening");
+  if (!listening || paused || busy || !stream) {
+    lastAudioAt = Date.now();
+    return;
+  }
+  if (Date.now() - lastAudioAt < 2500) {
+    return;
+  }
+  audioGap();
+}, 1000);
+
+async function audioGap() {
+  lastAudioAt = Date.now();
+  if (tidy && silenceDetector) {
+    queuePolishSegment(chunks.length, true);
+    silenceDetector = makeSilenceDetector();
+  }
+  sendPartial(true);
+  endStream();
+  attempt += 1;
+  try {
+    stream.getTracks().forEach((track) => track.stop());
+  } catch (failure) {
+    return;
+  }
+  stream = null;
+  setState(
+    t("island.listening", "Listening"),
+    t("island.gap", "The computer slept; the words so far were kept and the microphone is coming back."),
+    true,
+  );
+  await capture();
+  if (!partials && !tidy) {
+    partials = setInterval(sendPartial, PARTIAL_MS);
+  }
+  pumpLive();
 }
 
 async function sendPartial(force) {
@@ -1628,12 +1673,46 @@ async function loadSettings() {
     writeTarget = (values.write || "").toLowerCase();
     writeSource = (values.from || "").toLowerCase();
     soundsOn = values.sounds !== false;
+    microphone = (values.microphone || "").trim();
+    alwaysOn = values.always_on === true;
     const level = Number(values.sound_volume);
     soundLevel = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0.6;
   } catch (failure) {
     writeTarget = "";
   }
   paintWrite();
+  if (alwaysOn && !starting && !busy) {
+    begin();
+  }
+}
+
+async function micDeviceId() {
+  if (!microphone) {
+    return "";
+  }
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const inputs = devices.filter((device) => device.kind === "audioinput");
+    if (inputs.some((device) => !device.label)) {
+      return "";
+    }
+    const wanted = microphone.toLowerCase();
+    const exact = inputs.find((device) => device.label === microphone);
+    const loose = exact || inputs.find((device) => device.label.toLowerCase().includes(wanted));
+    if (loose) {
+      return loose.deviceId;
+    }
+    setState(
+      t("island.listening", "Listening"),
+      t("island.micGone", "The microphone {name} is not here, so Parlo uses the default one.", {
+        name: microphone,
+      }),
+      true,
+    );
+  } catch (failure) {
+    return "";
+  }
+  return "";
 }
 
 async function loadVersion() {

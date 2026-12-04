@@ -604,6 +604,28 @@ result lands at the cursor, is undoable, and is honest about what was cleaned.
 
 ### P6 status, 3 December 2026
 
+- A dictation can choose its microphone, and the microphone can stay open,
+  added on 4 December 2026. `microphone` (config, `parlo config --microphone`,
+  the Microphone panel) picks the device for the whole app and a profile's
+  `input` picks one per program; empty is the system default and `Default` or
+  `auto` clear it. The name is trimmed, capped at 120 characters and refuses
+  control characters. The island resolves the name in `enumerateDevices` and,
+  when the device is gone, says so in one sentence and uses the default.
+  `always_on` (config, `parlo config --always-on on|off`, "Always listening")
+  opens the microphone when the island loads and keeps one streaming session
+  open, with the engine's VAD closing each utterance and the island writing the
+  finished text as it goes. A watchdog flushes the utterance in flight through
+  `/listen/stream-end` when audio stops for 2.5 s, which is what sleep and a
+  closing lid look like from the page, then reopens the device by name. Proven
+  by tests: the defaults, the JSON round trip, the profile `input`, the name
+  check and its two refusals. Proven live: `GET /settings` answered empty and
+  off, `POST /settings` stored and read back a name with `always_on`, a tab in
+  the name was refused with 400 and the sentence, and `POST /profiles` stored
+  `input: Headset Mic`. Not proven here: real AirPods, a real headset and a
+  real lid close; the island's device lookup and sleep watchdog were written
+  and syntax checked but not run in a browser, and
+  `docs/plan/notes/devices.md` says exactly that.
+
 - The person's own instructions reach the cleanup model, added on 4 December
   2026. `intelligence.prompt` is empty by default and at most six hundred
   characters, set from Settings > The model that tidies your words under

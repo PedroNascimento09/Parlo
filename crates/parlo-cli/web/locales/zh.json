@@ -1540,5 +1540,10 @@
   "text.Speech detection": "语音检测",
   "text.The speech model": "语音模型",
   "text.The volume only": "仅音量",
-  "text.Instructions for the model": "给模型的指示"
+  "text.Instructions for the model": "给模型的指示",
+  "text.Microphone to use": "使用的麦克风",
+  "text.Always listening": "始终聆听",
+  "text.Save microphone": "保存麦克风",
+  "island.gap": "电脑休眠过；此前的文字已保留，麦克风正在恢复。",
+  "island.micGone": "找不到麦克风 {name}，Parlo 使用默认麦克风。"
 }

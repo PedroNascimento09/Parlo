@@ -66,6 +66,13 @@ pub struct Config {
     /// What decides where speech starts and ends: `silero`, `energy` or `off`.
     #[serde(default = "default_vad")]
     pub vad: String,
+    /// Which microphone a dictation reads: a device name, empty for the
+    /// system default.
+    #[serde(default)]
+    pub microphone: String,
+    /// Keeps the microphone open and writes each utterance when it ends.
+    #[serde(default)]
+    pub always_on: bool,
     pub engine_devices: BTreeMap<String, String>,
     pub unload: u32,
     /// Seconds of one block in a long recording; 0 keeps it in one piece.
@@ -95,6 +102,7 @@ pub struct Profile {
     pub style: String,
     pub write: String,
     pub punctuation: String,
+    pub input: String,
 }
 
 impl Profile {
@@ -120,6 +128,8 @@ enum ProfileForm {
         write: String,
         #[serde(default)]
         punctuation: String,
+        #[serde(default)]
+        input: String,
     },
 }
 
@@ -133,15 +143,18 @@ impl<'de> Deserialize<'de> for Profile {
                 style,
                 write: String::new(),
                 punctuation: String::new(),
+                input: String::new(),
             },
             ProfileForm::Fields {
                 style,
                 write,
                 punctuation,
+                input,
             } => Profile {
                 style,
                 write,
                 punctuation,
+                input,
             },
         })
     }
@@ -233,6 +246,8 @@ impl Default for Config {
             compute: "auto".to_string(),
             inference: default_inference(),
             vad: default_vad(),
+            microphone: String::new(),
+            always_on: false,
             engine_devices: BTreeMap::new(),
             unload: 30,
             chunk: default_chunk(),
@@ -485,6 +500,27 @@ mod tests {
         let profile = config.profiles.get("code").unwrap();
         assert_eq!(profile.style, "casual");
         assert_eq!(profile.punctuation_or_auto(), "off");
+    }
+
+    #[test]
+    fn a_profile_keeps_the_microphone_it_names() {
+        let config: Config = serde_json::from_str(
+            "{\"profiles\": {\"chat\": {\"style\": \"formal\", \"input\": \"Headset Mic\"}}}",
+        )
+        .unwrap();
+        assert_eq!(config.profiles.get("chat").unwrap().input, "Headset Mic");
+    }
+
+    #[test]
+    fn always_listening_is_off_and_the_microphone_is_free_until_chosen() {
+        let config = Config::default();
+        assert!(!config.always_on);
+        assert!(config.microphone.is_empty());
+        let stored: Config =
+            serde_json::from_str("{\"always_on\": true, \"microphone\": \"Cable Output\"}")
+                .unwrap();
+        assert!(stored.always_on);
+        assert_eq!(stored.microphone, "Cable Output");
     }
 
     #[test]

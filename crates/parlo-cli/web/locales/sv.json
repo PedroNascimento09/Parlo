@@ -1540,5 +1540,10 @@
   "text.Speech detection": "Talidentifiering",
   "text.The speech model": "Talmodellen",
   "text.The volume only": "Bara volymen",
-  "text.Instructions for the model": "Instruktioner till modellen"
+  "text.Instructions for the model": "Instruktioner till modellen",
+  "text.Microphone to use": "Mikrofon att använda",
+  "text.Always listening": "Lyssnar alltid",
+  "text.Save microphone": "Spara mikrofon",
+  "island.gap": "Datorn sov; orden hittills sparades och mikrofonen kommer tillbaka.",
+  "island.micGone": "Mikrofonen {name} finns inte, så Parlo använder standarden."
 }

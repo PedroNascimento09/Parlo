@@ -132,6 +132,10 @@ const settingsManageMemory = document.getElementById("settings-manage-memory");
 const settingsCompute = document.getElementById("settings-compute");
 const settingsInference = document.getElementById("settings-inference");
 const settingsVad = document.getElementById("settings-vad");
+const settingsMicrophone = document.getElementById("settings-microphone");
+const settingsAlwaysOn = document.getElementById("settings-always-on");
+const settingsMicrophoneSave = document.getElementById("settings-microphone-save");
+const microphoneNote = document.getElementById("microphone-note");
 const settingsChannel = document.getElementById("settings-channel");
 const channelNote = document.getElementById("channel-note");
 const settingsShare = document.getElementById("settings-share");
@@ -2209,6 +2213,12 @@ function reflectSettings(values) {
   if (settingsChunk) {
     settingsChunk.value = String(typeof values.chunk === "number" ? values.chunk : 10);
   }
+  if (settingsMicrophone) {
+    settingsMicrophone.value = values.microphone || "";
+  }
+  if (settingsAlwaysOn) {
+    settingsAlwaysOn.checked = values.always_on === true;
+  }
   settingsManageMemory.checked = values.manage_memory !== false;
   settingsUnload.value = String(typeof values.unload === "number" ? values.unload : 30);
   settingsUnload.disabled = !settingsManageMemory.checked;
@@ -2648,6 +2658,38 @@ settingsSwap.addEventListener("click", () => {
 
 settingsApply.addEventListener("click", () => saveSettings());
 
+async function saveMicrophone() {
+  settingsMicrophoneSave.disabled = true;
+  microphoneNote.textContent = t("text.Saving.", "Saving.");
+  try {
+    const response = await fetch("/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({
+        microphone: settingsMicrophone.value,
+        always_on: settingsAlwaysOn.checked,
+      }),
+    });
+    const detail = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(detail.error || "Parlo could not save the microphone.");
+    }
+    if (settingsMicrophone) {
+      settingsMicrophone.value = detail.microphone || "";
+    }
+    if (settingsAlwaysOn) {
+      settingsAlwaysOn.checked = detail.always_on === true;
+    }
+    microphoneNote.textContent = detail.always_on
+      ? t("text.Saved. Parlo keeps the microphone open until you stop it.", "Saved. Parlo keeps the microphone open until you stop it.")
+      : t("text.Saved. It applies to the next thing you dictate.", "Saved. It applies to the next thing you dictate.");
+  } catch (failure) {
+    microphoneNote.textContent = failure.message || "Parlo could not save the microphone.";
+  } finally {
+    settingsMicrophoneSave.disabled = false;
+  }
+}
+
 async function saveLanguages() {
   const list = (settingsLanguages.value || "")
     .split(/[,\s;]+/)
@@ -2722,6 +2764,9 @@ if (settingsChunkSave) {
 
 if (settingsLanguagesSave) {
   settingsLanguagesSave.addEventListener("click", () => void saveLanguages());
+  if (settingsMicrophoneSave) {
+    settingsMicrophoneSave.addEventListener("click", () => void saveMicrophone());
+  }
   settingsAutoLanguage.addEventListener("change", () => void saveLanguages());
   settingsLanguages.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
@@ -10422,6 +10467,24 @@ function paintTools(snapshot) {
   if (toolsInputs) {
     toolsInputs.textContent =
       t("text.Input devices", "") + ": " + (snapshot.inputs.length ? snapshot.inputs.join(", ") : "–");
+    if (settingsMicrophone) {
+      const kept = settingsMicrophone.value;
+      settingsMicrophone.replaceChildren();
+      const none = document.createElement("option");
+      none.value = "";
+      none.textContent = t("text.Default", "Default");
+      settingsMicrophone.append(none);
+      (snapshot.inputs || []).forEach((name) => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        settingsMicrophone.append(option);
+      });
+      settingsMicrophone.value = kept;
+      if (settingsMicrophone.value !== kept) {
+        settingsMicrophone.value = "";
+      }
+    }
   }
   if (toolsOutputs) {
     toolsOutputs.textContent =
