@@ -438,7 +438,7 @@ fn names(families: &[Family]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::registry::SynthSpec;
+    use crate::registry::{RefWindow, SynthSpec};
 
     const PIPER: SynthSpec = SynthSpec {
         id: "piper",
@@ -449,6 +449,7 @@ mod tests {
         sidecar: "engines/tts-piper",
         protocol: 1,
         voices: &["voice-pt"],
+        window: RefWindow::Best,
         default: true,
     };
 
@@ -462,6 +463,7 @@ mod tests {
             sidecar: "engines/tts-sherpa",
             protocol: 1,
             voices: &["voice-pt"],
+            window: RefWindow::Best,
             default: false,
         }
     }

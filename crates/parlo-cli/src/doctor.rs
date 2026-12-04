@@ -449,7 +449,7 @@ mod device_tests {
 #[cfg(test)]
 mod licence_tests {
     use super::*;
-    use crate::registry::{ModelSpec, SynthSpec};
+    use crate::registry::{ModelSpec, RefWindow, SynthSpec};
 
     const ENGINE: SynthSpec = SynthSpec {
         id: "piper",
@@ -460,6 +460,7 @@ mod licence_tests {
         sidecar: "engines/tts-piper",
         protocol: 1,
         voices: &["voice-pt"],
+        window: RefWindow::Best,
         default: true,
     };
 

@@ -24,9 +24,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The Cloning tab opens with the three steps of a first run when no weights are
   here, and `Cancel the download` stops the packages install as well as the
   weights.
-- A long reference is cut where the talking is: the page may send up to ninety
-  seconds and Parlo keeps the thirty with the most speech, instead of the first
-  thirty whatever they hold.
+- A long reference is cut where the engine learns from it: the page may send up
+  to ninety seconds, and the cloning engine that will read the voice decides
+  how much is kept and from where, because Chatterbox learns from the head of
+  a recording and XTTS-v2 from its busiest stretch. The profile keeps the
+  window it was given, and the Cloning tab says which part of the recording
+  was used.
 - A third party's voice can keep the permission read out loud, as a wav beside
   the sample with the date on the profile (`POST /voice/consent`).
 - A clone can be read at `0.85` or `1.15` of its pace, each take keeps the speed

@@ -199,19 +199,27 @@ fn handle(
         )
         .map(|()| Flow::Serve);
         }
-        // A longer reference is cut where the talking is, not at its first
-        // second: the silence around it is not what the engine learns from.
-        let kept = if seconds > MAX_SAMPLE_SECONDS {
-            let rate = audio.format.sample_rate();
-            let start = crate::sample::best_window(&audio.samples, rate, MAX_SAMPLE_SECONDS);
-            let width = (MAX_SAMPLE_SECONDS * f64::from(rate)) as usize;
-            let end = (start + width).min(audio.samples.len());
+        // The engine that will clone this voice decides which part of the
+        // recording it learns from, and the profile keeps where that was.
+        let profile = match voice_store().get(&id) {
+            Ok(profile) => profile,
+            Err(error) => {
+                return respond_json(stream, "404 Not Found", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        let (engine, window) = crate::voice::window_for(&profile.language);
+        let rate = audio.format.sample_rate();
+        let kept_range = crate::voice::keep(&audio.samples, rate, window);
+        let whole = kept_range.start == 0 && kept_range.length == audio.samples.len();
+        let kept = if whole {
+            body.to_vec()
+        } else {
             parlo_core::wav::write_pcm16(&parlo_core::wav::Wav {
                 format: audio.format,
-                samples: audio.samples[start..end].to_vec(),
+                samples: audio.samples[kept_range.start..kept_range.start + kept_range.length]
+                    .to_vec(),
             })
-        } else {
-            body.to_vec()
         };
         let kept_audio = match parlo_core::wav::read_pcm16(&kept) {
             Ok(audio) => audio,
@@ -229,7 +237,25 @@ fn handle(
                 .map(|()| Flow::Serve);
         }
         return match voice_store().save_sample(&id, &kept) {
-            Ok(profile) => {
+            Ok(_) => {
+                let kept = parlo_core::voice::Window {
+                    start_ms: millis(kept_range.start, rate),
+                    length_ms: millis(kept_range.length, rate),
+                    total_ms: millis(audio.samples.len(), rate),
+                    strategy: window.id().to_string(),
+                    engine: engine.to_string(),
+                };
+                let profile = match voice_store().set_window(&id, kept) {
+                    Ok(profile) => profile,
+                    Err(error) => {
+                        return respond_json(
+                            stream,
+                            "400 Bad Request",
+                            &error_json(&error.to_string()),
+                        )
+                        .map(|()| Flow::Serve)
+                    }
+                };
                 let saved = serde_json::to_string(&profile).unwrap_or_else(|_| "{}".to_string());
                 respond_json(stream, "200 OK", &saved).map(|()| Flow::Serve)
             }
@@ -952,6 +978,13 @@ fn keep_clip(
         quality,
     };
     crate::clone_takes::save(&take, audio).ok().map(|()| id)
+}
+
+fn millis(samples: usize, rate: u32) -> u32 {
+    if rate == 0 {
+        return 0;
+    }
+    (samples as f64 * 1_000.0 / f64::from(rate)).round() as u32
 }
 
 fn respond_clip(

@@ -94,6 +94,17 @@ impl Consent {
     }
 }
 
+/// Which part of the original recording the reference holds, so the person who
+/// gave it can see what the engine was taught from.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Window {
+    pub start_ms: u32,
+    pub length_ms: u32,
+    pub total_ms: u32,
+    pub strategy: String,
+    pub engine: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Profile {
     pub id: String,
@@ -105,6 +116,8 @@ pub struct Profile {
     pub encrypted: bool,
     #[serde(default)]
     pub artefacts: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window: Option<Window>,
 }
 
 impl Profile {
@@ -199,6 +212,7 @@ impl Store {
             consent,
             encrypted: false,
             artefacts: Vec::new(),
+            window: None,
         };
         fs::create_dir_all(&folder)?;
         if let Err(error) = write(&folder, &profile) {
@@ -299,6 +313,17 @@ impl Store {
         };
         fs::write(folder.join(SAMPLE), stored)?;
         self.record_artefact(id, SAMPLE)
+    }
+
+    pub fn set_window(&self, id: &str, window: Window) -> Result<Profile, VoiceError> {
+        let folder = self.folder(id)?;
+        if !folder.is_dir() {
+            return Err(VoiceError::NotFound(id.to_string()));
+        }
+        let mut profile = read(&folder)?;
+        profile.window = Some(window);
+        write(&folder, &profile)?;
+        Ok(profile)
     }
 
     pub fn sample(&self, id: &str) -> Result<Vec<u8>, VoiceError> {

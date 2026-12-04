@@ -563,6 +563,21 @@ async function postSample(id, blob) {
   return answer;
 }
 
+function keptWindow(answer) {
+  const kept = answer && answer.window;
+  if (!kept || !kept.length_ms || kept.total_ms - kept.length_ms < 500) {
+    return "";
+  }
+  return (
+    " " +
+    t("studio.cloneKeptWindow", "Used {from}–{to} of your {total} recording.", {
+      from: meetingClock(kept.start_ms),
+      to: meetingClock(kept.start_ms + kept.length_ms),
+      total: meetingClock(kept.total_ms),
+    })
+  );
+}
+
 async function postConsent(id, blob) {
   const response = await fetch("/voice/consent", {
     method: "POST",
@@ -600,11 +615,10 @@ async function recordVoiceSample(profile, button) {
       button.textContent = t("studio.record", "Record 10 s");
       return;
     }
-    await postSample(profile.id, wav);
-    voiceStatus.textContent = t(
-      "studio.sampleSaved",
-      "Sample saved. Listen to it before you use this voice.",
-    );
+    const saved = await postSample(profile.id, wav);
+    voiceStatus.textContent =
+      t("studio.sampleSaved", "Sample saved. Listen to it before you use this voice.") +
+      keptWindow(saved);
     await loadVoices();
   } catch (failure) {
     sampling = false;
@@ -8483,9 +8497,10 @@ if (voiceSampleFile) {
       if (!response.ok) {
         throw new Error(answer.error || t("studio.uploadError", "The recording could not be read."));
       }
-      voiceStatus.textContent = t("studio.uploadNote", "Imported the recording for {label}.", {
-        label: answer.label || t("studio.namePlaceholder", "My voice"),
-      });
+      voiceStatus.textContent =
+        t("studio.uploadNote", "Imported the recording for {label}.", {
+          label: answer.name || t("studio.namePlaceholder", "My voice"),
+        }) + keptWindow(answer);
       await loadVoices();
     } catch (failure) {
       voiceStatus.textContent = failure.message;
@@ -11251,16 +11266,15 @@ async function createCloneVoice() {
       origin: origin.value,
       declared_authorisation: permission.checked,
     });
-    await postSample(profile.id, cloneReference);
+    const saved = await postSample(profile.id, cloneReference);
     if (cloneConsent && profile.consent && profile.consent.origin === "third-party") {
       await postConsent(profile.id, cloneConsent);
       cloneConsent = null;
     }
-    note.textContent = t(
-      "studio.cloneVoiceReady",
-      "Created {label}. It has its reference and is ready to read.",
-      { label: profile.label },
-    );
+    note.textContent =
+      t("studio.cloneVoiceReady", "Created {label}. It has its reference and is ready to read.", {
+        label: profile.label,
+      }) + keptWindow(saved);
     cloneReference = null;
     cloneReferenceOk = false;
     name.value = "";

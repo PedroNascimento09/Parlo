@@ -1059,6 +1059,31 @@ pub const ENGINE_VOICES: [&str; 19] = [
     "tr", "uk", "ca",
 ];
 
+/// Which part of a reference recording a cloning engine is given: the busiest
+/// stretch, or the start of what was recorded. Engines differ, and so does what
+/// they are handed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RefWindow {
+    Best,
+    Head,
+}
+
+impl RefWindow {
+    pub fn id(self) -> &'static str {
+        match self {
+            RefWindow::Best => "best-window",
+            RefWindow::Head => "head",
+        }
+    }
+
+    pub fn seconds(self) -> f64 {
+        match self {
+            RefWindow::Best => 30.0,
+            RefWindow::Head => 15.0,
+        }
+    }
+}
+
 pub struct SynthSpec {
     pub id: &'static str,
     pub name: &'static str,
@@ -1068,6 +1093,7 @@ pub struct SynthSpec {
     pub sidecar: &'static str,
     pub protocol: u8,
     pub voices: &'static [&'static str],
+    pub window: RefWindow,
     pub default: bool,
 }
 
@@ -1085,6 +1111,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
             "voice-nl", "voice-ru", "voice-pl", "voice-sv", "voice-cs", "voice-da", "voice-fi",
             "voice-el", "voice-ro", "voice-hu", "voice-tr", "voice-uk", "voice-ca",
         ],
+        window: RefWindow::Best,
         default: true,
     },
     SynthSpec {
@@ -1096,6 +1123,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         sidecar: "engines/tts-sherpa",
         protocol: 1,
         voices: &["voice-sherpa-pt", "voice-sherpa-en"],
+        window: RefWindow::Best,
         default: false,
     },
     SynthSpec {
@@ -1107,6 +1135,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         sidecar: "engines/tts-kokoro",
         protocol: 1,
         voices: &["voice-kokoro-en"],
+        window: RefWindow::Best,
         default: false,
     },
     SynthSpec {
@@ -1118,6 +1147,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         sidecar: "engines/tts-chatterbox",
         protocol: 1,
         voices: &["voice-chatterbox-en"],
+        window: RefWindow::Head,
         default: false,
     },
     SynthSpec {
@@ -1129,6 +1159,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         sidecar: "engines/tts-xtts",
         protocol: 1,
         voices: &["voice-xtts-multi"],
+        window: RefWindow::Best,
         default: false,
     },
 ];

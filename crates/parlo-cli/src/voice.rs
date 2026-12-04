@@ -23,6 +23,50 @@ pub fn default_engine() -> Option<&'static SynthSpec> {
     registry::SYNTHESIS.iter().find(|engine| engine.default)
 }
 
+pub struct Kept {
+    pub start: usize,
+    pub length: usize,
+}
+
+/// The cloning engine that would read a language, and which part of a
+/// reference it learns from. The engine is named even while it is switched off
+/// or its weights are not installed yet, because the window is decided before
+/// the first install and should not move afterwards.
+pub fn window_for(language: &str) -> (&'static str, registry::RefWindow) {
+    let code = language.trim().split('-').next().unwrap_or("");
+    for engine in registry::SYNTHESIS.iter().filter(|engine| engine.cloning()) {
+        for id in engine.voices {
+            let Some(spec) = registry::model(id) else {
+                continue;
+            };
+            if spec.capabilities.contains(&"clone") && spec.languages.contains(&code) {
+                return (engine.id, engine.window);
+            }
+        }
+    }
+    ("", registry::RefWindow::Best)
+}
+
+/// What of a longer recording an engine is handed: where the kept stretch starts
+/// and how many samples it holds. Nothing is cut when the recording already fits.
+pub fn keep(samples: &[f32], rate: u32, window: registry::RefWindow) -> Kept {
+    let wanted = (window.seconds() * f64::from(rate)) as usize;
+    if rate == 0 || samples.len() <= wanted {
+        return Kept {
+            start: 0,
+            length: samples.len(),
+        };
+    }
+    let start = match window {
+        registry::RefWindow::Best => crate::sample::best_window(samples, rate, window.seconds()),
+        registry::RefWindow::Head => 0,
+    };
+    Kept {
+        start,
+        length: wanted.min(samples.len() - start),
+    }
+}
+
 pub struct Cloner<'a> {
     pub engine: &'a SynthSpec,
     pub model: &'static ModelSpec,
@@ -266,6 +310,7 @@ mod tests {
             sidecar: "engines/tts-piper",
             protocol: 1,
             voices: &["voice-pt"],
+            window: registry::RefWindow::Best,
             default: true,
         },
         SynthSpec {
@@ -277,6 +322,7 @@ mod tests {
             sidecar: "engines/tts-piper",
             protocol: 1,
             voices: &["voice-br"],
+            window: registry::RefWindow::Best,
             default: false,
         },
     ];
@@ -364,6 +410,7 @@ mod tests {
             sidecar: "engines/tts-piper",
             protocol: 1,
             voices: Box::leak(vec![voice].into_boxed_slice()),
+            window: registry::RefWindow::Best,
             default: false,
         };
         let engines = [
@@ -404,5 +451,53 @@ mod tests {
         assert_eq!(choice.engine.id, "kokoro");
         assert_eq!(choice.file, "kokoro-v1.0.onnx");
         assert_eq!(choice.model.languages, ["en"]);
+    }
+
+    const RATE: u32 = 16_000;
+
+    fn speech(seconds: usize, from: f64, to: f64) -> Vec<f32> {
+        let mut samples = vec![0f32; seconds * RATE as usize];
+        for sample in samples
+            .iter_mut()
+            .take((to * f64::from(RATE)) as usize)
+            .skip((from * f64::from(RATE)) as usize)
+        {
+            *sample = 0.3;
+        }
+        samples
+    }
+
+    #[test]
+    fn an_engine_that_reads_the_best_window_gets_the_talking() {
+        let samples = speech(90, 40.0, 75.0);
+        let kept = keep(&samples, RATE, registry::RefWindow::Best);
+        let start = kept.start as f64 / f64::from(RATE);
+        let end = start + kept.length as f64 / f64::from(RATE);
+        assert!(start >= 40.0, "the window starts at {start} s");
+        assert!(end <= 75.0, "the window ends at {end} s");
+        assert_eq!(kept.length, 30 * RATE as usize);
+    }
+
+    #[test]
+    fn an_engine_that_reads_the_head_gets_the_start() {
+        let samples = speech(90, 40.0, 75.0);
+        let kept = keep(&samples, RATE, registry::RefWindow::Head);
+        assert_eq!(kept.start, 0);
+        assert_eq!(kept.length, 15 * RATE as usize);
+    }
+
+    #[test]
+    fn a_recording_that_fits_is_kept_whole() {
+        let samples = speech(12, 0.0, 12.0);
+        let kept = keep(&samples, RATE, registry::RefWindow::Head);
+        assert_eq!(kept.start, 0);
+        assert_eq!(kept.length, samples.len());
+    }
+
+    #[test]
+    fn the_window_follows_the_engine_that_clones_the_language() {
+        assert_eq!(window_for("en"), ("chatterbox", registry::RefWindow::Head));
+        assert_eq!(window_for("pt-BR"), ("xtts", registry::RefWindow::Best));
+        assert_eq!(window_for("sv"), ("", registry::RefWindow::Best));
     }
 }
