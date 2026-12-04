@@ -6,7 +6,6 @@
 //! also the only path the app has to offer the same install with one click.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use crate::models;
 use crate::registry::{self, ModelSpec, SynthSpec};
@@ -132,15 +131,12 @@ pub fn run(plan: &Plan) -> Result<(), String> {
             } => {
                 println!("{}: {what}", plan.name);
                 println!("  {} {}", program.display(), args.join(" "));
-                let status = Command::new(program).args(args).status().map_err(|error| {
-                    format!("{what} could not start {}: {error}", program.display())
-                })?;
-                if !status.success() {
-                    return Err(format!(
+                models::run_visible(program, args).map_err(|_| {
+                    format!(
                         "{what} did not install for {}; check the interpreter Parlo runs with (PARLO_PYTHON) and that it can reach the package index",
                         program.display()
-                    ));
-                }
+                    )
+                })?;
             }
             Step::Weights { what, model } => {
                 println!(

@@ -117,7 +117,14 @@ sample is missing or revoked never appears in the list, and a voice whose engine
 is off or whose licence was not accepted says so, in the interface language,
 before anything is sent -- pointing at the card below that fixes it.
 
-`Add a voice` sits under the script for the first use: a name, the language, whose
+On a machine with no weights the tab opens with `Start here`: the three steps in
+the order they have to happen -- install an engine, accept its licence if it asks,
+add ten seconds of a voice -- each one a sentence, with `Install` and `Add a
+voice` beside them. The panel disappears once an engine is installed, switched on
+and, if it is non commercial, accepted; the rest of the page works before that,
+so a voice and its reference can be prepared while the weights come down.
+
+`Add a voice` sits under the voice list for the first use: a name, the language, whose
 voice it is, and a reference recorded in the page (ten seconds, the same recorder
 as the voices page) or a wav you already have. The reference is measured before it
 is sent: a recording too quiet to clone from is named on the spot, anything
@@ -135,8 +142,9 @@ licence is accepted, and answering No leaves everything as it was.
 
 While a download runs the tab shows the file and how much of it has arrived,
 read from the numbers the installer leaves in `models/.setup-progress.json`, and
-two buttons follow it: `Cancel the download` stops the child process the weights
-are coming through, and `Try again` starts it once more. A stopped download keeps
+two buttons follow it: `Cancel the download` stops the child process the step is
+running in -- the packages install as well as the weights download -- and
+`Try again` starts it once more. A stopped download keeps
 its partial file -- and keeps it even when the folder is set aside for the new
 attempt -- so the next try asks the server for the rest with a byte range and
 carries on from the byte it reached, checks the published digest, and only then

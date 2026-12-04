@@ -210,9 +210,36 @@ fn the_bytes_of_a_stopped_download_come_back_out_of_the_folder_set_aside() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// The slot is one per process, so the two tests that touch it take turns.
+fn slot_lock() -> std::sync::MutexGuard<'static, ()> {
+    static LOCK: std::sync::OnceLock<std::sync::Mutex<()>> = std::sync::OnceLock::new();
+    LOCK.get_or_init(|| std::sync::Mutex::new(()))
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+}
+
 #[test]
 fn cancelling_without_a_download_says_so() {
+    let _turn = slot_lock();
     assert!(cancel().unwrap_err().contains("no download"));
+}
+
+#[test]
+fn a_package_install_can_be_stopped_like_a_download() {
+    let _turn = slot_lock();
+    let args = vec!["-c".to_string(), "import time; time.sleep(30)".to_string()];
+    let thread = std::thread::spawn(move || super::run_visible(&super::python_path(), &args));
+    let mut waited = 0;
+    while !download_running() && waited < 100 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        waited += 1;
+    }
+    assert!(download_running(), "the step was never watched");
+    cancel().unwrap();
+    let outcome = thread.join().unwrap();
+    let error = outcome.unwrap_err();
+    assert!(error.contains("stopped"), "{error}");
+    assert!(!download_running());
 }
 
 #[test]

@@ -10255,6 +10255,7 @@ function clonePanel() {
     audio: document.getElementById("clone-audio"),
     download: document.getElementById("clone-download"),
     takes: document.getElementById("clone-takes"),
+    start: document.getElementById("clone-start"),
     setupActions: document.getElementById("clone-setup-actions"),
     cancel: document.getElementById("clone-setup-cancel"),
     retry: document.getElementById("clone-setup-retry"),
@@ -10286,6 +10287,16 @@ async function callVoice(path, body) {
 
 let cloneWatch = null;
 
+function weightSize(bytes) {
+  if (bytes >= 1e9) {
+    return gigabytes(bytes);
+  }
+  const mb = (bytes / 1e6).toLocaleString(document.documentElement.lang || "en", {
+    maximumFractionDigits: 1,
+  });
+  return mb + " MB";
+}
+
 function gigabytes(bytes) {
   const text = (bytes / 1e9).toLocaleString(document.documentElement.lang || "en", {
     minimumFractionDigits: 2,
@@ -10295,7 +10306,7 @@ function gigabytes(bytes) {
 }
 
 function progressLine(progress) {
-  const done = gigabytes(progress.written);
+  const done = weightSize(progress.written);
   if (!progress.total) {
     const key = progress.done ? "studio.cloneFinishedNoTotal" : "studio.cloneDownloadingNoTotal";
     const english = progress.done
@@ -10304,7 +10315,7 @@ function progressLine(progress) {
     return t(key, english, { file: progress.file, done });
   }
   const share = Math.round((progress.written * 100) / progress.total) + "%";
-  const total = gigabytes(progress.total);
+  const total = weightSize(progress.total);
   const key = progress.done ? "studio.cloneFinished" : "studio.cloneDownloading";
   const english = progress.done
     ? "Finished {file} ({done} of {total}). The list below is up to date."
@@ -10339,6 +10350,10 @@ function paintSetupActions(running, stopped) {
   setupActions.hidden = !running && !stopped;
   cancel.hidden = !running;
   retry.hidden = !stopped;
+  const start = document.getElementById("clone-start-install");
+  if (start) {
+    start.disabled = running;
+  }
 }
 
 async function watchInstall(engine) {
@@ -10597,6 +10612,12 @@ async function loadCloneVoices() {
     if (chosen && usable.some((kept) => kept.id === chosen)) {
       profile.value = chosen;
     }
+    if (!usable.length) {
+      const add = document.getElementById("clone-add");
+      if (add) {
+        add.open = true;
+      }
+    }
     if (!usable.length && say) {
       say.textContent = t(
         "studio.cloneNoVoice",
@@ -10605,6 +10626,10 @@ async function loadCloneVoices() {
     }
     if (speak) {
       speak.disabled = !usable.length;
+    }
+    const sample = document.getElementById("clone-sample");
+    if (sample) {
+      sample.disabled = !usable.length;
     }
   } catch (failure) {
     if (say) {
@@ -10616,6 +10641,12 @@ async function loadCloneVoices() {
 async function playCloneSample() {
   const { profile, say } = clonePanel();
   if (!profile || !profile.value) {
+    if (say) {
+      say.textContent = t(
+        "studio.cloneNoVoice",
+        "No saved voice has a sample yet. Record one under your voices, then come back here.",
+      );
+    }
     return;
   }
   try {
@@ -10661,6 +10692,11 @@ async function speakWithVoice() {
     return;
   }
   say.textContent = t("studio.generating", "Generating…");
+  const startedAt = Date.now();
+  const ticker = setInterval(() => {
+    const seconds = Math.round((Date.now() - startedAt) / 1000);
+    say.textContent = t("studio.generating", "Generating…") + " " + seconds + " s";
+  }, 1000);
   speak.disabled = true;
   try {
     const response = await fetch("/voice/clone", {
@@ -10685,6 +10721,7 @@ async function speakWithVoice() {
   } catch (failure) {
     say.textContent = failure.message;
   } finally {
+    clearInterval(ticker);
     speak.disabled = !profile.value;
   }
 }
@@ -10745,6 +10782,62 @@ function cloneTakeLine(take) {
   return item;
 }
 
+function cloneReadyEngine() {
+  return cloneEngines.find(
+    (engine) => engine.installed && engine.switch && (engine.commercial || engine.accepted),
+  );
+}
+
+// The first run, before any weights are here: the three steps in the order they
+// have to happen, so the page explains itself instead of showing a disabled form.
+function paintCloneStart() {
+  const { start } = clonePanel();
+  if (!start) {
+    return;
+  }
+  start.hidden = Boolean(cloneReadyEngine()) || !cloneEngines.length;
+}
+
+function openCloneAdd() {
+  const add = document.getElementById("clone-add");
+  if (!add) {
+    return;
+  }
+  add.open = true;
+  add.scrollIntoView({ block: "center" });
+  const name = document.getElementById("clone-name");
+  if (name) {
+    name.focus();
+  }
+}
+
+async function startFromPanel() {
+  const engine = cloneEngines.find((item) => !item.installed) || cloneEngines[0];
+  if (!engine) {
+    return;
+  }
+  if (!engine.commercial && !engine.accepted) {
+    const card = Array.from(document.querySelectorAll("#clone-list li")).find((item) =>
+      item.textContent.includes(engine.name),
+    );
+    const accept = card
+      ? Array.from(card.querySelectorAll("button")).find((button) =>
+          /licence/i.test(button.textContent),
+        )
+      : null;
+    if (accept) {
+      accept.scrollIntoView({ block: "center" });
+      accept.focus();
+    }
+    clonePanel().note.textContent = t(
+      "studio.cloneStartLicence",
+      "Accept its licence if it asks. The receipt is kept, pinned to the terms you saw.",
+    );
+    return;
+  }
+  await startInstall(engine.id, Boolean(engine.accepted) || engine.commercial);
+}
+
 async function loadCloneTakes() {
   const { takes } = clonePanel();
   if (!takes) {
@@ -10793,6 +10886,15 @@ if (document.getElementById("clone-setup-cancel")) {
   });
   document.getElementById("clone-setup-retry").addEventListener("click", () => {
     void startInstall(cloneSetupEngine, true);
+  });
+}
+
+if (document.getElementById("clone-start-install")) {
+  document.getElementById("clone-start-install").addEventListener("click", () => {
+    void startFromPanel();
+  });
+  document.getElementById("clone-start-voice").addEventListener("click", () => {
+    openCloneAdd();
   });
 }
 
@@ -11039,6 +11141,7 @@ async function loadCloning() {
         watchInstall();
       }
     }
+    paintCloneStart();
   } catch (failure) {
     if (note) {
       note.textContent = failure.message;

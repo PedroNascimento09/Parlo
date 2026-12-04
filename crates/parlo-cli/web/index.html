@@ -1494,6 +1494,18 @@ try {
             <h2 data-i18n="studio.cloneTitle">Read it in a voice you kept</h2>
             <p class="studio-card-note" data-i18n="studio.cloneNote">Two engines clone. One is commercial, one is not, and the licence decides which one speaks your language. Neither comes with Parlo: the install fetches the weights once, from the source named in its licence.</p>
           </div>
+          <div class="studio-start" id="clone-start" hidden>
+            <h3 class="studio-label" data-i18n="studio.cloneStart">Start here</h3>
+            <ol class="studio-start-steps">
+              <li data-i18n="studio.cloneStartInstall">Install the engine that clones your language. It fetches its weights once, from the source named in its licence.</li>
+              <li data-i18n="studio.cloneStartLicence">Accept its licence if it asks. The receipt is kept, pinned to the terms you saw.</li>
+              <li data-i18n="studio.cloneStartVoice">Add ten seconds of a voice, then write the sentence it should read.</li>
+            </ol>
+            <div class="studio-controls-actions">
+              <button id="clone-start-install" class="install" type="button" data-i18n="studio.cloneInstall">Install</button>
+              <button id="clone-start-voice" class="swap" type="button" data-i18n="studio.cloneAdd">Add a voice</button>
+            </div>
+          </div>
           <div class="studio-form-row">
             <label class="field field-wide" for="clone-profile">
               <span class="field-label" data-i18n="studio.voice">Voice</span>
@@ -1504,25 +1516,6 @@ try {
               <a class="swap" href="#voice/voices" data-i18n="studio.profiles">Your voices</a>
             </div>
           </div>
-
-          <label class="field field-wide" for="clone-text">
-            <span class="field-label" data-i18n="studio.script">Script</span>
-            <textarea id="clone-text" class="field-input" rows="3" maxlength="1200" data-i18n-placeholder="studio.scriptPlaceholder" placeholder="Type or paste up to 4,096 characters."></textarea>
-          </label>
-
-          <div class="studio-controls-actions">
-            <button id="clone-speak" class="install" type="button" data-i18n="studio.generate" disabled>Generate speech</button>
-          </div>
-          <p class="studio-note" id="clone-say-note" aria-live="polite"></p>
-          <audio id="clone-audio" controls hidden></audio>
-          <a id="clone-download" class="swap" hidden href="#" download="parlo-clone.wav" data-i18n="studio.download">Download WAV</a>
-
-          <section class="studio-takes" aria-labelledby="clone-takes-title">
-            <div class="studio-takes-head">
-              <h3 class="studio-label" id="clone-takes-title" data-i18n="studio.cloneTakes">Clips you made here</h3>
-            </div>
-            <ul class="studio-take-list" id="clone-takes"><li class="studio-empty" data-i18n="studio.cloneTakesEmpty">No clip yet. A clip you make here stays on this computer, so it is still here after a reload.</li></ul>
-          </section>
 
           <details class="studio-addvoice" id="clone-add">
             <summary data-i18n="studio.cloneAdd">Add a voice</summary>
@@ -1560,6 +1553,26 @@ try {
             <p class="studio-note" id="clone-add-note" aria-live="polite"></p>
             <audio id="clone-reference" controls hidden></audio>
           </details>
+
+          <label class="field field-wide" for="clone-text">
+            <span class="field-label" data-i18n="studio.script">Script</span>
+            <textarea id="clone-text" class="field-input" rows="3" maxlength="1200" data-i18n-placeholder="studio.scriptPlaceholder" placeholder="Type or paste up to 4,096 characters."></textarea>
+          </label>
+
+          <div class="studio-controls-actions">
+            <button id="clone-speak" class="install" type="button" data-i18n="studio.generate" disabled>Generate speech</button>
+          </div>
+          <p class="studio-note" id="clone-say-note" aria-live="polite"></p>
+          <audio id="clone-audio" controls hidden></audio>
+          <a id="clone-download" class="swap" hidden href="#" download="parlo-clone.wav" data-i18n="studio.download">Download WAV</a>
+
+          <section class="studio-takes" aria-labelledby="clone-takes-title">
+            <div class="studio-takes-head">
+              <h3 class="studio-label" id="clone-takes-title" data-i18n="studio.cloneTakes">Clips you made here</h3>
+            </div>
+            <ul class="studio-take-list" id="clone-takes"><li class="studio-empty" data-i18n="studio.cloneTakesEmpty">No clip yet. A clip you make here stays on this computer, so it is still here after a reload.</li></ul>
+          </section>
+
 
           <p class="studio-note" id="clone-note" aria-live="polite"></p>
           <div class="studio-controls-actions" id="clone-setup-actions" hidden>

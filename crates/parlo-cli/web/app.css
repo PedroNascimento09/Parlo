@@ -7233,3 +7233,19 @@ body.nav-closed .masthead .rail a {
   height: 8px;
   accent-color: var(--ok);
 }
+
+.studio-start {
+  margin: 0.9rem 0 0.2rem;
+  padding: 0.9rem 1rem;
+  border: 0.8px solid var(--line, rgba(127, 127, 127, 0.28));
+  border-radius: 0.7rem;
+  background: rgba(127, 127, 127, 0.06);
+}
+
+.studio-start-steps {
+  margin: 0.4rem 0 0.6rem;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.3rem;
+  line-height: 1.45;
+}

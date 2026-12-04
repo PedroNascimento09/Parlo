@@ -24,6 +24,20 @@ pub fn install(units: &[&str]) -> Result<(), String> {
 /// attempt resumes from.
 pub fn install_visible(units: &[&str], accepted: bool) -> Result<(), String> {
     let child = spawn(units, accepted, false)?;
+    watch(child, "download")
+}
+
+/// A step the setup runs in the foreground -- the packages, before the weights --
+/// watched the same way, so the stop button reaches whichever step is running.
+pub fn run_visible(program: &std::path::Path, args: &[String]) -> Result<(), String> {
+    let child = Command::new(program)
+        .args(args)
+        .spawn()
+        .map_err(|error| format!("{} could not start: {error}", program.display()))?;
+    watch(child, "install")
+}
+
+fn watch(child: Child, what: &str) -> Result<(), String> {
     let mut slot = running()
         .lock()
         .map_err(|_| "the download state is locked".to_string())?;
@@ -38,20 +52,20 @@ pub fn install_visible(units: &[&str], accepted: bool) -> Result<(), String> {
                 .lock()
                 .map_err(|_| "the download state is locked".to_string())?;
             match slot.as_mut() {
-                None => Some(Err("the download was stopped".to_string())),
+                None => Some(Err(format!("the {what} was stopped"))),
                 Some(child) => match child.try_wait() {
                     Ok(Some(status)) => {
                         *slot = None;
                         Some(if status.success() {
                             Ok(())
                         } else {
-                            Err(format!("the download stopped with {status}"))
+                            Err(format!("the {what} stopped with {status}"))
                         })
                     }
                     Ok(None) => None,
                     Err(error) => {
                         *slot = None;
-                        Some(Err(format!("the download could not be watched: {error}")))
+                        Some(Err(format!("the {what} could not be watched: {error}")))
                     }
                 },
             }
