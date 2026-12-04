@@ -239,6 +239,7 @@ pub fn command(args: &[String]) -> Result<(), String> {
             Ok(())
         }
         Some("setup") => crate::setup::command(&args[1..]),
+        Some("switch") => crate::licence::command(&args[1..]),
         Some("presets") => list(&root),
         Some("remove") => {
             let name = args
@@ -249,7 +250,7 @@ pub fn command(args: &[String]) -> Result<(), String> {
             Ok(())
         }
         Some(other) => Err(format!(
-            "there is no voice {other} command; it offers record, check, profiles, forget, say, design, setup, presets and remove"
+            "there is no voice {other} command; it offers record, check, profiles, forget, say, design, setup, switch, presets and remove"
         )),
         None => Err(
             "say what to do with a voice: parlo voice record ana.wav --name Ana, parlo voice profiles, or parlo voice design \"Warm Ana\" --language pt"

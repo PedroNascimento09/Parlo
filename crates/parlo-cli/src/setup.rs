@@ -140,15 +140,27 @@ pub fn run(plan: &Plan) -> Result<(), String> {
             }
         }
     }
+    let engine = crate::registry::engine(plan.engine)
+        .ok_or_else(|| format!("{} is not a speech engine in this build", plan.engine))?;
+    if let Some(receipt) = crate::licence::accept(engine)? {
+        println!();
+        println!(
+            "the licence was accepted and the receipt kept in the settings, pinned to the terms you saw (accepted at {}).",
+            receipt.accepted_at
+        );
+    }
     println!();
     println!(
         "{} ({}) is installed. Turn it on, then read a text in the voice of a saved profile:",
         plan.name, plan.engine
     );
+    println!(
+        "  parlo voice switch on {}   (or the same switch in Parlo)",
+        plan.engine
+    );
+    println!("  parlo voice say \"Hello\" --profile \"Ana\"");
     if let Some(flag) = plan.switch {
-        println!("  bash:       {flag}=1 parlo voice say \"Hello\" --profile \"Ana\"");
-        println!("  powershell: $env:{flag}=\"1\"; parlo voice say \"Hello\" --profile \"Ana\"");
-        println!("  cmd:        set {flag}=1 && parlo voice say \"Hello\" --profile \"Ana\"");
+        println!("the variable {flag}=1 still works for a script that prefers it.");
     }
     if !plan.commercial {
         println!();

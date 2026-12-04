@@ -46,9 +46,21 @@ pub struct Config {
     pub unload: u32,
     pub manage_memory: bool,
     pub policies: BTreeMap<String, u32>,
+    #[serde(default)]
+    pub switches: BTreeMap<String, bool>,
+    #[serde(default)]
+    pub acceptances: BTreeMap<String, Acceptance>,
     pub models_dir: String,
     pub intelligence: Intelligence,
     pub features: Features,
+}
+
+/// What the user agreed to, and when: the exact licence text of the version
+/// they saw. A later release that changes the terms asks again.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Acceptance {
+    pub licence: String,
+    pub accepted_at: u64,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
@@ -189,6 +201,8 @@ impl Default for Config {
             unload: 30,
             manage_memory: true,
             policies: BTreeMap::new(),
+            switches: BTreeMap::new(),
+            acceptances: BTreeMap::new(),
             models_dir: String::new(),
             intelligence: Intelligence::default(),
             features: Features::default(),

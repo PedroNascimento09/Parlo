@@ -74,13 +74,21 @@ pub fn cloner_in<'a>(engines: &'a [SynthSpec], language: &str) -> Result<Cloner<
         if let Some(flag) = registry::flag_for(engine.id) {
             if !registry::enabled(engine) {
                 switched_off.push(format!(
-                    "{} reads {code} but stays off until {flag}=1 is set, because its weights are {}",
+                    "{} reads {code} but stays off until the switch is on ({flag}=1, or `parlo voice switch on {}`), because its weights are {}",
                     engine.name,
+                    engine.id,
                     if engine.commercial {
                         "commercial"
                     } else {
                         "non commercial"
                     }
+                ));
+                continue;
+            }
+            if !engine.commercial && !crate::licence::accepted(engine) {
+                switched_off.push(format!(
+                    "{} reads {code} but its non commercial licence was not accepted on this machine: run `parlo voice setup {} --accept-non-commercial`, or accept it in Parlo",
+                    engine.name, engine.id
                 ));
                 continue;
             }
@@ -113,13 +121,17 @@ fn switched_on(engine: &str) -> Result<(), String> {
     let Some(spec) = registry::engine(engine) else {
         return Ok(());
     };
-    if registry::enabled(spec) {
-        Ok(())
-    } else {
-        Err(format!(
-            "the {engine} speech engine stays off until {flag}=1 is set"
-        ))
+    if !registry::enabled(spec) {
+        return Err(format!(
+            "the {engine} speech engine stays off until the switch is on: {flag}=1, or `parlo voice switch on {engine}`"
+        ));
     }
+    if !spec.commercial && !crate::licence::accepted(spec) {
+        return Err(format!(
+            "the {engine} speech engine is non commercial, so its licence has to be accepted first: run `parlo voice setup {engine} --accept-non-commercial`, or accept it in Parlo"
+        ));
+    }
+    Ok(())
 }
 
 pub fn resolve_in<'a>(

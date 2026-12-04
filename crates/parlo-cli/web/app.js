@@ -7383,6 +7383,7 @@ const NAV_TREE = {
       label: ["nav.voice", "Voice"],
       children: [
         { hash: "voice/voices", label: ["studio.profiles", "Your voices"] },
+        { hash: "voice/clone", label: ["studio.clone", "Cloning"] },
         { hash: "voice/compare", gap: true, label: ["studio.compare", "Compare voices"] },
         { hash: "voice/packs", label: ["studio.packs", "Voice packs"] },
         { hash: "voice/pronounce", label: ["studio.pronounce", "Pronunciation"] },
@@ -8473,6 +8474,9 @@ function showStudioTab(name, moveFocus) {
   }
   if (moveFocus) {
     chosen.focus();
+  }
+  if (chosen.dataset.studioTab === "clone") {
+    loadCloning();
   }
 }
 
@@ -10192,3 +10196,140 @@ document.getElementById("logs-copy").addEventListener("click", () => {
       logsNote.textContent = error.message;
     });
 });
+
+
+function clonePanel() {
+  return {
+    list: document.getElementById("clone-list"),
+    note: document.getElementById("clone-note"),
+  };
+}
+
+async function callVoice(path, body) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify(body),
+  });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(answer.error || "Parlo could not do that.");
+  }
+  return answer;
+}
+
+function cloneCard(engine) {
+  const item = document.createElement("li");
+  const head = document.createElement("div");
+  head.className = "voice-head";
+  const title = document.createElement("strong");
+  title.textContent = engine.name;
+  const licence = document.createElement("span");
+  licence.className = "voice-note";
+  licence.textContent = engine.licence;
+  head.append(title, licence);
+
+  const state = document.createElement("p");
+  state.className = "voice-note";
+  const languages = (engine.languages || []).join(", ");
+  state.textContent =
+    (engine.installed ? "The weights are installed. " : "The weights are not installed. ") +
+    (engine.switch ? "The switch is on. " : "The switch is off. ") +
+    (engine.commercial
+      ? ""
+      : engine.accepted
+        ? "The licence is accepted. "
+        : "The licence is not accepted. ") +
+    "Reads " + languages + ".";
+
+  const switchRow = document.createElement("label");
+  switchRow.className = "check";
+  const toggle = document.createElement("input");
+  toggle.type = "checkbox";
+  toggle.checked = Boolean(engine.switch);
+  toggle.disabled = !engine.commercial && !engine.accepted;
+  toggle.addEventListener("change", async () => {
+    try {
+      await callVoice("/voice/switch", { engine: engine.id, on: toggle.checked });
+      clonePanel().note.textContent = engine.name + (toggle.checked ? " is on." : " is off.");
+      loadCloning();
+    } catch (failure) {
+      toggle.checked = !toggle.checked;
+      clonePanel().note.textContent = failure.message;
+    }
+  });
+  switchRow.append(toggle, " Use this engine");
+
+  const install = document.createElement("button");
+  install.type = "button";
+  install.className = "swap";
+  install.textContent = engine.installed ? "Install again" : "Install";
+  install.addEventListener("click", async () => {
+    try {
+      await callVoice("/voice/setup", {
+        engine: engine.id,
+        accept_noncommercial: Boolean(engine.accepted) || engine.commercial,
+      });
+      clonePanel().note.textContent =
+        "Parlo is downloading " + engine.name + ". It prints progress in its own window; this list updates when it finishes.";
+    } catch (failure) {
+      clonePanel().note.textContent = failure.message;
+    }
+  });
+
+  item.append(head, state);
+  if (!engine.commercial) {
+    const accept = document.createElement("button");
+    accept.type = "button";
+    accept.className = "swap";
+    accept.textContent = engine.accepted ? "The licence is accepted" : "Read the licence and accept";
+    accept.disabled = Boolean(engine.accepted);
+    accept.addEventListener("click", async () => {
+      const agreed = window.confirm(
+        engine.name +
+          " is " +
+          engine.licence +
+          "." +
+          " The output of a voice cloned with it is non commercial too, and anyone" +
+          " who receives a clip must also receive the terms or their address:" +
+          " https://coqui.ai/cpml. Do you accept?"
+      );
+      if (!agreed) {
+        clonePanel().note.textContent = "Nothing changed. The switch stays off and the catalogue voices keep reading.";
+        return;
+      }
+      try {
+        await callVoice("/voice/accept", { engine: engine.id });
+        clonePanel().note.textContent = "The acceptance is kept in the settings, pinned to the terms you just read.";
+        loadCloning();
+      } catch (failure) {
+        clonePanel().note.textContent = failure.message;
+      }
+    });
+    item.append(accept);
+  }
+  item.append(switchRow, install);
+  return item;
+}
+
+async function loadCloning() {
+  const { list, note } = clonePanel();
+  if (!list) {
+    return;
+  }
+  try {
+    const response = await fetch("/voice/engines", { cache: "no-store" });
+    if (!response.ok) {
+      return;
+    }
+    const values = await response.json();
+    list.replaceChildren();
+    for (const engine of values.engines || []) {
+      list.append(cloneCard(engine));
+    }
+  } catch (failure) {
+    if (note) {
+      note.textContent = failure.message;
+    }
+  }
+}

@@ -96,6 +96,8 @@ mod tests {
             unload: 15,
             manage_memory: true,
             policies: Default::default(),
+            switches: Default::default(),
+            acceptances: Default::default(),
             models_dir: String::new(),
             intelligence: Default::default(),
             features: Default::default(),

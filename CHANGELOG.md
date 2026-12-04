@@ -10,6 +10,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Voice → Cloning in the window lists the engines that clone with their licence,
+  languages and switch, offers Install, and asks for the non commercial licence
+  before it records anything; answering No changes nothing. The switch stays
+  off until it is turned on, and the list reads the same state the commands do.
+
+- `parlo voice switch on|off|accept` keeps a cloning engine's switch and its
+  licence receipt in the settings file, so cloning no longer needs an
+  environment variable. A non commercial engine refuses to switch on until the
+  licence is accepted, the receipt pins the exact terms with the time, and a
+  later release that changes those terms asks again. `GET /voice/engines`,
+  `POST /voice/switch` and `POST /voice/accept` give the window the same flow.
+
 - A wave cloned through XTTS-v2 now carries the CPML address in its comment and
   the `.json` beside it records the engine that spoke and the licence, because
   those terms ask that anyone who receives an output also receives them.

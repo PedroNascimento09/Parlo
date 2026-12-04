@@ -49,6 +49,7 @@ mod intelligence;
 #[cfg(test)]
 mod interface;
 mod jobs;
+mod licence;
 mod listen;
 mod locales;
 mod loopback;
@@ -174,7 +175,8 @@ fn print_help() {
     );
     println!("  voice say --profile NAME         read it in the voice of that profile, cloned");
     println!(
-        "  voice design|presets|remove      keep a starting voice from words, list it, or remove it\n  voice setup [ENGINE]              install what a cloning engine needs, or list them"
+        "  voice design|presets|remove      keep a starting voice from words, list it, or remove it\n  voice setup [ENGINE]              install what a cloning engine needs, or list them
+  voice switch on|off ENGINE        turn a cloning engine on or off in the settings"
     );
     println!("  undo                               take back what the last dictation wrote");
     println!("  autostart [on|off]                 start Parlo when you sign in");

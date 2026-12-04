@@ -1154,7 +1154,9 @@ pub fn switched_on(value: Option<&str>) -> bool {
 
 pub fn enabled(engine: &SynthSpec) -> bool {
     match flag_for(engine.id) {
-        Some(flag) => switched_on(std::env::var(flag).ok().as_deref()),
+        Some(flag) => {
+            switched_on(std::env::var(flag).ok().as_deref()) || crate::licence::switch_on(engine.id)
+        }
         None => true,
     }
 }

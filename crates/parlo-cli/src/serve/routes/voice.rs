@@ -395,6 +395,100 @@ fn handle(
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }
 
+    if method == "GET" && path == "/voice/engines" {
+        let config = crate::config::load();
+        let installed = crate::models::status();
+        let rows: Vec<serde_json::Value> = crate::setup::engines()
+            .map(|engine| {
+                let ready = engine.voices.iter().any(|voice| {
+                    installed
+                        .iter()
+                        .any(|model| model.installed && model.id == *voice)
+                });
+                serde_json::json!({
+                    "id": engine.id,
+                    "name": engine.name,
+                    "licence": engine.licence,
+                    "commercial": engine.commercial,
+                    "languages": engine.languages(),
+                    "installed": ready,
+                    "switch": crate::licence::switch_on_in(&config, engine.id),
+                    "accepted": crate::licence::accepted_in(&config, engine),
+                    "bytes": engine.voices.iter().filter_map(|voice| crate::registry::model(voice)).map(|spec| spec.bytes).sum::<u64>(),
+                })
+            })
+            .collect();
+        let body = serde_json::json!({ "engines": rows }).to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/voice/accept" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        #[derive(serde::Deserialize)]
+        struct AcceptRequest {
+            engine: String,
+        }
+        let request: AcceptRequest = match serde_json::from_slice(body) {
+            Ok(request) => request,
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        let Some(engine) = crate::registry::engine(request.engine.trim()) else {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json("that engine is not in this build"),
+            )
+            .map(|()| Flow::Serve);
+        };
+        return match crate::licence::accept(engine) {
+            Ok(receipt) => {
+                let body = serde_json::json!({
+                    "engine": engine.id,
+                    "accepted": receipt.is_some(),
+                    "accepted_at": receipt.map(|receipt| receipt.accepted_at),
+                })
+                .to_string();
+                respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
+            }
+            Err(error) => respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                .map(|()| Flow::Serve),
+        };
+    }
+
+    if method == "POST" && path == "/voice/switch" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        #[derive(serde::Deserialize)]
+        struct SwitchRequest {
+            engine: String,
+            on: bool,
+        }
+        let request: SwitchRequest = match serde_json::from_slice(body) {
+            Ok(request) => request,
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        return match crate::licence::turn(&request.engine, request.on) {
+            Ok(engine) => {
+                let body = serde_json::json!({ "engine": engine.id, "on": request.on }).to_string();
+                respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
+            }
+            Err(error) => {
+                respond_json(stream, "400 Bad Request", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
+    }
+
     if method == "POST" && path == "/voice/setup" {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")

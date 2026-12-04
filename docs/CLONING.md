@@ -8,8 +8,8 @@ what you may do with the result.
 
 | Engine | Licence | Languages | Turn it on with | Weights |
 |---|---|---|---|---|
-| Chatterbox | MIT, commercial use ok | `en` | `PARLO_TTS_EXPRESSIVE=1` | 3.2 GB |
-| XTTS-v2 | CPML, non commercial weights and output | `ar`, `cs`, `de`, `en`, `es`, `fr`, `hi`, `hu`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ru`, `tr`, `zh` | `PARLO_TTS_MULTILINGUAL=1` | 2.1 GB |
+| Chatterbox | MIT, commercial use ok | `en` | `parlo voice switch on chatterbox` | 3.2 GB |
+| XTTS-v2 | CPML, non commercial weights and output | `ar`, `cs`, `de`, `en`, `es`, `fr`, `hi`, `hu`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ru`, `tr`, `zh` | `parlo voice switch on xtts`, after the licence | 2.1 GB |
 
 Neither engine is on by default, and neither brings its weights: Parlo downloads
 them once, from the source named in their licence, after checking the published
@@ -38,16 +38,27 @@ Each command installs the Python packages into the interpreter Parlo runs with
 checked, and prints the line that turns the engine on. It takes minutes and a
 few gigabytes; nothing else needs a terminal.
 
-## Read a text in that voice
+## Turn it on, and read a text in that voice
 
 ```bash
-PARLO_TTS_EXPRESSIVE=1 parlo voice say "Hello, this is my voice." --profile "Ana"
-PARLO_TTS_MULTILINGUAL=1 parlo voice say "Olá, esta é a minha voz." --profile "Ana"
+parlo voice switch on chatterbox        # English, commercial
+parlo voice switch on xtts              # the other sixteen languages
+parlo voice say "Olá, esta é a minha voz." --profile "Ana"
 ```
 
-PowerShell spells the switch `$env:PARLO_TTS_EXPRESSIVE="1"`, and the Windows
-command prompt spells it `set PARLO_TTS_EXPRESSIVE=1`. The profile's language
-picks the engine: an English profile goes through Chatterbox, and a profile in
+The switch is a setting, kept in the same file the window reads and writes, so
+nobody has to learn an environment variable. `parlo voice switch` lists both
+engines with their switch and their licence state. The variables
+`PARLO_TTS_EXPRESSIVE=1` and `PARLO_TTS_MULTILINGUAL=1` still work for a script
+that prefers them.
+
+The XTTS-v2 switch will not turn on until the licence is accepted. The setup
+command records that acceptance, and `parlo voice switch accept xtts` records it
+without downloading anything; the receipt pins the exact terms shown, with the
+time, and a later release that changes those terms asks again. Deleting the
+receipt from `config.json` withdraws the acceptance.
+
+The profile's language picks the engine: an English profile goes through Chatterbox, and a profile in
 any of the other sixteen languages goes through XTTS-v2. If no engine reads the
 language, the run says so and reads the text with a catalogue voice instead.
 
@@ -95,9 +106,15 @@ sent, and so does `POST /voice/clone` for a non commercial engine. A window can
 therefore offer one button, show the licence before it, and send the acceptance
 only after the user agrees; nothing is downloaded or generated before that.
 
-## What is not here yet
+## In the window
 
-The window does not have a cloning tab. Its models page downloads the weights
-of a model but does not install an adapter's Python packages, so today the two
-commands above are the install. The API already carries the whole flow, which
-is what a tab needs.
+Voice → Cloning lists the two engines with their licence, their languages,
+their weights and their switch. Install fetches what that engine needs, Read
+the licence and accept asks before anything is recorded, and the switch stays
+where you leave it. A non commercial engine's switch is disabled until its
+licence is accepted, and answering No leaves everything as it was.
+
+The tab calls `GET /voice/engines`, `POST /voice/accept`, `POST /voice/switch`
+and `POST /voice/setup`, so a script can do the same. What it does not have is
+a progress bar: the download prints its progress in the process that runs the
+server, and the list updates when it finishes.

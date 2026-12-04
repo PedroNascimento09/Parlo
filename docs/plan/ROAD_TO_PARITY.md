@@ -508,9 +508,10 @@ Still open in this phase:
 - No quality number and no real run for a cloned voice: the wiring is covered
   by a stub, and the first run on a machine with the weights is the
   measurement. It stays `not measured` until then.
-- Nothing lists a profile beside the built in voices in the app yet: the clone
-  surface is `parlo voice say --profile`, `parlo voice setup` and
-  `POST /voice/clone`, not a tab.
+- The clone surface is the Cloning tab under Voice, `parlo voice say --profile`,
+  `parlo voice setup`, `parlo voice switch` and `POST /voice/clone`. What it
+  still lacks is a progress bar for the weights and a consent recording for a
+  third party's voice.
 - The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait
   for it.
