@@ -10,6 +10,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The recogniser has its first measured row: `python tools/corpus_run.py` reads
+  the fixed six sentences of `docs/eval/corpus-v1.json` aloud through piper,
+  transcribes them through a running Parlo and writes the run file all four
+  `parlo eval` metrics read. On this machine Parakeet scored 0.077 word error
+  rate in English and 0.111 on a Portuguese take (0.222 on the next one, since
+  piper reads a fresh noise each time); both conditions are beside the row in
+  `docs/BENCHMARKS.md`.
+
 - Parlo can run from a stick: a file named `parlo.portable` beside the
   executable keeps settings, models, history and recordings in `parlo-data`
   next to it, so the home folder is never written to and the whole copy moves

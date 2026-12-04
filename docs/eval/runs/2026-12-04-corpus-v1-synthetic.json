@@ -1,0 +1,16 @@
+{
+  "corpus": "v1",
+  "conditions": "piper reading the fixed sentences of corpus-v1 at speed 1.0 (en_US-lessac-medium, pt_BR-faber-medium) resampled to 16 kHz mono, transcribed through the cascade pipeline on this machine; synthetic speech, one voice per language, no noise",
+  "recognisers": [
+    {
+      "id": "parakeet-en",
+      "reference": "The eight o'clock train leaves from platform three. I left the blue book on the kitchen table. Tomorrow morning we need to buy bread and fruit.",
+      "hypothesis": "The 8 o'clock train leaves from platform 3. I left the blue book on the kitchen table. Tomorrow morning we need to buy bread and fruit."
+    },
+    {
+      "id": "parakeet-pt",
+      "reference": "O comboio das oito parte da plataforma três. Deixei o livro azul em cima da mesa da cozinha. Amanhã de manhã precisamos de comprar pão e fruta.",
+      "hypothesis": "O comboio das oito partes da plataforma tem isso. Deixei o livro azul em cima da mesa. Amanhã de manhã precisamos de comprar pão e fruto."
+    }
+  ]
+}

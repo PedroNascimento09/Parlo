@@ -1043,9 +1043,9 @@ The corpus is [docs/eval/corpus-v1.json](eval/corpus-v1.json), version v1, fixed
 
 | Metric | Value | Conditions |
 |---|---|---|
-| Word error rate per recogniser | not measured | no run file exists on this machine |
+| Word error rate per recogniser | 0.077 English; Portuguese 0.111 and 0.222 over two takes | Parakeet int8, cascade pipeline, 4 December 2026, three sentences per language, piper reading the fixed text at speed 1.0 (`en_US-lessac-medium`, `pt_BR-faber-medium`), resampled to 16 kHz mono, no noise. Synthetic speech with one voice per language, so this measures the recogniser on clean synthetic input and is not a human-speech number. Every edit is in the run file. |
 | Speaker similarity per clone | not measured | no clone has been run here |
 | MOS proxy per synthesiser | not measured | no listening panel has rated a run |
 | Drift per dubbed line | not measured | no dubbed file has been timed against its plan |
 
-Every row says `not measured` because no run exists yet. A row changes only when a run file produced by `parlo eval` exists for it, and it then carries its conditions beside it in the same table.
+The recogniser row comes from `docs/eval/runs/2026-12-04-corpus-v1-synthetic.json`, made with `python tools/corpus_run.py` against two running servers. The English errors are `eight` read as `8` and `three` read as `3`, and the Portuguese ones are `parte` heard as `pates`, `Deixei` as `Deixe` and the accents of `três`, `Amanhã`, `manhã` and `pão`. The same English take scored 0.077 twice; the Portuguese one scored 0.111 on a first take and 0.222 on the committed one, because piper draws a fresh noise every time it reads the text and the recogniser hears the difference. Handing the same wav to the recogniser twice returned the same sentence both times, so the spread is the take, not the recogniser field. The other three rows say `not measured` because no run exists for them; a row changes only when a run file produced by `parlo eval` exists for it, and it then carries its conditions beside it in the same table.
