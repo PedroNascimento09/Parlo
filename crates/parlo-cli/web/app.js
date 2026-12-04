@@ -7920,7 +7920,6 @@ const NAV_TREE = {
     { hash: "settings/languages", label: ["settings.tabs.languages", "Languages"] },
     {
       hash: "settings/writing",
-      gap: true,
       label: ["settings.tabs.writing", "Writing"],
       children: [
         { hash: "settings/writing/style", label: ["settings.tabs.style", "Style"] },
@@ -7930,7 +7929,6 @@ const NAV_TREE = {
     { hash: "settings/vocabulary", label: ["settings.tabs.vocabulary", "Vocabulary"] },
     {
       hash: "settings/models",
-      gap: true,
       label: ["text.Models", "Models"],
       children: [
         { hash: "settings/models/installed", label: ["settings.tabs.installed", "Installed"] },
@@ -7939,7 +7937,7 @@ const NAV_TREE = {
     },
     { hash: "settings/microphone", label: ["settings.tabs.microphone", "Microphone"] },
     { hash: "settings/shortcuts", label: ["settings.tabs.shortcuts", "Shortcuts"] },
-    { hash: "settings/you", gap: true, label: ["settings.tabs.you", "Your details"] },
+    { hash: "settings/you", label: ["settings.tabs.you", "Your details"] },
     {
       hash: "settings/advanced",
       label: ["settings.tabs.advanced", "Advanced"],
@@ -7956,7 +7954,58 @@ const NAV_TREE = {
   ],
 };
 
+const NAV_GROUPS = {
+  settings: [
+    ["nav.groups.essentials", "Essentials", ["settings/dictation", "settings/languages", "settings/writing"]],
+    ["nav.groups.content", "Content", ["settings/vocabulary", "settings/models"]],
+    ["nav.groups.computer", "Computer", ["settings/microphone", "settings/shortcuts"]],
+    ["nav.groups.personal", "Personal", ["settings/you", "settings/advanced"]],
+  ],
+};
+
 const navSub = document.getElementById("nav-sub");
+const navSearch = document.getElementById("nav-search");
+const navEmpty = document.getElementById("nav-empty");
+const unfoldedBySearch = new Set();
+
+function filterNavMenu() {
+  if (!navSub || !navSearch) {
+    return;
+  }
+  const query = navSearch.value.trim().toLowerCase();
+  const filtering = query.length > 0;
+  navSub.classList.toggle("nav-filtering", filtering);
+  for (const item of navSub.querySelectorAll(".nav-group")) {
+    const match = !filtering || item.textContent.toLowerCase().includes(query);
+    item.hidden = !match;
+    const kids = item.querySelector(":scope > .nav-children");
+    const fold = item.querySelector(":scope > .nav-fold");
+    if (!kids || !fold) {
+      continue;
+    }
+    if (filtering && match) {
+      if (kids.hidden) {
+        unfoldedBySearch.add(kids);
+      }
+      kids.hidden = false;
+      fold.setAttribute("aria-expanded", "true");
+    } else if (!filtering && unfoldedBySearch.has(kids)) {
+      kids.hidden = true;
+      fold.setAttribute("aria-expanded", "false");
+    }
+  }
+  if (!filtering) {
+    unfoldedBySearch.clear();
+  }
+  if (navEmpty) {
+    const any = Boolean(navSub.querySelector(":scope > .nav-group:not([hidden])"));
+    navEmpty.hidden = !filtering || any;
+  }
+}
+
+if (navSearch) {
+  navSearch.addEventListener("input", filterNavMenu);
+}
 
 function foldNavOnLeave() {
   if (!navWide.matches) {
@@ -8042,13 +8091,32 @@ function renderNavSub() {
   document.body.classList.toggle("nav-slim", !tree);
   navSub.hidden = !tree;
   navSub.replaceChildren();
+  unfoldedBySearch.clear();
+  if (navSearch) {
+    navSearch.value = "";
+    navSearch.closest(".nav-search").hidden = !tree;
+  }
   if (!tree) {
+    if (navEmpty) {
+      navEmpty.hidden = true;
+    }
     return;
   }
   const current = currentPath();
+  const headingFor = (hash) => (NAV_GROUPS[currentRoute] || []).find(([, , hashes]) => hashes.includes(hash));
+  let heading = null;
   for (const node of tree) {
+    const group = headingFor(node.hash);
+    if (group && group !== heading) {
+      heading = group;
+      const label = document.createElement("p");
+      label.className = "nav-section";
+      label.textContent = t(group[0], group[1]);
+      navSub.append(label);
+    }
     navSub.append(buildNavItem(node, current));
   }
+  filterNavMenu();
 }
 
 function crumbTrail() {
