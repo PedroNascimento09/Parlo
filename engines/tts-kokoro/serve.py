@@ -11,7 +11,41 @@ MAX_SPEED = 2.0
 MIN_SPEED = 0.5
 BUSY_WAIT = 2.0
 VOICE_PACK = "voices-v1.0.bin"
-LANGUAGES = {"en": ("en-us", "af_heart")}
+
+SPEAKER_LANGUAGES = {
+    "a": "en-us",
+    "b": "en-gb",
+    "e": "es",
+    "f": "fr-fr",
+    "h": "hi",
+    "i": "it",
+    "j": "ja",
+    "p": "pt-br",
+    "z": "cmn",
+}
+
+LANGUAGE_CODES = {
+    "en": "en-us",
+    "es": "es",
+    "fr": "fr-fr",
+    "hi": "hi",
+    "it": "it",
+    "ja": "ja",
+    "pt": "pt-br",
+    "zh": "cmn",
+}
+
+DEFAULT_SPEAKER = {
+    "en-us": "af_heart",
+    "en-gb": "bf_alice",
+    "es": "ef_dora",
+    "fr-fr": "ff_siwis",
+    "hi": "hf_alpha",
+    "it": "if_sara",
+    "ja": "jf_alpha",
+    "pt-br": "pf_dora",
+    "cmn": "zf_xiaobei",
+}
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -44,6 +78,20 @@ def declared() -> list:
     return [entry for entry in entries if isinstance(entry, dict) and entry.get("id") and entry.get("file")]
 
 
+def language_of(entry: dict):
+    speaker = str(entry.get("speaker") or "").strip()
+    languages = entry.get("languages") or []
+    language = languages[0] if languages else ""
+    if speaker:
+        code = SPEAKER_LANGUAGES.get(speaker[:1])
+    else:
+        code = LANGUAGE_CODES.get(language)
+        speaker = DEFAULT_SPEAKER.get(code or "", "")
+    if not code or not speaker:
+        return None
+    return language or code, code, speaker
+
+
 class Engine:
     def __init__(self) -> None:
         self.directory = os.environ.get("PARLO_TTS_MODELS_DIR") or ""
@@ -56,18 +104,17 @@ class Engine:
         if not self.directory or not os.path.isdir(self.directory):
             return
         for entry in declared():
-            languages = entry.get("languages") or []
-            language = languages[0] if languages else ""
-            if language not in LANGUAGES:
+            held = language_of(entry)
+            if held is None:
                 continue
             path = os.path.join(self.directory, entry["file"])
             if os.path.isfile(path):
-                self.voices[entry["id"]] = (path, language)
+                self.voices[entry["id"]] = (path,) + held
 
     def listed(self) -> list:
         return [
-            {"id": voice, "language": language, "installed": True}
-            for voice, (_, language) in sorted(self.voices.items())
+            {"id": voice, "language": held[1], "speaker": held[3], "installed": True}
+            for voice, held in sorted(self.voices.items())
         ]
 
     def load(self, voice: str):
@@ -93,16 +140,15 @@ class Engine:
                 self.model = Kokoro(held[0], pack)
             except Exception as error:
                 raise EngineError("voice_unreadable", f"cannot load {voice}: {error}")
-        return held[1]
+        return held[2], held[3]
 
     def speak(self, text: str, voice: str, speed: float):
-        language = self.load(voice)
-        _, speaker = LANGUAGES[language]
+        code, speaker = self.load(voice)
         samples, rate = self.model.create(
             text,
             voice=speaker,
             speed=1.0 if speed is None else speed,
-            lang=LANGUAGES[language][0],
+            lang=code,
         )
         pcm16 = (samples * 32767).clip(-32768, 32767).astype("<i2").tobytes()
         return pcm16, int(rate)

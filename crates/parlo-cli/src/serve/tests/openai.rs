@@ -97,6 +97,37 @@ fn openai_speech_translation_and_models_answer_with_their_shapes() {
     );
     assert!(unknown_text.contains("voice-pt"), "{unknown_text}");
 
+    let invented_body =
+        br#"{"model":"tts-1","voice":"zz_nobody","input":"Ola","response_format":"wav"}"#;
+    let invented_head = format!(
+        "POST /v1/audio/speech HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer t0ken\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
+        invented_body.len()
+    );
+    let mut invented_request = invented_head.into_bytes();
+    invented_request.extend_from_slice(invented_body);
+    let invented = ask_raw(port, &invented_request);
+    let invented_text = String::from_utf8_lossy(&invented);
+    assert!(invented_text.starts_with("HTTP/1.1 400"), "{invented_text}");
+    assert!(
+        invented_text.contains("\"param\":\"voice\""),
+        "{invented_text}"
+    );
+
+    let speaker_body =
+        br#"{"model":"tts-1","voice":"af_bella","input":"Ola","response_format":"wav"}"#;
+    let speaker_head = format!(
+        "POST /v1/audio/speech HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer t0ken\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
+        speaker_body.len()
+    );
+    let mut speaker_request = speaker_head.into_bytes();
+    speaker_request.extend_from_slice(speaker_body);
+    let speaker = ask_raw(port, &speaker_request);
+    let speaker_text = String::from_utf8_lossy(&speaker);
+    assert!(
+        !speaker_text.starts_with("HTTP/1.1 400"),
+        "a Kokoro speaker is a voice this build offers: {speaker_text}"
+    );
+
     let format = AudioFormat::mono(16_000).unwrap();
     let samples: Vec<f32> = (0..1600)
         .map(|index| (index as f32 * 0.05).sin() * 0.2)

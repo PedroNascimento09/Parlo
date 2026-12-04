@@ -3,6 +3,7 @@ pub enum Source {
     Parakeet,
     Whisper,
     Voice(&'static str),
+    Preset(&'static str, &'static str),
     Translation(&'static str, &'static str),
     Speaker(&'static str),
 }
@@ -34,6 +35,37 @@ pub struct PipelineSpec {
 }
 
 const CPU: &[&str] = &["cpu"];
+
+const KOKORO_EN: &[&str] = &["en"];
+const KOKORO_ES: &[&str] = &["es"];
+const KOKORO_FR: &[&str] = &["fr"];
+const KOKORO_HI: &[&str] = &["hi"];
+const KOKORO_IT: &[&str] = &["it"];
+const KOKORO_JA: &[&str] = &["ja"];
+const KOKORO_PT: &[&str] = &["pt"];
+const KOKORO_ZH: &[&str] = &["zh"];
+
+const fn kokoro_voice(
+    id: &'static str,
+    name: &'static str,
+    speaker: &'static str,
+    languages: &'static [&'static str],
+) -> ModelSpec {
+    ModelSpec {
+        id,
+        name,
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages,
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak"],
+        source: Source::Preset("kokoro-v1.0.onnx", speaker),
+        default: false,
+    }
+}
 
 pub const PIPELINES: &[PipelineSpec] = &[
     PipelineSpec {
@@ -446,6 +478,333 @@ pub const MODELS: &[ModelSpec] = &[
         source: Source::Voice("kokoro-v1.0.onnx"),
         default: false,
     },
+    // The 54 speakers the Kokoro 82M voice pack carries, grouped by the language
+    // its model card gives them. They share the file above, so the weight of the
+    // engine is still counted once, on `voice-kokoro-en`.
+    kokoro_voice(
+        "voice-kokoro-af-heart",
+        "Kokoro af_heart, American English female",
+        "af_heart",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-alloy",
+        "Kokoro af_alloy, American English female",
+        "af_alloy",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-aoede",
+        "Kokoro af_aoede, American English female",
+        "af_aoede",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-bella",
+        "Kokoro af_bella, American English female",
+        "af_bella",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-jessica",
+        "Kokoro af_jessica, American English female",
+        "af_jessica",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-kore",
+        "Kokoro af_kore, American English female",
+        "af_kore",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-nicole",
+        "Kokoro af_nicole, American English female",
+        "af_nicole",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-nova",
+        "Kokoro af_nova, American English female",
+        "af_nova",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-river",
+        "Kokoro af_river, American English female",
+        "af_river",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-sarah",
+        "Kokoro af_sarah, American English female",
+        "af_sarah",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-af-sky",
+        "Kokoro af_sky, American English female",
+        "af_sky",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-am-adam",
+        "Kokoro am_adam, American English male",
+        "am_adam",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-am-echo",
+        "Kokoro am_echo, American English male",
+        "am_echo",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-am-eric",
+        "Kokoro am_eric, American English male",
+        "am_eric",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-am-fenrir",
+        "Kokoro am_fenrir, American English male",
+        "am_fenrir",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-am-liam",
+        "Kokoro am_liam, American English male",
+        "am_liam",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-am-michael",
+        "Kokoro am_michael, American English male",
+        "am_michael",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-am-onyx",
+        "Kokoro am_onyx, American English male",
+        "am_onyx",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-am-puck",
+        "Kokoro am_puck, American English male",
+        "am_puck",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-am-santa",
+        "Kokoro am_santa, American English male",
+        "am_santa",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-bf-alice",
+        "Kokoro bf_alice, British English female",
+        "bf_alice",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-bf-emma",
+        "Kokoro bf_emma, British English female",
+        "bf_emma",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-bf-isabella",
+        "Kokoro bf_isabella, British English female",
+        "bf_isabella",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-bf-lily",
+        "Kokoro bf_lily, British English female",
+        "bf_lily",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-bm-daniel",
+        "Kokoro bm_daniel, British English male",
+        "bm_daniel",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-bm-fable",
+        "Kokoro bm_fable, British English male",
+        "bm_fable",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-bm-george",
+        "Kokoro bm_george, British English male",
+        "bm_george",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-bm-lewis",
+        "Kokoro bm_lewis, British English male",
+        "bm_lewis",
+        KOKORO_EN,
+    ),
+    kokoro_voice(
+        "voice-kokoro-ef-dora",
+        "Kokoro ef_dora, Spanish female",
+        "ef_dora",
+        KOKORO_ES,
+    ),
+    kokoro_voice(
+        "voice-kokoro-em-alex",
+        "Kokoro em_alex, Spanish male",
+        "em_alex",
+        KOKORO_ES,
+    ),
+    kokoro_voice(
+        "voice-kokoro-em-santa",
+        "Kokoro em_santa, Spanish male",
+        "em_santa",
+        KOKORO_ES,
+    ),
+    kokoro_voice(
+        "voice-kokoro-ff-siwis",
+        "Kokoro ff_siwis, French female",
+        "ff_siwis",
+        KOKORO_FR,
+    ),
+    kokoro_voice(
+        "voice-kokoro-hf-alpha",
+        "Kokoro hf_alpha, Hindi female",
+        "hf_alpha",
+        KOKORO_HI,
+    ),
+    kokoro_voice(
+        "voice-kokoro-hf-beta",
+        "Kokoro hf_beta, Hindi female",
+        "hf_beta",
+        KOKORO_HI,
+    ),
+    kokoro_voice(
+        "voice-kokoro-hm-omega",
+        "Kokoro hm_omega, Hindi male",
+        "hm_omega",
+        KOKORO_HI,
+    ),
+    kokoro_voice(
+        "voice-kokoro-hm-psi",
+        "Kokoro hm_psi, Hindi male",
+        "hm_psi",
+        KOKORO_HI,
+    ),
+    kokoro_voice(
+        "voice-kokoro-if-sara",
+        "Kokoro if_sara, Italian female",
+        "if_sara",
+        KOKORO_IT,
+    ),
+    kokoro_voice(
+        "voice-kokoro-im-nicola",
+        "Kokoro im_nicola, Italian male",
+        "im_nicola",
+        KOKORO_IT,
+    ),
+    kokoro_voice(
+        "voice-kokoro-jf-alpha",
+        "Kokoro jf_alpha, Japanese female",
+        "jf_alpha",
+        KOKORO_JA,
+    ),
+    kokoro_voice(
+        "voice-kokoro-jf-gongitsune",
+        "Kokoro jf_gongitsune, Japanese female",
+        "jf_gongitsune",
+        KOKORO_JA,
+    ),
+    kokoro_voice(
+        "voice-kokoro-jf-nezumi",
+        "Kokoro jf_nezumi, Japanese female",
+        "jf_nezumi",
+        KOKORO_JA,
+    ),
+    kokoro_voice(
+        "voice-kokoro-jf-tebukuro",
+        "Kokoro jf_tebukuro, Japanese female",
+        "jf_tebukuro",
+        KOKORO_JA,
+    ),
+    kokoro_voice(
+        "voice-kokoro-jm-kumo",
+        "Kokoro jm_kumo, Japanese male",
+        "jm_kumo",
+        KOKORO_JA,
+    ),
+    kokoro_voice(
+        "voice-kokoro-pf-dora",
+        "Kokoro pf_dora, Portuguese female",
+        "pf_dora",
+        KOKORO_PT,
+    ),
+    kokoro_voice(
+        "voice-kokoro-pm-alex",
+        "Kokoro pm_alex, Portuguese male",
+        "pm_alex",
+        KOKORO_PT,
+    ),
+    kokoro_voice(
+        "voice-kokoro-pm-santa",
+        "Kokoro pm_santa, Portuguese male",
+        "pm_santa",
+        KOKORO_PT,
+    ),
+    kokoro_voice(
+        "voice-kokoro-zf-xiaobei",
+        "Kokoro zf_xiaobei, Chinese female",
+        "zf_xiaobei",
+        KOKORO_ZH,
+    ),
+    kokoro_voice(
+        "voice-kokoro-zf-xiaoni",
+        "Kokoro zf_xiaoni, Chinese female",
+        "zf_xiaoni",
+        KOKORO_ZH,
+    ),
+    kokoro_voice(
+        "voice-kokoro-zf-xiaoxiao",
+        "Kokoro zf_xiaoxiao, Chinese female",
+        "zf_xiaoxiao",
+        KOKORO_ZH,
+    ),
+    kokoro_voice(
+        "voice-kokoro-zf-xiaoyi",
+        "Kokoro zf_xiaoyi, Chinese female",
+        "zf_xiaoyi",
+        KOKORO_ZH,
+    ),
+    kokoro_voice(
+        "voice-kokoro-zm-yunjian",
+        "Kokoro zm_yunjian, Chinese male",
+        "zm_yunjian",
+        KOKORO_ZH,
+    ),
+    kokoro_voice(
+        "voice-kokoro-zm-yunxi",
+        "Kokoro zm_yunxi, Chinese male",
+        "zm_yunxi",
+        KOKORO_ZH,
+    ),
+    kokoro_voice(
+        "voice-kokoro-zm-yunxia",
+        "Kokoro zm_yunxia, Chinese male",
+        "zm_yunxia",
+        KOKORO_ZH,
+    ),
+    kokoro_voice(
+        "voice-kokoro-zm-yunyang",
+        "Kokoro zm_yunyang, Chinese male",
+        "zm_yunyang",
+        KOKORO_ZH,
+    ),
     ModelSpec {
         id: "voice-chatterbox-en",
         name: "Chatterbox English",
@@ -1134,7 +1493,63 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         devices: CPU,
         sidecar: "engines/tts-kokoro",
         protocol: 1,
-        voices: &["voice-kokoro-en"],
+        voices: &[
+            "voice-kokoro-af-heart",
+            "voice-kokoro-af-alloy",
+            "voice-kokoro-af-aoede",
+            "voice-kokoro-af-bella",
+            "voice-kokoro-af-jessica",
+            "voice-kokoro-af-kore",
+            "voice-kokoro-af-nicole",
+            "voice-kokoro-af-nova",
+            "voice-kokoro-af-river",
+            "voice-kokoro-af-sarah",
+            "voice-kokoro-af-sky",
+            "voice-kokoro-am-adam",
+            "voice-kokoro-am-echo",
+            "voice-kokoro-am-eric",
+            "voice-kokoro-am-fenrir",
+            "voice-kokoro-am-liam",
+            "voice-kokoro-am-michael",
+            "voice-kokoro-am-onyx",
+            "voice-kokoro-am-puck",
+            "voice-kokoro-am-santa",
+            "voice-kokoro-bf-alice",
+            "voice-kokoro-bf-emma",
+            "voice-kokoro-bf-isabella",
+            "voice-kokoro-bf-lily",
+            "voice-kokoro-bm-daniel",
+            "voice-kokoro-bm-fable",
+            "voice-kokoro-bm-george",
+            "voice-kokoro-bm-lewis",
+            "voice-kokoro-ef-dora",
+            "voice-kokoro-em-alex",
+            "voice-kokoro-em-santa",
+            "voice-kokoro-ff-siwis",
+            "voice-kokoro-hf-alpha",
+            "voice-kokoro-hf-beta",
+            "voice-kokoro-hm-omega",
+            "voice-kokoro-hm-psi",
+            "voice-kokoro-if-sara",
+            "voice-kokoro-im-nicola",
+            "voice-kokoro-jf-alpha",
+            "voice-kokoro-jf-gongitsune",
+            "voice-kokoro-jf-nezumi",
+            "voice-kokoro-jf-tebukuro",
+            "voice-kokoro-jm-kumo",
+            "voice-kokoro-pf-dora",
+            "voice-kokoro-pm-alex",
+            "voice-kokoro-pm-santa",
+            "voice-kokoro-zf-xiaobei",
+            "voice-kokoro-zf-xiaoni",
+            "voice-kokoro-zf-xiaoxiao",
+            "voice-kokoro-zf-xiaoyi",
+            "voice-kokoro-zm-yunjian",
+            "voice-kokoro-zm-yunxi",
+            "voice-kokoro-zm-yunxia",
+            "voice-kokoro-zm-yunyang",
+            "voice-kokoro-en",
+        ],
         window: RefWindow::Best,
         default: false,
     },
@@ -1203,6 +1618,16 @@ impl SynthSpec {
 
 pub fn model(id: &str) -> Option<&'static ModelSpec> {
     MODELS.iter().find(|spec| spec.id == id)
+}
+
+pub fn carrier(unit: &str) -> Option<&'static str> {
+    match model(unit).map(|spec| spec.source) {
+        Some(Source::Preset(file, _)) => MODELS
+            .iter()
+            .find(|spec| matches!(spec.source, Source::Voice(other) if other == file))
+            .map(|spec| spec.id),
+        _ => None,
+    }
 }
 
 pub fn engine_of(voice: &str) -> Option<&'static SynthSpec> {
@@ -1436,6 +1861,64 @@ mod tests {
             .collect();
         manifests.sort_by_key(|entry| entry["id"].as_str().unwrap_or_default().to_string());
         manifests
+    }
+
+    #[test]
+    fn the_kokoro_presets_are_the_fifty_four_the_model_ships() {
+        let presets: Vec<&ModelSpec> = MODELS
+            .iter()
+            .filter(|spec| matches!(spec.source, Source::Preset(_, _)))
+            .collect();
+        assert_eq!(presets.len(), 54);
+        let mut ids: Vec<&str> = presets.iter().map(|spec| spec.id).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), 54);
+        assert!(presets.iter().all(|spec| spec.bytes == 0));
+        assert!(presets
+            .iter()
+            .all(|spec| matches!(spec.source, Source::Preset("kokoro-v1.0.onnx", _))));
+        let languages: std::collections::BTreeSet<&str> = presets
+            .iter()
+            .flat_map(|spec| spec.languages.iter().copied())
+            .collect();
+        let expected: std::collections::BTreeSet<&str> =
+            ["en", "es", "fr", "hi", "it", "ja", "pt", "zh"]
+                .into_iter()
+                .collect();
+        assert_eq!(languages, expected);
+    }
+
+    #[test]
+    fn every_kokoro_preset_reads_the_language_its_speaker_begins_with() {
+        for spec in MODELS
+            .iter()
+            .filter(|spec| matches!(spec.source, Source::Preset(_, _)))
+        {
+            let Source::Preset(_, speaker) = spec.source else {
+                continue;
+            };
+            let expected = match speaker.as_bytes()[0] {
+                b'a' | b'b' => "en",
+                b'e' => "es",
+                b'f' => "fr",
+                b'h' => "hi",
+                b'i' => "it",
+                b'j' => "ja",
+                b'p' => "pt",
+                b'z' => "zh",
+                other => panic!("{} is not a Kokoro language letter", other as char),
+            };
+            assert_eq!(spec.languages, &[expected][..], "{}", spec.id);
+        }
+    }
+
+    #[test]
+    fn a_kokoro_preset_is_installed_through_the_row_that_owns_the_file() {
+        assert_eq!(carrier("voice-kokoro-pf-dora"), Some("voice-kokoro-en"));
+        assert_eq!(carrier("voice-kokoro-af-heart"), Some("voice-kokoro-en"));
+        assert_eq!(carrier("voice-kokoro-en"), None);
+        assert_eq!(carrier("voice-pt"), None);
     }
 
     #[test]

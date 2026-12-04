@@ -519,7 +519,7 @@ impl Session {
         if let Some(profile) = crate::voice::profile_named(voice)? {
             return self.speak_profile(&profile, text);
         }
-        let engine = crate::registry::engine_of(voice)
+        let engine = crate::voice::engine_for(voice)
             .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;

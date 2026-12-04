@@ -13,7 +13,7 @@ a hand edit, so the generator is its own check.
 | Dictation | parakeet, whisper |
 | Expressive read aloud | voice-chatterbox-en |
 | Meetings | speakers |
-| Read aloud | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-kokoro-en, voice-nl, voice-pl, voice-pt, voice-ro, voice-ru, voice-sherpa-en, voice-sherpa-pt, voice-sv, voice-tr, voice-uk, voice-xtts-multi |
+| Read aloud | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-kokoro-af-alloy, voice-kokoro-af-aoede, voice-kokoro-af-bella, voice-kokoro-af-heart, voice-kokoro-af-jessica, voice-kokoro-af-kore, voice-kokoro-af-nicole, voice-kokoro-af-nova, voice-kokoro-af-river, voice-kokoro-af-sarah, voice-kokoro-af-sky, voice-kokoro-am-adam, voice-kokoro-am-echo, voice-kokoro-am-eric, voice-kokoro-am-fenrir, voice-kokoro-am-liam, voice-kokoro-am-michael, voice-kokoro-am-onyx, voice-kokoro-am-puck, voice-kokoro-am-santa, voice-kokoro-bf-alice, voice-kokoro-bf-emma, voice-kokoro-bf-isabella, voice-kokoro-bf-lily, voice-kokoro-bm-daniel, voice-kokoro-bm-fable, voice-kokoro-bm-george, voice-kokoro-bm-lewis, voice-kokoro-ef-dora, voice-kokoro-em-alex, voice-kokoro-em-santa, voice-kokoro-en, voice-kokoro-ff-siwis, voice-kokoro-hf-alpha, voice-kokoro-hf-beta, voice-kokoro-hm-omega, voice-kokoro-hm-psi, voice-kokoro-if-sara, voice-kokoro-im-nicola, voice-kokoro-jf-alpha, voice-kokoro-jf-gongitsune, voice-kokoro-jf-nezumi, voice-kokoro-jf-tebukuro, voice-kokoro-jm-kumo, voice-kokoro-pf-dora, voice-kokoro-pm-alex, voice-kokoro-pm-santa, voice-kokoro-zf-xiaobei, voice-kokoro-zf-xiaoni, voice-kokoro-zf-xiaoxiao, voice-kokoro-zf-xiaoyi, voice-kokoro-zm-yunjian, voice-kokoro-zm-yunxi, voice-kokoro-zm-yunxia, voice-kokoro-zm-yunyang, voice-nl, voice-pl, voice-pt, voice-ro, voice-ru, voice-sherpa-en, voice-sherpa-pt, voice-sv, voice-tr, voice-uk, voice-xtts-multi |
 | Translation | mt-ca-en, mt-cs-en, mt-da-en, mt-de-en, mt-el-en, mt-en-ca, mt-en-cs, mt-en-da, mt-en-el, mt-en-es, mt-en-fi, mt-en-fr, mt-en-hu, mt-en-it, mt-en-pl, mt-en-pt, mt-en-ro, mt-en-sv, mt-en-tr, mt-en-uk, mt-es-en, mt-es-pt, mt-fi-en, mt-fr-de, mt-fr-pt, mt-hu-en, mt-it-en, mt-nl-en, mt-pl-en, mt-pt-en, mt-pt-es, mt-pt-fr, mt-pt-it, mt-pt-nl, mt-pt-ru, mt-ro-en, mt-ru-en, mt-sv-en, mt-tr-en, mt-uk-en |
 
 ## Synthesis engines
@@ -22,7 +22,7 @@ a hand edit, so the generator is its own check.
 |---|---|---|
 | piper | GPL-3.0-or-later runtime, MIT voices | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-nl, voice-pl, voice-pt, voice-ro, voice-ru, voice-sv, voice-tr, voice-uk |
 | sherpa | Apache-2.0 runtime, MIT voices, GPL espeak-ng phonemes | voice-sherpa-en, voice-sherpa-pt |
-| kokoro | Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes | voice-kokoro-en |
+| kokoro | Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes | voice-kokoro-af-alloy, voice-kokoro-af-aoede, voice-kokoro-af-bella, voice-kokoro-af-heart, voice-kokoro-af-jessica, voice-kokoro-af-kore, voice-kokoro-af-nicole, voice-kokoro-af-nova, voice-kokoro-af-river, voice-kokoro-af-sarah, voice-kokoro-af-sky, voice-kokoro-am-adam, voice-kokoro-am-echo, voice-kokoro-am-eric, voice-kokoro-am-fenrir, voice-kokoro-am-liam, voice-kokoro-am-michael, voice-kokoro-am-onyx, voice-kokoro-am-puck, voice-kokoro-am-santa, voice-kokoro-bf-alice, voice-kokoro-bf-emma, voice-kokoro-bf-isabella, voice-kokoro-bf-lily, voice-kokoro-bm-daniel, voice-kokoro-bm-fable, voice-kokoro-bm-george, voice-kokoro-bm-lewis, voice-kokoro-ef-dora, voice-kokoro-em-alex, voice-kokoro-em-santa, voice-kokoro-en, voice-kokoro-ff-siwis, voice-kokoro-hf-alpha, voice-kokoro-hf-beta, voice-kokoro-hm-omega, voice-kokoro-hm-psi, voice-kokoro-if-sara, voice-kokoro-im-nicola, voice-kokoro-jf-alpha, voice-kokoro-jf-gongitsune, voice-kokoro-jf-nezumi, voice-kokoro-jf-tebukuro, voice-kokoro-jm-kumo, voice-kokoro-pf-dora, voice-kokoro-pm-alex, voice-kokoro-pm-santa, voice-kokoro-zf-xiaobei, voice-kokoro-zf-xiaoni, voice-kokoro-zf-xiaoxiao, voice-kokoro-zf-xiaoyi, voice-kokoro-zm-yunjian, voice-kokoro-zm-yunxi, voice-kokoro-zm-yunxia, voice-kokoro-zm-yunyang |
 | chatterbox | MIT weights and runtime, BSD-3 torch and librosa beside them | voice-chatterbox-en |
 | xtts | CPML weights and output, non commercial, MPL-2.0 runtime | voice-xtts-multi |
 
@@ -52,7 +52,61 @@ a hand edit, so the generator is its own check.
 | voice-fr | MIT |
 | voice-hu | MIT |
 | voice-it | MIT |
+| voice-kokoro-af-alloy | Apache-2.0 |
+| voice-kokoro-af-aoede | Apache-2.0 |
+| voice-kokoro-af-bella | Apache-2.0 |
+| voice-kokoro-af-heart | Apache-2.0 |
+| voice-kokoro-af-jessica | Apache-2.0 |
+| voice-kokoro-af-kore | Apache-2.0 |
+| voice-kokoro-af-nicole | Apache-2.0 |
+| voice-kokoro-af-nova | Apache-2.0 |
+| voice-kokoro-af-river | Apache-2.0 |
+| voice-kokoro-af-sarah | Apache-2.0 |
+| voice-kokoro-af-sky | Apache-2.0 |
+| voice-kokoro-am-adam | Apache-2.0 |
+| voice-kokoro-am-echo | Apache-2.0 |
+| voice-kokoro-am-eric | Apache-2.0 |
+| voice-kokoro-am-fenrir | Apache-2.0 |
+| voice-kokoro-am-liam | Apache-2.0 |
+| voice-kokoro-am-michael | Apache-2.0 |
+| voice-kokoro-am-onyx | Apache-2.0 |
+| voice-kokoro-am-puck | Apache-2.0 |
+| voice-kokoro-am-santa | Apache-2.0 |
+| voice-kokoro-bf-alice | Apache-2.0 |
+| voice-kokoro-bf-emma | Apache-2.0 |
+| voice-kokoro-bf-isabella | Apache-2.0 |
+| voice-kokoro-bf-lily | Apache-2.0 |
+| voice-kokoro-bm-daniel | Apache-2.0 |
+| voice-kokoro-bm-fable | Apache-2.0 |
+| voice-kokoro-bm-george | Apache-2.0 |
+| voice-kokoro-bm-lewis | Apache-2.0 |
+| voice-kokoro-ef-dora | Apache-2.0 |
+| voice-kokoro-em-alex | Apache-2.0 |
+| voice-kokoro-em-santa | Apache-2.0 |
 | voice-kokoro-en | Apache-2.0 |
+| voice-kokoro-ff-siwis | Apache-2.0 |
+| voice-kokoro-hf-alpha | Apache-2.0 |
+| voice-kokoro-hf-beta | Apache-2.0 |
+| voice-kokoro-hm-omega | Apache-2.0 |
+| voice-kokoro-hm-psi | Apache-2.0 |
+| voice-kokoro-if-sara | Apache-2.0 |
+| voice-kokoro-im-nicola | Apache-2.0 |
+| voice-kokoro-jf-alpha | Apache-2.0 |
+| voice-kokoro-jf-gongitsune | Apache-2.0 |
+| voice-kokoro-jf-nezumi | Apache-2.0 |
+| voice-kokoro-jf-tebukuro | Apache-2.0 |
+| voice-kokoro-jm-kumo | Apache-2.0 |
+| voice-kokoro-pf-dora | Apache-2.0 |
+| voice-kokoro-pm-alex | Apache-2.0 |
+| voice-kokoro-pm-santa | Apache-2.0 |
+| voice-kokoro-zf-xiaobei | Apache-2.0 |
+| voice-kokoro-zf-xiaoni | Apache-2.0 |
+| voice-kokoro-zf-xiaoxiao | Apache-2.0 |
+| voice-kokoro-zf-xiaoyi | Apache-2.0 |
+| voice-kokoro-zm-yunjian | Apache-2.0 |
+| voice-kokoro-zm-yunxi | Apache-2.0 |
+| voice-kokoro-zm-yunxia | Apache-2.0 |
+| voice-kokoro-zm-yunyang | Apache-2.0 |
 | voice-nl | MIT |
 | voice-pl | MIT |
 | voice-pt | MIT |

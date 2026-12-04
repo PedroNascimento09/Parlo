@@ -47,7 +47,9 @@ where
             return Err(format!("{id} is not a voice this app can read aloud with"));
         }
         let file = match spec.source {
-            Source::Voice(file) => crate::models::models_root().join(file),
+            Source::Voice(file) | Source::Preset(file, _) => {
+                crate::models::models_root().join(file)
+            }
             _ => return Err(format!("{id} has no voice file to read with")),
         };
         specs.push(Spec {

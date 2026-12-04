@@ -150,3 +150,49 @@ route, where an unknown name answers `400` while `alloy` still speaks. Not run:
 a real cloned read aloud, because neither cloning engine has its weights on
 this machine, so that path is covered up to the engine and not through it.
 
+## The whole Kokoro catalogue, 4 December 2026
+
+Kokoro 82M ships one model file, one voice pack and fifty four speakers over
+eight languages, and Parlo declared one English voice: every other speaker was
+invisible and a language other than English could not be read at all. The
+reference (`PRESET_VOICES` in the Voice Studio backend) lists the same fifty
+four with the same letters, so the two agree on the set: a American English,
+b British English, e Spanish, f French, h Hindi, i Italian, j Japanese,
+p Portuguese, z Chinese.
+
+The catalogue is registry data. `Source::Preset(file, speaker)` names a speaker
+inside a file another row owns, so fifty four rows point at `kokoro-v1.0.onnx`
+and the engine weighs what it weighed before: the file is counted once, on
+`voice-kokoro-en`, every preset carries zero bytes, and the budget still reads
+353.7 MB rather than fifty four copies of it. `carrier()` sends an install of a
+preset to the row that owns the file, so downloading one speaker fetches what it
+needs.
+
+A speaker answers to the three names every other voice does: the id
+(`voice-kokoro-af-bella`), the stem (`af_bella`) and the name the app shows.
+`voice::engine_for` finds the engine from any of them, so `/v1/audio/speech`
+takes `af_bella` without being told it is Kokoro, and a speaker that does not
+exist stays a `400` with `param: "voice"`. The first speaker the model card
+names leads each language, which is what `for_language` picks.
+
+Which language a request speaks is decided per voice, not per process. The
+adapter maps the letter of the speaker to the espeak code kokoro-onnx takes
+(a to en-us, b to en-gb, e to es, f to fr-fr, h to hi, i to it, j to ja, p to
+pt-br, z to cmn) and reads it from the `speaker` field the pool sends beside the
+declared languages, so an English request after a Portuguese one goes to
+`af_heart` then `pf_dora` in the same process and neither is spoken in the
+other's language. No second process and no restart for a language change; the
+pool still restarts when the declared set of voices changes, which is what a
+different set of installed speakers produces.
+
+Proven here: the fifty four rows and their languages in `registry.rs`, the three
+names, the per language lead and the engine lookup in `voice.rs`, the `speaker`
+and language the pool declares in `synth.rs`, the catalogue rows in
+`catalog/models.json`, and in `engines/tts-kokoro/test_serve.py` the letter to
+code mapping, an English request after a Portuguese one landing on `en-us` and
+back on `pt-br`, the carrier voice falling back to `af_heart`, an unknown
+speaker refused, and two languages through the protocol in one process. All of
+it against a stub model, because `kokoro-onnx` and its 353 MB of weights are not
+installed on this machine: no real Kokoro audio was synthesised here, so the
+eight languages are declared from the model card and the reference rather than
+heard.

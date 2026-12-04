@@ -147,6 +147,10 @@ pub fn status() -> Vec<Model> {
                     }
                 }
                 crate::registry::Source::Voice(file) => voice_size(&root, file),
+                crate::registry::Source::Preset(file, _) => {
+                    let (installed, _) = voice_size(&root, file);
+                    (installed, 0)
+                }
                 crate::registry::Source::Translation(source, target) => {
                     translation_size(&root, source, target)
                 }
@@ -256,10 +260,12 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
     let spec = crate::registry::model(id)?;
     Some(match spec.source {
         crate::registry::Source::Parakeet => vec![root.join("parakeet")],
-        crate::registry::Source::Voice(file) => match file.split_once('/') {
-            Some((folder, _)) => vec![root.join(folder)],
-            None => vec![root.join(file), root.join(format!("{file}.json"))],
-        },
+        crate::registry::Source::Voice(file) | crate::registry::Source::Preset(file, _) => {
+            match file.split_once('/') {
+                Some((folder, _)) => vec![root.join(folder)],
+                None => vec![root.join(file), root.join(format!("{file}.json"))],
+            }
+        }
         crate::registry::Source::Translation(source, target) => {
             translation_paths(&root, source, target)
         }

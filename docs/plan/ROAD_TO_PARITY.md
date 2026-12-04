@@ -503,6 +503,24 @@ Done on 4 December 2026 for cloning:
   engine was run against real weights here, so both stay `not measured` in
   `docs/BENCHMARKS.md`.
 
+Done on 4 December 2026 for the whole Kokoro catalogue:
+
+- The fifty four speakers of Kokoro 82M, over the eight languages the model
+  card gives them (American and British English, Spanish, French, Hindi,
+  Italian, Japanese, Portuguese, Chinese), are catalogue rows that share the one
+  model file, so the budget still counts 353.7 MB once. Each answers to its id,
+  the stem of its file and the name the app shows, the first speaker of a
+  language leads that language, and a speaker that does not exist is a `400`
+  with `param: "voice"`.
+- The adapter takes the language of the speaker per request (a to en-us, b to
+  en-gb, e to es, f to fr-fr, h to hi, i to it, j to ja, p to pt-br, z to cmn),
+  so an English line after a Portuguese one is spoken in English inside the same
+  process.
+- Proven against a stub model: registry, catalogue, the three names, the per
+  language lead, the declared speaker and language, and the protocol reading two
+  languages in one process. Not proven: real Kokoro audio, because neither the
+  package nor the weights are installed here.
+
 Done on 4 December 2026 for a profile read aloud:
 
 - `/v1/audio/speech` honours `voice`: a voice the build offers, under its id,
@@ -898,6 +916,17 @@ trimmed. Verified here against the running app:
 page, `O Parlow escreve a frase.` appeared in the box, the history line reads
 `mode: file`, and a source other than `dictate` or `file` answers 400. The
 five new strings are in all twenty one locales, and the locale guard passes.
+
+Done on 4 December 2026 for the end of a sentence: `trailing_space` leaves one
+space after the inserted text and `submit` presses Enter once it lands, both
+saved from Settings › How dictation runs, `parlo config --trailing-space` and
+`--submit`, and `POST /settings`, and both reported by `/insert` as `sent` and
+a sentence when Enter is refused. `finish::compose` is the whole decision and
+five unit tests hold it; Enter goes through the same per-platform typing code,
+and a password field is checked again before it fires. Not run here: a real
+insertion with Enter, because that writes into whatever window is in front.
+The reference's choice of chord is not copied: Parlo ships Enter only and says
+so in `docs/plan/notes/dictation.md`.
 
 Still open in this phase: insertion verified on Windows from the suite.
 

@@ -53,6 +53,924 @@
       "category": "voice"
     },
     {
+      "id": "kokoro-voice-af-heart",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_heart, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-heart",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-alloy",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_alloy, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-alloy",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-aoede",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_aoede, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-aoede",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-bella",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_bella, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-bella",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-jessica",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_jessica, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-jessica",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-kore",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_kore, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-kore",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-nicole",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_nicole, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-nicole",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-nova",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_nova, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-nova",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-river",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_river, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-river",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-sarah",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_sarah, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-sarah",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-af-sky",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro af_sky, American English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-af-sky",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-am-adam",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro am_adam, American English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-am-adam",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-am-echo",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro am_echo, American English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-am-echo",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-am-eric",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro am_eric, American English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-am-eric",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-am-fenrir",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro am_fenrir, American English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-am-fenrir",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-am-liam",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro am_liam, American English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-am-liam",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-am-michael",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro am_michael, American English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-am-michael",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-am-onyx",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro am_onyx, American English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-am-onyx",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-am-puck",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro am_puck, American English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-am-puck",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-am-santa",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro am_santa, American English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-am-santa",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-bf-alice",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro bf_alice, British English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-bf-alice",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-bf-emma",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro bf_emma, British English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-bf-emma",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-bf-isabella",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro bf_isabella, British English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-bf-isabella",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-bf-lily",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro bf_lily, British English female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-bf-lily",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-bm-daniel",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro bm_daniel, British English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-bm-daniel",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-bm-fable",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro bm_fable, British English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-bm-fable",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-bm-george",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro bm_george, British English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-bm-george",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-bm-lewis",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro bm_lewis, British English male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-bm-lewis",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-ef-dora",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro ef_dora, Spanish female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "es"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-ef-dora",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-em-alex",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro em_alex, Spanish male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "es"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-em-alex",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-em-santa",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro em_santa, Spanish male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "es"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-em-santa",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-ff-siwis",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro ff_siwis, French female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "fr"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-ff-siwis",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-hf-alpha",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro hf_alpha, Hindi female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "hi"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-hf-alpha",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-hf-beta",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro hf_beta, Hindi female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "hi"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-hf-beta",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-hm-omega",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro hm_omega, Hindi male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "hi"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-hm-omega",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-hm-psi",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro hm_psi, Hindi male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "hi"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-hm-psi",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-if-sara",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro if_sara, Italian female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "it"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-if-sara",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-im-nicola",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro im_nicola, Italian male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "it"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-im-nicola",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-jf-alpha",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro jf_alpha, Japanese female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "ja"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-jf-alpha",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-jf-gongitsune",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro jf_gongitsune, Japanese female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "ja"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-jf-gongitsune",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-jf-nezumi",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro jf_nezumi, Japanese female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "ja"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-jf-nezumi",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-jf-tebukuro",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro jf_tebukuro, Japanese female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "ja"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-jf-tebukuro",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-jm-kumo",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro jm_kumo, Japanese male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "ja"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-jm-kumo",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-pf-dora",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro pf_dora, Portuguese female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-pf-dora",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-pm-alex",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro pm_alex, Portuguese male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-pm-alex",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-pm-santa",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro pm_santa, Portuguese male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-pm-santa",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-zf-xiaobei",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro zf_xiaobei, Chinese female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-zf-xiaobei",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-zf-xiaoni",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro zf_xiaoni, Chinese female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-zf-xiaoni",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-zf-xiaoxiao",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro zf_xiaoxiao, Chinese female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-zf-xiaoxiao",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-zf-xiaoyi",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro zf_xiaoyi, Chinese female",
+      "purpose": "Read text aloud",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-zf-xiaoyi",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-zm-yunjian",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro zm_yunjian, Chinese male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-zm-yunjian",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-zm-yunxi",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro zm_yunxi, Chinese male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-zm-yunxi",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-zm-yunxia",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro zm_yunxia, Chinese male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-zm-yunxia",
+      "category": "voice"
+    },
+    {
+      "id": "kokoro-voice-zm-yunyang",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0",
+      "attribution": "Kokoro 82M weights, Apache-2.0, exported to ONNX by kokoro-onnx, MIT",
+      "name": "Kokoro zm_yunyang, Chinese male",
+      "purpose": "Read text aloud",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-zm-yunyang",
+      "category": "voice"
+    },
+    {
       "id": "chatterbox-voice-en",
       "kind": "voice",
       "version": "0.1.7",

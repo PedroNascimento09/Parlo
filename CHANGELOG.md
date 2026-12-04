@@ -10,6 +10,21 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Kokoro speaks with every voice it ships. The fifty four speakers of Kokoro
+  82M, over the eight languages the model reads, are catalogue rows now, each
+  answering to its id, its stem such as `af_bella` and the name the app shows,
+  with the model file counted once so the engine still weighs 353.7 MB. The
+  adapter takes the language of the speaker per request, so a Portuguese line
+  after an English one is not read in the previous language. Declared from the
+  model card and the reference; no audio was measured here, because the weights
+  are not installed on this machine.
+- A dictation can end the way the program needs. Two switches under
+  Settings › How dictation runs: one leaves a space after the sentence so the
+  next one does not stick to it, the other presses Enter once the text lands,
+  which sends a chat message or runs a command. Both are saved from the window,
+  `parlo config` and `POST /settings`, and Enter is delivered natively on
+  Windows, X11 and macOS, with a sentence instead of a keystroke when the
+  platform refuses.
 - Read aloud speaks the voice it was asked for. `/v1/audio/speech` takes a voice
   id, the stem of its file, the name the app shows, or a saved profile as
   `clone-<id>`, its id or its name, and reads a profile through the cloning

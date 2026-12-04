@@ -7,7 +7,11 @@ use std::time::{Duration, Instant};
 use super::*;
 
 pub fn install(units: &[&str]) -> Result<(), String> {
-    let child = spawn(units, accepted(), true)?;
+    let owned: Vec<&str> = units
+        .iter()
+        .map(|unit| crate::registry::carrier(unit).unwrap_or(unit))
+        .collect();
+    let child = spawn(&owned, accepted(), true)?;
     let mut slot = running()
         .lock()
         .map_err(|_| "the download state is locked".to_string())?;

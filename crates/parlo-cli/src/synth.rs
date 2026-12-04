@@ -376,6 +376,12 @@ fn models_with(engine: &SynthSpec, cloned: Option<(&str, &Reference<'_>)>) -> St
                 "file": file,
                 "languages": spec.languages,
             })),
+            Source::Preset(file, speaker) => Some(json!({
+                "id": spec.id,
+                "file": file,
+                "languages": spec.languages,
+                "speaker": speaker,
+            })),
             _ => None,
         })
         .collect();
@@ -1237,6 +1243,38 @@ class ChatterboxTTS:
         assert!(synth.shutdown().is_ok());
         assert!(!synth.running());
         assert_eq!(fs::read_to_string(&bye).unwrap().trim(), "bye");
+    }
+
+    #[test]
+    fn a_kokoro_preset_declares_its_speaker_and_its_language() {
+        let engine = crate::registry::engine("kokoro").expect("the kokoro engine");
+        let declared: Vec<Value> =
+            serde_json::from_str(&models_with(engine, None)).expect("a list of voices");
+        let dora = declared
+            .iter()
+            .find(|row| row["id"] == "voice-kokoro-pf-dora")
+            .expect("the Portuguese speaker is declared");
+        assert_eq!(dora["speaker"], "pf_dora");
+        assert_eq!(dora["languages"], json!(["pt"]));
+        assert_eq!(dora["file"], "kokoro-v1.0.onnx");
+        let heart = declared
+            .iter()
+            .find(|row| row["id"] == "voice-kokoro-af-heart")
+            .expect("the English speaker is declared");
+        assert_eq!(heart["speaker"], "af_heart");
+        assert_eq!(heart["languages"], json!(["en"]));
+    }
+
+    #[test]
+    fn the_kokoro_presets_weigh_nothing_on_top_of_their_file() {
+        let engine = crate::registry::engine("kokoro").expect("the kokoro engine");
+        let weight: u64 = engine
+            .voices
+            .iter()
+            .filter_map(|id| crate::registry::model(id))
+            .map(|spec| spec.bytes)
+            .sum();
+        assert_eq!(weight, 353_746_785);
     }
 
     #[test]

@@ -250,8 +250,9 @@ pub fn resolve_in<'a>(
             ),
         });
     };
-    let Source::Voice(file) = model.source else {
-        return Err(format!("{} is not a voice model", model.id));
+    let file = match model.source {
+        Source::Voice(file) | Source::Preset(file, _) => file,
+        _ => return Err(format!("{} is not a voice model", model.id)),
     };
     Ok(Choice {
         engine: chosen,
@@ -287,8 +288,9 @@ pub fn for_language_in<'a>(
             chosen.languages().join(", ")
         ));
     };
-    let Source::Voice(file) = model.source else {
-        return Err(format!("{} is not a voice model", model.id));
+    let file = match model.source {
+        Source::Voice(file) | Source::Preset(file, _) => file,
+        _ => return Err(format!("{} is not a voice model", model.id)),
     };
     Ok(Choice {
         engine: chosen,
@@ -300,6 +302,7 @@ pub fn for_language_in<'a>(
 pub fn stem(spec: &ModelSpec) -> &'static str {
     match spec.source {
         Source::Voice(file) => file.trim_end_matches(".onnx"),
+        Source::Preset(_, speaker) => speaker,
         _ => spec.id,
     }
 }
@@ -308,9 +311,18 @@ pub fn path(choice: &Choice<'_>) -> PathBuf {
     crate::models::models_root().join(choice.file)
 }
 
+/// The engine that offers a voice under its id, the stem of its file or the name
+/// it is shown with, so a speaker reaches its engine without the caller naming
+/// one.
+pub fn engine_for(voice: &str) -> Option<&'static SynthSpec> {
+    registry::SYNTHESIS
+        .iter()
+        .find(|engine| matching(engine, voice.trim()).is_some())
+}
+
 pub fn model_path(spec: &ModelSpec) -> PathBuf {
     crate::models::models_root().join(match spec.source {
-        Source::Voice(file) => file,
+        Source::Voice(file) | Source::Preset(file, _) => file,
         _ => spec.id,
     })
 }
@@ -431,10 +443,13 @@ mod tests {
 
     #[test]
     fn a_second_engine_refuses_a_language_with_the_ones_it_reads() {
-        let refused = for_language("kokoro", "pt").unwrap_err();
+        let refused = for_language("kokoro", "tr").unwrap_err();
         assert!(refused.contains("kokoro"), "{refused}");
-        assert!(refused.contains("pt"), "{refused}");
-        assert!(refused.contains("it reads en"), "{refused}");
+        assert!(refused.contains("tr"), "{refused}");
+        assert!(
+            refused.contains("it reads en, es, fr, hi, it, ja, pt, zh"),
+            "{refused}"
+        );
     }
 
     #[test]
@@ -442,6 +457,49 @@ mod tests {
         let refused = resolve("chatterbox", "voice-chatterbox-en").unwrap_err();
         assert!(refused.contains("chatterbox"), "{refused}");
         assert!(refused.contains("PARLO_TTS_EXPRESSIVE"), "{refused}");
+    }
+
+    #[test]
+    fn a_kokoro_speaker_answers_to_its_id_its_stem_and_its_name() {
+        let by_id = resolve("kokoro", "voice-kokoro-af-bella").expect("the id resolves");
+        assert_eq!(by_id.model.id, "voice-kokoro-af-bella");
+        assert_eq!(by_id.file, "kokoro-v1.0.onnx");
+        let by_stem = resolve("kokoro", "af_bella").expect("the speaker name resolves");
+        assert_eq!(by_stem.model.id, "voice-kokoro-af-bella");
+        let name = registry::model("voice-kokoro-pf-dora")
+            .expect("the Portuguese speaker")
+            .name;
+        let by_name = resolve("kokoro", name).expect("the shown name resolves");
+        assert_eq!(by_name.model.id, "voice-kokoro-pf-dora");
+    }
+
+    #[test]
+    fn the_engine_of_a_speaker_is_found_by_its_stem() {
+        let engine = engine_for("af_bella").expect("a Kokoro speaker names its engine");
+        assert_eq!(engine.id, "kokoro");
+        assert!(engine_for("nobody-here").is_none());
+    }
+
+    #[test]
+    fn each_kokoro_language_is_read_by_the_voice_the_card_names_first() {
+        for (language, voice) in [
+            ("en", "voice-kokoro-af-heart"),
+            ("es", "voice-kokoro-ef-dora"),
+            ("fr", "voice-kokoro-ff-siwis"),
+            ("hi", "voice-kokoro-hf-alpha"),
+            ("it", "voice-kokoro-if-sara"),
+            ("ja", "voice-kokoro-jf-alpha"),
+            ("pt", "voice-kokoro-pf-dora"),
+            ("zh", "voice-kokoro-zf-xiaobei"),
+        ] {
+            let choice = for_language("kokoro", language).expect("the language is read");
+            assert_eq!(choice.model.id, voice, "{language}");
+        }
+        let engine = registry::engine("kokoro").expect("the kokoro engine");
+        assert_eq!(
+            engine.languages(),
+            ["en", "es", "fr", "hi", "it", "ja", "pt", "zh"]
+        );
     }
 
     #[test]
