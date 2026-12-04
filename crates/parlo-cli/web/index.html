@@ -1542,6 +1542,10 @@ try {
                 <input id="clone-permission" type="checkbox">
                 <span data-i18n="studio.permission">I have this person's permission to use their voice for this purpose.</span>
               </label>
+              <div class="studio-consent field-wide" id="clone-consent-row" hidden>
+                <button id="clone-consent-record" class="swap" type="button" data-i18n="studio.cloneConsentRecord">Record the permission</button>
+                <span class="voice-note" data-i18n="studio.cloneConsentHint">Say this out loud and it stays with the voice: I have this speaker's permission to use their voice.</span>
+              </div>
             </div>
             <div class="studio-controls-actions">
               <button id="clone-record" class="swap" type="button" data-i18n="studio.record">Record 10 s</button>
@@ -1560,9 +1564,18 @@ try {
           </label>
 
           <div class="studio-controls-actions">
+            <label class="studio-speed">
+              <span class="voice-note" data-i18n="studio.cloneSpeed">Speed</span>
+              <select id="clone-speed">
+                <option value="0.85">0.85×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.15">1.15×</option>
+              </select>
+            </label>
             <button id="clone-speak" class="install" type="button" data-i18n="studio.generate" disabled>Generate speech</button>
           </div>
           <p class="studio-note" id="clone-say-note" aria-live="polite"></p>
+          <p class="voice-note" id="clone-quality" hidden></p>
           <audio id="clone-audio" controls hidden></audio>
           <a id="clone-download" class="swap" hidden href="#" download="parlo-clone.wav" data-i18n="studio.download">Download WAV</a>
 

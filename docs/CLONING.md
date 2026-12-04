@@ -101,6 +101,13 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   http://127.0.0.1:8787/voice/clone -o clone.wav
 ```
 
+A read can be asked for at `0.85` or `1.15` instead of the voice's own pace with
+`"speed"` on the same request (it takes 0.75 to 1.5); the answer names the take it
+kept in `X-Parlo-Take`, and `GET /voice/takes` gives each take's speed and the
+numbers of its audio (peak in dBFS, share clipped, share silence). The recorded
+permission goes up as a wav with `X-Parlo-Voice` on `POST /voice/consent`, and
+`POST /voice/consent/play` gives it back.
+
 `POST /voice/setup` answers `400` with the licence text until the acceptance is
 sent, and so does `POST /voice/clone` for a non commercial engine. A window can
 therefore offer one button, show the licence before it, and send the acceptance
@@ -112,7 +119,11 @@ Voice → Cloning is the place you clone from, laid out like the rest of the stu
 the voice you kept at the top, the words it should read under it, and the engines
 it comes from below. Choose a saved voice (each one shows its label and language,
 and `Play sample` reads the recording back), type or paste the script, and
-`Generate speech` returns the clip with a player and a download. A voice whose
+`Generate speech` returns the clip with a player and a download. A `Speed` next to
+it reads it slower or faster, a line under the player gives the clip's own numbers
+(peak, clipped samples, silence), and every kept clip in `Clips you made here` has
+`Read again`, which puts back its voice, its script and its speed and reads it
+once more. A voice whose
 sample is missing or revoked never appears in the list, and a voice whose engine
 is off or whose licence was not accepted says so, in the interface language,
 before anything is sent -- pointing at the card below that fixes it.
@@ -127,12 +138,14 @@ so a voice and its reference can be prepared while the weights come down.
 `Add a voice` sits under the voice list for the first use: a name, the language, whose
 voice it is, and a reference recorded in the page (ten seconds, the same recorder
 as the voices page) or a wav you already have. The reference is measured before it
-is sent: a recording too quiet to clone from is named on the spot, anything
-longer than thirty seconds keeps its first thirty, and anything shorter than ten
-is refused with the length it had. The profile and its sample are created in one
-step, then selected for the next read. A third party's
-voice needs the permission box ticked, and the server refuses the profile without
-it.
+is sent: a recording too quiet to clone from is named on the spot, and anything
+shorter than ten seconds is refused with the length it had. Up to ninety seconds
+can be sent, and the server keeps the thirty seconds with the most speech in
+them, so a minute recorded around a pause still gives a usable reference. The
+profile and its sample are created in one step, then selected for the next read.
+A third party's voice needs the permission box ticked, and the server refuses the
+profile without it; `Record the permission` reads the sentence aloud and keeps
+that clip beside the sample, with the date on the profile.
 
 Below the form, the same tab lists the two engines with their licence, their languages,
 their weights and their switch. Install fetches what that engine needs, Read

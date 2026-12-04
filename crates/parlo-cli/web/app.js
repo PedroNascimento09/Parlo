@@ -563,6 +563,23 @@ async function postSample(id, blob) {
   return answer;
 }
 
+async function postConsent(id, blob) {
+  const response = await fetch("/voice/consent", {
+    method: "POST",
+    headers: {
+      "Content-Type": "audio/wav",
+      Authorization: "Bearer " + token,
+      "X-Parlo-Voice": id,
+    },
+    body: blob,
+  });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(answer.error || t("studio.cloneConsentSaved", "The permission was not kept."));
+  }
+  return answer;
+}
+
 async function postProfile(fields) {
   const response = await fetch("/voice", {
     method: "POST",
@@ -10706,24 +10723,81 @@ async function speakWithVoice() {
         profile: profile.value,
         text: sentence,
         accept_noncommercial: cloneAcceptedNonCommercial(),
+        speed: cloneSpeed(),
       }),
     });
     if (!response.ok) {
       const answer = await response.json().catch(() => ({}));
       throw new Error(answer.error || t("studio.cloneFailed", "Parlo could not do that."));
     }
+    const take = response.headers.get("X-Parlo-Take");
     const audio = await response.blob();
     playClip(audio);
     download.href = URL.createObjectURL(audio);
     download.hidden = false;
     say.textContent = t("studio.ready", "Ready to play.");
     await loadCloneTakes();
+    await paintCloneQuality(take);
   } catch (failure) {
     say.textContent = failure.message;
   } finally {
     clearInterval(ticker);
     speak.disabled = !profile.value;
   }
+}
+
+function cloneSpeed() {
+  const speed = document.getElementById("clone-speed");
+  const value = speed ? Number(speed.value) : 1;
+  if (!Number.isFinite(value) || value < 0.75 || value > 1.5) {
+    return 1;
+  }
+  return value;
+}
+
+/// What the clip's own numbers say: its peak, how much of it touches the
+/// ceiling and how much of it is pause. It never judges the voice.
+async function paintCloneQuality(takeId) {
+  const note = document.getElementById("clone-quality");
+  if (!note) {
+    return;
+  }
+  if (!takeId) {
+    note.hidden = true;
+    return;
+  }
+  let values = null;
+  try {
+    const response = await fetch("/voice/takes", { cache: "no-store" });
+    values = response.ok ? await response.json() : null;
+  } catch (failure) {
+    values = null;
+  }
+  const take = values ? (values.takes || []).find((item) => item.id === takeId) : null;
+  if (!take || !take.quality) {
+    note.hidden = true;
+    return;
+  }
+  const quality = take.quality;
+  const clipped = Math.round(quality.clipped * 1000) / 10;
+  const silent = Math.round(quality.silent * 100);
+  const lines = [
+    t("studio.cloneQuality", "Peak {db} dBFS · {clipped}% clipped · {silent}% silence", {
+      db: quality.peak_db.toFixed(1),
+      clipped,
+      silent,
+    }),
+  ];
+  if (quality.clipped > 0.005 || quality.silent > 0.4) {
+    lines.push(
+      t(
+        "studio.cloneQualityWarn",
+        "The clip is clipped or mostly silence; a slower read or a cleaner reference helps.",
+      ),
+    );
+  }
+  note.textContent = lines.join(" ");
+  note.hidden = false;
 }
 
 function cloneTakeLine(take) {
@@ -10778,7 +10852,34 @@ function cloneTakeLine(take) {
     }
     await loadCloneTakes();
   });
-  item.append(title, meta, play, download, remove);
+  const again = document.createElement("button");
+  again.type = "button";
+  again.className = "voice-action";
+  again.textContent = t("studio.cloneAgain", "Read again");
+  again.addEventListener("click", async () => {
+    const { profile, text, say } = clonePanel();
+    if (!profile || !text) {
+      return;
+    }
+    const option = Array.from(profile.options).find((item) => item.value === take.profile);
+    if (!option) {
+      if (say) {
+        say.textContent = t(
+          "studio.cloneNoVoice",
+          "No saved voice has a sample yet. Record one under your voices, then come back here.",
+        );
+      }
+      return;
+    }
+    profile.value = take.profile;
+    text.value = take.text;
+    const speed = document.getElementById("clone-speed");
+    if (speed) {
+      speed.value = String(Math.round((take.speed || 1) * 100) / 100);
+    }
+    await speakWithVoice();
+  });
+  item.append(title, meta, play, again, download, remove);
   return item;
 }
 
@@ -10900,6 +11001,7 @@ if (document.getElementById("clone-start-install")) {
 
 let cloneReference = null;
 let cloneReferenceOk = false;
+let cloneConsent = null;
 
 function paintCloneCreate() {
   const name = document.getElementById("clone-name");
@@ -10988,8 +11090,8 @@ async function stageReference(blob) {
     );
     return;
   }
-  if (measured.seconds > 30) {
-    const trimmed = await trimReference(blob, 30);
+  if (measured.seconds > 90) {
+    const trimmed = await trimReference(blob, 90);
     const kept = trimmed ? await measureReference(trimmed) : null;
     if (trimmed && kept && kept.peak >= 0.02) {
       cloneReference = trimmed;
@@ -10998,7 +11100,7 @@ async function stageReference(blob) {
       }
       note.textContent = t(
         "studio.cloneTrimmed",
-        "Kept the first 30 s of your {seconds} s recording.",
+        "Kept the first 90 s of your {seconds} s recording.",
         { seconds },
       );
       cloneReferenceOk = true;
@@ -11006,12 +11108,22 @@ async function stageReference(blob) {
       return;
     }
   }
-  if (measured.seconds < 10 || measured.seconds > 30) {
+  if (measured.seconds < 10) {
     note.textContent = t(
       "studio.cloneStagedSize",
-      "{seconds} s is outside the 10 to 30 s a voice takes.",
+      "{seconds} s is shorter than the 10 s a voice takes.",
       { seconds },
     );
+    return;
+  }
+  if (measured.seconds > 30) {
+    note.textContent = t(
+      "studio.cloneStagedLong",
+      "The recording is {seconds} s. Parlo keeps the thirty seconds with the most speech.",
+      { seconds },
+    );
+    cloneReferenceOk = true;
+    paintCloneCreate();
     return;
   }
   note.textContent = t(
@@ -11049,6 +11161,10 @@ async function createCloneVoice() {
       declared_authorisation: permission.checked,
     });
     await postSample(profile.id, cloneReference);
+    if (cloneConsent && profile.consent && profile.consent.origin === "third-party") {
+      await postConsent(profile.id, cloneConsent);
+      cloneConsent = null;
+    }
     note.textContent = t(
       "studio.cloneVoiceReady",
       "Created {label}. It has its reference and is ready to read.",
@@ -11075,14 +11191,42 @@ if (document.getElementById("clone-add")) {
   const origin = document.getElementById("clone-origin");
   const file = document.getElementById("clone-file");
   document.getElementById("clone-name").addEventListener("input", paintCloneCreate);
+  const consentRow = document.getElementById("clone-consent-row");
   origin.addEventListener("change", () => {
     const thirdParty = origin.value === "third-party";
     permissionRow.hidden = !thirdParty;
     permission.required = thirdParty;
+    if (consentRow) {
+      consentRow.hidden = !thirdParty;
+    }
     if (!thirdParty) {
       permission.checked = false;
     }
   });
+  const consentRecord = document.getElementById("clone-consent-record");
+  if (consentRecord) {
+    consentRecord.addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      try {
+        const wav = await recordWav(button, document.getElementById("clone-level"));
+        if (wav) {
+          cloneConsent = wav;
+          document.getElementById("clone-add-note").textContent = t(
+            "studio.cloneConsentSaved",
+            "The permission is recorded and is kept with the voice.",
+          );
+        }
+      } catch (failure) {
+        sampling = false;
+        document.getElementById("clone-add-note").textContent = failure.message;
+      } finally {
+        const meter = document.getElementById("clone-level");
+        meter.value = 0;
+        meter.hidden = true;
+        button.textContent = t("studio.cloneConsentRecord", "Record the permission");
+      }
+    });
+  }
   document.getElementById("clone-record").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     try {

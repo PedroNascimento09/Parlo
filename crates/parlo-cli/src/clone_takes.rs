@@ -23,6 +23,23 @@ pub struct Take {
     pub seconds: f64,
     pub bytes: u64,
     pub created_at: u64,
+    /// How fast the clip reads, so a take can be made again the same way.
+    #[serde(default = "normal_speed")]
+    pub speed: f32,
+    /// What the clip's own numbers say, when they could be measured.
+    #[serde(default)]
+    pub quality: Option<Quality>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct Quality {
+    pub peak_db: f64,
+    pub clipped: f64,
+    pub silent: f64,
+}
+
+fn normal_speed() -> f32 {
+    1.0
 }
 
 pub fn root() -> PathBuf {
@@ -144,6 +161,8 @@ mod tests {
             seconds: 1.5,
             bytes: 12,
             created_at,
+            speed: 1.0,
+            quality: None,
         }
     }
 

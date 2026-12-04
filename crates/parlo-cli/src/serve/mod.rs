@@ -403,6 +403,8 @@ struct VoiceTarget {
 
 const MIN_SAMPLE_SECONDS: f64 = 10.0;
 const MAX_SAMPLE_SECONDS: f64 = 30.0;
+/// What a page may send up: Parlo keeps the thirty seconds with the talking.
+const MAX_REFERENCE_SECONDS: f64 = 90.0;
 
 fn voice_store() -> Store {
     Store::new(crate::config::data_root().join("voices"))

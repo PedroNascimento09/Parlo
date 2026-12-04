@@ -7249,3 +7249,20 @@ body.nav-closed .masthead .rail a {
   gap: 0.3rem;
   line-height: 1.45;
 }
+
+.studio-speed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.studio-speed select {
+  padding: 0.2rem 0.4rem;
+}
+
+.studio-consent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}

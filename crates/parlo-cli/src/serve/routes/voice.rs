@@ -5,7 +5,7 @@ use super::super::http::{error_json, header, respond_json, Stream};
 use super::super::{
     consent_for, json_string, now_seconds, respond_audio, respond_audio_with, respond_named,
     synthesized_wav, voice_store, wav_seconds, Flow, Session, VoiceRequest, VoiceTarget,
-    DEFAULT_VOICE_TEXT, MAX_SAMPLE_SECONDS, MIN_SAMPLE_SECONDS,
+    DEFAULT_VOICE_TEXT, MAX_REFERENCE_SECONDS, MAX_SAMPLE_SECONDS, MIN_SAMPLE_SECONDS,
 };
 
 pub(crate) fn route(
@@ -189,21 +189,46 @@ fn handle(
             }
         };
         let seconds = wav_seconds(body);
-        if !(MIN_SAMPLE_SECONDS..=MAX_SAMPLE_SECONDS).contains(&seconds) {
+        if !(MIN_SAMPLE_SECONDS..=MAX_REFERENCE_SECONDS).contains(&seconds) {
             return respond_json(
             stream,
             "400 Bad Request",
             &error_json(&format!(
-                "the sample is {seconds:.1} s; a voice profile takes between {MIN_SAMPLE_SECONDS:.0} and {MAX_SAMPLE_SECONDS:.0} s of speech"
+                "the sample is {seconds:.1} s; a voice profile takes between {MIN_SAMPLE_SECONDS:.0} and {MAX_REFERENCE_SECONDS:.0} s of speech"
             )),
         )
         .map(|()| Flow::Serve);
         }
-        if let Some(problem) = crate::sample::problem(&audio.samples, seconds) {
+        // A longer reference is cut where the talking is, not at its first
+        // second: the silence around it is not what the engine learns from.
+        let kept = if seconds > MAX_SAMPLE_SECONDS {
+            let rate = audio.format.sample_rate();
+            let start = crate::sample::best_window(&audio.samples, rate, MAX_SAMPLE_SECONDS);
+            let width = (MAX_SAMPLE_SECONDS * f64::from(rate)) as usize;
+            let end = (start + width).min(audio.samples.len());
+            parlo_core::wav::write_pcm16(&parlo_core::wav::Wav {
+                format: audio.format,
+                samples: audio.samples[start..end].to_vec(),
+            })
+        } else {
+            body.to_vec()
+        };
+        let kept_audio = match parlo_core::wav::read_pcm16(&kept) {
+            Ok(audio) => audio,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &error_json(&format!("the sample is not a readable wav: {error}")),
+                )
+                .map(|()| Flow::Serve)
+            }
+        };
+        if let Some(problem) = crate::sample::problem(&kept_audio.samples, wav_seconds(&kept)) {
             return respond_json(stream, "400 Bad Request", &error_json(&problem))
                 .map(|()| Flow::Serve);
         }
-        return match voice_store().save_sample(&id, body) {
+        return match voice_store().save_sample(&id, &kept) {
             Ok(profile) => {
                 let saved = serde_json::to_string(&profile).unwrap_or_else(|_| "{}".to_string());
                 respond_json(stream, "200 OK", &saved).map(|()| Flow::Serve)
@@ -215,6 +240,72 @@ fn handle(
                 };
                 respond_json(stream, status, &error_json(&error.to_string())).map(|()| Flow::Serve)
             }
+        };
+    }
+
+    if method == "POST" && path == "/voice/consent" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let Some(id) = header(headers, "x-parlo-voice") else {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"the permission needs a voice profile id\"}",
+            )
+            .map(|()| Flow::Serve);
+        };
+        if parlo_core::wav::read_pcm16(body).is_err() {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json("the permission is not a readable wav"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let seconds = wav_seconds(body);
+        if !(1.0..=MAX_SAMPLE_SECONDS).contains(&seconds) {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json(&format!(
+                    "the permission is {seconds:.1} s; it takes up to {MAX_SAMPLE_SECONDS:.0} s of speech"
+                )),
+            )
+            .map(|()| Flow::Serve);
+        }
+        return match voice_store().save_consent(&id, body, now_seconds()) {
+            Ok(profile) => {
+                let saved = serde_json::to_string(&profile).unwrap_or_else(|_| "{}".to_string());
+                respond_json(stream, "200 OK", &saved).map(|()| Flow::Serve)
+            }
+            Err(error) => {
+                let status = match error {
+                    parlo_core::VoiceError::NotFound(_) => "404 Not Found",
+                    _ => "400 Bad Request",
+                };
+                respond_json(stream, status, &error_json(&error.to_string())).map(|()| Flow::Serve)
+            }
+        };
+    }
+
+    if method == "POST" && path == "/voice/consent/play" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let target: VoiceTarget = match serde_json::from_slice(body) {
+            Ok(target) => target,
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        return match voice_store().consent(&target.id) {
+            Ok(bytes) => respond_audio(stream, &bytes, "").map(|()| Flow::Serve),
+            Err(error) => respond_json(stream, "404 Not Found", &error_json(&error.to_string()))
+                .map(|()| Flow::Serve),
         };
     }
 
@@ -587,6 +678,10 @@ fn handle(
             text: String,
             #[serde(default)]
             accept_noncommercial: bool,
+            /// 1.0 reads at the voice's own pace; a little under or over is
+            /// how a slow take or a hurried one is asked for.
+            #[serde(default = "one_speed")]
+            speed: f32,
         }
         let request: CloneRequest = match serde_json::from_slice(body) {
             Ok(request) => request,
@@ -595,6 +690,17 @@ fn handle(
                     .map(|()| Flow::Serve)
             }
         };
+        if !(0.75..=1.5).contains(&request.speed) {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json(&format!(
+                    "the speed is {}; it goes between 0.75 and 1.5",
+                    request.speed
+                )),
+            )
+            .map(|()| Flow::Serve);
+        }
         if request.text.trim().is_empty() {
             return respond_json(
                 stream,
@@ -636,6 +742,7 @@ fn handle(
                 &profile.language,
                 DEMO_ENGINE_NAME,
                 &request.text,
+                request.speed,
                 &audio,
             );
             return respond_clip(stream, &audio, take);
@@ -699,7 +806,7 @@ fn handle(
             voice: crate::clone::voice_id(&profile.id),
             reference: reference.clone(),
             language: profile.language.clone(),
-            speed: 1.0,
+            speed: request.speed,
         };
         let sentence = crate::narration::Request {
             text: request.text.clone(),
@@ -726,6 +833,7 @@ fn handle(
                     &profile.language,
                     cloner.engine.name,
                     &request.text,
+                    request.speed,
                     &audio,
                 );
                 respond_clip(stream, &audio, take)
@@ -806,15 +914,28 @@ fn demo_clone_audio(text: &str) -> Result<Vec<u8>, String> {
     synthesized_wav(&pcm, rate)
 }
 
+fn one_speed() -> f32 {
+    1.0
+}
+
 fn keep_clip(
     profile: &str,
     label: &str,
     language: &str,
     engine: &str,
     text: &str,
+    speed: f32,
     audio: &[u8],
 ) -> Option<String> {
     let created_at = now_seconds();
+    let quality = parlo_core::wav::read_pcm16(audio).ok().map(|wav| {
+        let measured = crate::sample::quality(&wav.samples, wav_seconds(audio));
+        crate::clone_takes::Quality {
+            peak_db: measured.peak_db,
+            clipped: measured.clipped_share,
+            silent: measured.silent_share,
+        }
+    });
     let id = crate::clone_takes::id_for(created_at, crate::clone_takes::list().len());
     let take = crate::clone_takes::Take {
         id: id.clone(),
@@ -826,6 +947,9 @@ fn keep_clip(
         seconds: wav_seconds(audio),
         bytes: audio.len() as u64,
         created_at,
+        // To the hundredth: the clip was read at 1.15, not at 1.1499999.
+        speed: (speed * 100.0).round() / 100.0,
+        quality,
     };
     crate::clone_takes::save(&take, audio).ok().map(|()| id)
 }

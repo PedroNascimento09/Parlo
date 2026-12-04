@@ -9,6 +9,7 @@ use crate::crypto;
 
 pub const NOTICE_VERSION: &str = "1";
 pub const SAMPLE: &str = "sample.wav";
+pub const CONSENT: &str = "consent.wav";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -36,6 +37,9 @@ pub struct Consent {
     pub accepted_at: u64,
     #[serde(default)]
     pub revoked_at: Option<u64>,
+    /// When the permission was recorded out loud, if it was.
+    #[serde(default)]
+    pub recorded_at: Option<u64>,
 }
 
 impl Consent {
@@ -52,6 +56,7 @@ impl Consent {
             declared_authorisation: false,
             accepted_at,
             revoked_at: None,
+            recorded_at: None,
         }
     }
 
@@ -68,6 +73,7 @@ impl Consent {
             declared_authorisation: true,
             accepted_at,
             revoked_at: None,
+            recorded_at: None,
         }
     }
 
@@ -242,6 +248,41 @@ impl Store {
         Ok(profile)
     }
 
+    /// The permission read out loud: a second clip beside the sample, so the
+    /// words behind "I have this speaker's permission" are on record too.
+    pub fn save_consent(&self, id: &str, bytes: &[u8], at: u64) -> Result<Profile, VoiceError> {
+        let folder = self.folder(id)?;
+        if !folder.is_dir() {
+            return Err(VoiceError::NotFound(id.to_string()));
+        }
+        let mut profile = read(&folder)?;
+        if !profile.usable() {
+            return Err(VoiceError::Revoked(id.to_string()));
+        }
+        let stored = if profile.encrypted {
+            crypto::seal(bytes).map_err(|error| VoiceError::Crypto(error.to_string()))?
+        } else {
+            bytes.to_vec()
+        };
+        fs::write(folder.join(CONSENT), stored)?;
+        profile.consent.recorded_at = Some(at);
+        write(&folder, &profile)?;
+        self.record_artefact(id, CONSENT)
+    }
+
+    pub fn consent(&self, id: &str) -> Result<Vec<u8>, VoiceError> {
+        let folder = self.folder(id)?;
+        let path = folder.join(CONSENT);
+        if !path.is_file() {
+            return Err(VoiceError::NotFound(id.to_string()));
+        }
+        let stored = fs::read(path)?;
+        if read(&folder)?.encrypted {
+            return crypto::open(&stored).map_err(|error| VoiceError::Crypto(error.to_string()));
+        }
+        Ok(stored)
+    }
+
     pub fn save_sample(&self, id: &str, bytes: &[u8]) -> Result<Profile, VoiceError> {
         let folder = self.folder(id)?;
         if !folder.is_dir() {
@@ -308,6 +349,10 @@ impl Store {
             fs::remove_file(&sample)?;
         }
         profile.artefacts.retain(|artefact| artefact != SAMPLE);
+        let consent = folder.join(CONSENT);
+        if consent.is_file() {
+            fs::remove_file(&consent)?;
+        }
         write(&folder, &profile)?;
         Ok(profile)
     }

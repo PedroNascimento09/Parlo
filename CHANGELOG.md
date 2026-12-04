@@ -13,6 +13,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The Cloning tab opens with the three steps of a first run when no weights are
   here, and `Cancel the download` stops the packages install as well as the
   weights.
+- A long reference is cut where the talking is: the page may send up to ninety
+  seconds and Parlo keeps the thirty with the most speech, instead of the first
+  thirty whatever they hold.
+- A third party's voice can keep the permission read out loud, as a wav beside
+  the sample with the date on the profile (`POST /voice/consent`).
+- A clone can be read at `0.85` or `1.15` of its pace, each take keeps the speed
+  it was made with, and `Read again` repeats it with that voice, script and
+  speed.
+- Each take carries the numbers of its audio (peak, clipped share, silence
+  share) and the Cloning tab prints them under the player, with a word when the
+  clip is clipped or mostly silence.
 - A weights download can be stopped from the Cloning tab and started again; the
   bytes already here survive the folder being set aside, so the next attempt
   resumes from them instead of starting over.
