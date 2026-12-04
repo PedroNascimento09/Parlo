@@ -86,6 +86,10 @@ pub(crate) fn doctor() -> Result<(), String> {
         crate::inference::built(),
     );
     println!("  {} ({})", choice.backend, choice.reason);
+    println!(
+        "  speech gate: {} (the engine falls back to the volume gate and says why when the model is missing)",
+        stored.vad
+    );
     println!();
     println!("synthesis devices");
     for line in synthesis_device_lines(&report, &config::load()) {

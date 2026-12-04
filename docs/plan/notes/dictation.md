@@ -182,6 +182,29 @@ Reference read: `backend/services/dictation_cleanup.py`,
   been seen on this machine, and a control that hides behind the person's own
   windows stays unread.
 
+- Speech is cut to the words before recognition, added on 4 December 2026.
+  `engines/cascade/parlo_cascade/vad.py` holds three gates behind one `trim`:
+  `silero` (512-sample frames, 64 of context, recurrent state, threshold 0.5,
+  utterances closer than 320 ms joined, the longest one kept, 128 ms of pad),
+  `energy` (the volume trim this code already had, moved there) and `off`. The
+  engine builds the gate once, on the first transcription, and prints one line:
+  `vad: silero, reading silero_vad_v6.onnx`, or `vad: energy, because ...` when
+  the model is missing, does not load, or the mode is unknown. The model is
+  looked up in `PARLO_VAD_MODEL`, then the models folder, then inside
+  `faster-whisper`. The setting is `vad` in the config, `parlo config --vad`,
+  `POST /settings` and Settings › Speech detection, and the binary hands it over
+  as `PARLO_CASCADE_VAD`.
+
+  Seen here: a 5.98 s clip (1.5 s silence, 2.98 s speech, 1.5 s silence) kept
+  3.01 s through Silero and 3.20 s through the volume gate; silence scores under
+  the threshold on every frame; `POST /dictate` returned the sentence in 575 ms
+  with `vad: silero` in the log; with the model pointed at a missing file the
+  same dictation came back with `vad: energy, because the silero model ... did
+  not load` and the words intact; switching to `energy` in `POST /settings`
+  rebuilt the engine and the next dictation logged `vad: energy` without a
+  restart. Fifteen tests in `tests/test_vad.py` cover the span, the joining, the
+  three fallbacks and a real model on silence.
+
 ## Open questions
 
 - Whether a second dictation model may be demoted after a silent decode, and

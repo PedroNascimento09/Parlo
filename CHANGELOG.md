@@ -10,6 +10,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A dictation is cut to the words before it is read. `vad` picks what cuts it:
+  `silero` runs the speech model (Settings › Speech detection, `parlo config
+  --vad` or `POST /settings`), `energy` keeps the volume trim that was there,
+  and `off` reads everything. A missing or damaged model falls back to the
+  volume trim with one line saying why, so nothing that works today stops
+  working. Seen here: silence around a sentence was dropped, a dictation came
+  back word for word with `vad: silero` in the log, and pointing the model at a
+  missing file fell back to `vad: energy` with the reason.
+
 - Speech recognition picks its backend instead of assuming the processor.
   `inference` (`auto`, `cuda`, `directml`, `vulkan`, `cpu`, under Settings ›
   Read speech on) and the cards the machine reports decide it once at start, `parlo doctor` prints the choice with

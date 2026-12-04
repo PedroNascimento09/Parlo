@@ -63,6 +63,9 @@ pub struct Config {
     /// or `cpu`.
     #[serde(default = "default_inference")]
     pub inference: String,
+    /// What decides where speech starts and ends: `silero`, `energy` or `off`.
+    #[serde(default = "default_vad")]
+    pub vad: String,
     pub engine_devices: BTreeMap<String, String>,
     pub unload: u32,
     /// Seconds of one block in a long recording; 0 keeps it in one piece.
@@ -227,6 +230,7 @@ impl Default for Config {
             device: None,
             compute: "auto".to_string(),
             inference: default_inference(),
+            vad: default_vad(),
             engine_devices: BTreeMap::new(),
             unload: 30,
             chunk: default_chunk(),
@@ -247,6 +251,10 @@ fn default_chunk() -> u32 {
 
 fn default_inference() -> String {
     "auto".to_string()
+}
+
+fn default_vad() -> String {
+    "silero".to_string()
 }
 
 impl Config {

@@ -68,6 +68,41 @@ run on a real card. This machine's Radeon is listed by Windows and no installed
 runtime reports it usable, so no CUDA or DirectML run has carried real audio
 here.
 
+## Speech detection
+
+A recording is cut to the words before it reaches the recogniser. `vad` picks
+what does the cutting: `silero` (the default) runs the Silero model,
+`energy` cuts by volume, which is what Parlo always did, and `off` reads the
+whole recording. Settings › Speech detection, `parlo config --vad
+silero|energy|off` and `vad` in `POST /settings` are the three ways in; the
+binary hands the choice to the engine as `PARLO_CASCADE_VAD`, which the engine
+also reads on its own. Changing it rebuilds the engine on the spot, so no
+restart is needed.
+
+The Silero gate reads 512-sample frames with 64 samples of context and the
+recurrent state the model expects, scores each frame, joins utterances
+separated by less than 320 ms, keeps the longest one and pads it by 128 ms on
+each side. The model comes from `PARLO_VAD_MODEL`, then
+`<models>/silero_vad.onnx`, then the copy that `faster-whisper` ships.
+
+When the model is not there, does not load, or the mode is not one of the
+three, the volume gate takes over and one line on the error stream says why
+(`vad: energy, because the silero model ... did not load: ...`). A recording
+is never lost to a missing model.
+
+Measured here on a 5.98 s clip built as 1.5 s of silence, 2.98 s of speech and
+1.5 s of silence: the Silero gate kept 3.01 s and the volume gate 3.20 s, so
+both drop the silence and land 6% apart; silence alone scores below the 0.5
+threshold on every frame. A dictation through `POST /dictate` returned `The 8
+o'clock train leaves from platform 3.` in 575 ms with `vad: silero, reading
+silero_vad_v6.onnx` in the log, and with `PARLO_VAD_MODEL` pointing at a file
+that does not exist the same dictation came back with `vad: energy, because
+the silero model missing-silero.onnx did not load: ... File doesn't exist`.
+Fifteen tests in `engines/cascade/tests/test_vad.py` cover the span, the gap
+joining, the fallbacks and a real model on silence. Not measured: no recording
+with music behind the voice was available here, so the plan's "2% apart with
+background music" is still open.
+
 ## Speech synthesis engines
 
 Speech synthesis is the fourth stage of the cascade and has its own engines, each one a separate process with its own licence:

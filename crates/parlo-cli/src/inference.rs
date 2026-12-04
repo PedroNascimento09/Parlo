@@ -185,6 +185,7 @@ pub fn choose(stt: &str, report: &Report, wanted: Option<&str>, supports: Suppor
 
 pub fn configure(stt: &str) -> Result<Choice, String> {
     crate::config::check_stt(stt)?;
+    crate::vad::configure()?;
     let stored = crate::config::load();
     let choice = choose(stt, &devices::detect(), Some(&stored.inference), built());
     let before = std::env::var("PARLO_CASCADE_DEVICE").ok();

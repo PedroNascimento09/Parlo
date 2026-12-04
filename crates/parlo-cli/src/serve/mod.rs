@@ -108,6 +108,8 @@ struct Settings {
     #[serde(default)]
     inference: Option<String>,
     #[serde(default)]
+    vad: Option<String>,
+    #[serde(default)]
     engine_devices: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
     channel: Option<String>,

@@ -255,6 +255,22 @@ impl Session {
         Ok(())
     }
 
+    pub(super) fn restart(&self) -> Result<(), String> {
+        let chosen = self.chosen();
+        let engine = chosen.engine.clone();
+        let stt = chosen.stt.clone();
+        let from = chosen.from.clone();
+        let to = chosen.to.clone();
+        drop(chosen);
+        let mut pipeline = self.pipeline();
+        *pipeline = build(&from, &to, &engine, &stt)?;
+        drop(pipeline);
+        if let Ok(mut target) = self.target.lock() {
+            *target = None;
+        }
+        Ok(())
+    }
+
     pub(super) fn capture_target(&self) -> Result<(), String> {
         let mut stored = self
             .target
@@ -609,7 +625,7 @@ impl Session {
         let languages = serde_json::to_string(&stored.preferred_languages())
             .unwrap_or_else(|_| "[]".to_string());
         format!(
-            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"inference\":\"{}\",\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages}}}",
+            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"inference\":\"{}\",\"vad\":\"{}\",\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages}}}",
             json_string(&chosen.engine),
             json_string(&chosen.stt),
             json_string(&chosen.from),
@@ -632,6 +648,7 @@ impl Session {
             stored.sound_volume,
             json_string(&stored.compute),
             json_string(&stored.inference),
+            json_string(&stored.vad),
             json_string(&stored.update_channel),
             stored.share,
             json_string(&stored.share_pin),

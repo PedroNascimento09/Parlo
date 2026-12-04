@@ -98,6 +98,7 @@ mod tests {
             device: Some(2),
             compute: "auto".to_string(),
             inference: "auto".to_string(),
+            vad: "silero".to_string(),
             engine_devices: Default::default(),
             unload: 15,
             chunk: 10,

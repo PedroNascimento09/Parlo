@@ -167,6 +167,8 @@ class SilenceGateTest(unittest.TestCase):
         engine = CascadeEngine.__new__(CascadeEngine)
         engine._ready = True
         engine.trim = True
+        engine.vad_mode = "energy"
+        engine._gate = None
         engine.glossary = {}
 
         def refuse():

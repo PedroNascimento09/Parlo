@@ -12,12 +12,9 @@ from .intelligence import Intelligence, config_path, settings_from_config
 from .models import models_dir
 from .streaming import StreamingSession, TextEvent
 from .tts import PiperVoice, VoiceUnavailable
+from .vad import announce, energy_trim, gate_from_environment
 
 SAMPLE_RATE = 16_000
-TRIM_FRAME = 320
-TRIM_FLOOR = 10 ** (-50 / 20)
-TRIM_RELATIVE = 10 ** (-30 / 20)
-TRIM_MARGIN_SECONDS = 0.25
 MIN_SEGMENT_SECONDS = 2.5
 SILENCE_RMS = 0.01
 SILENCE_HOLD_SECONDS = 0.45
@@ -138,27 +135,7 @@ def rms(samples) -> float:
 
 
 def trim_silence(samples):
-    import numpy as np
-
-    values = np.asarray(samples, dtype="float32")
-    count = values.size // TRIM_FRAME
-    if count < 8:
-        return values
-    frames = values[: count * TRIM_FRAME].reshape(count, TRIM_FRAME)
-    energy = np.sqrt(np.mean(frames * frames, axis=1))
-    peak = float(energy.max())
-    if peak <= 0.0:
-        return values
-    floor = max(TRIM_FLOOR, peak * TRIM_RELATIVE)
-    voiced = np.nonzero(energy > floor)[0]
-    if voiced.size == 0:
-        return values
-    margin = max(int(TRIM_MARGIN_SECONDS * SAMPLE_RATE / TRIM_FRAME), 1)
-    start = max(int(voiced[0]) - margin, 0) * TRIM_FRAME
-    end = min((int(voiced[-1]) + 1 + margin) * TRIM_FRAME, values.size)
-    if start == 0 and end >= values.size:
-        return values
-    return values[start:end]
+    return energy_trim(samples)
 
 
 def load_glossary(path: Path) -> dict[str, str]:
@@ -223,6 +200,9 @@ class CascadeEngine:
         self.dictate = os.environ.get("PARLO_CASCADE_DICTATE") == "1"
         self.clean_mode = os.environ.get("PARLO_CASCADE_CLEAN", "light").lower()
         self.trim = os.environ.get("PARLO_CASCADE_TRIM", "1") != "0"
+        self.vad_mode = os.environ.get("PARLO_CASCADE_VAD", "silero").strip().lower()
+        self.vad_note = ""
+        self._gate = None
         if self.clean_mode not in CLEAN_MODES:
             raise ValueError(
                 f"unknown cleanup mode {self.clean_mode}, expected {CLEAN_MODES}"
@@ -724,12 +704,18 @@ class CascadeEngine:
             self._tts = PiperVoice(self.voice_path)
         return self._tts
 
+    def _voice_gate(self):
+        if self._gate is None:
+            wanted = self.vad_mode if self.trim else "off"
+            self._gate, self.vad_note = gate_from_environment(wanted)
+            announce(self._gate, self.vad_note)
+        return self._gate
+
     def _transcribe(self, samples) -> str:
         import numpy as np
 
         samples = np.asarray(samples, dtype="float32")
-        if self.trim:
-            samples = trim_silence(samples)
+        samples = self._voice_gate().trim(samples)
         if rms(samples) < SILENCE_RMS:
             return ""
         model = self._load_stt()

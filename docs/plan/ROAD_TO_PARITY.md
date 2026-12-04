@@ -734,6 +734,26 @@ override, and a real dictation read on the processor with `inference: cpu for
 parakeet because ...` in the log. Not seen: a run on a real card, because this
 machine's Radeon is listed by Windows and no installed runtime reports it usable.
 
+Speech detection is chosen and says what it did, done on 4 December 2026.
+`engines/cascade/parlo_cascade/vad.py` holds the Silero gate (512-sample frames
+with 64 of context, recurrent state, threshold 0.5, gaps under 320 ms joined,
+longest utterance kept, 128 ms pad), the volume gate that was already there and
+an off switch, behind one `trim`. The engine opens it once, on the first
+transcription, and prints one line: `vad: silero, reading
+silero_vad_v6.onnx` or `vad: energy, because ...`. The model is found in
+`PARLO_VAD_MODEL`, the models folder or inside `faster-whisper`; a missing,
+damaged or unknown gate falls back to the volume trim and the words still come
+back. `vad` is in the config, `parlo config --vad`, `POST /settings` and
+Settings › Speech detection, and a change rebuilds the engine instead of
+waiting for a restart. Seen here: a 5.98 s clip with 1.5 s of silence on each
+side kept 3.01 s through Silero and 3.20 s through the volume gate, a dictation
+through `POST /dictate` returned the sentence with `vad: silero` in the log,
+the same dictation fell back to `vad: energy` with the reason when the model
+path did not exist, and switching to `energy` in the app answered the next
+dictation with `vad: energy`. Fifteen tests in `engines/cascade/tests/test_vad.py`
+hold the span, the joining and every fallback. Still open: the 2% difference
+with background music the plan asks for, because no such recording exists here.
+
 Done on 4 December 2026 for a recording instead of a microphone: Home
 carries a drop card that takes an audio or video file, dropped on it or picked
 from disk, decodes it in the page to 16 kHz mono, sends it through the same

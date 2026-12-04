@@ -91,6 +91,7 @@ mod summary;
 mod synth;
 mod translate;
 mod update;
+mod vad;
 mod voice;
 mod voicefile;
 mod watch;

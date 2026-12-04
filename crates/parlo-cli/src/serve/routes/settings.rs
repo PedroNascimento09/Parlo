@@ -372,6 +372,8 @@ fn handle(
             }
         }
 
+        let mut engine_settings_changed = false;
+
         if let Some(inference) = requested.inference.as_deref() {
             let wanted = match crate::inference::check(inference) {
                 Ok(value) => value,
@@ -385,7 +387,33 @@ fn handle(
                 }
             };
             let mut config = crate::config::load();
+            engine_settings_changed = config.inference != wanted;
             config.inference = wanted;
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
+        if let Some(vad) = requested.vad.as_deref() {
+            let wanted = match crate::vad::check(vad) {
+                Ok(value) => value,
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "400 Bad Request",
+                        &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                    )
+                    .map(|()| Flow::Serve)
+                }
+            };
+            let mut config = crate::config::load();
+            engine_settings_changed |= config.vad != wanted;
+            config.vad = wanted;
             if let Err(error) = crate::config::save(&config) {
                 return respond_json(
                     stream,
@@ -567,6 +595,7 @@ fn handle(
             && requested.manage_memory.is_none()
             && requested.compute.is_none()
             && requested.inference.is_none()
+            && requested.vad.is_none()
             && requested.engine_devices.is_none()
             && requested.channel.is_none()
             && requested.share.is_none()
@@ -636,6 +665,16 @@ fn handle(
             .map(|()| Flow::Serve);
         }
 
+        if engine_settings_changed {
+            if let Err(error) = session.restart() {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
         {
             let engine_id = session.pipeline().engine_id().to_string();
             let chosen = session.chosen();
