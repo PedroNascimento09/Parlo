@@ -1513,5 +1513,6 @@
   "text.Speaker": "Puhuja",
   "text.Pace": "Tahti",
   "text.The render stopped before it finished.": "Renderointi pysähtyi ennen valmistumista.",
-  "text.The finished render is missing its file.": "Valmiin renderöinnin tiedosto puuttuu."
+  "text.The finished render is missing its file.": "Valmiin renderöinnin tiedosto puuttuu.",
+  "text.Keep at most": "Säilytä enintään"
 }

@@ -1513,5 +1513,6 @@
   "text.Speaker": "Talare",
   "text.Pace": "Tempo",
   "text.The render stopped before it finished.": "Renderningen stannade innan den blev klar.",
-  "text.The finished render is missing its file.": "Den färdiga renderingens fil saknas."
+  "text.The finished render is missing its file.": "Den färdiga renderingens fil saknas.",
+  "text.Keep at most": "Behåll högst"
 }

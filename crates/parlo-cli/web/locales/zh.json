@@ -1513,5 +1513,6 @@
   "text.Speaker": "说话人",
   "text.Pace": "语速",
   "text.The render stopped before it finished.": "渲染在完成前停止。",
-  "text.The finished render is missing its file.": "缺少已完成渲染的文件。"
+  "text.The finished render is missing its file.": "缺少已完成渲染的文件。",
+  "text.Keep at most": "最多保留"
 }

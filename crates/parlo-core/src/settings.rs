@@ -31,6 +31,10 @@ pub struct Config {
     pub undo: String,
     pub name: String,
     pub history_days: u32,
+    /// How many dictations to keep at most; 0 keeps every one still in
+    /// `history_days`.
+    #[serde(default)]
+    pub history_keep: u32,
     pub port: u16,
     pub update_channel: String,
     pub share: bool,
@@ -186,6 +190,7 @@ impl Default for Config {
             undo: DEFAULT_UNDO.to_string(),
             name: String::new(),
             history_days: 0,
+            history_keep: 0,
             port: 8787,
             update_channel: "stable".to_string(),
             share: false,

@@ -1513,5 +1513,6 @@
   "text.Speaker": "Konuşmacı",
   "text.Pace": "Hız",
   "text.The render stopped before it finished.": "İşleme bitmeden durdu.",
-  "text.The finished render is missing its file.": "Tamamlanan işlemenin dosyası eksik."
+  "text.The finished render is missing its file.": "Tamamlanan işlemenin dosyası eksik.",
+  "text.Keep at most": "En fazla sakla"
 }

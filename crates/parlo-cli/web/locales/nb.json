@@ -1513,5 +1513,6 @@
   "text.Speaker": "Taler",
   "text.Pace": "Tempo",
   "text.The render stopped before it finished.": "Rendereringen stoppet før den ble ferdig.",
-  "text.The finished render is missing its file.": "Den ferdige rendereringens fil mangler."
+  "text.The finished render is missing its file.": "Den ferdige rendereringens fil mangler.",
+  "text.Keep at most": "Behold høyst"
 }

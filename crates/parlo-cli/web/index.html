@@ -483,6 +483,10 @@ try {
           <option value="365" data-i18n="text.One year">One year</option>
         </select>
       </label>
+      <label class="field" for="history-keep">
+        <span class="field-label" data-i18n="text.Keep at most">Keep at most</span>
+        <input id="history-keep" class="field-input" type="number" min="0" max="10000" step="50" value="0">
+      </label>
       <button id="retention-check" class="swap" type="button" data-i18n="text.Check older meetings">Check older meetings</button>
       <p class="settings-note field-wide" id="retention-note" aria-live="polite"></p>
     </div>

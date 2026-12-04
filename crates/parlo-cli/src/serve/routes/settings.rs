@@ -223,6 +223,28 @@ fn handle(
             let _ = crate::history::prune(days);
         }
 
+        if let Some(keep) = requested.history_keep {
+            if keep > 10_000 {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    "{\"error\":\"the history keeps at most ten thousand dictations\"}",
+                )
+                .map(|()| Flow::Serve);
+            }
+            let mut config = crate::config::load();
+            config.history_keep = keep;
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+            let _ = crate::history::keep(keep);
+        }
+
         if let Some(name) = requested.name {
             let cleaned = name.split_whitespace().collect::<Vec<_>>().join(" ");
             if cleaned.chars().count() > 40 {

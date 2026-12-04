@@ -71,7 +71,9 @@ pub fn append(entry: &Entry) -> Result<(), String> {
         return Ok(());
     }
     let _writing = writing();
-    let _ = prune_at(&path(), crate::config::load().history_days, now_seconds());
+    let config = crate::config::load();
+    let _ = prune_at(&path(), config.history_days, now_seconds());
+    let _ = keep_at(&path(), config.history_keep);
     append_to(&path(), entry)
 }
 
@@ -82,6 +84,12 @@ pub fn export(days: u32) -> Result<String, String> {
         entries.retain(|entry| entry.at >= cutoff);
     }
     Ok(markdown(&entries))
+}
+
+/// Trims the oldest dictations until `count` are left; 0 means no limit.
+pub fn keep(count: u32) -> Result<usize, String> {
+    let _writing = writing();
+    keep_at(&path(), count)
 }
 
 pub fn prune(days: u32) -> Result<usize, String> {
@@ -123,6 +131,23 @@ fn prune_at(path: &Path, days: u32, now: u64) -> Result<usize, String> {
         write_entries(path, &entries)?;
     }
     Ok(removed)
+}
+
+fn keep_at(path: &Path, count: u32) -> Result<usize, String> {
+    if count == 0 {
+        return Ok(0);
+    }
+    let mut entries = entries_at(path);
+    let keep = count as usize;
+    if entries.len() <= keep {
+        return Ok(0);
+    }
+    let before = entries.len();
+    // `entries_at` is oldest first: the newest are the ones worth keeping.
+    let start = before - keep;
+    entries.drain(..start);
+    write_entries(path, &entries)?;
+    Ok(before - keep)
 }
 
 fn now_seconds() -> u64 {

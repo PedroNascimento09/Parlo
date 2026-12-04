@@ -1513,5 +1513,6 @@
   "text.Speaker": "Mówca",
   "text.Pace": "Tempo",
   "text.The render stopped before it finished.": "Renderowanie zatrzymało się przed końcem.",
-  "text.The finished render is missing its file.": "Brakuje pliku gotowego renderu."
+  "text.The finished render is missing its file.": "Brakuje pliku gotowego renderu.",
+  "text.Keep at most": "Zachowaj najwyżej"
 }

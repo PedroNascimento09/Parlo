@@ -10,6 +10,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The history can be capped by count as well as by days: `history_keep` in the
+  settings keeps the newest N dictations and drops the oldest as you dictate,
+  and `Keep at most` sits beside `Keep for` in the history tools.
 - The Cloning tab opens with the three steps of a first run when no weights are
   here, and `Cancel the download` stops the packages install as well as the
   weights.

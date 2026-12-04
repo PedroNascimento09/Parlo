@@ -9687,6 +9687,45 @@ if (historyExport) {
   });
 }
 
+const historyKeep = document.getElementById("history-keep");
+if (historyKeep) {
+  const note = document.getElementById("history-note");
+  fetch("/settings", {
+    cache: "no-store",
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((settings) => {
+      if (settings) {
+        historyKeep.value = String(settings.history_keep || 0);
+      }
+    })
+    .catch(() => {});
+  historyKeep.addEventListener("change", async () => {
+    const keep = Number(historyKeep.value) || 0;
+    try {
+      const response = await fetch("/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ history_keep: keep }),
+      });
+      const detail = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(detail.error || "That could not be saved.");
+      }
+      if (note) {
+        note.textContent = keep
+          ? "The newest " + keep + " dictations are kept; older ones fall off as you dictate."
+          : "There is no limit by count: only the days above remove dictations.";
+      }
+    } catch (failure) {
+      if (note) {
+        note.textContent = failure.message || "That could not be saved.";
+      }
+    }
+  });
+}
+
 if (historyDays) {
   const note = document.getElementById("history-note");
   fetch("/settings", {

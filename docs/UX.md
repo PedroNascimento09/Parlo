@@ -15,7 +15,7 @@ Facts, read from the repository, not remembered.
 | Island | `crates/parlo-cli/web/island.html` | Separate window, opens the microphone on the shortcut, writes the recognised words into the field live while you speak and the final sentence when you stop; posts the WAV to `/dictate` and the text to `/insert` |
 | Tray | `crates/parlo-app/src/presence.rs` | Dictate, Live and Captions above a separator, Home, Library, Meetings, Voice and Settings below it, Quit last; a left click toggles the island |
 | Capture and insertion | `crates/parlo-cli/src/serve/`, `insert.rs` | Types into the window captured on the shortcut only while that window is still in front, on Windows, X11 and macOS; when the target moved, the text goes to the clipboard and the island says so |
-| History | `crates/parlo-cli/src/history.rs` | Append-only JSONL, 200 entries, fields `at`, `text`, `translation`, `from`, `to`, `app`, `mode` |
+| History | `crates/parlo-cli/src/history.rs` | Append-only JSONL, 200 entries unless `history_keep` asks for a smaller cap (`0` keeps the 200), fields `at`, `text`, `translation`, `from`, `to`, `app`, `mode` |
 
 ### What is wrong with it
 

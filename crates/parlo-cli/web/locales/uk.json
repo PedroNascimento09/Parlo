@@ -1513,5 +1513,6 @@
   "text.Speaker": "Мовець",
   "text.Pace": "Темп",
   "text.The render stopped before it finished.": "Рендеринг зупинився, не дійшовши до кінця.",
-  "text.The finished render is missing its file.": "Немає файлу готового рендеру."
+  "text.The finished render is missing its file.": "Немає файлу готового рендеру.",
+  "text.Keep at most": "Зберігати не більше"
 }

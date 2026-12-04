@@ -1513,5 +1513,6 @@
   "text.Speaker": "화자",
   "text.Pace": "속도",
   "text.The render stopped before it finished.": "렌더링이 끝나기 전에 멈췄습니다.",
-  "text.The finished render is missing its file.": "완료된 렌더링 파일이 없습니다."
+  "text.The finished render is missing its file.": "완료된 렌더링 파일이 없습니다.",
+  "text.Keep at most": "최대 보관"
 }

@@ -1513,5 +1513,6 @@
   "text.Speaker": "Mluvčí",
   "text.Pace": "Tempo",
   "text.The render stopped before it finished.": "Vykreslování se zastavilo před dokončením.",
-  "text.The finished render is missing its file.": "Chybí soubor hotového vykreslení."
+  "text.The finished render is missing its file.": "Chybí soubor hotového vykreslení.",
+  "text.Keep at most": "Ponechat nejvýše"
 }
