@@ -1547,5 +1547,16 @@
   "island.gap": "Компьютер спал; сказанное до этого сохранено, микрофон возвращается.",
   "island.micGone": "Микрофона {name} нет, поэтому Parlo использует стандартный.",
   "text.What changed": "Что изменилось",
-  "text.Got it": "Понятно"
+  "text.Got it": "Понятно",
+  "home.setup.title": "Настройте Parlo",
+  "home.setup.model": "Скачайте модель диктовки",
+  "home.setup.modelNote": "Parlo нужна одна загрузка, прежде чем записывать сказанное.",
+  "home.setup.mic": "Дайте Parlo услышать вас",
+  "home.setup.micNote": "Скажите несколько слов и проверьте, двигается ли полоса.",
+  "home.setup.first": "Продиктуйте первое предложение",
+  "home.setup.firstNote": "Удерживайте сочетание, говорите и отпустите. Слова появятся у курсора.",
+  "home.setup.download": "Скачать",
+  "home.setup.check": "Проверить",
+  "home.setup.hide": "Скрыть",
+  "home.setup.done": "Готово"
 }

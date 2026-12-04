@@ -4254,12 +4254,71 @@ kbd {
 }
 
 .home-panel,
-.home-recent {
+.home-recent,
+.home-setup {
   padding: 22px 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
+}
+
+.home-setup {
+  display: grid;
+  gap: 12px;
+}
+
+.home-setup-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-setup-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-setup-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--accent-ink);
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.home-setup-item[data-done="true"] .home-setup-mark {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.home-setup-item[data-done="true"] .home-setup-mark::before {
+  content: "\2713";
+}
+
+.home-setup-text {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 18ch;
+  min-width: 0;
+}
+
+.home-setup-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.home-setup-item[data-done="true"] .home-setup-note {
+  text-decoration: line-through;
 }
 
 .home-label {

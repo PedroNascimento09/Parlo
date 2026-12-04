@@ -220,6 +220,7 @@ let homeMicFrame = null;
 let homeMicAnalyser = null;
 let homeMicLevels = null;
 let homeMicTimer = null;
+let homeRecogniser = false;
 let savedSettings = { from: "pt", to: "en", stt: "parakeet" };
 let currentShortcut = "Ctrl+Alt+D";
 let settingsBusy = false;
@@ -1811,6 +1812,8 @@ function describeHomeModels(state) {
     const recogniser = (state.models || []).find(
       (model) => model.installed && model.kind === "recogniser",
     );
+    homeRecogniser = Boolean(recogniser);
+    paintSetup();
     homeModel.textContent = recogniser
       ? recogniser.name || recogniser.id
       : t("common.notInstalled", "not installed");
@@ -2073,6 +2076,57 @@ function paintHome() {
       homeRecentEmpty.hidden = entries.length > 0;
     }
   }
+  paintSetup();
+}
+
+const homeSetup = document.getElementById("home-setup");
+const homeSetupHide = document.getElementById("home-setup-hide");
+const setupMicCheck = document.getElementById("setup-mic-check");
+
+function paintSetup() {
+  if (!homeSetup) {
+    return;
+  }
+  const steps = [
+    ["setup-model", homeRecogniser],
+    ["setup-mic", localStorage.getItem("parlo.mic") === "ready"],
+    ["setup-first", historyEntries.length > 0],
+  ];
+  let done = 0;
+  for (const [id, ready] of steps) {
+    const row = document.getElementById(id);
+    if (!row) {
+      continue;
+    }
+    row.dataset.done = String(ready);
+    const action = row.querySelector(".setup-action");
+    if (action) {
+      action.hidden = ready;
+    }
+    const state = row.querySelector("[data-state]");
+    if (state) {
+      state.textContent = ready ? t("home.setup.done", "Done") : "";
+    }
+    if (ready) {
+      done += 1;
+    }
+  }
+  const seen = localStorage.getItem("parlo.setup") === "done";
+  homeSetup.hidden = seen || done === steps.length;
+  if (done === steps.length && !seen) {
+    remember("parlo.setup", "done");
+  }
+}
+
+if (homeSetupHide) {
+  homeSetupHide.addEventListener("click", () => {
+    remember("parlo.setup", "done");
+    homeSetup.hidden = true;
+  });
+}
+
+if (setupMicCheck && homeMicCheck) {
+  setupMicCheck.addEventListener("click", () => homeMicCheck.click());
 }
 
 const homeDrop = document.getElementById("home-drop");
@@ -9438,6 +9492,7 @@ if (homeMicCheck) {
       if (homeMic) {
         homeMic.textContent = statusWord("ready");
       }
+      paintSetup();
       homeMicNote.textContent = t("gate.microphone.ok", "The microphone works. Tap Continue when you are ready.");
       homeMicCheck.textContent = t("gate.dictate.stop", "Stop");
       homeMicTimer = setTimeout(() => {

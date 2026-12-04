@@ -1547,5 +1547,16 @@
   "island.gap": "Bilgisayar uyudu; şimdiye kadarki sözcükler saklandı ve mikrofon geri geliyor.",
   "island.micGone": "{name} mikrofonu yok, Parlo varsayılanı kullanıyor.",
   "text.What changed": "Neler değişti",
-  "text.Got it": "Anladım"
+  "text.Got it": "Anladım",
+  "home.setup.title": "Parlo'yu hazırla",
+  "home.setup.model": "Dikte modelini indir",
+  "home.setup.modelNote": "Parlo söylediklerinizi yazmadan önce bir indirme gerekir.",
+  "home.setup.mic": "Parlo sizi duysun",
+  "home.setup.micNote": "Birkaç kelime söyleyin ve çubuğun hareket ettiğini görün.",
+  "home.setup.first": "İlk cümlenizi dikte edin",
+  "home.setup.firstNote": "Kısayolu basılı tutun, konuşun ve bırakın. Kelimeler imlece gelir.",
+  "home.setup.download": "İndir",
+  "home.setup.check": "Denetle",
+  "home.setup.hide": "Gizle",
+  "home.setup.done": "Tamam"
 }

@@ -1547,5 +1547,16 @@
   "island.gap": "Calculatorul a dormit; cuvintele de până acum au fost păstrate și microfonul revine.",
   "island.micGone": "Microfonul {name} nu este aici, așa că Parlo îl folosește pe cel implicit.",
   "text.What changed": "Ce s-a schimbat",
-  "text.Got it": "Am înțeles"
+  "text.Got it": "Am înțeles",
+  "home.setup.title": "Pregătește Parlo",
+  "home.setup.model": "Descarcă modelul de dictare",
+  "home.setup.modelNote": "Parlo are nevoie de o descărcare înainte să scrie ce spui.",
+  "home.setup.mic": "Lasă Parlo să te audă",
+  "home.setup.micNote": "Spune câteva cuvinte și verifică dacă bara se mișcă.",
+  "home.setup.first": "Dictează prima propoziție",
+  "home.setup.firstNote": "Ține scurtătura, vorbește și dă drumul. Cuvintele apar la cursor.",
+  "home.setup.download": "Descarcă",
+  "home.setup.check": "Verifică",
+  "home.setup.hide": "Ascunde",
+  "home.setup.done": "Gata"
 }

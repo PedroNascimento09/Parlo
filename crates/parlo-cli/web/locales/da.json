@@ -1547,5 +1547,16 @@
   "island.gap": "Computeren sov; ordene indtil nu er gemt, og mikrofonen kommer tilbage.",
   "island.micGone": "Mikrofonen {name} er ikke her, så Parlo bruger standarden.",
   "text.What changed": "Hvad er ændret",
-  "text.Got it": "Forstået"
+  "text.Got it": "Forstået",
+  "home.setup.title": "Sæt Parlo op",
+  "home.setup.model": "Hent dikteringsmodellen",
+  "home.setup.modelNote": "Parlo skal bruge én download, før den kan skrive, hvad du siger.",
+  "home.setup.mic": "Lad Parlo høre dig",
+  "home.setup.micNote": "Sig et par ord, og se at bjælken bevæger sig.",
+  "home.setup.first": "Dikter din første sætning",
+  "home.setup.firstNote": "Hold genvejen, tal, og slip. Ordene lander ved markøren.",
+  "home.setup.download": "Hent",
+  "home.setup.check": "Tjek",
+  "home.setup.hide": "Skjul",
+  "home.setup.done": "Klar"
 }

@@ -1547,5 +1547,16 @@
   "island.gap": "Datorn sov; orden hittills sparades och mikrofonen kommer tillbaka.",
   "island.micGone": "Mikrofonen {name} finns inte, så Parlo använder standarden.",
   "text.What changed": "Vad som ändrats",
-  "text.Got it": "Uppfattat"
+  "text.Got it": "Uppfattat",
+  "home.setup.title": "Ställ in Parlo",
+  "home.setup.model": "Hämta dikteringsmodellen",
+  "home.setup.modelNote": "Parlo behöver en nedladdning innan den skriver det du säger.",
+  "home.setup.mic": "Låt Parlo höra dig",
+  "home.setup.micNote": "Säg några ord och kontrollera att stapeln rör sig.",
+  "home.setup.first": "Diktera din första mening",
+  "home.setup.firstNote": "Håll genvägen, tala och släpp. Orden hamnar vid markören.",
+  "home.setup.download": "Hämta",
+  "home.setup.check": "Kontrollera",
+  "home.setup.hide": "Dölj",
+  "home.setup.done": "Klart"
 }

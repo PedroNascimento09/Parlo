@@ -19,6 +19,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   update check, appear in the Updates section as a short list with a "Got it"
   button, and the dismissal is remembered so a launch stays quiet.
 
+- Home walks a new install through the first minutes. A "Get set up" card
+  lists the three things that make dictation work — the model download, a
+  microphone that hears you, and one dictated sentence — reads their real
+  state, points each one at the place that fixes it, ticks its own rows as
+  they are done, and stops showing itself once all three are done or the
+  person dismisses it.
+
 - A dictation can use a chosen microphone, and the microphone can stay open.
   The Microphone panel picks the device for the whole app, a program profile
   can name its own, and "Always listening" keeps one session open so each

@@ -1547,5 +1547,16 @@
   "island.gap": "The computer slept; the words so far were kept and the microphone is coming back.",
   "island.micGone": "The microphone {name} is not here, so Parlo uses the default one.",
   "text.What changed": "What changed",
-  "text.Got it": "Got it"
+  "text.Got it": "Got it",
+  "home.setup.title": "Get set up",
+  "home.setup.model": "Get the dictation model",
+  "home.setup.modelNote": "Parlo needs one download before it can write what you say.",
+  "home.setup.mic": "Let Parlo hear you",
+  "home.setup.micNote": "Say a few words and check that the bar moves.",
+  "home.setup.first": "Dictate your first sentence",
+  "home.setup.firstNote": "Hold the shortcut, speak, and let go. The words land at the cursor.",
+  "home.setup.download": "Download",
+  "home.setup.check": "Check",
+  "home.setup.hide": "Dismiss",
+  "home.setup.done": "Done"
 }

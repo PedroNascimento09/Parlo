@@ -1547,5 +1547,16 @@
   "island.gap": "L'ordinateur a dormi ; les mots déjà dits sont gardés et le micro revient.",
   "island.micGone": "Le micro {name} n'est pas là, Parlo prend celui par défaut.",
   "text.What changed": "Ce qui a changé",
-  "text.Got it": "Compris"
+  "text.Got it": "Compris",
+  "home.setup.title": "Préparez Parlo",
+  "home.setup.model": "Téléchargez le modèle de dictée",
+  "home.setup.modelNote": "Parlo a besoin d'un téléchargement avant d'écrire ce que vous dites.",
+  "home.setup.mic": "Laissez Parlo vous entendre",
+  "home.setup.micNote": "Dites quelques mots et vérifiez que la barre bouge.",
+  "home.setup.first": "Dictez votre première phrase",
+  "home.setup.firstNote": "Maintenez le raccourci, parlez, puis relâchez. Les mots arrivent au curseur.",
+  "home.setup.download": "Télécharger",
+  "home.setup.check": "Vérifier",
+  "home.setup.hide": "Masquer",
+  "home.setup.done": "Fait"
 }

@@ -1547,5 +1547,16 @@
   "island.gap": "Tietokone nukkui; tähänastiset sanat tallennettiin ja mikrofoni palaa.",
   "island.micGone": "Mikrofonia {name} ei ole, joten Parlo käyttää oletusta.",
   "text.What changed": "Mikä muuttui",
-  "text.Got it": "Selvä"
+  "text.Got it": "Selvä",
+  "home.setup.title": "Ota Parlo käyttöön",
+  "home.setup.model": "Lataa sanelumalli",
+  "home.setup.modelNote": "Parlo tarvitsee yhden latauksen ennen kuin se kirjoittaa sanomasi.",
+  "home.setup.mic": "Anna Parlon kuulla sinua",
+  "home.setup.micNote": "Sano muutama sana ja tarkista, että palkki liikkuu.",
+  "home.setup.first": "Sanele ensimmäinen lause",
+  "home.setup.firstNote": "Pidä pikakuvaketta, puhu ja päästä irti. Sanat tulevat kohdistimeen.",
+  "home.setup.download": "Lataa",
+  "home.setup.check": "Tarkista",
+  "home.setup.hide": "Piilota",
+  "home.setup.done": "Valmis"
 }

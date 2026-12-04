@@ -307,6 +307,28 @@ try {
       <h1 class="home-greeting" id="home-greeting">Hello again</h1>
       <p class="home-lede" data-i18n="home.lede">Say it once. Parlo writes it where the cursor is, and nothing leaves this computer.</p>
     </header>
+    <section class="home-setup" id="home-setup" aria-labelledby="home-setup-title" hidden>
+      <div class="home-recent-head">
+        <h2 class="home-label" id="home-setup-title" data-i18n="home.setup.title">Get set up</h2>
+        <button class="swap" id="home-setup-hide" type="button" data-i18n="home.setup.hide">Dismiss</button>
+      </div>
+      <ol class="home-setup-list">
+        <li class="home-setup-item" id="setup-model">
+          <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
+          <span class="home-setup-text"><strong data-i18n="home.setup.model">Get the dictation model</strong><span class="home-setup-note" data-i18n="home.setup.modelNote">Parlo needs one download before it can write what you say.</span></span>
+          <a class="home-link setup-action" href="#settings/models/library" data-i18n="home.setup.download">Download</a>
+        </li>
+        <li class="home-setup-item" id="setup-mic">
+          <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
+          <span class="home-setup-text"><strong data-i18n="home.setup.mic">Let Parlo hear you</strong><span class="home-setup-note" data-i18n="home.setup.micNote">Say a few words and check that the bar moves.</span></span>
+          <button class="swap setup-action" id="setup-mic-check" type="button" data-i18n="home.setup.check">Check</button>
+        </li>
+        <li class="home-setup-item" id="setup-first">
+          <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
+          <span class="home-setup-text"><strong data-i18n="home.setup.first">Dictate your first sentence</strong><span class="home-setup-note" data-i18n="home.setup.firstNote">Hold the shortcut, speak, and let go. The words land at the cursor.</span></span>
+        </li>
+      </ol>
+    </section>
     <a class="home-meeting" id="home-meeting" href="#meetings" hidden>
       <span class="meeting-live-dot" aria-hidden="true"></span>
       <span class="home-meeting-text" id="home-meeting-text"></span>

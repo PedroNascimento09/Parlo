@@ -1547,5 +1547,16 @@
   "island.gap": "电脑休眠过；此前的文字已保留，麦克风正在恢复。",
   "island.micGone": "找不到麦克风 {name}，Parlo 使用默认麦克风。",
   "text.What changed": "改动内容",
-  "text.Got it": "知道了"
+  "text.Got it": "知道了",
+  "home.setup.title": "设置 Parlo",
+  "home.setup.model": "获取听写模型",
+  "home.setup.modelNote": "Parlo 需要先下载一次，才能写出你说的话。",
+  "home.setup.mic": "让 Parlo 听见你",
+  "home.setup.micNote": "说几句话，确认条形有反应。",
+  "home.setup.first": "口述第一句话",
+  "home.setup.firstNote": "按住快捷键，说话，然后松开。文字会落在光标处。",
+  "home.setup.download": "下载",
+  "home.setup.check": "检查",
+  "home.setup.hide": "隐藏",
+  "home.setup.done": "完成"
 }

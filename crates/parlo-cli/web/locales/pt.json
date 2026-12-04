@@ -1547,5 +1547,16 @@
   "island.gap": "O computador dormiu; as palavras até aqui ficaram guardadas e o microfone está a voltar.",
   "island.micGone": "O microfone {name} não está aqui, por isso o Parlo usa o predefinido.",
   "text.What changed": "O que mudou",
-  "text.Got it": "Percebido"
+  "text.Got it": "Percebido",
+  "home.setup.title": "Prepara o Parlo",
+  "home.setup.model": "Obter o modelo de ditado",
+  "home.setup.modelNote": "O Parlo precisa de um download antes de escrever o que dizes.",
+  "home.setup.mic": "Deixa o Parlo ouvir-te",
+  "home.setup.micNote": "Diz algumas palavras e confirma que a barra mexe.",
+  "home.setup.first": "Dita a tua primeira frase",
+  "home.setup.firstNote": "Mantém o atalho, fala e larga. As palavras ficam no cursor.",
+  "home.setup.download": "Descarregar",
+  "home.setup.check": "Verificar",
+  "home.setup.hide": "Ocultar",
+  "home.setup.done": "Feito"
 }

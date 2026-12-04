@@ -1547,5 +1547,16 @@
   "island.gap": "Počítač usnul; dosavadní slova jsou uložena a mikrofon se vrací.",
   "island.micGone": "Mikrofon {name} tu není, Parlo použije výchozí.",
   "text.What changed": "Co se změnilo",
-  "text.Got it": "Rozumím"
+  "text.Got it": "Rozumím",
+  "home.setup.title": "Nastavte Parlo",
+  "home.setup.model": "Stáhněte model pro diktování",
+  "home.setup.modelNote": "Parlo potřebuje jedno stažení, než začne psát, co říkáte.",
+  "home.setup.mic": "Nechte Parlo slyšet",
+  "home.setup.micNote": "Řekněte pár slov a zkontrolujte, že se pruh hýbe.",
+  "home.setup.first": "Nadiktujte první větu",
+  "home.setup.firstNote": "Podržte zkratku, mluvte a pusťte. Slova se objeví u kurzoru.",
+  "home.setup.download": "Stáhnout",
+  "home.setup.check": "Zkontrolovat",
+  "home.setup.hide": "Skrýt",
+  "home.setup.done": "Hotovo"
 }

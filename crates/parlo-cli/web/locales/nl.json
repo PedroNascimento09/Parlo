@@ -1547,5 +1547,16 @@
   "island.gap": "De computer sliep; de woorden tot nu zijn bewaard en de microfoon komt terug.",
   "island.micGone": "De microfoon {name} is er niet, dus Parlo gebruikt de standaard.",
   "text.What changed": "Wat er veranderd",
-  "text.Got it": "Begrepen"
+  "text.Got it": "Begrepen",
+  "home.setup.title": "Parlo instellen",
+  "home.setup.model": "Haal het dicteermodel op",
+  "home.setup.modelNote": "Parlo heeft één download nodig voordat het schrijft wat je zegt.",
+  "home.setup.mic": "Laat Parlo je horen",
+  "home.setup.micNote": "Zeg een paar woorden en kijk of de balk beweegt.",
+  "home.setup.first": "Dicteer je eerste zin",
+  "home.setup.firstNote": "Houd de sneltoets vast, spreek en laat los. De woorden komen bij de cursor.",
+  "home.setup.download": "Downloaden",
+  "home.setup.check": "Controleren",
+  "home.setup.hide": "Verbergen",
+  "home.setup.done": "Klaar"
 }

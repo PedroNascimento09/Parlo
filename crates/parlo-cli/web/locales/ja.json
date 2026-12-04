@@ -1547,5 +1547,16 @@
   "island.gap": "パソコンがスリープしました。ここまでの言葉は保存され、マイクを戻しています。",
   "island.micGone": "マイク {name} がないため、既定のマイクを使います。",
   "text.What changed": "変更点",
-  "text.Got it": "了解"
+  "text.Got it": "了解",
+  "home.setup.title": "Parlo を準備する",
+  "home.setup.model": "音声入力モデルを入手",
+  "home.setup.modelNote": "話した内容を書くには、まず 1 回ダウンロードが必要です。",
+  "home.setup.mic": "Parlo に聞かせてください",
+  "home.setup.micNote": "数語話して、バーが動くか確認します。",
+  "home.setup.first": "最初の一文を話す",
+  "home.setup.firstNote": "ショートカットを押したまま話し、離します。言葉がカーソル位置に入ります。",
+  "home.setup.download": "ダウンロード",
+  "home.setup.check": "確認",
+  "home.setup.hide": "閉じる",
+  "home.setup.done": "完了"
 }

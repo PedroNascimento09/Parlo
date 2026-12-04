@@ -1547,5 +1547,16 @@
   "island.gap": "نام الحاسوب؛ تم الاحتفاظ بالكلمات حتى الآن ويعود الميكروفون.",
   "island.micGone": "الميكروفون {name} غير موجود، لذا يستخدم Parlo الميكروفون الافتراضي.",
   "text.What changed": "ما الذي تغيّر",
-  "text.Got it": "حسنًا"
+  "text.Got it": "حسنًا",
+  "home.setup.title": "جهّز Parlo",
+  "home.setup.model": "احصل على نموذج الإملاء",
+  "home.setup.modelNote": "يحتاج Parlo إلى تنزيل واحد قبل أن يكتب ما تقوله.",
+  "home.setup.mic": "دع Parlo يسمعك",
+  "home.setup.micNote": "قل بضع كلمات وتأكد أن الشريط يتحرك.",
+  "home.setup.first": "أملِ جملتك الأولى",
+  "home.setup.firstNote": "اضغط الاختصار، تكلّم، ثم اتركه. تظهر الكلمات عند المؤشر.",
+  "home.setup.download": "تنزيل",
+  "home.setup.check": "تحقّق",
+  "home.setup.hide": "إخفاء",
+  "home.setup.done": "تم"
 }
