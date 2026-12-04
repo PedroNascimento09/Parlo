@@ -50,6 +50,7 @@ mod tests {
             "clone-record",
             "clone-upload",
             "clone-file",
+            "clone-level",
             "clone-create",
             "clone-add-note",
             "clone-reference",

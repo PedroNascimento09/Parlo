@@ -483,7 +483,7 @@
   "studio.title": "Geef elk woord een stem.",
   "studio.tools": "Blijf doorgaan",
   "studio.uploadError": "De opname kon niet worden gelezen.",
-  "studio.uploadHint": "Een WAV-bestand van 5 tot 75 seconden.",
+  "studio.uploadHint": "Een WAV-bestand van 10 tot 30 seconden.",
   "studio.uploadNote": "Opname voor {label} geïmporteerd.",
   "studio.uploadSample": "Een opname uploaden",
   "studio.voice": "Stem",

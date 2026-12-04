@@ -483,7 +483,7 @@
   "studio.title": "Her kelimeye bir ses verin.",
   "studio.tools": "Devam et",
   "studio.uploadError": "Kayıt okunamadı.",
-  "studio.uploadHint": "5 ile 75 saniye arasında bir WAV dosyası.",
+  "studio.uploadHint": "10 ila 30 saniyelik bir WAV dosyası.",
   "studio.uploadNote": "{label} için kayıt içe aktarıldı.",
   "studio.uploadSample": "Bir kayıt yükle",
   "studio.voice": "Ses",

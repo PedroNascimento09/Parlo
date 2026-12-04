@@ -483,7 +483,7 @@
   "studio.title": "Dá voz a cada palavra.",
   "studio.tools": "Continuar",
   "studio.uploadError": "Não foi possível ler a gravação.",
-  "studio.uploadHint": "Um ficheiro WAV de 5 a 75 segundos.",
+  "studio.uploadHint": "Um ficheiro WAV de 10 a 30 segundos.",
   "studio.uploadNote": "Gravação de {label} importada.",
   "studio.uploadSample": "Carregar uma gravação",
   "studio.voice": "Voz",

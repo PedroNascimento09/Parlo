@@ -483,7 +483,7 @@
   "studio.title": "모든 단어에 목소리를 부여하십시오.",
   "studio.tools": "계속하세요",
   "studio.uploadError": "녹음을 읽을 수 없습니다.",
-  "studio.uploadHint": "5~75초 길이의 WAV 파일.",
+  "studio.uploadHint": "10~30초 길이의 WAV 파일입니다.",
   "studio.uploadNote": "{label}의 녹음을 가져왔습니다.",
   "studio.uploadSample": "녹음 업로드",
   "studio.voice": "음성",

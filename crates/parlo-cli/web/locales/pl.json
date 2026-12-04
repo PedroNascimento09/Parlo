@@ -483,7 +483,7 @@
   "studio.title": "Daj głos każdemu słowu.",
   "studio.tools": "Kontynuuj",
   "studio.uploadError": "Nie udało się odczytać nagrania.",
-  "studio.uploadHint": "Plik WAV od 5 do 75 sekund.",
+  "studio.uploadHint": "Plik WAV od 10 do 30 sekund.",
   "studio.uploadNote": "Zaimportowano nagranie dla {label}.",
   "studio.uploadSample": "Prześlij nagranie",
   "studio.voice": "Głos",

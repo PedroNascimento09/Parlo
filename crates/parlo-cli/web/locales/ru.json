@@ -483,7 +483,7 @@
   "studio.title": "Дайте каждому слову голос.",
   "studio.tools": "Продолжайте идти",
   "studio.uploadError": "Не удалось прочитать запись.",
-  "studio.uploadHint": "Файл WAV от 5 до 75 секунд.",
+  "studio.uploadHint": "Файл WAV от 10 до 30 секунд.",
   "studio.uploadNote": "Запись для {label} импортирована.",
   "studio.uploadSample": "Загрузить запись",
   "studio.voice": "Голос",

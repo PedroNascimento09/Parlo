@@ -498,7 +498,20 @@ function mergedVoiceChunks() {
   return merged;
 }
 
-async function recordWav(button) {
+function levelOf(samples) {
+  if (!samples || !samples.length) {
+    return 0;
+  }
+  let sum = 0;
+  let counted = 0;
+  for (let index = 0; index < samples.length; index += 16) {
+    sum += samples[index] * samples[index];
+    counted += 1;
+  }
+  return Math.min(100, Math.round(Math.sqrt(sum / Math.max(1, counted)) * 600));
+}
+
+async function recordWav(button, meter) {
   if (sampling) {
     return null;
   }
@@ -511,11 +524,18 @@ async function recordWav(button) {
   chunks.length = 0;
   sampling = true;
   const started = Date.now();
+  if (meter) {
+    meter.hidden = false;
+    meter.value = 0;
+  }
   const tick = setInterval(() => {
     button.textContent = t("studio.recordingLeft", "{count} s left", {
       count: Math.max(0, 10 - Math.round((Date.now() - started) / 1000)),
     });
-  }, 250);
+    if (meter) {
+      meter.value = levelOf(chunks[chunks.length - 1]);
+    }
+  }, 120);
   button.textContent = t("studio.recording", "Recording 10 s");
   await new Promise((done) => setTimeout(done, 10000));
   sampling = false;
@@ -523,6 +543,10 @@ async function recordWav(button) {
   button.textContent = t("studio.saving", "Saving the sample");
   const samples = downsample(mergedVoiceChunks(), audio.sampleRate, 16000);
   releaseMicrophone();
+  if (meter) {
+    meter.value = 0;
+    meter.hidden = true;
+  }
   return encodeWav(samples, 16000);
 }
 
@@ -10749,13 +10773,17 @@ if (document.getElementById("clone-add")) {
   document.getElementById("clone-record").addEventListener("click", async (event) => {
     const button = event.currentTarget;
     try {
-      const wav = await recordWav(button);
+      const wav = await recordWav(button, document.getElementById("clone-level"));
       if (wav) {
         await stageReference(wav);
       }
     } catch (failure) {
+      sampling = false;
       document.getElementById("clone-add-note").textContent = failure.message;
     } finally {
+      const meter = document.getElementById("clone-level");
+      meter.value = 0;
+      meter.hidden = true;
       button.textContent = t("studio.record", "Record 10 s");
     }
   });

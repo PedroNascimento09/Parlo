@@ -471,7 +471,7 @@
   "studio.title": "Give every word a voice.",
   "studio.tools": "Keep going",
   "studio.uploadError": "The recording could not be read.",
-  "studio.uploadHint": "A WAV file from 5 to 75 seconds.",
+  "studio.uploadHint": "A WAV file from 10 to 30 seconds.",
   "studio.uploadNote": "Imported the recording for {label}.",
   "studio.uploadSample": "Upload a recording",
   "studio.voice": "Voice",

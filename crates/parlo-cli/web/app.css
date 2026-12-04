@@ -7209,3 +7209,27 @@ body.nav-closed .masthead .rail a {
 .dub-qc #dub-next {
   margin-left: auto;
 }
+
+.studio-addvoice {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin: 14px 0;
+  background: var(--surface-sunken);
+}
+
+.studio-addvoice > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.studio-addvoice[open] > summary {
+  margin-bottom: 12px;
+}
+
+.clone-level {
+  flex: 1 1 8rem;
+  height: 8px;
+  accent-color: var(--ok);
+}

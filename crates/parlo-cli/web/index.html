@@ -1476,7 +1476,7 @@ try {
               <p class="voice-note" id="voice-status" aria-live="polite"></p>
             </div>
           </form>
-          <p class="studio-card-note" data-i18n="studio.uploadHint">A WAV file from 5 to 75 seconds.</p>
+          <p class="studio-card-note" data-i18n="studio.uploadHint">A WAV file from 10 to 30 seconds.</p>
           <ul class="voice-list" id="voice-list"></ul>
           <div class="voice-submit studio-import">
             <button id="voice-import" class="swap" type="button" data-i18n="studio.importVoice">Import a voice file</button>
@@ -1547,6 +1547,7 @@ try {
               <button id="clone-record" class="swap" type="button" data-i18n="studio.record">Record 10 s</button>
               <button id="clone-upload" class="swap" type="button" data-i18n="studio.uploadSample">Upload a recording</button>
               <input id="clone-file" type="file" accept=".wav,audio/wav,audio/x-wav" hidden>
+              <progress id="clone-level" class="clone-level" max="100" value="0" hidden></progress>
               <button id="clone-create" class="install" type="button" data-i18n="studio.create" disabled>Create the profile</button>
             </div>
             <p class="studio-note" id="clone-add-note" aria-live="polite"></p>

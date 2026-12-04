@@ -483,7 +483,7 @@
   "studio.title": "すべての言葉に声を与えます。",
   "studio.tools": "続けてください",
   "studio.uploadError": "録音を読み取れませんでした。",
-  "studio.uploadHint": "5〜75 秒の WAV ファイル。",
+  "studio.uploadHint": "10〜30 秒の WAV ファイルです。",
   "studio.uploadNote": "{label} の録音を読み込みました。",
   "studio.uploadSample": "録音をアップロード",
   "studio.voice": "声",

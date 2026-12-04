@@ -483,7 +483,7 @@
   "studio.title": "Озвучте кожне слово.",
   "studio.tools": "Продовжуйте",
   "studio.uploadError": "Не вдалося прочитати запис.",
-  "studio.uploadHint": "Файл WAV від 5 до 75 секунд.",
+  "studio.uploadHint": "Файл WAV від 10 до 30 секунд.",
   "studio.uploadNote": "Запис для {label} імпортовано.",
   "studio.uploadSample": "Завантажити запис",
   "studio.voice": "Голос",

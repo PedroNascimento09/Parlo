@@ -483,7 +483,7 @@
   "studio.title": "Donnez une voix à chaque mot.",
   "studio.tools": "Continue",
   "studio.uploadError": "L’enregistrement n’a pas pu être lu.",
-  "studio.uploadHint": "Un fichier WAV de 5 à 75 secondes.",
+  "studio.uploadHint": "Un fichier WAV de 10 à 30 secondes.",
   "studio.uploadNote": "Enregistrement de {label} importé.",
   "studio.uploadSample": "Importer un enregistrement",
   "studio.voice": "Voix",

@@ -483,7 +483,7 @@
   "studio.title": "Da fiecare cuvânt o voce.",
   "studio.tools": "Continuă",
   "studio.uploadError": "Înregistrarea nu a putut fi citită.",
-  "studio.uploadHint": "Un fișier WAV de la 5 la 75 de secunde.",
+  "studio.uploadHint": "Un fișier WAV de la 10 la 30 de secunde.",
   "studio.uploadNote": "Înregistrarea pentru {label} a fost importată.",
   "studio.uploadSample": "Încarcă o înregistrare",
   "studio.voice": "Vocea",

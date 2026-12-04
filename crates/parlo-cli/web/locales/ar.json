@@ -483,7 +483,7 @@
   "studio.title": "امنح كل كلمة صوتًا.",
   "studio.tools": "استمر",
   "studio.uploadError": "تعذّرت قراءة التسجيل.",
-  "studio.uploadHint": "ملف WAV من 5 إلى 75 ثانية.",
+  "studio.uploadHint": "ملف WAV من 10 إلى 30 ثانية.",
   "studio.uploadNote": "تم استيراد تسجيل {label}.",
   "studio.uploadSample": "تحميل تسجيل",
   "studio.voice": "صوت",
