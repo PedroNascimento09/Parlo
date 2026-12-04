@@ -479,6 +479,9 @@ fn handle(
                 )
                 .map(|()| Flow::Serve);
             }
+            println!(
+                "translation: off, because Parlo has no model from {source} to {target}; the words stay as spoken"
+            );
             stays_spoken = true;
             target = source.clone();
         }
@@ -512,31 +515,30 @@ fn handle(
         };
         let started = Instant::now();
         let _ = stream.set_write_timeout(Some(Duration::from_secs(120 + seconds as u64)));
-        let (text, mut translation, mut note, mut written, chunks) =
-            match streamed.as_ref().filter(|_| target == source) {
-                Some(request) => match session.clean_text(request.text.trim(), clean.as_deref()) {
-                    Ok(edited) => (edited, String::new(), String::new(), target.clone(), 1),
-                    Err(error) => {
-                        return respond_json(
-                            stream,
-                            "500 Internal Server Error",
-                            &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-                        )
-                        .map(|()| Flow::Serve);
-                    }
-                },
-                None => match transcribe(
-                    session,
-                    &pcm16,
-                    &target,
-                    stored.chunk,
-                    clean.as_deref(),
-                ) {
-                    Ok((text, translation, chunks)) => {
-                        (text, translation, String::new(), target.clone(), chunks)
-                    }
-                    Err(error) if target != source && error.contains("no translation model") => {
-                        match transcribe(
+        let (text, mut translation, mut note, mut written, chunks) = match streamed
+            .as_ref()
+            .filter(|_| target == source)
+        {
+            Some(request) => match session.clean_text(request.text.trim(), clean.as_deref()) {
+                Ok(edited) => (edited, String::new(), String::new(), target.clone(), 1),
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "500 Internal Server Error",
+                        &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                    )
+                    .map(|()| Flow::Serve);
+                }
+            },
+            None => match transcribe(session, &pcm16, &target, stored.chunk, clean.as_deref()) {
+                Ok((text, translation, chunks)) => {
+                    (text, translation, String::new(), target.clone(), chunks)
+                }
+                Err(error) if target != source && error.contains("no translation model") => {
+                    println!(
+                            "translation: off, because the model from {source} to {target} did not load: {error}; the words stay as spoken"
+                        );
+                    match transcribe(
                             session,
                             &pcm16,
                             &source,
@@ -560,17 +562,17 @@ fn handle(
                                 .map(|()| Flow::Serve);
                             }
                         }
-                    }
-                    Err(error) => {
-                        return respond_json(
-                            stream,
-                            "500 Internal Server Error",
-                            &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-                        )
-                        .map(|()| Flow::Serve);
-                    }
-                },
-            };
+                }
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "500 Internal Server Error",
+                        &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                    )
+                    .map(|()| Flow::Serve);
+                }
+            },
+        };
         let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
         if stays_spoken {
             note =
@@ -578,6 +580,9 @@ fn handle(
                     .to_string();
         }
         if written != source && translation.trim().is_empty() && !text.trim().is_empty() {
+            println!(
+                "translation: off, because the model from {source} to {written} gave nothing back; the words stay as spoken"
+            );
             note =
                 "The translation was unavailable, so the sentence stayed in the language spoken."
                     .to_string();

@@ -10,6 +10,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A dictation can be written in another language. `parlo config --write pt`,
+  `POST /settings` or the per-program `Write in` pick the language, the
+  Translation box falls back to the pair's other side, and the reply and the
+  history keep both the words and the translation. A missing or broken pack
+  leaves the words as spoken and says why in one log line, so nothing that
+  works today stops working. Seen here: `The 8 o'clock train leaves from
+  platform 3.` came back with `O comboio das 8 horas parte da plataforma 3.`
+  in 574 ms with `translation: on, en to pt` in the log.
+
 - A dictation is cut to the words before it is read. `vad` picks what cuts it:
   `silero` runs the speech model (Settings › Speech detection, `parlo config
   --vad` or `POST /settings`), `energy` keeps the volume trim that was there,

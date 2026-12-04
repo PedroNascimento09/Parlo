@@ -103,6 +103,30 @@ joining, the fallbacks and a real model on silence. Not measured: no recording
 with music behind the voice was available here, so the plan's "2% apart with
 background music" is still open.
 
+## Translation in dictation
+
+A dictation is written in `write`, empty for the language spoken. The engine
+translates with an Argos pair, found in `PARLO_MT_PACKS_DIR`, `<models>/mt`,
+`%APPDATA%/argos-translate/packages` or `~/.local/share/argos-translate/packages`,
+and keeps three translators in memory. `parlo config --write pt|off`, `POST
+/settings` and the per-program `Write in` set it; the Translation box falls
+back to the other language of the pair.
+
+The log says `translation: on, <from> to <to>` when a translator starts and
+`translation: off, because <reason>; the words stay as spoken` when there is
+none or it fails, both on the error stream, because the sidecar's standard
+output is the JSON protocol and a plain line there is read as an answer. A
+named language without a pack is refused with 400 and the pair; an inherited
+one stays as spoken with a note and the words; a pack that fails to load is
+retried without translation.
+
+Measured here on a three second English recording: `The 8 o'clock train leaves
+from platform 3.` and `O comboio das 8 horas parte da plataforma 3.` in 574 ms
+with `translation: on, en to pt`, and the same words with an empty translation
+when the box is off or the packs folder is empty. `docs/plan/notes/translation.md`
+holds the comparison with Handy (Whisper's English-only translate task) and
+VoiceStudio (NLLB-200 in torch for dubbing) and the reasons the pairs stayed.
+
 ## Speech synthesis engines
 
 Speech synthesis is the fourth stage of the cascade and has its own engines, each one a separate process with its own licence:

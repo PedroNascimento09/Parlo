@@ -19,6 +19,17 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
             }
             "--inference" => config.inference = crate::inference::check(&value)?,
             "--vad" => config.vad = crate::vad::check(&value)?,
+            "--write" => {
+                if value.is_empty() || value == "off" {
+                    config.write.clear();
+                } else if config::check_language(&value) {
+                    config.write = value;
+                } else {
+                    return Err(
+                        "the translation language needs a two letter code, or off".to_string()
+                    );
+                }
+            }
             "--from" => config.from = value,
             "--to" => config.to = value,
             "--languages" => {
@@ -101,6 +112,11 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
     println!("  chunk    {} s", config.chunk);
     println!("  infer    {}", config.inference);
     println!("  vad      {}", config.vad);
+    if config.write.is_empty() {
+        println!("  write    off");
+    } else {
+        println!("  write    {}", config.write);
+    }
     println!("  port     {}", config.port);
     println!("  channel  {}", config.update_channel);
     if config.share {

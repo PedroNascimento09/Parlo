@@ -604,6 +604,27 @@ result lands at the cursor, is undoable, and is honest about what was cleaned.
 
 ### P6 status, 3 December 2026
 
+- A dictation can be written in another language, added on 4 December 2026.
+  One `write` value holds the choice (empty is as spoken), set by `parlo config
+  --write pt|off`, `POST /settings`, the per-program `Write in` in Settings >
+  Programs, and by the Translation box for the pair's other language. The reply
+  carries `text`, `translation`, `note` and `write`, and the history keeps both
+  texts. The engine loads an Argos pair from `PARLO_MT_PACKS_DIR`, `<models>/mt`,
+  `%APPDATA%/argos-translate/packages` or `~/.local/share/argos-translate/packages`,
+  caches three translators, and logs `translation: on, en to pt` when one
+  starts and `translation: off, because ...; the words stay as spoken` when
+  there is none or it fails. A named language without a pack is refused with
+  400 and the pair; an inherited pair without a pack stays as spoken with a
+  note and the words intact; a pack that exists but does not load is retried
+  without translation. Seen here: a three second English recording answered
+  `The 8 o'clock train leaves from platform 3.` with `O comboio das 8 horas
+  parte da plataforma 3.` in 574 ms, the same recording without translation
+  answered the English text and an empty translation, and an empty packs folder
+  kept the words with `translation: off, because no translation model for
+  en->pt` in the log. `docs/plan/notes/translation.md` records why the pairs
+  Argos ships were kept instead of Handy's English-only Whisper task or
+  VoiceStudio's NLLB, and what was only read rather than run.
+
 Done:
 
 - A long recording is read in blocks, added on 4 December 2026: past `chunk`

@@ -634,7 +634,11 @@ class CascadeEngine:
             self._touch("dictation translation")
             return text, translator(text)
         except Exception as failure:
-            print(f"translation failed, the words were kept: {failure}", flush=True)
+            print(
+                f"translation: off, because {failure}; the words stay as spoken",
+                file=sys.stderr,
+                flush=True,
+            )
             return text, ""
 
     def stream(self, pcm16: bytes) -> list[TextEvent]:
@@ -686,6 +690,11 @@ class CascadeEngine:
                     f"no translation model for {self.source}->{language}; "
                     "run engines/cascade/scripts/setup_models.py"
                 )
+            print(
+                f"translation: on, {self.source} to {language}",
+                file=sys.stderr,
+                flush=True,
+            )
             while len(self._writers) >= KEPT_WRITERS:
                 self._writers.pop(next(iter(self._writers)))
         self._writers[language] = translator
