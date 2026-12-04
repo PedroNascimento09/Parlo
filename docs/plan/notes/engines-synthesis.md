@@ -265,3 +265,48 @@ with 1.2 reaches `generate` as 1.2, the next request without one falls back to
 0.5, and 3 is answered `bad_emotion`. Not proven on real audio: the Chatterbox
 weights are not installed here, so what a level does to the delivery stays
 `not measured`, and no control in the app picks it yet.
+
+## A pace per request, 4 December 2026
+
+The client had a `speed` argument from the first protocol day and every caller
+passed 1.0, the route refused anything else with "this build speaks at normal
+speed", and the one engine that took the number took it backwards: Piper's
+`length_scale` is the inverse of the pace, so 1.4 read slower instead of faster.
+Three surfaces, one broken parameter.
+
+The pace is now a declared capability. `SynthSpec::speed` says where it comes
+from: `Native` when the model takes the factor (Piper, sherpa-onnx, Kokoro),
+`Stretched` when the model has no pace and the client changes the rate
+(Chatterbox, XTTS), `Unsupported` when neither is possible, which no engine in
+this build is but which the refusal is written and tested for. A factor for an
+`Unsupported` engine is refused by name listing the engines that take one,
+before any process starts, and the range is 0.5 to 2.0, so a typo costs a
+sentence and not a model load.
+
+Piper now sends `length_scale = 1 / speed`, which is what its own documentation
+says: a length scale above one is slower. When the client stretches, it
+resamples the PCM to `rate * factor` and returns that rate, so the audio is
+shorter and the sample rate is the one the audio actually has: nothing lies about
+its own pace, and a WAV written from it carries the right header. A pace travels
+to two decimals, because a 32 bit 1.4 prints as 1.3999999761581421.
+
+Long text and pace meet in the parts. Every part is asked at the same pace, a
+stretched engine is asked at its own 1.0 and each part is stretched after it
+arrives, and the 180 ms between parts is inserted at the rate the audio has, so
+the pause stays 180 ms of real time whatever the pace.
+
+Proven here: the registry declares a policy per engine; a factor for a synthetic
+`Unsupported` engine is refused naming the engines that take one; 2.5 fails the
+range; the fake engine receives `1.4` and then `1.0`; the stretch turns eight
+samples at 16 kHz into six at 22.4 kHz and back; and a 5 600 character text with
+`emotion` 1.2 and a stretched pace of 1.4 arrives as two parts, each at the level
+and at the engine's own pace, with one unstretched pause at the new rate. In the
+adapters, against stubs: Piper receives `length_scale` 0.714 for 1.4 and none for
+1.0, Kokoro receives 1.4 and then 1.0, and a pace of 3 is `bad_speed` with the
+process still serving the next request.
+
+Not measured: how 1.4 sounds on any real engine, and how a stretched Chatterbox
+or XTTS sentence sounds beside a native one. No weights are installed here, so
+the numbers above are the mechanism, not the result. The rate change is linear
+interpolation, not a time-domain or phase-vocoder stretch: at 0.5 it will sound
+as thin as resampling always does, and a proper stretcher is its own decision.

@@ -10,6 +10,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Speed is a parameter per request. The registry says where an engine's pace
+  comes from, native on Piper, sherpa-onnx and Kokoro, stretched by the client on
+  Chatterbox and XTTS, and a factor an engine cannot read is refused by name
+  before a model is loaded. Piper's length scale, which is the inverse of the
+  pace, is no longer sent backwards: 1.4 used to read slower. A stretched engine
+  resamples and returns the rate its audio really has, long text keeps one pace
+  with an unstretched pause between parts, and `/v1/audio/speech` takes `speed`
+  beside `voice` and `emotion`. Not measured: how any pace sounds, because no
+  engine weights are installed on this machine.
 - An expressive engine takes a level per request. The registry says which
   engines take one, `speak` carries an optional `emotion` from 0.0 to 2.0, and
   Chatterbox passes it to the model as `exaggeration`, so one process can read a

@@ -58,8 +58,19 @@ engine that does not advertise it.
 {"op": "speak", "id": 7, "text": "Ola.", "voice": "voice-pt", "speed": 1.0}
 ```
 
-`text` is non empty and at most 4000 characters. `speed` is a number between
-0.5 and 2.0. `emotion` is optional: a number from 0.0 to 2.0, two decimals, for
+`text` is non empty and at most 4000 characters. `speed` is the pace, a number
+between 0.5 and 2.0 sent to two decimals. Whether an engine reads at another
+pace itself is a declared capability, not a guess: the registry marks every
+engine `Speed::Native` when its model takes the factor, `Speed::Stretched` when
+it does not and the client changes the rate instead, and `Speed::Unsupported`
+when neither is possible. A capability the engine does not have is refused by
+name before any process starts, and an engine is never handed a factor it
+cannot read. When the client stretches, it resamples the audio to
+`sample_rate * factor` and returns that larger rate, so the short audio really
+is at that rate and a WAV written from it carries the truth; the pause between
+the parts of a long text stays 180 ms whatever the pace, and every part carries
+the same factor. An engine that is sent a factor it cannot read answers
+`bad_speed` on that request and keeps serving. `emotion` is optional: a number from 0.0 to 2.0, two decimals, for
 the engines whose `hello` advertises `emotion`, and the client refuses to send
 it to any other engine instead of letting it be ignored. The engine answers on
 the same id with base64 PCM:

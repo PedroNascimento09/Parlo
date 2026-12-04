@@ -326,6 +326,24 @@ Done on 4 December 2026 for a chapter at a time:
   word preserving fallback, an accented text, and a rate that changes. Not
   proven against real audio: no engine has its weights installed here.
 
+Done on 4 December 2026 for the pace of a reading:
+
+- `SynthSpec::speed` declares where an engine's pace comes from: native on
+  Piper, sherpa-onnx and Kokoro, stretched by the client on Chatterbox and
+  XTTS, unsupported for an engine that has neither, which none has today. A
+  factor an engine cannot read is refused by name before any process starts,
+  and the range is 0.5 to 2.0, checked in the same place.
+- Piper's `length_scale` is the inverse of the pace, which it never was: 1.4
+  used to read slower. The client now resamples for a stretched engine and
+  returns the rate the audio really has, so a header never lies about the pace.
+- The parts of a long text keep one pace, a stretched engine is stretched per
+  part, and the 180 ms between parts stays 180 ms at the new rate. `/v1/audio/speech` takes `speed` beside `voice` and `emotion`, with `400` and `param: "speed"` for a value out of range or without a voice that names an engine.
+- Proven against stubs: the capability, the refusal, the two decimals on the
+  wire, the stretch arithmetic, the three together (pace, level, 5 600
+  characters), Piper's inverse length scale, Kokoro's pace, and a bad pace that
+  leaves the process serving. Not measured: how any of it sounds, because no
+  engine has its weights installed here.
+
 Done on 3 December 2026 for several voices in one adapter process: the
 Python cascade client speaks protocol v1 again. `parlo_cascade/tts.py` sends
 `hello`/`speak` with a voice id and reads the PCM reply, where it still

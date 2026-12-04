@@ -523,15 +523,16 @@ impl Session {
         voice: &str,
         text: &str,
     ) -> Result<(Vec<u8>, u32), String> {
-        self.speak_with_voice_level(voice, text, None)
+        self.speak_with_voice_reading(voice, text, 1.0, None)
     }
 
-    /// The same read aloud with a level of expression, for the engines that
-    /// declare one.
-    pub(super) fn speak_with_voice_level(
+    /// The same read aloud at a pace and with a level of expression, for the
+    /// engines that declare one of the two.
+    pub(super) fn speak_with_voice_reading(
         &self,
         voice: &str,
         text: &str,
+        speed: f32,
         emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
@@ -544,9 +545,9 @@ impl Session {
         let choice = crate::voice::resolve(engine.id, voice)?;
         match emotion {
             Some(level) => {
-                crate::synth::speak_emotional(engine.id, text, choice.model.id, 1.0, level)
+                crate::synth::speak_emotional(engine.id, text, choice.model.id, speed, level)
             }
-            None => crate::synth::speak_as(engine.id, text, choice.model.id, 1.0),
+            None => crate::synth::speak_as(engine.id, text, choice.model.id, speed),
         }
     }
 

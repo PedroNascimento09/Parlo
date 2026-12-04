@@ -161,6 +161,44 @@ fn openai_speech_translation_and_models_answer_with_their_shapes() {
         "a level the engine does not take is refused by name: {level_text}"
     );
 
+    for body in [
+        br#"{"model":"tts-1","voice":"voice-pt","input":"Ola","speed":3}"#.as_slice(),
+        br#"{"model":"tts-1","input":"Ola","speed":1.4}"#.as_slice(),
+    ] {
+        let head = format!(
+            "POST /v1/audio/speech HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer t0ken\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
+            body.len()
+        );
+        let mut request = head.into_bytes();
+        request.extend_from_slice(body);
+        let refused = ask_raw(port, &request);
+        let refused_text = String::from_utf8_lossy(&refused);
+        assert!(refused_text.starts_with("HTTP/1.1 400"), "{refused_text}");
+        assert!(
+            refused_text.contains("\"param\":\"speed\""),
+            "{refused_text}"
+        );
+    }
+
+    let pace_body =
+        br#"{"model":"tts-1","voice":"voice-chatterbox-en","input":"Ola","response_format":"wav","speed":1.4}"#;
+    let pace_head = format!(
+        "POST /v1/audio/speech HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer t0ken\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
+        pace_body.len()
+    );
+    let mut pace_request = pace_head.into_bytes();
+    pace_request.extend_from_slice(pace_body);
+    let pace = ask_raw(port, &pace_request);
+    let pace_text = String::from_utf8_lossy(&pace);
+    assert!(
+        pace_text.contains("PARLO_TTS_EXPRESSIVE"),
+        "a pace inside the range reaches the engine that takes it: {pace_text}"
+    );
+    assert!(
+        !pace_text.contains("\"param\":\"speed\""),
+        "the pace inside the range is not refused: {pace_text}"
+    );
+
     let format = AudioFormat::mono(16_000).unwrap();
     let samples: Vec<f32> = (0..1600)
         .map(|index| (index as f32 * 0.05).sin() * 0.2)

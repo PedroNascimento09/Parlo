@@ -37,6 +37,10 @@ class Kokoro:
         self.voices = voices
 
     def create(self, text, voice=None, speed=1.0, lang="en-us"):
+        pace = os.environ.get("STUB_SPEED")
+        if pace:
+            with open(pace, "a", encoding="utf-8") as handle:
+                handle.write(str(speed) + "\\n")
         note = os.environ.get("STUB_NOTE")
         if note:
             with open(note, "a", encoding="utf-8") as handle:
@@ -71,11 +75,18 @@ class Kokoro(unittest.TestCase):
         self.note = self.folder / "note"
         self.saved = {
             key: os.environ.get(key)
-            for key in ("PARLO_TTS_MODELS", "PARLO_TTS_MODELS_DIR", "STUB_NOTE", "PYTHONPATH")
+            for key in (
+            "PARLO_TTS_MODELS",
+            "PARLO_TTS_MODELS_DIR",
+            "STUB_NOTE",
+            "STUB_SPEED",
+            "PYTHONPATH",
+        )
         }
         os.environ["PARLO_TTS_MODELS"] = json.dumps(VOICES)
         os.environ["PARLO_TTS_MODELS_DIR"] = str(self.folder)
         os.environ["STUB_NOTE"] = str(self.note)
+        os.environ["STUB_SPEED"] = str(self.folder / "speed.txt")
         os.environ["PYTHONPATH"] = str(self.folder)
         sys.path.insert(0, str(self.folder))
         self.serve = load_serve()
@@ -119,6 +130,46 @@ class Kokoro(unittest.TestCase):
         with self.assertRaises(self.serve.EngineError) as raised:
             engine.load("zz_nobody")
         self.assertEqual(raised.exception.code, "unknown_voice")
+
+    def test_the_pace_of_the_request_reaches_the_model(self):
+        engine = self.serve.Engine()
+        engine.speak("Ola", "voice-kokoro-af-heart", 1.4)
+        engine.speak("Ola outra vez", "voice-kokoro-af-heart", None)
+        paces = (self.folder / "speed.txt").read_text(encoding="utf-8").split()
+        self.assertEqual(paces, ["1.4", "1.0"])
+
+    def test_a_pace_out_of_range_is_refused_and_the_process_keeps_reading(self):
+        requests = [
+            {
+                "op": "speak",
+                "id": 1,
+                "text": "uma frase",
+                "voice": "voice-kokoro-af-heart",
+                "speed": 3,
+            },
+            {
+                "op": "speak",
+                "id": 2,
+                "text": "uma frase",
+                "voice": "voice-kokoro-af-heart",
+                "speed": 1.4,
+            },
+            {"op": "bye"},
+        ]
+        lines = "".join(json.dumps(request) + "\n" for request in requests)
+        output = subprocess.run(
+            [sys.executable, str(HERE / "serve.py")],
+            input=lines,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=120,
+            check=False,
+        )
+        replies = [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
+        self.assertEqual([reply["op"] for reply in replies], ["hello", "error", "speak", "bye"])
+        self.assertEqual(replies[1]["code"], "bad_speed")
+        self.assertEqual(replies[2]["sample_rate"], 24000)
 
     def test_the_protocol_speaks_two_languages_in_one_process(self):
         process = subprocess.Popen(

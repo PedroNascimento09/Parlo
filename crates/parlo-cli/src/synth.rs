@@ -242,7 +242,7 @@ impl Synth {
             "id": id,
             "text": text,
             "voice": voice,
-            "speed": speed,
+            "speed": level_of(speed),
         });
         if let Some(level) = emotion {
             request["emotion"] = json!(level_of(level));
@@ -300,6 +300,7 @@ impl Synth {
         voice: &str,
         speed: f32,
         emotion: Option<f32>,
+        stretch: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let parts = parts_of(text);
         if parts.is_empty() {
@@ -312,12 +313,20 @@ impl Synth {
             ));
         }
         if parts.len() == 1 {
-            return match emotion {
-                None => self.speak(&parts[0], voice, speed),
-                Some(level) => {
-                    self.speak_with_id(self.next_request_id(), &parts[0], voice, speed, Some(level))
-                }
+            let (pcm, rate) = match emotion {
+                None => self.speak(&parts[0], voice, speed)?,
+                Some(level) => self.speak_with_id(
+                    self.next_request_id(),
+                    &parts[0],
+                    voice,
+                    speed,
+                    Some(level),
+                )?,
             };
+            return Ok(match stretch {
+                Some(factor) => stretch_pcm(&pcm, rate, factor),
+                None => (pcm, rate),
+            });
         }
         let total = parts.len();
         let mut audio: Vec<u8> = Vec::new();
@@ -326,6 +335,10 @@ impl Synth {
             let (pcm, part_rate) = self
                 .speak_with_id(self.next_request_id(), part, voice, speed, emotion)
                 .map_err(|error| format!("part {} of {total}: {error}", position + 1))?;
+            let (pcm, part_rate) = match stretch {
+                Some(factor) => stretch_pcm(&pcm, part_rate, factor),
+                None => (pcm, part_rate),
+            };
             if rate == 0 {
                 rate = part_rate;
             } else if part_rate != rate {
@@ -469,10 +482,64 @@ fn word_cut(text: &str) -> Option<usize> {
     space.filter(|space| *space > 0).or(limit)
 }
 
-/// The level travels as a number to two decimals, so a reader of the protocol
-/// reads `1.2` and not the binary tail of a 32 bit float.
-fn level_of(emotion: f32) -> f64 {
-    (f64::from(emotion) * 100.0).round() / 100.0
+/// The level and the pace travel as numbers to two decimals, so a reader of the
+/// protocol reads `1.2` and not the binary tail of a 32 bit float.
+fn level_of(value: f32) -> f64 {
+    (f64::from(value) * 100.0).round() / 100.0
+}
+
+/// Whether an engine can read at this pace, and the sentence that says so when
+/// it cannot. A factor of 1.0 is always allowed: it is the pace a request has
+/// when nothing was asked for.
+pub fn speed_policy(engine: &SynthSpec, speed: f32) -> Result<(), String> {
+    if !(0.5..=2.0).contains(&speed) {
+        return Err("the speed must be between 0.5 and 2.0".to_string());
+    }
+    if engine.speed.accepts() || (speed - 1.0).abs() < 1e-6 {
+        return Ok(());
+    }
+    let offers: Vec<&str> = crate::registry::SYNTHESIS
+        .iter()
+        .filter(|engine| engine.speed.accepts())
+        .map(|engine| engine.id)
+        .collect();
+    if offers.is_empty() {
+        return Err(format!(
+            "the {} speech engine takes no speed, and no engine in this build does",
+            engine.id
+        ));
+    }
+    Err(format!(
+        "the {} speech engine takes no speed; {} take one",
+        engine.id,
+        offers.join(", ")
+    ))
+}
+
+/// A rate change for the engines that have no pace of their own: the samples are
+/// resampled to `rate * factor`, so the audio gets shorter and keeps its pitch,
+/// and the sample rate that comes back is the one the audio really has.
+fn stretch_pcm(pcm: &[u8], rate: u32, factor: f32) -> (Vec<u8>, u32) {
+    if (factor - 1.0).abs() < 1e-6 || pcm.len() < 4 {
+        return (pcm.to_vec(), rate);
+    }
+    let source: Vec<i16> = pcm
+        .chunks_exact(2)
+        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]))
+        .collect();
+    let wanted = ((source.len() as f64) / f64::from(factor)).round().max(1.0) as usize;
+    let mut out: Vec<u8> = Vec::with_capacity(wanted * 2);
+    for index in 0..wanted {
+        let position = index as f64 * f64::from(factor);
+        let left = (position.floor() as usize).min(source.len() - 1);
+        let right = (left + 1).min(source.len() - 1);
+        let weight = position - position.floor();
+        let value = f64::from(source[left]) * (1.0 - weight) + f64::from(source[right]) * weight;
+        let sample = value.round().clamp(-32768.0, 32767.0) as i16;
+        out.extend_from_slice(&sample.to_le_bytes());
+    }
+    let stretched = (f64::from(rate) * f64::from(factor)).round().max(1.0) as u32;
+    (out, stretched)
 }
 
 fn pause_bytes(rate: u32) -> usize {
@@ -758,6 +825,11 @@ fn speak_with(
     emotion: Option<f32>,
 ) -> Result<(Vec<u8>, u32), String> {
     let spec = engine_spec(engine)?;
+    speed_policy(spec, speed)?;
+    let (wire_speed, stretch) = match spec.speed {
+        crate::registry::Speed::Stretched => (1.0, Some(speed)),
+        _ => (speed, None),
+    };
     if let Some(level) = emotion {
         if !(0.0..=2.0).contains(&level) {
             return Err("the emotion must be between 0.0 and 2.0".to_string());
@@ -821,7 +893,7 @@ fn speak_with(
     let Some(synth) = slot.synth.as_ref() else {
         return Err("the speech engine did not start".to_string());
     };
-    let outcome = synth.speak_all(text, voice, speed, emotion);
+    let outcome = synth.speak_all(text, voice, wire_speed, emotion, stretch);
     if outcome.is_err() && synth.is_dead() {
         slot.synth = None;
         slot.declared = None;
@@ -902,6 +974,7 @@ started_file = os.environ.get("FAKE_STARTED_FILE")
 bye_file = os.environ.get("FAKE_BYE_FILE")
 text_file = os.environ.get("FAKE_TEXT_FILE")
 emotion_file = os.environ.get("FAKE_EMOTION_FILE")
+speed_file = os.environ.get("FAKE_SPEED_FILE")
 
 def write(payload):
     sys.stdout.write(json.dumps(payload) + "\n")
@@ -945,6 +1018,7 @@ for line in sys.stdin:
         note(started_file, str(rid))
         note(text_file, json.dumps(request.get("text", "")))
         note(emotion_file, json.dumps(request.get("emotion")))
+        note(speed_file, json.dumps(request.get("speed")))
         served += 1
         rate = 22050 if mode == "flip" and served > 1 else 16000
         if mode == "die":
@@ -1312,7 +1386,7 @@ class ChatterboxTTS:
         .expect("the fake engine starts");
         let text = format!("{}fim.\n", text_of(1_400)).repeat(4);
         let (audio, rate) = synth
-            .speak_all(&text, "a", 1.0, None)
+            .speak_all(&text, "a", 1.0, None, None)
             .expect("the text is spoken");
         assert_eq!(rate, 16_000);
         assert_eq!(audio.len(), 16 * 2 + pause_bytes(16_000));
@@ -1338,7 +1412,7 @@ class ChatterboxTTS:
         .expect("the fake engine starts");
         let text = format!("{}fim.\n", text_of(1_400)).repeat(4);
         let refused = synth
-            .speak_all(&text, "a", 1.0, None)
+            .speak_all(&text, "a", 1.0, None, None)
             .err()
             .expect("a rate that changes is refused");
         assert!(refused.contains("16000"), "{refused}");
@@ -1386,16 +1460,152 @@ class ChatterboxTTS:
         )
         .expect("the fake engine starts");
         let (_, rate) = synth
-            .speak_all("Ola.", "a", 1.0, Some(1.2))
+            .speak_all("Ola.", "a", 1.0, Some(1.2), None)
             .expect("the level is sent");
         assert_eq!(rate, 16_000);
         let seen = fs::read_to_string(&notes).expect("the notes");
         assert_eq!(seen.trim(), "1.2", "{seen}");
         synth
-            .speak_all("Ola outra vez.", "a", 1.0, None)
+            .speak_all("Ola outra vez.", "a", 1.0, None, None)
             .expect("a plain request");
         let seen = fs::read_to_string(&notes).expect("the notes");
         assert_eq!(seen.lines().last(), Some("null"), "{seen}");
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn every_engine_says_where_its_pace_comes_from() {
+        let native: Vec<&str> = crate::registry::SYNTHESIS
+            .iter()
+            .filter(|engine| engine.speed == crate::registry::Speed::Native)
+            .map(|engine| engine.id)
+            .collect();
+        assert_eq!(native, vec!["piper", "sherpa", "kokoro"]);
+        let stretched: Vec<&str> = crate::registry::SYNTHESIS
+            .iter()
+            .filter(|engine| engine.speed == crate::registry::Speed::Stretched)
+            .map(|engine| engine.id)
+            .collect();
+        assert_eq!(stretched, vec!["chatterbox", "xtts"]);
+        assert!(crate::registry::SYNTHESIS
+            .iter()
+            .all(|engine| engine.speed.accepts()));
+    }
+
+    #[test]
+    fn a_pace_an_engine_cannot_read_is_refused_by_name() {
+        let engine = SynthSpec {
+            id: "silent",
+            name: "Silent",
+            licence: "MIT",
+            commercial: true,
+            devices: &["cpu"],
+            sidecar: "engines/tts-piper",
+            protocol: 1,
+            voices: &["voice-pt"],
+            window: crate::registry::RefWindow::Best,
+            emotion: false,
+            speed: crate::registry::Speed::Unsupported,
+            default: false,
+        };
+        let refused = speed_policy(&engine, 1.4).err().expect("no pace");
+        assert!(refused.contains("silent"), "{refused}");
+        assert!(refused.contains("kokoro"), "{refused}");
+        assert!(refused.contains("chatterbox"), "{refused}");
+        assert!(
+            speed_policy(&engine, 1.0).is_ok(),
+            "the pace of a plain request is always allowed"
+        );
+        let out_of_range = speed_policy(piper(), 2.5).err().expect("out of range");
+        assert!(out_of_range.contains("0.5 and 2.0"), "{out_of_range}");
+    }
+
+    #[test]
+    fn a_pace_reaches_the_engine_to_two_decimals() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("speed");
+        let notes = fixture.file("speed");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[
+                ("FAKE_MODE", "ok".to_string()),
+                ("FAKE_SPEED_FILE", notes.display().to_string()),
+            ],
+        )
+        .expect("the fake engine starts");
+        synth
+            .speak_all("Ola.", "a", 1.4, None, None)
+            .expect("the pace is sent");
+        let seen = fs::read_to_string(&notes).expect("the notes");
+        assert_eq!(seen.trim(), "1.4", "{seen}");
+        synth
+            .speak_all("Ola outra vez.", "a", 1.0, None, None)
+            .expect("a plain request");
+        let seen = fs::read_to_string(&notes).expect("the notes");
+        assert_eq!(seen.lines().last(), Some("1.0"), "{seen}");
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn a_stretched_part_gets_shorter_and_says_its_new_rate() {
+        let pcm: Vec<u8> = (0..8i16)
+            .flat_map(|sample| (sample * 1000).to_le_bytes())
+            .collect();
+        let (audio, rate) = stretch_pcm(&pcm, 16_000, 1.4);
+        assert_eq!(audio.len(), 6 * 2, "eight samples at 1.4 are six");
+        assert_eq!(rate, 22_400);
+        let (same, rate) = stretch_pcm(&pcm, 16_000, 1.0);
+        assert_eq!(same, pcm);
+        assert_eq!(rate, 16_000);
+        let (longer, rate) = stretch_pcm(&pcm, 16_000, 0.5);
+        assert_eq!(longer.len(), 16 * 2, "eight samples at 0.5 are sixteen");
+        assert_eq!(rate, 8_000);
+    }
+
+    #[test]
+    fn a_long_text_at_a_pace_with_a_level_keeps_one_pace_and_one_pause() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("full");
+        let speeds = fixture.file("speed");
+        let levels = fixture.file("emotion");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[
+                ("FAKE_MODE", "ok".to_string()),
+                ("FAKE_SPEED_FILE", speeds.display().to_string()),
+                ("FAKE_EMOTION_FILE", levels.display().to_string()),
+            ],
+        )
+        .expect("the fake engine starts");
+        let text = format!("{}fim.\n", text_of(1_400)).repeat(4);
+        let (audio, rate) = synth
+            .speak_all(&text, "a", 1.0, Some(1.2), Some(1.4))
+            .expect("the whole request is spoken");
+        assert_eq!(rate, 22_400);
+        let pause = pause_bytes(22_400);
+        assert_eq!(
+            audio.len(),
+            6 * 2 * 2 + pause,
+            "two stretched parts and one pause"
+        );
+        let speeds = fs::read_to_string(&speeds).expect("the speeds");
+        assert_eq!(
+            speeds.lines().collect::<Vec<_>>(),
+            vec!["1.0", "1.0"],
+            "a stretched engine is read at its own pace"
+        );
+        let levels = fs::read_to_string(&levels).expect("the levels");
+        assert_eq!(
+            levels.lines().collect::<Vec<_>>(),
+            vec!["1.2", "1.2"],
+            "every part keeps the level"
+        );
         assert!(synth.shutdown().is_ok());
     }
 

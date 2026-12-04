@@ -102,7 +102,9 @@ class Engine:
         else:
             from piper import SynthesisConfig
 
-            frames = model.synthesize(text, syn_config=SynthesisConfig(length_scale=speed))
+            frames = model.synthesize(
+                text, syn_config=SynthesisConfig(length_scale=1.0 / speed)
+            )
         rate = int(model.config.sample_rate)
         audio = bytearray()
         for chunk in frames:

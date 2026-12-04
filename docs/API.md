@@ -70,6 +70,13 @@ by name for any other engine instead of being ignored. Without a voice that name
 such an engine the route answers `400` with `param: "emotion"`, and so does a
 level outside the range.
 
+`speed` is the pace, from 0.5 to 2.0: refused outside that range with `400` and
+`param: "speed"`, and like `emotion` it needs a voice this build offers, because
+the pace is the engine's. It applies to the whole `input`, including the parts a
+long text is cut into, and the 180 ms between those parts is not stretched with
+the speech. A voice whose engine has no pace of its own is resampled by the
+client, which reports the rate the audio really has.
+
 `input` may be up to 32000 characters. The client cuts what exceeds the 4000 a
 single engine request holds after the last sentence that fits and joins the
 audio with a pause, so a chapter is read in one call. An `input` above the bound

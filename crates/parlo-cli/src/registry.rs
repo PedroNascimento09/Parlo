@@ -1454,7 +1454,30 @@ pub struct SynthSpec {
     pub voices: &'static [&'static str],
     pub window: RefWindow,
     pub emotion: bool,
+    pub speed: Speed,
     pub default: bool,
+}
+
+/// Where the pace of a reading comes from.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Speed {
+    /// The model takes the factor itself.
+    Native,
+    /// The model has no pace of its own, so the client changes the rate and
+    /// says so in the sample rate it returns.
+    Stretched,
+    /// The engine reads at one pace only, so a factor is refused by name. No
+    /// engine in this build is in this state, and the refusal is written and
+    /// tested against it so the next engine that cannot read at a pace has an
+    /// answer ready instead of an ignored field.
+    #[allow(dead_code)]
+    Unsupported,
+}
+
+impl Speed {
+    pub fn accepts(self) -> bool {
+        !matches!(self, Speed::Unsupported)
+    }
 }
 
 pub const SYNTHESIS: &[SynthSpec] = &[
@@ -1473,6 +1496,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         ],
         window: RefWindow::Best,
         emotion: false,
+        speed: Speed::Native,
         default: true,
     },
     SynthSpec {
@@ -1486,6 +1510,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         voices: &["voice-sherpa-pt", "voice-sherpa-en"],
         window: RefWindow::Best,
         emotion: false,
+        speed: Speed::Native,
         default: false,
     },
     SynthSpec {
@@ -1555,6 +1580,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         ],
         window: RefWindow::Best,
         emotion: false,
+        speed: Speed::Native,
         default: false,
     },
     SynthSpec {
@@ -1568,6 +1594,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         voices: &["voice-chatterbox-en"],
         window: RefWindow::Head,
         emotion: true,
+        speed: Speed::Stretched,
         default: false,
     },
     SynthSpec {
@@ -1581,6 +1608,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         voices: &["voice-xtts-multi"],
         window: RefWindow::Best,
         emotion: false,
+        speed: Speed::Stretched,
         default: false,
     },
 ];

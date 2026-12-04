@@ -481,6 +481,7 @@ mod licence_tests {
         voices: &["voice-pt"],
         window: RefWindow::Best,
         emotion: false,
+        speed: crate::registry::Speed::Native,
         default: true,
     };
 

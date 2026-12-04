@@ -369,6 +369,7 @@ mod tests {
             voices: &["voice-pt"],
             window: registry::RefWindow::Best,
             emotion: false,
+            speed: registry::Speed::Native,
             default: true,
         },
         SynthSpec {
@@ -382,6 +383,7 @@ mod tests {
             voices: &["voice-br"],
             window: registry::RefWindow::Best,
             emotion: false,
+            speed: registry::Speed::Native,
             default: false,
         },
     ];
@@ -517,6 +519,7 @@ mod tests {
             voices: Box::leak(vec![voice].into_boxed_slice()),
             window: registry::RefWindow::Best,
             emotion: false,
+            speed: registry::Speed::Native,
             default: false,
         };
         let engines = [

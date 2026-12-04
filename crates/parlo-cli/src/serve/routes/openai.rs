@@ -221,21 +221,11 @@ pub(crate) fn speech(
         }
     }
     if let Some(speed) = request.speed {
-        if !(0.25..=4.0).contains(&speed) {
+        if !(0.5..=2.0).contains(&speed) {
             return fail(
                 stream,
                 "400 Bad Request",
-                "speed must be between 0.25 and 4",
-                "invalid_request_error",
-                Some("speed"),
-            )
-            .map(|()| Flow::Serve);
-        }
-        if (speed - 1.0).abs() > 0.01 {
-            return fail(
-                stream,
-                "400 Bad Request",
-                "this build speaks at normal speed; speed must be 1",
+                "speed must be between 0.5 and 2, which is what the engines read",
                 "invalid_request_error",
                 Some("speed"),
             )
@@ -288,9 +278,20 @@ pub(crate) fn speech(
         )
         .map(|()| Flow::Serve);
     }
+    let pace = request.speed.unwrap_or(1.0);
+    if (pace - 1.0).abs() > 0.01 && !matches!(asked, Some(voice) if !is_openai_voice(voice)) {
+        return fail(
+            stream,
+            "400 Bad Request",
+            "speed needs a voice this build offers, because the pace is the engine's",
+            "invalid_request_error",
+            Some("speed"),
+        )
+        .map(|()| Flow::Serve);
+    }
     let speech = match asked {
         Some(voice) if !is_openai_voice(voice) => {
-            session.speak_with_voice_level(voice, input, request.emotion)
+            session.speak_with_voice_reading(voice, input, pace, request.emotion)
         }
         _ => match spoken_language(&request) {
             Some(language) => session.speak_in(input, language),
