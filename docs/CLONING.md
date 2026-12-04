@@ -121,5 +121,11 @@ stopped if the connection drops: it keeps the partial file, asks the server for
 the rest with a byte range, and checks the published digest before it publishes
 the weights.
 
+The tab speaks the interface language: its words are keys, not sentences, and every
+locale the app ships carries them. `every_locale_has_every_key_and_nothing_is_empty`
+in the Rust tests and `clone-i18n.test.mjs` in the web tests both fail when one goes
+missing or is copied from English. Only the engine names, the licence identifiers
+(MIT, CPML) and the licence text itself stay as the licensor wrote them.
+
 The tab calls `GET /voice/engines`, `POST /voice/accept`, `POST /voice/switch`
 and `POST /voice/setup`, so a script can do the same.

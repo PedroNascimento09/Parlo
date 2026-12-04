@@ -2244,6 +2244,9 @@ async function applyLocale() {
       loadPacks();
       loadStudioVoices();
     }
+    if (document.getElementById("clone-list")) {
+      loadCloning();
+    }
   } catch (failure) {
     return;
   }
@@ -10205,6 +10208,16 @@ function clonePanel() {
   };
 }
 
+const CLONE_LICENCES = {
+  chatterbox: "studio.cloneLicenceChatterbox",
+  xtts: "studio.cloneLicenceXtts",
+};
+
+function cloneLicence(engine) {
+  const key = CLONE_LICENCES[engine.id];
+  return key ? t(key, engine.licence) : engine.licence;
+}
+
 async function callVoice(path, body) {
   const response = await fetch(path, {
     method: "POST",
@@ -10213,20 +10226,37 @@ async function callVoice(path, body) {
   });
   const answer = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(answer.error || "Parlo could not do that.");
+    throw new Error(answer.error || t("studio.cloneFailed", "Parlo could not do that."));
   }
   return answer;
 }
 
-
 let cloneWatch = null;
 
+function gigabytes(bytes) {
+  const text = (bytes / 1e9).toLocaleString(document.documentElement.lang || "en", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  return text + " GB";
+}
+
 function progressLine(progress) {
-  const gigabytes = (bytes) => (bytes / 1e9).toFixed(2) + " GB";
-  const share = progress.total ? Math.round((progress.written * 100) / progress.total) + "%" : "";
-  const size = progress.total ? " of " + gigabytes(progress.total) : "";
-  const verb = progress.done ? "Finished " : "Downloading ";
-  return verb + progress.file + " " + share + " (" + gigabytes(progress.written) + size + ")";
+  const done = gigabytes(progress.written);
+  if (!progress.total) {
+    const key = progress.done ? "studio.cloneFinishedNoTotal" : "studio.cloneDownloadingNoTotal";
+    const english = progress.done
+      ? "Finished {file} {done}. The list below is up to date."
+      : "Downloading {file} {done}. It resumes if the connection drops.";
+    return t(key, english, { file: progress.file, done });
+  }
+  const share = Math.round((progress.written * 100) / progress.total) + "%";
+  const total = gigabytes(progress.total);
+  const key = progress.done ? "studio.cloneFinished" : "studio.cloneDownloading";
+  const english = progress.done
+    ? "Finished {file} ({done} of {total}). The list below is up to date."
+    : "Downloading {file} {share} ({done} of {total}). It resumes if the connection drops.";
+  return t(key, english, { file: progress.file, share, done, total });
 }
 
 async function readProgress() {
@@ -10249,11 +10279,11 @@ async function watchInstall() {
     const progress = await readProgress();
     const note = clonePanel().note;
     if (note && progress && !progress.done) {
-      note.textContent = progressLine(progress) + ". It resumes if the connection drops.";
+      note.textContent = progressLine(progress);
     }
     if (progress && progress.done) {
       if (note) {
-        note.textContent = progressLine(progress) + ". The list below is up to date.";
+        note.textContent = progressLine(progress);
       }
       await loadCloning();
       return;
@@ -10265,7 +10295,6 @@ async function watchInstall() {
   cloneWatch = setTimeout(tick, 1200);
 }
 
-
 function cloneCard(engine) {
   const item = document.createElement("li");
   const head = document.createElement("div");
@@ -10274,21 +10303,32 @@ function cloneCard(engine) {
   title.textContent = engine.name;
   const licence = document.createElement("span");
   licence.className = "voice-note";
-  licence.textContent = engine.licence;
+  licence.textContent = cloneLicence(engine);
   head.append(title, licence);
 
   const state = document.createElement("p");
   state.className = "voice-note";
-  const languages = (engine.languages || []).join(", ");
-  state.textContent =
-    (engine.installed ? "The weights are installed. " : "The weights are not installed. ") +
-    (engine.switch ? "The switch is on. " : "The switch is off. ") +
-    (engine.commercial
-      ? ""
-      : engine.accepted
-        ? "The licence is accepted. "
-        : "The licence is not accepted. ") +
-    "Reads " + languages + ".";
+  const parts = [
+    engine.installed
+      ? t("studio.cloneInstalled", "The weights are installed.")
+      : t("studio.cloneMissing", "The weights are not installed."),
+    engine.switch
+      ? t("studio.cloneSwitchOn", "The switch is on.")
+      : t("studio.cloneSwitchOff", "The switch is off."),
+  ];
+  if (!engine.commercial) {
+    parts.push(
+      engine.accepted
+        ? t("studio.cloneAccepted", "The licence is accepted.")
+        : t("studio.cloneNotAccepted", "The licence is not accepted."),
+    );
+  }
+  parts.push(
+    t("studio.cloneReads", "Reads {languages}.", {
+      languages: (engine.languages || []).join(", "),
+    }),
+  );
+  state.textContent = parts.join(" ");
 
   const switchRow = document.createElement("label");
   switchRow.className = "check";
@@ -10297,28 +10337,36 @@ function cloneCard(engine) {
   toggle.checked = Boolean(engine.switch);
   toggle.disabled = !engine.commercial && !engine.accepted;
   toggle.addEventListener("change", async () => {
+    const key = toggle.checked ? "studio.cloneEnabled" : "studio.cloneDisabled";
+    const english = toggle.checked ? "{engine} is on." : "{engine} is off.";
     try {
       await callVoice("/voice/switch", { engine: engine.id, on: toggle.checked });
-      clonePanel().note.textContent = engine.name + (toggle.checked ? " is on." : " is off.");
+      clonePanel().note.textContent = t(key, english, { engine: engine.name });
       loadCloning();
     } catch (failure) {
       toggle.checked = !toggle.checked;
       clonePanel().note.textContent = failure.message;
     }
   });
-  switchRow.append(toggle, " Use this engine");
+  switchRow.append(toggle, " " + t("studio.cloneUse", "Use this engine"));
 
   const install = document.createElement("button");
   install.type = "button";
   install.className = "swap";
-  install.textContent = engine.installed ? "Install again" : "Install";
+  install.textContent = engine.installed
+    ? t("studio.cloneInstallAgain", "Install again")
+    : t("studio.cloneInstall", "Install");
   install.addEventListener("click", async () => {
     try {
       await callVoice("/voice/setup", {
         engine: engine.id,
         accept_noncommercial: Boolean(engine.accepted) || engine.commercial,
       });
-      clonePanel().note.textContent = "Parlo is starting the download of " + engine.name + ".";
+      clonePanel().note.textContent = t(
+        "studio.cloneStarting",
+        "Parlo is starting the download of {engine}.",
+        { engine: engine.name },
+      );
       watchInstall();
     } catch (failure) {
       clonePanel().note.textContent = failure.message;
@@ -10330,25 +10378,33 @@ function cloneCard(engine) {
     const accept = document.createElement("button");
     accept.type = "button";
     accept.className = "swap";
-    accept.textContent = engine.accepted ? "The licence is accepted" : "Read the licence and accept";
+    accept.textContent = engine.accepted
+      ? t("studio.cloneAcceptedButton", "The licence is accepted")
+      : t("studio.cloneAccept", "Read the licence and accept");
     accept.disabled = Boolean(engine.accepted);
     accept.addEventListener("click", async () => {
       const agreed = window.confirm(
-        engine.name +
-          " is " +
-          engine.licence +
-          "." +
-          " The output of a voice cloned with it is non commercial too, and anyone" +
-          " who receives a clip must also receive the terms or their address:" +
-          " https://coqui.ai/cpml. Do you accept?"
+        t(
+          "studio.cloneAcceptAsk",
+          "{engine} is {licence}. The output of a voice cloned with it is non commercial too, " +
+            "and anyone who receives a clip must also receive the terms or their address: " +
+            "https://coqui.ai/cpml. Do you accept?",
+          { engine: engine.name, licence: cloneLicence(engine) },
+        ),
       );
       if (!agreed) {
-        clonePanel().note.textContent = "Nothing changed. The switch stays off and the catalogue voices keep reading.";
+        clonePanel().note.textContent = t(
+          "studio.cloneAcceptNo",
+          "Nothing changed. The switch stays off and the catalogue voices keep reading.",
+        );
         return;
       }
       try {
         await callVoice("/voice/accept", { engine: engine.id });
-        clonePanel().note.textContent = "The acceptance is kept in the settings, pinned to the terms you just read.";
+        clonePanel().note.textContent = t(
+          "studio.cloneAcceptKept",
+          "The acceptance is kept in the settings, pinned to the terms you just read.",
+        );
         loadCloning();
       } catch (failure) {
         clonePanel().note.textContent = failure.message;

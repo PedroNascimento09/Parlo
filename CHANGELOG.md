@@ -10,6 +10,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The Cloning tab and its download line now speak the interface language: the
+  twenty-eight new lines ship in all twenty-one locales, the tab redraws when the
+  language changes, and a web test plus the locale test fail if a locale loses one
+  or copies the English.
+
 - The cloning install now says how far it has got: the downloader prints the
   percentage and the bytes every two seconds, leaves the same numbers in
   `models/.setup-progress.json`, and the Cloning tab follows them through
