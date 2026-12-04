@@ -637,6 +637,19 @@ try {
       <p class="settings-note field-wide" id="compute-note" aria-live="polite" data-i18n="text.The processor is slower but leaves the graphics card to other programs.">The processor is slower but leaves the graphics card to other programs.</p>
     </div>
     <div class="settings-row">
+      <label class="field field-wide" for="settings-inference">
+        <span class="field-label" data-i18n="text.Read speech on">Read speech on</span>
+        <select id="settings-inference" class="field-input">
+          <option value="auto" data-i18n="text.This computer decides, using the graphics card when it helps">This computer decides, using the graphics card when it helps</option>
+          <option value="cuda">CUDA</option>
+          <option value="directml">DirectML</option>
+          <option value="vulkan">Vulkan</option>
+          <option value="cpu" data-i18n="text.The processor only">The processor only</option>
+        </select>
+      </label>
+      <p class="settings-note field-wide" id="inference-note" aria-live="polite"></p>
+    </div>
+    <div class="settings-row">
       <label class="check" for="settings-sounds">
         <input id="settings-sounds" type="checkbox" checked>
         <span data-i18n="text.Sounds">Sounds</span>

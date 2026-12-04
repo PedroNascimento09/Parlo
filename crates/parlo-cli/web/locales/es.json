@@ -1535,5 +1535,6 @@
   "text.The finished render is missing its file.": "Falta el archivo del render terminado.",
   "text.Keep at most": "Guardar como máximo",
   "text.Sound volume": "Volumen del sonido",
-  "text.Sounds": "Sonidos"
+  "text.Sounds": "Sonidos",
+  "text.Read speech on": "Leer el habla en"
 }

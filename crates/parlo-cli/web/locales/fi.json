@@ -1535,5 +1535,6 @@
   "text.The finished render is missing its file.": "Valmiin renderöinnin tiedosto puuttuu.",
   "text.Keep at most": "Säilytä enintään",
   "text.Sound volume": "Äänenvoimakkuus",
-  "text.Sounds": "Äänet"
+  "text.Sounds": "Äänet",
+  "text.Read speech on": "Lue puhe"
 }

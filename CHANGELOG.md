@@ -11,8 +11,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Added
 
 - Speech recognition picks its backend instead of assuming the processor.
-  `inference` (`auto`, `cuda`, `directml`, `vulkan`, `cpu`) and the cards the
-  machine reports decide it once at start, `parlo doctor` prints the choice with
+  `inference` (`auto`, `cuda`, `directml`, `vulkan`, `cpu`, under Settings ›
+  Read speech on) and the cards the machine reports decide it once at start, `parlo doctor` prints the choice with
   the reason, and the build decides what it may ask for: `--features gpu-cuda`,
   `--features gpu-directml` or `--features gpu-vulkan`. A backend that cannot
   open falls back to the processor with one line on the error stream, so a

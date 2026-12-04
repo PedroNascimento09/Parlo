@@ -1535,5 +1535,6 @@
   "text.The finished render is missing its file.": "Нет файла готового рендера.",
   "text.Keep at most": "Хранить не более",
   "text.Sound volume": "Громкость звука",
-  "text.Sounds": "Звуки"
+  "text.Sounds": "Звуки",
+  "text.Read speech on": "Распознавать речь на"
 }

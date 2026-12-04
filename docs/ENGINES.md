@@ -37,9 +37,9 @@ Speech recognition can run on a graphics card when the build and the runtime
 allow it. The choice is made once, at start, from the cards the machine reports
 and from the `inference` setting: `auto` asks for CUDA when the NVIDIA driver
 answers `nvidia-smi`, asks for DirectML on Windows and Vulkan elsewhere for any
-other card, and stays on the processor when there is no card at all. `parlo
-config --inference auto|cuda|directml|vulkan|cpu` (or `inference` in `POST
-/settings`) pins it, and the reason is printed either way:
+other card, and stays on the processor when there is no card at all. Settings ›
+Read speech on, `parlo config --inference auto|cuda|directml|vulkan|cpu` and
+`inference` in `POST /settings` pin it, and the reason is printed either way:
 `inference: cpu for parakeet because ...`.
 
 What a build may ask for is compiled in, because asking a runtime for a backend

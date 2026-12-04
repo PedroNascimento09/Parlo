@@ -1535,5 +1535,6 @@
   "text.The finished render is missing its file.": "Lipsește fișierul randării terminate.",
   "text.Keep at most": "Păstrează cel mult",
   "text.Sound volume": "Volumul sunetului",
-  "text.Sounds": "Sunete"
+  "text.Sounds": "Sunete",
+  "text.Read speech on": "Citește vorbirea pe"
 }

@@ -1535,5 +1535,6 @@
   "text.The finished render is missing its file.": "Tamamlanan işlemenin dosyası eksik.",
   "text.Keep at most": "En fazla sakla",
   "text.Sound volume": "Ses düzeyi",
-  "text.Sounds": "Sesler"
+  "text.Sounds": "Sesler",
+  "text.Read speech on": "Konuşmayı oku"
 }

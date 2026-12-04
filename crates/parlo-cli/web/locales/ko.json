@@ -1535,5 +1535,6 @@
   "text.The finished render is missing its file.": "완료된 렌더링 파일이 없습니다.",
   "text.Keep at most": "최대 보관",
   "text.Sound volume": "음량",
-  "text.Sounds": "소리"
+  "text.Sounds": "소리",
+  "text.Read speech on": "음성 인식 대상"
 }

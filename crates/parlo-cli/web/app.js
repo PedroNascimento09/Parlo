@@ -130,6 +130,7 @@ const chunkNote = document.getElementById("chunk-note");
 const settingsUnload = document.getElementById("settings-unload");
 const settingsManageMemory = document.getElementById("settings-manage-memory");
 const settingsCompute = document.getElementById("settings-compute");
+const settingsInference = document.getElementById("settings-inference");
 const settingsChannel = document.getElementById("settings-channel");
 const channelNote = document.getElementById("channel-note");
 const settingsShare = document.getElementById("settings-share");
@@ -140,6 +141,7 @@ const settingsLocale = document.getElementById("settings-locale");
 const settingsLocaleSave = document.getElementById("settings-locale-save");
 const localeNote = document.getElementById("locale-note");
 const computeNote = document.getElementById("compute-note");
+const inferenceNote = document.getElementById("inference-note");
 const memoryNote = document.getElementById("memory-note");
 const settingsNote = document.getElementById("settings-note");
 const intelligenceMode = document.getElementById("intelligence-mode");
@@ -2502,6 +2504,13 @@ async function loadSettings() {
     if (settingsCompute) {
       settingsCompute.value = values.compute === "cpu" ? "cpu" : "auto";
     }
+    if (settingsInference) {
+      const backends = ["cuda", "directml", "vulkan", "cpu"];
+      settingsInference.value = backends.includes(values.inference) ? values.inference : "auto";
+      inferenceNote.textContent = backends.includes(values.inference)
+        ? "Parlo asks for " + values.inference + " and falls back to the processor when it cannot start."
+        : "This computer picks the backend from the cards it reports.";
+    }
     if (settingsChannel) {
       settingsChannel.value =
         values.channel === "beta" || values.channel === "preview" ? "beta" : "stable";
@@ -2729,6 +2738,27 @@ if (settingsCompute) {
       computeNote.textContent = settingsCompute.value === "cpu"
         ? "Parlo uses the processor only. The graphics card is left to other programs."
         : "Parlo uses the graphics card when this machine has one.";
+    } catch (failure) {
+      showError(failure.message);
+    }
+  });
+}
+
+if (settingsInference) {
+  settingsInference.addEventListener("change", async () => {
+    try {
+      const response = await fetch("/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ inference: settingsInference.value }),
+      });
+      const detail = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(detail.error || "That setting cannot be used.");
+      }
+      inferenceNote.textContent = settingsInference.value === "auto"
+        ? "This computer picks the backend from the cards it reports."
+        : "Parlo asks for " + settingsInference.value + " and falls back to the processor when it cannot start.";
     } catch (failure) {
       showError(failure.message);
     }

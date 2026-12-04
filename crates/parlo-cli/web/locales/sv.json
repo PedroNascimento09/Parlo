@@ -1535,5 +1535,6 @@
   "text.The finished render is missing its file.": "Den färdiga renderingens fil saknas.",
   "text.Keep at most": "Behåll högst",
   "text.Sound volume": "Ljudvolym",
-  "text.Sounds": "Ljud"
+  "text.Sounds": "Ljud",
+  "text.Read speech on": "Läs tal på"
 }

@@ -1535,5 +1535,6 @@
   "text.The finished render is missing its file.": "Het bestand van de afgeronde render ontbreekt.",
   "text.Keep at most": "Bewaar hoogstens",
   "text.Sound volume": "Volume van het geluid",
-  "text.Sounds": "Geluiden"
+  "text.Sounds": "Geluiden",
+  "text.Read speech on": "Spraak lezen op"
 }

@@ -1535,5 +1535,6 @@
   "text.The finished render is missing its file.": "完成したレンダリングのファイルがありません。",
   "text.Keep at most": "最大保存数",
   "text.Sound volume": "音量",
-  "text.Sounds": "音"
+  "text.Sounds": "音",
+  "text.Read speech on": "音声の読み取り先"
 }
