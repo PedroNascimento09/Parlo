@@ -155,6 +155,33 @@ pub fn command(args: &[String]) -> Result<(), String> {
         return Err(format!("{} has no model files to check", root.display()));
     }
     let total: u64 = prints.iter().map(|(_, _, bytes)| *bytes).sum();
+    let pinned = super::catalog::pinned();
+    let vouched = prints
+        .iter()
+        .filter(|(path, _, _)| {
+            Path::new(path)
+                .file_name()
+                .is_some_and(|name| pinned.contains_key(name.to_string_lossy().as_ref()))
+        })
+        .count();
+    let mut refused = Vec::new();
+    for (path, hash, bytes) in &prints {
+        let name = Path::new(path)
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        if let Some(Err(reason)) = super::catalog::verdict(&name, hash, *bytes) {
+            refused.push(super::catalog::reject(&root.join(path), &reason));
+        }
+    }
+    if !refused.is_empty() {
+        for line in &refused {
+            println!("refused  {line}");
+        }
+        return Err(String::from(
+            "the weights on disk are not the ones the catalogue pins",
+        ));
+    }
     let path = root.join(RECEIPT);
     if record {
         let text =
@@ -210,9 +237,10 @@ pub fn command(args: &[String]) -> Result<(), String> {
     }
     if changed.is_empty() && missing.is_empty() && fresh.is_empty() {
         println!(
-            "{} files, {}, exactly as recorded",
+            "{} files, {}, exactly as recorded, {} against the catalogue",
             prints.len(),
-            human(total)
+            human(total),
+            vouched
         );
         return Ok(());
     }

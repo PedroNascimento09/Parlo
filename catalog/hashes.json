@@ -1,0 +1,489 @@
+{
+  "version": 2,
+  "files": {
+    "ca_ES-upc_ona-medium.onnx": [
+      {
+        "sha256": "d210b23fe4752d116136c34c47fe4777ddb78d79dd5076a50a483034d5df0e1d",
+        "bytes": 63221984,
+        "manifest": "piper-voice-ca-medium"
+      }
+    ],
+    "ca_ES-upc_ona-medium.onnx.json": [
+      {
+        "sha256": "b3c310d1a0dacf092ffdf3f2fd7b797ce18d33ebe70e34cf9033a91c9053741d",
+        "bytes": 6173,
+        "manifest": "piper-voice-ca-medium"
+      }
+    ],
+    "chatterbox/conds.pt": [
+      {
+        "sha256": "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e",
+        "bytes": 107374,
+        "manifest": "chatterbox-voice-en"
+      }
+    ],
+    "chatterbox/s3gen.safetensors": [
+      {
+        "sha256": "2b78103c654207393955e4900aac14a12de8ef25f4b09424f1ef91941f161d4e",
+        "bytes": 1056484620,
+        "manifest": "chatterbox-voice-en"
+      }
+    ],
+    "chatterbox/t3_cfg.safetensors": [
+      {
+        "sha256": "914cb1696f47527fe8852ca8f1fe1fa63cb34f76f9c715e84e067b744dd0da81",
+        "bytes": 2129653744,
+        "manifest": "chatterbox-voice-en"
+      }
+    ],
+    "chatterbox/tokenizer.json": [
+      {
+        "sha256": "d71e3a44eabb1784df9a68e9f95b251ecbf1a7af6a9f50835856b2ca9d8c14a5",
+        "bytes": 25470,
+        "manifest": "chatterbox-voice-en"
+      }
+    ],
+    "chatterbox/ve.safetensors": [
+      {
+        "sha256": "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c",
+        "bytes": 5695784,
+        "manifest": "chatterbox-voice-en"
+      }
+    ],
+    "cs_CZ-jirka-medium.onnx": [
+      {
+        "sha256": "9bc0b76bb8f26e1d542bf7ed2ce8a6c764605a5f6edcc7663bd637d0b684c5d9",
+        "bytes": 63221984,
+        "manifest": "piper-voice-cs-medium"
+      }
+    ],
+    "cs_CZ-jirka-medium.onnx.json": [
+      {
+        "sha256": "0f3e02a631b1c17b4d6bb2fda7f113d5d52788c6494884f4e376b4b6f50cea1e",
+        "bytes": 6154,
+        "manifest": "piper-voice-cs-medium"
+      }
+    ],
+    "da_DK-talesyntese-medium.onnx": [
+      {
+        "sha256": "b9271efd25f7b8494bbd28d48dd675c8c119daa284f3ee488008935f515f1241",
+        "bytes": 63201294,
+        "manifest": "piper-voice-da-medium"
+      }
+    ],
+    "da_DK-talesyntese-medium.onnx.json": [
+      {
+        "sha256": "89fe13bd251406cc0088570d103ea7ac35823211d8466faf913268ab8506f41b",
+        "bytes": 4878,
+        "manifest": "piper-voice-da-medium"
+      }
+    ],
+    "de_DE-thorsten-medium.onnx": [
+      {
+        "sha256": "fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f",
+        "bytes": 63221984,
+        "manifest": "piper-voice-de-medium"
+      }
+    ],
+    "de_DE-thorsten-medium.onnx.json": [
+      {
+        "sha256": "e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9",
+        "bytes": 6455,
+        "manifest": "piper-voice-de-medium"
+      }
+    ],
+    "decoder.int8.onnx": [
+      {
+        "sha256": "179e50c43d1a9de79c8a24149a2f9bac6eb5981823f2a2ed88d655b24248db4e",
+        "bytes": 11845275,
+        "manifest": "parakeet-tdt-0.6b-v3"
+      }
+    ],
+    "el_GR-joy-medium.onnx": [
+      {
+        "sha256": "31b1d51dc72dd43a5429b67798e27599f8cdcfce8a80265bc6f50d932bf144bc",
+        "bytes": 63516050,
+        "manifest": "piper-voice-el-medium"
+      }
+    ],
+    "el_GR-joy-medium.onnx.json": [
+      {
+        "sha256": "451a8885a0ea72e4432fffe22e65a75bbd2e65f6757273d1a5a9ed8a3419852e",
+        "bytes": 7367,
+        "manifest": "piper-voice-el-medium"
+      }
+    ],
+    "en_US-lessac-medium.onnx": [
+      {
+        "sha256": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f",
+        "bytes": 63201294,
+        "manifest": "piper-voice-en-us-lessac"
+      }
+    ],
+    "en_US-lessac-medium.onnx.json": [
+      {
+        "sha256": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0",
+        "bytes": 4885,
+        "manifest": "piper-voice-en-us-lessac"
+      }
+    ],
+    "encoder.int8.onnx": [
+      {
+        "sha256": "acfc2b4456377e15d04f0243af540b7fe7c992f8d898d751cf134c3a55fd2247",
+        "bytes": 652184281,
+        "manifest": "parakeet-tdt-0.6b-v3"
+      }
+    ],
+    "es_ES-davefx-medium.onnx": [
+      {
+        "sha256": "d2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07",
+        "bytes": 63221984,
+        "manifest": "piper-voice-es-medium"
+      }
+    ],
+    "es_ES-davefx-medium.onnx.json": [
+      {
+        "sha256": "7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256",
+        "bytes": 6175,
+        "manifest": "piper-voice-es-medium"
+      }
+    ],
+    "fi_FI-harri-medium.onnx": [
+      {
+        "sha256": "315cd970fc5e3dbae98998cbe9926527196c0a3ebdc7e02e21bd9e7325fd085b",
+        "bytes": 63221984,
+        "manifest": "piper-voice-fi-medium"
+      }
+    ],
+    "fi_FI-harri-medium.onnx.json": [
+      {
+        "sha256": "716ad6fd8cadcdf2f926e76d6f5ce757a93a3fe55e78077319006ea27e60777f",
+        "bytes": 6079,
+        "manifest": "piper-voice-fi-medium"
+      }
+    ],
+    "fr_FR-siwis-medium.onnx": [
+      {
+        "sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+        "bytes": 63221984,
+        "manifest": "piper-voice-fr-medium"
+      }
+    ],
+    "fr_FR-siwis-medium.onnx.json": [
+      {
+        "sha256": "3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43",
+        "bytes": 6369,
+        "manifest": "piper-voice-fr-medium"
+      }
+    ],
+    "hu_HU-anna-medium.onnx": [
+      {
+        "sha256": "134086669d0c0565672a4d9db812d8a8578d8dfc8f675a3f730456cf535bd1f2",
+        "bytes": 63221984,
+        "manifest": "piper-voice-hu-medium"
+      }
+    ],
+    "hu_HU-anna-medium.onnx.json": [
+      {
+        "sha256": "29471452aad97f5d6143c2fe346bf205cb0e42acdb7b6595413695d792efe5e5",
+        "bytes": 6106,
+        "manifest": "piper-voice-hu-medium"
+      }
+    ],
+    "it_IT-paola-medium.onnx": [
+      {
+        "sha256": "f9b8658aa8c01f8280aa88488f6e7643a639b6225a81514c40440a01f6364a20",
+        "bytes": 63221984,
+        "manifest": "piper-voice-it-medium"
+      }
+    ],
+    "it_IT-paola-medium.onnx.json": [
+      {
+        "sha256": "10e46e8534dd2d4051f1534ba6542f189f854454acea44a6d45ff464a83260fa",
+        "bytes": 6114,
+        "manifest": "piper-voice-it-medium"
+      }
+    ],
+    "joiner.int8.onnx": [
+      {
+        "sha256": "3164c13fc2821009440d20fcb5fdc78bff28b4db2f8d0f0b329101719c0948b3",
+        "bytes": 6355277,
+        "manifest": "parakeet-tdt-0.6b-v3"
+      }
+    ],
+    "kokoro-v1.0.onnx": [
+      {
+        "sha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+        "bytes": 325532387,
+        "manifest": "kokoro-voice-en"
+      }
+    ],
+    "nl_NL-mls-medium.onnx": [
+      {
+        "sha256": "88312e0fbf505b87caf2373d94c1384892e86b1bf2ee482cf65dc8ba179cc7d3",
+        "bytes": 76584246,
+        "manifest": "piper-voice-nl-medium"
+      }
+    ],
+    "nl_NL-mls-medium.onnx.json": [
+      {
+        "sha256": "6ddb215d38f1392ab935ad45441b82ada1eeae0452a2d6849ed71ea4f2e0aa63",
+        "bytes": 5856,
+        "manifest": "piper-voice-nl-medium"
+      }
+    ],
+    "pl_PL-gosia-medium.onnx": [
+      {
+        "sha256": "d322ded1f1daffeab41bbacd43d6f62ac83a4a5d4d63a297aa39f345f506b358",
+        "bytes": 63221984,
+        "manifest": "piper-voice-pl-medium"
+      }
+    ],
+    "pl_PL-gosia-medium.onnx.json": [
+      {
+        "sha256": "f0cc2f4f53d60274a79bf6ec9d8d17c02e188ae3c7cc170f6d308a97526c351b",
+        "bytes": 6131,
+        "manifest": "piper-voice-pl-medium"
+      }
+    ],
+    "pt_BR-faber-medium.onnx": [
+      {
+        "sha256": "858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7",
+        "bytes": 63201294,
+        "manifest": "piper-voice-pt-br-faber"
+      }
+    ],
+    "pt_BR-faber-medium.onnx.json": [
+      {
+        "sha256": "7e694de195ae3fc36dd732c445eb04fb49b649854893cb5506b978f0d50a1d6f",
+        "bytes": 4855,
+        "manifest": "piper-voice-pt-br-faber"
+      }
+    ],
+    "pt_PT-tugão-medium.onnx": [
+      {
+        "sha256": "223a7aaca69a155c61897e8ada7c3b13bc306e16c72dbb9c2fed733e2b0927d4",
+        "bytes": 63201294,
+        "manifest": "piper-voice-pt-pt-tugao"
+      }
+    ],
+    "pt_PT-tugão-medium.onnx.json": [
+      {
+        "sha256": "fe0918dfc0f1a89264a6eea4afe8e95d8e9fed3cc6c81b5c2f87fcb2b50c7320",
+        "bytes": 5026,
+        "manifest": "piper-voice-pt-pt-tugao"
+      }
+    ],
+    "pytorch_model.bin": [
+      {
+        "sha256": "9d77bbbd43a214959e027ffc8713fbe31f8609d14827fba645f1361ca20a6f3a",
+        "bytes": 312087009,
+        "manifest": "opus-mt-romance-en"
+      },
+      {
+        "sha256": "076fefd494f4fb88872edbed7fc3c8203e556a7e7342aabc5ede9a73425e0eca",
+        "bytes": 465092037,
+        "manifest": "opus-mt-tc-big-en-pt"
+      }
+    ],
+    "ro_RO-mihai-medium.onnx": [
+      {
+        "sha256": "ac9e1be65c059279c53500f11e8c276657c7e48a2d33b733add35dbe75748e29",
+        "bytes": 63221984,
+        "manifest": "piper-voice-ro-medium"
+      }
+    ],
+    "ro_RO-mihai-medium.onnx.json": [
+      {
+        "sha256": "676076b40563fd494fca394265b0a90f9a984f2949b89ed3c83447917b3e8f3a",
+        "bytes": 6164,
+        "manifest": "piper-voice-ro-medium"
+      }
+    ],
+    "ru_RU-irina-medium.onnx": [
+      {
+        "sha256": "8ff38212d23da300bbe3705c645e6e5b9475f0bfde01558eb17813e22acaaaaa",
+        "bytes": 63201294,
+        "manifest": "piper-voice-ru-medium"
+      }
+    ],
+    "ru_RU-irina-medium.onnx.json": [
+      {
+        "sha256": "c2ec28bb38e2b59e93b959b3e40348c1afebbd272f30fed5d41205d08e98a9d7",
+        "bytes": 4765,
+        "manifest": "piper-voice-ru-medium"
+      }
+    ],
+    "sherpa/vits-piper-en_US-amy-low-int8/en_US-amy-low.onnx": [
+      {
+        "sha256": "f1718264d28bf04916d67b388d4954647e0fd56a2093b1a409eae2a287ec8820",
+        "bytes": 18657565,
+        "manifest": "sherpa-voice-en"
+      }
+    ],
+    "sherpa/vits-piper-en_US-amy-low-int8/en_US-amy-low.onnx.json": [
+      {
+        "sha256": "2250a9a605b8dc35a116717fadc5056695dd809e34a15d02f72a0f52d53d3ebb",
+        "bytes": 4164,
+        "manifest": "sherpa-voice-en"
+      }
+    ],
+    "sherpa/vits-piper-en_US-amy-low-int8/tokens.txt": [
+      {
+        "sha256": "42d1a69ed2b91a51928a711aa228ed9f3dc021c6d359a3e9c4f37eb1d20f80bd",
+        "bytes": 763,
+        "manifest": "sherpa-voice-en"
+      }
+    ],
+    "sherpa/vits-piper-pt_PT-tugao-medium-int8/pt_PT-tugao-medium.onnx": [
+      {
+        "sha256": "a3c2062dab8e09d4fbaa191d5357788ee85ba1b7ed05811c584b83adaee49e63",
+        "bytes": 18681774,
+        "manifest": "sherpa-voice-pt"
+      }
+    ],
+    "sherpa/vits-piper-pt_PT-tugao-medium-int8/pt_PT-tugao-medium.onnx.json": [
+      {
+        "sha256": "fe0918dfc0f1a89264a6eea4afe8e95d8e9fed3cc6c81b5c2f87fcb2b50c7320",
+        "bytes": 5026,
+        "manifest": "sherpa-voice-pt"
+      }
+    ],
+    "sherpa/vits-piper-pt_PT-tugao-medium-int8/tokens.txt": [
+      {
+        "sha256": "620e1aecf1a68fea3ba5850d137b0138fa2037c9b372dad13b95a2a215d0849a",
+        "bytes": 954,
+        "manifest": "sherpa-voice-pt"
+      }
+    ],
+    "source.spm": [
+      {
+        "sha256": "baeab21ec00d0b490382b82499ef0348235c5a8e75de28aec8290adf62b007c4",
+        "bytes": 800087,
+        "manifest": "opus-mt-romance-en"
+      },
+      {
+        "sha256": "7a7fcf812cf03a5785daa35d4932bbbe69e7e605c0fe56fce5a3f731d6c355aa",
+        "bytes": 802741,
+        "manifest": "opus-mt-tc-big-en-pt"
+      }
+    ],
+    "sv_SE-lisa-medium.onnx": [
+      {
+        "sha256": "94cae912b31d6e9140d3f5160f1815951588600c7a9e43d539ba1e81a110d131",
+        "bytes": 63511038,
+        "manifest": "piper-voice-sv-medium"
+      }
+    ],
+    "sv_SE-lisa-medium.onnx.json": [
+      {
+        "sha256": "51e48b65d7427aee9e8e736b370ff4fe6e3e45e47a56e5d8819647b7076ffb0a",
+        "bytes": 7239,
+        "manifest": "piper-voice-sv-medium"
+      }
+    ],
+    "target.spm": [
+      {
+        "sha256": "121d4e0a20cda2052945d790d335f421f7bea7fa6b0ff7fbc9112eed5f12036f",
+        "bytes": 779494,
+        "manifest": "opus-mt-romance-en"
+      },
+      {
+        "sha256": "b3cf20ccd4e48a89882cfdba157c05fa1cd71a6b69517dfc80e3a34d387ea91f",
+        "bytes": 824855,
+        "manifest": "opus-mt-tc-big-en-pt"
+      }
+    ],
+    "tokens.txt": [
+      {
+        "sha256": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d",
+        "bytes": 93939,
+        "manifest": "parakeet-tdt-0.6b-v3"
+      }
+    ],
+    "tr_TR-dfki-medium.onnx": [
+      {
+        "sha256": "2844717f524ab965d3fe86e60562cbb601d3e456836efcc2196cc3a14112a8fb",
+        "bytes": 63201294,
+        "manifest": "piper-voice-tr-medium"
+      }
+    ],
+    "tr_TR-dfki-medium.onnx.json": [
+      {
+        "sha256": "13ebd7810f1b61b5027583cf3131a0a233b6ea81c38f2200ebc4ff41c3cca039",
+        "bytes": 4960,
+        "manifest": "piper-voice-tr-medium"
+      }
+    ],
+    "uk_UA-tetiana-high.onnx": [
+      {
+        "sha256": "1206d8447b99632badeb63d6132241f76cf551874e5254eb8836db36aed7c85c",
+        "bytes": 114204024,
+        "manifest": "piper-voice-uk-high"
+      }
+    ],
+    "uk_UA-tetiana-high.onnx.json": [
+      {
+        "sha256": "c96a051028976afc74269f73470651384deb6872431f890cad3b6424d09e812b",
+        "bytes": 4905,
+        "manifest": "piper-voice-uk-high"
+      }
+    ],
+    "voices-v1.0.bin": [
+      {
+        "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+        "bytes": 28214398,
+        "manifest": "kokoro-voice-en"
+      }
+    ],
+    "xtts/config.json": [
+      {
+        "sha256": "ef262b1454dd2a77e1461b0b2cd53e19b8a7624cc131b837d36df67356bc75e8",
+        "bytes": 4368,
+        "manifest": "xtts-voice-multi"
+      }
+    ],
+    "xtts/dvae.pth": [
+      {
+        "sha256": "b29bc227d410d4991e0a8c09b858f77415013eeb9fba9650258e96095557d97a",
+        "bytes": 210514388,
+        "manifest": "xtts-voice-multi"
+      }
+    ],
+    "xtts/hash.md5": [
+      {
+        "sha256": "ef2e25fc4639bb81c6c5048740c1ee8268606a160548abaa2e2fe03b12278c54",
+        "bytes": 32,
+        "manifest": "xtts-voice-multi"
+      }
+    ],
+    "xtts/mel_stats.pth": [
+      {
+        "sha256": "1f69422a8a8f344c4fca2f0c6b8d41d2151d6615b7321e48e6bb15ae949b119c",
+        "bytes": 1067,
+        "manifest": "xtts-voice-multi"
+      }
+    ],
+    "xtts/model.pth": [
+      {
+        "sha256": "c7ea20001c6a0a841c77e252d8409f6a74fb423e79b3206a0771ba5989776187",
+        "bytes": 1867929118,
+        "manifest": "xtts-voice-multi"
+      }
+    ],
+    "xtts/speakers_xtts.pth": [
+      {
+        "sha256": "f0f6137c19a4eab0cbbe4c99b5babacf68b1746e50da90807708c10e645b943b",
+        "bytes": 7754818,
+        "manifest": "xtts-voice-multi"
+      }
+    ],
+    "xtts/vocab.json": [
+      {
+        "sha256": "928260878a59da8a72a2a5b7687fea29d5106137669d90945430fe17e415304a",
+        "bytes": 361219,
+        "manifest": "xtts-voice-multi"
+      }
+    ]
+  }
+}

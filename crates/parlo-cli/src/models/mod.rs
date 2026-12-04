@@ -3,6 +3,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use parlo_core::{device, UnitState};
+pub mod catalog;
 mod install;
 mod rollback;
 pub mod verify;

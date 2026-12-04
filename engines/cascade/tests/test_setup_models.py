@@ -11,8 +11,14 @@ from urllib.error import URLError
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "scripts"))
 
+import catalog_hashes
 import setup_models
+
+CATALOGUE = ROOT / "catalog"
+MANIFESTS = CATALOGUE / "manifests"
 
 PAYLOAD = b"parlo model payload" * 64
 DIGEST = hashlib.sha256(PAYLOAD).hexdigest()
@@ -114,6 +120,48 @@ class DownloadTest(unittest.TestCase):
         )
         self.assertEqual(self.target.read_bytes(), self.source.read_bytes())
         self.assertFalse(self.target.with_suffix(self.target.suffix + ".part").exists())
+
+
+class CatalogueTest(unittest.TestCase):
+    def test_the_pinned_catalogue_is_current(self):
+        self.assertEqual(catalog_hashes.main(["--check"]), 0)
+
+    def test_the_catalogue_pins_every_manifest_digest(self):
+        catalogue = json.loads((CATALOGUE / "hashes.json").read_text(encoding="utf-8"))
+        for path in MANIFESTS.glob("*.json"):
+            entry = json.loads(path.read_text(encoding="utf-8"))
+            for item in entry.get("files") or []:
+                if not item.get("sha256") or len(item["sha256"]) != 64:
+                    continue
+                pins = catalogue["files"].get(item["name"], [])
+                self.assertIn(
+                    {"sha256": item["sha256"], "bytes": item["bytes"], "manifest": entry["id"]},
+                    pins,
+                    f"{path.name} pins {item['name']} and the catalogue does not",
+                )
+
+    def test_the_installer_takes_a_pinned_digest_from_the_catalogue(self):
+        digest, size = setup_models.pinned("kokoro-v1.0.onnx")[0]
+        self.assertEqual(setup_models.known("kokoro-v1.0.onnx", None, None), (digest, size))
+        self.assertEqual(setup_models.known("kokoro-v1.0.onnx", digest, size), (digest, size))
+
+    def test_an_unpinned_file_keeps_the_published_digest(self):
+        published = ("a" * 64, 42)
+        self.assertEqual(setup_models.known("nowhere.bin", *published), published)
+        self.assertEqual(setup_models.known("nowhere.bin", None, 42), (None, 42))
+
+    def test_a_catalogue_digest_that_disagrees_installs_nothing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.bin"
+            source.write_bytes(PAYLOAD)
+            target = root / "models" / "kokoro-v1.0.onnx"
+            digest, size = setup_models.pinned("kokoro-v1.0.onnx")[0]
+            with self.assertRaises(SystemExit) as raised:
+                setup_models.download(source.as_uri(), target, digest, None)
+            self.assertIn("digest", str(raised.exception))
+            self.assertFalse(target.exists())
+            self.assertFalse(target.with_suffix(target.suffix + ".part").exists())
 
 
 class MetadataTest(unittest.TestCase):

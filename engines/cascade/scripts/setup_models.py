@@ -427,13 +427,40 @@ def install_speakers() -> None:
     download(SPEAKER_URL, MODELS / SPEAKER_FILE)
 
 
+PINNED = Path(__file__).resolve().parents[3] / "catalog" / "hashes.json"
+
+
+def pinned(name: str) -> list[tuple[str, int]]:
+    """Every digest the catalogue pins for this file name."""
+    try:
+        table = json.loads(PINNED.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [
+        (pin["sha256"], int(pin["bytes"]))
+        for pin in (table.get("files") or {}).get(name, [])
+    ]
+
+
+def known(name: str, digest: str | None, size: int | None) -> tuple[str | None, int | None]:
+    """What to enforce: the published digest when one was given, and the
+    catalogue's pin when this file has no published one, so a download is never
+    accepted on the network's word alone when the build already knows better."""
+    if digest is not None:
+        return (digest, size)
+    pins = pinned(name)
+    return pins[0] if len(pins) == 1 else (None, size)
+
+
 def install_kokoro() -> None:
     for name, digest, size in KOKORO_FILES:
+        digest, size = known(name, digest, size)
         download(f"{KOKORO_BASE}/{name}", MODELS / name, digest, size)
 
 
 def install_chatterbox() -> None:
     for name, digest, size in CHATTERBOX_FILES:
+        digest, size = known(name, digest, size)
         download(
             f"{CHATTERBOX_BASE}/{name}?download=true",
             MODELS / "chatterbox" / name,
