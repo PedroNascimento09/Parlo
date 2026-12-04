@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Lue puhe",
   "text.Speech detection": "Puheentunnistus",
   "text.The speech model": "Puhemalli",
-  "text.The volume only": "Vain äänenvoimakkuus"
+  "text.The volume only": "Vain äänenvoimakkuus",
+  "text.Instructions for the model": "Ohjeet mallille"
 }

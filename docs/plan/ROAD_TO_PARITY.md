@@ -604,6 +604,20 @@ result lands at the cursor, is undoable, and is honest about what was cleaned.
 
 ### P6 status, 3 December 2026
 
+- The person's own instructions reach the cleanup model, added on 4 December
+  2026. `intelligence.prompt` is empty by default and at most six hundred
+  characters, set from Settings > The model that tidies your words under
+  "Instructions for the model", kept in `config.json` and read through
+  `PARLO_INTELLIGENCE_PROMPT` for one run. The engine puts it inside the system
+  prompt just before the JSON answer line and below the fixed rules, so it
+  changes style and never removes the guard: `validate` still refuses invented
+  numbers or names, dropped sentences and free-form answers. Empty sends the
+  old prompt word for word. Two Rust tests hold the length and the control
+  characters, four Python tests hold the payload, the plain default, the cut
+  and the environment, and `POST /intelligence` here saved, read back, refused
+  601 characters and cleared the field. Not run: a real provider, because no
+  key is configured on this machine.
+
 - A dictation can be written in another language, added on 4 December 2026.
   One `write` value holds the choice (empty is as spoken), set by `parlo config
   --write pt|off`, `POST /settings`, the per-program `Write in` in Settings >

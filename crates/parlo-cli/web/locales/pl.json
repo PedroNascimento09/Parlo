@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Rozpoznawaj mowę na",
   "text.Speech detection": "Wykrywanie mowy",
   "text.The speech model": "Model mowy",
-  "text.The volume only": "Tylko głośność"
+  "text.The volume only": "Tylko głośność",
+  "text.Instructions for the model": "Instrukcje dla modelu"
 }

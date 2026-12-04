@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Citește vorbirea pe",
   "text.Speech detection": "Detectarea vorbirii",
   "text.The speech model": "Modelul de vorbire",
-  "text.The volume only": "Doar volumul"
+  "text.The volume only": "Doar volumul",
+  "text.Instructions for the model": "Instrucțiuni pentru model"
 }

@@ -1539,5 +1539,6 @@
   "text.Read speech on": "قراءة الكلام على",
   "text.Speech detection": "كشف الكلام",
   "text.The speech model": "نموذج الكلام",
-  "text.The volume only": "مستوى الصوت فقط"
+  "text.The volume only": "مستوى الصوت فقط",
+  "text.Instructions for the model": "تعليمات للنموذج"
 }

@@ -9,6 +9,7 @@ pub const CLEAN: [&str; 3] = ["original", "light", "intelligent"];
 pub const PROVIDERS: [&str; 4] = ["openai", "anthropic", "gemini", "compatible"];
 const MAX_URL: usize = 200;
 const MAX_MODEL: usize = 64;
+const MAX_PROMPT: usize = 600;
 
 pub fn check(settings: &Intelligence) -> Result<(), String> {
     if !MODES.contains(&settings.mode.as_str()) {
@@ -38,6 +39,22 @@ pub fn check(settings: &Intelligence) -> Result<(), String> {
     check_url("the compatible server address", &settings.base_url)?;
     if settings.provider == "compatible" && settings.base_url.is_empty() {
         return Err("the compatible provider needs a server address".to_string());
+    }
+    check_prompt(&settings.prompt)?;
+    Ok(())
+}
+
+fn check_prompt(prompt: &str) -> Result<(), String> {
+    if prompt.chars().count() > MAX_PROMPT {
+        return Err(format!(
+            "those instructions are longer than {MAX_PROMPT} characters"
+        ));
+    }
+    if prompt
+        .chars()
+        .any(|character| character.is_control() && character != '\n' && character != '\t')
+    {
+        return Err("those instructions can only carry text".to_string());
     }
     Ok(())
 }
@@ -258,5 +275,33 @@ mod tests {
             ..settings()
         })
         .is_ok());
+    }
+
+    #[test]
+    fn instructions_are_limited_in_length() {
+        assert!(check(&Intelligence {
+            prompt: "x".repeat(MAX_PROMPT),
+            ..settings()
+        })
+        .is_ok());
+        assert!(check(&Intelligence {
+            prompt: "x".repeat(MAX_PROMPT + 1),
+            ..settings()
+        })
+        .is_err());
+    }
+
+    #[test]
+    fn instructions_cannot_carry_control_characters() {
+        assert!(check(&Intelligence {
+            prompt: "one line\nanother line\tindented".to_string(),
+            ..settings()
+        })
+        .is_ok());
+        assert!(check(&Intelligence {
+            prompt: "a bell\u{7}".to_string(),
+            ..settings()
+        })
+        .is_err());
     }
 }

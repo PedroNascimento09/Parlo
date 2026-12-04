@@ -1539,5 +1539,6 @@
   "text.Read speech on": "音声の読み取り先",
   "text.Speech detection": "音声検出",
   "text.The speech model": "音声モデル",
-  "text.The volume only": "音量のみ"
+  "text.The volume only": "音量のみ",
+  "text.Instructions for the model": "モデルへの指示"
 }

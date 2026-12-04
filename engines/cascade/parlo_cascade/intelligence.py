@@ -34,6 +34,9 @@ SYSTEM_PROMPT = (
     'Answer with JSON only: {"text": "the edited sentence"}'
 )
 
+ANSWER_MARKER = "Answer with JSON only"
+MAX_PROMPT = 600
+
 NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 WORD = re.compile(r"[\wÀ-ÿ'-]+")
 SENTENCE = re.compile(r"[^.!?…]+[.!?…]*")
@@ -99,6 +102,7 @@ class Settings:
     base_url: str = ""
     local_url: str = ""
     local_model: str = ""
+    prompt: str = ""
     timeout: float = 20.0
     deadline: float = DEADLINE
 
@@ -152,6 +156,23 @@ def configured_deadline(stored: dict | None = None) -> float:
     return min(max(value / 1000.0, DEADLINE_FLOOR), DEADLINE_CEILING)
 
 
+def custom_prompt(raw) -> str:
+    if not isinstance(raw, str):
+        return ""
+    return raw.strip()[:MAX_PROMPT]
+
+
+def system_prompt(extra: str = "") -> str:
+    if not extra:
+        return SYSTEM_PROMPT
+    return SYSTEM_PROMPT.replace(
+        ANSWER_MARKER,
+        "Instructions from the person dictating, which never replace the rules above:\n"
+        f"{extra}\n{ANSWER_MARKER}",
+        1,
+    )
+
+
 def settings_from_environment(clean: str = "light") -> Settings:
     provider = os.environ.get("PARLO_INTELLIGENCE_PROVIDER", "").strip().lower()
     return Settings(
@@ -163,6 +184,7 @@ def settings_from_environment(clean: str = "light") -> Settings:
         base_url=os.environ.get("PARLO_INTELLIGENCE_BASE_URL", "").strip(),
         local_url=os.environ.get("PARLO_INTELLIGENCE_LOCAL_URL", "").strip(),
         local_model=os.environ.get("PARLO_INTELLIGENCE_LOCAL_MODEL", "").strip(),
+        prompt=custom_prompt(os.environ.get("PARLO_INTELLIGENCE_PROMPT", "")),
         deadline=configured_deadline(),
     )
 
@@ -213,6 +235,7 @@ def settings_from_config(default_clean: str = "light") -> Settings:
         base_url=_value(stored, "base_url", "PARLO_INTELLIGENCE_BASE_URL", ""),
         local_url=_value(stored, "local_url", "PARLO_INTELLIGENCE_LOCAL_URL", ""),
         local_model=_value(stored, "local_model", "PARLO_INTELLIGENCE_LOCAL_MODEL", ""),
+        prompt=custom_prompt(_value(stored, "prompt", "PARLO_INTELLIGENCE_PROMPT", "")),
         deadline=configured_deadline(stored),
     )
 
@@ -357,7 +380,9 @@ class Intelligence:
             url = self.settings.local_url
             if requires_secure_transport(url) or not is_loopback(url):
                 raise IntelligenceError("a local model must be reached over loopback")
-            payload, headers = _openai_request(url, self.settings.local_model or "local", text, None)
+            payload, headers = _openai_request(
+                url, self.settings.local_model or "local", text, None, self.settings.prompt
+            )
             reply = self._transport(url, headers, payload, timeout)
             return _openai_text(reply)
         provider = PROVIDERS[route.provider]
@@ -366,11 +391,17 @@ class Intelligence:
             raise IntelligenceError(f"no API key stored for {route.provider}")
         if provider.kind == "openai":
             endpoint = provider.endpoint or url_from_settings(self.settings)
-            payload, headers = _openai_request(endpoint, route.model, text, key)
+            payload, headers = _openai_request(
+                endpoint, route.model, text, key, self.settings.prompt
+            )
         elif provider.kind == "anthropic":
-            payload, headers = _anthropic_request(provider.endpoint, route.model, text, key)
+            payload, headers = _anthropic_request(
+                provider.endpoint, route.model, text, key, self.settings.prompt
+            )
         else:
-            payload, headers = _gemini_request(provider.endpoint, route.model, text, key)
+            payload, headers = _gemini_request(
+                provider.endpoint, route.model, text, key, self.settings.prompt
+            )
         reply = self._transport(endpoint_of(provider, self.settings), headers, payload, timeout)
         if provider.kind == "openai":
             return _openai_text(reply)
@@ -404,7 +435,7 @@ def _stored_key(provider: str) -> str:
         return ""
 
 
-def _openai_request(url: str, model: str, text: str, key: str | None):
+def _openai_request(url: str, model: str, text: str, key: str | None, prompt: str = ""):
     headers = {"Content-Type": "application/json"}
     if key:
         headers["Authorization"] = f"Bearer {key}"
@@ -412,29 +443,29 @@ def _openai_request(url: str, model: str, text: str, key: str | None):
         "model": model,
         "temperature": 0,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt(prompt)},
             {"role": "user", "content": text},
         ],
     }
     return payload, headers
 
 
-def _anthropic_request(url: str, model: str, text: str, key: str):
+def _anthropic_request(url: str, model: str, text: str, key: str, prompt: str = ""):
     headers = {"Content-Type": "application/json", "x-api-key": key, "anthropic-version": "2023-06-01"}
     payload = {
         "model": model,
         "max_tokens": 1024,
         "temperature": 0,
-        "system": SYSTEM_PROMPT,
+        "system": system_prompt(prompt),
         "messages": [{"role": "user", "content": text}],
     }
     return payload, headers
 
 
-def _gemini_request(url: str, model: str, text: str, key: str):
+def _gemini_request(url: str, model: str, text: str, key: str, prompt: str = ""):
     headers = {"Content-Type": "application/json", "x-goog-api-key": key}
     payload = {
-        "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "system_instruction": {"parts": [{"text": system_prompt(prompt)}]},
         "contents": [{"role": "user", "parts": [{"text": text}]}],
         "generationConfig": {"temperature": 0},
     }

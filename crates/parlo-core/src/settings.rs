@@ -176,6 +176,7 @@ pub struct Intelligence {
     pub base_url: String,
     pub local_url: String,
     pub local_model: String,
+    pub prompt: String,
 }
 
 impl Default for Intelligence {
@@ -189,6 +190,7 @@ impl Default for Intelligence {
             base_url: String::new(),
             local_url: String::new(),
             local_model: String::new(),
+            prompt: String::new(),
         }
     }
 }

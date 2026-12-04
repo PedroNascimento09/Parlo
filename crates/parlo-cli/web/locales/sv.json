@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Läs tal på",
   "text.Speech detection": "Talidentifiering",
   "text.The speech model": "Talmodellen",
-  "text.The volume only": "Bara volymen"
+  "text.The volume only": "Bara volymen",
+  "text.Instructions for the model": "Instruktioner till modellen"
 }

@@ -10,6 +10,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The words that tidy a dictation can follow your own instructions. Settings >
+  The model that tidies your words has an "Instructions for the model" field,
+  up to six hundred characters, saved with the rest of the panel and applied to
+  the next dictation. The fixed rules and the checks that refuse invented
+  numbers or names still run first and last, so an instruction changes style
+  and never loosens them. Empty is exactly what was there before.
+
 - A dictation can be written in another language. `parlo config --write pt`,
   `POST /settings` or the per-program `Write in` pick the language, the
   Translation box falls back to the pair's other side, and the reply and the

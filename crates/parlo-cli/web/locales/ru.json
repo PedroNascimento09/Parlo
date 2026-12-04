@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Распознавать речь на",
   "text.Speech detection": "Обнаружение речи",
   "text.The speech model": "Речевая модель",
-  "text.The volume only": "Только громкость"
+  "text.The volume only": "Только громкость",
+  "text.Instructions for the model": "Инструкции для модели"
 }

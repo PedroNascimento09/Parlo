@@ -1539,5 +1539,6 @@
   "text.Read speech on": "음성 인식 대상",
   "text.Speech detection": "음성 감지",
   "text.The speech model": "음성 모델",
-  "text.The volume only": "음량만"
+  "text.The volume only": "음량만",
+  "text.Instructions for the model": "모델 지침"
 }

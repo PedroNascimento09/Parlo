@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from parlo_cascade import vocabulary
 from parlo_cascade.intelligence import (
@@ -10,9 +11,13 @@ from parlo_cascade.intelligence import (
     LOCAL,
     Intelligence,
     IntelligenceError,
+    MAX_PROMPT,
+    SYSTEM_PROMPT,
     Settings,
     _json_text,
+    _openai_request,
     choose,
+    custom_prompt,
     is_loopback,
     requires_secure_transport,
     settings_from_environment,
@@ -276,6 +281,29 @@ class SettingsTests(unittest.TestCase):
             self.assertEqual(settings_from_environment().deadline, 5.0)
         finally:
             os.environ.pop("PARLO_INTELLIGENCE_DEADLINE_MS", None)
+
+
+class InstructionsTest(unittest.TestCase):
+    def test_the_instructions_reach_the_request(self):
+        payload, _ = _openai_request("https://api.openai.com/v1", "gpt-4o-mini", "ola", "key", "Never use em dashes.")
+        system = payload["messages"][0]["content"]
+        self.assertIn("Never use em dashes.", system)
+        self.assertIn("Keep every fact", system)
+        self.assertTrue(system.rstrip().endswith('{"text": "the edited sentence"}'))
+
+    def test_without_instructions_the_prompt_is_the_plain_one(self):
+        payload, _ = _openai_request("https://api.openai.com/v1", "gpt-4o-mini", "ola", "key")
+        self.assertEqual(payload["messages"][0]["content"], SYSTEM_PROMPT)
+
+    def test_the_instructions_are_cut_and_blank_ones_are_empty(self):
+        self.assertEqual(custom_prompt(None), "")
+        self.assertEqual(custom_prompt("   "), "")
+        self.assertEqual(len(custom_prompt("x" * 700)), MAX_PROMPT)
+
+    def test_the_instructions_come_from_the_environment(self):
+        with mock.patch.dict(os.environ, {"PARLO_INTELLIGENCE_PROMPT": "  Keep it short.  "}):
+            self.assertEqual(settings_from_environment().prompt, "Keep it short.")
+
 
 
 if __name__ == "__main__":

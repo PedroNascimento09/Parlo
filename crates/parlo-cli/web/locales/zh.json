@@ -1539,5 +1539,6 @@
   "text.Read speech on": "语音识别使用",
   "text.Speech detection": "语音检测",
   "text.The speech model": "语音模型",
-  "text.The volume only": "仅音量"
+  "text.The volume only": "仅音量",
+  "text.Instructions for the model": "给模型的指示"
 }

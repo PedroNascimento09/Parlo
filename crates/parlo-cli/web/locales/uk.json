@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Розпізнавати мову на",
   "text.Speech detection": "Виявлення мовлення",
   "text.The speech model": "Мовна модель",
-  "text.The volume only": "Лише гучність"
+  "text.The volume only": "Лише гучність",
+  "text.Instructions for the model": "Інструкції для моделі"
 }

@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Spracherkennung auf",
   "text.Speech detection": "Spracherkennung",
   "text.The speech model": "Das Sprachmodell",
-  "text.The volume only": "Nur die Lautstärke"
+  "text.The volume only": "Nur die Lautstärke",
+  "text.Instructions for the model": "Anweisungen für das Modell"
 }

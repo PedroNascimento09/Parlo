@@ -150,6 +150,7 @@ const intelligenceMode = document.getElementById("intelligence-mode");
 const intelligenceClean = document.getElementById("intelligence-clean");
 const intelligenceProvider = document.getElementById("intelligence-provider");
 const intelligenceModel = document.getElementById("intelligence-model");
+const intelligencePrompt = document.getElementById("intelligence-prompt");
 const intelligenceModels = document.getElementById("intelligence-models");
 const intelligenceAllow = document.getElementById("intelligence-allow");
 const intelligenceBaseUrl = document.getElementById("intelligence-base-url");
@@ -2988,6 +2989,9 @@ function renderIntelligence(state) {
   intelligenceBaseUrl.value = settings.base_url || "";
   intelligenceLocalUrl.value = settings.local_url || "";
   intelligenceLocalModel.value = settings.local_model || "";
+  if (intelligencePrompt) {
+    intelligencePrompt.value = settings.prompt || "";
+  }
   fillIntelligenceModels();
   describeIntelligenceKey(intelligenceProviders);
   intelligenceNote.textContent = state.error
@@ -3026,6 +3030,7 @@ async function saveIntelligence() {
         base_url: intelligenceBaseUrl.value.trim(),
         local_url: intelligenceLocalUrl.value.trim(),
         local_model: intelligenceLocalModel.value.trim(),
+        prompt: intelligencePrompt ? intelligencePrompt.value.trim() : "",
       }),
     });
     const detail = await response.json().catch(() => ({}));

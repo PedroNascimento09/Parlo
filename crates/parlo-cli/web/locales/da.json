@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Læs tale på",
   "text.Speech detection": "Talegenkendelse",
   "text.The speech model": "Talemodellen",
-  "text.The volume only": "Kun lydstyrken"
+  "text.The volume only": "Kun lydstyrken",
+  "text.Instructions for the model": "Instrukser til modellen"
 }

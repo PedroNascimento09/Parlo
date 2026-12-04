@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Leggi il parlato su",
   "text.Speech detection": "Rilevamento del parlato",
   "text.The speech model": "Il modello vocale",
-  "text.The volume only": "Solo il volume"
+  "text.The volume only": "Solo il volume",
+  "text.Instructions for the model": "Istruzioni per il modello"
 }

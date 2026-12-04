@@ -103,6 +103,15 @@ joining, the fallbacks and a real model on silence. Not measured: no recording
 with music behind the voice was available here, so the plan's "2% apart with
 background music" is still open.
 
+## Instructions for the cleanup model
+
+`intelligence.prompt` is one field of at most six hundred characters that the
+engine puts inside the system prompt just before the JSON answer line, under
+the rules that keep facts, names and numbers. It changes style only: the
+validation that refuses invented numbers, dropped sentences or free-form
+answers runs after the model either way. Empty sends the plain prompt, and
+Settings > The model that tidies your words writes it.
+
 ## Translation in dictation
 
 A dictation is written in `write`, empty for the language spoken. The engine

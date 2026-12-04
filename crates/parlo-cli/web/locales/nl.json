@@ -1539,5 +1539,6 @@
   "text.Read speech on": "Spraak lezen op",
   "text.Speech detection": "Spraakdetectie",
   "text.The speech model": "Het spraakmodel",
-  "text.The volume only": "Alleen het volume"
+  "text.The volume only": "Alleen het volume",
+  "text.Instructions for the model": "Instructies voor het model"
 }
