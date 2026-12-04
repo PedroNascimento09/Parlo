@@ -509,7 +509,8 @@ Still open in this phase:
   by a stub, and the first run on a machine with the weights is the
   measurement. It stays `not measured` until then.
 - Nothing lists a profile beside the built in voices in the app yet: the clone
-  surface is `parlo voice say --profile` and `POST /voice/clone`, not a tab.
+  surface is `parlo voice say --profile`, `parlo voice setup` and
+  `POST /voice/clone`, not a tab.
 - The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait
   for it.

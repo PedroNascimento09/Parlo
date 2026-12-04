@@ -179,6 +179,7 @@ Neither check replaces code signing, which this build does not have yet. [Window
 - [App guide](docs/APP.md) covers the window, the bar, live mode and dubbing.
 - [Architecture](docs/ARCHITECTURE.md) and [engines](docs/ENGINES.md) describe how the pieces fit.
 - [Models](docs/MODEL_MANAGER.md), [model policy](docs/MODEL_POLICY.md) and [languages](docs/LANGUAGES.md) cover what runs, what it costs and what ships.
+- [Cloning](docs/CLONING.md) is the one page on reading a text in your own voice, the two engines and what their licences allow.
 - [Benchmarks](docs/BENCHMARKS.md), [dubbing](docs/DUB.md) and [privacy](docs/PRIVACY.md) carry the numbers and the checks.
 - [Install](docs/INSTALL.md) has the archive, the Windows script without an installer, and building from source.
 - [Troubleshooting](docs/TROUBLESHOOTING.md) and [changelog](CHANGELOG.md) answer the rest.

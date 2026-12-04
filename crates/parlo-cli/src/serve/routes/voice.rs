@@ -395,6 +395,39 @@ fn handle(
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }
 
+    if method == "POST" && path == "/voice/setup" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        #[derive(serde::Deserialize)]
+        struct SetupRequest {
+            engine: String,
+            #[serde(default)]
+            accept_noncommercial: bool,
+        }
+        let request: SetupRequest = match serde_json::from_slice(body) {
+            Ok(request) => request,
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        let plan = match crate::setup::plan(&request.engine, request.accept_noncommercial) {
+            Ok(plan) => plan,
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        std::thread::spawn(move || {
+            if let Err(error) = crate::setup::run(&plan) {
+                eprintln!("voice setup: {error}");
+            }
+        });
+        return respond_json(stream, "202 Accepted", "{\"started\":true}").map(|()| Flow::Serve);
+    }
+
     if method == "POST" && path == "/voice/clone" {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")

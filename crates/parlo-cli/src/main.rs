@@ -72,6 +72,7 @@ mod remote;
 mod retention;
 mod sample;
 mod serve;
+mod setup;
 mod sidecar;
 mod snippets;
 mod soak;
@@ -173,7 +174,7 @@ fn print_help() {
     );
     println!("  voice say --profile NAME         read it in the voice of that profile, cloned");
     println!(
-        "  voice design|presets|remove      keep a starting voice from words, list it, or remove it"
+        "  voice design|presets|remove      keep a starting voice from words, list it, or remove it\n  voice setup [ENGINE]              install what a cloning engine needs, or list them"
     );
     println!("  undo                               take back what the last dictation wrote");
     println!("  autostart [on|off]                 start Parlo when you sign in");

@@ -7,7 +7,31 @@ use std::time::{Duration, Instant};
 use super::*;
 
 pub fn install(units: &[&str]) -> Result<(), String> {
-    accept(units, accepted())?;
+    let child = spawn(units, accepted(), true)?;
+    let mut slot = running()
+        .lock()
+        .map_err(|_| "the download state is locked".to_string())?;
+    *slot = Some(child);
+    Ok(())
+}
+
+/// The same download, watched: the installer prints its own progress and the
+/// caller waits for it. Only the setup of a cloning engine uses this, because a
+/// multi gigabyte download with no output looks like a hang.
+pub fn install_visible(units: &[&str], accepted: bool) -> Result<(), String> {
+    let mut child = spawn(units, accepted, false)?;
+    let status = child
+        .wait()
+        .map_err(|error| format!("the download could not be watched: {error}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("the download stopped with {status}"))
+    }
+}
+
+fn spawn(units: &[&str], accepted: bool, quiet: bool) -> Result<Child, String> {
+    accept(units, accepted)?;
     for unit in units {
         for path in paths_for(unit).unwrap_or_default() {
             if !path.exists() {
@@ -56,17 +80,20 @@ pub fn install(units: &[&str]) -> Result<(), String> {
             command
         }
     };
-    let child = command
+    command
         .env("PARLO_MODELS_DIR", models_root())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stdout(if quiet {
+            Stdio::null()
+        } else {
+            Stdio::inherit()
+        })
+        .stderr(if quiet {
+            Stdio::null()
+        } else {
+            Stdio::inherit()
+        })
         .spawn()
-        .map_err(|error| format!("cannot start the model download: {error}"))?;
-    let mut slot = running()
-        .lock()
-        .map_err(|_| "the download state is locked".to_string())?;
-    *slot = Some(child);
-    Ok(())
+        .map_err(|error| format!("cannot start the model download: {error}"))
 }
 
 pub fn install_blocking(units: &[&str]) -> Result<(), String> {

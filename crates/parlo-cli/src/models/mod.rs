@@ -230,6 +230,10 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
     })
 }
 
+pub(crate) fn python_path() -> PathBuf {
+    python()
+}
+
 fn python() -> PathBuf {
     if let Ok(configured) = env::var("PARLO_PYTHON") {
         return PathBuf::from(configured);

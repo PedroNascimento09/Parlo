@@ -425,6 +425,7 @@ const ROUTES: &[(&str, &str, bool)] = &[
     ("POST", "/voice/import", true),
     ("POST", "/voice/compare", true),
     ("POST", "/voice/clone", true),
+    ("POST", "/voice/setup", true),
     ("GET", "/voice/packs", false),
     ("POST", "/voice/packs", true),
     ("POST", "/dub", true),

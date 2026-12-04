@@ -21,6 +21,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   part of `download remaining`; both engines stay `not measured` in the
   benchmarks until a run with real weights.
 
+- `parlo voice setup` lists the engines that clone and installs one in a
+  single command: the Python packages into the interpreter Parlo runs with, the
+  weights with their published digests, and the line that turns the engine on.
+  The XTTS-v2 weights still wait for `--accept-non-commercial`, and
+  `POST /voice/setup` gives a window the same flow, refusing with the licence
+  text until the acceptance is sent.
+
 - `parlo diagnostics` writes one file with the versions, the platform, the
   devices, the model and engine states and the last errors, and it says in the
   file that no audio, no transcript, no setting and no key was read. A stranger

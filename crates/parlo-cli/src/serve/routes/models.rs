@@ -29,6 +29,7 @@ pub(crate) fn route(
                     "devices": spec.map(|spec| spec.devices).unwrap_or(&[]),
                     "bytes": spec.map(|spec| spec.bytes).unwrap_or(0),
                     "capabilities": spec.map(|spec| spec.capabilities).unwrap_or(&[]),
+                    "non_commercial": crate::registry::non_commercial(model.id),
                     "default": spec.map(|spec| spec.default).unwrap_or(false),
                 })
             })
