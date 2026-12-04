@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Dodaj głos",
   "studio.cloneVoiceReady": "Utworzono {label}. Ma nagranie referencyjne i może czytać.",
   "studio.cloneStagedOk": "Nagranie jest gotowe: {seconds} s mowy.",
+  "studio.cloneTrimmed": "Zachowano pierwsze 30 s Twojego nagrania o długości {seconds} s.",
   "studio.cloneStagedSize": "{seconds} s wypada poza 10–30 s, których potrzebuje głos.",
   "studio.cloneStagedQuiet": "Nagranie jest bardzo ciche. Podejdź bliżej mikrofonu.",
   "studio.cloneDownloading": "Pobieranie {file} {share} ({done} z {total}). Wznowi się, jeśli połączenie padnie.",

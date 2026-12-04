@@ -356,6 +356,7 @@
   "studio.cloneAdd": "목소리 추가",
   "studio.cloneVoiceReady": "{label}을(를) 만들었습니다. 참조 음성이 있어 읽을 수 있습니다.",
   "studio.cloneStagedOk": "녹음이 준비되었습니다: {seconds}초 분량의 음성입니다.",
+  "studio.cloneTrimmed": "{seconds}초 녹음 중 처음 30초를 남겼습니다.",
   "studio.cloneStagedSize": "{seconds}초는 목소리에 필요한 10~30초 범위를 벗어납니다.",
   "studio.cloneStagedQuiet": "녹음 소리가 너무 작습니다. 마이크에 더 가까이 가세요.",
   "studio.cloneDownloading": "{file} 내려받는 중 {share} ({done} / {total}). 연결이 끊겨도 이어서 받습니다.",

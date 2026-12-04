@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Lägg till en röst",
   "studio.cloneVoiceReady": "{label} är skapad. Den har sin referens och kan läsa.",
   "studio.cloneStagedOk": "Inspelningen är klar: {seconds} s tal.",
+  "studio.cloneTrimmed": "De första 30 s av din inspelning på {seconds} s behölls.",
   "studio.cloneStagedSize": "{seconds} s ligger utanför de 10 till 30 s en röst behöver.",
   "studio.cloneStagedQuiet": "Inspelningen är väldigt tyst. Flytta dig närmare mikrofonen.",
   "studio.cloneDownloading": "Laddar ner {file} {share} ({done} av {total}). Det fortsätter om anslutningen bryts.",

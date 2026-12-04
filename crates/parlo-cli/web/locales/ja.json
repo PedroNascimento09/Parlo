@@ -356,6 +356,7 @@
   "studio.cloneAdd": "声を追加",
   "studio.cloneVoiceReady": "{label} を作成しました。参照音声があり、読み上げできます。",
   "studio.cloneStagedOk": "録音の準備ができました: {seconds} 秒の音声です。",
+  "studio.cloneTrimmed": "{seconds} 秒の録音のうち、最初の 30 秒を残しました。",
   "studio.cloneStagedSize": "{seconds} 秒は、声に必要な 10〜30 秒の範囲外です。",
   "studio.cloneStagedQuiet": "録音の音がとても小さいです。マイクに近づいてください。",
   "studio.cloneDownloading": "{file} をダウンロード中 {share}（{done} / {total}）。接続が切れても再開します。",

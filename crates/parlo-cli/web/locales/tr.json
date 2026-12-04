@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Bir ses ekle",
   "studio.cloneVoiceReady": "{label} oluşturuldu. Referansı hazır ve okumaya hazır.",
   "studio.cloneStagedOk": "Kayıt hazır: {seconds} sn konuşma.",
+  "studio.cloneTrimmed": "{seconds} saniyelik kaydınızın ilk 30 saniyesi tutuldu.",
   "studio.cloneStagedSize": "{seconds} sn, bir sesin gerektirdiği 10–30 sn aralığının dışında.",
   "studio.cloneStagedQuiet": "Kayıt çok sessiz. Mikrofona yaklaşın.",
   "studio.cloneDownloading": "{file} indiriliyor {share} ({done}/{total}). Bağlantı koparsa kaldığı yerden sürer.",

@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Ajouter une voix",
   "studio.cloneVoiceReady": "{label} est créée. Elle a sa référence et peut lire.",
   "studio.cloneStagedOk": "L’enregistrement est prêt : {seconds} s de parole.",
+  "studio.cloneTrimmed": "Les 30 premières secondes de votre enregistrement de {seconds} s ont été gardées.",
   "studio.cloneStagedSize": "{seconds} s sort des 10 à 30 s que demande une voix.",
   "studio.cloneStagedQuiet": "L’enregistrement est très faible. Rapprochez-vous du microphone.",
   "studio.cloneDownloading": "Téléchargement de {file} {share} ({done} sur {total}). Il reprend si la connexion tombe.",

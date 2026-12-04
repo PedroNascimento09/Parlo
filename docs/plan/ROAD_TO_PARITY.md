@@ -513,8 +513,9 @@ Still open in this phase:
   --profile`, `parlo voice setup`, `parlo voice switch` and `POST /voice/clone`;
   the download reports its bytes and resumes where it stopped, and the reference
   can be recorded or uploaded in the tab, with its length and level checked first.
-  What it still lacks is a consent recording for a third party's voice, trimming
-  the reference, and a way to point the clone at weights the user already has.
+  What it still lacks is a consent recording for a third party's voice, an
+  engine-chosen window inside a long reference (Parlo keeps the first thirty
+  seconds), and a way to point the clone at weights the user already has.
 - The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait
   for it.

@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Adicionar uma voz",
   "studio.cloneVoiceReady": "Criada {label}. Já tem a referência e está pronta a ler.",
   "studio.cloneStagedOk": "A gravação está pronta: {seconds} s de fala.",
+  "studio.cloneTrimmed": "Ficaram os primeiros 30 s da tua gravação de {seconds} s.",
   "studio.cloneStagedSize": "{seconds} s está fora dos 10 a 30 s que uma voz leva.",
   "studio.cloneStagedQuiet": "A gravação está muito baixa. Chega-te mais ao microfone.",
   "studio.cloneDownloading": "A descarregar {file} {share} ({done} de {total}). Retoma se a ligação cair.",

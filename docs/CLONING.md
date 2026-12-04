@@ -120,9 +120,10 @@ before anything is sent -- pointing at the card below that fixes it.
 `Add a voice` sits under the script for the first use: a name, the language, whose
 voice it is, and a reference recorded in the page (ten seconds, the same recorder
 as the voices page) or a wav you already have. The reference is measured before it
-is sent -- length outside the ten to thirty seconds a profile takes, or a
-recording too quiet to clone from, is named on the spot -- and the profile and its
-sample are created in one step, then selected for the next read. A third party's
+is sent: a recording too quiet to clone from is named on the spot, anything
+longer than thirty seconds keeps its first thirty, and anything shorter than ten
+is refused with the length it had. The profile and its sample are created in one
+step, then selected for the next read. A third party's
 voice needs the permission box ticked, and the server refuses the profile without
 it.
 

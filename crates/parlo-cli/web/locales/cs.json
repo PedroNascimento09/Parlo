@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Přidat hlas",
   "studio.cloneVoiceReady": "{label} je vytvořen. Má svou nahrávku a může číst.",
   "studio.cloneStagedOk": "Nahrávka je připravená: {seconds} s řeči.",
+  "studio.cloneTrimmed": "Z vaší nahrávky ({seconds} s) zůstalo prvních 30 s.",
   "studio.cloneStagedSize": "{seconds} s je mimo rozsah 10 až 30 s, který hlas potřebuje.",
   "studio.cloneStagedQuiet": "Nahrávka je velmi tichá. Přibližte se k mikrofonu.",
   "studio.cloneDownloading": "Stahuje se {file} {share} ({done} z {total}). Při přerušení spojení pokračuje.",

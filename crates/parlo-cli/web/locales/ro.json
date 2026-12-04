@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Adaugă o voce",
   "studio.cloneVoiceReady": "{label} este creată. Are referința ei și poate citi.",
   "studio.cloneStagedOk": "Înregistrarea este gata: {seconds} s de vorbire.",
+  "studio.cloneTrimmed": "S-au păstrat primele 30 s din înregistrarea ta de {seconds} s.",
   "studio.cloneStagedSize": "{seconds} s este în afara celor 10–30 s de care are nevoie o voce.",
   "studio.cloneStagedQuiet": "Înregistrarea este foarte încetă. Apropie-te de microfon.",
   "studio.cloneDownloading": "Se descarcă {file} {share} ({done} din {total}). Reia dacă se întrerupe conexiunea.",

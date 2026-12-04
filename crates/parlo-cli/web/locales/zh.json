@@ -356,6 +356,7 @@
   "studio.cloneAdd": "添加声音",
   "studio.cloneVoiceReady": "已创建 {label}。它已有参考音频，可以朗读。",
   "studio.cloneStagedOk": "录音已就绪：{seconds} 秒语音。",
+  "studio.cloneTrimmed": "已保留你 {seconds} 秒录音中的前 30 秒。",
   "studio.cloneStagedSize": "{seconds} 秒超出了声音所需的 10 到 30 秒。",
   "studio.cloneStagedQuiet": "录音声音太小。请靠近麦克风。",
   "studio.cloneDownloading": "正在下载 {file} {share}（{done} / {total}）。连接中断后会继续。",

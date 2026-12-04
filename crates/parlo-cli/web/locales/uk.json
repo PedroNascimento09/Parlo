@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Додати голос",
   "studio.cloneVoiceReady": "{label} створено. Запис є, він готовий читати.",
   "studio.cloneStagedOk": "Запис готовий: {seconds} с мовлення.",
+  "studio.cloneTrimmed": "З вашого запису ({seconds} с) збережено перші 30 с.",
   "studio.cloneStagedSize": "{seconds} с виходить за межі 10–30 с, потрібних для голосу.",
   "studio.cloneStagedQuiet": "Запис дуже тихий. Підійдіть ближче до мікрофона.",
   "studio.cloneDownloading": "Завантаження {file} {share} ({done} з {total}). Продовжиться, якщо зв'язок обірветься.",

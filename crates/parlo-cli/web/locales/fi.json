@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Lisää ääni",
   "studio.cloneVoiceReady": "{label} on luotu. Viite on tallessa ja se voi lukea.",
   "studio.cloneStagedOk": "Tallenne on valmis: {seconds} s puhetta.",
+  "studio.cloneTrimmed": "Tallenteestasi ({seconds} s) säilytettiin ensimmäiset 30 s.",
   "studio.cloneStagedSize": "{seconds} s on äänen 10–30 s vaihteluvälin ulkopuolella.",
   "studio.cloneStagedQuiet": "Tallenne on hyvin hiljainen. Siirry lähemmäs mikrofonia.",
   "studio.cloneDownloading": "Ladataan {file} {share} ({done}/{total}). Jatkuu, jos yhteys katkeaa.",

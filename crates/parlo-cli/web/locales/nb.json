@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Legg til en stemme",
   "studio.cloneVoiceReady": "{label} er opprettet. Den har referansen sin og kan lese.",
   "studio.cloneStagedOk": "Opptaket er klart: {seconds} s tale.",
+  "studio.cloneTrimmed": "De første 30 s av opptaket ditt på {seconds} s ble beholdt.",
   "studio.cloneStagedSize": "{seconds} s ligger utenfor de 10 til 30 s en stemme trenger.",
   "studio.cloneStagedQuiet": "Opptaket er svært lavt. Flytt deg nærmere mikrofonen.",
   "studio.cloneDownloading": "Laster ned {file} {share} ({done} av {total}). Det fortsetter hvis tilkoblingen faller.",

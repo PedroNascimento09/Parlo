@@ -344,6 +344,7 @@
   "studio.cloneAdd": "Add a voice",
   "studio.cloneVoiceReady": "Created {label}. It has its reference and is ready to read.",
   "studio.cloneStagedOk": "The recording is ready: {seconds} s of speech.",
+  "studio.cloneTrimmed": "Kept the first 30 s of your {seconds} s recording.",
   "studio.cloneStagedSize": "{seconds} s is outside the 10 to 30 s a voice takes.",
   "studio.cloneStagedQuiet": "The recording is very quiet. Move closer to the microphone.",
   "studio.cloneDownloading": "Downloading {file} {share} ({done} of {total}). It resumes if the connection drops.",

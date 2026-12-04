@@ -356,6 +356,7 @@
   "studio.cloneAdd": "إضافة صوت",
   "studio.cloneVoiceReady": "تم إنشاء {label}. لديها تسجيلها المرجعي وهي جاهزة للقراءة.",
   "studio.cloneStagedOk": "التسجيل جاهز: {seconds} ثانية من الكلام.",
+  "studio.cloneTrimmed": "تم الاحتفاظ بأول 30 ثانية من تسجيلك البالغ {seconds} ثانية.",
   "studio.cloneStagedSize": "{seconds} ثانية خارج نطاق 10 إلى 30 ثانية الذي يحتاجه الصوت.",
   "studio.cloneStagedQuiet": "التسجيل خافت جدًا. اقترب من الميكروفون.",
   "studio.cloneDownloading": "جارٍ تنزيل {file} {share} ({done} من {total}). يستأنف إذا انقطع الاتصال.",

@@ -10667,6 +10667,31 @@ function measureReference(blob) {
   });
 }
 
+function trimReference(blob, seconds) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const Context = window.AudioContext || window.webkitAudioContext;
+        const context = new Context();
+        const audio = await context.decodeAudioData(reader.result.slice(0));
+        const keep = Math.min(audio.length, Math.round(seconds * audio.sampleRate));
+        const data = audio.getChannelData(0);
+        const samples = new Float32Array(keep);
+        for (let index = 0; index < keep; index += 1) {
+          samples[index] = data[index];
+        }
+        context.close();
+        resolve(encodeWav(samples, audio.sampleRate));
+      } catch (error) {
+        resolve(null);
+      }
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsArrayBuffer(blob);
+  });
+}
+
 async function stageReference(blob) {
   const note = document.getElementById("clone-add-note");
   const preview = document.getElementById("clone-reference");
@@ -10692,6 +10717,24 @@ async function stageReference(blob) {
       "The recording is very quiet. Move closer to the microphone.",
     );
     return;
+  }
+  if (measured.seconds > 30) {
+    const trimmed = await trimReference(blob, 30);
+    const kept = trimmed ? await measureReference(trimmed) : null;
+    if (trimmed && kept && kept.peak >= 0.02) {
+      cloneReference = trimmed;
+      if (preview) {
+        preview.src = URL.createObjectURL(trimmed);
+      }
+      note.textContent = t(
+        "studio.cloneTrimmed",
+        "Kept the first 30 s of your {seconds} s recording.",
+        { seconds },
+      );
+      cloneReferenceOk = true;
+      paintCloneCreate();
+      return;
+    }
   }
   if (measured.seconds < 10 || measured.seconds > 30) {
     note.textContent = t(

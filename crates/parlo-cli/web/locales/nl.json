@@ -356,6 +356,7 @@
   "studio.cloneAdd": "Een stem toevoegen",
   "studio.cloneVoiceReady": "{label} is aangemaakt. De referentie staat erbij en ze kan lezen.",
   "studio.cloneStagedOk": "De opname is klaar: {seconds} s spraak.",
+  "studio.cloneTrimmed": "De eerste 30 s van je opname van {seconds} s zijn bewaard.",
   "studio.cloneStagedSize": "{seconds} s valt buiten de 10 tot 30 s die een stem nodig heeft.",
   "studio.cloneStagedQuiet": "De opname is erg zacht. Kom dichter bij de microfoon.",
   "studio.cloneDownloading": "{file} wordt gedownload: {share} ({done} van {total}). Het gaat verder als de verbinding wegvalt.",
