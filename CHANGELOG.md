@@ -10,6 +10,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The weights Parlo installs are checked against digests the build carries.
+  Every manifest's `sha256` and length feed `catalog/hashes.json`, the binary
+  embeds it, `parlo models verify` removes a file the catalogue disagrees with
+  and says what the manifest expected, and the installer takes a pin from the
+  catalogue when it has none of its own.
+- A new version says what changed, once. The release notes arrive with the
+  update check, appear in the Updates section as a short list with a "Got it"
+  button, and the dismissal is remembered so a launch stays quiet.
+
 - A dictation can use a chosen microphone, and the microphone can stay open.
   The Microphone panel picks the device for the whole app, a program profile
   can name its own, and "Always listening" keeps one session open so each

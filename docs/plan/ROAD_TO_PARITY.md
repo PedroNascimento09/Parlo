@@ -604,6 +604,64 @@ result lands at the cursor, is undoable, and is honest about what was cleaned.
 
 ### P6 status, 3 December 2026
 
+- A build carries the digests of the weights it installs, and enforces them.
+  `scripts/catalog_hashes.py` turns the 70 pinned `sha256`/`bytes` entries in
+  `catalog/manifests` into `catalog/hashes.json`, which the binary embeds and
+  `scripts/catalog_hashes.py --check` keeps current. `parlo models verify` asks
+  the catalogue first for every file on disk: a digest or a length that
+  disagrees is removed and the command fails naming what the manifest said,
+  then the receipt comparison still runs. The installer takes a pin from the
+  catalogue when its script has none (`known`), so Kokoro and Chatterbox
+  downloads are checked against the manifests rather than a hand written tuple.
+  Proven by tests: the catalogue parses and every pin is 64 hex with a length,
+  a matching file passes, a wrong digest or length is refused, an unpinned name
+  is silent, `reject` deletes the file, the generated catalogue is current and
+  every manifest digest appears in it, and a download that disagrees with a pin
+  exits with "digest" leaving neither target nor `.part`. Not proven here: a
+  real multi-gigabyte download and a verify over a folder of real weights, since
+  this machine has neither.
+- The release notes of a new version are shown once, in the app. `GET /update`
+  now carries `release_notes` (the release body), `notes_url` and `unseen`;
+  `update::whats_new` owes them only when the feed's newest release is the
+  version on disk, the body is not blank and the version was not dismissed.
+  `POST /update/seen` stores `whats_new_seen` in the config, and the Updates
+  section shows a "What changed" row with up to eight note lines and a "Got it"
+  button in the same style as the other Apply buttons, in all 21 locales. Proven
+  by test: the owed/not owed rule for seen, unseen, feed ahead and blank body,
+  the config round trip, and the route table now covering the new token route.
+  Proven live: `POST /update/seen` answered `{"seen":"0.3.0"}`, wrote the key and
+  answered 401 without the token. Not proven here: the panel itself in a
+  browser, and a real update whose tag equals the running build.
+
+- A build carries the digests of the weights it installs, and enforces them.
+  `scripts/catalog_hashes.py` turns the 70 pinned `sha256`/`bytes` entries in
+  `catalog/manifests` into `catalog/hashes.json`, which the binary embeds and
+  `scripts/catalog_hashes.py --check` keeps current. `parlo models verify` asks
+  the catalogue first for every file on disk: a digest or a length that
+  disagrees is removed and the command fails naming what the manifest said,
+  then the receipt comparison still runs. The installer takes a pin from the
+  catalogue when its script has none (`known`), so Kokoro and Chatterbox
+  downloads are checked against the manifests rather than a hand written tuple.
+  Proven by tests: the catalogue parses and every pin is 64 hex with a length,
+  a matching file passes, a wrong digest or length is refused, an unpinned name
+  is silent, `reject` deletes the file, the generated catalogue is current and
+  every manifest digest appears in it, and a download that disagrees with a pin
+  exits with "digest" leaving neither target nor `.part`. Not proven here: a
+  real multi-gigabyte download and a verify over a folder of real weights, since
+  this machine has neither.
+- The release notes of a new version are shown once, in the app. `GET /update`
+  now carries `release_notes` (the release body), `notes_url` and `unseen`;
+  `update::whats_new` owes them only when the feed's newest release is the
+  version on disk, the body is not blank and the version was not dismissed.
+  `POST /update/seen` stores `whats_new_seen` in the config, and the Updates
+  section shows a "What changed" row with up to eight note lines and a "Got it"
+  button in the same style as the other Apply buttons, in all 21 locales. Proven
+  by test: the owed/not owed rule for seen, unseen, feed ahead and blank body,
+  the config round trip, and the route table now covering the new token route.
+  Proven live: `POST /update/seen` answered `{"seen":"0.3.0"}`, wrote the key and
+  answered 401 without the token. Not proven here: the panel itself in a
+  browser, and a real update whose tag equals the running build.
+
 - A dictation can choose its microphone, and the microphone can stay open,
   added on 4 December 2026. `microphone` (config, `parlo config --microphone`,
   the Microphone panel) picks the device for the whole app and a profile's
