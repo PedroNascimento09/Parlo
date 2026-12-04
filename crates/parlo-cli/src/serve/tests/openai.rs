@@ -80,6 +80,23 @@ fn openai_speech_translation_and_models_answer_with_their_shapes() {
     assert_eq!(spoken.samples.len(), 1600);
     assert_eq!(spoken.format.sample_rate(), 16_000);
 
+    let unknown_body =
+        br#"{"model":"tts-1","voice":"nobody-here","input":"Ola","response_format":"wav"}"#;
+    let unknown_head = format!(
+        "POST /v1/audio/speech HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer t0ken\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
+        unknown_body.len()
+    );
+    let mut unknown_request = unknown_head.into_bytes();
+    unknown_request.extend_from_slice(unknown_body);
+    let unknown = ask_raw(port, &unknown_request);
+    let unknown_text = String::from_utf8_lossy(&unknown);
+    assert!(unknown_text.starts_with("HTTP/1.1 400"), "{unknown_text}");
+    assert!(
+        unknown_text.contains("\"param\":\"voice\""),
+        "{unknown_text}"
+    );
+    assert!(unknown_text.contains("voice-pt"), "{unknown_text}");
+
     let format = AudioFormat::mono(16_000).unwrap();
     let samples: Vec<f32> = (0..1600)
         .map(|index| (index as f32 * 0.05).sin() * 0.2)

@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::registry::{self, ModelSpec, Source, SynthSpec};
 
@@ -151,6 +151,51 @@ pub fn cloner_in<'a>(engines: &'a [SynthSpec], language: &str) -> Result<Cloner<
         "no cloning engine in this build reads {language}; cloning reads {}",
         read.join(", ")
     ))
+}
+
+/// The saved profile a spoken voice name asks for: `clone-ana`, `ana` or the
+/// name the profile was given, in any case. `None` means the name belongs to no
+/// profile, so it keeps the meaning the registry gives it.
+pub fn profile_named_in(
+    base: &Path,
+    voice: &str,
+) -> Result<Option<parlo_core::voice::Profile>, String> {
+    let asked = voice.trim().to_lowercase();
+    if asked.is_empty() {
+        return Ok(None);
+    }
+    let asked = asked
+        .strip_prefix("clone-")
+        .unwrap_or(asked.as_str())
+        .to_string();
+    let store = parlo_core::voice::Store::new(base.join("voices"));
+    let profiles = store
+        .list()
+        .map_err(|error| format!("cannot read the voice profiles: {error}"))?;
+    let found = profiles.into_iter().find(|profile| {
+        profile.id.to_lowercase() == asked || profile.label.to_lowercase() == asked
+    });
+    match found {
+        Some(profile) if !profile.usable() => Err(format!(
+            "the profile {} was revoked, so it cannot read aloud; record its consent again",
+            profile.label
+        )),
+        other => Ok(other),
+    }
+}
+
+pub fn profile_named(voice: &str) -> Result<Option<parlo_core::voice::Profile>, String> {
+    profile_named_in(&crate::config::data_root(), voice)
+}
+
+/// Whether a spoken voice name means anything here: a voice the registry offers,
+/// under its id, the stem of its file or the name it is shown with, or a saved
+/// profile.
+pub fn known(voice: &str) -> bool {
+    registry::SYNTHESIS
+        .iter()
+        .any(|engine| matching(engine, voice.trim()).is_some())
+        || profile_named(voice).ok().flatten().is_some()
 }
 
 pub fn resolve(engine: &str, voice: &str) -> Result<Choice<'static>, String> {
@@ -465,6 +510,68 @@ mod tests {
             *sample = 0.3;
         }
         samples
+    }
+
+    #[test]
+    fn a_profile_answers_to_its_id_its_prefix_and_the_name_it_shows() {
+        let base = std::env::temp_dir().join(format!("parlo-voice-names-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let folder = base.join("voices").join("ana");
+        std::fs::create_dir_all(&folder).unwrap();
+        let profile = serde_json::json!({
+            "id": "ana",
+            "label": "Ana Sofia",
+            "language": "pt",
+            "created_at": 1,
+            "consent": {
+                "origin": "own-voice",
+                "purpose": "narration",
+                "scope": "local",
+                "notice_version": "1",
+                "declared_authorisation": false,
+                "accepted_at": 1
+            }
+        });
+        std::fs::write(folder.join("profile.json"), profile.to_string()).unwrap();
+        assert_eq!(
+            profile_named_in(&base, "clone-ana").unwrap().unwrap().id,
+            "ana"
+        );
+        assert_eq!(profile_named_in(&base, "ANA").unwrap().unwrap().id, "ana");
+        assert_eq!(
+            profile_named_in(&base, " ana sofia ").unwrap().unwrap().id,
+            "ana"
+        );
+        assert!(profile_named_in(&base, "voice-pt").unwrap().is_none());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn a_revoked_profile_is_refused_by_its_name() {
+        let base = std::env::temp_dir().join(format!("parlo-voice-revoked-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let folder = base.join("voices").join("ana");
+        std::fs::create_dir_all(&folder).unwrap();
+        let profile = serde_json::json!({
+            "id": "ana",
+            "label": "Ana Sofia",
+            "language": "pt",
+            "created_at": 1,
+            "consent": {
+                "origin": "own-voice",
+                "purpose": "narration",
+                "scope": "local",
+                "notice_version": "1",
+                "declared_authorisation": false,
+                "accepted_at": 1,
+                "revoked_at": 2
+            }
+        });
+        std::fs::write(folder.join("profile.json"), profile.to_string()).unwrap();
+        let refused = profile_named_in(&base, "clone-ana").unwrap_err();
+        assert!(refused.contains("Ana Sofia"), "{refused}");
+        assert!(refused.contains("revoked"), "{refused}");
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     #[test]

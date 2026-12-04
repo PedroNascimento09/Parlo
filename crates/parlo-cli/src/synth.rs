@@ -430,6 +430,11 @@ struct Slot {
     synth: Option<Synth>,
     backoff: Backoff,
     used: Option<Instant>,
+    declared: Option<String>,
+}
+
+fn needs_restart(running: Option<&str>, wanted: &str) -> bool {
+    running.is_some_and(|declared| declared != wanted)
 }
 
 struct Resident {
@@ -543,6 +548,7 @@ fn release_for(
         };
         slot.synth = None;
         slot.used = None;
+        slot.declared = None;
         eprintln!(
             "released the {id} speech engine so {} fits in the {} of the {}",
             incoming.id,
@@ -598,6 +604,15 @@ fn speak_with(
         .map_err(|_| "the speech engines are unavailable".to_string())?;
     release_for(&mut slots, spec)?;
     let slot = slots.entry(spec.id).or_default();
+    let declared = models_with(spec, cloned);
+    if needs_restart(slot.declared.as_deref(), &declared) {
+        slot.synth = None;
+        slot.declared = None;
+        eprintln!(
+            "the {} speech engine restarts so it can declare the voice that was asked for",
+            spec.id
+        );
+    }
     if slot.synth.is_none() {
         let Some(wait) = slot.backoff.wait() else {
             return Err(format!(
@@ -614,11 +629,12 @@ fn speak_with(
             );
             thread::sleep(wait);
         }
-        let extra = [("PARLO_TTS_MODELS", models_with(spec, cloned))];
+        let extra = [("PARLO_TTS_MODELS", declared.clone())];
         match Synth::start_with(&script_for(spec), &voices_directory(), &extra) {
             Ok(synth) => {
                 slot.synth = Some(synth);
                 slot.used = Some(Instant::now());
+                slot.declared = Some(declared);
             }
             Err(error) => {
                 slot.backoff.record();
@@ -632,6 +648,7 @@ fn speak_with(
     let outcome = synth.speak(text, voice, speed);
     if outcome.is_err() && synth.is_dead() {
         slot.synth = None;
+        slot.declared = None;
         slot.backoff.record();
     }
     if outcome.is_ok() {
@@ -1220,6 +1237,17 @@ class ChatterboxTTS:
         assert!(synth.shutdown().is_ok());
         assert!(!synth.running());
         assert_eq!(fs::read_to_string(&bye).unwrap().trim(), "bye");
+    }
+
+    #[test]
+    fn a_voice_set_that_changed_asks_for_a_new_process() {
+        assert!(!needs_restart(None, "voice-pt"));
+        assert!(!needs_restart(Some("voice-pt"), "voice-pt"));
+        assert!(needs_restart(Some("voice-pt"), "clone-ana"));
+        assert!(needs_restart(
+            Some("voice-pt,clone-ana"),
+            "voice-pt,clone-ana,clone-bruno"
+        ));
     }
 
     fn resident(id: &'static str, bytes: u64, seconds: u64, now: Instant) -> Resident {

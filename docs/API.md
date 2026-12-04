@@ -54,6 +54,16 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d
 
 The reply is `audio/wav` and starts with `RIFF`; `response_format` also takes `pcm` and `mp3`. Empty input, more than 4096 characters, a speed other than 1 and an unknown format are each refused with `400`.
 
+`voice` chooses who reads:
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"input":"Bom dia","voice":"voice-kokoro-en","response_format":"wav"}' \
+  http://127.0.0.1:8787/v1/audio/speech -o speech.wav
+```
+
+It takes a voice the build offers, under its id, the stem of its file or the name the app shows, or a saved profile under `clone-<id>`, its id or its name. A profile is read by the cloning engine that takes its language, from the reference kept on this machine, and a revoked profile is refused by name. The eleven voice names the OpenAI API defines (`alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `onyx`, `nova`, `sage`, `shimmer`, `verse`) are accepted and mean the voice the app is set to, because none of them exists here. A name nothing answers to is refused with `400` and `param: "voice"`, naming what the app can speak. Without `voice`, the configured voice reads.
+
 ## POST /v1/audio/transcriptions/stream
 
 A WebSocket upgrade. Send 16 kHz mono PCM16 frames and read `partial`, `stable` and `final` events, each with the session id; close the socket to finish.

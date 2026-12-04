@@ -10,6 +10,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Read aloud speaks the voice it was asked for. `/v1/audio/speech` takes a voice
+  id, the stem of its file, the name the app shows, or a saved profile as
+  `clone-<id>`, its id or its name, and reads a profile through the cloning
+  engine that takes its language; the eleven OpenAI voice names still mean the
+  configured voice, and a name nothing answers to is refused with `400` and
+  `param: "voice"` instead of being ignored. An engine declares its voices when
+  it starts, so the pool restarts one whose set changed, which is what lets a
+  catalogue voice and a profile alternate.
 - The weights Parlo installs are checked against digests the build carries.
   Every manifest's `sha256` and length feed `catalog/hashes.json`, the binary
   embeds it, `parlo models verify` removes a file the catalogue disagrees with

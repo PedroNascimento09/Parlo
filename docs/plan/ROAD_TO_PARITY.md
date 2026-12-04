@@ -503,6 +503,23 @@ Done on 4 December 2026 for cloning:
   engine was run against real weights here, so both stay `not measured` in
   `docs/BENCHMARKS.md`.
 
+Done on 4 December 2026 for a profile read aloud:
+
+- `/v1/audio/speech` honours `voice`: a voice the build offers, under its id,
+  the stem of its file or the name the app shows, or a saved profile as
+  `clone-<id>`, its id or its name. A profile is read by the cloning engine
+  that takes its language, from the reference kept beside it, unsealed into a
+  temporary file for the request and removed after it, and a revoked profile is
+  refused by name. The eleven OpenAI voice names keep meaning the configured
+  voice, and a name nothing answers to is refused with `400` and
+  `param: "voice"` instead of being ignored.
+- The engine pool keeps the voice set it declared with each process and restarts
+  one whose set changed, which is what lets a catalogue voice and a profile
+  alternate without `unknown_voice`.
+- Covered by the set decision in `synth.rs`, the name resolution in `voice.rs`
+  and the refusal in the route suite. Not measured: a real cloned read aloud,
+  because no cloning engine has its weights here.
+
 Still open in this phase:
 
 - No quality number and no real run for a cloned voice: the wiring is covered

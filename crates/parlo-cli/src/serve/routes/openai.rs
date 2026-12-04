@@ -12,6 +12,24 @@ use crate::serve::http::Stream;
 
 const OPENAI_AUDIO_MODELS: [&str; 3] = ["whisper-1", "whisper", "parakeet"];
 
+const OPENAI_VOICES: [&str; 11] = [
+    "alloy", "ash", "ballad", "coral", "echo", "fable", "onyx", "nova", "sage", "shimmer", "verse",
+];
+
+fn is_openai_voice(voice: &str) -> bool {
+    OPENAI_VOICES.contains(&voice.trim().to_ascii_lowercase().as_str())
+}
+
+fn offered() -> String {
+    let mut ids: Vec<&str> = crate::registry::SYNTHESIS
+        .iter()
+        .flat_map(|engine| engine.voices.iter().copied())
+        .collect();
+    ids.sort_unstable();
+    ids.dedup();
+    ids.join(", ")
+}
+
 #[derive(serde::Deserialize)]
 struct SpeechRequest {
     input: String,
@@ -221,9 +239,33 @@ pub(crate) fn speech(
         )
         .map(|()| Flow::Serve);
     }
-    let speech = match spoken_language(&request) {
-        Some(language) => session.speak_in(input, language),
-        None => session.speak(input),
+    let asked = request
+        .voice
+        .as_deref()
+        .map(str::trim)
+        .filter(|voice| !voice.is_empty());
+    if let Some(voice) = asked {
+        if !is_openai_voice(voice) && !crate::voice::known(voice) {
+            return fail(
+                stream,
+                "400 Bad Request",
+                &format!(
+                    "there is no voice named {voice}; ask for a voice this build offers ({}), a saved profile, or one of {} for the configured voice",
+                    offered(),
+                    OPENAI_VOICES.join(", ")
+                ),
+                "invalid_request_error",
+                Some("voice"),
+            )
+            .map(|()| Flow::Serve);
+        }
+    }
+    let speech = match asked {
+        Some(voice) if !is_openai_voice(voice) => session.speak_with_voice(voice, input),
+        _ => match spoken_language(&request) {
+            Some(language) => session.speak_in(input, language),
+            None => session.speak(input),
+        },
     };
     let (pcm16, rate) = match speech {
         Ok(speech) => speech,

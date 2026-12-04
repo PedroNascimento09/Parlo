@@ -119,3 +119,34 @@ engine, the seventeen missing manifests, the Models page and the voice
 resolution in the four surfaces that cast one all exist since 3 December 2026.
 P2 adds the engines, so the next step here is the first of them, sherpa-onnx
 TTS, as an adapter directory plus a manifest and a licence row.
+
+## A voice set is declared when an engine starts, 4 December 2026
+
+The protocol hands a process its voices once, in `PARLO_TTS_MODELS` before
+`hello`, and a running engine knows no voice it was never told about. Two
+requests disagreed with that: reading aloud with a catalogue voice and then a
+profile answered `unknown_voice`, and so did the second profile after the
+first, because the pool reused the process it already had.
+
+The pool now keeps the set it declared beside each process. A request whose set
+differs closes that process and starts a new one with the set it needs, prints
+one line saying why, and leaves the restart ladder alone: this is not a failure.
+Releasing an engine for the memory budget, and an engine that died mid request,
+clear the set with the process, so the next request starts clean.
+
+Read aloud resolves a name through the registry and then through the saved
+profiles. `POST /v1/audio/speech` takes a voice id, the stem of its file, the
+name the app shows, or a profile as `clone-<id>`, its id or its name; a profile
+is read by the cloning engine that takes its language, from the reference the
+profile keeps, unsealed into a temporary file for the length of the request and
+removed after it. A revoked profile is refused by name. The eleven voice names
+the OpenAI API defines keep meaning the configured voice, because none of them
+exists here, and a name nothing answers to is a `400` with `param: "voice"`
+instead of a sentence that names no fault.
+
+Tested here: the set decision in four cases in `synth.rs`; the name resolution
+by prefix, id, name and case, plus a revoked profile, in `voice.rs`; and the
+route, where an unknown name answers `400` while `alloy` still speaks. Not run:
+a real cloned read aloud, because neither cloning engine has its weights on
+this machine, so that path is covered up to the engine and not through it.
+

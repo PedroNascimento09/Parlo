@@ -516,11 +516,55 @@ impl Session {
         text: &str,
     ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
+        if let Some(profile) = crate::voice::profile_named(voice)? {
+            return self.speak_profile(&profile, text);
+        }
         let engine = crate::registry::engine_of(voice)
             .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;
         crate::synth::speak_as(engine.id, text, choice.model.id, 1.0)
+    }
+
+    fn speak_profile(
+        &self,
+        profile: &parlo_core::voice::Profile,
+        text: &str,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let cloner = crate::voice::cloner(&profile.language)?;
+        let store = parlo_core::voice::Store::new(crate::config::data_root().join("voices"));
+        let sample = store
+            .sample(&profile.id)
+            .map_err(|error| format!("cannot read the reference of {}: {error}", profile.label))?;
+        let folder = std::env::temp_dir().join(format!(
+            "parlo-voice-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|elapsed| elapsed.as_nanos())
+                .unwrap_or_default()
+        ));
+        std::fs::create_dir_all(&folder).map_err(|error| {
+            format!("cannot prepare the reference of {}: {error}", profile.label)
+        })?;
+        let reference = folder.join("reference.wav");
+        if let Err(error) = std::fs::write(&reference, &sample) {
+            let _ = std::fs::remove_dir_all(&folder);
+            return Err(format!(
+                "cannot write the reference of {}: {error}",
+                profile.label
+            ));
+        }
+        let outcome = crate::synth::speak_cloned(
+            cloner.engine.id,
+            text,
+            &crate::clone::voice_id(&profile.id),
+            1.0,
+            &reference,
+            &profile.language,
+        );
+        let _ = std::fs::remove_dir_all(&folder);
+        outcome
     }
 
     pub(super) fn diarize(
