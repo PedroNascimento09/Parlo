@@ -47,6 +47,11 @@ pub(crate) fn doctor() -> Result<(), String> {
     println!("config            {}", config_summary());
     println!("start at login    {}", crate::autostart_cmd::summary());
     println!("data              {}", config::data_root().display());
+    if let Ok(exe) = std::env::current_exe() {
+        if parlo_core::settings::portable_root(&exe).is_some() {
+            println!("portable          yes, everything stays beside this executable");
+        }
+    }
     println!("ffmpeg            {}", ffmpeg_version());
     println!();
     println!("sessions");

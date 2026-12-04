@@ -666,6 +666,13 @@ Done:
   island test reads the overlay, and the dictation route test asserts it in
   the reply; the whole workspace holds 827 tests here.
 
+Done on 4 December 2026 for a portable copy: a file named `parlo.portable`
+beside the executable makes `data_root` answer `parlo-data` in that folder, so
+settings, models, history and captures never reach the home folder and the
+stick holds one whole copy. `parlo doctor` prints `portable` beside the data
+folder it chose. Seen here: a copy of the binary with the marker wrote its
+session log into `parlo-data` next to itself, and `doctor` named that folder.
+
 Done on 4 December 2026 for a recording instead of a microphone: Home
 carries a drop card that takes an audio or video file, dropped on it or picked
 from disk, decodes it in the page to 16 kHz mono, sends it through the same

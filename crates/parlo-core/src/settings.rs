@@ -309,9 +309,26 @@ fn default_sound_volume() -> f32 {
     0.6
 }
 
+/// A copy of Parlo carried on a stick: a file named `parlo.portable` beside the
+/// executable keeps everything the app writes in a folder beside it, so
+/// nothing lands in the home folder and the stick can be unplugged whole.
+pub fn portable_root(exe: &std::path::Path) -> Option<PathBuf> {
+    let folder = exe.parent()?;
+    if folder.join("parlo.portable").is_file() {
+        Some(folder.join("parlo-data"))
+    } else {
+        None
+    }
+}
+
 pub fn data_root() -> PathBuf {
     if let Ok(configured) = env::var("PARLO_DATA_DIR") {
         return PathBuf::from(configured);
+    }
+    if let Ok(exe) = env::current_exe() {
+        if let Some(root) = portable_root(&exe) {
+            return root;
+        }
     }
     if cfg!(target_os = "windows") {
         if let Ok(appdata) = env::var("APPDATA") {
@@ -362,6 +379,18 @@ pub fn save(config: &Config) -> Result<PathBuf, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_marker_beside_the_executable_keeps_the_data_there() {
+        let folder = std::env::temp_dir().join(format!("parlo-portable-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        fs::create_dir_all(&folder).unwrap();
+        let exe = folder.join("parlo.exe");
+        assert_eq!(portable_root(&exe), None);
+        fs::write(folder.join("parlo.portable"), b"").unwrap();
+        assert_eq!(portable_root(&exe), Some(folder.join("parlo-data")));
+        fs::remove_dir_all(&folder).unwrap();
+    }
 
     #[test]
     fn features_start_on_and_round_trip() {

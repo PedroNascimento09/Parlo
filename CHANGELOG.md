@@ -10,6 +10,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Parlo can run from a stick: a file named `parlo.portable` beside the
+  executable keeps settings, models, history and recordings in `parlo-data`
+  next to it, so the home folder is never written to and the whole copy moves
+  with the drive. `parlo doctor` prints `portable` with the folder it chose.
+
 - A recording can be written down without a microphone: Home takes an audio or
   video file dropped on it or picked from disk, runs it through the same
   dictation pipeline, shows the sentence with a copy button, and keeps it in

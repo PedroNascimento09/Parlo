@@ -64,6 +64,15 @@ Parlo checks the latest published release when it starts. When a newer one exist
 
 Installing by hand again over the same folder works too: the new files replace the old ones and your models, meetings and vocabulary stay where they are.
 
+## A copy on a stick
+
+Parlo runs from any folder. Put a file named `parlo.portable` next to `parlo.exe`
+(an empty one is enough) and everything it writes — settings, models, history,
+recordings — stays in `parlo-data` beside the executable, so the stick holds one
+whole copy and the home folder is left alone. `parlo doctor` prints
+`portable yes` and the folder it chose. Without the file, the user data folder
+is the one named at the end of this page.
+
 ## Uninstall
 
 - Windows: `parlo uninstall` from the installed folder, or delete `%LOCALAPPDATA%\Programs\Parlo` and the Start menu shortcut.
