@@ -1514,5 +1514,7 @@
   "text.Pace": "Pace",
   "text.The render stopped before it finished.": "The render stopped before it finished.",
   "text.The finished render is missing its file.": "The finished render is missing its file.",
-  "text.Keep at most": "Keep at most"
+  "text.Keep at most": "Keep at most",
+  "text.Sound volume": "Sound volume",
+  "text.Sounds": "Sounds"
 }

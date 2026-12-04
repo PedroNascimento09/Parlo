@@ -1514,5 +1514,7 @@
   "text.Pace": "Ritm",
   "text.The render stopped before it finished.": "Randarea s-a oprit înainte de final.",
   "text.The finished render is missing its file.": "Lipsește fișierul randării terminate.",
-  "text.Keep at most": "Păstrează cel mult"
+  "text.Keep at most": "Păstrează cel mult",
+  "text.Sound volume": "Volumul sunetului",
+  "text.Sounds": "Sunete"
 }

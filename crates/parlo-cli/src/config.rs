@@ -82,6 +82,8 @@ mod tests {
             name: "Ana".to_string(),
             history_days: 30,
             history_keep: 0,
+            sounds: true,
+            sound_volume: 0.6,
             port: 9100,
             update_channel: "stable".to_string(),
             share: false,

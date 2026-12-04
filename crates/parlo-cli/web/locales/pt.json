@@ -1514,5 +1514,7 @@
   "text.Pace": "Ritmo",
   "text.The render stopped before it finished.": "A renderização parou antes de terminar.",
   "text.The finished render is missing its file.": "Falta o ficheiro da renderização terminada.",
-  "text.Keep at most": "Guardar no máximo"
+  "text.Keep at most": "Guardar no máximo",
+  "text.Sound volume": "Volume do som",
+  "text.Sounds": "Sons"
 }

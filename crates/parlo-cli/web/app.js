@@ -9687,6 +9687,58 @@ if (historyExport) {
   });
 }
 
+const soundsToggle = document.getElementById("settings-sounds");
+const soundVolume = document.getElementById("settings-sound-volume");
+if (soundsToggle && soundVolume) {
+  const note = document.getElementById("sounds-note");
+  fetch("/settings", {
+    cache: "no-store",
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((settings) => {
+      if (!settings) {
+        return;
+      }
+      soundsToggle.checked = settings.sounds !== false;
+      const level = Number(settings.sound_volume);
+      soundVolume.value = String(Math.round((Number.isFinite(level) ? level : 0.6) * 100));
+    })
+    .catch(() => {});
+  const save = async (body, sentence) => {
+    try {
+      const response = await fetch("/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify(body),
+      });
+      const detail = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(detail.error || "That could not be saved.");
+      }
+      if (note) {
+        note.textContent = sentence;
+      }
+    } catch (failure) {
+      if (note) {
+        note.textContent = failure.message || "That could not be saved.";
+      }
+    }
+  };
+  soundsToggle.addEventListener("change", () => {
+    void save(
+      { sounds: soundsToggle.checked },
+      soundsToggle.checked
+        ? "A short tone plays when dictation starts, lands and fails."
+        : "Parlo stays silent: the island shows the state instead.",
+    );
+  });
+  soundVolume.addEventListener("change", () => {
+    const percent = Number(soundVolume.value) || 0;
+    void save({ sound_volume: percent / 100 }, "The tone plays at " + percent + "% volume.");
+  });
+}
+
 const historyKeep = document.getElementById("history-keep");
 if (historyKeep) {
   const note = document.getElementById("history-note");

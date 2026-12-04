@@ -1514,5 +1514,7 @@
   "text.Pace": "السرعة",
   "text.The render stopped before it finished.": "توقف التصيير قبل أن يكتمل.",
   "text.The finished render is missing its file.": "ملف التصيير المكتمل مفقود.",
-  "text.Keep at most": "احفظ على الأكثر"
+  "text.Keep at most": "احفظ على الأكثر",
+  "text.Sound volume": "مستوى الصوت",
+  "text.Sounds": "الأصوات"
 }

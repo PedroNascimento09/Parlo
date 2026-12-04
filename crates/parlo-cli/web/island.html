@@ -918,11 +918,55 @@ function setState(text, line, pending) {
   }
 }
 
+let soundsOn = true;
+let soundLevel = 0.6;
+let soundContext = null;
+
+// A short tone says what the island is doing without looking at it. A machine
+// with no output device still dictates: every failure here is swallowed.
+function tone(kind) {
+  if (!soundsOn || soundLevel <= 0) {
+    return;
+  }
+  try {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) {
+      return;
+    }
+    soundContext = soundContext || new Context();
+    if (soundContext.state === "suspended") {
+      soundContext.resume().catch(() => {});
+    }
+    const [frequency, seconds] =
+      kind === "error" ? [220, 0.22] : kind === "start" ? [660, 0.09] : [880, 0.12];
+    const now = soundContext.currentTime;
+    const oscillator = soundContext.createOscillator();
+    const gain = soundContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, soundLevel * 0.25), now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+    oscillator.connect(gain).connect(soundContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + seconds + 0.02);
+  } catch (failure) {
+    return;
+  }
+}
+
 function report(state) {
   if (lastReported === state) {
     return;
   }
   lastReported = state;
+  if (state === "listening") {
+    tone("start");
+  } else if (state === "ready-to-copy") {
+    tone("done");
+  } else if (state === "error") {
+    tone("error");
+  }
   reportQueue = reportQueue.then(async () => {
     try {
       const response = await fetch("/state", {
@@ -1556,6 +1600,9 @@ async function loadSettings() {
     const values = await response.json();
     writeTarget = (values.write || "").toLowerCase();
     writeSource = (values.from || "").toLowerCase();
+    soundsOn = values.sounds !== false;
+    const level = Number(values.sound_volume);
+    soundLevel = Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0.6;
   } catch (failure) {
     writeTarget = "";
   }

@@ -1514,5 +1514,7 @@
   "text.Pace": "Темп",
   "text.The render stopped before it finished.": "Рендер остановился, не дойдя до конца.",
   "text.The finished render is missing its file.": "Нет файла готового рендера.",
-  "text.Keep at most": "Хранить не более"
+  "text.Keep at most": "Хранить не более",
+  "text.Sound volume": "Громкость звука",
+  "text.Sounds": "Звуки"
 }

@@ -623,6 +623,17 @@ try {
       </label>
       <p class="settings-note field-wide" id="compute-note" aria-live="polite" data-i18n="text.The processor is slower but leaves the graphics card to other programs.">The processor is slower but leaves the graphics card to other programs.</p>
     </div>
+    <div class="settings-row">
+      <label class="check" for="settings-sounds">
+        <input id="settings-sounds" type="checkbox" checked>
+        <span data-i18n="text.Sounds">Sounds</span>
+      </label>
+      <label class="field" for="settings-sound-volume">
+        <span class="field-label" data-i18n="text.Sound volume">Sound volume</span>
+        <input id="settings-sound-volume" class="field-input" type="range" min="0" max="100" step="5" value="60">
+      </label>
+    </div>
+    <p class="settings-note" id="sounds-note" aria-live="polite"></p>
     </section>
 
 

@@ -90,6 +90,10 @@ struct Settings {
     #[serde(default)]
     history_keep: Option<u32>,
     #[serde(default)]
+    sounds: Option<bool>,
+    #[serde(default)]
+    sound_volume: Option<f32>,
+    #[serde(default)]
     unload: Option<u32>,
     #[serde(default)]
     manage_memory: Option<bool>,

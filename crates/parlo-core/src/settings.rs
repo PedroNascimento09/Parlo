@@ -35,6 +35,12 @@ pub struct Config {
     /// `history_days`.
     #[serde(default)]
     pub history_keep: u32,
+    /// A short tone when dictation starts, lands or fails.
+    #[serde(default = "default_sounds")]
+    pub sounds: bool,
+    /// 0 to 1, only used when `sounds` is on.
+    #[serde(default = "default_sound_volume")]
+    pub sound_volume: f32,
     pub port: u16,
     pub update_channel: String,
     pub share: bool,
@@ -191,6 +197,8 @@ impl Default for Config {
             name: String::new(),
             history_days: 0,
             history_keep: 0,
+            sounds: true,
+            sound_volume: 0.6,
             port: 8787,
             update_channel: "stable".to_string(),
             share: false,
@@ -291,6 +299,14 @@ fn language_code(primary: u32) -> Option<&'static str> {
         0x1d => "sv",
         _ => return None,
     })
+}
+
+fn default_sounds() -> bool {
+    true
+}
+
+fn default_sound_volume() -> f32 {
+    0.6
 }
 
 pub fn data_root() -> PathBuf {

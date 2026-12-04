@@ -1514,5 +1514,7 @@
   "text.Pace": "Tahti",
   "text.The render stopped before it finished.": "Renderointi pysähtyi ennen valmistumista.",
   "text.The finished render is missing its file.": "Valmiin renderöinnin tiedosto puuttuu.",
-  "text.Keep at most": "Säilytä enintään"
+  "text.Keep at most": "Säilytä enintään",
+  "text.Sound volume": "Äänenvoimakkuus",
+  "text.Sounds": "Äänet"
 }

@@ -146,6 +146,8 @@ Configure only: create a profile, record samples, hear a test sentence, set qual
 
 History is a searchable list with copy, insert again, edit, favourite, delete, filtered by application and mode. Settings is eight short sections, each one screen of fields, no scrolling page of everything.
 
+Sounds: three tones, one per moment — the island starting to listen, the text landing, a failure — played by the island itself so they arrive when the window is behind something else. `sounds` turns them off and `sound_volume` sets them between silence and full; the island still shows every state, so a muted speaker loses nothing.
+
 ## E. State machine
 
 One machine, shared by island, tray and window.

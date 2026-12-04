@@ -1514,5 +1514,7 @@
   "text.Pace": "Tempo",
   "text.The render stopped before it finished.": "Rendereringen stoppet før den ble ferdig.",
   "text.The finished render is missing its file.": "Den ferdige rendereringens fil mangler.",
-  "text.Keep at most": "Behold høyst"
+  "text.Keep at most": "Behold høyst",
+  "text.Sound volume": "Lydstyrke",
+  "text.Sounds": "Lyder"
 }

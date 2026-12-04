@@ -245,6 +245,32 @@ fn handle(
             let _ = crate::history::keep(keep);
         }
 
+        if requested.sounds.is_some() || requested.sound_volume.is_some() {
+            let mut config = crate::config::load();
+            if let Some(sounds) = requested.sounds {
+                config.sounds = sounds;
+            }
+            if let Some(volume) = requested.sound_volume {
+                if !(0.0..=1.0).contains(&volume) {
+                    return respond_json(
+                        stream,
+                        "400 Bad Request",
+                        "{\"error\":\"the volume goes between 0 and 1\"}",
+                    )
+                    .map(|()| Flow::Serve);
+                }
+                config.sound_volume = volume;
+            }
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
         if let Some(name) = requested.name {
             let cleaned = name.split_whitespace().collect::<Vec<_>>().join(" ");
             if cleaned.chars().count() > 40 {

@@ -1514,5 +1514,7 @@
   "text.Pace": "Tempo",
   "text.The render stopped before it finished.": "Das Rendern brach vor dem Ende ab.",
   "text.The finished render is missing its file.": "Die Datei des fertigen Renderns fehlt.",
-  "text.Keep at most": "Höchstens behalten"
+  "text.Keep at most": "Höchstens behalten",
+  "text.Sound volume": "Lautstärke",
+  "text.Sounds": "Töne"
 }

@@ -1514,5 +1514,7 @@
   "text.Pace": "Tempo",
   "text.The render stopped before it finished.": "Het renderen stopte voordat het klaar was.",
   "text.The finished render is missing its file.": "Het bestand van de afgeronde render ontbreekt.",
-  "text.Keep at most": "Bewaar hoogstens"
+  "text.Keep at most": "Bewaar hoogstens",
+  "text.Sound volume": "Volume van het geluid",
+  "text.Sounds": "Geluiden"
 }

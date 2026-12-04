@@ -1514,5 +1514,7 @@
   "text.Pace": "Rythme",
   "text.The render stopped before it finished.": "Le rendu s’est arrêté avant la fin.",
   "text.The finished render is missing its file.": "Il manque le fichier du rendu terminé.",
-  "text.Keep at most": "Garder au maximum"
+  "text.Keep at most": "Garder au maximum",
+  "text.Sound volume": "Volume du son",
+  "text.Sounds": "Sons"
 }

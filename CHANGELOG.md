@@ -10,6 +10,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Dictation speaks for itself: a short tone when the island starts listening, a
+  higher one when the text has landed, and a low one when it failed, at the
+  volume set in Settings. `sounds` and `sound_volume` carry the choice, and
+  turning it off leaves the island as the only signal.
+- `parlo models verify` hashes every weight on disk and compares it with the
+  receipt written the first time each file was seen, so a download that
+  stopped halfway or a file someone replaced is named instead of silently
+  used. `--record` takes a new receipt.
 - The history can be capped by count as well as by days: `history_keep` in the
   settings keeps the newest N dictations and drops the oldest as you dictate,
   and `Keep at most` sits beside `Keep for` in the history tools.

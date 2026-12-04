@@ -131,6 +131,7 @@ fn main() -> ExitCode {
         Some("workflow") => workflow::command(&args[1..]),
         Some("engines") => engines_cmd::list_engines(),
         Some("speakers") => engines_cmd::list_speakers(),
+        Some("models") => models::verify::command(&args[1..]),
         Some("install") => engines_cmd::install(&args[1..]),
         Some("uninstall") => engines_cmd::uninstall(&args[1..]),
         Some("profile") => engines_cmd::print_profile(),
@@ -203,6 +204,7 @@ fn print_help() {
     println!("  speakers                           list output devices by number");
     println!("  install [--dir PATH] [--no-shortcut]  install for this user with a menu entry");
     println!("  uninstall [--purge]                remove the install, keep models unless purged");
+    println!("  models verify [--record]           hash the weights on disk and compare with the receipt");
     println!("  captions [--seconds N]             translate the microphone as text, no voice");
     println!(
         "  dictate [--from pt] [--seconds N]  type with your voice, text lands in the clipboard"

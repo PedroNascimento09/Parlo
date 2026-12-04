@@ -62,7 +62,7 @@ curl -fsSL https://github.com/PedroNascimento09/Parlo/raw/main/scripts/install.s
 
 The build is unsigned, so Windows may show **Windows protected your PC** once: choose **More info**, then **Run anyway**. [Check the download](#check-the-download) shows how to confirm the file before you run it.
 
-The installer carries the programs, not the models. Each model is named with its size before anything moves, and the default recogniser is about 640 MB. That download happens once. `parlo install` and `parlo uninstall` do the same from a terminal, and uninstall keeps your models unless you pass `--purge`.
+The installer carries the programs, not the models. Each model is named with its size before anything moves, and the default recogniser is about 640 MB. That download happens once. `parlo install` and `parlo uninstall` do the same from a terminal, and uninstall keeps your models unless you pass `--purge`. `parlo models verify` hashes what is on disk and compares it with the receipt taken the first time each file was seen, so a truncated download is named rather than used.
 
 Updates arrive inside the app, with the release notes beside the button, and a version is always a tagged release, never a commit.
 
