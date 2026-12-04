@@ -61,6 +61,7 @@ pub fn command(args: &[String]) -> Result<(), String> {
 
     let port = free_port()?;
     let data = std::env::temp_dir().join(format!("parlo-soak-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&data);
     std::fs::create_dir_all(&data).map_err(|error| format!("{}: {error}", data.display()))?;
     let log = Log::at(data.join("sessions.jsonl"));
     let parent = parlo_core::sessions::current();
