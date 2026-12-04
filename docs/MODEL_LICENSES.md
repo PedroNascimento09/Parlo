@@ -59,6 +59,11 @@ Parlo does not ship the separator, does not list it in [`catalog/models.json`](.
   Chatterbox) are `documented`, not `verified`: the catalogue says so, and
   each upstream card is read before one of them becomes a shipped default.
 
+- CPML adds a notices duty to the non commercial limit: anyone who receives
+  an output has to receive the terms or their address. A wave cloned with
+  XTTS-v2 carries `CPML 1.0.0, non commercial, https://coqui.ai/cpml` in its
+  `ICMT` comment and the `.json` beside it repeats it, so a clip that changes
+  hands carries what the licence asks.
 - The cloning engines follow the same rule. Chatterbox (MIT) is the
   commercial one and is offered for English; XTTS-v2 is CPML, so it is never
   a default, it stays off behind `PARLO_TTS_MULTILINGUAL=1`, its weights

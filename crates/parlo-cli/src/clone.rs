@@ -17,6 +17,10 @@ pub struct Voice {
     pub speed: f32,
 }
 
+/// CPML asks that anyone who receives an output also receives the terms or
+/// their address, so the wave carries this and the sidecar repeats it.
+pub const CPML_NOTICE: &str = "CPML 1.0.0, non commercial, https://coqui.ai/cpml";
+
 pub fn voice_id(id: &str) -> String {
     format!("clone-{}", id.trim().to_lowercase())
 }
@@ -39,10 +43,19 @@ impl Voice {
         }
     }
 
+    pub fn licence(&self) -> Option<&'static str> {
+        if self.commercial {
+            None
+        } else {
+            Some(CPML_NOTICE)
+        }
+    }
+
     pub fn note(&self) -> String {
         format!(
-            "cloned from the reference of this profile through {}; the weights are {}; nothing left this computer",
+            "cloned from the reference of this profile through {} with {}; the weights are {}; nothing left this computer",
             self.engine_name,
+            self.model,
             if self.commercial {
                 "commercial"
             } else {
@@ -70,8 +83,8 @@ impl narration::Engine for Voice {
             Ok(answer) => answer,
             Err(error) if error.contains("unknown_voice") => {
                 return Err(format!(
-                    "{error}; install the weights with `python engines/cascade/scripts/setup_models.py --only {}{}`",
-                    self.model,
+                    "{error}; install the weights with `parlo voice setup {}{}`",
+                    self.engine,
                     if self.commercial {
                         ""
                     } else {

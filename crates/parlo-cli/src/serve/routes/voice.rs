@@ -542,6 +542,11 @@ fn handle(
             profile: Some(profile.label.clone()),
             cloning: Some(cloner.engine.name.to_string()),
             reference: Some(reference),
+            licence: if cloner.engine.commercial {
+                None
+            } else {
+                Some(crate::clone::CPML_NOTICE)
+            },
         };
         let out = folder.join("clone.wav");
         let outcome = crate::narration::narrate(&voice, &sentence, &out)

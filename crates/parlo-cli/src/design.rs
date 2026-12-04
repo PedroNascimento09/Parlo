@@ -467,6 +467,7 @@ fn say(root: &Path, args: &[String]) -> Result<(), String> {
         profile: profile_name.clone(),
         cloning: cloned.as_ref().map(|voice| voice.engine_name.to_string()),
         reference: None,
+        licence: cloned.as_ref().and_then(|voice| voice.licence()),
     };
     use crate::narration::Engine as _;
 
@@ -515,12 +516,14 @@ fn say(root: &Path, args: &[String]) -> Result<(), String> {
         }
         _ => String::new(),
     };
+    let licence = cloned.as_ref().and_then(|voice| voice.licence());
     let metadata = serde_json::json!({
-        "engine": engine.name(),
+        "engine": through,
         "voice": summary.voice,
         "language": language,
         "profile": profile_name,
         "cloning": cloning,
+        "licence": licence,
         "seconds": summary.seconds,
         "rate": summary.rate,
         "peak": summary.peak,

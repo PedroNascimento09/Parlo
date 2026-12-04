@@ -52,7 +52,8 @@ any of the other sixteen languages goes through XTTS-v2. If no engine reads the
 language, the run says so and reads the text with a catalogue voice instead.
 
 The wave keeps a synthetic marker naming the profile and the engine, and the
-`.json` written beside it carries the same note.
+`.json` written beside it carries the same note, the engine that actually spoke
+and, for XTTS-v2, the CPML address.
 
 ## What the licences allow
 
@@ -61,9 +62,14 @@ The wave keeps a synthetic marker naming the profile and the engine, and the
   implementation is archived research; Parlo calls it, it does not relicense it.
 - **XTTS-v2** is the Coqui Public Model License: non commercial use only, and
   **the output inherits that limit**. A voice cloned with it, and anything you
-  publish from it, may not be sold or used in a commercial product. If you need
-  that, record a commercial voice and use Chatterbox, or license XTTS-v2 from
-  its authors.
+  publish from it, may not be sold or used in a commercial product. The terms
+  also ask that anyone who receives a copy of the output from you receives the
+  terms or their address, so Parlo writes the address
+  `CPML 1.0.0, non commercial, https://coqui.ai/cpml` into the wave and into the
+  `.json`; if you re-encode a
+  clip, keep that note or send the link yourself. If you need commercial use,
+  record a commercial voice and use Chatterbox; Coqui the company has closed, so
+  there is no one left to sell an XTTS-v2 commercial licence.
 - You may not redistribute the weights, mirror the download, or present the
   output as your own model. Parlo does none of these and neither should an
   installation you pass on.

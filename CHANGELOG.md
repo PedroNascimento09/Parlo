@@ -10,6 +10,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A wave cloned through XTTS-v2 now carries the CPML address in its comment and
+  the `.json` beside it records the engine that spoke and the licence, because
+  those terms ask that anyone who receives an output also receives them.
+
 - A saved voice can be cloned. `parlo voice say --profile "Ana"` reads the
   text with the voice of the profile through the first cloning engine that
   reads its language: Chatterbox for English, MIT and commercial, and
