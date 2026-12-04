@@ -1205,8 +1205,13 @@ pub fn remaining_units() -> Vec<&'static str> {
                 Source::Voice(_) | Source::Translation(_, _) | Source::Speaker(_)
             )
         })
+        .filter(|spec| !non_commercial(spec.id))
         .map(|spec| spec.id)
         .collect()
+}
+
+pub fn non_commercial(id: &str) -> bool {
+    engine_of(id).is_some_and(|engine| !engine.commercial)
 }
 
 #[cfg(test)]
@@ -1432,6 +1437,13 @@ mod tests {
         assert!(units.contains(&"speakers"));
         assert!(!units.contains(&"parakeet"));
         assert!(!units.contains(&"whisper"));
+        assert!(
+            !units.contains(&"voice-xtts-multi"),
+            "a non commercial voice is never downloaded unasked"
+        );
+        assert!(non_commercial("voice-xtts-multi"));
+        assert!(!non_commercial("voice-pt"));
+        assert!(!non_commercial("parakeet"));
     }
 
     fn repo(path: &str) -> String {

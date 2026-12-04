@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use super::*;
 
 pub fn install(units: &[&str]) -> Result<(), String> {
+    accept(units, accepted())?;
     for unit in units {
         for path in paths_for(unit).unwrap_or_default() {
             if !path.exists() {
@@ -45,6 +46,12 @@ pub fn install(units: &[&str]) -> Result<(), String> {
                 command.args(["--stt", "parakeet"]);
             } else {
                 command.arg("--only").args(units);
+            }
+            if units
+                .iter()
+                .any(|unit| crate::registry::non_commercial(unit))
+            {
+                command.arg("--accept-non-commercial");
             }
             command
         }
@@ -89,6 +96,29 @@ pub fn install_blocking(units: &[&str]) -> Result<(), String> {
         }
         std::thread::sleep(Duration::from_millis(500));
     }
+}
+
+fn accepted() -> bool {
+    std::env::var("PARLO_ACCEPT_NONCOMMERCIAL")
+        .map(|value| !value.is_empty() && value != "0")
+        .unwrap_or(false)
+}
+
+pub(super) fn accept(units: &[&str], accepted: bool) -> Result<(), String> {
+    let Some(engine) = units
+        .iter()
+        .find(|unit| crate::registry::non_commercial(unit))
+        .and_then(|unit| crate::registry::engine_of(unit))
+    else {
+        return Ok(());
+    };
+    if accepted {
+        return Ok(());
+    }
+    Err(format!(
+        "the {} weights are non commercial, and their output carries the same limit; read https://coqui.ai/cpml, then install again with PARLO_ACCEPT_NONCOMMERCIAL=1",
+        engine.name
+    ))
 }
 
 pub fn quick_order() -> [&'static str; 2] {
