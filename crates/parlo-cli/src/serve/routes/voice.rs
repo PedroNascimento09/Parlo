@@ -489,6 +489,11 @@ fn handle(
         };
     }
 
+    if method == "GET" && path == "/voice/setup" {
+        let body = serde_json::json!({ "progress": crate::models::setup_progress() }).to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
     if method == "POST" && path == "/voice/setup" {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")

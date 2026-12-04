@@ -2,6 +2,7 @@ import argparse
 import hashlib
 import json
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -288,6 +289,39 @@ def expected(repo: str, path: str, target: Path) -> tuple[str | None, int | None
     return (digest, size)
 
 
+PROGRESS = MODELS / ".setup-progress.json"
+
+
+def size_words(count: float) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if count < 1024 or unit == "GB":
+            return f"{count:.1f} {unit}" if unit != "B" else f"{int(count)} B"
+        count /= 1024
+    return f"{count:.1f} GB"
+
+
+def progress(target: Path, written: int, size: int | None, done: bool = False) -> None:
+    """Show the bytes moving, and leave the same numbers where the window reads them."""
+    share = f"{written * 100 / size:.0f}%" if size else size_words(written)
+    total = f" of {size_words(size)}" if size else ""
+    print(f"download  {target.name} {share}{total}", flush=True)
+    try:
+        PROGRESS.write_text(
+            json.dumps(
+                {
+                    "file": target.name,
+                    "written": written,
+                    "total": size or 0,
+                    "done": done,
+                    "at": int(time.time()),
+                }
+            ),
+            encoding="utf-8",
+        )
+    except OSError:
+        pass
+
+
 def download(url: str, target: Path, sha256: str | None = None, size: int | None = None) -> None:
     if target.exists() and target.stat().st_size > 0:
         if size is None or target.stat().st_size == size:
@@ -319,6 +353,7 @@ def download(url: str, target: Path, sha256: str | None = None, size: int | None
             if held and not resumed:
                 written = 0
                 digest = hashlib.sha256()
+            last = 0.0
             with part.open("ab" if resumed else "wb") as sink:
                 while True:
                     block = response.read(CHUNK)
@@ -327,6 +362,10 @@ def download(url: str, target: Path, sha256: str | None = None, size: int | None
                     digest.update(block)
                     sink.write(block)
                     written += len(block)
+                    now = time.monotonic()
+                    if now - last >= 2.0 or (size is not None and written == size):
+                        last = now
+                        progress(target, written, size)
         if size is not None and written != size:
             part.unlink(missing_ok=True)
             raise SystemExit(
@@ -334,6 +373,7 @@ def download(url: str, target: Path, sha256: str | None = None, size: int | None
                 "nothing was installed, run again"
             )
         verify(part, target, written, sha256, size)
+        progress(target, written, size, done=True)
     except SystemExit:
         raise
     except BaseException:

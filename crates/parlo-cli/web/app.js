@@ -10218,6 +10218,54 @@ async function callVoice(path, body) {
   return answer;
 }
 
+
+let cloneWatch = null;
+
+function progressLine(progress) {
+  const gigabytes = (bytes) => (bytes / 1e9).toFixed(2) + " GB";
+  const share = progress.total ? Math.round((progress.written * 100) / progress.total) + "%" : "";
+  const size = progress.total ? " of " + gigabytes(progress.total) : "";
+  const verb = progress.done ? "Finished " : "Downloading ";
+  return verb + progress.file + " " + share + " (" + gigabytes(progress.written) + size + ")";
+}
+
+async function readProgress() {
+  try {
+    const response = await fetch("/voice/setup", { cache: "no-store" });
+    if (!response.ok) {
+      return null;
+    }
+    const values = await response.json();
+    return values.progress || null;
+  } catch (error) {
+    return null;
+  }
+}
+
+async function watchInstall() {
+  clearTimeout(cloneWatch);
+  const deadline = Date.now() + 45 * 60 * 1000;
+  const tick = async () => {
+    const progress = await readProgress();
+    const note = clonePanel().note;
+    if (note && progress && !progress.done) {
+      note.textContent = progressLine(progress) + ". It resumes if the connection drops.";
+    }
+    if (progress && progress.done) {
+      if (note) {
+        note.textContent = progressLine(progress) + ". The list below is up to date.";
+      }
+      await loadCloning();
+      return;
+    }
+    if (Date.now() < deadline) {
+      cloneWatch = setTimeout(tick, 2000);
+    }
+  };
+  cloneWatch = setTimeout(tick, 1200);
+}
+
+
 function cloneCard(engine) {
   const item = document.createElement("li");
   const head = document.createElement("div");
@@ -10270,8 +10318,8 @@ function cloneCard(engine) {
         engine: engine.id,
         accept_noncommercial: Boolean(engine.accepted) || engine.commercial,
       });
-      clonePanel().note.textContent =
-        "Parlo is downloading " + engine.name + ". It prints progress in its own window; this list updates when it finishes.";
+      clonePanel().note.textContent = "Parlo is starting the download of " + engine.name + ".";
+      watchInstall();
     } catch (failure) {
       clonePanel().note.textContent = failure.message;
     }
@@ -10326,6 +10374,13 @@ async function loadCloning() {
     list.replaceChildren();
     for (const engine of values.engines || []) {
       list.append(cloneCard(engine));
+    }
+    const progress = await readProgress();
+    if (note && progress) {
+      note.textContent = progressLine(progress);
+      if (!progress.done) {
+        watchInstall();
+      }
     }
   } catch (failure) {
     if (note) {

@@ -114,7 +114,12 @@ the licence and accept asks before anything is recorded, and the switch stays
 where you leave it. A non commercial engine's switch is disabled until its
 licence is accepted, and answering No leaves everything as it was.
 
+While a download runs the tab shows the file and how much of it has arrived,
+read from the numbers the installer leaves in `models/.setup-progress.json`.
+`GET /voice/setup` returns the same numbers, and the downloader resumes where it
+stopped if the connection drops: it keeps the partial file, asks the server for
+the rest with a byte range, and checks the published digest before it publishes
+the weights.
+
 The tab calls `GET /voice/engines`, `POST /voice/accept`, `POST /voice/switch`
-and `POST /voice/setup`, so a script can do the same. What it does not have is
-a progress bar: the download prints its progress in the process that runs the
-server, and the list updates when it finishes.
+and `POST /voice/setup`, so a script can do the same.

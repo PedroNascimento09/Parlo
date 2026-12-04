@@ -509,9 +509,10 @@ Still open in this phase:
   by a stub, and the first run on a machine with the weights is the
   measurement. It stays `not measured` until then.
 - The clone surface is the Cloning tab under Voice, `parlo voice say --profile`,
-  `parlo voice setup`, `parlo voice switch` and `POST /voice/clone`. What it
-  still lacks is a progress bar for the weights and a consent recording for a
-  third party's voice.
+  `parlo voice setup`, `parlo voice switch` and `POST /voice/clone`, with the
+  download reporting its bytes and resuming where it stopped. What it still
+  lacks is a consent recording for a third party's voice, and a way to point the
+  clone at weights the user already has.
 - The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait
   for it.

@@ -10,6 +10,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The cloning install now says how far it has got: the downloader prints the
+  percentage and the bytes every two seconds, leaves the same numbers in
+  `models/.setup-progress.json`, and the Cloning tab follows them through
+  `GET /voice/setup` until the weights are in place.
+
 - Voice → Cloning in the window lists the engines that clone with their licence,
   languages and switch, offers Install, and asks for the non commercial licence
   before it records anything; answering No changes nothing. The switch stays

@@ -54,6 +54,13 @@ pub fn cascade_dir() -> PathBuf {
         .unwrap_or_else(|_| PathBuf::from("engines/cascade"))
 }
 
+/// The bytes the installer last reported, read from the file it keeps beside
+/// the models so the window can show the same numbers the console prints.
+pub fn setup_progress() -> Option<serde_json::Value> {
+    let text = fs::read_to_string(models_root().join(".setup-progress.json")).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
 pub fn models_root() -> PathBuf {
     if let Ok(configured) = env::var("PARLO_MODELS_DIR") {
         return PathBuf::from(configured);
