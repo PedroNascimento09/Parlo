@@ -36,7 +36,16 @@ fn digest(path: &Path) -> Result<(String, u64), String> {
     Ok((format!("{:x}", hasher.finalize()), bytes))
 }
 
-fn walk(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) -> Result<(), String> {
+fn walk(
+    root: &Path,
+    directory: &Path,
+    seen: &mut std::collections::BTreeSet<PathBuf>,
+    found: &mut Vec<PathBuf>,
+) -> Result<(), String> {
+    let here = fs::canonicalize(directory).unwrap_or_else(|_| directory.to_path_buf());
+    if !seen.insert(here) {
+        return Ok(());
+    }
     let entries =
         fs::read_dir(directory).map_err(|error| format!("{}: {error}", directory.display()))?;
     for entry in entries {
@@ -46,10 +55,10 @@ fn walk(root: &Path, directory: &Path, found: &mut Vec<PathBuf>) -> Result<(), S
             continue;
         }
         let path = entry.path();
-        let kind = entry.file_type().map_err(|error| error.to_string())?;
-        if kind.is_dir() {
-            walk(root, &path, found)?;
-        } else if kind.is_file() {
+        let metadata = fs::metadata(&path).map_err(|error| error.to_string())?;
+        if metadata.is_dir() {
+            walk(root, &path, seen, found)?;
+        } else if metadata.is_file() {
             found.push(path);
         }
     }
@@ -81,7 +90,12 @@ fn human(bytes: u64) -> String {
 
 fn fingerprint(root: &Path) -> Result<Vec<(String, String, u64)>, String> {
     let mut files = Vec::new();
-    walk(root, root, &mut files)?;
+    walk(
+        root,
+        root,
+        &mut std::collections::BTreeSet::new(),
+        &mut files,
+    )?;
     files.sort();
     let mut prints = Vec::with_capacity(files.len());
     for path in files {
@@ -145,14 +159,19 @@ pub fn command(args: &[String]) -> Result<(), String> {
     }
     let root = super::models_root();
     if !root.is_dir() {
-        return Err(format!(
-            "no models at {} yet: install one first, then run this again",
+        println!(
+            "nothing installed yet: {} does not exist, so there is nothing to check",
             root.display()
-        ));
+        );
+        return Ok(());
     }
     let prints = fingerprint(&root)?;
     if prints.is_empty() {
-        return Err(format!("{} has no model files to check", root.display()));
+        println!(
+            "nothing installed yet: {} has no model files to check",
+            root.display()
+        );
+        return Ok(());
     }
     let total: u64 = prints.iter().map(|(_, _, bytes)| *bytes).sum();
     let pinned = super::catalog::pinned();
