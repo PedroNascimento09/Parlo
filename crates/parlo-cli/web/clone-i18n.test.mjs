@@ -46,6 +46,19 @@ test("the cloning panel is written in keys, not in English", () => {
   }
 });
 
+test("the cloning workspace binds a voice, a sample and a script", () => {
+  for (const id of ["clone-profile", "clone-sample", "clone-text", "clone-speak", "clone-download"]) {
+    assert.ok(panel.includes(`id="${id}"`), `${id} is not on the panel`);
+    assert.ok(app.includes(`getElementById("${id}")`), `${id} is not read by the script`);
+  }
+  assert.ok(app.includes('fetch("/voice/clone"'), "the panel never asks for a clone");
+  assert.ok(app.includes('fetch("/voice/sample/play"'), "the panel cannot play the sample");
+  assert.ok(
+    app.includes("profilesWithSample("),
+    "the panel does not skip a voice without a sample",
+  );
+});
+
 test("every key the cloning screens use is in every shipped locale", () => {
   assert.ok(locales.size > 1, "no locales were read");
   assert.ok(used.size >= 20, `only ${used.size} keys were found`);

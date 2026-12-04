@@ -333,6 +333,7 @@
   "studio.clearTakes": "Wyczyść nagrania",
   "studio.clone": "Klonowanie",
   "studio.cloneTitle": "Przeczytaj to zachowanym głosem",
+  "studio.cloneNoVoice": "Żaden zapisany głos nie ma jeszcze próbki. Nagraj ją w swoich głosach i wróć tutaj.",
   "studio.cloneNote": "Dwa silniki klonują. Jeden jest komercyjny, drugi nie, a licencja decyduje, który mówi twoim językiem. Żaden nie jest częścią Parlo: instalacja pobiera wagi raz, ze źródła wskazanego w licencji.",
   "studio.cloneInstalled": "Wagi są zainstalowane.",
   "studio.cloneMissing": "Wagi nie są zainstalowane.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "Gotowe {file} {done}. Lista poniżej jest aktualna.",
   "studio.cloneLicenceChatterbox": "Wagi i środowisko MIT, torch i librosa BSD-3 obok",
   "studio.cloneLicenceXtts": "Wagi i wynik CPML, niekomercyjne, środowisko MPL-2.0",
+  "studio.cloneEngineOff": "{engine} nie jest gotowy poniżej. Włącz go tam, zaakceptuj licencję, jeśli o nią poprosi, i spróbuj ponownie.",
   "studio.cloneFailed": "Parlo nie mogło tego zrobić.",
 
   "studio.compare": "Porównaj głosy",

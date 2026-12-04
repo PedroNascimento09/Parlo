@@ -333,6 +333,7 @@
   "studio.clearTakes": "De opnames wissen",
   "studio.clone": "Klonen",
   "studio.cloneTitle": "Lees het met een stem die je bewaarde",
+  "studio.cloneNoVoice": "Nog geen opgeslagen stem heeft een opname. Neem er een op bij je stemmen en kom terug.",
   "studio.cloneNote": "Twee engines klonen. De ene is commercieel, de andere niet, en de licentie bepaalt welke jouw taal spreekt. Geen van beide komt met Parlo: de installatie haalt de gewichten één keer op, bij de bron die in de licentie staat.",
   "studio.cloneInstalled": "De gewichten zijn geïnstalleerd.",
   "studio.cloneMissing": "De gewichten zijn niet geïnstalleerd.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "{file} klaar ({done}). De lijst hieronder is bijgewerkt.",
   "studio.cloneLicenceChatterbox": "MIT-gewichten en -runtime, BSD-3 torch en librosa ernaast",
   "studio.cloneLicenceXtts": "CPML-gewichten en -uitvoer, niet-commercieel, MPL-2.0-runtime",
+  "studio.cloneEngineOff": "{engine} staat hieronder niet klaar. Zet hem daar aan, accepteer de licentie als die gevraagd wordt, en probeer opnieuw.",
   "studio.cloneFailed": "Parlo kon dit niet doen.",
 
   "studio.compare": "Vergelijk stemmen",

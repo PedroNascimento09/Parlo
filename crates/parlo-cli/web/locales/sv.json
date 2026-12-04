@@ -333,6 +333,7 @@
   "studio.clearTakes": "Rensa tagningarna",
   "studio.clone": "Kloning",
   "studio.cloneTitle": "Läs det med en röst du sparat",
+  "studio.cloneNoVoice": "Ingen sparad röst har något prov än. Spela in ett bland dina röster och kom tillbaka.",
   "studio.cloneNote": "Två motorer klonar. En är kommersiell, den andra inte, och licensen avgör vilken som talar ditt språk. Ingen följer med Parlo: installationen hämtar vikterna en gång, från källan som licensen anger.",
   "studio.cloneInstalled": "Vikterna är installerade.",
   "studio.cloneMissing": "Vikterna är inte installerade.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "Klart {file} {done}. Listan nedan är uppdaterad.",
   "studio.cloneLicenceChatterbox": "MIT-vikter och -körmiljö, BSD-3 torch och librosa bredvid",
   "studio.cloneLicenceXtts": "CPML-vikter och -resultat, icke-kommersiellt, MPL-2.0-körmiljö",
+  "studio.cloneEngineOff": "{engine} är inte redo nedan. Slå på den där, godkänn licensen om den frågar, och försök igen.",
   "studio.cloneFailed": "Parlo kunde inte göra det.",
 
   "studio.compare": "Jämför röster",

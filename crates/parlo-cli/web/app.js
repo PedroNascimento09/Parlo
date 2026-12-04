@@ -10205,6 +10205,12 @@ function clonePanel() {
   return {
     list: document.getElementById("clone-list"),
     note: document.getElementById("clone-note"),
+    profile: document.getElementById("clone-profile"),
+    text: document.getElementById("clone-text"),
+    speak: document.getElementById("clone-speak"),
+    say: document.getElementById("clone-say-note"),
+    audio: document.getElementById("clone-audio"),
+    download: document.getElementById("clone-download"),
   };
 }
 
@@ -10416,6 +10422,169 @@ function cloneCard(engine) {
   return item;
 }
 
+let cloneEngines = [];
+
+function profilesWithSample(profiles) {
+  return (profiles || []).filter(
+    (profile) =>
+      (profile.artefacts || []).includes("sample.wav") &&
+      !(profile.consent && profile.consent.revoked_at),
+  );
+}
+
+function cloneAcceptedNonCommercial() {
+  return cloneEngines.some((engine) => !engine.commercial && engine.accepted);
+}
+
+function cloneEngineFor(language) {
+  const code = String(language || "").split("-")[0].toLowerCase();
+  return cloneEngines.find((engine) => (engine.languages || []).includes(code));
+}
+
+function cloneEngineBlocker(language) {
+  const engine = cloneEngineFor(language);
+  if (!engine) {
+    return null;
+  }
+  const ready = engine.installed && engine.switch && (engine.commercial || engine.accepted);
+  return ready ? null : engine;
+}
+
+function playClip(bytes) {
+  const audio = clonePanel().audio;
+  audio.src = URL.createObjectURL(bytes);
+  audio.hidden = false;
+  const started = audio.play();
+  if (started && started.catch) {
+    started.catch(() => {});
+  }
+}
+
+async function loadCloneVoices() {
+  const { profile, speak, say } = clonePanel();
+  if (!profile) {
+    return;
+  }
+  try {
+    const response = await fetch("/voice", { cache: "no-store" });
+    if (!response.ok) {
+      return;
+    }
+    const values = await response.json();
+    const usable = profilesWithSample(values.profiles);
+    const chosen = profile.value;
+    profile.replaceChildren();
+    for (const kept of usable) {
+      const option = document.createElement("option");
+      option.value = kept.id;
+      option.textContent = kept.label + " · " + kept.language;
+      option.dataset.language = kept.language;
+      profile.append(option);
+    }
+    if (chosen && usable.some((kept) => kept.id === chosen)) {
+      profile.value = chosen;
+    }
+    if (!usable.length && say) {
+      say.textContent = t(
+        "studio.cloneNoVoice",
+        "No saved voice has a sample yet. Record one under your voices, then come back here.",
+      );
+    }
+    if (speak) {
+      speak.disabled = !usable.length;
+    }
+  } catch (failure) {
+    if (say) {
+      say.textContent = failure.message;
+    }
+  }
+}
+
+async function playCloneSample() {
+  const { profile, say } = clonePanel();
+  if (!profile || !profile.value) {
+    return;
+  }
+  try {
+    const response = await fetch("/voice/sample/play", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ id: profile.value }),
+    });
+    if (!response.ok) {
+      const answer = await response.json().catch(() => ({}));
+      throw new Error(answer.error || t("studio.readError", "The sample could not be read."));
+    }
+    playClip(await response.blob());
+  } catch (failure) {
+    if (say) {
+      say.textContent = failure.message;
+    }
+  }
+}
+
+async function speakWithVoice() {
+  const { profile, text, speak, say, download } = clonePanel();
+  const sentence = text.value.trim();
+  if (!profile.value) {
+    say.textContent = t(
+      "studio.cloneNoVoice",
+      "No saved voice has a sample yet. Record one under your voices, then come back here.",
+    );
+    return;
+  }
+  if (!sentence) {
+    say.textContent = t("studio.emptyText", "Write something to read aloud first.");
+    return;
+  }
+  const chosen = profile.options[profile.selectedIndex];
+  const blocker = cloneEngineBlocker(chosen && chosen.dataset.language);
+  if (blocker) {
+    say.textContent = t(
+      "studio.cloneEngineOff",
+      "{engine} is not ready below. Turn it on there, accept its licence if it asks, then try again.",
+      { engine: blocker.name },
+    );
+    return;
+  }
+  say.textContent = t("studio.generating", "Generating…");
+  speak.disabled = true;
+  try {
+    const response = await fetch("/voice/clone", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({
+        profile: profile.value,
+        text: sentence,
+        accept_noncommercial: cloneAcceptedNonCommercial(),
+      }),
+    });
+    if (!response.ok) {
+      const answer = await response.json().catch(() => ({}));
+      throw new Error(answer.error || t("studio.cloneFailed", "Parlo could not do that."));
+    }
+    const audio = await response.blob();
+    playClip(audio);
+    download.href = URL.createObjectURL(audio);
+    download.hidden = false;
+    say.textContent = t("studio.ready", "Ready to play.");
+  } catch (failure) {
+    say.textContent = failure.message;
+  } finally {
+    speak.disabled = !profile.value;
+  }
+}
+
+if (document.getElementById("clone-speak")) {
+  document.getElementById("clone-speak").addEventListener("click", () => {
+    void speakWithVoice();
+  });
+  document.getElementById("clone-sample").addEventListener("click", () => {
+    void playCloneSample();
+  });
+  loadCloneVoices();
+}
+
 async function loadCloning() {
   const { list, note } = clonePanel();
   if (!list) {
@@ -10427,6 +10596,7 @@ async function loadCloning() {
       return;
     }
     const values = await response.json();
+    cloneEngines = values.engines || [];
     list.replaceChildren();
     for (const engine of values.engines || []) {
       list.append(cloneCard(engine));
@@ -10443,4 +10613,5 @@ async function loadCloning() {
       note.textContent = failure.message;
     }
   }
+  await loadCloneVoices();
 }

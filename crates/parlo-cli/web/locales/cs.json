@@ -333,6 +333,7 @@
   "studio.clearTakes": "Vymazat nahrávky",
   "studio.clone": "Klonování",
   "studio.cloneTitle": "Přečtěte to hlasem, který jste si uložili",
+  "studio.cloneNoVoice": "Žádný uložený hlas zatím nemá nahrávku. Nahrajte ji mezi svými hlasy a vraťte se sem.",
   "studio.cloneNote": "Klonují dva modely. Jeden je komerční, druhý ne, a licence rozhoduje, který mluví vaším jazykem. Ani jeden není součástí Parla: instalace stáhne váhy jednou ze zdroje uvedeného v licenci.",
   "studio.cloneInstalled": "Váhy jsou nainstalované.",
   "studio.cloneMissing": "Váhy nejsou nainstalované.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "Hotovo {file} {done}. Seznam níže je aktuální.",
   "studio.cloneLicenceChatterbox": "MIT váhy a běhové prostředí, BSD-3 torch a librosa vedle",
   "studio.cloneLicenceXtts": "CPML váhy a výstup, nekomerční, běhové prostředí MPL-2.0",
+  "studio.cloneEngineOff": "{engine} níže není připravený. Zapněte ho tam, přijměte licenci, pokud o ni požádá, a zkuste to znovu.",
   "studio.cloneFailed": "Parlo to nedokázalo provést.",
 
   "studio.compare": "Porovnejte hlasy",

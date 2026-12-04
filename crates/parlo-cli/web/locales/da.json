@@ -333,6 +333,7 @@
   "studio.clearTakes": "Ryd optagelserne",
   "studio.clone": "Klonning",
   "studio.cloneTitle": "Læs det med en stemme, du har gemt",
+  "studio.cloneNoVoice": "Ingen gemt stemme har en optagelse endnu. Optag en under dine stemmer, og kom tilbage.",
   "studio.cloneNote": "To motorer kloner. Den ene er kommerciel, den anden ikke, og licensen afgør, hvilken der taler dit sprog. Ingen af dem følger med Parlo: installationen henter vægtene én gang fra kilden, der står i licensen.",
   "studio.cloneInstalled": "Vægtene er installeret.",
   "studio.cloneMissing": "Vægtene er ikke installeret.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "Færdig {file} {done}. Listen nedenfor er opdateret.",
   "studio.cloneLicenceChatterbox": "MIT-vægte og -kørselsmiljø, BSD-3 torch og librosa ved siden af",
   "studio.cloneLicenceXtts": "CPML-vægte og -resultat, ikke-kommercielt, MPL-2.0-kørselsmiljø",
+  "studio.cloneEngineOff": "{engine} er ikke klar nedenfor. Slå den til der, accepter licensen, hvis den spørger, og prøv igen.",
   "studio.cloneFailed": "Parlo kunne ikke gøre det.",
 
   "studio.compare": "Sammenlign stemmer",

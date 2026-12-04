@@ -333,6 +333,7 @@
   "studio.clearTakes": "清空录音",
   "studio.clone": "克隆",
   "studio.cloneTitle": "用你保存的声音朗读",
+  "studio.cloneNoVoice": "还没有任何已保存的声音带有样本。请在“你的声音”中录制一个，然后回到这里。",
   "studio.cloneNote": "有两个引擎可以克隆。一个是商业的，另一个不是，由许可证决定哪一个说你的语言。两者都不随 Parlo 提供：安装时会从许可证写明的来源下载一次权重。",
   "studio.cloneInstalled": "权重已安装。",
   "studio.cloneMissing": "权重尚未安装。",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "{file} 已完成 {done}。下面的列表是最新的。",
   "studio.cloneLicenceChatterbox": "MIT 权重与运行环境，另有 BSD-3 的 torch 和 librosa",
   "studio.cloneLicenceXtts": "CPML 权重与输出，非商业，MPL-2.0 运行环境",
+  "studio.cloneEngineOff": "{engine} 在下面还没有准备好。在那里打开它，如果要求就接受许可证，然后重试。",
   "studio.cloneFailed": "Parlo 无法完成该操作。",
 
   "studio.compare": "比较声音",

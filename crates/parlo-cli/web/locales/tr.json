@@ -333,6 +333,7 @@
   "studio.clearTakes": "Kayıtları temizle",
   "studio.clone": "Klonlama",
   "studio.cloneTitle": "Sakladığınız bir sesle okuyun",
+  "studio.cloneNoVoice": "Kayıtlı hiçbir sesin henüz bir örneği yok. Sesleriniz arasında bir tane kaydedip buraya dönün.",
   "studio.cloneNote": "İki motor klonlar. Biri ticari, diğeri değil ve hangisinin sizin dilinizde konuşacağını lisans belirler. Hiçbiri Parlo ile gelmez: kurulum ağırlıkları bir kez, lisansta adı geçen kaynaktan indirir.",
   "studio.cloneInstalled": "Ağırlıklar kurulu.",
   "studio.cloneMissing": "Ağırlıklar kurulu değil.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "{file} bitti {done}. Aşağıdaki liste güncel.",
   "studio.cloneLicenceChatterbox": "MIT ağırlıkları ve çalışma ortamı, yanında BSD-3 torch ve librosa",
   "studio.cloneLicenceXtts": "CPML ağırlıkları ve çıktısı, ticari değil, MPL-2.0 çalışma ortamı",
+  "studio.cloneEngineOff": "{engine} aşağıda hazır değil. Oradan açın, isterse lisansını kabul edin ve yeniden deneyin.",
   "studio.cloneFailed": "Parlo bunu yapamadı.",
 
   "studio.compare": "Sesleri karşılaştır",

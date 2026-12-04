@@ -333,6 +333,7 @@
   "studio.clearTakes": "Tyhjennä otot",
   "studio.clone": "Kloonaus",
   "studio.cloneTitle": "Lue se äänellä, jonka tallensit",
+  "studio.cloneNoVoice": "Yhdelläkään tallennetulla äänellä ei ole vielä näytettä. Tallenna sellainen äänissäsi ja palaa tänne.",
   "studio.cloneNote": "Kaksi moottoria kloonaa. Toinen on kaupallinen, toinen ei, ja lisenssi päättää, kumpi puhuu sinun kieltäsi. Kumpikaan ei tule Parlon mukana: asennus hakee painot kerran lisenssissä mainitusta lähteestä.",
   "studio.cloneInstalled": "Painot on asennettu.",
   "studio.cloneMissing": "Painoja ei ole asennettu.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "Valmis {file} {done}. Alla oleva lista on ajan tasalla.",
   "studio.cloneLicenceChatterbox": "MIT-painot ja -ajoympäristö, BSD-3 torch ja librosa vieressä",
   "studio.cloneLicenceXtts": "CPML-painot ja -tulos, ei-kaupallinen, MPL-2.0-ajoympäristö",
+  "studio.cloneEngineOff": "{engine} ei ole valmis alla. Kytke se päälle siellä, hyväksy lisenssi jos se pyytää, ja yritä uudelleen.",
   "studio.cloneFailed": "Parlo ei voinut tehdä sitä.",
 
   "studio.compare": "Vertaile ääniä",

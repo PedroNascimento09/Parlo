@@ -108,7 +108,16 @@ only after the user agrees; nothing is downloaded or generated before that.
 
 ## In the window
 
-Voice → Cloning lists the two engines with their licence, their languages,
+Voice → Cloning is the place you clone from, laid out like the rest of the studio:
+the voice you kept at the top, the words it should read under it, and the engines
+it comes from below. Choose a saved voice (each one shows its label and language,
+and `Play sample` reads the recording back), type or paste the script, and
+`Generate speech` returns the clip with a player and a download. A voice whose
+sample is missing or revoked never appears in the list, and a voice whose engine
+is off or whose licence was not accepted says so, in the interface language,
+before anything is sent -- pointing at the card below that fixes it.
+
+Below the form, the same tab lists the two engines with their licence, their languages,
 their weights and their switch. Install fetches what that engine needs, Read
 the licence and accept asks before anything is recorded, and the switch stays
 where you leave it. A non commercial engine's switch is disabled until its

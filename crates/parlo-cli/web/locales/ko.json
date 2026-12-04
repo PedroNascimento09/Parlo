@@ -333,6 +333,7 @@
   "studio.clearTakes": "테이크 지우기",
   "studio.clone": "클로닝",
   "studio.cloneTitle": "보관한 목소리로 읽습니다",
+  "studio.cloneNoVoice": "샘플이 있는 저장된 목소리가 아직 없습니다. 내 목소리에서 녹음한 뒤 다시 오세요.",
   "studio.cloneNote": "클로닝하는 엔진은 두 개입니다. 하나는 상업용, 다른 하나는 비상업용이며, 어느 쪽이 당신의 언어를 말하는지는 라이선스가 정합니다. 둘 다 Parlo에 포함되지 않습니다. 설치할 때 라이선스에 적힌 배포처에서 가중치를 한 번만 내려받습니다.",
   "studio.cloneInstalled": "가중치가 설치되어 있습니다.",
   "studio.cloneMissing": "가중치가 설치되어 있지 않습니다.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "{file} 완료 {done}. 아래 목록이 최신입니다.",
   "studio.cloneLicenceChatterbox": "MIT 가중치와 실행 환경, BSD-3 torch와 librosa 함께",
   "studio.cloneLicenceXtts": "CPML 가중치와 출력, 비상업용, MPL-2.0 실행 환경",
+  "studio.cloneEngineOff": "{engine}이(가) 아래에서 준비되지 않았습니다. 거기서 켜고, 라이선스를 요구하면 수락한 뒤 다시 시도하세요.",
   "studio.cloneFailed": "Parlo가 그 작업을 수행하지 못했습니다.",
 
   "studio.compare": "목소리 비교",

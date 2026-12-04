@@ -333,6 +333,7 @@
   "studio.clearTakes": "Borrar las tomas",
   "studio.clone": "Clonación",
   "studio.cloneTitle": "Léelo con una voz que guardaste",
+  "studio.cloneNoVoice": "Ninguna voz guardada tiene muestra todavía. Graba una en Tus voces y vuelve aquí.",
   "studio.cloneNote": "Dos motores clonan. Uno es comercial y el otro no, y la licencia decide cuál habla tu idioma. Ninguno viene con Parlo: la instalación descarga los pesos una vez, desde el origen que indica su licencia.",
   "studio.cloneInstalled": "Los pesos están instalados.",
   "studio.cloneMissing": "Los pesos no están instalados.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "Terminado {file} {done}. La lista de abajo está al día.",
   "studio.cloneLicenceChatterbox": "Pesos y entorno MIT, torch y librosa BSD-3 al lado",
   "studio.cloneLicenceXtts": "Pesos y resultado CPML, no comercial, entorno MPL-2.0",
+  "studio.cloneEngineOff": "{engine} no está listo abajo. Actívalo allí, acepta su licencia si la pide y vuelve a intentarlo.",
   "studio.cloneFailed": "Parlo no ha podido hacerlo.",
 
   "studio.compare": "Comparar voces",

@@ -333,6 +333,7 @@
   "studio.clearTakes": "مسح التسجيلات",
   "studio.clone": "الاستنساخ",
   "studio.cloneTitle": "اقرأه بصوت احتفظت به",
+  "studio.cloneNoVoice": "لا يوجد صوت محفوظ بعيّنة بعد. سجّل واحدة بين أصواتك ثم عد إلى هنا.",
   "studio.cloneNote": "محركان يستنسخان. أحدهما تجاري والآخر غير تجاري، والترخيص يحدد أيهما يتحدث لغتك. لا يأتي أي منهما مع Parlo: يجلب التثبيت الأوزان مرة واحدة من المصدر المذكور في ترخيصه.",
   "studio.cloneInstalled": "الأوزان مثبتة.",
   "studio.cloneMissing": "الأوزان غير مثبتة.",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "اكتمل {file} {done}. القائمة أدناه محدثة.",
   "studio.cloneLicenceChatterbox": "أوزان وبيئة تشغيل MIT، مع torch وlibrosa بترخيص BSD-3",
   "studio.cloneLicenceXtts": "أوزان ومخرجات CPML، غير تجاري، بيئة تشغيل MPL-2.0",
+  "studio.cloneEngineOff": "{engine} غير جاهز أدناه. شغّله هناك، واقبل ترخيصه إذا طلبه، ثم حاول مرة أخرى.",
   "studio.cloneFailed": "لم يتمكن Parlo من فعل ذلك.",
 
   "studio.compare": "قارن الأصوات",

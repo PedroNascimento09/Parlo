@@ -333,6 +333,7 @@
   "studio.clearTakes": "テイクを消去",
   "studio.clone": "クローン",
   "studio.cloneTitle": "保存した声で読み上げます",
+  "studio.cloneNoVoice": "サンプル付きの保存済みの声はまだありません。「あなたの声」で録音してから戻ってきてください。",
   "studio.cloneNote": "クローンできるエンジンは 2 つあります。1 つは商用、もう 1 つは非商用で、どちらがあなたの言語を話すかはライセンスで決まります。どちらも Parlo には含まれません。インストール時に、ライセンスに書かれた配布元から重みを一度だけ取得します。",
   "studio.cloneInstalled": "重みはインストール済みです。",
   "studio.cloneMissing": "重みはインストールされていません。",
@@ -358,6 +359,7 @@
   "studio.cloneFinishedNoTotal": "{file} 完了 {done}。下の一覧は最新です。",
   "studio.cloneLicenceChatterbox": "MIT の重みと実行環境、BSD-3 の torch と librosa を併用",
   "studio.cloneLicenceXtts": "CPML の重みと出力、非商用、MPL-2.0 の実行環境",
+  "studio.cloneEngineOff": "{engine} は下で準備できていません。そこでオンにして、求められたらライセンスを承諾してから、もう一度お試しください。",
   "studio.cloneFailed": "Parlo はそれを実行できませんでした。",
 
   "studio.compare": "声を比較する",

@@ -1494,6 +1494,29 @@ try {
             <h2 data-i18n="studio.cloneTitle">Read it in a voice you kept</h2>
             <p class="studio-card-note" data-i18n="studio.cloneNote">Two engines clone. One is commercial, one is not, and the licence decides which one speaks your language. Neither comes with Parlo: the install fetches the weights once, from the source named in its licence.</p>
           </div>
+          <div class="studio-form-row">
+            <label class="field field-wide" for="clone-profile">
+              <span class="field-label" data-i18n="studio.voice">Voice</span>
+              <select id="clone-profile" class="field-input"></select>
+            </label>
+            <div class="studio-controls-actions">
+              <button id="clone-sample" class="swap" type="button" data-i18n="studio.playSample">Play sample</button>
+              <a class="swap" href="#voice/voices" data-i18n="studio.profiles">Your voices</a>
+            </div>
+          </div>
+
+          <label class="field field-wide" for="clone-text">
+            <span class="field-label" data-i18n="studio.script">Script</span>
+            <textarea id="clone-text" class="field-input" rows="3" maxlength="1200" data-i18n-placeholder="studio.scriptPlaceholder" placeholder="Type or paste up to 4,096 characters."></textarea>
+          </label>
+
+          <div class="studio-controls-actions">
+            <button id="clone-speak" class="install" type="button" data-i18n="studio.generate" disabled>Generate speech</button>
+          </div>
+          <p class="studio-note" id="clone-say-note" aria-live="polite"></p>
+          <audio id="clone-audio" controls hidden></audio>
+          <a id="clone-download" class="swap" hidden href="#" download="parlo-clone.wav" data-i18n="studio.download">Download WAV</a>
+
           <p class="studio-note" id="clone-note" aria-live="polite"></p>
           <ul class="voice-list" id="clone-list"></ul>
         </div>

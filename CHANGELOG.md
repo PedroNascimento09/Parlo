@@ -10,6 +10,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Voice → Cloning is now the whole cloning flow, like a studio: pick one of the
+  voices you kept, hear its sample, write the script, and get the clip with a
+  player and a download; the engines and their licences sit underneath, and a
+  voice whose engine is off says so before the request leaves the page.
+
 - The Cloning tab and its download line now speak the interface language: the
   twenty-eight new lines ship in all twenty-one locales, the tab redraws when the
   language changes, and a web test plus the locale test fail if a locale loses one

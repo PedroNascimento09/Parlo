@@ -35,6 +35,13 @@ mod tests {
             "pack-import-file",
             "pack-note",
             "pack-list",
+            "clone-profile",
+            "clone-sample",
+            "clone-text",
+            "clone-speak",
+            "clone-say-note",
+            "clone-audio",
+            "clone-download",
         ] {
             assert!(
                 page.contains(&format!("id=\"{id}\"")),

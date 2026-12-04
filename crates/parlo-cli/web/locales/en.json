@@ -321,6 +321,7 @@
   "studio.clearTakes": "Clear the takes",
   "studio.clone": "Cloning",
   "studio.cloneTitle": "Read it in a voice you kept",
+  "studio.cloneNoVoice": "No saved voice has a sample yet. Record one under your voices, then come back here.",
   "studio.cloneNote": "Two engines clone. One is commercial, one is not, and the licence decides which one speaks your language. Neither comes with Parlo: the install fetches the weights once, from the source named in its licence.",
   "studio.cloneInstalled": "The weights are installed.",
   "studio.cloneMissing": "The weights are not installed.",
@@ -346,6 +347,7 @@
   "studio.cloneFinishedNoTotal": "Finished {file} {done}. The list below is up to date.",
   "studio.cloneLicenceChatterbox": "MIT weights and runtime, BSD-3 torch and librosa beside them",
   "studio.cloneLicenceXtts": "CPML weights and output, non commercial, MPL-2.0 runtime",
+  "studio.cloneEngineOff": "{engine} is not ready below. Turn it on there, accept its licence if it asks, then try again.",
   "studio.cloneFailed": "Parlo could not do that.",
 
   "studio.compare": "Compare voices",
