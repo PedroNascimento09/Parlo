@@ -15,6 +15,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   embeds it, `parlo models verify` removes a file the catalogue disagrees with
   and says what the manifest expected, and the installer takes a pin from the
   catalogue when it has none of its own.
+- A portable install finds its engines wherever it is unpacked. The cascade
+  folder is looked up beside the executable when the working folder has none, so
+  starting the app from another directory no longer ends in "cannot start python
+  in engines/cascade", and a portable install keeps its models in its own data
+  folder instead of inheriting a dev checkout's.
+- `parlo models verify` answers on an empty install instead of failing: with no
+  models folder it says nothing is installed yet and exits successfully, and its
+  walk follows junctions so weights that live elsewhere are still checked.
 - A new version says what changed, once. The release notes arrive with the
   update check, appear in the Updates section as a short list with a "Got it"
   button, and the dismissal is remembered so a launch stays quiet.
@@ -24,7 +32,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   microphone that hears you, and one dictated sentence — reads their real
   state, points each one at the place that fixes it, ticks its own rows as
   they are done, and stops showing itself once all three are done or the
-  person dismisses it.
+  person dismisses it. It waits while the welcome banner is on screen, so a new
+  install is asked one thing at a time.
 
 - A dictation can use a chosen microphone, and the microphone can stay open.
   The Microphone panel picks the device for the whole app, a program profile
