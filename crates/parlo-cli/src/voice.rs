@@ -368,6 +368,7 @@ mod tests {
             protocol: 1,
             voices: &["voice-pt"],
             window: registry::RefWindow::Best,
+            emotion: false,
             default: true,
         },
         SynthSpec {
@@ -380,6 +381,7 @@ mod tests {
             protocol: 1,
             voices: &["voice-br"],
             window: registry::RefWindow::Best,
+            emotion: false,
             default: false,
         },
     ];
@@ -514,6 +516,7 @@ mod tests {
             protocol: 1,
             voices: Box::leak(vec![voice].into_boxed_slice()),
             window: registry::RefWindow::Best,
+            emotion: false,
             default: false,
         };
         let engines = [

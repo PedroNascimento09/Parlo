@@ -302,13 +302,29 @@ Done on this machine:
 
 Still open in this phase:
 
-- The emotion setting has a default and an environment variable, and no control
-  in the app; P4 owns an interface for it, and the measurement of what it does
-  to the delivery is not done.
+- The emotion level travels per request since 4 December 2026: the registry
+  declares which engines take one, `speak_emotional` carries it, `speak` sends
+  it as a field, the adapter passes it as `exaggeration`, and an engine that
+  declares none is refused by name instead of ignoring it. Still open: no
+  control in the app picks it (P4 owns that interface) and what a level does to
+  the delivery is not measured, because the weights are not installed here.
 - Whether an 8 GB machine keeps two engines resident is unmeasured: this
   machine has no second engine installed beside Piper.
 - Kokoro declares one English voice. Its 54 speakers and the languages beside
   English are P4 work.
+
+Done on 4 December 2026 for a chapter at a time:
+
+- The client cuts a text longer than the 4000 characters a `speak` takes after
+  the last sentence that fits, falls back to the last space, never tears a
+  letter, sends one request per part on the same voice and joins the audio with
+  180 ms of silence. A part at a different sample rate from the ones before it
+  is refused naming both rates, and a failed part names its position.
+- Read aloud, dubbing, stories, audiobooks and narration inherit it through
+  `speak_as`, and a text that fits is still one request.
+- Proven with the fake engine: the part boundaries, the pause in the bytes, the
+  word preserving fallback, an accented text, and a rate that changes. Not
+  proven against real audio: no engine has its weights installed here.
 
 Done on 3 December 2026 for several voices in one adapter process: the
 Python cascade client speaks protocol v1 again. `parlo_cascade/tts.py` sends

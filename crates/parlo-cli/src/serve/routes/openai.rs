@@ -12,6 +12,10 @@ use crate::serve::http::Stream;
 
 const OPENAI_AUDIO_MODELS: [&str; 3] = ["whisper-1", "whisper", "parakeet"];
 
+/// A chapter, a page or a subtitle track in one request: the client cuts it
+/// into parts the engine can hold, so the route only has to refuse the absurd.
+const MAX_INPUT: usize = 32_000;
+
 const OPENAI_VOICES: [&str; 11] = [
     "alloy", "ash", "ballad", "coral", "echo", "fable", "onyx", "nova", "sage", "shimmer", "verse",
 ];
@@ -41,6 +45,8 @@ struct SpeechRequest {
     response_format: Option<String>,
     #[serde(default)]
     speed: Option<f32>,
+    #[serde(default)]
+    emotion: Option<f32>,
 }
 
 fn spoken_language(request: &SpeechRequest) -> Option<&'static str> {
@@ -192,15 +198,27 @@ pub(crate) fn speech(
         )
         .map(|()| Flow::Serve);
     }
-    if input.chars().count() > 4096 {
+    if input.chars().count() > MAX_INPUT {
         return fail(
             stream,
             "400 Bad Request",
-            "input must be at most 4096 characters",
+            &format!("input must be at most {MAX_INPUT} characters"),
             "invalid_request_error",
             Some("input"),
         )
         .map(|()| Flow::Serve);
+    }
+    if let Some(level) = request.emotion {
+        if !(0.0..=2.0).contains(&level) {
+            return fail(
+                stream,
+                "400 Bad Request",
+                "emotion must be between 0.0 and 2.0",
+                "invalid_request_error",
+                Some("emotion"),
+            )
+            .map(|()| Flow::Serve);
+        }
     }
     if let Some(speed) = request.speed {
         if !(0.25..=4.0).contains(&speed) {
@@ -260,8 +278,20 @@ pub(crate) fn speech(
             .map(|()| Flow::Serve);
         }
     }
+    if request.emotion.is_some() && !matches!(asked, Some(voice) if !is_openai_voice(voice)) {
+        return fail(
+            stream,
+            "400 Bad Request",
+            "emotion needs a voice this build offers, because only some engines take a level",
+            "invalid_request_error",
+            Some("emotion"),
+        )
+        .map(|()| Flow::Serve);
+    }
     let speech = match asked {
-        Some(voice) if !is_openai_voice(voice) => session.speak_with_voice(voice, input),
+        Some(voice) if !is_openai_voice(voice) => {
+            session.speak_with_voice_level(voice, input, request.emotion)
+        }
         _ => match spoken_language(&request) {
             Some(language) => session.speak_in(input, language),
             None => session.speak(input),

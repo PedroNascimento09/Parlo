@@ -523,6 +523,17 @@ impl Session {
         voice: &str,
         text: &str,
     ) -> Result<(Vec<u8>, u32), String> {
+        self.speak_with_voice_level(voice, text, None)
+    }
+
+    /// The same read aloud with a level of expression, for the engines that
+    /// declare one.
+    pub(super) fn speak_with_voice_level(
+        &self,
+        voice: &str,
+        text: &str,
+        emotion: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
         if let Some(profile) = crate::voice::profile_named(voice)? {
             return self.speak_profile(&profile, text);
@@ -531,7 +542,12 @@ impl Session {
             .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;
-        crate::synth::speak_as(engine.id, text, choice.model.id, 1.0)
+        match emotion {
+            Some(level) => {
+                crate::synth::speak_emotional(engine.id, text, choice.model.id, 1.0, level)
+            }
+            None => crate::synth::speak_as(engine.id, text, choice.model.id, 1.0),
+        }
     }
 
     fn speak_profile(

@@ -1453,6 +1453,7 @@ pub struct SynthSpec {
     pub protocol: u8,
     pub voices: &'static [&'static str],
     pub window: RefWindow,
+    pub emotion: bool,
     pub default: bool,
 }
 
@@ -1471,6 +1472,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
             "voice-el", "voice-ro", "voice-hu", "voice-tr", "voice-uk", "voice-ca",
         ],
         window: RefWindow::Best,
+        emotion: false,
         default: true,
     },
     SynthSpec {
@@ -1483,6 +1485,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         protocol: 1,
         voices: &["voice-sherpa-pt", "voice-sherpa-en"],
         window: RefWindow::Best,
+        emotion: false,
         default: false,
     },
     SynthSpec {
@@ -1551,6 +1554,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
             "voice-kokoro-en",
         ],
         window: RefWindow::Best,
+        emotion: false,
         default: false,
     },
     SynthSpec {
@@ -1563,6 +1567,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         protocol: 1,
         voices: &["voice-chatterbox-en"],
         window: RefWindow::Head,
+        emotion: true,
         default: false,
     },
     SynthSpec {
@@ -1575,6 +1580,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         protocol: 1,
         voices: &["voice-xtts-multi"],
         window: RefWindow::Best,
+        emotion: false,
         default: false,
     },
 ];

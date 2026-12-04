@@ -196,3 +196,72 @@ it against a stub model, because `kokoro-onnx` and its 353 MB of weights are not
 installed on this machine: no real Kokoro audio was synthesised here, so the
 eight languages are declared from the model card and the reference rather than
 heard.
+
+## A chapter at a time, 4 December 2026
+
+The protocol takes 4000 characters in one `speak` and the client refused more,
+so a chapter, a page or a subtitle track could not be read at all: the app
+answered that the text was too long. That is the one place where the reference
+does more than us, because it splits long text before it speaks, and it is a
+client decision, not an engine one: the engine should keep receiving text it can
+hold in one reply.
+
+`synth::parts_of` cuts a text that does not fit after the last sentence that
+does, counting characters rather than bytes, so the eight languages of Kokoro
+and the German of Piper are cut the same way. A sentence ends at `.`, `!`, `?`,
+`;`, `…`, `。`, `！` or `？` followed by a space or the end of the text; a run
+with no sentence end falls back to the last space, and a run with no space to
+the bound itself, always on a character boundary, so no letter is torn in half.
+`Synth::speak_all` then sends one `speak` per part on the same voice and joins
+the replies with 180 ms of silence, which is what makes the seam audible as a
+pause instead of a jump. The sample rate is read from the first part and every
+later part must match it, or the request fails naming both rates: splicing
+silence at the wrong rate would put a gap of the wrong length in the middle of
+the audio. A part that fails names its position, `part 2 of 3`, so a reader
+knows where the text broke and why.
+
+Everything above the connection gets it for free: read aloud, dubbing, stories,
+audiobooks and `parlo voice say` all go through `speak_as`, which calls
+`speak_all`. A text that fits is still one request and one reply, so nothing got
+slower.
+
+Proven with the fake engine in `synth.rs`: a text that fits is one part; 5600
+characters over four sentences arrive as two requests, the audio is the two
+replies plus one pause, and no part carries more than 4000 characters; a run
+with no sentence end is cut at spaces and keeps every word; an accented text is
+cut without tearing a letter; and an engine that changes its rate between parts
+is refused naming both rates. Not proven against real audio, for the same reason
+as everything else in this note: no synthesis weights of any engine are
+installed on this machine.
+
+## A level of expression per request, 4 December 2026
+
+The expressive engine had one exaggeration number for the whole process, read
+from the environment when the adapter started, and the client had no way to say
+anything else: every sentence of every read aloud sounded the same, and asking
+for another level silenced the whole process. The declaration was already there,
+`voice-chatterbox-en` carries the `emotion` capability, so the gap was the
+request.
+
+The registry now says which engines take a level (`SynthSpec::emotion`, true on
+Chatterbox alone), the client offers `speak_emotional(engine, text, voice,
+speed, level)`, and the `speak` request carries `emotion` when one was asked
+for. A level for an engine that declares none is refused by name, naming the
+engine that does, and the range is 0.0 to 2.0, checked before the process is
+started, so a typo costs a sentence and not a model load. The level travels as
+a number to two decimals: a 32 bit float of 1.2 prints as 1.2000000476837158,
+which is true and unreadable in a protocol meant for people as much as programs.
+
+The adapter reads the field, falls back to `PARLO_TTS_EXAGGERATION` when the
+request carries none, and passes it as `exaggeration` to the model, so one
+process can read a calm line and then an excited one without a restart. A level
+outside the range is `bad_emotion` on that request, and the process stays up.
+
+Proven here: the registry declares the capability on one engine, a level for
+Piper is refused naming Chatterbox, 2.5 is refused on the range, and the fake
+engine receives `1.2` as a field of the request and nothing when none was asked
+for. In `engines/tts-chatterbox/test_clone.py`, against a stub model, a request
+with 1.2 reaches `generate` as 1.2, the next request without one falls back to
+0.5, and 3 is answered `bad_emotion`. Not proven on real audio: the Chatterbox
+weights are not installed here, so what a level does to the delivery stays
+`not measured`, and no control in the app picks it yet.

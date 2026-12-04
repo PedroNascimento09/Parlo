@@ -17,6 +17,8 @@ use crate::registry::{Source, SynthSpec};
 
 pub const PROTOCOL: u8 = 1;
 const MAX_TEXT: usize = 4_000;
+const MAX_PARTS: usize = 512;
+const PART_PAUSE_MS: u32 = 180;
 const MAX_REPLY: usize = 64 * 1024 * 1024;
 const START_TIMEOUT: Duration = Duration::from_secs(30);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(180);
@@ -185,7 +187,7 @@ impl Synth {
     }
 
     pub fn speak(&self, text: &str, voice: &str, speed: f32) -> Result<(Vec<u8>, u32), String> {
-        self.speak_with_id(self.next_request_id(), text, voice, speed)
+        self.speak_with_id(self.next_request_id(), text, voice, speed, None)
     }
 
     pub fn speak_with_id(
@@ -194,6 +196,7 @@ impl Synth {
         text: &str,
         voice: &str,
         speed: f32,
+        emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let text = text.trim();
         if text.is_empty() {
@@ -234,13 +237,17 @@ impl Synth {
                 installed.join(", ")
             ));
         }
-        self.send(&json!({
+        let mut request = json!({
             "op": "speak",
             "id": id,
             "text": text,
             "voice": voice,
             "speed": speed,
-        }))?;
+        });
+        if let Some(level) = emotion {
+            request["emotion"] = json!(level_of(level));
+        }
+        self.send(&request)?;
         loop {
             let line = self.read(REQUEST_TIMEOUT)?;
             let reply: Value = serde_json::from_str(&line).map_err(|error| {
@@ -283,6 +290,56 @@ impl Synth {
                 other => return Err(format!("the speech engine sent an unknown answer: {other}")),
             }
         }
+    }
+
+    /// One request for a sentence that fits, and one per part for a text that
+    /// does not, joined with a pause where a sentence ends and the next begins.
+    pub fn speak_all(
+        &self,
+        text: &str,
+        voice: &str,
+        speed: f32,
+        emotion: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let parts = parts_of(text);
+        if parts.is_empty() {
+            if text.trim().is_empty() {
+                return Err("there is nothing to speak".to_string());
+            }
+            return Err(format!(
+                "the text is longer than {} characters",
+                MAX_TEXT * MAX_PARTS
+            ));
+        }
+        if parts.len() == 1 {
+            return match emotion {
+                None => self.speak(&parts[0], voice, speed),
+                Some(level) => {
+                    self.speak_with_id(self.next_request_id(), &parts[0], voice, speed, Some(level))
+                }
+            };
+        }
+        let total = parts.len();
+        let mut audio: Vec<u8> = Vec::new();
+        let mut rate = 0;
+        for (position, part) in parts.iter().enumerate() {
+            let (pcm, part_rate) = self
+                .speak_with_id(self.next_request_id(), part, voice, speed, emotion)
+                .map_err(|error| format!("part {} of {total}: {error}", position + 1))?;
+            if rate == 0 {
+                rate = part_rate;
+            } else if part_rate != rate {
+                return Err(format!(
+                    "the speech engine changed its sample rate from {rate} to {part_rate} between the parts of one request"
+                ));
+            }
+            if !audio.is_empty() {
+                let pause = pause_bytes(rate);
+                audio.resize(audio.len() + pause, 0);
+            }
+            audio.extend_from_slice(&pcm);
+        }
+        Ok((audio, rate))
     }
 
     #[cfg(test)]
@@ -338,6 +395,88 @@ fn read_line(lines: &Receiver<String>, timeout: Duration) -> Result<String, Stri
             Err("the speech engine exited before answering".to_string())
         }
     }
+}
+
+/// Ends a sentence, in the scripts a voice here reads. The character that ends
+/// it stays with the sentence it closes.
+const SENTENCE_ENDS: &[char] = &[
+    '.', '!', '?', '\u{2026}', ';', '\u{3002}', '\u{ff01}', '\u{ff1f}',
+];
+
+/// The text as the engine will be asked for it: one part while it fits under
+/// the per request bound, and otherwise the longest run of sentences that fits,
+/// so a chapter is read instead of refused.
+pub fn parts_of(text: &str) -> Vec<String> {
+    let mut parts = Vec::new();
+    let mut rest = text.trim();
+    while rest.chars().count() > MAX_TEXT {
+        let cut = sentence_cut(rest).or_else(|| word_cut(rest));
+        let Some(cut) = cut else {
+            break;
+        };
+        let head = rest[..cut].trim();
+        if !head.is_empty() {
+            parts.push(head.to_string());
+        }
+        rest = rest[cut..].trim_start();
+        if parts.len() > MAX_PARTS {
+            return Vec::new();
+        }
+    }
+    if !rest.is_empty() {
+        parts.push(rest.to_string());
+    }
+    parts
+}
+
+/// The byte after the last sentence that ends inside the bound, and the byte the
+/// split falls on when the text carries no sentence end at all.
+fn sentence_cut(text: &str) -> Option<usize> {
+    let mut count = 0;
+    let mut after_end = None;
+    let mut characters = text.char_indices().peekable();
+    while let Some((index, character)) = characters.next() {
+        count += 1;
+        if count > MAX_TEXT {
+            break;
+        }
+        if SENTENCE_ENDS.contains(&character) {
+            let boundary = characters.peek().map(|(_, next)| next.is_whitespace());
+            if boundary.unwrap_or(true) {
+                after_end = Some(index + character.len_utf8());
+            }
+        }
+    }
+    after_end
+}
+
+/// A word boundary under the bound, or the bound itself when the run carries no
+/// space, cut on a character boundary so no letter is torn in half.
+fn word_cut(text: &str) -> Option<usize> {
+    let mut count = 0;
+    let mut space = None;
+    let mut limit = None;
+    for (index, character) in text.char_indices() {
+        if count >= MAX_TEXT {
+            limit = Some(index);
+            break;
+        }
+        if character.is_whitespace() {
+            space = Some(index);
+        }
+        count += 1;
+    }
+    space.filter(|space| *space > 0).or(limit)
+}
+
+/// The level travels as a number to two decimals, so a reader of the protocol
+/// reads `1.2` and not the binary tail of a 32 bit float.
+fn level_of(emotion: f32) -> f64 {
+    (f64::from(emotion) * 100.0).round() / 100.0
+}
+
+fn pause_bytes(rate: u32) -> usize {
+    (rate as usize * PART_PAUSE_MS as usize / 1000) * 2
 }
 
 pub fn script_for(engine: &SynthSpec) -> PathBuf {
@@ -571,7 +710,19 @@ pub fn speak_as(
     voice: &str,
     speed: f32,
 ) -> Result<(Vec<u8>, u32), String> {
-    speak_with(engine, text, voice, speed, None)
+    speak_with(engine, text, voice, speed, None, None)
+}
+
+/// Reads with a level of expression for the engines that declare one. A level
+/// for an engine that has none is refused by name, not ignored.
+pub fn speak_emotional(
+    engine: &str,
+    text: &str,
+    voice: &str,
+    speed: f32,
+    emotion: f32,
+) -> Result<(Vec<u8>, u32), String> {
+    speak_with(engine, text, voice, speed, None, Some(emotion))
 }
 
 pub fn speak_cloned(
@@ -594,6 +745,7 @@ pub fn speak_cloned(
                 language,
             },
         )),
+        None,
     )
 }
 
@@ -603,8 +755,26 @@ fn speak_with(
     voice: &str,
     speed: f32,
     cloned: Option<(&str, &Reference<'_>)>,
+    emotion: Option<f32>,
 ) -> Result<(Vec<u8>, u32), String> {
     let spec = engine_spec(engine)?;
+    if let Some(level) = emotion {
+        if !(0.0..=2.0).contains(&level) {
+            return Err("the emotion must be between 0.0 and 2.0".to_string());
+        }
+        if !spec.emotion {
+            let offers: Vec<&str> = crate::registry::SYNTHESIS
+                .iter()
+                .filter(|engine| engine.emotion)
+                .map(|engine| engine.id)
+                .collect();
+            return Err(format!(
+                "the {} speech engine takes no emotion; {} does",
+                spec.id,
+                offers.join(", ")
+            ));
+        }
+    }
     let mut slots = engines()
         .lock()
         .map_err(|_| "the speech engines are unavailable".to_string())?;
@@ -651,7 +821,7 @@ fn speak_with(
     let Some(synth) = slot.synth.as_ref() else {
         return Err("the speech engine did not start".to_string());
     };
-    let outcome = synth.speak(text, voice, speed);
+    let outcome = synth.speak_all(text, voice, speed, emotion);
     if outcome.is_err() && synth.is_dead() {
         slot.synth = None;
         slot.declared = None;
@@ -730,6 +900,8 @@ mode = os.environ.get("FAKE_MODE", "ok")
 pid_file = os.environ.get("FAKE_PID_FILE")
 started_file = os.environ.get("FAKE_STARTED_FILE")
 bye_file = os.environ.get("FAKE_BYE_FILE")
+text_file = os.environ.get("FAKE_TEXT_FILE")
+emotion_file = os.environ.get("FAKE_EMOTION_FILE")
 
 def write(payload):
     sys.stdout.write(json.dumps(payload) + "\n")
@@ -751,6 +923,8 @@ def slow(rid):
         time.sleep(0.02)
     write({"op": "cancelled", "id": rid})
 
+served = 0
+
 for line in sys.stdin:
     line = line.strip()
     if not line:
@@ -769,6 +943,10 @@ for line in sys.stdin:
         rid = request["id"]
         note(pid_file, str(os.getpid()))
         note(started_file, str(rid))
+        note(text_file, json.dumps(request.get("text", "")))
+        note(emotion_file, json.dumps(request.get("emotion")))
+        served += 1
+        rate = 22050 if mode == "flip" and served > 1 else 16000
         if mode == "die":
             os._exit(3)
         if mode == "garbage":
@@ -780,7 +958,7 @@ for line in sys.stdin:
             continue
         write({"op": "speak", "id": rid, "voice": request.get("voice"),
                "pcm16": base64.b64encode(b"\x00\x00" * 8).decode("ascii"),
-               "sample_rate": 16000})
+               "sample_rate": rate})
 "#;
 
     fn python_available() -> bool {
@@ -1058,6 +1236,169 @@ class ChatterboxTTS:
         assert_eq!(backoff.wait(), None);
     }
 
+    fn text_of(length: usize) -> String {
+        "palavra ".repeat(length / 8 + 1)[..length].to_string()
+    }
+
+    #[test]
+    fn a_text_that_fits_is_one_part() {
+        let parts = parts_of("Uma frase. Outra frase!");
+        assert_eq!(parts, vec!["Uma frase. Outra frase!".to_string()]);
+        assert!(parts_of("   ").is_empty());
+    }
+
+    #[test]
+    fn a_long_text_is_cut_after_the_sentences_that_fit() {
+        let sentence = format!("{}fim.\n", text_of(1_400));
+        let text = sentence.repeat(4);
+        let parts = parts_of(&text);
+        assert_eq!(
+            parts.len(),
+            2,
+            "{:?}",
+            parts.iter().map(String::len).collect::<Vec<_>>()
+        );
+        assert!(parts[0].chars().count() <= MAX_TEXT);
+        assert!(parts[1].chars().count() <= MAX_TEXT);
+        assert!(
+            parts[0].ends_with("fim."),
+            "{}",
+            &parts[0][parts[0].len() - 20..]
+        );
+        assert!(parts
+            .iter()
+            .all(|part| !part.starts_with(' ') && !part.ends_with(' ')));
+    }
+
+    #[test]
+    fn a_run_without_a_sentence_end_is_cut_at_a_space() {
+        let text = text_of(9_000);
+        let parts = parts_of(&text);
+        assert!(parts.len() >= 3);
+        assert!(parts.iter().all(|part| part.chars().count() <= MAX_TEXT));
+        assert_eq!(
+            parts.join(" ").split_whitespace().collect::<Vec<_>>(),
+            text.split_whitespace().collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn a_cut_never_splits_a_letter() {
+        let text = "ãéíóúç ".repeat(1_200);
+        let parts = parts_of(&text);
+        assert!(parts.len() >= 3);
+        for part in &parts {
+            assert!(part.chars().count() <= MAX_TEXT);
+            assert!(part.is_char_boundary(0) && part.is_char_boundary(part.len()));
+            assert!(!part.contains('\u{fffd}'), "a letter was torn in half");
+        }
+    }
+
+    #[test]
+    fn the_parts_of_one_request_are_joined_with_a_pause() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("parts");
+        let notes = fixture.file("text");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[
+                ("FAKE_MODE", "ok".to_string()),
+                ("FAKE_TEXT_FILE", notes.display().to_string()),
+            ],
+        )
+        .expect("the fake engine starts");
+        let text = format!("{}fim.\n", text_of(1_400)).repeat(4);
+        let (audio, rate) = synth
+            .speak_all(&text, "a", 1.0, None)
+            .expect("the text is spoken");
+        assert_eq!(rate, 16_000);
+        assert_eq!(audio.len(), 16 * 2 + pause_bytes(16_000));
+        let asked = fs::read_to_string(&notes).expect("the notes");
+        assert_eq!(asked.lines().count(), 2, "{asked}");
+        assert!(asked
+            .lines()
+            .all(|line| line.chars().count() <= MAX_TEXT + 2));
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn a_rate_that_changes_between_parts_is_refused() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("flip");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[("FAKE_MODE", "flip".to_string())],
+        )
+        .expect("the fake engine starts");
+        let text = format!("{}fim.\n", text_of(1_400)).repeat(4);
+        let refused = synth
+            .speak_all(&text, "a", 1.0, None)
+            .err()
+            .expect("a rate that changes is refused");
+        assert!(refused.contains("16000"), "{refused}");
+        assert!(refused.contains("22050"), "{refused}");
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn only_the_expressive_engine_declares_an_emotion() {
+        let expressive: Vec<&str> = crate::registry::SYNTHESIS
+            .iter()
+            .filter(|engine| engine.emotion)
+            .map(|engine| engine.id)
+            .collect();
+        assert_eq!(expressive, vec!["chatterbox"]);
+    }
+
+    #[test]
+    fn an_emotion_for_an_engine_that_has_none_is_refused_by_name() {
+        let refused = speak_emotional("piper", "Ola.", "voice-pt", 1.0, 1.2)
+            .err()
+            .expect("piper takes no emotion");
+        assert!(refused.contains("piper"), "{refused}");
+        assert!(refused.contains("chatterbox"), "{refused}");
+        let out_of_range = speak_emotional("piper", "Ola.", "voice-pt", 1.0, 2.5)
+            .err()
+            .expect("the range is checked first");
+        assert!(out_of_range.contains("0.0 and 2.0"), "{out_of_range}");
+    }
+
+    #[test]
+    fn an_emotion_reaches_the_engine_as_a_field_of_the_request() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("emotion");
+        let notes = fixture.file("emotion");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[
+                ("FAKE_MODE", "ok".to_string()),
+                ("FAKE_EMOTION_FILE", notes.display().to_string()),
+            ],
+        )
+        .expect("the fake engine starts");
+        let (_, rate) = synth
+            .speak_all("Ola.", "a", 1.0, Some(1.2))
+            .expect("the level is sent");
+        assert_eq!(rate, 16_000);
+        let seen = fs::read_to_string(&notes).expect("the notes");
+        assert_eq!(seen.trim(), "1.2", "{seen}");
+        synth
+            .speak_all("Ola outra vez.", "a", 1.0, None)
+            .expect("a plain request");
+        let seen = fs::read_to_string(&notes).expect("the notes");
+        assert_eq!(seen.lines().last(), Some("null"), "{seen}");
+        assert!(synth.shutdown().is_ok());
+    }
+
     #[test]
     fn a_sentence_that_comes_back_clears_the_ladder() {
         let mut backoff = Backoff::default();
@@ -1177,7 +1518,7 @@ class ChatterboxTTS:
         let id = synth.next_request_id();
         let speaker = {
             let synth = Arc::clone(&synth);
-            thread::spawn(move || synth.speak_with_id(id, "slow line", "a", 1.0))
+            thread::spawn(move || synth.speak_with_id(id, "slow line", "a", 1.0, None))
         };
         wait_for(&started, &id.to_string());
         synth.cancel(id).unwrap();

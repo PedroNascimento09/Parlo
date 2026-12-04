@@ -10,6 +10,19 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- An expressive engine takes a level per request. The registry says which
+  engines take one, `speak` carries an optional `emotion` from 0.0 to 2.0, and
+  Chatterbox passes it to the model as `exaggeration`, so one process can read a
+  calm line and then an excited one. A level for an engine that declares none is
+  refused by name instead of being ignored, and a level out of range is refused
+  before any model is loaded.
+- A chapter is read, not refused. A text longer than the 4000 characters one
+  `speak` takes is cut after the last sentence that fits, sent as one request
+  per part on the same voice, and joined with 180 ms of silence, so read aloud,
+  dubbing, stories, audiobooks and narration all take a page or a subtitle
+  track instead of answering that the text is too long. A cut never lands inside
+  a letter, and a part that comes back at a different sample rate is refused
+  naming both rates.
 - Kokoro speaks with every voice it ships. The fifty four speakers of Kokoro
   82M, over the eight languages the model reads, are catalogue rows now, each
   answering to its id, its stem such as `af_bella` and the name the app shows,

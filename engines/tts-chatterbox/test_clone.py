@@ -20,6 +20,10 @@ class ChatterboxTTS:
 
     def generate(self, text, audio_prompt_path=None, exaggeration=0.5, cfg_weight=0.5, temperature=0.8):
         note = os.environ.get("STUB_NOTE")
+        level = os.environ.get("STUB_LEVEL")
+        if level:
+            with open(level, "a", encoding="utf-8") as handle:
+                handle.write(str(exaggeration) + "\\n")
         if note:
             used = os.path.basename(audio_prompt_path) if audio_prompt_path else "none"
             with open(note, "a", encoding="utf-8") as handle:
@@ -55,6 +59,7 @@ class Cloning(unittest.TestCase):
         environment["PARLO_TTS_MODELS_DIR"] = str(self.models)
         environment["PARLO_TTS_MODELS"] = json.dumps(entries)
         environment["STUB_NOTE"] = str(self.note)
+        environment["STUB_LEVEL"] = str(self.folder / "level.txt")
         lines = "".join(json.dumps(request) + "\n" for request in requests)
         output = subprocess.run(
             [sys.executable, str(HERE / "serve.py")],
@@ -94,6 +99,46 @@ class Cloning(unittest.TestCase):
         self.assertNotIn("clone", replies[0]["capabilities"])
         self.assertEqual(replies[1]["op"], "speak")
         self.assertEqual(self.note.read_text(encoding="utf-8").strip(), "voice=none")
+
+    def test_the_level_of_the_request_reaches_the_model(self):
+        entries = [
+            {"id": "voice-chatterbox-en", "file": "chatterbox/conds.pt", "languages": ["en"]}
+        ]
+        replies = self.run_engine(
+            entries,
+            [
+                {
+                    "op": "speak",
+                    "id": 1,
+                    "text": "Hello.",
+                    "voice": "voice-chatterbox-en",
+                    "emotion": 1.2,
+                },
+                {"op": "speak", "id": 2, "text": "Hello again.", "voice": "voice-chatterbox-en"},
+            ],
+        )
+        self.assertEqual([reply["op"] for reply in replies], ["hello", "speak", "speak"])
+        levels = (self.folder / "level.txt").read_text(encoding="utf-8").split()
+        self.assertEqual(levels, ["1.2", "0.5"])
+
+    def test_an_emotion_out_of_range_is_refused(self):
+        entries = [
+            {"id": "voice-chatterbox-en", "file": "chatterbox/conds.pt", "languages": ["en"]}
+        ]
+        replies = self.run_engine(
+            entries,
+            [
+                {
+                    "op": "speak",
+                    "id": 1,
+                    "text": "Hello.",
+                    "voice": "voice-chatterbox-en",
+                    "emotion": 3,
+                }
+            ],
+        )
+        self.assertEqual(replies[1]["op"], "error")
+        self.assertEqual(replies[1]["code"], "bad_emotion")
 
     def test_a_reference_that_is_not_there_is_not_offered(self):
         entries = [

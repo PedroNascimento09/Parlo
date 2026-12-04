@@ -59,7 +59,10 @@ engine that does not advertise it.
 ```
 
 `text` is non empty and at most 4000 characters. `speed` is a number between
-0.5 and 2.0. The engine answers on the same id with base64 PCM:
+0.5 and 2.0. `emotion` is optional: a number from 0.0 to 2.0, two decimals, for
+the engines whose `hello` advertises `emotion`, and the client refuses to send
+it to any other engine instead of letting it be ignored. The engine answers on
+the same id with base64 PCM:
 
 ```json
 {"op": "speak", "id": 7, "voice": "voice-pt",
@@ -70,6 +73,17 @@ The engine may work on the request while it keeps reading stdin, which is what
 makes `cancel` reachable during synthesis. It serves one `speak` at a time; a
 second request while the first runs is answered with `busy` rather than queued
 silently.
+
+A text longer than the bound is the client's problem, not the engine's: the
+client cuts it after the last sentence that fits (a sentence end is `.`, `!`,
+`?`, `;` or the CJK and ellipsis forms, followed by a space or the end), falls
+back to the last space when a run carries no sentence end, and never cuts a
+letter in half. It sends one `speak` per part, in order, on the same voice, and
+joins the audio with 180 ms of silence between parts, so a chapter, a page or a
+subtitle track is read instead of refused. A part that comes back at a
+different sample rate from the ones before it is an error naming both rates,
+because silence of the wrong length would be spliced in; the reply of each part
+is bounded as usual and `cancel` still reaches the part that is running.
 
 ## `cancel`
 

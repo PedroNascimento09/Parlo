@@ -132,8 +132,9 @@ class Engine:
     def reference(self, voice: str) -> str:
         return self.voices[voice][2]
 
-    def speak(self, text: str, voice: str, speed: float):
+    def speak(self, text: str, voice: str, speed: float, emotion: float = None):
         self.load(voice)
+        level = exaggeration() if emotion is None else float(emotion)
         reference = self.reference(voice)
         options = {}
         if reference:
@@ -141,7 +142,7 @@ class Engine:
         with contextlib.redirect_stdout(sys.stderr):
             wav = self.model.generate(
                 text,
-                exaggeration=exaggeration(),
+                exaggeration=level,
                 cfg_weight=0.5,
                 temperature=0.8,
                 **options,
@@ -152,11 +153,17 @@ class Engine:
 
 
 def speak_job(
-    engine: Engine, request_id: int, text: str, voice: str, speed: float, done: threading.Event
+    engine: Engine,
+    request_id: int,
+    text: str,
+    voice: str,
+    speed: float,
+    emotion,
+    done: threading.Event,
 ) -> None:
     try:
         with engine.synthesize_lock:
-            pcm16, rate = engine.speak(text, voice, speed)
+            pcm16, rate = engine.speak(text, voice, speed, emotion)
         reply(
             {
                 "op": "speak",
@@ -172,6 +179,20 @@ def speak_job(
         reply({"op": "error", "id": request_id, "code": "engine_error", "message": str(error)})
     finally:
         done.set()
+
+
+def emotion_of(request: dict):
+    level = request.get("emotion")
+    if level is None:
+        return None
+    if (
+        isinstance(level, bool)
+        or not isinstance(level, (int, float))
+        or not math.isfinite(level)
+        or not 0.0 <= float(level) <= 2.0
+    ):
+        raise EngineError("bad_emotion", "emotion must be a number between 0.0 and 2.0")
+    return float(level)
 
 
 def request_id(request: dict):
@@ -266,7 +287,15 @@ def main() -> int:
             done = threading.Event()
             worker = threading.Thread(
                 target=speak_job,
-                args=(engine, request["id"], text, voice, speed, done),
+                args=(
+                    engine,
+                    request["id"],
+                    text,
+                    voice,
+                    speed,
+                    emotion_of(request),
+                    done,
+                ),
                 daemon=True,
             )
             worker.start()

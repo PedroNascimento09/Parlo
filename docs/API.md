@@ -62,7 +62,19 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   http://127.0.0.1:8787/v1/audio/speech -o speech.wav
 ```
 
-It takes a voice the build offers, under its id, the stem of its file or the name the app shows, or a saved profile under `clone-<id>`, its id or its name. Kokoro 82M offers its whole catalogue that way: fifty four speakers over the eight languages it reads, so `af_bella`, `voice-kokoro-af-bella` and the name the app shows are one voice, and a speaker that does not exist is refused like any other name. A profile is read by the cloning engine that takes its language, from the reference kept on this machine, and a revoked profile is refused by name. The eleven voice names the OpenAI API defines (`alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `onyx`, `nova`, `sage`, `shimmer`, `verse`) are accepted and mean the voice the app is set to, because none of them exists here. A name nothing answers to is refused with `400` and `param: "voice"`, naming what the app can speak. Without `voice`, the configured voice reads.
+It takes a voice the build offers, under its id, the stem of its file or the name the app shows, or a saved profile under `clone-<id>`, its id or its name. Kokoro 82M offers its whole catalogue that way: fifty four speakers over the eight languages it reads, so `af_bella`, `voice-kokoro-af-bella` and the name the app shows are one voice, and a speaker that does not exist is refused like any other name.
+
+The request carries `emotion` beside `voice`: an optional number from 0.0 to 2.0,
+sent only to an engine that declares it, which today is Chatterbox, and refused
+by name for any other engine instead of being ignored. Without a voice that names
+such an engine the route answers `400` with `param: "emotion"`, and so does a
+level outside the range.
+
+`input` may be up to 32000 characters. The client cuts what exceeds the 4000 a
+single engine request holds after the last sentence that fits and joins the
+audio with a pause, so a chapter is read in one call. An `input` above the bound
+is a `400` naming `input`, and the `speed` field still has to be 1 in this
+build. A profile is read by the cloning engine that takes its language, from the reference kept on this machine, and a revoked profile is refused by name. The eleven voice names the OpenAI API defines (`alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `onyx`, `nova`, `sage`, `shimmer`, `verse`) are accepted and mean the voice the app is set to, because none of them exists here. A name nothing answers to is refused with `400` and `param: "voice"`, naming what the app can speak. Without `voice`, the configured voice reads.
 
 ## POST /v1/audio/transcriptions/stream
 

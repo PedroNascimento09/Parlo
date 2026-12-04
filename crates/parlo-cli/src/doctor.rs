@@ -480,6 +480,7 @@ mod licence_tests {
         protocol: 1,
         voices: &["voice-pt"],
         window: RefWindow::Best,
+        emotion: false,
         default: true,
     };
 
