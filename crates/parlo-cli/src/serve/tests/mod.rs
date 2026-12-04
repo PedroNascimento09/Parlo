@@ -450,6 +450,7 @@ const ROUTES: &[(&str, &str, bool)] = &[
     ("POST", "/models/policy", true),
     ("GET", "/update/progress", false),
     ("POST", "/update/restart", true),
+    ("POST", "/update/seen", true),
     ("GET", "/update", false),
     ("POST", "/update", true),
     ("GET", "/", false),

@@ -73,6 +73,10 @@ pub struct Config {
     /// Keeps the microphone open and writes each utterance when it ends.
     #[serde(default)]
     pub always_on: bool,
+    /// The version whose release notes were already shown once, empty before
+    /// the first update this install saw.
+    #[serde(default)]
+    pub whats_new_seen: String,
     pub engine_devices: BTreeMap<String, String>,
     pub unload: u32,
     /// Seconds of one block in a long recording; 0 keeps it in one piece.
@@ -248,6 +252,7 @@ impl Default for Config {
             vad: default_vad(),
             microphone: String::new(),
             always_on: false,
+            whats_new_seen: String::new(),
             engine_devices: BTreeMap::new(),
             unload: 30,
             chunk: default_chunk(),

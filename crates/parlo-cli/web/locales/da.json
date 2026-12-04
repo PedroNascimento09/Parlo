@@ -1545,5 +1545,7 @@
   "text.Always listening": "Lytter altid",
   "text.Save microphone": "Gem mikrofon",
   "island.gap": "Computeren sov; ordene indtil nu er gemt, og mikrofonen kommer tilbage.",
-  "island.micGone": "Mikrofonen {name} er ikke her, så Parlo bruger standarden."
+  "island.micGone": "Mikrofonen {name} er ikke her, så Parlo bruger standarden.",
+  "text.What changed": "Hvad er ændret",
+  "text.Got it": "Forstået"
 }

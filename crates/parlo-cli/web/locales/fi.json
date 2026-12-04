@@ -1545,5 +1545,7 @@
   "text.Always listening": "Kuuntele aina",
   "text.Save microphone": "Tallenna mikrofoni",
   "island.gap": "Tietokone nukkui; tähänastiset sanat tallennettiin ja mikrofoni palaa.",
-  "island.micGone": "Mikrofonia {name} ei ole, joten Parlo käyttää oletusta."
+  "island.micGone": "Mikrofonia {name} ei ole, joten Parlo käyttää oletusta.",
+  "text.What changed": "Mikä muuttui",
+  "text.Got it": "Selvä"
 }

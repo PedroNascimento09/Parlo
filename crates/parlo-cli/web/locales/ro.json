@@ -1545,5 +1545,7 @@
   "text.Always listening": "Ascultă mereu",
   "text.Save microphone": "Salvează microfonul",
   "island.gap": "Calculatorul a dormit; cuvintele de până acum au fost păstrate și microfonul revine.",
-  "island.micGone": "Microfonul {name} nu este aici, așa că Parlo îl folosește pe cel implicit."
+  "island.micGone": "Microfonul {name} nu este aici, așa că Parlo îl folosește pe cel implicit.",
+  "text.What changed": "Ce s-a schimbat",
+  "text.Got it": "Am înțeles"
 }

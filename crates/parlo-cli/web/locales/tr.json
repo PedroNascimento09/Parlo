@@ -1545,5 +1545,7 @@
   "text.Always listening": "Her zaman dinle",
   "text.Save microphone": "Mikrofonu kaydet",
   "island.gap": "Bilgisayar uyudu; şimdiye kadarki sözcükler saklandı ve mikrofon geri geliyor.",
-  "island.micGone": "{name} mikrofonu yok, Parlo varsayılanı kullanıyor."
+  "island.micGone": "{name} mikrofonu yok, Parlo varsayılanı kullanıyor.",
+  "text.What changed": "Neler değişti",
+  "text.Got it": "Anladım"
 }

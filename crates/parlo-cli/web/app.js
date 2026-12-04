@@ -34,6 +34,10 @@ const updateRestart = document.getElementById("update-restart");
 const progressBox = document.getElementById("update-progress");
 const progressFill = document.getElementById("update-fill");
 const progressNote = document.getElementById("update-note");
+const whatsNew = document.getElementById("whats-new");
+const whatsNewVersion = document.getElementById("whats-new-version");
+const whatsNewList = document.getElementById("whats-new-list");
+const whatsNewDismiss = document.getElementById("whats-new-dismiss");
 const engineEl = document.getElementById("status-engine");
 const shortcutEl = document.getElementById("status-shortcut");
 const undoShortcutEl = document.getElementById("status-undo-shortcut");
@@ -956,6 +960,43 @@ function allowInstall(allowed) {
   }
 }
 
+function showWhatsNew(detail) {
+  if (!whatsNew || !whatsNewList) {
+    return;
+  }
+  if (!detail.unseen || !detail.release_notes) {
+    whatsNew.hidden = true;
+    return;
+  }
+  whatsNewVersion.textContent = detail.current || "";
+  whatsNewList.replaceChildren();
+  const lines = String(detail.release_notes)
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^[#>*\-\s]+/, "").replace(/[*_`]/g, "").trim())
+    .filter(Boolean);
+  lines.slice(0, 8).forEach((line) => {
+    const item = document.createElement("li");
+    item.textContent = line;
+    whatsNewList.append(item);
+  });
+  whatsNew.hidden = false;
+}
+
+if (whatsNewDismiss) {
+  whatsNewDismiss.addEventListener("click", async () => {
+    whatsNewDismiss.disabled = true;
+    try {
+      await fetch("/update/seen", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token },
+      });
+    } finally {
+      whatsNew.hidden = true;
+      whatsNewDismiss.disabled = false;
+    }
+  });
+}
+
 async function checkLocalUpdate() {
   const sequence = ++updateSequence;
   try {
@@ -968,6 +1009,7 @@ async function checkLocalUpdate() {
       return;
     }
     localUpdate = detail;
+    showWhatsNew(detail);
     if (!localUpdate.available) {
       if (updateBox.hidden) {
         allowInstall(false);

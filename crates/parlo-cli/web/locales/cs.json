@@ -1545,5 +1545,7 @@
   "text.Always listening": "Vždy poslouchat",
   "text.Save microphone": "Uložit mikrofon",
   "island.gap": "Počítač usnul; dosavadní slova jsou uložena a mikrofon se vrací.",
-  "island.micGone": "Mikrofon {name} tu není, Parlo použije výchozí."
+  "island.micGone": "Mikrofon {name} tu není, Parlo použije výchozí.",
+  "text.What changed": "Co se změnilo",
+  "text.Got it": "Rozumím"
 }

@@ -12,7 +12,10 @@ pub(crate) fn route(
 ) -> Option<Result<Flow, String>> {
     if !matches!(
         (method, path),
-        ("GET", "/update/progress") | ("POST", "/update/restart") | ("GET" | "POST", "/update")
+        ("GET", "/update/progress")
+            | ("POST", "/update/restart")
+            | ("POST", "/update/seen")
+            | ("GET" | "POST", "/update")
     ) {
         return None;
     }
@@ -57,12 +60,31 @@ fn handle(
         };
         let available = update::is_newer(VERSION, &latest.version);
         let build = latest.archive_url.is_some();
+        let seen = crate::config::load().whats_new_seen;
+        let unseen = update::whats_new(VERSION, &latest, &seen);
         let body = format!(
-            "{{\"current\":\"{VERSION}\",\"latest\":\"{}\",\"available\":{available},\"build\":{build},\"notes\":\"{}\"}}",
+            "{{\"current\":\"{VERSION}\",\"latest\":\"{}\",\"available\":{available},\"build\":{build},\"notes\":\"{}\",\"notes_url\":\"{}\",\"release_notes\":\"{}\",\"unseen\":{unseen}}}",
             json_string(&latest.version),
-            json_string(&latest.notes_url)
+            json_string(&latest.notes_url),
+            json_string(&latest.notes_url),
+            json_string(&latest.notes)
         );
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/update/seen" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let mut config = crate::config::load();
+        config.whats_new_seen = VERSION.to_string();
+        if let Err(error) = crate::config::save(&config) {
+            return respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                .map(|()| Flow::Serve);
+        }
+        return respond_json(stream, "200 OK", &format!("{{\"seen\":\"{VERSION}\"}}"))
+            .map(|()| Flow::Serve);
     }
 
     if method == "POST" && path == "/update" {

@@ -1545,5 +1545,7 @@
   "text.Always listening": "常に聞き取る",
   "text.Save microphone": "マイクを保存",
   "island.gap": "パソコンがスリープしました。ここまでの言葉は保存され、マイクを戻しています。",
-  "island.micGone": "マイク {name} がないため、既定のマイクを使います。"
+  "island.micGone": "マイク {name} がないため、既定のマイクを使います。",
+  "text.What changed": "変更点",
+  "text.Got it": "了解"
 }

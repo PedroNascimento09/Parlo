@@ -114,6 +114,7 @@ mod tests {
             inference: "auto".to_string(),
             microphone: "Microphone Array".to_string(),
             always_on: true,
+            whats_new_seen: "0.8.0".to_string(),
             vad: "silero".to_string(),
             engine_devices: Default::default(),
             unload: 15,

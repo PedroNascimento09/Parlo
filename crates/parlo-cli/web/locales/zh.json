@@ -1545,5 +1545,7 @@
   "text.Always listening": "始终聆听",
   "text.Save microphone": "保存麦克风",
   "island.gap": "电脑休眠过；此前的文字已保留，麦克风正在恢复。",
-  "island.micGone": "找不到麦克风 {name}，Parlo 使用默认麦克风。"
+  "island.micGone": "找不到麦克风 {name}，Parlo 使用默认麦克风。",
+  "text.What changed": "改动内容",
+  "text.Got it": "知道了"
 }

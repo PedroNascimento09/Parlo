@@ -1545,5 +1545,7 @@
   "text.Always listening": "Lyssnar alltid",
   "text.Save microphone": "Spara mikrofon",
   "island.gap": "Datorn sov; orden hittills sparades och mikrofonen kommer tillbaka.",
-  "island.micGone": "Mikrofonen {name} finns inte, så Parlo använder standarden."
+  "island.micGone": "Mikrofonen {name} finns inte, så Parlo använder standarden.",
+  "text.What changed": "Vad som ändrats",
+  "text.Got it": "Uppfattat"
 }

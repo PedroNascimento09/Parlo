@@ -13,6 +13,7 @@ pub const CHANNELS: [&str; 2] = ["stable", "beta"];
 
 pub struct Latest {
     pub version: String,
+    pub notes: String,
     pub notes_url: String,
     pub archive_url: Option<String>,
     pub checksum_url: Option<String>,
@@ -167,6 +168,13 @@ fn download(url: &str, archive: &Path, version: &str) -> Result<(), String> {
 
 pub fn is_newer(current: &str, candidate: &str) -> bool {
     compare(current, candidate) == Ordering::Less
+}
+
+/// Whether this install still owes the person the notes of the release it is
+/// running: the feed's newest release is the one on disk, it says something,
+/// and this version was not already dismissed.
+pub fn whats_new(running: &str, latest: &Latest, seen: &str) -> bool {
+    latest.version == running && !latest.notes.trim().is_empty() && seen != running
 }
 
 struct Version<'a> {
@@ -325,6 +333,11 @@ fn release(document: &serde_json::Value) -> Result<Latest, String> {
         .and_then(serde_json::Value::as_str)
         .unwrap_or_default()
         .to_string();
+    let notes = document
+        .get("body")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or_default()
+        .to_string();
     let asset_url = |wanted: &str| {
         document
             .get("assets")
@@ -344,6 +357,7 @@ fn release(document: &serde_json::Value) -> Result<Latest, String> {
     };
     Ok(Latest {
         version,
+        notes,
         notes_url,
         archive_url: asset_url(archive_name()),
         checksum_url: asset_url("SHA256SUMS.txt"),
@@ -878,9 +892,36 @@ mod tests {
     }
 
     #[test]
+    fn the_notes_of_the_release_on_disk_are_owed_once() {
+        let latest = Latest {
+            version: "0.9.9".to_string(),
+            notes: "- A shorter hotkey\n- A quieter start".to_string(),
+            notes_url: String::new(),
+            archive_url: None,
+            checksum_url: None,
+        };
+        assert!(whats_new("0.9.9", &latest, ""));
+        assert!(whats_new("0.9.9", &latest, "0.9.8"));
+        assert!(!whats_new("0.9.9", &latest, "0.9.9"));
+        assert!(
+            !whats_new("0.9.8", &latest, ""),
+            "a release not installed yet is not shown"
+        );
+        let quiet = Latest {
+            version: "0.9.9".to_string(),
+            notes: "   ".to_string(),
+            notes_url: String::new(),
+            archive_url: None,
+            checksum_url: None,
+        };
+        assert!(!whats_new("0.9.9", &quiet, ""));
+    }
+
+    #[test]
     fn a_missing_build_is_reported() {
         let latest = Latest {
             version: "0.9.9".to_string(),
+            notes: String::new(),
             notes_url: String::new(),
             archive_url: None,
             checksum_url: None,

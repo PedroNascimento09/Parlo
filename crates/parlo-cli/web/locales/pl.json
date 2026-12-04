@@ -1545,5 +1545,7 @@
   "text.Always listening": "Zawsze słuchaj",
   "text.Save microphone": "Zapisz mikrofon",
   "island.gap": "Komputer spał; dotychczasowe słowa zostały zapisane, a mikrofon wraca.",
-  "island.micGone": "Mikrofonu {name} nie ma, więc Parlo użyje domyślnego."
+  "island.micGone": "Mikrofonu {name} nie ma, więc Parlo użyje domyślnego.",
+  "text.What changed": "Co się zmieniło",
+  "text.Got it": "Rozumiem"
 }
