@@ -1536,5 +1536,8 @@
   "text.Keep at most": "最多保留",
   "text.Sound volume": "音量",
   "text.Sounds": "声音",
-  "text.Read speech on": "语音识别使用"
+  "text.Read speech on": "语音识别使用",
+  "text.Speech detection": "语音检测",
+  "text.The speech model": "语音模型",
+  "text.The volume only": "仅音量"
 }

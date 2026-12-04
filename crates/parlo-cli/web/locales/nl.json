@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Bewaar hoogstens",
   "text.Sound volume": "Volume van het geluid",
   "text.Sounds": "Geluiden",
-  "text.Read speech on": "Spraak lezen op"
+  "text.Read speech on": "Spraak lezen op",
+  "text.Speech detection": "Spraakdetectie",
+  "text.The speech model": "Het spraakmodel",
+  "text.The volume only": "Alleen het volume"
 }

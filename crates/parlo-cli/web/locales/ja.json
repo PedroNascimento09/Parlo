@@ -1536,5 +1536,8 @@
   "text.Keep at most": "最大保存数",
   "text.Sound volume": "音量",
   "text.Sounds": "音",
-  "text.Read speech on": "音声の読み取り先"
+  "text.Read speech on": "音声の読み取り先",
+  "text.Speech detection": "音声検出",
+  "text.The speech model": "音声モデル",
+  "text.The volume only": "音量のみ"
 }

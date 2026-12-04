@@ -1536,5 +1536,8 @@
   "text.Keep at most": "En fazla sakla",
   "text.Sound volume": "Ses düzeyi",
   "text.Sounds": "Sesler",
-  "text.Read speech on": "Konuşmayı oku"
+  "text.Read speech on": "Konuşmayı oku",
+  "text.Speech detection": "Konuşma algılama",
+  "text.The speech model": "Konuşma modeli",
+  "text.The volume only": "Yalnızca ses düzeyi"
 }

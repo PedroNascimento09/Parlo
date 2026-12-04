@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Behold højst",
   "text.Sound volume": "Lydstyrke",
   "text.Sounds": "Lyde",
-  "text.Read speech on": "Læs tale på"
+  "text.Read speech on": "Læs tale på",
+  "text.Speech detection": "Talegenkendelse",
+  "text.The speech model": "Talemodellen",
+  "text.The volume only": "Kun lydstyrken"
 }

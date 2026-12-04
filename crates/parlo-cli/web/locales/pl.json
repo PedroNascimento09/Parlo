@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Zachowaj najwyżej",
   "text.Sound volume": "Głośność dźwięku",
   "text.Sounds": "Dźwięki",
-  "text.Read speech on": "Rozpoznawaj mowę na"
+  "text.Read speech on": "Rozpoznawaj mowę na",
+  "text.Speech detection": "Wykrywanie mowy",
+  "text.The speech model": "Model mowy",
+  "text.The volume only": "Tylko głośność"
 }

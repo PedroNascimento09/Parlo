@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Behåll högst",
   "text.Sound volume": "Ljudvolym",
   "text.Sounds": "Ljud",
-  "text.Read speech on": "Läs tal på"
+  "text.Read speech on": "Läs tal på",
+  "text.Speech detection": "Talidentifiering",
+  "text.The speech model": "Talmodellen",
+  "text.The volume only": "Bara volymen"
 }

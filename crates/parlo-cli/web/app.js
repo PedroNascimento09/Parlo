@@ -131,6 +131,7 @@ const settingsUnload = document.getElementById("settings-unload");
 const settingsManageMemory = document.getElementById("settings-manage-memory");
 const settingsCompute = document.getElementById("settings-compute");
 const settingsInference = document.getElementById("settings-inference");
+const settingsVad = document.getElementById("settings-vad");
 const settingsChannel = document.getElementById("settings-channel");
 const channelNote = document.getElementById("channel-note");
 const settingsShare = document.getElementById("settings-share");
@@ -142,6 +143,7 @@ const settingsLocaleSave = document.getElementById("settings-locale-save");
 const localeNote = document.getElementById("locale-note");
 const computeNote = document.getElementById("compute-note");
 const inferenceNote = document.getElementById("inference-note");
+const vadNote = document.getElementById("vad-note");
 const memoryNote = document.getElementById("memory-note");
 const settingsNote = document.getElementById("settings-note");
 const intelligenceMode = document.getElementById("intelligence-mode");
@@ -2511,6 +2513,11 @@ async function loadSettings() {
         ? "Parlo asks for " + values.inference + " and falls back to the processor when it cannot start."
         : "This computer picks the backend from the cards it reports.";
     }
+    if (settingsVad) {
+      const gates = ["silero", "energy", "off"];
+      settingsVad.value = gates.includes(values.vad) ? values.vad : "silero";
+      vadNote.textContent = describeGate(settingsVad.value);
+    }
     if (settingsChannel) {
       settingsChannel.value =
         values.channel === "beta" || values.channel === "preview" ? "beta" : "stable";
@@ -2738,6 +2745,35 @@ if (settingsCompute) {
       computeNote.textContent = settingsCompute.value === "cpu"
         ? "Parlo uses the processor only. The graphics card is left to other programs."
         : "Parlo uses the graphics card when this machine has one.";
+    } catch (failure) {
+      showError(failure.message);
+    }
+  });
+}
+
+function describeGate(mode) {
+  if (mode === "off") {
+    return "Parlo reads the whole recording, silence included.";
+  }
+  if (mode === "energy") {
+    return "Parlo cuts silence by its volume, which works without any model.";
+  }
+  return "Parlo cuts silence with the speech model, and falls back to the volume when it is missing.";
+}
+
+if (settingsVad) {
+  settingsVad.addEventListener("change", async () => {
+    try {
+      const response = await fetch("/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ vad: settingsVad.value }),
+      });
+      const detail = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(detail.error || "That setting cannot be used.");
+      }
+      vadNote.textContent = describeGate(settingsVad.value);
     } catch (failure) {
       showError(failure.message);
     }

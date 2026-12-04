@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Зберігати не більше",
   "text.Sound volume": "Гучність звуку",
   "text.Sounds": "Звуки",
-  "text.Read speech on": "Розпізнавати мову на"
+  "text.Read speech on": "Розпізнавати мову на",
+  "text.Speech detection": "Виявлення мовлення",
+  "text.The speech model": "Мовна модель",
+  "text.The volume only": "Лише гучність"
 }

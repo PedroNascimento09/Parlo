@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Guardar no máximo",
   "text.Sound volume": "Volume do som",
   "text.Sounds": "Sons",
-  "text.Read speech on": "Ler a fala em"
+  "text.Read speech on": "Ler a fala em",
+  "text.Speech detection": "Deteção de fala",
+  "text.The speech model": "O modelo de fala",
+  "text.The volume only": "Só o volume"
 }

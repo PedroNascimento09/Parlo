@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Ponechat nejvýše",
   "text.Sound volume": "Hlasitost zvuku",
   "text.Sounds": "Zvuky",
-  "text.Read speech on": "Číst řeč na"
+  "text.Read speech on": "Číst řeč na",
+  "text.Speech detection": "Detekce řeči",
+  "text.The speech model": "Model řeči",
+  "text.The volume only": "Jen hlasitost"
 }

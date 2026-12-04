@@ -1536,5 +1536,8 @@
   "text.Keep at most": "최대 보관",
   "text.Sound volume": "음량",
   "text.Sounds": "소리",
-  "text.Read speech on": "음성 인식 대상"
+  "text.Read speech on": "음성 인식 대상",
+  "text.Speech detection": "음성 감지",
+  "text.The speech model": "음성 모델",
+  "text.The volume only": "음량만"
 }

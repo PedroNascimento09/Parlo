@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Keep at most",
   "text.Sound volume": "Sound volume",
   "text.Sounds": "Sounds",
-  "text.Read speech on": "Read speech on"
+  "text.Read speech on": "Read speech on",
+  "text.Speech detection": "Speech detection",
+  "text.The speech model": "The speech model",
+  "text.The volume only": "The volume only"
 }

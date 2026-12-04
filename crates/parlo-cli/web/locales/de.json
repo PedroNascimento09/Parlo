@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Höchstens behalten",
   "text.Sound volume": "Lautstärke",
   "text.Sounds": "Töne",
-  "text.Read speech on": "Spracherkennung auf"
+  "text.Read speech on": "Spracherkennung auf",
+  "text.Speech detection": "Spracherkennung",
+  "text.The speech model": "Das Sprachmodell",
+  "text.The volume only": "Nur die Lautstärke"
 }

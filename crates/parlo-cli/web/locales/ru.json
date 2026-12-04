@@ -1536,5 +1536,8 @@
   "text.Keep at most": "Хранить не более",
   "text.Sound volume": "Громкость звука",
   "text.Sounds": "Звуки",
-  "text.Read speech on": "Распознавать речь на"
+  "text.Read speech on": "Распознавать речь на",
+  "text.Speech detection": "Обнаружение речи",
+  "text.The speech model": "Речевая модель",
+  "text.The volume only": "Только громкость"
 }

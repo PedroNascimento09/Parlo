@@ -1536,5 +1536,8 @@
   "text.Keep at most": "احفظ على الأكثر",
   "text.Sound volume": "مستوى الصوت",
   "text.Sounds": "الأصوات",
-  "text.Read speech on": "قراءة الكلام على"
+  "text.Read speech on": "قراءة الكلام على",
+  "text.Speech detection": "كشف الكلام",
+  "text.The speech model": "نموذج الكلام",
+  "text.The volume only": "مستوى الصوت فقط"
 }
