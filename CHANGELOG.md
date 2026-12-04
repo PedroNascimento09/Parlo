@@ -10,6 +10,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A recording can be written down without a microphone: Home takes an audio or
+  video file dropped on it or picked from disk, runs it through the same
+  dictation pipeline, shows the sentence with a copy button, and keeps it in
+  the history with `file` as its origin. One pass takes up to ten minutes of
+  audio, and a longer file is refused with that number instead of being cut.
+
 - Dictation speaks for itself: a short tone when the island starts listening, a
   higher one when the text has landed, and a low one when it failed, at the
   volume set in Settings. `sounds` and `sound_volume` carry the choice, and

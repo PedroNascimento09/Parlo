@@ -4165,6 +4165,59 @@ kbd {
   line-height: 1.55;
 }
 
+.home-drop {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+}
+
+.home-drop.is-dragging {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+.home-drop-choose {
+  justify-self: start;
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.home-drop-choose:hover {
+  border-color: var(--accent);
+}
+
+.home-drop-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.home-drop-result {
+  display: grid;
+  gap: 8px;
+}
+
+.home-drop-result textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+}
+
+.home-drop-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .home-undo {
   margin-top: 6px;
   padding-top: 14px;

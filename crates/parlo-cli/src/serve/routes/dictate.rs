@@ -27,6 +27,9 @@ struct InsertRequest {
 }
 
 const POLISH_GRACE_MS: u64 = 400;
+/// A recording is written down in one go up to this much audio. A sentence
+/// per ten minutes keeps a whole meeting out of a dictation.
+const MAX_RECORDING_SECONDS: f32 = 600.0;
 
 pub(crate) fn within_grace(polish_ms: u64) -> bool {
     polish_ms <= POLISH_GRACE_MS
@@ -301,6 +304,28 @@ fn handle(
             )
             .map(|()| Flow::Serve);
         }
+        let source = header(headers, "x-parlo-source")
+            .unwrap_or_default()
+            .trim()
+            .to_ascii_lowercase();
+        if !source.is_empty() && !["dictate", "file"].contains(&source.as_str()) {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"x-parlo-source needs dictate or file\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
+        if seconds > MAX_RECORDING_SECONDS {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json(&format!(
+                    "the recording is {seconds:.0} s; Parlo writes down up to {MAX_RECORDING_SECONDS:.0} s at a time"
+                )),
+            )
+            .map(|()| Flow::Serve);
+        }
         let want_capture = matches!(
             header(headers, "x-parlo-capture")
                 .unwrap_or_default()
@@ -416,8 +441,9 @@ fn handle(
         .to_string();
         let cleared = crate::cleanup::as_json(&cleaned.changes);
         let text = cleaned.text;
+        let mode = if source == "file" { "file" } else { "dictate" };
         let mut entry =
-            crate::history::Entry::now(&text, &translation, &from, &written, &app, "dictate");
+            crate::history::Entry::now(&text, &translation, &from, &written, &app, mode);
         entry.seconds = f64::from(seconds);
         if let Err(error) = crate::history::append(&entry) {
             println!("could not store the dictation: {error}");

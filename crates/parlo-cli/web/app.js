@@ -2017,6 +2017,119 @@ function paintHome() {
   }
 }
 
+const homeDrop = document.getElementById("home-drop");
+const homeDropFile = document.getElementById("home-drop-file");
+const homeDropChoose = document.getElementById("home-drop-choose");
+const homeDropStatus = document.getElementById("home-drop-status");
+const homeDropResult = document.getElementById("home-drop-result");
+const homeDropText = document.getElementById("home-drop-text");
+const homeDropCopy = document.getElementById("home-drop-copy");
+
+function showDropStatus(message) {
+  if (!homeDropStatus) {
+    return;
+  }
+  homeDropStatus.textContent = message || "";
+  homeDropStatus.hidden = !message;
+}
+
+async function decodeRecording(file) {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  const context = new Context();
+  try {
+    const audio = await context.decodeAudioData(await file.arrayBuffer());
+    const mono = new Float32Array(audio.length);
+    for (let channel = 0; channel < audio.numberOfChannels; channel += 1) {
+      const data = audio.getChannelData(channel);
+      for (let index = 0; index < data.length; index += 1) {
+        mono[index] += data[index] / audio.numberOfChannels;
+      }
+    }
+    return encodeWav(downsample(mono, audio.sampleRate, TARGET_RATE), TARGET_RATE);
+  } finally {
+    context.close();
+  }
+}
+
+async function writtenFrom(file) {
+  const response = await fetch("/dictate", {
+    method: "POST",
+    headers: {
+      "Content-Type": "audio/wav",
+      Authorization: "Bearer " + token,
+      "x-parlo-source": "file",
+    },
+    body: await decodeRecording(file),
+  });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(answer.error || t("studio.uploadError", "The recording could not be read."));
+  }
+  return ((answer.translation || "").trim() || (answer.text || "").trim());
+}
+
+async function transcribeRecording(file) {
+  if (!file || !homeDropText) {
+    return;
+  }
+  homeDropResult.hidden = true;
+  showDropStatus(t("home.dropWorking", "Listening to {name}.", { name: file.name }));
+  try {
+    const heard = await writtenFrom(file);
+    if (!heard) {
+      showDropStatus(t("home.dropQuiet", "Nothing was heard in that recording."));
+      return;
+    }
+    homeDropText.value = heard;
+    homeDropResult.hidden = false;
+    showDropStatus(t("home.dropDone", "Written down, and kept in your history."));
+    await loadHistory();
+    paintHome();
+  } catch (failure) {
+    showDropStatus(
+      failure.message || t("studio.uploadError", "The recording could not be read."),
+    );
+  }
+}
+
+if (homeDropChoose && homeDropFile) {
+  homeDropChoose.addEventListener("click", () => {
+    homeDropFile.value = "";
+    homeDropFile.click();
+  });
+  homeDropFile.addEventListener("change", () => {
+    const file = homeDropFile.files && homeDropFile.files[0];
+    void transcribeRecording(file);
+  });
+}
+
+if (homeDrop) {
+  homeDrop.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    homeDrop.classList.add("is-dragging");
+  });
+  homeDrop.addEventListener("dragleave", () => {
+    homeDrop.classList.remove("is-dragging");
+  });
+  homeDrop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    homeDrop.classList.remove("is-dragging");
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    void transcribeRecording(file);
+  });
+}
+
+if (homeDropCopy && homeDropText) {
+  homeDropCopy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(homeDropText.value);
+      showDropStatus(t("gate.dictate.copied", "Copied. Paste it where you are writing."));
+    } catch (failure) {
+      showDropStatus(failure.message);
+    }
+  });
+}
+
 const historyNote = document.getElementById("history-note");
 const historySearch = document.getElementById("history-search");
 const historyApp = document.getElementById("history-app");

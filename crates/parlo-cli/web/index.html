@@ -321,6 +321,19 @@ try {
         <span data-i18n="home.andSpeak">and speak.</span>
       </p>
       <p class="home-hint" data-i18n="home.hint">Let go, and the words land at the cursor, in any program.</p>
+      <div class="home-drop" id="home-drop">
+        <input id="home-drop-file" type="file" accept="audio/*,video/*" hidden data-i18n-aria-label="home.dropChoose" aria-label="Write down a recording">
+        <button class="home-drop-choose" id="home-drop-choose" type="button" data-i18n="home.dropChoose">Write down a recording</button>
+        <p class="home-drop-hint" data-i18n="home.dropHint">Drop an audio or video file here and its words land in your history.</p>
+        <p class="progress home-drop-status" id="home-drop-status" aria-live="polite" hidden></p>
+        <div class="home-drop-result" id="home-drop-result" hidden>
+          <textarea class="gate-result" id="home-drop-text" rows="4" readonly data-i18n-aria-label="home.dropText" aria-label="The words Parlo heard"></textarea>
+          <div class="home-drop-actions">
+            <button class="swap" id="home-drop-copy" type="button" data-i18n="text.Copy">Copy</button>
+            <a class="home-link" href="#library/history" data-i18n="nav.library">Library</a>
+          </div>
+        </div>
+      </div>
       <section class="home-recent" id="home-recent" aria-labelledby="home-recent-title">
         <div class="home-recent-head">
           <h2 class="home-label" id="home-recent-title" data-i18n="text.Recent dictations">Recent dictations</h2>

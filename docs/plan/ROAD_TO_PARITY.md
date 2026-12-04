@@ -666,6 +666,18 @@ Done:
   island test reads the overlay, and the dictation route test asserts it in
   the reply; the whole workspace holds 827 tests here.
 
+Done on 4 December 2026 for a recording instead of a microphone: Home
+carries a drop card that takes an audio or video file, dropped on it or picked
+from disk, decodes it in the page to 16 kHz mono, sends it through the same
+`/dictate` pipeline with `x-parlo-source: file`, shows the sentence in a read
+only box with a copy button, and keeps it in the history with `file` as its
+origin. One pass writes down at most ten minutes, and a longer file is refused
+with that number rather than trimmed. Verified here against the running app:
+`engines/tts-piper` spoke an English sentence, the file was dropped on the
+page, `O Parlow escreve a frase.` appeared in the box, the history line reads
+`mode: file`, and a source other than `dictate` or `file` answers 400. The
+five new strings are in all twenty one locales, and the locale guard passes.
+
 Still open in this phase: insertion verified on Windows from the suite.
 
 ## P7. Creation surfaces
