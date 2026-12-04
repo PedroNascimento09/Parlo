@@ -210,6 +210,37 @@ KOKORO_FILES = (
     ("kokoro-v1.0.onnx", "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5", 325532387),
     ("voices-v1.0.bin", "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d", 28214398),
 )
+XTTS_REPO = "coqui/XTTS-v2"
+XTTS_BASE = f"https://huggingface.co/{XTTS_REPO}/resolve/main"
+XTTS_FILES = (
+    ("config.json", "ef262b1454dd2a77e1461b0b2cd53e19b8a7624cc131b837d36df67356bc75e8", 4368),
+    ("hash.md5", "ef2e25fc4639bb81c6c5048740c1ee8268606a160548abaa2e2fe03b12278c54", 32),
+    (
+        "vocab.json",
+        "928260878a59da8a72a2a5b7687fea29d5106137669d90945430fe17e415304a",
+        361219,
+    ),
+    (
+        "dvae.pth",
+        "b29bc227d410d4991e0a8c09b858f77415013eeb9fba9650258e96095557d97a",
+        210514388,
+    ),
+    (
+        "mel_stats.pth",
+        "1f69422a8a8f344c4fca2f0c6b8d41d2151d6615b7321e48e6bb15ae949b119c",
+        1067,
+    ),
+    (
+        "speakers_xtts.pth",
+        "f0f6137c19a4eab0cbbe4c99b5babacf68b1746e50da90807708c10e645b943b",
+        7754818,
+    ),
+    (
+        "model.pth",
+        "c7ea20001c6a0a841c77e252d8409f6a74fb423e79b3206a0771ba5989776187",
+        1867929118,
+    ),
+)
 CHATTERBOX_REPO = "ResembleAI/chatterbox"
 CHATTERBOX_BASE = f"https://huggingface.co/{CHATTERBOX_REPO}/resolve/main"
 CHATTERBOX_FILES = (
@@ -370,6 +401,16 @@ def install_chatterbox() -> None:
         )
 
 
+def install_xtts(accept: bool) -> None:
+    if not accept:
+        raise SystemExit(
+            "the xtts weights are CPML: non commercial use only, and the output carries the "
+            "same limit. Read https://coqui.ai/cpml and run again with --accept-non-commercial."
+        )
+    for name, digest, size in XTTS_FILES:
+        download(f"{XTTS_BASE}/{name}", MODELS / "xtts" / name, digest, size)
+
+
 def install_sherpa(units) -> None:
     import tarfile
 
@@ -437,6 +478,7 @@ UNITS = (
     "voice-ca",
     "voice-kokoro-en",
     "voice-chatterbox-en",
+    "voice-xtts-multi",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-pt-en",
@@ -494,6 +536,11 @@ def main(argv=None) -> int:
         default="base",
     )
     parser.add_argument("--only", nargs="+", choices=list(UNITS), default=None)
+    parser.add_argument(
+        "--accept-non-commercial",
+        action="store_true",
+        help="accept the CPML non commercial terms before the xtts weights arrive",
+    )
     args = parser.parse_args(argv)
 
     only = set(args.only) if args.only else None
@@ -561,6 +608,9 @@ def main(argv=None) -> int:
 
     if only and "voice-chatterbox-en" in only:
         install_chatterbox()
+
+    if only and "voice-xtts-multi" in only:
+        install_xtts(args.accept_non_commercial)
 
     if only:
         install_sherpa([unit for unit in SHERPA_BUNDLES if unit in only])

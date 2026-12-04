@@ -3116,6 +3116,39 @@
       "unit": "mt-ru-en",
       "note": "Opus-MT is Helsinki-NLP's open translator, run here on this computer. This pack turns Russian into English.",
       "pair": "ru→en"
+    },
+    {
+      "id": "xtts-voice-multi",
+      "kind": "voice",
+      "version": "2.0.0",
+      "license": "CPML, non commercial weights and output; MPL-2.0 runtime",
+      "status": "documented",
+      "source": "https://huggingface.co/coqui/XTTS-v2",
+      "attribution": "XTTS-v2 by Coqui, Coqui Public Model License: non commercial weights, and the output carries the same limit",
+      "name": "XTTS-v2, seventeen languages",
+      "purpose": "Clone a saved voice in seventeen languages, behind a switch",
+      "languages": [
+        "ar",
+        "cs",
+        "de",
+        "en",
+        "es",
+        "fr",
+        "hi",
+        "hu",
+        "it",
+        "ja",
+        "ko",
+        "nl",
+        "pl",
+        "pt",
+        "ru",
+        "tr",
+        "zh"
+      ],
+      "size_mb": 2086,
+      "unit": "voice-xtts-multi",
+      "category": "voice"
     }
   ]
 }

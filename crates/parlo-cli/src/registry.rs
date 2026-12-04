@@ -456,8 +456,25 @@ pub const MODELS: &[ModelSpec] = &[
         languages: &["en"],
         devices: CPU,
         bytes: 3_191_966_992,
-        capabilities: &["speak", "emotion"],
+        capabilities: &["speak", "emotion", "clone"],
         source: Source::Voice("chatterbox/conds.pt"),
+        default: false,
+    },
+    ModelSpec {
+        id: "voice-xtts-multi",
+        name: "XTTS-v2, seventeen languages",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "CPML, non commercial weights and output; MPL-2.0 runtime",
+        languages: &[
+            "ar", "cs", "de", "en", "es", "fr", "hi", "hu", "it", "ja", "ko", "nl", "pl", "pt",
+            "ru", "tr", "zh",
+        ],
+        devices: CPU,
+        bytes: 2_085_769_000,
+        capabilities: &["speak", "clone"],
+        source: Source::Voice("xtts/model.pth"),
         default: false,
     },
     ModelSpec {
@@ -1103,9 +1120,23 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         voices: &["voice-chatterbox-en"],
         default: false,
     },
+    SynthSpec {
+        id: "xtts",
+        name: "XTTS-v2",
+        licence: "CPML weights and output, non commercial, MPL-2.0 runtime",
+        commercial: false,
+        devices: CPU,
+        sidecar: "engines/tts-xtts",
+        protocol: 1,
+        voices: &["voice-xtts-multi"],
+        default: false,
+    },
 ];
 
-const FLAGS: &[(&str, &str)] = &[("chatterbox", "PARLO_TTS_EXPRESSIVE")];
+const FLAGS: &[(&str, &str)] = &[
+    ("chatterbox", "PARLO_TTS_EXPRESSIVE"),
+    ("xtts", "PARLO_TTS_MULTILINGUAL"),
+];
 
 pub fn flag_for(engine: &str) -> Option<&'static str> {
     FLAGS
@@ -1125,6 +1156,15 @@ pub fn enabled(engine: &SynthSpec) -> bool {
     match flag_for(engine.id) {
         Some(flag) => switched_on(std::env::var(flag).ok().as_deref()),
         None => true,
+    }
+}
+
+impl SynthSpec {
+    pub fn cloning(&self) -> bool {
+        self.voices
+            .iter()
+            .filter_map(|id| model(id))
+            .any(|spec| spec.capabilities.contains(&"clone"))
     }
 }
 
@@ -1272,18 +1312,32 @@ mod tests {
     }
 
     #[test]
-    fn one_engine_waits_behind_a_switch() {
+    fn the_engines_that_clone_wait_behind_a_switch() {
         let switched: Vec<&str> = SYNTHESIS
             .iter()
             .filter(|engine| flag_for(engine.id).is_some())
             .map(|engine| engine.id)
             .collect();
-        assert_eq!(switched, ["chatterbox"]);
+        assert_eq!(switched, ["chatterbox", "xtts"]);
         assert_eq!(flag_for("chatterbox"), Some("PARLO_TTS_EXPRESSIVE"));
+        assert_eq!(flag_for("xtts"), Some("PARLO_TTS_MULTILINGUAL"));
         assert!(!switched_on(None), "an unset switch keeps the engine off");
         assert!(!switched_on(Some("0")), "zero keeps the engine off");
         assert!(!switched_on(Some("")), "an empty value keeps it off");
         assert!(switched_on(Some("1")));
+    }
+
+    #[test]
+    fn a_cloning_engine_declares_it_and_the_others_do_not() {
+        let cloning: Vec<&str> = SYNTHESIS
+            .iter()
+            .filter(|engine| engine.cloning())
+            .map(|engine| engine.id)
+            .collect();
+        assert_eq!(cloning, ["chatterbox", "xtts"]);
+        for engine in SYNTHESIS.iter().filter(|engine| engine.cloning()) {
+            assert!(!engine.default, "{} clones and is the default", engine.id);
+        }
     }
 
     #[test]

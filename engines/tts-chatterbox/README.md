@@ -14,11 +14,22 @@ python -m pip install -r engines/tts-chatterbox/requirements.txt
 PARLO_TTS_EXPRESSIVE=1 parlo engines
 ```
 
-## The voice
+## The voices
 
-One voice, `voice-chatterbox-en`, English, the built in one that ships in
-`conds.pt`. There is no cloning in this build: `serve.py` reads the folder named
-by the registry and nothing else.
+One built in voice, `voice-chatterbox-en`, English, the one that ships in
+`conds.pt`, and one voice for every saved profile. A profile entry carries its
+`reference` wave, and `serve.py` hands it to the model as `audio_prompt_path`,
+so the sentence is read with the voice of the person who recorded it. Without a
+reference the engine speaks its built in voice exactly as before.
+
+```bash
+parlo voice say "Hello." --profile "Ana"
+```
+
+The `hello` reply adds the `clone` capability when a reference is declared, and
+every cloned voice says `cloned: true`. The reference never leaves this
+computer: the adapter reads the file, the model conditions on it, and nothing is
+uploaded.
 
 ## Environment
 
@@ -32,8 +43,8 @@ by the registry and nothing else.
 
 ## Limits
 
-- English only, one voice, no speed control: a request with a speed other than
-  1.0 is refused instead of silently ignored.
+- English only, no speed control: a request with a speed other than 1.0 is
+  refused instead of silently ignored.
 - The model is autoregressive, so a sentence takes tens of seconds on a
   processor; the published number is in [BENCHMARKS.md](../../docs/BENCHMARKS.md).
 - Every sample carries Resemble's Perth watermark, which the engine cannot turn

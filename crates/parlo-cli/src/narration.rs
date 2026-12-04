@@ -19,6 +19,7 @@ pub struct Request {
     pub language: String,
     pub voice: Option<String>,
     pub profile: Option<String>,
+    pub cloning: Option<String>,
     pub reference: Option<PathBuf>,
 }
 
@@ -214,7 +215,8 @@ pub fn provenance(
         rendered.voice, request.language
     );
     if let Some(profile) = &request.profile {
-        comment.push_str(&format!("; profile={profile}; cloning=skipped"));
+        let cloning = request.cloning.as_deref().unwrap_or("skipped");
+        comment.push_str(&format!("; profile={profile}; cloning={cloning}"));
     }
     let written = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -434,6 +436,7 @@ mod tests {
             language: "pt".to_string(),
             voice: None,
             profile: None,
+            cloning: None,
             reference: None,
         }
     }

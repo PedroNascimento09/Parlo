@@ -1,0 +1,128 @@
+{
+  "manifest_version": 1,
+  "id": "xtts-voice-multi",
+  "name": "XTTS-v2, seventeen languages",
+  "version": "2.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "coqui/XTTS-v2",
+  "url": "https://huggingface.co/coqui/XTTS-v2/resolve/main/model.pth",
+  "checksum": "sha256:c7ea20001c6a0a841c77e252d8409f6a74fb423e79b3206a0771ba5989776187",
+  "files": [
+    {
+      "name": "xtts/model.pth",
+      "sha256": "c7ea20001c6a0a841c77e252d8409f6a74fb423e79b3206a0771ba5989776187",
+      "bytes": 1867929118
+    },
+    {
+      "name": "xtts/config.json",
+      "sha256": "ef262b1454dd2a77e1461b0b2cd53e19b8a7624cc131b837d36df67356bc75e8",
+      "bytes": 4368
+    },
+    {
+      "name": "xtts/vocab.json",
+      "sha256": "928260878a59da8a72a2a5b7687fea29d5106137669d90945430fe17e415304a",
+      "bytes": 361219
+    },
+    {
+      "name": "xtts/speakers_xtts.pth",
+      "sha256": "f0f6137c19a4eab0cbbe4c99b5babacf68b1746e50da90807708c10e645b943b",
+      "bytes": 7754818
+    },
+    {
+      "name": "xtts/dvae.pth",
+      "sha256": "b29bc227d410d4991e0a8c09b858f77415013eeb9fba9650258e96095557d97a",
+      "bytes": 210514388
+    },
+    {
+      "name": "xtts/mel_stats.pth",
+      "sha256": "1f69422a8a8f344c4fca2f0c6b8d41d2151d6615b7321e48e6bb15ae949b119c",
+      "bytes": 1067
+    },
+    {
+      "name": "xtts/hash.md5",
+      "sha256": "ef2e25fc4639bb81c6c5048740c1ee8268606a160548abaa2e2fe03b12278c54",
+      "bytes": 32
+    }
+  ],
+  "license": {
+    "code": "CPML",
+    "weights": "CPML",
+    "weights_verified": true,
+    "attribution": "XTTS-v2 by Coqui, Coqui Public Model License: non commercial use only, and the output carries the same limit",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "ar",
+      "cs",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "hi",
+      "hu",
+      "it",
+      "ja",
+      "ko",
+      "nl",
+      "pl",
+      "pt",
+      "ru",
+      "tr",
+      "zh"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "xtts",
+    "min_version": "0.25",
+    "formats": [
+      "pth",
+      "json"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu",
+      "cuda"
+    ]
+  },
+  "resources": {
+    "ram_gb": 4.0,
+    "disk_gb": 2.1,
+    "vram_gb": 0,
+    "quantization": "none"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": false,
+    "language_detection": false,
+    "cloning": true,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "CPML: non commercial weights, and the output carries the same limit",
+    "off until PARLO_TTS_MULTILINGUAL=1 is set, and never the default",
+    "no watermark, so the synthetic marker is the only mark Parlo adds",
+    "no speed control until one is measured",
+    "quality and speed not measured on this machine"
+  ],
+  "benchmarks": {},
+  "maintenance": "active"
+}

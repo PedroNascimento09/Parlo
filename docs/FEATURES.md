@@ -13,7 +13,7 @@ a hand edit, so the generator is its own check.
 | Dictation | parakeet, whisper |
 | Expressive read aloud | voice-chatterbox-en |
 | Meetings | speakers |
-| Read aloud | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-kokoro-en, voice-nl, voice-pl, voice-pt, voice-ro, voice-ru, voice-sherpa-en, voice-sherpa-pt, voice-sv, voice-tr, voice-uk |
+| Read aloud | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-kokoro-en, voice-nl, voice-pl, voice-pt, voice-ro, voice-ru, voice-sherpa-en, voice-sherpa-pt, voice-sv, voice-tr, voice-uk, voice-xtts-multi |
 | Translation | mt-ca-en, mt-cs-en, mt-da-en, mt-de-en, mt-el-en, mt-en-ca, mt-en-cs, mt-en-da, mt-en-el, mt-en-es, mt-en-fi, mt-en-fr, mt-en-hu, mt-en-it, mt-en-pl, mt-en-pt, mt-en-ro, mt-en-sv, mt-en-tr, mt-en-uk, mt-es-en, mt-es-pt, mt-fi-en, mt-fr-de, mt-fr-pt, mt-hu-en, mt-it-en, mt-nl-en, mt-pl-en, mt-pt-en, mt-pt-es, mt-pt-fr, mt-pt-it, mt-pt-nl, mt-pt-ru, mt-ro-en, mt-ru-en, mt-sv-en, mt-tr-en, mt-uk-en |
 
 ## Synthesis engines
@@ -24,6 +24,7 @@ a hand edit, so the generator is its own check.
 | sherpa | Apache-2.0 runtime, MIT voices, GPL espeak-ng phonemes | voice-sherpa-en, voice-sherpa-pt |
 | kokoro | Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes | voice-kokoro-en |
 | chatterbox | MIT weights and runtime, BSD-3 torch and librosa beside them | voice-chatterbox-en |
+| xtts | CPML weights and output, non commercial, MPL-2.0 runtime | voice-xtts-multi |
 
 ## Pipelines
 
@@ -62,3 +63,4 @@ a hand edit, so the generator is its own check.
 | voice-sv | MIT |
 | voice-tr | MIT |
 | voice-uk | MIT |
+| voice-xtts-multi | CPML, non commercial weights and output; MPL-2.0 runtime |

@@ -41,8 +41,20 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `sherpa` | Apache-2.0 runtime, MIT voices, GPL espeak-ng phonemes | [`engines/tts-sherpa`](../engines/tts-sherpa) |
 | `kokoro` | Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes | [`engines/tts-kokoro`](../engines/tts-kokoro) |
 | `chatterbox` | MIT weights and runtime, BSD-3 torch and librosa beside them | [`engines/tts-chatterbox`](../engines/tts-chatterbox) |
+| `xtts` | CPML weights and output, non commercial, MPL-2.0 runtime | [`engines/tts-xtts`](../engines/tts-xtts) |
 
 The voices each engine declares, and the licence of every voice model, are in the checked inventory [FEATURES.md](FEATURES.md), which is compared with the code and with this page on every build.
+
+## Cloning a voice
+
+Two engines turn a saved voice profile into speech, and the licence decides the order:
+
+| Id | Licence | Languages | Switch |
+|---|---|---|---|
+| `chatterbox` | MIT weights and runtime, commercial use ok | `en` | `PARLO_TTS_EXPRESSIVE=1` |
+| `xtts` | CPML weights and output, non commercial, never the default | `ar`, `cs`, `de`, `en`, `es`, `fr`, `hi`, `hu`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ru`, `tr`, `zh` | `PARLO_TTS_MULTILINGUAL=1` |
+
+`parlo voice say --profile "Ana"` clones through the first engine that reads the profile's language and whose switch is on, and it prefers the commercial one: English goes through Chatterbox, and a profile in any of the sixteen other languages goes through XTTS-v2 once the user accepts its non commercial terms. When nothing reads the language, the run says which languages cloning reads and reads the text with a catalogue voice instead. The reference never leaves this computer, the wave carries the synthetic marker with the profile and the engine, and an export made through XTTS-v2 carries the CPML limit beside it.
 
 The cascade adapter lives in [../engines/cascade](../engines/cascade) and runs end to end today in both directions: Parakeet TDT 0.6B v3 int8 through sherpa-onnx, an OPUS-MT package read through CTranslate2, and a Piper neutral voice in the target language. The recogniser is CC-BY-4.0, the runtime Apache-2.0. Measured at 0.113 real time factor on 4 threads with a 2.5 second window; Whisper base remains available with `PARLO_CASCADE_STT=whisper` at 0.309. The first start after a boot costs about 18 s here, sidecar and every model included, while a warmed process turns a segment around in 420.7 ms.
 

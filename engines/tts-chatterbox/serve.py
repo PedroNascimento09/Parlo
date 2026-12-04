@@ -64,6 +64,7 @@ class Engine:
         self.directory = os.environ.get("PARLO_TTS_MODELS_DIR") or ""
         self.voices = {}
         self.model = None
+        self.model_folder = ""
         self.synthesize_lock = threading.Lock()
         self._scan()
 
@@ -76,14 +77,29 @@ class Engine:
             if language not in LANGUAGES:
                 continue
             path = os.path.join(self.directory, entry["file"])
-            if os.path.isfile(path):
-                self.voices[entry["id"]] = (os.path.dirname(path), language)
+            if not os.path.isfile(path):
+                continue
+            reference = entry.get("reference") or ""
+            if reference and not os.path.isfile(reference):
+                continue
+            self.voices[entry["id"]] = (os.path.dirname(path), language, reference)
 
     def listed(self) -> list:
         return [
-            {"id": voice, "language": language, "installed": True}
-            for voice, (_, language) in sorted(self.voices.items())
+            {"id": voice, "language": language, "installed": True, "cloned": bool(reference)}
+            for voice, (_, language, reference) in sorted(self.voices.items())
         ]
+
+    def provenance(self) -> str:
+        if any(reference for _, _, reference in self.voices.values()):
+            return "a reference wave is spoken with the voice of the person who recorded it"
+        return ""
+
+    def capabilities(self) -> list:
+        offered = ["speak"]
+        if any(reference for _, _, reference in self.voices.values()):
+            offered.append("clone")
+        return offered
 
     def load(self, voice: str):
         held = self.voices.get(voice)
@@ -93,7 +109,7 @@ class Engine:
                 "unknown_voice",
                 f"the engine has no voice named {voice}; installed voices: {known}",
             )
-        if self.model is None:
+        if self.model is None or self.model_folder != held[0]:
             with contextlib.redirect_stdout(sys.stderr):
                 try:
                     from chatterbox.tts import ChatterboxTTS
@@ -105,22 +121,30 @@ class Engine:
                     self.model = ChatterboxTTS.from_local(held[0], device="cpu")
                 except Exception as error:
                     raise EngineError("voice_unreadable", f"cannot load {voice}: {error}")
-            if self.model.conds is None:
-                raise EngineError(
-                    "no_default_voice",
-                    f"the Chatterbox folder {held[0]} has no conds.pt, so it has no built in voice",
-                )
+            self.model_folder = held[0]
+        if not held[2] and self.model.conds is None:
+            raise EngineError(
+                "no_default_voice",
+                f"the Chatterbox folder {held[0]} has no conds.pt, so it has no built in voice",
+            )
         return LANGUAGES[held[1]]
 
+    def reference(self, voice: str) -> str:
+        return self.voices[voice][2]
+
     def speak(self, text: str, voice: str, speed: float):
-        language = self.load(voice)
-        del language
+        self.load(voice)
+        reference = self.reference(voice)
+        options = {}
+        if reference:
+            options["audio_prompt_path"] = reference
         with contextlib.redirect_stdout(sys.stderr):
             wav = self.model.generate(
                 text,
                 exaggeration=exaggeration(),
                 cfg_weight=0.5,
                 temperature=0.8,
+                **options,
             )
         samples = wav.squeeze(0).cpu().numpy()
         pcm16 = (samples * 32767).clip(-32768, 32767).astype("<i2").tobytes()
@@ -191,7 +215,7 @@ def main() -> int:
             "protocol": PROTOCOL,
             "engine": "chatterbox",
             "voices": engine.listed(),
-            "capabilities": ["speak"],
+            "capabilities": engine.capabilities(),
             "detail": detail,
         }
     )
@@ -257,6 +281,8 @@ def main() -> int:
                 }
             )
             continue
+    if worker is not None and worker.is_alive():
+        worker.join(timeout=30)
     return 0
 
 

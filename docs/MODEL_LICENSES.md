@@ -29,6 +29,7 @@ The single source of truth is [`catalog/models.json`](../catalog/models.json). T
 | sherpa voices (`pt`, `en`, int8) | voice | MIT, as declared by `k2-fsa/sherpa-onnx` | Documented | Piper voices exported to int8 by `k2-fsa/sherpa-onnx`, Apache-2.0 |
 | `kokoro-voice-en` | voice | Apache-2.0 | Documented | Kokoro 82M weights exported to ONNX by `kokoro-onnx`, MIT |
 | `chatterbox-voice-en` | voice | MIT | Documented | Chatterbox, MIT, by Resemble AI, archived as retired research; the Perth watermarker ships with it |
+| `xtts-voice-multi` | voice | CPML (Coqui Public Model License) | Documented | Required: XTTS-v2 by Coqui, CPML, non commercial weights and output |
 | OPUS-MT `translate-pt_en-1_9` and `translate-en_pt-1_9` | mt | CC-BY-4.0, as the package declares | Verified | Required: Jörg Tiedemann and Santhosh Thottingal, OPUS-MT, CC BY 4.0 |
 | Qwen3-ASR 0.6B | asr | Apache-2.0 | Verified, experimental in Parlo | Notices only |
 | Hibiki-Zero | tts | CC BY-NC-SA 4.0 | Verified, non commercial | Required, and never the default |
@@ -57,5 +58,12 @@ Parlo does not ship the separator, does not list it in [`catalog/models.json`](.
 - The three voice rows added on 3 December 2026 (sherpa, Kokoro and
   Chatterbox) are `documented`, not `verified`: the catalogue says so, and
   each upstream card is read before one of them becomes a shipped default.
+
+- The cloning engines follow the same rule. Chatterbox (MIT) is the
+  commercial one and is offered for English; XTTS-v2 is CPML, so it is never
+  a default, it stays off behind `PARLO_TTS_MULTILINGUAL=1`, its weights
+  arrive only after `setup_models.py --only voice-xtts-multi
+  --accept-non-commercial`, and the output of a clone carries the same non
+  commercial limit as the weights.
 
 This page is not legal advice.

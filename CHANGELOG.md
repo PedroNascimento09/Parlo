@@ -10,6 +10,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A saved voice can be cloned. `parlo voice say --profile "Ana"` reads the
+  text with the voice of the profile through the first cloning engine that
+  reads its language: Chatterbox for English, MIT and commercial, and
+  XTTS-v2 for the other sixteen languages, CPML and non commercial, behind
+  `PARLO_TTS_MULTILINGUAL=1` and its accepted terms. The reference never
+  leaves this computer, the wave names the profile and the engine in its
+  `ICMT`, and `POST /voice/clone` answers the same over HTTP. Both engines
+  stay `not measured` in the benchmarks until a run with real weights.
+
 - `parlo diagnostics` writes one file with the versions, the platform, the
   devices, the model and engine states and the last errors, and it says in the
   file that no audio, no transcript, no setting and no key was read. A stranger

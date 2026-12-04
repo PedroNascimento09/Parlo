@@ -23,6 +23,84 @@ pub fn default_engine() -> Option<&'static SynthSpec> {
     registry::SYNTHESIS.iter().find(|engine| engine.default)
 }
 
+pub struct Cloner<'a> {
+    pub engine: &'a SynthSpec,
+    pub model: &'static ModelSpec,
+}
+
+impl std::fmt::Debug for Cloner<'_> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Cloner")
+            .field("engine", &self.engine.id)
+            .field("model", &self.model.id)
+            .finish()
+    }
+}
+
+pub fn cloner(language: &str) -> Result<Cloner<'static>, String> {
+    cloner_in(registry::SYNTHESIS, language)
+}
+
+pub fn cloner_in<'a>(engines: &'a [SynthSpec], language: &str) -> Result<Cloner<'a>, String> {
+    let code = language.trim().split('-').next().unwrap_or("");
+    let mut ready: Vec<(&SynthSpec, &'static ModelSpec)> = Vec::new();
+    let mut switched_off: Vec<String> = Vec::new();
+    let mut read: Vec<&'static str> = Vec::new();
+    for engine in engines {
+        if !engine.cloning() {
+            continue;
+        }
+        let mut matched: Option<&'static ModelSpec> = None;
+        for id in engine.voices {
+            let Some(spec) = registry::model(id) else {
+                continue;
+            };
+            if !spec.capabilities.contains(&"clone") {
+                continue;
+            }
+            for language in spec.languages {
+                if !read.contains(language) {
+                    read.push(language);
+                }
+            }
+            if matched.is_none() && spec.languages.contains(&code) {
+                matched = Some(spec);
+            }
+        }
+        let Some(model) = matched else {
+            continue;
+        };
+        if let Some(flag) = registry::flag_for(engine.id) {
+            if !registry::enabled(engine) {
+                switched_off.push(format!(
+                    "{} reads {code} but stays off until {flag}=1 is set, because its weights are {}",
+                    engine.name,
+                    if engine.commercial {
+                        "commercial"
+                    } else {
+                        "non commercial"
+                    }
+                ));
+                continue;
+            }
+        }
+        ready.push((engine, model));
+    }
+    ready.sort_by_key(|(engine, _)| !engine.commercial);
+    if let Some((engine, model)) = ready.first().copied() {
+        return Ok(Cloner { engine, model });
+    }
+    if !switched_off.is_empty() {
+        return Err(switched_off.join("; "));
+    }
+    read.sort_unstable();
+    Err(format!(
+        "no cloning engine in this build reads {language}; cloning reads {}",
+        read.join(", ")
+    ))
+}
+
 pub fn resolve(engine: &str, voice: &str) -> Result<Choice<'static>, String> {
     switched_on(engine)?;
     resolve_in(registry::SYNTHESIS, engine, voice)
@@ -261,6 +339,51 @@ mod tests {
         let refused = resolve("chatterbox", "voice-chatterbox-en").unwrap_err();
         assert!(refused.contains("chatterbox"), "{refused}");
         assert!(refused.contains("PARLO_TTS_EXPRESSIVE"), "{refused}");
+    }
+
+    #[test]
+    fn english_prefers_the_commercial_cloning_engine() {
+        let engine = |id: &'static str, commercial: bool, voice: &'static str| SynthSpec {
+            id,
+            name: id,
+            licence: "MIT",
+            commercial,
+            devices: &["cpu"],
+            sidecar: "engines/tts-piper",
+            protocol: 1,
+            voices: Box::leak(vec![voice].into_boxed_slice()),
+            default: false,
+        };
+        let engines = [
+            engine("paid", false, "voice-xtts-multi"),
+            engine("free", true, "voice-chatterbox-en"),
+        ];
+        let chosen = cloner_in(&engines, "pt-BR").expect("Portuguese can be cloned");
+        assert_eq!(chosen.engine.id, "paid");
+        let chosen = cloner_in(&engines, "en-US").expect("English can be cloned");
+        assert_eq!(chosen.engine.id, "free");
+        assert!(chosen.engine.commercial);
+        assert_eq!(chosen.model.id, "voice-chatterbox-en");
+    }
+
+    #[test]
+    fn portuguese_reaches_the_non_commercial_cloning_engine() {
+        let refused = cloner_in(registry::SYNTHESIS, "pt-BR").unwrap_err();
+        assert!(refused.contains("XTTS-v2"), "{refused}");
+        assert!(refused.contains("PARLO_TTS_MULTILINGUAL"), "{refused}");
+        assert!(refused.contains("non commercial"), "{refused}");
+    }
+
+    #[test]
+    fn a_language_no_cloning_engine_reads_lists_what_cloning_reads() {
+        let refused = cloner_in(registry::SYNTHESIS, "sv").unwrap_err();
+        assert!(refused.contains("no cloning engine"), "{refused}");
+        assert!(refused.contains("sv"), "{refused}");
+        assert!(
+            refused.contains("pt") && refused.contains("en"),
+            "{refused}"
+        );
+        assert!(cloner_in(FAKE, "pt").is_err());
     }
 
     #[test]

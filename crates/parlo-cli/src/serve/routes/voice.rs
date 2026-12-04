@@ -1,3 +1,5 @@
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use super::super::auth::authorised;
 use super::super::http::{error_json, header, respond_json, Stream};
 use super::super::{
@@ -391,6 +393,132 @@ fn handle(
         })
         .to_string();
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/voice/clone" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        #[derive(serde::Deserialize)]
+        struct CloneRequest {
+            profile: String,
+            text: String,
+            #[serde(default)]
+            accept_noncommercial: bool,
+        }
+        let request: CloneRequest = match serde_json::from_slice(body) {
+            Ok(request) => request,
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        if request.text.trim().is_empty() {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json("the clone needs a sentence to read"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let store = voice_store();
+        let profile = match store.get(&request.profile) {
+            Ok(profile) => profile,
+            Err(error) => {
+                return respond_json(stream, "404 Not Found", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        if !profile.usable() {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json(&format!(
+                    "voice profile {} was revoked, so it cannot speak",
+                    profile.id
+                )),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let sample = match store.sample(&profile.id) {
+            Ok(sample) => sample,
+            Err(error) => {
+                return respond_json(stream, "404 Not Found", &error_json(&error.to_string()))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        let cloner = match crate::voice::cloner(&profile.language) {
+            Ok(cloner) => cloner,
+            Err(reason) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&reason))
+                    .map(|()| Flow::Serve)
+            }
+        };
+        if !cloner.engine.commercial && !request.accept_noncommercial {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json(&format!(
+                    "{} is non commercial: read https://coqui.ai/cpml and send accept_noncommercial with the request",
+                    cloner.engine.name
+                )),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let folder = std::env::temp_dir().join(format!(
+            "parlo-clone-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|elapsed| elapsed.as_nanos())
+                .unwrap_or_default()
+        ));
+        if let Err(error) = std::fs::create_dir_all(&folder) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &error_json(&format!("cannot prepare the reference: {error}")),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let reference = folder.join("reference.wav");
+        if let Err(error) = std::fs::write(&reference, &sample) {
+            let _ = std::fs::remove_dir_all(&folder);
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &error_json(&format!("cannot write the reference: {error}")),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let voice = crate::clone::Voice {
+            engine: cloner.engine.id,
+            engine_name: cloner.engine.name,
+            commercial: cloner.engine.commercial,
+            model: cloner.model.id,
+            voice: crate::clone::voice_id(&profile.id),
+            reference: reference.clone(),
+            language: profile.language.clone(),
+            speed: 1.0,
+        };
+        let sentence = crate::narration::Request {
+            text: request.text.clone(),
+            language: profile.language.clone(),
+            voice: None,
+            profile: Some(profile.label.clone()),
+            cloning: Some(cloner.engine.name.to_string()),
+            reference: Some(reference),
+        };
+        let out = folder.join("clone.wav");
+        let outcome = crate::narration::narrate(&voice, &sentence, &out)
+            .and_then(|_| std::fs::read(&out).map_err(|error| error.to_string()));
+        let _ = std::fs::remove_dir_all(&folder);
+        return match outcome {
+            Ok(audio) => respond_audio(stream, &audio, "").map(|()| Flow::Serve),
+            Err(error) => respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                .map(|()| Flow::Serve),
+        };
     }
 
     if method == "GET" && path == "/voice/packs" {

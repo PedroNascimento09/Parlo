@@ -422,7 +422,7 @@ can only speak through one hardcoded Piper voice.
 Done when: a person records a sample, saves a profile, hears it read a sentence
 in the app, exports it marked synthetic, and deletes it, all offline.
 
-### P4 status, 3 December 2026
+### P4 status, 4 December 2026
 
 Done:
 
@@ -450,9 +450,8 @@ Done:
   a voice outside the catalogue, no such profile. Measured here without a
   Hugging Face login: 4.24 s of Portuguese at 24 kHz from 1.78 s of load and
   5.66 s of generation, 1.34 times real time.
-- A profile is honoured for the language of the narration, and when one is named
-  the command and the `.json` beside the wave both record that cloning was
-  skipped because the gated weights were not accepted.
+- A profile is honoured for the language of the narration, and the command and
+  the `.json` beside the wave record whether it cloned or why it was skipped.
 - The wave carries the record inside itself: a `LIST`/`INFO` chunk between `fmt `
   and `data` with `INAM`, `ICMT` and `ISFT`, saying it is synthetic narration
   with the engine, the voice and the language, plus the profile and the skipped
@@ -476,14 +475,41 @@ Done:
   down: the pace and the voice are real, the timbre is not, because no engine in
   this build turns words into a timbre.
 
+Done on 4 December 2026 for cloning:
+
+- `parlo voice say --profile "Ana"` picks the first enabled cloning engine
+  that reads the profile's language. English goes through Chatterbox (MIT,
+  commercial); a profile in any of the other sixteen languages goes through
+  XTTS-v2 (CPML, non commercial) once `PARLO_TTS_MULTILINGUAL=1` is set and
+  its terms were accepted at install time; a language no cloning engine
+  reads falls back to the catalogue voice with a sentence that lists the
+  languages cloning does read. The reference stays on this computer.
+- The wave says what happened: `ICMT` carries the profile and the engine when
+  it cloned, and `cloning=skipped` when it did not, and the `.json` beside
+  the wave records the same. A cloned run is measured before it takes its
+  name, like every other narration.
+- Two adapters: `engines/tts-chatterbox/serve.py` turns a reference into
+  `audio_prompt_path` and declares the `clone` capability, and
+  `engines/tts-xtts/serve.py` is written against `TTS.api.TTS` for the
+  seventeen languages, declaring its CPML licence in its `hello`.
+- `setup_models.py --only voice-xtts-multi --accept-non-commercial`
+  downloads the 2.1 GB of XTTS-v2 weights from `coqui/XTTS-v2` and checks
+  the digest the source publishes for each file, and
+  `catalog/manifests/xtts-voice-multi.json` carries those digests beside
+  the CPML line.
+- Covered by `engines/tts-chatterbox/test_clone.py` with a stub model, which
+  proves the reference reaches the model, and by
+  `engines/tts-xtts/test_serve.py` on the missing package path. Neither
+  engine was run against real weights here, so both stay `not measured` in
+  `docs/BENCHMARKS.md`.
+
 Still open in this phase:
 
-- The cloning engine, and with it the profile that can speak. Until one is
-  measured here, a profile keeps a consent record and a sample and cannot read
-  a sentence.
-- Nothing lists a profile beside the built in voices yet, the app has no surface
-  for any of it, and the synthetic marker on export lands with the cloning
-  path.
+- No quality number and no real run for a cloned voice: the wiring is covered
+  by a stub, and the first run on a machine with the weights is the
+  measurement. It stays `not measured` until then.
+- Nothing lists a profile beside the built in voices in the app yet: the clone
+  surface is `parlo voice say --profile` and `POST /voice/clone`, not a tab.
 - The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait
   for it.

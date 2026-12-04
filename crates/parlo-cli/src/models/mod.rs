@@ -256,6 +256,7 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "voice-de" => "the German voice for read aloud",
         "voice-fr" => "the French voice for read aloud",
         "voice-chatterbox-en" => "the expressive English voice, off until its switch is on",
+        "voice-xtts-multi" => "the many language voice for cloning, off until its switch is on",
         "voice-es" => "the Spanish voice for read aloud",
         "voice-it" => "the Italian voice for read aloud",
         "voice-nl" => "the Dutch voice for read aloud",

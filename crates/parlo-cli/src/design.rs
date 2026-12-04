@@ -248,7 +248,7 @@ pub fn command(args: &[String]) -> Result<(), String> {
             Ok(())
         }
         Some(other) => Err(format!(
-            "there is no voice {other} command; it offers record, check, profiles, forget, design, presets and remove"
+            "there is no voice {other} command; it offers record, check, profiles, forget, say, design, presets and remove"
         )),
         None => Err(
             "say what to do with a voice: parlo voice record ana.wav --name Ana, parlo voice profiles, or parlo voice design \"Warm Ana\" --language pt"
@@ -422,10 +422,10 @@ fn say(root: &Path, args: &[String]) -> Result<(), String> {
             )
         }
     };
-    let (language, profile_name) = match profile {
+    let held = match profile {
         Some(name) => {
             let wanted = name.trim().to_lowercase();
-            let held = crate::profiles::load(root)?
+            let found = crate::profiles::load(root)?
                 .into_iter()
                 .find(|profile| profile.id == wanted || profile.name.to_lowercase() == wanted)
                 .ok_or_else(|| {
@@ -433,30 +433,62 @@ fn say(root: &Path, args: &[String]) -> Result<(), String> {
                         "there is no voice profile called \"{name}\"; parlo voice profiles lists them"
                     )
                 })?;
-            (held.language, Some(held.name))
+            Some(found)
         }
-        None => (language.unwrap_or_else(|| crate::config::load().from), None),
+        None => None,
+    };
+    let language = match &held {
+        Some(profile) => profile.language.clone(),
+        None => language.unwrap_or_else(|| crate::config::load().from),
+    };
+    let profile_name = held.as_ref().map(|profile| profile.name.clone());
+    let cloned = match &held {
+        Some(profile) => match crate::voice::cloner(&profile.language) {
+            Ok(cloner) => Some(crate::clone::Voice::from_profile(
+                profile,
+                &crate::profiles::folder(root, &profile.id).join(&profile.reference),
+                &cloner,
+            )),
+            Err(reason) => {
+                println!(
+                    "profile \"{}\" chose the language; {reason}; this run reads the text with a catalogue voice instead",
+                    profile.name
+                );
+                None
+            }
+        },
+        None => None,
     };
     let request = crate::narration::Request {
         text: body,
         language: language.clone(),
         voice: voice.clone(),
         profile: profile_name.clone(),
+        cloning: cloned.as_ref().map(|voice| voice.engine_name.to_string()),
         reference: None,
     };
     use crate::narration::Engine as _;
 
     let engine = crate::narration::Pocket;
-    let summary = crate::narration::narrate(&engine, &request, &out)?;
-    println!(
-        "voice {} for {language} through {}",
-        summary.voice,
-        engine.name()
-    );
-    println!(
-        "loaded the model in {:.2} s, conditioned the voice in {:.2} s, generated in {:.2} s",
-        summary.timing.load, summary.timing.condition, summary.timing.generate
-    );
+    let summary = match &cloned {
+        Some(voice) => crate::narration::narrate(voice, &request, &out)?,
+        None => crate::narration::narrate(&engine, &request, &out)?,
+    };
+    let through = cloned
+        .as_ref()
+        .map(|voice| voice.engine_name)
+        .unwrap_or_else(|| engine.name());
+    println!("voice {} for {language} through {through}", summary.voice);
+    match &cloned {
+        Some(_) => println!(
+            "cloned the voice from the profile reference in {:.2} s",
+            summary.timing.condition
+        ),
+        None => println!(
+            "loaded the model in {:.2} s, conditioned the voice in {:.2} s, generated in {:.2} s",
+            summary.timing.load, summary.timing.condition, summary.timing.generate
+        ),
+    }
     println!(
         "wrote {} ({:.2} s at {} Hz, loudest sample {:.2}, speech in {:.0}% of it)",
         out.display(),
@@ -465,15 +497,22 @@ fn say(root: &Path, args: &[String]) -> Result<(), String> {
         summary.peak,
         summary.speech * 100.0
     );
-    let cloning = match &profile_name {
-        Some(name) => {
+    let cloning = match (&cloned, &profile_name) {
+        (Some(cloned), Some(name)) => {
+            println!(
+                "profile \"{name}\" cloned through {}, and the wave says so",
+                cloned.engine_name
+            );
+            cloned.note()
+        }
+        (None, Some(name)) => {
             println!(
                 "profile \"{name}\" chose the language; {}",
                 crate::narration::skipped_cloning()
             );
             crate::narration::skipped_cloning().to_string()
         }
-        None => String::new(),
+        _ => String::new(),
     };
     let metadata = serde_json::json!({
         "engine": engine.name(),
@@ -515,6 +554,20 @@ fn list_profiles(root: &Path) -> Result<(), String> {
             "{} for {}, {:.1} s of reference at {} Hz",
             profile.name, profile.language, profile.seconds, profile.rate
         );
+        let cloning = match crate::voice::cloner(&profile.language) {
+            Ok(cloner) => format!(
+                "cloned through {} {}, {}",
+                cloner.engine.name,
+                cloner.model.id,
+                if cloner.engine.commercial {
+                    "commercial use ok"
+                } else {
+                    "non commercial"
+                }
+            ),
+            Err(reason) => format!("not cloned yet: {reason}"),
+        };
+        println!("           {cloning}");
     }
     Ok(())
 }

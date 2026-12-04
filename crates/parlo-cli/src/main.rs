@@ -21,6 +21,7 @@ mod captures;
 mod catalog;
 mod cleanup;
 mod clipboard;
+mod clone;
 mod commands;
 mod compare;
 mod config;
@@ -170,6 +171,7 @@ fn print_help() {
     println!(
         "  voice say <text|--script FILE>   read it aloud into a wave file through Pocket TTS"
     );
+    println!("  voice say --profile NAME         read it in the voice of that profile, cloned");
     println!(
         "  voice design|presets|remove      keep a starting voice from words, list it, or remove it"
     );
