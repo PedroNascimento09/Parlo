@@ -42,6 +42,17 @@ mod tests {
             "clone-say-note",
             "clone-audio",
             "clone-download",
+            "clone-add",
+            "clone-name",
+            "clone-language",
+            "clone-origin",
+            "clone-permission",
+            "clone-record",
+            "clone-upload",
+            "clone-file",
+            "clone-create",
+            "clone-add-note",
+            "clone-reference",
         ] {
             assert!(
                 page.contains(&format!("id=\"{id}\"")),

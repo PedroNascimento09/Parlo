@@ -511,10 +511,10 @@ Still open in this phase:
 - The clone surface is the Cloning tab under Voice, which picks a saved voice,
   plays its sample, reads a script and hands back the clip, plus `parlo voice say
   --profile`, `parlo voice setup`, `parlo voice switch` and `POST /voice/clone`;
-  the download reports its bytes and resumes where it stopped. What it still
-  lacks is recording the reference inside the tab (the Voices page uploads it), a
-  consent recording for a third party's voice, and a way to point the clone at
-  weights the user already has.
+  the download reports its bytes and resumes where it stopped, and the reference
+  can be recorded or uploaded in the tab, with its length and level checked first.
+  What it still lacks is a consent recording for a third party's voice, trimming
+  the reference, and a way to point the clone at weights the user already has.
 - The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait
   for it.

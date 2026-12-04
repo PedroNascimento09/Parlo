@@ -498,43 +498,68 @@ function mergedVoiceChunks() {
   return merged;
 }
 
-async function recordVoiceSample(profile, button) {
+async function recordWav(button) {
   if (sampling) {
-    return;
+    return null;
   }
   if (meetingRecording) {
-    showError(
-      t("studio.busyMeeting", "Finish the meeting before recording a voice sample."),
-    );
-    return;
+    showError(t("studio.busyMeeting", "Finish the meeting before recording a voice sample."));
+    return null;
   }
   clearError();
-  try {
-    const audio = await ensureAudio();
-    chunks.length = 0;
-    sampling = true;
-    const started = Date.now();
-    const tick = setInterval(() => {
-      button.textContent = t("studio.recordingLeft", "{count} s left", {
-        count: Math.max(0, 10 - Math.round((Date.now() - started) / 1000)),
-      });
-    }, 250);
-    button.textContent = t("studio.recording", "Recording 10 s");
-    await new Promise((done) => setTimeout(done, 10000));
-    sampling = false;
-    clearInterval(tick);
-    button.textContent = t("studio.saving", "Saving the sample");
-    const samples = downsample(mergedVoiceChunks(), audio.sampleRate, 16000);
-    releaseMicrophone();
-    const response = await fetch("/voice/sample", {
-      method: "POST",
-      headers: { "Content-Type": "audio/wav", Authorization: "Bearer " + token, "X-Parlo-Voice": profile.id },
-      body: encodeWav(samples, 16000),
+  const audio = await ensureAudio();
+  chunks.length = 0;
+  sampling = true;
+  const started = Date.now();
+  const tick = setInterval(() => {
+    button.textContent = t("studio.recordingLeft", "{count} s left", {
+      count: Math.max(0, 10 - Math.round((Date.now() - started) / 1000)),
     });
-    const answer = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(answer.error || t("studio.sampleError", "The sample was not saved."));
+  }, 250);
+  button.textContent = t("studio.recording", "Recording 10 s");
+  await new Promise((done) => setTimeout(done, 10000));
+  sampling = false;
+  clearInterval(tick);
+  button.textContent = t("studio.saving", "Saving the sample");
+  const samples = downsample(mergedVoiceChunks(), audio.sampleRate, 16000);
+  releaseMicrophone();
+  return encodeWav(samples, 16000);
+}
+
+async function postSample(id, blob) {
+  const response = await fetch("/voice/sample", {
+    method: "POST",
+    headers: { "Content-Type": "audio/wav", Authorization: "Bearer " + token, "X-Parlo-Voice": id },
+    body: blob,
+  });
+  const answer = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(answer.error || t("studio.sampleError", "The sample was not saved."));
+  }
+  return answer;
+}
+
+async function postProfile(fields) {
+  const response = await fetch("/voice", {
+    method: "POST",
+    headers: voiceHeaders(),
+    body: JSON.stringify(fields),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(payload.error || t("studio.profileError", "The profile could not be created."));
+  }
+  return payload;
+}
+
+async function recordVoiceSample(profile, button) {
+  try {
+    const wav = await recordWav(button);
+    if (!wav) {
+      button.textContent = t("studio.record", "Record 10 s");
+      return;
     }
+    await postSample(profile.id, wav);
     voiceStatus.textContent = t(
       "studio.sampleSaved",
       "Sample saved. Listen to it before you use this voice.",
@@ -544,6 +569,8 @@ async function recordVoiceSample(profile, button) {
     sampling = false;
     releaseMicrophone();
     showError(failure.message);
+  } finally {
+    button.textContent = t("studio.record", "Record 10 s");
   }
 }
 
@@ -8127,21 +8154,13 @@ voiceForm.addEventListener("submit", async (event) => {
   const button = document.getElementById("voice-create");
   button.disabled = true;
   try {
-    const response = await fetch("/voice", {
-      method: "POST",
-      headers: voiceHeaders(),
-      body: JSON.stringify({
-        label: document.getElementById("voice-label").value.trim(),
-        language: document.getElementById("voice-language").value,
-        origin: voiceOrigin.value,
-        declared_authorisation: voiceAuthorisation.checked,
-        encrypt: document.getElementById("voice-encrypt").checked,
-      }),
+    const payload = await postProfile({
+      label: document.getElementById("voice-label").value.trim(),
+      language: document.getElementById("voice-language").value,
+      origin: voiceOrigin.value,
+      declared_authorisation: voiceAuthorisation.checked,
+      encrypt: document.getElementById("voice-encrypt").checked,
     });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      throw new Error(payload.error || t("studio.profileError", "The profile could not be created."));
-    }
     voiceStatus.textContent = t(
       "studio.profileCreated",
       "Created {label}. Record a sample when you are ready; it stays on this computer.",
@@ -10583,6 +10602,174 @@ if (document.getElementById("clone-speak")) {
     void playCloneSample();
   });
   loadCloneVoices();
+}
+
+let cloneReference = null;
+let cloneReferenceOk = false;
+
+function paintCloneCreate() {
+  const name = document.getElementById("clone-name");
+  const create = document.getElementById("clone-create");
+  if (!name || !create) {
+    return;
+  }
+  create.disabled = !(cloneReferenceOk && name.value.trim());
+}
+
+function measureReference(blob) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const Context = window.AudioContext || window.webkitAudioContext;
+        const context = new Context();
+        const audio = await context.decodeAudioData(reader.result.slice(0));
+        const data = audio.getChannelData(0);
+        let peak = 0;
+        for (let index = 0; index < data.length; index += 32) {
+          const value = Math.abs(data[index]);
+          if (value > peak) {
+            peak = value;
+          }
+        }
+        context.close();
+        resolve({ seconds: audio.duration, peak });
+      } catch (error) {
+        resolve(null);
+      }
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsArrayBuffer(blob);
+  });
+}
+
+async function stageReference(blob) {
+  const note = document.getElementById("clone-add-note");
+  const preview = document.getElementById("clone-reference");
+  cloneReference = blob;
+  cloneReferenceOk = false;
+  if (preview) {
+    preview.src = URL.createObjectURL(blob);
+    preview.hidden = false;
+  }
+  paintCloneCreate();
+  const measured = await measureReference(blob);
+  if (!note) {
+    return;
+  }
+  if (!measured) {
+    note.textContent = t("studio.uploadError", "The recording could not be read.");
+    return;
+  }
+  const seconds = measured.seconds.toFixed(1);
+  if (measured.peak < 0.02) {
+    note.textContent = t(
+      "studio.cloneStagedQuiet",
+      "The recording is very quiet. Move closer to the microphone.",
+    );
+    return;
+  }
+  if (measured.seconds < 10 || measured.seconds > 30) {
+    note.textContent = t(
+      "studio.cloneStagedSize",
+      "{seconds} s is outside the 10 to 30 s a voice takes.",
+      { seconds },
+    );
+    return;
+  }
+  note.textContent = t(
+    "studio.cloneStagedOk",
+    "The recording is ready: {seconds} s of speech.",
+    { seconds },
+  );
+  cloneReferenceOk = true;
+  paintCloneCreate();
+}
+
+async function createCloneVoice() {
+  const name = document.getElementById("clone-name");
+  const language = document.getElementById("clone-language");
+  const origin = document.getElementById("clone-origin");
+  const permission = document.getElementById("clone-permission");
+  const note = document.getElementById("clone-add-note");
+  const create = document.getElementById("clone-create");
+  if (!cloneReference) {
+    return;
+  }
+  if (origin.value === "third-party" && !permission.checked) {
+    note.textContent = t(
+      "studio.permissionError",
+      "Tick the permission box before creating a profile for someone else's voice.",
+    );
+    return;
+  }
+  create.disabled = true;
+  try {
+    const profile = await postProfile({
+      label: name.value.trim(),
+      language: language.value,
+      origin: origin.value,
+      declared_authorisation: permission.checked,
+    });
+    await postSample(profile.id, cloneReference);
+    note.textContent = t(
+      "studio.cloneVoiceReady",
+      "Created {label}. It has its reference and is ready to read.",
+      { label: profile.label },
+    );
+    cloneReference = null;
+    cloneReferenceOk = false;
+    name.value = "";
+    await loadCloning();
+    const select = document.getElementById("clone-profile");
+    if (select) {
+      select.value = profile.id;
+    }
+  } catch (failure) {
+    note.textContent = failure.message;
+    cloneReferenceOk = Boolean(cloneReference);
+    paintCloneCreate();
+  }
+}
+
+if (document.getElementById("clone-add")) {
+  const permissionRow = document.getElementById("clone-permission-row");
+  const permission = document.getElementById("clone-permission");
+  const origin = document.getElementById("clone-origin");
+  const file = document.getElementById("clone-file");
+  document.getElementById("clone-name").addEventListener("input", paintCloneCreate);
+  origin.addEventListener("change", () => {
+    const thirdParty = origin.value === "third-party";
+    permissionRow.hidden = !thirdParty;
+    permission.required = thirdParty;
+    if (!thirdParty) {
+      permission.checked = false;
+    }
+  });
+  document.getElementById("clone-record").addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    try {
+      const wav = await recordWav(button);
+      if (wav) {
+        await stageReference(wav);
+      }
+    } catch (failure) {
+      document.getElementById("clone-add-note").textContent = failure.message;
+    } finally {
+      button.textContent = t("studio.record", "Record 10 s");
+    }
+  });
+  document.getElementById("clone-upload").addEventListener("click", () => file.click());
+  file.addEventListener("change", async () => {
+    const chosen = file.files && file.files[0];
+    if (chosen) {
+      await stageReference(chosen);
+    }
+    file.value = "";
+  });
+  document.getElementById("clone-create").addEventListener("click", () => {
+    void createCloneVoice();
+  });
 }
 
 async function loadCloning() {

@@ -10,6 +10,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A voice can now be added from the Cloning tab itself: record ten seconds in the
+  page or pick a wav, see what was measured (length, and a warning when it is too
+  quiet), name it, and use it straight away. A third party's voice still needs the
+  permission box, and the recorder and the two requests are shared with the voices
+  page instead of written twice.
+
 - Voice → Cloning is now the whole cloning flow, like a studio: pick one of the
   voices you kept, hear its sample, write the script, and get the clip with a
   player and a download; the engines and their licences sit underneath, and a

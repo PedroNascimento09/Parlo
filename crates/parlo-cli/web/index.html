@@ -1517,6 +1517,42 @@ try {
           <audio id="clone-audio" controls hidden></audio>
           <a id="clone-download" class="swap" hidden href="#" download="parlo-clone.wav" data-i18n="studio.download">Download WAV</a>
 
+          <details class="studio-addvoice" id="clone-add">
+            <summary data-i18n="studio.cloneAdd">Add a voice</summary>
+            <div class="studio-form-row">
+              <label class="field" for="clone-name">
+                <span class="field-label" data-i18n="studio.name">Name for this voice</span>
+                <input id="clone-name" class="field-input" type="text" maxlength="48" data-i18n-placeholder="studio.namePlaceholder" placeholder="My voice" autocomplete="off">
+              </label>
+              <div class="field">
+                <label class="field-label" for="clone-language" data-i18n="studio.language">Speech language</label>
+                <select id="clone-language" class="field-input">
+                  <option value="pt-PT" data-i18n="studio.lang.pt">Portuguese (Portugal)</option>
+                  <option value="en" data-i18n="studio.lang.en">English</option>
+                </select>
+              </div>
+              <div class="field field-wide">
+                <label class="field-label" for="clone-origin" data-i18n="studio.origin">Whose voice is this</label>
+                <select id="clone-origin" class="field-input">
+                  <option value="own-voice" data-i18n="studio.own">My own voice</option>
+                  <option value="third-party" data-i18n="studio.third">Someone else, with their permission</option>
+                </select>
+              </div>
+              <label class="check field-wide" id="clone-permission-row" for="clone-permission" hidden>
+                <input id="clone-permission" type="checkbox">
+                <span data-i18n="studio.permission">I have this person's permission to use their voice for this purpose.</span>
+              </label>
+            </div>
+            <div class="studio-controls-actions">
+              <button id="clone-record" class="swap" type="button" data-i18n="studio.record">Record 10 s</button>
+              <button id="clone-upload" class="swap" type="button" data-i18n="studio.uploadSample">Upload a recording</button>
+              <input id="clone-file" type="file" accept=".wav,audio/wav,audio/x-wav" hidden>
+              <button id="clone-create" class="install" type="button" data-i18n="studio.create" disabled>Create the profile</button>
+            </div>
+            <p class="studio-note" id="clone-add-note" aria-live="polite"></p>
+            <audio id="clone-reference" controls hidden></audio>
+          </details>
+
           <p class="studio-note" id="clone-note" aria-live="polite"></p>
           <ul class="voice-list" id="clone-list"></ul>
         </div>
