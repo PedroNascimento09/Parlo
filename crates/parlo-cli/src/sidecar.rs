@@ -575,8 +575,13 @@ impl SidecarEngine {
                 "sidecar exited without answering".to_string(),
             ));
         }
-        serde_json::from_str(&response)
-            .map_err(|error| EngineError::Rejected(format!("invalid sidecar response: {error}")))
+        serde_json::from_str(&response).map_err(|error| {
+            let _ = self.child.kill();
+            let line: String = response.trim().chars().take(200).collect();
+            EngineError::Unavailable(format!(
+                "the engine wrote something that is not an answer ({error}): {line}"
+            ))
+        })
     }
 }
 

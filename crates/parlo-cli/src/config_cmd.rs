@@ -48,6 +48,13 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
             "--remote-token" => config.remote_token = value,
             "--remote-ca" => config.remote_ca = value,
             "--locale" => config.locale = locales::check(&value)?,
+            "--chunk" => {
+                let seconds: u32 = value
+                    .trim_end_matches('s')
+                    .parse()
+                    .map_err(|_| "the long recording block is a number of seconds".to_string())?;
+                config.chunk = crate::chunk::check(seconds)?;
+            }
             "--share-port" => {
                 config.share_port = value
                     .parse()
@@ -89,6 +96,7 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
     );
     println!("  prefers  {}", config.preferred_languages().join(", "));
     println!("  shortcut {}", config.shortcut);
+    println!("  chunk    {} s", config.chunk);
     println!("  port     {}", config.port);
     println!("  channel  {}", config.update_channel);
     if config.share {

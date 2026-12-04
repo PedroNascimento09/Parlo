@@ -124,6 +124,9 @@ const settingsAutoLanguage = document.getElementById("settings-auto-language");
 const settingsLanguages = document.getElementById("settings-languages");
 const settingsLanguagesSave = document.getElementById("settings-languages-save");
 const languageDetectNote = document.getElementById("language-detect-note");
+const settingsChunk = document.getElementById("settings-chunk");
+const settingsChunkSave = document.getElementById("settings-chunk-save");
+const chunkNote = document.getElementById("chunk-note");
 const settingsUnload = document.getElementById("settings-unload");
 const settingsManageMemory = document.getElementById("settings-manage-memory");
 const settingsCompute = document.getElementById("settings-compute");
@@ -2198,6 +2201,9 @@ function reflectSettings(values) {
   if (settingsLanguages) {
     settingsLanguages.value = (values.languages || []).join(", ");
   }
+  if (settingsChunk) {
+    settingsChunk.value = String(typeof values.chunk === "number" ? values.chunk : 10);
+  }
   settingsManageMemory.checked = values.manage_memory !== false;
   settingsUnload.value = String(typeof values.unload === "number" ? values.unload : 30);
   settingsUnload.disabled = !settingsManageMemory.checked;
@@ -2652,6 +2658,49 @@ async function saveLanguages() {
   } finally {
     settingsLanguagesSave.disabled = false;
   }
+}
+
+async function saveChunk() {
+  const seconds = Number(settingsChunk.value);
+  if (!Number.isInteger(seconds) || seconds < 0) {
+    chunkNote.textContent = t(
+      "settings.longRecordingBad",
+      "Write a number of seconds, or 0 to read the recording in one piece.",
+    );
+    return;
+  }
+  settingsChunkSave.disabled = true;
+  try {
+    const response = await fetch("/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ chunk: seconds }),
+    });
+    const detail = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(detail.error || "Parlo did not save that.");
+    }
+    reflectSettings(detail);
+    chunkNote.textContent = Number(detail.chunk) > 0
+      ? t("settings.longRecordingSaved", "Saved. Parlo reads a long recording in blocks of {seconds} seconds.", {
+          seconds: detail.chunk,
+        })
+      : t("settings.longRecordingHint", "A recording longer than this is read in blocks cut at pauses; 0 keeps it in one piece.");
+  } catch (failure) {
+    chunkNote.textContent = failure.message;
+  } finally {
+    settingsChunkSave.disabled = false;
+  }
+}
+
+if (settingsChunkSave) {
+  settingsChunkSave.addEventListener("click", () => void saveChunk());
+  settingsChunk.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      void saveChunk();
+    }
+  });
 }
 
 if (settingsLanguagesSave) {

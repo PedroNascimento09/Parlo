@@ -126,6 +126,41 @@ Reference read: `backend/services/dictation_cleanup.py`,
   `cleanup.rs` covers the floor with `off`, the island test reads the
   overlay, and the dictation route test asserts the profile in the reply.
 
+- A long recording is read in blocks, added on 4 December 2026. Past `chunk`
+  seconds of audio, `crates/parlo-cli/src/chunk.rs` cuts the recording into
+  windows and joins the texts in order; `0` keeps a recording in one piece and
+  anything above 60 s answers 400 with the limit in the sentence. A cut lands
+  in the longest quiet run of the last eight seconds of the block (frames of
+  20 ms, floor 0.006, a run of at least three frames measured at its middle),
+  and only falls back to the block length when the search finds no pause at
+  all. Joining drops a tail of three to six words that the next block wrote
+  again, so a seam never repeats itself. The reply carries `chunks` beside the
+  text.
+
+  Measured on this machine with parakeet and piper sentences, because the
+  first choice of length came from a guess and the measurement corrected it:
+  thirty seconds of continuous speech read as one block came back with 43 to
+  59 words of about 105, twenty seconds with 54 to 84, and blocks of 6, 8, 10,
+  11, 12, 13 and 14 seconds with 94 to 118 each, so the recogniser holds about
+  fifteen seconds and loses most of a longer block. The default is therefore
+  ten seconds, and a three minute Portuguese take (twenty distinct sentences
+  four times, 203 s) came back as 31 blocks with all 80 sentences in order,
+  no repeats at the seams and `language: pt`; the English take (180 s) came
+  back as 24 blocks with all 80 and `language: en`, both in about half a
+  minute of wall clock against 78 s and 561 characters for the same audio read
+  in one pass. A ten second recording still comes back as one block with
+  `chunks: 1`, and an explicit `x-parlo-language` still wins over the guess.
+
+  A language the pair cannot write is refused before the engine is touched: an
+  explicit code with no shipped pack from it to the target answers 400 with the
+  pair it could not serve, and a guess that lands on one keeps the text in the
+  language spoken with the note the missing translation already had. The
+  preferred list itself is limited to the seven languages the guess can tell
+  apart (`en, pt, es, fr, de, it, nl`), because a code it can never return was
+  saved without ever being used; an engine that answers with a line that is
+  not an answer is stopped instead of leaving the next request reading the
+  previous one's reply.
+
 ## Open questions
 
 - Whether a second dictation model may be demoted after a silent decode, and

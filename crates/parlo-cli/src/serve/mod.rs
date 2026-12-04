@@ -100,6 +100,8 @@ struct Settings {
     #[serde(default)]
     unload: Option<u32>,
     #[serde(default)]
+    chunk: Option<u32>,
+    #[serde(default)]
     manage_memory: Option<bool>,
     #[serde(default)]
     compute: Option<String>,

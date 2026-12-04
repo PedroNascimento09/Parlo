@@ -28,6 +28,26 @@ What changed: the engine trims leading and trailing silence before the encoder, 
 
 A machine under load stretches every run in a session, which is why the ruler also times the clip with trimming off. The control and the measured run share the conditions, so the percentage survives a busy laptop even when the absolute number does not.
 
+### Long blocks, 4 December 2026
+
+A long dictation is cut into blocks, and the block length is a property of the recogniser rather than of the person. Measured on this machine with the packaged cascade engine, Parakeet int8 and four threads: thirty seconds of continuous piper Portuguese, cut into fixed blocks of the length below and each block sent through `POST /dictate` with the language named, counted as words returned.
+
+| Block length | Words from 30 s of speech |
+|---|---|
+| 6 s | 113, 108 |
+| 8 s | 94, 108 |
+| 10 s | 111, 111 |
+| 11 s | 106, 118 |
+| 12 s | 102, 112 |
+| 13 s | 109, 110 |
+| 14 s | 112, 109 |
+| 20 s | 84, 54 |
+| 30 s | 43, 59 |
+
+The same audio holds about 105 words at this speaking rate, so a block past fifteen seconds loses between a third and a half of it. That is why `chunk` defaults to ten seconds and not to thirty.
+
+End to end through the same route with no language chosen: a 202.9 s Portuguese take (twenty distinct sentences, four rounds) came back in 31 blocks with all 80 sentences in order, no repeat at any seam and `language: pt`; a 180.4 s English take came back in 24 blocks with all 80 and `language: en`. Both took 27 to 34 seconds of wall clock, against 78 seconds and 561 characters of mostly repeated text for the same 307 s audio read as one pass before chunking existed.
+
 ### Whisper gain on quiet speech
 
 The island can force a 4x microphone gain (Whisper mode) for very quiet speech. On the same 5.00 s Portuguese speech clip scaled to 4% of its level (peak 0.040, RMS 0.0067), decoded once per level with the cascade engine (`CascadeEngine`, Parakeet, four threads, trimming off), the recogniser returned an empty transcript against the full-level decode's twelve-word reference (word error rate 1.0). The same clip at 4x gain (peak 0.160, hard clipped like the island) decoded to ten of twelve reference words (0.25). So at whisper level the gain is the difference between nothing and a sentence; the auto-detection stays for unforced quiet, and this does not claim human whisper results, only that the recogniser needs signal above this floor.

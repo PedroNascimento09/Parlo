@@ -606,6 +606,19 @@ result lands at the cursor, is undoable, and is honest about what was cleaned.
 
 Done:
 
+- A long recording is read in blocks, added on 4 December 2026: past `chunk`
+  seconds (ten by default, `0` for one piece, at most 60),
+  `crates/parlo-cli/src/chunk.rs` cuts the audio in the longest quiet run of
+  the last eight seconds of each block and joins the texts with a tail of
+  repeated words removed, and the reply carries `chunks`. The length came from
+  a measurement: the parakeet recogniser loses most of a block past about
+  fifteen seconds (43 to 59 words of 105 for 30 s, 54 to 84 for 20 s, 94 to 118
+  for 6 to 14 s), so ten is the default. A three minute Portuguese take of
+  twenty distinct sentences four times came back as 31 blocks with all 80
+  sentences in order and `language: pt`, the English take as 24 blocks with all
+  80 and `language: en`, and a ten second recording still comes back as one
+  block.
+
 - A dictation finds its own language, added on 4 December 2026: with
   `auto_language` on, `POST /dictate` transcribes the first ten seconds, scores
   the function words and letters of each preferred language in
@@ -693,8 +706,9 @@ carries a drop card that takes an audio or video file, dropped on it or picked
 from disk, decodes it in the page to 16 kHz mono, sends it through the same
 `/dictate` pipeline with `x-parlo-source: file`, shows the sentence in a read
 only box with a copy button, and keeps it in the history with `file` as its
-origin. One pass writes down at most ten minutes, and a longer file is refused
-with that number rather than trimmed. Verified here against the running app:
+origin. The file is read in the same blocks as a long dictation, up to thirty
+minutes of audio, and a longer one is refused with that number rather than
+trimmed. Verified here against the running app:
 `engines/tts-piper` spoke an English sentence, the file was dropped on the
 page, `O Parlow escreve a frase.` appeared in the box, the history line reads
 `mode: file`, and a source other than `dictate` or `file` answers 400. The

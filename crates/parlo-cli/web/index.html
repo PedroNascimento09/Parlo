@@ -647,6 +647,14 @@ try {
       </label>
     </div>
     <p class="settings-note" id="sounds-note" aria-live="polite"></p>
+    <div class="settings-row">
+      <label class="field" for="settings-chunk">
+        <span class="field-label" data-i18n="settings.longRecording">Long recordings</span>
+        <input id="settings-chunk" class="field-input" type="number" min="0" max="60" step="5" value="10">
+      </label>
+      <button id="settings-chunk-save" class="install" type="button" data-i18n="settings.saveLongRecording">Save</button>
+      <p class="settings-note field-wide" id="chunk-note" aria-live="polite" data-i18n="settings.longRecordingHint">A recording longer than this is read in blocks cut at pauses; 0 keeps it in one piece.</p>
+    </div>
     </section>
 
 

@@ -10,6 +10,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A long dictation is written down to its last word. Past ten seconds Parlo
+  cuts the recording in the pauses between sentences, reads each block and
+  joins them without repeating the seam, so a five minute thought is no longer
+  cut short: the recogniser reads about fifteen seconds at its best and had
+  been dropping most of anything longer. `chunk` in Settings › Dictation (or
+  `parlo config --chunk 20`) sets the block length, `0` reads a recording in
+  one piece, anything past 60 answers 400 with the limit, and the reply carries
+  `chunks`. A three minute Portuguese recording of twenty sentences four times
+  came back with all eighty in order and ten seconds of speech still read as
+  one block.
+
 - A dictation finds its own language. `auto_language` with a preferred list
   (`languages`, saved in Settings › Languages or `parlo config --languages
   pt,en --auto-language on`) makes Parlo read the first ten seconds, guess the
@@ -17,8 +28,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   Portuguese sentence lands in Portuguese while Settings still says the pair is
   English to Portuguese. The reply carries `language` and `detected`, the
   history stores the language that was used, `POST /dictate` takes
-  `x-parlo-language: auto` or a two letter code to override the saved choice
-  for one request, and a code that is not two letters answers 400.
+  `x-parlo-language: auto` or a language Parlo writes down to override the
+  saved choice for one request, and a code it cannot serve (or a pair it has no
+  model for) answers 400 with the reason instead of reaching the engine.
 
 - The recogniser has its first measured row: `python tools/corpus_run.py` reads
   the fixed six sentences of `docs/eval/corpus-v1.json` aloud through piper,
@@ -36,8 +48,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - A recording can be written down without a microphone: Home takes an audio or
   video file dropped on it or picked from disk, runs it through the same
   dictation pipeline, shows the sentence with a copy button, and keeps it in
-  the history with `file` as its origin. One pass takes up to ten minutes of
-  audio, and a longer file is refused with that number instead of being cut.
+  the history with `file` as its origin, read in the same blocks as a long
+  dictation, up to thirty minutes of audio.
 
 - Dictation speaks for itself: a short tone when the island starts listening, a
   higher one when the text has landed, and a low one when it failed, at the

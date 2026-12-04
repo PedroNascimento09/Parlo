@@ -99,6 +99,7 @@ mod tests {
             compute: "auto".to_string(),
             engine_devices: Default::default(),
             unload: 15,
+            chunk: 10,
             manage_memory: true,
             policies: Default::default(),
             switches: Default::default(),

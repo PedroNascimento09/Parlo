@@ -172,6 +172,7 @@ fn handle(
                 && requested.to.is_none()
                 && requested.write.is_none()
                 && requested.unload.is_none()
+                && requested.chunk.is_none()
                 && requested.channel.is_none()
                 && requested.share.is_none()
                 && requested.share_pin.is_none()
@@ -193,6 +194,30 @@ fn handle(
             }
             let mut config = crate::config::load();
             config.unload = minutes;
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
+        if let Some(chunk) = requested.chunk {
+            let wanted = match crate::chunk::check(chunk) {
+                Ok(value) => value,
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "400 Bad Request",
+                        &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                    )
+                    .map(|()| Flow::Serve)
+                }
+            };
+            let mut config = crate::config::load();
+            config.chunk = wanted;
             if let Err(error) = crate::config::save(&config) {
                 return respond_json(
                     stream,
@@ -509,6 +534,7 @@ fn handle(
         let only_settings = requested.engine.is_none()
             && requested.auto_language.is_none()
             && requested.languages.is_none()
+            && requested.chunk.is_none()
             && requested.stt.is_none()
             && requested.from.is_none()
             && requested.to.is_none()

@@ -19,6 +19,7 @@ mod captions;
 mod captions_cmd;
 mod captures;
 mod catalog;
+mod chunk;
 mod cleanup;
 mod clipboard;
 mod clone;

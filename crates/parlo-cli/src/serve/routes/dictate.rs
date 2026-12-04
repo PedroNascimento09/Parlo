@@ -46,6 +46,33 @@ impl Drop for PairGuard<'_> {
     }
 }
 
+fn transcribe(
+    session: &Session,
+    pcm16: &[u8],
+    target: &str,
+    seconds: u32,
+    clean: Option<&str>,
+) -> Result<(String, String, usize), String> {
+    let windows = crate::chunk::windows(pcm16, seconds);
+    if windows.len() < 2 {
+        let (text, translation) = session.write(pcm16, target, clean)?;
+        return Ok((text, translation, 1));
+    }
+    let mut texts = Vec::with_capacity(windows.len());
+    let mut translations = Vec::with_capacity(windows.len());
+    for window in &windows {
+        let (text, translation) =
+            session.write(&pcm16[window.start * 2..window.end * 2], target, clean)?;
+        texts.push(text);
+        translations.push(translation);
+    }
+    Ok((
+        crate::chunk::join(&texts),
+        crate::chunk::join(&translations),
+        windows.len(),
+    ))
+}
+
 fn detect(session: &Session, pcm16: &[u8], preferred: &[String]) -> Option<crate::language::Guess> {
     if pcm16.len() < 32_000 {
         return None;
@@ -55,9 +82,9 @@ fn detect(session: &Session, pcm16: &[u8], preferred: &[String]) -> Option<crate
     let (heard, _) = session.write(&pcm16[..end], "", None).ok()?;
     crate::language::guess(&heard, preferred)
 }
-/// A recording is written down in one go up to this much audio. A sentence
-/// per ten minutes keeps a whole meeting out of a dictation.
-const MAX_RECORDING_SECONDS: f32 = 600.0;
+/// A recording is written down in one request up to this much audio; past the
+/// chunk length it is read in blocks cut at pauses.
+const MAX_RECORDING_SECONDS: f32 = 1_800.0;
 
 pub(crate) fn within_grace(polish_ms: u64) -> bool {
     polish_ms <= POLISH_GRACE_MS
@@ -350,12 +377,15 @@ fn handle(
             .to_ascii_lowercase();
         if !wanted_language.is_empty()
             && wanted_language != "auto"
-            && !crate::config::check_language(&wanted_language)
+            && !crate::recommend::PRESENTED.contains(&wanted_language.as_str())
         {
             return respond_json(
                 stream,
                 "400 Bad Request",
-                "{\"error\":\"x-parlo-language needs auto or a two letter language code\"}",
+                &error_json(&format!(
+                    "x-parlo-language needs auto or a language Parlo writes down: {}",
+                    crate::recommend::PRESENTED.join(", ")
+                )),
             )
             .map(|()| Flow::Serve);
         }
@@ -413,7 +443,8 @@ fn handle(
         let automatic =
             wanted_language == "auto" || (wanted_language.is_empty() && stored.auto_language);
         let mut detected: Option<crate::language::Guess> = None;
-        let mut source = if !wanted_language.is_empty() && wanted_language != "auto" {
+        let explicit = !wanted_language.is_empty() && wanted_language != "auto";
+        let mut source = if explicit {
             wanted_language
         } else if automatic {
             match detect(session, &pcm16, &preferred) {
@@ -435,6 +466,22 @@ fn handle(
         } else {
             to.clone()
         };
+        let mut target = dictation_target(&write, &source, &to, stored.features.translation);
+        let mut stays_spoken = false;
+        if target != source && crate::registry::model(&format!("mt-{source}-{target}")).is_none() {
+            if explicit {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &error_json(&format!(
+                        "Parlo has no model from {source} to {target}; turn translation off for this dictation or name another language"
+                    )),
+                )
+                .map(|()| Flow::Serve);
+            }
+            stays_spoken = true;
+            target = source.clone();
+        }
         let mut switched = source != from;
         if switched {
             if let Err(error) = session.pipeline().set_languages(&source, &pair_to) {
@@ -445,9 +492,10 @@ fn handle(
                 source = from.clone();
                 switched = false;
                 detected = None;
+                target = dictation_target(&write, &source, &to, stored.features.translation);
+                stays_spoken = false;
             }
         }
-        let target = dictation_target(&write, &source, &to, stored.features.translation);
         if streamed.is_some() && target != source {
             return respond_json(
                 stream,
@@ -463,11 +511,11 @@ fn handle(
             active: switched,
         };
         let started = Instant::now();
-        let _ = stream.set_write_timeout(Some(Duration::from_secs(120)));
-        let (text, mut translation, mut note, mut written) =
+        let _ = stream.set_write_timeout(Some(Duration::from_secs(120 + seconds as u64)));
+        let (text, mut translation, mut note, mut written, chunks) =
             match streamed.as_ref().filter(|_| target == source) {
                 Some(request) => match session.clean_text(request.text.trim(), clean.as_deref()) {
-                    Ok(edited) => (edited, String::new(), String::new(), target.clone()),
+                    Ok(edited) => (edited, String::new(), String::new(), target.clone(), 1),
                     Err(error) => {
                         return respond_json(
                             stream,
@@ -477,16 +525,31 @@ fn handle(
                         .map(|()| Flow::Serve);
                     }
                 },
-                None => match session.write(&pcm16, &target, clean.as_deref()) {
-                    Ok((text, translation)) => (text, translation, String::new(), target.clone()),
+                None => match transcribe(
+                    session,
+                    &pcm16,
+                    &target,
+                    stored.chunk,
+                    clean.as_deref(),
+                ) {
+                    Ok((text, translation, chunks)) => {
+                        (text, translation, String::new(), target.clone(), chunks)
+                    }
                     Err(error) if target != source && error.contains("no translation model") => {
-                        match session.write(&pcm16, &source, clean.as_deref()) {
-                            Ok((text, translation)) => (
+                        match transcribe(
+                            session,
+                            &pcm16,
+                            &source,
+                            stored.chunk,
+                            clean.as_deref(),
+                        ) {
+                            Ok((text, translation, chunks)) => (
                                 text,
                                 translation,
                                 "The translation model is missing, so the sentence stayed in the language spoken."
                                     .to_string(),
                                 source.clone(),
+                                chunks,
                             ),
                             Err(error) => {
                                 return respond_json(
@@ -509,6 +572,11 @@ fn handle(
                 },
             };
         let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
+        if stays_spoken {
+            note =
+                "The translation model is missing, so the sentence stayed in the language spoken."
+                    .to_string();
+        }
         if written != source && translation.trim().is_empty() && !text.trim().is_empty() {
             note =
                 "The translation was unavailable, so the sentence stayed in the language spoken."
@@ -575,7 +643,7 @@ fn handle(
             None => "null".to_string(),
         };
         let body = format!(
-            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared},\"capture\":\"{}\",\"profile\":{tuned},\"language\":\"{}\",\"detected\":{detected_json}}}",
+            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared},\"capture\":\"{}\",\"profile\":{tuned},\"language\":\"{}\",\"detected\":{detected_json},\"chunks\":{chunks}}}",
             json_string(&text),
             json_string(&translation),
             started.elapsed().as_millis(),

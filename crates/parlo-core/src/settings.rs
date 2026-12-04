@@ -61,6 +61,9 @@ pub struct Config {
     pub compute: String,
     pub engine_devices: BTreeMap<String, String>,
     pub unload: u32,
+    /// Seconds of one block in a long recording; 0 keeps it in one piece.
+    #[serde(default = "default_chunk")]
+    pub chunk: u32,
     pub manage_memory: bool,
     pub policies: BTreeMap<String, u32>,
     #[serde(default)]
@@ -221,6 +224,7 @@ impl Default for Config {
             compute: "auto".to_string(),
             engine_devices: BTreeMap::new(),
             unload: 30,
+            chunk: default_chunk(),
             manage_memory: true,
             policies: BTreeMap::new(),
             switches: BTreeMap::new(),
@@ -230,6 +234,10 @@ impl Default for Config {
             features: Features::default(),
         }
     }
+}
+
+fn default_chunk() -> u32 {
+    10
 }
 
 impl Config {

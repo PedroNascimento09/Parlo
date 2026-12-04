@@ -87,6 +87,7 @@ const LETTERS: &[(&str, &[char])] = &[
 ];
 
 pub const MOST: usize = 8;
+pub const KNOWN: [&str; 7] = ["en", "pt", "es", "fr", "de", "it", "nl"];
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Guess {
@@ -157,6 +158,12 @@ pub fn check_list(codes: &[String]) -> Result<Vec<String>, String> {
         if !crate::config::check_language(&code) {
             return Err(format!(
                 "\"{code}\" is not a language; write two letter codes such as pt, en or es"
+            ));
+        }
+        if !KNOWN.contains(&code.as_str()) {
+            return Err(format!(
+                "Parlo tells {known} apart; a guess can never be {code}",
+                known = KNOWN.join(", ")
             ));
         }
         if !kept.contains(&code) {
