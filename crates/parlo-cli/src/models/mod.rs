@@ -51,9 +51,32 @@ pub fn unit_of(id: &str) -> Option<&'static str> {
 }
 
 pub fn cascade_dir() -> PathBuf {
-    env::var("PARLO_CASCADE_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("engines/cascade"))
+    if let Ok(configured) = env::var("PARLO_CASCADE_DIR") {
+        return PathBuf::from(configured);
+    }
+    let relative = Path::new("engines").join("cascade");
+    locate(&relative, env::current_exe().ok().as_deref()).unwrap_or(relative)
+}
+
+/// The engine folder this program belongs to, found without trusting the
+/// folder the program happens to be started from: a copy carried on a stick and
+/// launched from anywhere still sees the engines shipped beside it.
+fn locate(relative: &Path, exe: Option<&Path>) -> Option<PathBuf> {
+    let usable = |dir: &Path| {
+        dir.join("parlo_cascade").is_dir() && dir.join("scripts").join("setup_models.py").is_file()
+    };
+    if usable(relative) {
+        return Some(fs::canonicalize(relative).unwrap_or_else(|_| {
+            std::path::absolute(relative).unwrap_or_else(|_| relative.to_path_buf())
+        }));
+    }
+    for ancestor in exe?.ancestors().skip(1) {
+        let candidate = ancestor.join(relative);
+        if usable(&candidate) {
+            return Some(candidate);
+        }
+    }
+    None
 }
 
 /// The bytes the installer last reported, read from the file it keeps beside
@@ -71,11 +94,19 @@ pub fn models_root() -> PathBuf {
     if !configured.trim().is_empty() {
         return PathBuf::from(configured);
     }
+    let fresh = || crate::config::data_root().join("models");
+    let portable = env::current_exe()
+        .ok()
+        .and_then(|exe| parlo_core::settings::portable_root(&exe))
+        .is_some();
+    if portable {
+        return fresh();
+    }
     let checkout = cascade_dir().join("models");
     if checkout.is_dir() {
         return std::path::absolute(&checkout).unwrap_or(checkout);
     }
-    crate::config::data_root().join("models")
+    fresh()
 }
 
 fn size(directory: &Path, files: &[&str]) -> (bool, u64) {

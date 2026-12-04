@@ -1,6 +1,6 @@
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 use parlo_core::gain::{normalize, peak as peak_amplitude};
@@ -331,8 +331,8 @@ pub(crate) fn set_direction(from: &str, to: &str) -> Result<(), String> {
 pub(crate) fn build_engine(name: &str) -> Result<Box<dyn Engine>, String> {
     match name {
         "echo" => Ok(Box::new(EchoEngine::new("echo", ENGINE_LATENCY_MS, 1.0))),
-        "sidecar" => spawn_sidecar("PARLO_HIBIKI_DIR", "engines/hibiki"),
-        "cascade" => spawn_sidecar("PARLO_CASCADE_DIR", "engines/cascade"),
+        "sidecar" => spawn_sidecar("PARLO_HIBIKI_DIR", Path::new("engines/hibiki")),
+        "cascade" => spawn_sidecar("PARLO_CASCADE_DIR", &crate::models::cascade_dir()),
         other => Err(format!(
             "unknown engine: {other}, expected echo, sidecar or cascade"
         )),
@@ -342,26 +342,26 @@ pub(crate) fn build_engine(name: &str) -> Result<Box<dyn Engine>, String> {
 pub(crate) fn build_offline_engine(name: &str) -> Result<Box<dyn Engine>, String> {
     match name {
         "echo" => Ok(Box::new(EchoEngine::new("echo", ENGINE_LATENCY_MS, 1.0))),
-        "sidecar" => spawn_offline_sidecar("PARLO_HIBIKI_DIR", "engines/hibiki"),
-        "cascade" => spawn_offline_sidecar("PARLO_CASCADE_DIR", "engines/cascade"),
+        "sidecar" => spawn_offline_sidecar("PARLO_HIBIKI_DIR", Path::new("engines/hibiki")),
+        "cascade" => spawn_offline_sidecar("PARLO_CASCADE_DIR", &crate::models::cascade_dir()),
         other => Err(format!(
             "unknown engine: {other}, expected echo, sidecar or cascade"
         )),
     }
 }
 
-fn spawn_offline_sidecar(variable: &str, fallback: &str) -> Result<Box<dyn Engine>, String> {
+fn spawn_offline_sidecar(variable: &str, fallback: &Path) -> Result<Box<dyn Engine>, String> {
     let dir = env::var(variable)
         .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from(fallback));
+        .unwrap_or_else(|_| fallback.to_path_buf());
     let engine = sidecar::SidecarEngine::spawn_offline(&dir).map_err(|error| error.to_string())?;
     Ok(Box::new(engine))
 }
 
-fn spawn_sidecar(variable: &str, fallback: &str) -> Result<Box<dyn Engine>, String> {
+fn spawn_sidecar(variable: &str, fallback: &Path) -> Result<Box<dyn Engine>, String> {
     let dir = env::var(variable)
         .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from(fallback));
+        .unwrap_or_else(|_| fallback.to_path_buf());
     let engine = sidecar::SidecarEngine::spawn(&dir).map_err(|error| error.to_string())?;
     Ok(Box::new(engine))
 }

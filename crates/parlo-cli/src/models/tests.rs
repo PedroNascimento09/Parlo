@@ -427,3 +427,23 @@ fn a_non_commercial_voice_needs_an_explicit_acceptance_before_it_downloads() {
     assert!(install::accept(&["voice-pt"], false).is_ok());
     assert!(install::accept(&[], false).is_ok());
 }
+
+#[test]
+fn an_engine_folder_is_found_beside_the_program_whatever_the_working_folder() {
+    let root = std::env::temp_dir().join(format!("parlo-locate-{}", std::process::id()));
+    let bundle = root.join("bundle");
+    let engine = bundle.join("engines").join("cascade");
+    std::fs::create_dir_all(engine.join("parlo_cascade")).unwrap();
+    std::fs::create_dir_all(engine.join("scripts")).unwrap();
+    std::fs::write(engine.join("scripts").join("setup_models.py"), b"").unwrap();
+    let exe = bundle.join("bin").join("parlo.exe");
+    std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+    std::fs::write(&exe, b"").unwrap();
+    let relative = std::path::Path::new("engines").join("cascade");
+    assert_eq!(locate(&relative, Some(&exe)), Some(engine.clone()));
+    let empty = root.join("empty").join("parlo.exe");
+    std::fs::create_dir_all(empty.parent().unwrap()).unwrap();
+    std::fs::write(&empty, b"").unwrap();
+    assert_eq!(locate(&relative, Some(&empty)), None);
+    let _ = std::fs::remove_dir_all(&root);
+}

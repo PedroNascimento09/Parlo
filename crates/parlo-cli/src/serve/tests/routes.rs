@@ -140,6 +140,11 @@ fn a_meeting_is_imported_asked_summarised_and_deleted() {
 
 #[test]
 fn the_vocabulary_routes_report_a_missing_engine() {
+    static ENGINE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _held = ENGINE.lock().unwrap_or_else(|error| error.into_inner());
+    let absent = std::env::temp_dir().join(format!("parlo-no-engine-{}", std::process::id()));
+    std::fs::create_dir_all(&absent).unwrap();
+    std::env::set_var("PARLO_CASCADE_DIR", &absent);
     let (port, stop) = start_server();
     for (method, path, body) in [
         ("GET", "/vocabulary", ""),
@@ -179,6 +184,8 @@ fn the_vocabulary_routes_report_a_missing_engine() {
     let imported = send(port, "POST", "/vocabulary/import", "{\"text\":\"a\\tb\"}");
     assert!(imported.starts_with("HTTP/1.1 500"), "{imported}");
     stop.store(false, std::sync::atomic::Ordering::SeqCst);
+    std::env::remove_var("PARLO_CASCADE_DIR");
+    let _ = std::fs::remove_dir_all(&absent);
 }
 
 #[test]
