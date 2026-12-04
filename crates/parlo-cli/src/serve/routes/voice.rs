@@ -3,9 +3,9 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use super::super::auth::authorised;
 use super::super::http::{error_json, header, respond_json, Stream};
 use super::super::{
-    consent_for, json_string, now_seconds, respond_audio, respond_named, synthesized_wav,
-    voice_store, wav_seconds, Flow, Session, VoiceRequest, VoiceTarget, DEFAULT_VOICE_TEXT,
-    MAX_SAMPLE_SECONDS, MIN_SAMPLE_SECONDS,
+    consent_for, json_string, now_seconds, respond_audio, respond_audio_with, respond_named,
+    synthesized_wav, voice_store, wav_seconds, Flow, Session, VoiceRequest, VoiceTarget,
+    DEFAULT_VOICE_TEXT, MAX_SAMPLE_SECONDS, MIN_SAMPLE_SECONDS,
 };
 
 pub(crate) fn route(
@@ -490,8 +490,57 @@ fn handle(
     }
 
     if method == "GET" && path == "/voice/setup" {
-        let body = serde_json::json!({ "progress": crate::models::setup_progress() }).to_string();
+        let body = serde_json::json!({
+            "progress": crate::models::setup_progress(),
+            "running": crate::models::download_running(),
+            "demo": demo_clone(),
+        })
+        .to_string();
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/voice/setup/cancel" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        return match crate::models::cancel() {
+            Ok(()) => respond_json(stream, "200 OK", "{\"canceled\":true}").map(|()| Flow::Serve),
+            Err(error) => {
+                respond_json(stream, "400 Bad Request", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
+    }
+
+    if method == "GET" && path == "/voice/takes" {
+        let body = serde_json::json!({ "takes": crate::clone_takes::list() }).to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path.starts_with("/voice/takes/") {
+        let id = path["/voice/takes/".len()..].trim();
+        return match crate::clone_takes::audio(id) {
+            Ok(bytes) => respond_audio(stream, &bytes, "").map(|()| Flow::Serve),
+            Err(error) => {
+                respond_json(stream, "404 Not Found", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
+    }
+
+    if method == "POST" && path.starts_with("/voice/takes/") {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let id = path["/voice/takes/".len()..]
+            .trim_end_matches("/delete")
+            .trim();
+        return match crate::clone_takes::delete(id) {
+            Ok(()) => respond_json(stream, "200 OK", "{\"deleted\":true}").map(|()| Flow::Serve),
+            Err(error) => {
+                respond_json(stream, "404 Not Found", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
     }
 
     if method == "POST" && path == "/voice/setup" {
@@ -573,6 +622,24 @@ fn handle(
             )
             .map(|()| Flow::Serve);
         }
+        if demo_clone() {
+            let audio = match demo_clone_audio(&request.text) {
+                Ok(audio) => audio,
+                Err(error) => {
+                    return respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                        .map(|()| Flow::Serve)
+                }
+            };
+            let take = keep_clip(
+                &profile.id,
+                &profile.label,
+                &profile.language,
+                DEMO_ENGINE_NAME,
+                &request.text,
+                &audio,
+            );
+            return respond_clip(stream, &audio, take);
+        }
         let sample = match store.sample(&profile.id) {
             Ok(sample) => sample,
             Err(error) => {
@@ -652,7 +719,17 @@ fn handle(
             .and_then(|_| std::fs::read(&out).map_err(|error| error.to_string()));
         let _ = std::fs::remove_dir_all(&folder);
         return match outcome {
-            Ok(audio) => respond_audio(stream, &audio, "").map(|()| Flow::Serve),
+            Ok(audio) => {
+                let take = keep_clip(
+                    &profile.id,
+                    &profile.label,
+                    &profile.language,
+                    cloner.engine.name,
+                    &request.text,
+                    &audio,
+                );
+                respond_clip(stream, &audio, take)
+            }
             Err(error) => respond_json(stream, "500 Internal Server Error", &error_json(&error))
                 .map(|()| Flow::Serve),
         };
@@ -701,4 +778,71 @@ fn handle(
         };
     }
     respond_json(stream, "404 Not Found", "{\"error\":\"not found\"}").map(|()| Flow::Serve)
+}
+
+/// The harness the tests drive when no weights are on this computer: the route
+/// answers with a made up clip so the takes, the player and the download can be
+/// exercised without a cloning engine. It never runs unless the environment asks
+/// for it, and the take it keeps says where it came from.
+const DEMO_ENGINE_NAME: &str = "demo";
+
+fn demo_clone() -> bool {
+    std::env::var("PARLO_CLONE_DEMO")
+        .map(|value| !value.is_empty() && value != "0")
+        .unwrap_or(false)
+}
+
+fn demo_clone_audio(text: &str) -> Result<Vec<u8>, String> {
+    let rate: u32 = 22_050;
+    let seconds = (0.4 + 0.05 * text.chars().count() as f64).clamp(0.6, 3.0);
+    let frames = (seconds * f64::from(rate)) as usize;
+    let mut pcm = Vec::with_capacity(frames * 2);
+    for index in 0..frames {
+        let moment = index as f64 / f64::from(rate);
+        let fading = 1.0 - moment / seconds;
+        let tone = (0.18 * (2.0 * std::f64::consts::PI * 180.0 * moment).sin() * fading) * 32_767.0;
+        pcm.extend_from_slice(&(tone as i16).to_le_bytes());
+    }
+    synthesized_wav(&pcm, rate)
+}
+
+fn keep_clip(
+    profile: &str,
+    label: &str,
+    language: &str,
+    engine: &str,
+    text: &str,
+    audio: &[u8],
+) -> Option<String> {
+    let created_at = now_seconds();
+    let id = crate::clone_takes::id_for(created_at, crate::clone_takes::list().len());
+    let take = crate::clone_takes::Take {
+        id: id.clone(),
+        profile: profile.to_string(),
+        label: label.to_string(),
+        language: language.to_string(),
+        engine: engine.to_string(),
+        text: text.trim().to_string(),
+        seconds: wav_seconds(audio),
+        bytes: audio.len() as u64,
+        created_at,
+    };
+    crate::clone_takes::save(&take, audio).ok().map(|()| id)
+}
+
+fn respond_clip(
+    stream: &mut dyn Stream,
+    audio: &[u8],
+    take: Option<String>,
+) -> Result<Flow, String> {
+    let extra = take
+        .map(|id| {
+            format!(
+                "X-Parlo-Take: {id}
+Access-Control-Expose-Headers: X-Parlo-Take
+"
+            )
+        })
+        .unwrap_or_default();
+    respond_audio_with(stream, audio, "", &extra).map(|()| Flow::Serve)
 }

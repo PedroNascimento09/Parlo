@@ -531,7 +531,18 @@ fn transcript_header(transcript: &str) -> String {
 }
 
 fn respond_audio(stream: &mut dyn Stream, body: &[u8], transcript: &str) -> Result<(), String> {
-    let header = transcript_header(transcript);
+    respond_audio_with(stream, body, transcript, "")
+}
+
+/// The same answer with one more header, for a clip that was kept: the page
+/// learns the take id without a second request.
+fn respond_audio_with(
+    stream: &mut dyn Stream,
+    body: &[u8],
+    transcript: &str,
+    extra: &str,
+) -> Result<(), String> {
+    let header = format!("{}{extra}", transcript_header(transcript));
     let head = format!(
         "HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nContent-Length: {}\r\n{header}Connection: close\r\n\r\n",
         body.len()

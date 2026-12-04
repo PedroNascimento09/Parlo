@@ -54,6 +54,10 @@ mod tests {
             "clone-create",
             "clone-add-note",
             "clone-reference",
+            "clone-takes",
+            "clone-setup-actions",
+            "clone-setup-cancel",
+            "clone-setup-retry",
         ] {
             assert!(
                 page.contains(&format!("id=\"{id}\"")),

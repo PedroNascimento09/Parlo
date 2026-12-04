@@ -111,9 +111,20 @@ fn requirements_of(engine: &SynthSpec) -> Option<PathBuf> {
     None
 }
 
+/// The weights mirror the tests use: with it set the packages are not touched,
+/// because the harness only exercises the download, its stop and its resume.
+fn mirror_only() -> bool {
+    std::env::var("PARLO_MODELS_SOURCE")
+        .map(|value| !value.trim().is_empty())
+        .unwrap_or(false)
+}
+
 pub fn run(plan: &Plan) -> Result<(), String> {
     for step in &plan.steps {
         match step {
+            Step::Install { what, .. } if mirror_only() => {
+                println!("{}: skipping {what}, the weights mirror is set", plan.name);
+            }
             Step::Install {
                 what,
                 program,

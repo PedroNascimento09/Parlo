@@ -189,6 +189,28 @@ fn both_translation_pairs_are_listed_and_removable() {
 }
 
 #[test]
+fn the_bytes_of_a_stopped_download_come_back_out_of_the_folder_set_aside() {
+    let root = std::env::temp_dir().join(format!("parlo-partials-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let previous = root.join("xtts.previous");
+    let path = root.join("xtts");
+    std::fs::create_dir_all(previous.join("nested")).unwrap();
+    std::fs::create_dir_all(&path).unwrap();
+    std::fs::write(previous.join("model.pth.part"), b"kept").unwrap();
+    std::fs::write(previous.join("nested").join("config.json.part"), b"also").unwrap();
+    std::fs::write(previous.join("model.pth"), b"the old install").unwrap();
+    super::carry_partials(&previous, &path);
+    assert_eq!(std::fs::read(path.join("model.pth.part")).unwrap(), b"kept");
+    assert_eq!(
+        std::fs::read(path.join("nested").join("config.json.part")).unwrap(),
+        b"also"
+    );
+    assert!(!path.join("model.pth").exists());
+    assert!(!previous.join("model.pth.part").exists());
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
 fn cancelling_without_a_download_says_so() {
     assert!(cancel().unwrap_err().contains("no download"));
 }

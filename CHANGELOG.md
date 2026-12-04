@@ -10,6 +10,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A weights download can be stopped from the Cloning tab and started again; the
+  bytes already here survive the folder being set aside, so the next attempt
+  resumes from them instead of starting over.
+- `Clips you made here` keeps the clips a clone produced, on this computer and
+  across reloads, each one with a player, a wav download and a delete.
+
 - A reference longer than the thirty seconds a profile keeps is trimmed to its
   first thirty instead of being turned away, and the tab says how much of the
   recording it kept.

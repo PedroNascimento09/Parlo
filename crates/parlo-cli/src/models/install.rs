@@ -18,15 +18,78 @@ pub fn install(units: &[&str]) -> Result<(), String> {
 /// The same download, watched: the installer prints its own progress and the
 /// caller waits for it. Only the setup of a cloning engine uses this, because a
 /// multi gigabyte download with no output looks like a hang.
+///
+/// The child is kept in the same slot the background download uses, so the stop
+/// button in Parlo reaches it, and the partial file it leaves is what the next
+/// attempt resumes from.
 pub fn install_visible(units: &[&str], accepted: bool) -> Result<(), String> {
-    let mut child = spawn(units, accepted, false)?;
-    let status = child
-        .wait()
-        .map_err(|error| format!("the download could not be watched: {error}"))?;
-    if status.success() {
-        Ok(())
-    } else {
-        Err(format!("the download stopped with {status}"))
+    let child = spawn(units, accepted, false)?;
+    let mut slot = running()
+        .lock()
+        .map_err(|_| "the download state is locked".to_string())?;
+    if slot.is_some() {
+        return Err("another download is already running".to_string());
+    }
+    *slot = Some(child);
+    drop(slot);
+    loop {
+        let outcome = {
+            let mut slot = running()
+                .lock()
+                .map_err(|_| "the download state is locked".to_string())?;
+            match slot.as_mut() {
+                None => Some(Err("the download was stopped".to_string())),
+                Some(child) => match child.try_wait() {
+                    Ok(Some(status)) => {
+                        *slot = None;
+                        Some(if status.success() {
+                            Ok(())
+                        } else {
+                            Err(format!("the download stopped with {status}"))
+                        })
+                    }
+                    Ok(None) => None,
+                    Err(error) => {
+                        *slot = None;
+                        Some(Err(format!("the download could not be watched: {error}")))
+                    }
+                },
+            }
+        };
+        if let Some(result) = outcome {
+            return result;
+        }
+        std::thread::sleep(Duration::from_millis(150));
+    }
+}
+
+/// Whether a download, background or setup, is running right now: the page asks
+/// so a stop that happened elsewhere does not leave the button on screen.
+pub fn download_running() -> bool {
+    running().lock().map(|slot| slot.is_some()).unwrap_or(false)
+}
+
+/// The bytes a stopped download left belong to the next attempt, so they come
+/// back out of the folder that was set aside: without this every retry starts
+/// from zero, which for the weights is gigabytes thrown away.
+pub(super) fn carry_partials(previous: &Path, path: &Path) {
+    let Ok(entries) = fs::read_dir(previous) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let source = entry.path();
+        if source.is_dir() {
+            carry_partials(&source, &path.join(entry.file_name()));
+            continue;
+        }
+        if source.extension().and_then(|kind| kind.to_str()) != Some("part") {
+            continue;
+        }
+        let target = path.join(entry.file_name());
+        if let Some(parent) = target.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let _ = fs::rename(&source, &target);
     }
 }
 
@@ -45,6 +108,7 @@ fn spawn(units: &[&str], accepted: bool, quiet: bool) -> Result<Child, String> {
             }
             fs::rename(&path, &previous)
                 .map_err(|error| format!("{} could not be set aside: {error}", path.display()))?;
+            carry_partials(&previous, &path);
         }
     }
     let mut command = match crate::sidecar::bundled_engine() {

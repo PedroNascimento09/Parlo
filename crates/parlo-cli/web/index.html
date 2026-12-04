@@ -1517,6 +1517,13 @@ try {
           <audio id="clone-audio" controls hidden></audio>
           <a id="clone-download" class="swap" hidden href="#" download="parlo-clone.wav" data-i18n="studio.download">Download WAV</a>
 
+          <section class="studio-takes" aria-labelledby="clone-takes-title">
+            <div class="studio-takes-head">
+              <h3 class="studio-label" id="clone-takes-title" data-i18n="studio.cloneTakes">Clips you made here</h3>
+            </div>
+            <ul class="studio-take-list" id="clone-takes"><li class="studio-empty" data-i18n="studio.cloneTakesEmpty">No clip yet. A clip you make here stays on this computer, so it is still here after a reload.</li></ul>
+          </section>
+
           <details class="studio-addvoice" id="clone-add">
             <summary data-i18n="studio.cloneAdd">Add a voice</summary>
             <div class="studio-form-row">
@@ -1555,6 +1562,10 @@ try {
           </details>
 
           <p class="studio-note" id="clone-note" aria-live="polite"></p>
+          <div class="studio-controls-actions" id="clone-setup-actions" hidden>
+            <button id="clone-setup-cancel" class="swap" type="button" data-i18n="studio.cloneCancel">Cancel the download</button>
+            <button id="clone-setup-retry" class="swap" type="button" hidden data-i18n="studio.cloneRetry">Try again</button>
+          </div>
           <ul class="voice-list" id="clone-list"></ul>
         </div>
       </section>

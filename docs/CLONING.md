@@ -134,11 +134,32 @@ where you leave it. A non commercial engine's switch is disabled until its
 licence is accepted, and answering No leaves everything as it was.
 
 While a download runs the tab shows the file and how much of it has arrived,
-read from the numbers the installer leaves in `models/.setup-progress.json`.
-`GET /voice/setup` returns the same numbers, and the downloader resumes where it
-stopped if the connection drops: it keeps the partial file, asks the server for
-the rest with a byte range, and checks the published digest before it publishes
-the weights.
+read from the numbers the installer leaves in `models/.setup-progress.json`, and
+two buttons follow it: `Cancel the download` stops the child process the weights
+are coming through, and `Try again` starts it once more. A stopped download keeps
+its partial file -- and keeps it even when the folder is set aside for the new
+attempt -- so the next try asks the server for the rest with a byte range and
+carries on from the byte it reached, checks the published digest, and only then
+publishes the weights. A transfer that ends short of the published size keeps
+what arrived instead of discarding it. `GET /voice/setup` returns `running`
+beside the numbers, so a page that was reloaded still shows the stop button while
+the download is alive and the retry once it is not.
+
+`Clips you made here` under the player is the history of the tab: every clip a
+clone produced is kept on this computer with the voice, the sentence, the engine
+and the length, newest first, and the list survives a reload. Each take plays,
+downloads as a wav, and can be deleted; the twenty newest are kept and the oldest
+falls off with its audio. The files live in `clone-takes/` inside the data
+folder, and the tab reads them from `GET /voice/takes`, `GET /voice/takes/<id>`
+and `POST /voice/takes/<id>/delete`.
+
+Two environment variables exist only for the tests, and both are described where
+they are read: `PARLO_MODELS_SOURCE` points the weights download at a local
+mirror (the packages step is skipped and the published digests are not checked,
+because the bytes are not the published ones), and `PARLO_CLONE_DEMO` answers
+`POST /voice/clone` with a made up clip so the takes, the player and the download
+can be exercised on a machine without weights. Neither changes an install that
+sets neither.
 
 The tab speaks the interface language: its words are keys, not sentences, and every
 locale the app ships carries them. `every_locale_has_every_key_and_nothing_is_empty`

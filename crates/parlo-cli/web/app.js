@@ -10254,6 +10254,10 @@ function clonePanel() {
     say: document.getElementById("clone-say-note"),
     audio: document.getElementById("clone-audio"),
     download: document.getElementById("clone-download"),
+    takes: document.getElementById("clone-takes"),
+    setupActions: document.getElementById("clone-setup-actions"),
+    cancel: document.getElementById("clone-setup-cancel"),
+    retry: document.getElementById("clone-setup-retry"),
   };
 }
 
@@ -10308,40 +10312,119 @@ function progressLine(progress) {
   return t(key, english, { file: progress.file, share, done, total });
 }
 
-async function readProgress() {
+async function readSetup() {
   try {
     const response = await fetch("/voice/setup", { cache: "no-store" });
     if (!response.ok) {
       return null;
     }
     const values = await response.json();
-    return values.progress || null;
+    return {
+      progress: values.progress || null,
+      running: Boolean(values.running),
+      demo: Boolean(values.demo),
+    };
   } catch (error) {
     return null;
   }
 }
 
-async function watchInstall() {
+// The buttons under the engines follow the download: stop while it runs, try
+// again once it is stopped, and neither once it finished.
+function paintSetupActions(running, stopped) {
+  const { setupActions, cancel, retry } = clonePanel();
+  if (!setupActions || !cancel || !retry) {
+    return;
+  }
+  setupActions.hidden = !running && !stopped;
+  cancel.hidden = !running;
+  retry.hidden = !stopped;
+}
+
+async function watchInstall(engine) {
   clearTimeout(cloneWatch);
-  const deadline = Date.now() + 45 * 60 * 1000;
+  if (engine) {
+    cloneSetupEngine = engine;
+  }
+  const started = Date.now();
+  const deadline = started + 45 * 60 * 1000;
+  let idle = 0;
+  paintSetupActions(true, false);
   const tick = async () => {
-    const progress = await readProgress();
-    const note = clonePanel().note;
-    if (note && progress && !progress.done) {
-      note.textContent = progressLine(progress);
-    }
-    if (progress && progress.done) {
-      if (note) {
+    const state = await readSetup();
+    const { note } = clonePanel();
+    if (state) {
+      cloneDemo = state.demo;
+      const progress = state.progress;
+      if (note && progress && !progress.done) {
         note.textContent = progressLine(progress);
       }
-      await loadCloning();
-      return;
+      if (progress && progress.done) {
+        if (note) {
+          note.textContent = progressLine(progress);
+        }
+        paintSetupActions(false, false);
+        await loadCloning();
+        return;
+      }
+      idle = state.running ? 0 : idle + 1;
+      if (!state.running && idle >= 2 && Date.now() - started > 4000) {
+        if (note) {
+          note.textContent = t(
+            "studio.cloneStopped",
+            "The download stopped before the weights were here. Try again picks it up from where it stopped.",
+          );
+        }
+        paintSetupActions(false, true);
+        return;
+      }
     }
     if (Date.now() < deadline) {
-      cloneWatch = setTimeout(tick, 2000);
+      cloneWatch = setTimeout(tick, 1500);
     }
   };
   cloneWatch = setTimeout(tick, 1200);
+}
+
+let cloneSetupEngine = null;
+let cloneDemo = false;
+
+async function startInstall(engine, accepted) {
+  const { note } = clonePanel();
+  try {
+    await callVoice("/voice/setup", { engine, accept_noncommercial: Boolean(accepted) });
+    if (note) {
+      note.textContent = t(
+        "studio.cloneStarting",
+        "Parlo is starting the download of {engine}.",
+        { engine },
+      );
+    }
+    watchInstall(engine);
+  } catch (failure) {
+    if (note) {
+      note.textContent = failure.message;
+    }
+  }
+}
+
+async function cancelInstall() {
+  const { note } = clonePanel();
+  try {
+    await callVoice("/voice/setup/cancel", {});
+    clearTimeout(cloneWatch);
+    if (note) {
+      note.textContent = t(
+        "studio.cloneCanceled",
+        "The download is stopped. Try again picks it up from the byte it reached.",
+      );
+    }
+    paintSetupActions(false, true);
+  } catch (failure) {
+    if (note) {
+      note.textContent = failure.message;
+    }
+  }
 }
 
 function cloneCard(engine) {
@@ -10405,21 +10488,8 @@ function cloneCard(engine) {
   install.textContent = engine.installed
     ? t("studio.cloneInstallAgain", "Install again")
     : t("studio.cloneInstall", "Install");
-  install.addEventListener("click", async () => {
-    try {
-      await callVoice("/voice/setup", {
-        engine: engine.id,
-        accept_noncommercial: Boolean(engine.accepted) || engine.commercial,
-      });
-      clonePanel().note.textContent = t(
-        "studio.cloneStarting",
-        "Parlo is starting the download of {engine}.",
-        { engine: engine.name },
-      );
-      watchInstall();
-    } catch (failure) {
-      clonePanel().note.textContent = failure.message;
-    }
+  install.addEventListener("click", () => {
+    void startInstall(engine.id, Boolean(engine.accepted) || engine.commercial);
   });
 
   item.append(head, state);
@@ -10581,7 +10651,7 @@ async function speakWithVoice() {
     return;
   }
   const chosen = profile.options[profile.selectedIndex];
-  const blocker = cloneEngineBlocker(chosen && chosen.dataset.language);
+  const blocker = cloneDemo ? null : cloneEngineBlocker(chosen && chosen.dataset.language);
   if (blocker) {
     say.textContent = t(
       "studio.cloneEngineOff",
@@ -10611,10 +10681,98 @@ async function speakWithVoice() {
     download.href = URL.createObjectURL(audio);
     download.hidden = false;
     say.textContent = t("studio.ready", "Ready to play.");
+    await loadCloneTakes();
   } catch (failure) {
     say.textContent = failure.message;
   } finally {
     speak.disabled = !profile.value;
+  }
+}
+
+function cloneTakeLine(take) {
+  const item = document.createElement("li");
+  item.className = "studio-take";
+  const title = document.createElement("span");
+  title.className = "studio-take-text";
+  title.textContent = take.text.length > 72 ? take.text.slice(0, 72).trimEnd() + "…" : take.text;
+  const meta = document.createElement("span");
+  meta.className = "voice-note";
+  const when = new Date(take.created_at * 1000).toLocaleString(
+    document.documentElement.lang || "en",
+    { dateStyle: "short", timeStyle: "short" },
+  );
+  meta.textContent =
+    take.label +
+    " · " +
+    t("studio.cloneTakeMeta", "{seconds} s · {engine} · {when}", {
+      seconds: take.seconds.toFixed(1),
+      engine: take.engine,
+      when,
+    });
+  const play = document.createElement("button");
+  play.type = "button";
+  play.className = "voice-action";
+  play.textContent = t("studio.playSample", "Play sample");
+  const url = "/voice/takes/" + encodeURIComponent(take.id);
+  play.addEventListener("click", () => {
+    const audio = new Audio(url);
+    audio.play().catch(() => {});
+  });
+  const download = document.createElement("a");
+  download.className = "studio-take-download";
+  download.href = url;
+  download.download = take.id + ".wav";
+  download.textContent = t("studio.download", "Download WAV");
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.className = "voice-action";
+  remove.textContent = t("studio.cloneTakeDelete", "Delete");
+  remove.addEventListener("click", async () => {
+    const { say } = clonePanel();
+    try {
+      await callVoice("/voice/takes/" + encodeURIComponent(take.id) + "/delete", {});
+      if (say) {
+        say.textContent = t("studio.cloneTakeGone", "The clip was deleted.");
+      }
+    } catch (failure) {
+      if (say) {
+        say.textContent = failure.message;
+      }
+    }
+    await loadCloneTakes();
+  });
+  item.append(title, meta, play, download, remove);
+  return item;
+}
+
+async function loadCloneTakes() {
+  const { takes } = clonePanel();
+  if (!takes) {
+    return;
+  }
+  try {
+    const response = await fetch("/voice/takes", { cache: "no-store" });
+    if (!response.ok) {
+      return;
+    }
+    const values = await response.json();
+    const kept = values.takes || [];
+    takes.replaceChildren();
+    if (!kept.length) {
+      const empty = document.createElement("li");
+      empty.className = "studio-empty";
+      empty.textContent = t(
+        "studio.cloneTakesEmpty",
+        "No clip yet. A clip you make here stays on this computer, so it is still here after a reload.",
+      );
+      takes.append(empty);
+      return;
+    }
+    for (const take of kept) {
+      takes.append(cloneTakeLine(take));
+    }
+  } catch (failure) {
+    return;
   }
 }
 
@@ -10626,6 +10784,16 @@ if (document.getElementById("clone-speak")) {
     void playCloneSample();
   });
   loadCloneVoices();
+  loadCloneTakes();
+}
+
+if (document.getElementById("clone-setup-cancel")) {
+  document.getElementById("clone-setup-cancel").addEventListener("click", () => {
+    void cancelInstall();
+  });
+  document.getElementById("clone-setup-retry").addEventListener("click", () => {
+    void startInstall(cloneSetupEngine, true);
+  });
 }
 
 let cloneReference = null;
@@ -10859,10 +11027,15 @@ async function loadCloning() {
     for (const engine of values.engines || []) {
       list.append(cloneCard(engine));
     }
-    const progress = await readProgress();
-    if (note && progress) {
-      note.textContent = progressLine(progress);
-      if (!progress.done) {
+    const state = await readSetup();
+    if (state) {
+      cloneDemo = state.demo;
+      const progress = state.progress;
+      if (note && progress) {
+        note.textContent = progressLine(progress);
+      }
+      paintSetupActions(state.running, false);
+      if (state.running && progress && !progress.done) {
         watchInstall();
       }
     }
@@ -10872,4 +11045,5 @@ async function loadCloning() {
     }
   }
   await loadCloneVoices();
+  await loadCloneTakes();
 }

@@ -1,5 +1,6 @@
 import argparse
 import hashlib
+import os
 import json
 import sys
 import time
@@ -367,10 +368,10 @@ def download(url: str, target: Path, sha256: str | None = None, size: int | None
                         last = now
                         progress(target, written, size)
         if size is not None and written != size:
-            part.unlink(missing_ok=True)
+            print(f"kept      {written} bytes in {part.name}, run again to resume")
             raise SystemExit(
-                f"{target.name} arrived with {written} bytes, the server published {size}; "
-                "nothing was installed, run again"
+                f"{target.name} stopped at {written} bytes of the {size} published; "
+                "nothing was installed, run again to pick up where it stopped"
             )
         verify(part, target, written, sha256, size)
         progress(target, written, size, done=True)
@@ -441,14 +442,33 @@ def install_chatterbox() -> None:
         )
 
 
+def mirrored(url: str) -> str:
+    """Where a file is fetched from: the published source, or a local mirror.
+
+    PARLO_MODELS_SOURCE exists for the tests, which need a download they can stop
+    and resume without gigabytes of weights; with it set the published digest is
+    not checked, because the bytes are not the published ones.
+    """
+    base = os.environ.get("PARLO_MODELS_SOURCE", "").strip().rstrip("/")
+    return f"{base}/{url.rsplit('/', 1)[-1]}" if base else url
+
+
 def install_xtts(accept: bool) -> None:
     if not accept:
         raise SystemExit(
             "the xtts weights are CPML: non commercial use only, and the output carries the "
             "same limit. Read https://coqui.ai/cpml and run again with --accept-non-commercial."
         )
+    from_mirror = bool(os.environ.get("PARLO_MODELS_SOURCE", "").strip())
+    if from_mirror:
+        print("the weights come from PARLO_MODELS_SOURCE, so the published digests are not checked")
     for name, digest, size in XTTS_FILES:
-        download(f"{XTTS_BASE}/{name}", MODELS / "xtts" / name, digest, size)
+        download(
+            mirrored(f"{XTTS_BASE}/{name}"),
+            MODELS / "xtts" / name,
+            None if from_mirror else digest,
+            None if from_mirror else size,
+        )
 
 
 def install_sherpa(units) -> None:

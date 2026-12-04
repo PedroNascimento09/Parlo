@@ -86,12 +86,12 @@ class DownloadTest(unittest.TestCase):
         self.assertFalse(self.target.exists())
         self.assertFalse(self.part().exists())
 
-    def test_a_wrong_size_installs_nothing(self):
+    def test_a_short_transfer_installs_nothing_and_keeps_its_bytes(self):
         with self.assertRaises(SystemExit) as raised:
             setup_models.download(self.source.as_uri(), self.target, DIGEST, len(PAYLOAD) + 1)
         self.assertIn("bytes", str(raised.exception))
         self.assertFalse(self.target.exists())
-        self.assertFalse(self.part().exists())
+        self.assertEqual(self.part().read_bytes(), PAYLOAD)
 
     def test_a_missing_source_leaves_no_half_file(self):
         with self.assertRaises(URLError):

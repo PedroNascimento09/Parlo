@@ -22,6 +22,7 @@ mod catalog;
 mod cleanup;
 mod clipboard;
 mod clone;
+mod clone_takes;
 mod commands;
 mod compare;
 mod config;

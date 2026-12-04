@@ -47,7 +47,16 @@ test("the cloning panel is written in keys, not in English", () => {
 });
 
 test("the cloning workspace binds a voice, a sample and a script", () => {
-  for (const id of ["clone-profile", "clone-sample", "clone-text", "clone-speak", "clone-download"]) {
+  for (const id of [
+    "clone-profile",
+    "clone-sample",
+    "clone-text",
+    "clone-speak",
+    "clone-download",
+    "clone-takes",
+    "clone-setup-cancel",
+    "clone-setup-retry",
+  ]) {
     assert.ok(panel.includes(`id="${id}"`), `${id} is not on the panel`);
     assert.ok(app.includes(`getElementById("${id}")`), `${id} is not read by the script`);
   }
