@@ -177,6 +177,8 @@ fn handle(
                 && requested.share.is_none()
                 && requested.share_pin.is_none()
                 && requested.share_port.is_none()
+                && requested.trailing_space.is_none()
+                && requested.submit.is_none()
                 && requested.locale.is_none();
             if only_shortcut {
                 return respond_json(stream, "200 OK", &session.as_json()).map(|()| Flow::Serve);
@@ -343,6 +345,24 @@ fn handle(
             }
             if let Some(on) = requested.always_on {
                 config.always_on = on;
+            }
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
+        if requested.trailing_space.is_some() || requested.submit.is_some() {
+            let mut config = crate::config::load();
+            if let Some(on) = requested.trailing_space {
+                config.trailing_space = on;
+            }
+            if let Some(on) = requested.submit {
+                config.submit = on;
             }
             if let Err(error) = crate::config::save(&config) {
                 return respond_json(
@@ -629,6 +649,8 @@ fn handle(
             && requested.share.is_none()
             && requested.share_pin.is_none()
             && requested.share_port.is_none()
+            && requested.trailing_space.is_none()
+            && requested.submit.is_none()
             && requested.locale.is_none();
         if only_settings {
             return respond_json(stream, "200 OK", &session.as_json()).map(|()| Flow::Serve);

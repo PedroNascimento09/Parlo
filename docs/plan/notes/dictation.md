@@ -205,9 +205,34 @@ Reference read: `backend/services/dictation_cleanup.py`,
   restart. Fifteen tests in `tests/test_vad.py` cover the span, the joining, the
   three fallbacks and a real model on silence.
 
+- The sentence can end the way the program needs, added on 4 December 2026.
+  Two switches sit under Settings › How dictation runs: `trailing_space` leaves
+  one space after the inserted text so the next sentence does not stick to it,
+  and `submit` presses Enter once the sentence has landed, which sends a chat
+  message or runs a command. They are saved from `POST /settings`, by
+  `parlo config --trailing-space on|off` and `--submit on|off`, and printed by
+  `parlo config`. `crates/parlo-cli/src/finish.rs` is the whole decision: the
+  text is trimmed of trailing whitespace, sending takes the place of the space
+  because a space before Enter is noise, and an empty dictation neither gains a
+  space nor sends. Enter is delivered by the same per-platform code that types
+  the text: `SendInput` on Windows, `xdotool key Return` on X11, `key code 36`
+  on macOS, and a refusal that says the platform has no way to press a key. A
+  password field is checked again before Enter, so a send can never fire into
+  one. The reply from `/insert` carries `sent` and, when Enter was refused, the
+  sentence that says why. Five unit tests hold the composition; the insertion
+  itself is not run here, because it writes into whatever window is in front on
+  this machine.
+
+  Why not the reference's `auto_submit_key`: the reference lets the user pick
+  between Enter and another chord. Parlo ships Enter only, and the note says so
+  rather than pretending a choice exists.
+
 ## Open questions
 
 - Whether a second dictation model may be demoted after a silent decode, and
   how to measure that without a download.
 - How to verify insertion into the three common targets on Windows from the
   suite, not only by hand.
+- Whether a second chord for `submit` earns its place; Enter covers chat boxes
+  and command lines, and the reference's list of chords is longer than the
+  cases seen here.

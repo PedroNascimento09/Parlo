@@ -73,6 +73,14 @@ pub struct Config {
     /// Keeps the microphone open and writes each utterance when it ends.
     #[serde(default)]
     pub always_on: bool,
+    /// Leaves a space after the inserted sentence, so the next one does not
+    /// stick to it.
+    #[serde(default)]
+    pub trailing_space: bool,
+    /// Presses Enter after the sentence lands, to send a chat message or run a
+    /// command.
+    #[serde(default)]
+    pub submit: bool,
     /// The version whose release notes were already shown once, empty before
     /// the first update this install saw.
     #[serde(default)]
@@ -252,6 +260,8 @@ impl Default for Config {
             vad: default_vad(),
             microphone: String::new(),
             always_on: false,
+            trailing_space: false,
+            submit: false,
             whats_new_seen: String::new(),
             engine_devices: BTreeMap::new(),
             unload: 30,

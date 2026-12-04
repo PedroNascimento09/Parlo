@@ -42,6 +42,7 @@ mod dub_jobs;
 mod engines;
 mod engines_cmd;
 mod evaluation;
+mod finish;
 mod hardware;
 mod history;
 mod inference;

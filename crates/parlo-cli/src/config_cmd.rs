@@ -27,6 +27,20 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
                     _ => return Err("always listening is either on or off".to_string()),
                 }
             }
+            "--trailing-space" => {
+                config.trailing_space = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("the trailing space is either on or off".to_string()),
+                }
+            }
+            "--submit" => {
+                config.submit = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("sending after dictation is either on or off".to_string()),
+                }
+            }
             "--write" => {
                 if value.is_empty() || value == "off" {
                     config.write.clear();
@@ -126,6 +140,11 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
         println!("  mic      {}", config.microphone);
     }
     println!("  always   {}", if config.always_on { "on" } else { "off" });
+    println!(
+        "  space    {}",
+        if config.trailing_space { "on" } else { "off" }
+    );
+    println!("  send     {}", if config.submit { "on" } else { "off" });
     if config.write.is_empty() {
         println!("  write    off");
     } else {

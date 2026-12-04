@@ -455,6 +455,16 @@ pub fn type_text(target: usize, text: &str) -> Result<(), String> {
 }
 
 #[cfg(windows)]
+pub fn press_enter(target: usize) -> Result<(), String> {
+    use win::*;
+    let window = target as Window;
+    if !is_front(window) {
+        return Err("the window you were writing in is not in front any more".to_string());
+    }
+    send(&[Input::enter(false), Input::enter(true)])
+}
+
+#[cfg(windows)]
 fn send(batch: &[win::Input]) -> Result<(), String> {
     let sent = unsafe {
         win::SendInput(
@@ -611,6 +621,14 @@ pub fn type_text(target: usize, text: &str) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(target_os = "linux")]
+pub fn press_enter(target: usize) -> Result<(), String> {
+    if x11::active_window()? != target {
+        return Err("the window you were writing in is not in front any more".to_string());
+    }
+    x11::key("Return")
+}
+
 #[cfg(target_os = "macos")]
 pub fn type_text(target: usize, text: &str) -> Result<(), String> {
     let app = mac::frontmost()?;
@@ -626,8 +644,18 @@ pub fn type_text(target: usize, text: &str) -> Result<(), String> {
     Ok(())
 }
 
+#[cfg(target_os = "macos")]
+pub fn press_enter(_target: usize) -> Result<(), String> {
+    mac::run("tell application \"System Events\" to key code 36").map(|_| ())
+}
+
 #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 pub fn type_text(_target: usize, _text: &str) -> Result<(), String> {
+    Err(NO_FIELD.to_string())
+}
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
+pub fn press_enter(_target: usize) -> Result<(), String> {
     Err(NO_FIELD.to_string())
 }
 

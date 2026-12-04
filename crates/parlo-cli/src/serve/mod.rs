@@ -48,6 +48,7 @@ const DUB_TIMEOUT: Duration = Duration::from_secs(3_600);
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const INDEX: &str = include_str!("../../web/index.html");
 const STYLESHEET: &str = include_str!("../../web/app.css");
+const OVERLAY: &str = include_str!("../../web/overlay.css");
 const SCRIPT: &str = include_str!("../../web/app.js");
 const LANGUAGES: &str = include_str!("../../web/languages.js");
 const ROUTES_SCRIPT: &str = include_str!("../../web/routes.js");
@@ -113,6 +114,10 @@ struct Settings {
     microphone: Option<String>,
     #[serde(default)]
     always_on: Option<bool>,
+    #[serde(default)]
+    trailing_space: Option<bool>,
+    #[serde(default)]
+    submit: Option<bool>,
     #[serde(default)]
     engine_devices: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
