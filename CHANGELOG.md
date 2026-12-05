@@ -10,6 +10,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The app wears a monochrome identity: warm off-white canvas, white surfaces, near-black ink, pills for the actions that matter, 12 and 18 px corners, a flat background instead of gradient washes, a rail that marks the open section in ink instead of blue, and motion that rises 6 px in 240 ms, lifts a card by 1 px on hover, presses a button to 97.5%, and honours `prefers-reduced-motion`. No CDN, no new font, no colour that is not in the token file.
+- A non commercial engine now asks for its licence in the app, not in a terminal. Choosing one answers 403 with `licence_required` and the exact terms, the Engines page opens a modal with the terms and two buttons, **Accept and turn it on** writes the receipt through `POST /voices/engines/licence` and selects the engine, and **Decline** or Escape cancels: nothing is accepted, the engine stays off, and the note says so.
 - An **API** section in the rail with four pages that describe and drive the
   server. **Endpoints** lists every route the server answers from the route table
   the tests hold it to, with method, path, whether a token is needed and what the
