@@ -4,6 +4,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- The app wears a neutral interface with one accent. The system font stack replaces every serif page heading (serif survives only in the Home greeting and empty-state headlines), the six pastel illustration colours are gone with their drawings and their route, and the warm off-white canvas, hairline dividers and 8px controls carry every page. The accent is now a single signal orange used for the brand dot and live states, never for a primary button; a primary action is ink on ink.
+- One sidebar instead of two. The brand, the menu search and the section list live in the rail, and a section that has pages under it grows one quieter contextual column beside it; before, both columns were painted on top of each other and the Settings title collided with the page under it.
+- Home is a feed, not a brochure. The greeting in serif, one line under it, four compact entry tiles, the recent dictations as rows with a Library link, and the readiness column with the microphone check; the illustrated "what would you like to do" cards, the "Explore Parlo" pill row and the second copy of the privacy promise are gone.
+- Dictation is a tool. The page opens with a large text area, a real microphone level strip and a Start dictating button that records from the microphone, posts the wave to `POST /dictate` and writes the words into the box; the inspector shows the installed model, the language pair and the three shortcuts, and `Esc` stops a recording.
+- Audio & Media lists its four tasks as rows with one line each instead of four illustrated cards, and keeps the ffmpeg, model and audio prerequisites as rows under the list.
 ### Removed
 
 - Home no longer repeats itself. The privacy chip under the dictation card said what the lede above it and the footer below it already say, and it took the place of the one thing that belongs there; the styles that only it used are gone with it. The old brand generator, which still painted the beige and rust marketing images, is gone too.
