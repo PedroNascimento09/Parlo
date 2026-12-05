@@ -1,0 +1,2 @@
+# Parlo Native needs no packages: it is the standard library and arithmetic.
+# Nothing is installed for it and nothing is downloaded by it.

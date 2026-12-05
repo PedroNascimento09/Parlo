@@ -10,6 +10,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A speech engine of our own. **Parlo Native** (`native`) turns letters into
+  phonemes with Portuguese and English rules, drives a glottal pulse train and
+  shaped noise through three band pass resonators tuned to each phoneme's
+  formants, and reads `voice-native-pt` or `voice-native-en` at 22050 Hz. It is
+  Apache-2.0 code in `engines/tts-native`, carries **no model weights**, needs
+  no packages, no download and no graphics card, and reports as installed on
+  every machine because the voice is the build. It is measured, not claimed:
+  `parlo eval --voice voice-native-pt` scores a mean word error rate of **1.000**
+  with an empty transcript for all six sentences, so it is a floor that always
+  speaks rather than a voice to choose. The run is committed and the number is
+  in `docs/BENCHMARKS.md`.
 - `parlo eval` measures instead of only reading. With no `--run` it reads a
   fixed corpus out loud with the voice installed here, hands every wave back to
   the recogniser, and prints the word error rate of each sentence beside the

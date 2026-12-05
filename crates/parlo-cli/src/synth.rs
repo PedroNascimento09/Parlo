@@ -1292,6 +1292,15 @@ for line in sys.stdin:
     #[test]
     fn each_engine_hands_its_sidecar_only_its_own_voices() {
         for engine in crate::registry::SYNTHESIS {
+            // A built in engine carries its voice as code: there is no file to
+            // hand over, and the model catalogue names it as built in.
+            if engine.voices.iter().all(|id| {
+                crate::registry::model(id)
+                    .map(|model| matches!(model.source, Source::Builtin))
+                    .unwrap_or(false)
+            }) {
+                continue;
+            }
             let declared: Vec<Value> =
                 serde_json::from_str(&models_with(engine, None)).expect("a list of voices");
             let ids: Vec<&str> = declared
@@ -1696,7 +1705,10 @@ class ChatterboxTTS:
             .filter(|engine| engine.speed == crate::registry::Speed::Native)
             .map(|engine| engine.id)
             .collect();
-        assert_eq!(native, vec!["piper", "sherpa", "kokoro", "cosyvoice"]);
+        assert_eq!(
+            native,
+            vec!["piper", "sherpa", "kokoro", "cosyvoice", "native"]
+        );
         let stretched: Vec<&str> = crate::registry::SYNTHESIS
             .iter()
             .filter(|engine| engine.speed == crate::registry::Speed::Stretched)

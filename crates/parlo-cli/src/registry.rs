@@ -6,6 +6,9 @@ pub enum Source {
     Preset(&'static str, &'static str),
     Translation(&'static str, &'static str),
     Speaker(&'static str),
+    /// A voice that ships inside the build itself: there is nothing to download
+    /// and nothing to licence, because the code is the voice.
+    Builtin,
 }
 
 pub struct ModelSpec {
@@ -1410,6 +1413,34 @@ pub const MODELS: &[ModelSpec] = &[
         source: Source::Translation("ru", "en"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-native-pt",
+        name: "Parlo's own Portuguese voice",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0, Parlo's own code, no model weights",
+        languages: &["pt"],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak"],
+        source: Source::Builtin,
+        default: false,
+    },
+    ModelSpec {
+        id: "voice-native-en",
+        name: "Parlo's own English voice",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0, Parlo's own code, no model weights",
+        languages: &["en"],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak"],
+        source: Source::Builtin,
+        default: false,
+    },
 ];
 
 #[cfg(test)]
@@ -1646,6 +1677,21 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         window: RefWindow::Best,
         emotion: false,
         design: true,
+        speed: Speed::Native,
+        default: false,
+    },
+    SynthSpec {
+        id: "native",
+        name: "Parlo Native",
+        licence: "Apache-2.0, Parlo's own code, no model weights",
+        commercial: true,
+        devices: CPU,
+        sidecar: "engines/tts-native",
+        protocol: 1,
+        voices: &["voice-native-pt", "voice-native-en"],
+        window: RefWindow::Best,
+        emotion: false,
+        design: false,
         speed: Speed::Native,
         default: false,
     },

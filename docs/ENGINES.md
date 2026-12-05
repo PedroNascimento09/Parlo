@@ -149,6 +149,7 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `xtts` | CPML weights and output, non commercial, MPL-2.0 runtime | [`engines/tts-xtts`](../engines/tts-xtts) |
 | `voxcpm` | Apache-2.0 weights and runtime | [`engines/tts-voxcpm`](../engines/tts-voxcpm) |
 | `cosyvoice` | Apache-2.0 weights and runtime | [`engines/tts-cosyvoice`](../engines/tts-cosyvoice) |
+| `native` | Apache-2.0, Parlo's own code, no model weights | [`engines/tts-native`](../engines/tts-native) |
 
 Two of these engines build a voice instead of borrowing one: `voxcpm`
 (VoxCPM2) reads a description in parentheses before the text, and

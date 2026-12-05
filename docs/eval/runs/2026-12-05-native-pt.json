@@ -1,0 +1,74 @@
+{
+  "conditions": "synthesized on this machine by native voice-native-pt and read back by parakeet, so every number crossed the two; the sentences are fixed text, not human speech",
+  "corpus": "parlo eval pt-br, 6 fixed sentences",
+  "mean_wer": 1.0,
+  "measurements": [
+    {
+      "audio_s": 4.180589569160998,
+      "hypothesis": "",
+      "recognition_rtf": 2.3420707625132886,
+      "recognition_s": 9.7912366,
+      "reference": "Bom dia, esta frase serve para medir a voz que a lê.",
+      "synthesis_rtf": 0.10340417131327158,
+      "synthesis_s": 0.4322904,
+      "wer": 1.0
+    },
+    {
+      "audio_s": 4.56780045351474,
+      "hypothesis": "",
+      "recognition_rtf": 0.09348506011715646,
+      "recognition_s": 0.4270211,
+      "reference": "O comboio parte às sete e meia da estação do oriente.",
+      "synthesis_rtf": 0.2651159375992851,
+      "synthesis_s": 1.2109967,
+      "wer": 1.0
+    },
+    {
+      "audio_s": 4.581814058956916,
+      "hypothesis": "",
+      "recognition_rtf": 0.113696604291837,
+      "recognition_s": 0.5209367,
+      "reference": "A chuva caiu durante toda a tarde sem parar um instante.",
+      "synthesis_rtf": 0.25158334344594124,
+      "synthesis_s": 1.1527081,
+      "wer": 1.0
+    },
+    {
+      "audio_s": 4.558956916099773,
+      "hypothesis": "",
+      "recognition_rtf": 0.0634372961452375,
+      "recognition_s": 0.2892079,
+      "reference": "Queria duas entradas para o concerto de sábado à noite.",
+      "synthesis_rtf": 0.23822754195473764,
+      "synthesis_s": 1.0860691,
+      "wer": 1.0
+    },
+    {
+      "audio_s": 3.9102947845804987,
+      "hypothesis": "",
+      "recognition_rtf": 0.08750061538818399,
+      "recognition_s": 0.3421532,
+      "reference": "O meu irmão vive numa casa branca perto do rio.",
+      "synthesis_rtf": 0.27384666859966134,
+      "synthesis_s": 1.0708212,
+      "wer": 1.0
+    },
+    {
+      "audio_s": 4.700589569160997,
+      "hypothesis": "",
+      "recognition_rtf": 0.11055168556074407,
+      "recognition_s": 0.5196581,
+      "reference": "Amanhã levanto-me cedo para apanhar o primeiro autocarro.",
+      "synthesis_rtf": 0.24248749720206855,
+      "synthesis_s": 1.1398342,
+      "wer": 1.0
+    }
+  ],
+  "recognisers": [
+    {
+      "hypothesis": "     ",
+      "id": "parakeet",
+      "reference": "Bom dia, esta frase serve para medir a voz que a lê. O comboio parte às sete e meia da estação do oriente. A chuva caiu durante toda a tarde sem parar um instante. Queria duas entradas para o concerto de sábado à noite. O meu irmão vive numa casa branca perto do rio. Amanhã levanto-me cedo para apanhar o primeiro autocarro."
+    }
+  ]
+}

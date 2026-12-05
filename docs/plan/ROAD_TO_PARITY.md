@@ -643,6 +643,14 @@ Still open in this phase:
   0.16x** once warm, with the first sentence carrying the engine start. The measurements are in
   `docs/eval/runs/2026-12-05-corpus-v2-live*.json`, one line per sentence, so a
   claim about the voice or the ear can be checked instead of believed.
+- There is a speech engine of our own, `native`, in `engines/tts-native`: rules
+  and resonance, Apache-2.0, no weights, nothing to download, two voices
+  (`voice-native-pt`, `voice-native-en`), eleven tests over its protocol. What
+  it measures is the honest part — **word error rate 1.000**, an empty
+  transcript for every sentence, so it is a floor that always speaks and not a
+  voice to choose. Closing that gap needs a model trained on recorded speech
+  with permissive data, which this project does not have yet; the harness that
+  would measure it the day it exists is `parlo eval`.
 
 The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait

@@ -156,6 +156,9 @@ pub fn status() -> Vec<Model> {
                     translation_size(&root, source, target)
                 }
                 crate::registry::Source::Speaker(file) => size(&root, &[file]),
+                // A built in voice is code in this binary: it needs no file, so
+                // it is installed on every machine that has the build.
+                crate::registry::Source::Builtin => (true, 0),
             };
             Model {
                 id: spec.id,
@@ -271,6 +274,7 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
             translation_paths(&root, source, target)
         }
         crate::registry::Source::Speaker(file) => vec![root.join(file)],
+        crate::registry::Source::Builtin => Vec::new(),
         crate::registry::Source::Whisper => {
             whisper_cache().map(|cache| vec![cache.join("models--Systran--faster-whisper-base")])?
         }

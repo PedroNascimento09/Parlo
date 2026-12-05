@@ -1070,6 +1070,31 @@ The corpus is [docs/eval/corpus-v1.json](eval/corpus-v1.json), version v1, fixed
 | MOS proxy per synthesiser | not measured | no listening panel has rated a run |
 | Drift per dubbed line | not measured | no dubbed file has been timed against its plan |
 
+### Parlo's own engine, 5 December 2026
+
+`parlo eval --voice voice-native-pt` on the same six Portuguese sentences, read
+back by the same parakeet int8 through the same cascade:
+
+| What | Result |
+|---|---|
+| Mean word error rate | **1.000** |
+| Transcript per sentence | empty, all six |
+| Synthesis | 0.09x to 0.30x of real audio |
+| The same wave twice | byte for byte the same |
+| Wave level | 0.078 root mean square of full scale, 0.82 peak |
+
+The engine in `engines/tts-native` is rules and resonance: letters to phonemes,
+a glottal pulse train and shaped noise through three band pass resonators tuned
+to the formants of each phoneme, a falling pitch and a stress on the first vowel
+of each word. The wave it produces is not silent and Parlo's own voice gate
+counts its frames as voiced, but a recogniser that hears people every day
+recovers no word from it. A synthesiser made of rules can always speak and never
+downloads anything; it is not yet a voice anyone would choose, and the empty
+transcripts are how that is known rather than argued.
+
+The run is `docs/eval/runs/2026-12-05-native-pt.json`. Nothing here measures a
+human listener's understanding, because no listening panel has heard it.
+
 ### A run without a file, 5 December 2026
 
 `parlo eval` now makes the run as well as reading it: with no `--run` it reads a fixed corpus with the voice installed here, hands every wave back to the recogniser, and writes the file `parlo eval --run` prints. `parlo eval --language pt-br --out FILE` is the whole harness, with nothing between the numbers and the reader but one command.

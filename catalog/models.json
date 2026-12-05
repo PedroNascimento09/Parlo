@@ -4067,6 +4067,40 @@
       "size_mb": 2086,
       "unit": "voice-xtts-multi",
       "category": "voice"
+    },
+    {
+      "id": "voice-native-pt",
+      "kind": "voice",
+      "version": "rules",
+      "license": "Apache-2.0, Parlo's own code, no model weights",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Written for Parlo; the code is the voice",
+      "name": "Parlo's own Portuguese voice",
+      "purpose": "Read text aloud on a machine with nothing installed",
+      "languages": [
+        "pt-BR"
+      ],
+      "size_mb": 0,
+      "unit": "voice-native-pt",
+      "category": "voice"
+    },
+    {
+      "id": "voice-native-en",
+      "kind": "voice",
+      "version": "rules",
+      "license": "Apache-2.0, Parlo's own code, no model weights",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Written for Parlo; the code is the voice",
+      "name": "Parlo's own English voice",
+      "purpose": "Read text aloud on a machine with nothing installed",
+      "languages": [
+        "en-US"
+      ],
+      "size_mb": 0,
+      "unit": "voice-native-en",
+      "category": "voice"
     }
   ]
 }
