@@ -77,10 +77,6 @@ fn handle(
     body: &[u8],
     session: &Session,
 ) -> Result<Flow, String> {
-    if !authorised(headers, token) {
-        return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
-            .map(|()| Flow::Serve);
-    }
     if ask.method == "GET" && ask.path == "/v1/voices" {
         let payload = serde_json::json!({ "voices": voices() });
         return respond_json(stream, "200 OK", &payload.to_string()).map(|()| Flow::Serve);
@@ -103,6 +99,10 @@ fn handle(
             "{\"error\":\"ask with POST\"}",
         )
         .map(|()| Flow::Serve);
+    }
+    if !authorised(headers, token) {
+        return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+            .map(|()| Flow::Serve);
     }
     let voice_id = ask
         .path
