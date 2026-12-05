@@ -146,6 +146,15 @@ given, or the file name, and the answer is the story with its ids ready to
 render. A PDF, EPUB or Word file is a `400` that says which reader is missing,
 and a manuscript with no text is refused rather than saved empty.
 
+## GET /engines
+
+Every speech engine this build carries, with `resident` (a process is up now),
+`declared` (voices it announced), `installed` (voice models on disk), `speed`
+(`native`, `stretched` or `unsupported`), `emotion` and `detail`, which is the
+sentence that says what is missing when the engine is not ready. An engine that
+sits idle is closed by its own adapter after a quiet period, so `resident` is a
+fact about this moment and not a promise.
+
 ## GET /mcp/tools
 
 The MCP tools as a plain JSON list, for a client that only wants to browse them

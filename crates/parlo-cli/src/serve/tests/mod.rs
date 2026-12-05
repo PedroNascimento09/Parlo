@@ -348,6 +348,7 @@ const ROUTES: &[(&str, &str, bool)] = &[
     ("POST", "/stories", true),
     ("GET", "/stories/voices", true),
     ("GET", "/v1/models", false),
+    ("GET", "/engines", false),
     ("GET", "/v1/voices", false),
     ("GET", "/mcp/tools", true),
     ("GET", "/projects", true),

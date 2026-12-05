@@ -38,6 +38,30 @@ pub(crate) fn route(
         return Some(respond_json(stream, "200 OK", &body).map(|()| Flow::Serve));
     }
 
+    if method == "GET" && path == "/engines" {
+        // Which engines are up right now, what they declared and what is
+        // missing, so a client can show residency instead of guessing.
+        let mut engines = Vec::new();
+        for spec in crate::registry::SYNTHESIS {
+            let status = crate::synth::status_of(spec);
+            engines.push(serde_json::json!({
+                "id": spec.id,
+                "name": spec.name,
+                "speed": match spec.speed {
+                    crate::registry::Speed::Native => "native",
+                    crate::registry::Speed::Stretched => "stretched",
+                    crate::registry::Speed::Unsupported => "unsupported",
+                },
+                "emotion": spec.emotion,
+                "resident": status.running,
+                "declared": status.declared,
+                "installed": status.installed,
+                "detail": status.detail,
+            }));
+        }
+        let payload = serde_json::json!({ "engines": engines });
+        return Some(respond_json(stream, "200 OK", &payload.to_string()).map(|()| Flow::Serve));
+    }
     if method == "GET" && path == "/models" {
         let lifecycle = session.lifecycle_snapshot();
         let pair = {
