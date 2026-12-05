@@ -29,9 +29,16 @@ const voicesHistoryRefresh = document.getElementById("voices-history-refresh");
 const voicesHistoryClear = document.getElementById("voices-history-clear");
 const voicesHistoryNote = document.getElementById("voices-history-note");
 
+const licenceDialog = document.getElementById("licence-dialog");
+const licenceDialogBody = document.getElementById("licence-dialog-body");
+const licenceDialogTerms = document.getElementById("licence-dialog-terms");
+const licenceDialogAccept = document.getElementById("licence-dialog-accept");
+const licenceDialogDecline = document.getElementById("licence-dialog-decline");
+
 let voicesCatalogue = { engine: null, voices: [], presets: [] };
 let voicesEngines = [];
 let voicesBusy = false;
+let pendingLicence = null;
 
 function onVoicesRoute() {
   return Boolean(ParloRoutes.parseHash(location.hash).route === "voices");
@@ -45,7 +52,9 @@ async function voicesRequest(path, options = {}) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload.error || "Parlo answered " + response.status);
+    const error = new Error(payload.error || "Parlo answered " + response.status);
+    error.payload = payload;
+    throw error;
   }
   return payload;
 }
@@ -153,9 +162,10 @@ function renderEngines(payload) {
     if (engine.selected) {
       item.append(voicesText("p", "activity-detail", "This is the engine a synthesis uses."));
     } else {
+      const waiting = !engine.commercial && !engine.accepted;
       item.append(
         voicesButton(
-          "Use this engine",
+          waiting ? "Read the licence" : "Use this engine",
           () => chooseEngine(engine.id),
           { className: "swap", disabled: voicesBusy },
         ),
@@ -202,9 +212,61 @@ async function chooseEngine(id) {
       await loadHistory();
     }
   } catch (error) {
-    voicesNote(voicesEnginesNote, error.message, "error");
+    if (error.payload && error.payload.licence_required) {
+      openLicence(error.payload);
+      voicesNote(voicesEnginesNote, "Waiting for the licence decision.", "loading");
+    } else {
+      voicesNote(voicesEnginesNote, error.message, "error");
+    }
   } finally {
     voicesBusy = false;
+  }
+}
+
+function openLicence(payload) {
+  pendingLicence = payload;
+  if (!licenceDialog) {
+    return;
+  }
+  licenceDialogBody.textContent =
+    payload.name + " is non commercial. Its licence is written below; accepting records the receipt on this machine and turns the engine on.";
+  licenceDialogTerms.textContent = payload.licence;
+  licenceDialog.showModal();
+}
+
+async function decideLicence(accept) {
+  if (!pendingLicence) {
+    return;
+  }
+  const engine = pendingLicence.engine;
+  licenceDialogAccept.disabled = true;
+  licenceDialogDecline.disabled = true;
+  try {
+    await voicesRequest("/voices/engines/licence", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: engine, accept }),
+    });
+    licenceDialog.close();
+    pendingLicence = null;
+    if (accept) {
+      voicesNote(voicesEnginesNote, "Licence accepted. Turning " + engine + " on.", "done");
+      await chooseEngine(engine);
+    } else {
+      voicesNote(
+        voicesEnginesNote,
+        "Cancelled: the licence was not accepted and " + engine + " stays off.",
+        "empty",
+      );
+      await loadEngines();
+    }
+  } catch (error) {
+    voicesNote(voicesEnginesNote, error.message, "error");
+    licenceDialog.close();
+    pendingLicence = null;
+  } finally {
+    licenceDialogAccept.disabled = false;
+    licenceDialogDecline.disabled = false;
   }
 }
 
@@ -452,6 +514,13 @@ async function clearHistory() {
     voicesNote(voicesHistoryNote, error.message, "error");
   }
 }
+
+licenceDialogAccept.addEventListener("click", () => decideLicence(true));
+licenceDialogDecline.addEventListener("click", () => decideLicence(false));
+licenceDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  decideLicence(false);
+});
 
 voicesEnginesRefresh.addEventListener("click", loadEngines);
 voicesEnginesFilter.addEventListener("input", () => renderEngines({ engines: voicesEngines, selected: voicesCatalogue.engine ? voicesCatalogue.engine.id : "" }));

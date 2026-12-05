@@ -118,6 +118,7 @@ test("every voices control is read by the script that makes it work", () => {
   for (const call of [
     'voicesRequest("/voices/engines")',
     'voicesRequest("/voices/engines/select"',
+    'voicesRequest("/voices/engines/licence"',
     'voicesRequest("/voices/catalogue")',
     'voicesRequest("/voices/presets"',
     'voicesRequest("/voices/presets/delete"',
@@ -135,6 +136,7 @@ test("the routes the voices pages call are the routes the server answers", () =>
   for (const path of [
     "/voices/engines",
     "/voices/engines/select",
+    "/voices/engines/licence",
     "/voices/catalogue",
     "/voices/presets",
     "/voices/presets/delete",
@@ -170,6 +172,39 @@ test("each state has a style and the section only asks when it is open", () => {
   assert.ok(
     script.includes("ParloRoutes.parseHash(location.hash).voicesTab"),
     "the section does not load itself when it is opened by a link",
+  );
+});
+
+test("a gated engine asks for its licence in a dialog that can cancel it", () => {
+  for (const id of [
+    "licence-dialog",
+    "licence-dialog-title",
+    "licence-dialog-body",
+    "licence-dialog-terms",
+    "licence-dialog-accept",
+    "licence-dialog-decline",
+  ]) {
+    assert.ok(index.includes(`id="${id}"`), `${id} is missing from the dialog`);
+  }
+  assert.ok(index.includes("<dialog"), "the licence is not a dialog");
+  assert.ok(index.includes('class="licence-dialog"'), "the dialog has no class to style it");
+  assert.ok(script.includes("showModal()"), "the dialog never opens as a modal");
+  assert.ok(script.includes('licence_required'), "a refusal is not recognised");
+  assert.ok(script.includes("decideLicence(true)"), "accepting is not wired");
+  assert.ok(script.includes("decideLicence(false)"), "declining is not wired");
+  assert.ok(
+    script.includes('\"cancel\", (event) => {'),
+    "Escape does not cancel the decision",
+  );
+  assert.ok(
+    script.includes("the licence was not accepted and "),
+    "declining does not say what happened",
+  );
+  assert.ok(css.includes(".licence-dialog"), "the dialog has no style");
+  assert.ok(css.includes("dialog::backdrop"), "the dialog has no backdrop");
+  assert.ok(
+    routes.includes("licence_required"),
+    "the server never asks for a licence decision",
   );
 });
 

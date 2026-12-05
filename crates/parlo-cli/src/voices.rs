@@ -103,6 +103,9 @@ pub fn engines() -> Value {
                 "languages": spec.languages(),
                 "voices": spec.voices,
                 "commercial": spec.commercial,
+                "accepted": crate::licence::accepted(spec),
+                "licence_text": crate::licence::licence_text(spec),
+                "switched_on": crate::licence::switch_on(spec.id),
                 "cloning": crate::registry::flag_for(spec.id).is_some(),
                 "design": spec.design,
                 "running": status.running,
@@ -117,6 +120,36 @@ pub fn engines() -> Value {
         "selected": chosen,
         "count": rows.len(),
     })
+}
+
+/// The receipt the app writes when a person accepts a non commercial engine.
+/// Accepting also turns the engine on, because the switch is the thing the
+/// licence gates and a second hidden step would leave it looking broken.
+pub fn accept_licence(id: &str) -> Result<Value, String> {
+    let Some(spec) = crate::registry::engine(id.trim()) else {
+        return Err(format!(
+            "this build has no {id} speech engine; it offers {}",
+            ids()
+        ));
+    };
+    if spec.commercial {
+        return Ok(json!({
+            "accepted": true,
+            "already": true,
+            "licence": spec.licence,
+        }));
+    }
+    let receipt = crate::licence::accept(spec)?;
+    if crate::registry::flag_for(spec.id).is_some() {
+        crate::licence::turn(spec.id, true)?;
+    }
+    Ok(json!({
+        "accepted": true,
+        "already": false,
+        "licence": spec.licence,
+        "accepted_at": receipt.map(|receipt| receipt.accepted_at),
+        "switched_on": crate::licence::switch_on(spec.id),
+    }))
 }
 
 pub fn catalogue() -> Value {

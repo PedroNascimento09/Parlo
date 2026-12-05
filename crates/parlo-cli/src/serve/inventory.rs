@@ -190,6 +190,7 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/api.js", false),
     ("GET", "/voices/engines", true),
     ("POST", "/voices/engines/select", true),
+    ("POST", "/voices/engines/licence", true),
     ("GET", "/voices/catalogue", true),
     ("GET", "/voices/presets", true),
     ("POST", "/voices/presets", true),

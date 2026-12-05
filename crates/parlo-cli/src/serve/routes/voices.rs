@@ -9,6 +9,12 @@ struct Engine {
 }
 
 #[derive(serde::Deserialize)]
+struct Licence {
+    id: String,
+    accept: bool,
+}
+
+#[derive(serde::Deserialize)]
 struct Preset {
     name: String,
     voice: String,
@@ -73,13 +79,48 @@ fn handle(
     match (method, path) {
         ("GET", "/voices/engines") => ok(stream, &voices::engines()),
         ("POST", "/voices/engines/select") => match read::<Engine>(body) {
-            Ok(engine) => match voices::select(&engine.id) {
-                Ok(spec) => ok(
+            Ok(engine) => match crate::registry::engine(engine.id.trim()) {
+                None => bad(
                     stream,
-                    &serde_json::json!({ "selected": spec.id, "name": spec.name }),
+                    "404 Not Found",
+                    &format!("this build has no {} speech engine", engine.id),
                 ),
+                Some(spec) if !crate::licence::accepted(spec) => respond_json(
+                    stream,
+                    "403 Forbidden",
+                    &serde_json::json!({
+                        "error": format!(
+                            "{} asks for its licence to be accepted before it reads: {}",
+                            spec.name,
+                            crate::licence::licence_text(spec)
+                        ),
+                        "licence_required": true,
+                        "engine": spec.id,
+                        "name": spec.name,
+                        "licence": crate::licence::licence_text(spec),
+                    })
+                    .to_string(),
+                )
+                .map(|()| Flow::Serve),
+                Some(_) => match voices::select(&engine.id) {
+                    Ok(spec) => ok(
+                        stream,
+                        &serde_json::json!({ "selected": spec.id, "name": spec.name }),
+                    ),
+                    Err(error) => bad(stream, "404 Not Found", &error),
+                },
+            },
+            Err(error) => bad(stream, "400 Bad Request", &error),
+        },
+        ("POST", "/voices/engines/licence") => match read::<Licence>(body) {
+            Ok(request) if request.accept => match voices::accept_licence(&request.id) {
+                Ok(value) => ok(stream, &value),
                 Err(error) => bad(stream, "404 Not Found", &error),
             },
+            Ok(request) => ok(
+                stream,
+                &serde_json::json!({ "accepted": false, "cancelled": true, "engine": request.id }),
+            ),
             Err(error) => bad(stream, "400 Bad Request", &error),
         },
         ("GET", "/voices/catalogue") => ok(stream, &voices::catalogue()),

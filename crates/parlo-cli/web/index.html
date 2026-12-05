@@ -2227,6 +2227,16 @@ try {
 
 </div>
 </div>
+<dialog id="licence-dialog" class="licence-dialog" aria-labelledby="licence-dialog-title">
+  <h2 id="licence-dialog-title">This engine asks for its licence first</h2>
+  <p id="licence-dialog-body"></p>
+  <code id="licence-dialog-terms"></code>
+  <p class="settings-note">Accepting keeps the receipt on this machine and turns the engine on. Declining cancels: nothing is accepted and the engine stays off.</p>
+  <div class="licence-dialog-actions">
+    <button id="licence-dialog-decline" class="swap" type="button">Decline</button>
+    <button id="licence-dialog-accept" class="install" type="button">Accept and turn it on</button>
+  </div>
+</dialog>
 <script src="/languages.js"></script>
 <script src="/routes.js"></script>
 <script src="/app.js"></script>

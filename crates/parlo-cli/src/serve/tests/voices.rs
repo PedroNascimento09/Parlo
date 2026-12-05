@@ -54,6 +54,40 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
         .unwrap()
         .contains("no nope speech engine"));
 
+    let gated = crate::registry::SYNTHESIS
+        .iter()
+        .find(|spec| !spec.commercial && !crate::licence::accepted(spec))
+        .map(|spec| spec.id);
+    if let Some(gated) = gated {
+        let refused = send(
+            port,
+            "POST",
+            "/voices/engines/select",
+            &format!("{{\"id\":\"{gated}\"}}"),
+        );
+        assert!(status(&refused).contains("403"), "{refused}");
+        let refused = body_json(&refused);
+        assert_eq!(refused["licence_required"], true);
+        assert_eq!(refused["engine"], gated);
+        assert!(!refused["licence"].as_str().unwrap().is_empty());
+        let declined = send(
+            port,
+            "POST",
+            "/voices/engines/licence",
+            &format!("{{\"id\":\"{gated}\",\"accept\":false}}"),
+        );
+        assert!(status(&declined).contains("200"), "{declined}");
+        assert_eq!(body_json(&declined)["accepted"], false);
+        assert_eq!(body_json(&declined)["cancelled"], true);
+    }
+    let no_licence = send(
+        port,
+        "POST",
+        "/voices/engines/licence",
+        "{\"id\":\"nope\",\"accept\":true}",
+    );
+    assert!(status(&no_licence).contains("404"), "{no_licence}");
+
     let catalogue = body_json(&send(port, "GET", "/voices/catalogue", ""));
     assert_eq!(catalogue["engine"]["id"], "sapi");
     assert_eq!(catalogue["voices"][0]["id"], "voice-sapi-pt");
