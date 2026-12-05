@@ -127,9 +127,10 @@ class Engine:
         with cancel_lock:
             return request_id in self.cancelled
 
-    def speak(self, request_id: int, text: str, voice: str, pace: float):
+    def speak(self, request_id: int, text: str, voice: str, pace: float | None):
         model = self.load(voice)
-        if pace == 1.0:
+        # No pace is the engine's own, not a request to build a speed config.
+        if pace is None or pace == 1.0:
             frames = model.synthesize(text)
         else:
             from piper import SynthesisConfig

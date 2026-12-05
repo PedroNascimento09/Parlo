@@ -69,7 +69,7 @@ class SpeakTest(unittest.TestCase):
         self.assertEqual(rate, 24000)
         self.assertEqual(voice.syn_configs, [None])
 
-    def test_speed_builds_a_piper_synthesis_config(self):
+    def test_a_pace_becomes_the_inverse_length_scale_piper_reads(self):
         class SynthesisConfig:
             def __init__(self, **values):
                 self.values = values
@@ -80,7 +80,20 @@ class SpeakTest(unittest.TestCase):
         with mock.patch.dict(sys.modules, {"piper": piper}):
             audio, _ = engine_for(voice).speak(1, "Bom dia.", "voice", 0.8)
         self.assertEqual(audio, b"\x01\x00")
-        self.assertEqual(voice.syn_configs[0].values, {"length_scale": 0.8})
+        # A pace is a speed factor: 0.8 is slower, so Piper's length scale grows.
+        self.assertAlmostEqual(voice.syn_configs[0].values["length_scale"], 1.25)
+
+    def test_a_request_without_a_pace_leaves_the_voice_alone(self):
+        class SynthesisConfig:
+            def __init__(self, **values):
+                self.values = values
+
+        voice = Voice([Chunk(b"\x01\x00", 22050)])
+        piper = fake_piper(voice)
+        piper.SynthesisConfig = SynthesisConfig
+        with mock.patch.dict(sys.modules, {"piper": piper}):
+            engine_for(voice).speak(1, "Bom dia.", "voice", None)
+        self.assertEqual(voice.syn_configs, [None])
 
     def test_an_unknown_voice_is_refused_by_name(self):
         engine = engine_for(Voice([]))
