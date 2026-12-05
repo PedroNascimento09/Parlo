@@ -43,6 +43,36 @@ fn handle(
         let body = serde_json::json!({ "voices": story::voices() }).to_string();
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }
+    if method == "POST" && path == "/stories/import" {
+        let request: serde_json::Value = match serde_json::from_slice(body) {
+            Ok(value) => value,
+            Err(error) => {
+                return failure(
+                    stream,
+                    "400 Bad Request",
+                    &format!("this is not JSON: {error}"),
+                )
+            }
+        };
+        let Some(file) = request.get("path").and_then(|value| value.as_str()) else {
+            return failure(stream, "400 Bad Request", "an import needs a path");
+        };
+        let title = request.get("title").and_then(|value| value.as_str());
+        let author = request.get("author").and_then(|value| value.as_str());
+        let language = request
+            .get("language")
+            .and_then(|value| value.as_str())
+            .unwrap_or("pt");
+        return match crate::story::import(std::path::Path::new(file), title, author, language) {
+            Ok(story) => respond_json(
+                stream,
+                "201 Created",
+                &serde_json::to_string(&story).unwrap_or_default(),
+            )
+            .map(|()| Flow::Serve),
+            Err(error) => failure(stream, "400 Bad Request", &error),
+        };
+    }
     if method == "POST" && path == "/stories" {
         let request = match serde_json::from_slice(body) {
             Ok(request) => request,

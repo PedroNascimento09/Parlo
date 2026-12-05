@@ -344,6 +344,151 @@ fn normalize(draft: Draft) -> Result<Story, String> {
     })
 }
 
+/// The words a chapter starts with, so a manuscript becomes chapters without a
+/// human cutting it by hand: a markdown heading, the word chapter or chapter in
+/// Portuguese followed by something, or a line that is only a number.
+fn chapter_heading(line: &str) -> Option<String> {
+    let trimmed = line.trim();
+    if let Some(rest) = trimmed.strip_prefix('#') {
+        let title = rest.trim_start_matches('#').trim();
+        if !title.is_empty() && title.chars().count() <= 80 {
+            return Some(title.to_string());
+        }
+        return None;
+    }
+    let lower = trimmed.to_lowercase();
+    for word in ["chapter", "capítulo", "capitulo", "parte"] {
+        if let Some(rest) = lower.strip_prefix(word) {
+            let rest = rest.trim_start();
+            let rest = rest.trim_start_matches(':').trim_start();
+            if !rest.is_empty() && trimmed.chars().count() <= 80 {
+                return Some(trimmed.to_string());
+            }
+        }
+    }
+    if !trimmed.is_empty()
+        && trimmed.chars().count() <= 4
+        && trimmed.chars().all(|character| character.is_ascii_digit())
+    {
+        return Some(format!("Chapter {trimmed}"));
+    }
+    None
+}
+
+fn flush_paragraph(paragraph: &mut Vec<String>, lines: &mut Vec<StoryLine>, number: &mut u32) {
+    let text = paragraph.join(" ");
+    paragraph.clear();
+    let text = text.trim();
+    if text.is_empty() {
+        return;
+    }
+    *number += 1;
+    lines.push(StoryLine {
+        id: format!("l{number}"),
+        speaker: "narrator".to_string(),
+        text: text.to_string(),
+        pace: 1.0,
+        state: PENDING.to_string(),
+        out: None,
+        seconds: 0.0,
+        start: 0.0,
+        end: 0.0,
+        error: None,
+    });
+}
+
+fn flush_chapter(
+    chapters: &mut Vec<Chapter>,
+    heading: &mut Option<String>,
+    lines: &mut Vec<StoryLine>,
+) {
+    if lines.is_empty() {
+        return;
+    }
+    let title = heading
+        .take()
+        .unwrap_or_else(|| format!("Chapter {}", chapters.len() + 1));
+    chapters.push(Chapter {
+        id: format!("ch{}", chapters.len() + 1),
+        title,
+        lines: std::mem::take(lines),
+    });
+}
+
+/// Reads a text or markdown manuscript into a story: headings become chapters,
+/// blank lines separate the paragraphs of the narrator, and everything keeps the
+/// order it was written in. A PDF, EPUB or Word file is refused by name, because
+/// this build reads plain text.
+pub fn import(
+    path: &std::path::Path,
+    title: Option<&str>,
+    author: Option<&str>,
+    language: &str,
+) -> Result<Story, String> {
+    let extension = path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    if !matches!(extension.as_str(), "txt" | "md" | "markdown" | "text") {
+        return Err(format!(
+            "a manuscript here is txt or markdown; {extension} needs a reader this build does not have"
+        ));
+    }
+    let body = fs::read_to_string(path)
+        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    let stem = path
+        .file_stem()
+        .map(|stem| stem.to_string_lossy().to_string())
+        .unwrap_or_else(|| "Untitled".to_string());
+    let mut chapters: Vec<Chapter> = Vec::new();
+    let mut heading: Option<String> = None;
+    let mut lines: Vec<StoryLine> = Vec::new();
+    let mut paragraph: Vec<String> = Vec::new();
+    let mut number = 0u32;
+    for raw in body.lines() {
+        if let Some(next) = chapter_heading(raw) {
+            flush_paragraph(&mut paragraph, &mut lines, &mut number);
+            flush_chapter(&mut chapters, &mut heading, &mut lines);
+            heading = Some(next);
+            continue;
+        }
+        if raw.trim().is_empty() {
+            flush_paragraph(&mut paragraph, &mut lines, &mut number);
+            continue;
+        }
+        paragraph.push(raw.trim().to_string());
+    }
+    flush_paragraph(&mut paragraph, &mut lines, &mut number);
+    flush_chapter(&mut chapters, &mut heading, &mut lines);
+    if chapters.is_empty() {
+        return Err("there is no text in that manuscript".to_string());
+    }
+    let engine = crate::voice::default_engine()
+        .ok_or_else(|| "no speech engine is in this build".to_string())?;
+    let choice = crate::voice::for_language(engine.id, language)?;
+    let draft = Draft {
+        title: title
+            .map(str::trim)
+            .filter(|title| !title.is_empty())
+            .unwrap_or(&stem)
+            .to_string(),
+        author: author.map(str::to_string),
+        year: None,
+        series: None,
+        comment: Some(format!("imported from {}", path.display())),
+        language: language.to_string(),
+        characters: vec![Character {
+            id: "narrator".to_string(),
+            name: "Narrator".to_string(),
+            engine: engine.id.to_string(),
+            voice: crate::voice::stem(choice.model).to_string(),
+        }],
+        chapters,
+    };
+    create(draft)
+}
+
 pub fn create(draft: Draft) -> Result<Story, String> {
     let mut story = normalize(draft)?;
     write(&mut story)?;

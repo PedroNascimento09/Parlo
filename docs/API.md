@@ -135,6 +135,17 @@ the project later says which files are `missing`, `changed` or `unreadable`. The
 name is letters, digits, spaces, dots, dashes and underscores, at most 64
 characters, so a name can never leave the projects folder.
 
+## POST /stories/import
+
+Takes `{"path", "title"?, "author"?, "language"?}` and makes a story from a plain
+text or markdown manuscript. A markdown heading, a line that starts with
+chapter, capítulo, capitulo or parte followed by something, and a line that is
+only a number each start a chapter; blank lines separate the paragraphs, which
+become lines of a narrator voice in the requested language. The title is the one
+given, or the file name, and the answer is the story with its ids ready to
+render. A PDF, EPUB or Word file is a `400` that says which reader is missing,
+and a manuscript with no text is refused rather than saved empty.
+
 ## GET /mcp/tools
 
 The MCP tools as a plain JSON list, for a client that only wants to browse them
