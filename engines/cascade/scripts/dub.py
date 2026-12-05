@@ -522,7 +522,19 @@ def render_story(args) -> int:
     return 1 if failed else 0
 
 
-def main() -> int:
+def mix_background(track, samples, lines, floor):
+    """The voice track with the original under it, lowered where a line speaks.
+
+    This is the one place the duck floor is applied, so a floor that arrives
+    from the command line, a saved run or the API takes the same path and lands
+    on the same audio.
+    """
+    envelope = ducking(len(samples), lines, floor=floor)
+    return np.clip(track + samples * BACKGROUND_GAIN * envelope, -1.0, 1.0)
+
+
+def parser() -> argparse.ArgumentParser:
+    """The command line, in one place so the flags can be covered by tests."""
     parser = argparse.ArgumentParser(description="Dub a media file offline")
     parser.add_argument("source", type=Path, nargs="?")
     parser.add_argument("--to", default="en")
@@ -544,7 +556,11 @@ def main() -> int:
     parser.add_argument("--skip")
     parser.add_argument("--work", type=Path)
     parser.add_argument("--render-lines", type=Path)
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> int:
+    args = parser().parse_args()
 
     if args.render_lines:
         return render_story(args)
@@ -569,6 +585,8 @@ def main() -> int:
         raise SystemExit(str(error)) from error
     if not 64 <= args.mp3_bitrate <= 320:
         raise SystemExit("the MP3 bitrate must be between 64 and 320")
+    if not 0.0 <= args.duck_floor <= 1.0:
+        raise SystemExit("the duck floor must be between 0 and 1")
 
     cues = load_cues(args.cues) if args.cues else None
 
@@ -681,8 +699,7 @@ def main() -> int:
             if background is not None:
                 track = np.clip(track + read_wav(background) * BACKGROUND_GAIN, -1.0, 1.0)
             else:
-                envelope = ducking(len(samples), active, floor=args.duck_floor)
-                track = np.clip(track + samples * BACKGROUND_GAIN * envelope, -1.0, 1.0)
+                track = mix_background(track, samples, active, args.duck_floor)
         write_wav(track_path, track)
         mux(ffmpeg, args.source, track_path, out, video)
         write_srt(srt, lines)

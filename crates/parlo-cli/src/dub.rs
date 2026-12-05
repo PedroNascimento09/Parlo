@@ -126,9 +126,11 @@ pub fn parse_floor(value: &str) -> Result<f64, String> {
 /// listen to both and keep the better one.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Take {
+    /// Zero is the reading the mix plays; the rest are kept beside it.
     pub number: u32,
     pub name: String,
     pub bytes: u64,
+    pub active: bool,
 }
 
 /// `<active>` without its extension, with `-take-N` on the end.
@@ -157,32 +159,45 @@ fn safe_audio_name(active: &str, directory: &Path) -> Result<PathBuf, String> {
     Ok(directory.join(active))
 }
 
-/// The takes kept beside a line, oldest first.
+/// The readings of a line: the one the mix plays first, marked active, then
+/// the takes kept beside it, oldest first.
 pub fn takes(directory: &Path, active: &str) -> Vec<Take> {
+    let mut readings: Vec<Take> = Vec::new();
+    if let Ok(data) = fs::metadata(directory.join(active)) {
+        readings.push(Take {
+            number: 0,
+            name: active.to_string(),
+            bytes: data.len(),
+            active: true,
+        });
+    }
     let Ok(entries) = fs::read_dir(directory) else {
-        return Vec::new();
+        return readings;
     };
-    let mut takes: Vec<Take> = entries
-        .flatten()
-        .filter_map(|entry| {
-            let name = entry.file_name().to_string_lossy().to_string();
-            let number = take_number(active, &name)?;
-            let bytes = entry.metadata().map(|data| data.len()).unwrap_or(0);
-            Some(Take {
-                number,
-                name,
-                bytes,
-            })
-        })
-        .collect();
-    takes.sort_by_key(|take| take.number);
-    takes
+    for entry in entries.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        let Some(number) = take_number(active, &name) else {
+            continue;
+        };
+        let bytes = entry.metadata().map(|data| data.len()).unwrap_or(0);
+        readings.push(Take {
+            number,
+            name,
+            bytes,
+            active: false,
+        });
+    }
+    readings.sort_by_key(|take| take.number);
+    readings
 }
 
 /// Puts the chosen take in the place the mix reads, and keeps the reading that
 /// was there as the next take, so both are still there afterwards.
 pub fn promote_take(directory: &Path, active: &str, chosen: u32) -> Result<Vec<Take>, String> {
     let current = safe_audio_name(active, directory)?;
+    if chosen == 0 {
+        return Err("that reading is already in the mix".to_string());
+    }
     let kept = takes(directory, active);
     let Some(take) = kept.iter().find(|take| take.number == chosen) else {
         return Err(format!("this line has no take {chosen}"));
@@ -192,7 +207,7 @@ pub fn promote_take(directory: &Path, active: &str, chosen: u32) -> Result<Vec<T
         return Err(format!("take {chosen} is missing from disk"));
     }
     if current.is_file() {
-        let next = kept.iter().map(|take| take.number).max().unwrap_or(0) + 1;
+        let next = (kept.iter().map(|take| take.number).max().unwrap_or(0) + 1).max(1);
         fs::rename(&current, directory.join(take_name(active, next)))
             .map_err(|error| format!("cannot keep the current take: {error}"))?;
     }
@@ -671,8 +686,12 @@ mod tests {
         );
         assert_eq!(
             takes.iter().map(|take| take.number).collect::<Vec<u32>>(),
-            [1, 2]
+            [0, 1, 2],
+            "the promoted reading is active and both readings stay listed"
         );
+        assert!(takes[0].active);
+        assert!(!takes[1].active);
+        assert!(!takes[2].active);
         fs::remove_dir_all(&directory).ok();
     }
 
@@ -680,7 +699,10 @@ mod tests {
     fn a_line_without_takes_keeps_the_reading_it_has() {
         let directory = scratch("no-takes");
         fs::write(directory.join("l1.wav"), b"only").unwrap();
-        assert!(takes(&directory, "l1.wav").is_empty());
+        let readings = takes(&directory, "l1.wav");
+        assert_eq!(readings.len(), 1);
+        assert_eq!(readings[0].number, 0);
+        assert!(readings[0].active);
         assert!(promote_take(&directory, "l1.wav", 1).is_err());
         assert!(promote_take(&directory, "../l1.wav", 1).is_err());
         assert_eq!(fs::read(directory.join("l1.wav")).unwrap(), b"only");

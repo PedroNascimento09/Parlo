@@ -442,3 +442,137 @@ fn tokens_are_hex_and_unique_enough() {
     assert!(token.chars().all(|character| character.is_ascii_hexdigit()));
     assert_ne!(token, new_token().unwrap());
 }
+
+fn takes_directory(name: &str) -> std::path::PathBuf {
+    let directory = std::env::temp_dir().join(format!("parlo-{name}-{}", std::process::id()));
+    std::fs::remove_dir_all(&directory).ok();
+    std::fs::create_dir_all(&directory).unwrap();
+    directory
+}
+
+fn a_line_with_three_readings(directory: &std::path::Path) -> crate::serve::dub_exports::DubFile {
+    std::fs::write(directory.join("l1.wav"), b"old!").unwrap();
+    std::fs::write(directory.join("l1-take-1.wav"), b"news!!").unwrap();
+    std::fs::write(directory.join("l1-take-2.wav"), b"x").unwrap();
+    let file = crate::serve::dub_exports::DubFile {
+        id: directory
+            .file_name()
+            .map(|name| name.to_string_lossy().to_string())
+            .unwrap_or_else(|| "takes".to_string()),
+        job_dir: directory.to_path_buf(),
+        upload: directory.join("in.mp4"),
+        dubbed: directory.join("out.mp4"),
+        srt: directory.join("out.srt"),
+        track: directory.join("track.wav"),
+        lines_dir: directory.to_path_buf(),
+        report: directory.join("report.json"),
+        cues: None,
+        name: "out.mp4".to_string(),
+        from: "pt".to_string(),
+        to: "en".to_string(),
+        timing: "natural".to_string(),
+        fastest: 1.25,
+        slowest: 0.9,
+        project_id: None,
+        keep_background: true,
+        duck_floor: Some(0.2),
+        separation: "off".to_string(),
+        separation_note: None,
+        seconds: 0.0,
+        lines: vec![crate::dub::Line {
+            id: Some("l1".to_string()),
+            file: Some("l1.wav".to_string()),
+            ..crate::dub::Line::default()
+        }],
+        exports: Vec::new(),
+    };
+    crate::serve::dub_exports::remember(file.clone());
+    file
+}
+
+/// Calls the dubbing route the way the server does, over a stream that keeps
+/// what was written, and answers the whole response.
+fn dub_route(method: &str, path: &str) -> String {
+    let token = "test-token";
+    let headers = vec![("x-parlo-token".to_string(), token.to_string())];
+    let mut stream = std::io::Cursor::new(Vec::new());
+    let called = crate::serve::routes::dub::route(method, path, &mut stream, &headers, token, &[]);
+    let called = called.unwrap_or_else(|| panic!("{method} {path} is not routed"));
+    called.unwrap_or_else(|error| panic!("{method} {path} failed: {error}"));
+    String::from_utf8_lossy(&stream.into_inner()).to_string()
+}
+
+fn body_of(response: &str) -> &str {
+    response
+        .split_once("\r\n\r\n")
+        .map(|(_, body)| body)
+        .unwrap_or_else(|| panic!("a response with no body: {response}"))
+}
+
+#[test]
+fn the_readings_of_a_line_are_listed_with_the_active_one_marked() {
+    let directory = takes_directory("takes-get");
+    let file = a_line_with_three_readings(&directory);
+    let response = dub_route("GET", &format!("/dub/{}/lines/l1/takes", file.id));
+    assert!(response.starts_with("HTTP/1.1 200 OK"), "{response}");
+    let body: serde_json::Value = serde_json::from_str(body_of(&response)).unwrap();
+    assert_eq!(body["active"], "l1.wav");
+    assert_eq!(body["line"], "l1");
+    let takes = body["takes"].as_array().expect("a list of readings");
+    assert_eq!(takes.len(), 3);
+    assert_eq!(takes[0]["number"].as_u64(), Some(0));
+    assert_eq!(takes[0]["active"].as_bool(), Some(true));
+    assert_eq!(takes[0]["bytes"].as_u64(), Some(4));
+    assert_eq!(takes[1]["active"].as_bool(), Some(false));
+    assert_eq!(takes[1]["bytes"].as_u64(), Some(6));
+    assert_eq!(takes[2]["number"].as_u64(), Some(2));
+    assert_eq!(takes[2]["bytes"].as_u64(), Some(1));
+    std::fs::remove_dir_all(&directory).ok();
+}
+
+#[test]
+fn promoting_a_take_changes_what_the_next_mix_reads_and_keeps_the_old_reading() {
+    let directory = takes_directory("takes-post");
+    let file = a_line_with_three_readings(&directory);
+    let response = dub_route("POST", &format!("/dub/{}/lines/l1/take/1", file.id));
+    assert!(response.starts_with("HTTP/1.1 200 OK"), "{response}");
+    // The mix reads the file the line names, so this is what it plays now.
+    assert_eq!(
+        std::fs::read(directory.join("l1.wav")).unwrap(),
+        b"news!!",
+        "the promoted take is the audio the next mix reads"
+    );
+    let body: serde_json::Value = serde_json::from_str(body_of(&response)).unwrap();
+    assert_eq!(body["active"], "l1.wav");
+    let takes = body["takes"].as_array().expect("a list of readings");
+    assert_eq!(takes[0]["number"].as_u64(), Some(0));
+    assert_eq!(takes[0]["active"].as_bool(), Some(true));
+    assert_eq!(takes[0]["bytes"].as_u64(), Some(6));
+    let kept = takes
+        .iter()
+        .find(|take| take["bytes"].as_u64() == Some(4))
+        .expect("the reading that was replaced is still listed");
+    assert_eq!(kept["active"].as_bool(), Some(false));
+    assert_eq!(
+        std::fs::read(directory.join(kept["name"].as_str().unwrap())).unwrap(),
+        b"old!",
+        "and it is still on disk"
+    );
+    std::fs::remove_dir_all(&directory).ok();
+}
+
+#[test]
+fn a_take_that_is_not_there_is_refused_and_nothing_moves() {
+    let directory = takes_directory("takes-refused");
+    let file = a_line_with_three_readings(&directory);
+    let response = dub_route("POST", &format!("/dub/{}/lines/l1/take/9", file.id));
+    assert!(
+        response.starts_with("HTTP/1.1 400 Bad Request"),
+        "{response}"
+    );
+    assert!(body_of(&response).contains("no take 9"), "{response}");
+    assert_eq!(std::fs::read(directory.join("l1.wav")).unwrap(), b"old!");
+    let active = dub_route("POST", &format!("/dub/{}/lines/l1/take/0", file.id));
+    assert!(active.starts_with("HTTP/1.1 400 Bad Request"), "{active}");
+    std::fs::remove_dir_all(&directory).ok();
+}

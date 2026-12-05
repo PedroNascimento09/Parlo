@@ -1,3 +1,5 @@
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -84,6 +86,41 @@ class LineCacheKeyTest(unittest.TestCase):
                 200,
                 "the mix reads the active take, not a spare one beside it",
             )
+
+    def test_the_floor_from_the_command_line_is_the_floor_the_mix_applies(self):
+        args = dub.parser().parse_args(["source.mp4", "--duck-floor", "0.2"])
+        self.assertEqual(args.duck_floor, 0.2)
+        self.assertEqual(
+            dub.parser().parse_args(["source.mp4"]).duck_floor, dub.DUCKING_FLOOR
+        )
+        line = dub.Line(start=1.0, end=2.0, source="a", translated="a")
+        length = int(3 * dub.SAMPLE_RATE)
+        from_cli = dub.ducking(length, [line], floor=args.duck_floor)
+        requested = dub.ducking(length, [line], floor=0.2)
+        default = dub.ducking(length, [line], floor=dub.DUCKING_FLOOR)
+        self.assertTrue(np.array_equal(from_cli, requested))
+        self.assertFalse(np.array_equal(from_cli, default))
+        track = np.zeros(length, dtype=np.float32)
+        samples = np.ones(length, dtype=np.float32) * 0.5
+        mixed = dub.mix_background(track, samples, [line], args.duck_floor)
+        self.assertTrue(
+            np.array_equal(mixed, dub.mix_background(track, samples, [line], 0.2)),
+            "the command line floor and an explicit 0.2 make the same audio",
+        )
+        self.assertFalse(
+            np.array_equal(mixed, dub.mix_background(track, samples, [line], dub.DUCKING_FLOOR))
+        )
+
+    def test_the_script_itself_offers_the_floor(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPTS / "dub.py"), "--help"],
+            capture_output=True,
+            text=True,
+            cwd=str(SCRIPTS.parent),
+            env={**os.environ, "PYTHONPATH": str(SCRIPTS.parent)},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--duck-floor", result.stdout)
 
     def test_selecting_the_voice_already_loaded_does_not_reload_it(self):
         voice = "pt_BR-cadu-medium"

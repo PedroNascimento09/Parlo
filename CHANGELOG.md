@@ -21,8 +21,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   so resuming does not quietly fall back to the old fixed floor; a run saved
   before the field still opens and renders as it did.
 - A re-rendered line keeps the reading it replaces. The old audio becomes
-  `<line>-take-N.wav`, `GET /dub/{id}/lines/{line}/takes` lists the takes and
-  `POST .../take/N` promotes one, so a person can hear both and keep the better.
+  `<line>-take-N.wav`, `GET /dub/{id}/lines/{line}/takes` lists every reading
+  with the one in the mix first and marked active, and `POST .../take/N` promotes
+  one, so a person can hear both and keep the better.
 - The dub says how far the music drops. `parlo dub --duck-floor 0.15` sets the
   floor the background goes to while a line speaks (`0.35` was the only value
   before), and the render keeps that floor smooth rather than pumping.

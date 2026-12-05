@@ -205,12 +205,17 @@ read as.
 
 ## Takes of a line
 
-`GET /dub/{id}/lines/{line}/takes` lists the readings kept beside the one in the
-mix: `{"line": "l3", "active": "l3-....wav", "takes": [{"number": 1, "name": ...,
-"bytes": ...}]}`. A re-render never overwrites what it replaces; the previous
+`GET /dub/{id}/lines/{line}/takes` lists every reading of the line, ordered:
+`{"line": "l3", "active": "l3-....wav", "takes": [{"number": 0, "name": "l3-....",
+"bytes": 4021, "active": true}, {"number": 1, "name": "l3-...-take-1.wav", "bytes":
+3980, "active": false}]}`. Number 0 is the reading the mix plays, marked `active`;
+the takes kept beside it follow with their own numbers. A re-render never overwrites what it replaces; the previous
 reading becomes `<active>-take-N.wav`, and `POST /dub/{id}/lines/{line}/take/N`
 puts take N in the place the next mix reads while the reading that was there is
-kept as the next take. Neither route re-renders anything.
+kept as the next take, and answers the same listing with the promoted reading
+now first and `active: true`. Take 0 is refused, because that reading is already
+in the mix, and a take that is not on disk is refused with its number. Neither
+route re-renders anything.
 
 Dubbing jobs queued through the API. `POST /v1/jobs` with the project takes the work, `GET /v1/jobs/` lists it and `GET /v1/jobs/{id}` reports one.
 
