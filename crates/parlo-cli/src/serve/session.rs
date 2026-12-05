@@ -550,6 +550,22 @@ impl Session {
         crate::synth::speak_paced(engine.id, text, choice.model.id, speed, emotion)
     }
 
+    /// The text read in a voice built from a description, through the engine
+    /// this build ships for exactly that.
+    pub(super) fn speak_designed(
+        &self,
+        description: &str,
+        text: &str,
+        speed: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let _working = self.working();
+        let engine = crate::voice::design_engine().ok_or_else(|| {
+            "voice design needs an engine this build can run: voxcpm or cosyvoice, both Apache-2.0, switched on with PARLO_TTS_DESIGN"
+                .to_string()
+        })?;
+        crate::synth::speak_designed(engine.id, text, description, speed)
+    }
+
     /// The same read aloud, part by part, for a client that wants to start
     /// playing before the last sentence is made. A saved profile reads in one
     /// piece, because the cloning engine has no part boundary to hand over.

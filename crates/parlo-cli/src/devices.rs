@@ -456,6 +456,7 @@ mod tests {
         voices: &["voice-pt"],
         window: RefWindow::Best,
         emotion: false,
+        design: false,
         speed: crate::registry::Speed::Native,
         default: true,
     };
@@ -472,6 +473,7 @@ mod tests {
             voices: &["voice-pt"],
             window: RefWindow::Best,
             emotion: false,
+            design: false,
             speed: crate::registry::Speed::Native,
             default: false,
         }

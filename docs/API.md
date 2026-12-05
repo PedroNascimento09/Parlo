@@ -249,6 +249,26 @@ picture silent) or `failed`. The report closes with `qc`, the counts of those
 four, so a client can list only the lines that need a person. The report written
 to disk carries the same numbers.
 
+### A voice built from words
+
+`POST /v1/audio/speech` takes the OpenAI `instructions` field and means it: the
+text is read in a voice the engine builds from that description, with no
+reference clip and no voice id. The engines that do this are `voxcpm` (VoxCPM2,
+a description in parentheses before the text) and `cosyvoice`
+(CosyVoice-300M-Instruct, an instruction in words); both are Apache-2.0 on
+weights and runtime, and both are off until `PARLO_TTS_DESIGN=1`.
+
+```json
+{"input": "Bom dia.", "instructions": "a warm elderly storyteller, slight
+rasp", "response_format": "wav"}
+```
+
+`instructions` longer than 600 characters is a `400` with
+`param: "instructions"`; `stream: true` beside it is a `400` too, because a
+designed voice is made in one piece; and a build with no design engine switched
+on answers `409` naming the two engines and the switch. `voice` is ignored when
+`instructions` is present, since the words are the voice.
+
 ## The retiming of a dub
 
 A finished dub lasts what its timeline says. Every rendered line is fitted to the

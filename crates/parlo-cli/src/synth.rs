@@ -252,6 +252,10 @@ impl Synth {
         if let Some(level) = emotion {
             request["emotion"] = json!(level_of(level));
         }
+        self.ask(id, request)
+    }
+
+    fn ask(&self, id: u64, request: Value) -> Result<(Vec<u8>, u32), String> {
         self.send(&request)?;
         loop {
             let line = self.read(REQUEST_TIMEOUT)?;
@@ -297,8 +301,58 @@ impl Synth {
         }
     }
 
+    /// One request for a text in a voice the engine builds from words: the
+    /// description replaces the voice id, because there is no id to name.
+    pub fn speak_designed_with_id(
+        &self,
+        id: u64,
+        text: &str,
+        design: &str,
+        speed: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let text = text.trim();
+        let design = design.trim();
+        if text.is_empty() {
+            return Err("there is nothing to speak".to_string());
+        }
+        if design.is_empty() {
+            return Err("a designed voice needs a description".to_string());
+        }
+        if text.chars().count() > MAX_TEXT {
+            return Err(format!("the text is longer than {MAX_TEXT} characters"));
+        }
+        if let Some(pace) = speed {
+            if !(0.5..=2.0).contains(&pace) {
+                return Err("the speed must be between 0.5 and 2.0".to_string());
+            }
+        }
+        if !self
+            .inner
+            .hello
+            .capabilities
+            .iter()
+            .any(|capability| capability == "design")
+        {
+            return Err(format!(
+                "the {} speech engine builds no voice from words",
+                self.inner.hello.engine
+            ));
+        }
+        let mut request = json!({
+            "op": "speak",
+            "id": id,
+            "text": text,
+            "design": design,
+        });
+        if let Some(pace) = speed {
+            request["speed"] = json!(level_of(pace));
+        }
+        self.ask(id, request)
+    }
+
     /// One request for a sentence that fits, and one per part for a text that
-    /// does not, joined with a pause where a sentence ends and the next begins.
+    /// does not: the parts keep the voice, the pace and the level of expression,
+    /// and the joined audio carries 180 ms of silence between them.
     pub fn speak_all(
         &self,
         text: &str,
@@ -307,16 +361,6 @@ impl Synth {
         emotion: Option<f32>,
         stretch: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
-        let parts = parts_of(text);
-        if parts.is_empty() {
-            if text.trim().is_empty() {
-                return Err("there is nothing to speak".to_string());
-            }
-            return Err(format!(
-                "the text is longer than {} characters",
-                MAX_TEXT * MAX_PARTS
-            ));
-        }
         let mut audio: Vec<u8> = Vec::new();
         let rate = self.speak_each(text, voice, speed, emotion, stretch, &mut |pcm, rate| {
             let _ = rate;
@@ -338,6 +382,45 @@ impl Synth {
         stretch: Option<f32>,
         on_part: &mut dyn FnMut(&[u8], u32) -> Result<(), String>,
     ) -> Result<u32, String> {
+        self.speak_parts(
+            text,
+            stretch,
+            |part| self.speak_with_id(self.next_request_id(), part, voice, speed, emotion),
+            on_part,
+        )
+    }
+
+    /// A text read in a voice the engine builds from words. The description
+    /// rides on every part, so a long text keeps the voice it was given.
+    pub fn speak_designed(
+        &self,
+        text: &str,
+        design: &str,
+        speed: Option<f32>,
+        stretch: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let mut audio: Vec<u8> = Vec::new();
+        let rate = self.speak_parts(
+            text,
+            stretch,
+            |part| self.speak_designed_with_id(self.next_request_id(), part, design, speed),
+            &mut |pcm, rate| {
+                let _ = rate;
+                audio.extend_from_slice(pcm);
+                Ok(())
+            },
+        )?;
+        Ok((audio, rate))
+    }
+
+    #[allow(clippy::type_complexity)]
+    fn speak_parts(
+        &self,
+        text: &str,
+        stretch: Option<f32>,
+        mut read: impl FnMut(&str) -> Result<(Vec<u8>, u32), String>,
+        on_part: &mut dyn FnMut(&[u8], u32) -> Result<(), String>,
+    ) -> Result<u32, String> {
         let parts = parts_of(text);
         if parts.is_empty() {
             if text.trim().is_empty() {
@@ -351,9 +434,8 @@ impl Synth {
         let total = parts.len();
         let mut rate = 0;
         for (position, part) in parts.iter().enumerate() {
-            let (pcm, part_rate) = self
-                .speak_with_id(self.next_request_id(), part, voice, speed, emotion)
-                .map_err(|error| format!("part {} of {total}: {error}", position + 1))?;
+            let (pcm, part_rate) =
+                read(part).map_err(|error| format!("part {} of {total}: {error}", position + 1))?;
             let (pcm, part_rate) = match stretch {
                 Some(factor) => stretch_pcm(&pcm, part_rate, factor),
                 None => (pcm, part_rate),
@@ -810,6 +892,36 @@ pub fn speak_paced(
     speak_with(engine, text, voice, speed, None, emotion)
 }
 
+/// Reads a text in a voice described by words, through the engine that builds
+/// one. A build with no design engine answers by naming the engines that would.
+pub fn speak_designed(
+    engine: &str,
+    text: &str,
+    design: &str,
+    speed: Option<f32>,
+) -> Result<(Vec<u8>, u32), String> {
+    let spec = engine_spec(engine)?;
+    if !spec.design {
+        let offers: Vec<&str> = crate::registry::SYNTHESIS
+            .iter()
+            .filter(|engine| engine.design)
+            .map(|engine| engine.id)
+            .collect();
+        return Err(format!(
+            "the {} speech engine builds no voice from words; {} does",
+            spec.id,
+            offers.join(", ")
+        ));
+    }
+    let design = design.trim();
+    if design.is_empty() {
+        return Err("a designed voice needs a description".to_string());
+    }
+    pool_run(engine, None, speed, None, |synth, wire, stretch| {
+        synth.speak_designed(text, design, wire, stretch)
+    })
+}
+
 pub fn speak_cloned(
     engine: &str,
     text: &str,
@@ -1023,6 +1135,8 @@ bye_file = os.environ.get("FAKE_BYE_FILE")
 text_file = os.environ.get("FAKE_TEXT_FILE")
 emotion_file = os.environ.get("FAKE_EMOTION_FILE")
 speed_file = os.environ.get("FAKE_SPEED_FILE")
+design_file = os.environ.get("FAKE_DESIGN_FILE")
+voice_file = os.environ.get("FAKE_VOICE_FILE")
 
 def write(payload):
     sys.stdout.write(json.dumps(payload) + "\n")
@@ -1035,7 +1149,7 @@ def note(path, value):
 
 write({"op": "hello", "protocol": 1, "engine": "fake",
        "voices": [{"id": "a", "language": "pt"}, {"id": "b", "language": "en"}],
-       "capabilities": ["speak", "cancel"]})
+       "capabilities": ["speak", "cancel"] + (["design"] if os.environ.get("FAKE_DESIGN") else [])})
 
 cancelled = set()
 
@@ -1067,6 +1181,8 @@ for line in sys.stdin:
         note(text_file, json.dumps(request.get("text", "")))
         note(emotion_file, json.dumps(request.get("emotion")))
         note(speed_file, json.dumps(request.get("speed")))
+        note(design_file, json.dumps(request.get("design")))
+        note(voice_file, json.dumps(request.get("voice")))
         served += 1
         rate = 22050 if mode == "flip" and served > 1 else 16000
         if mode == "die":
@@ -1405,6 +1521,61 @@ class ChatterboxTTS:
     }
 
     #[test]
+    fn a_designed_read_sends_the_words_and_names_no_voice() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("design");
+        let designs = fixture.file("design");
+        let names = fixture.file("voice");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[
+                ("FAKE_MODE", "ok".to_string()),
+                ("FAKE_DESIGN", "1".to_string()),
+                ("FAKE_DESIGN_FILE", designs.display().to_string()),
+                ("FAKE_VOICE_FILE", names.display().to_string()),
+            ],
+        )
+        .expect("the fake engine starts");
+        let (audio, rate) = synth
+            .speak_designed("Bom dia.", "a warm storyteller", None, None)
+            .expect("the words are spoken");
+        assert_eq!(rate, 16_000);
+        assert!(!audio.is_empty());
+        assert_eq!(
+            fs::read_to_string(&designs).expect("the notes").trim(),
+            "\"a warm storyteller\""
+        );
+        assert_eq!(
+            fs::read_to_string(&names).expect("the notes").trim(),
+            "null",
+            "a designed request carries no voice id"
+        );
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn a_speak_refuses_an_engine_that_designs_nothing() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("undesigned");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[("FAKE_MODE", "ok".to_string())],
+        )
+        .expect("the fake engine starts");
+        let refused = synth
+            .speak_designed_with_id(1, "Bom dia.", "a warm storyteller", None)
+            .expect_err("the engine has no design capability");
+        assert!(refused.contains("builds no voice from words"), "{refused}");
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
     fn a_cut_never_splits_a_letter() {
         let text = "ãéíóúç ".repeat(1_200);
         let parts = parts_of(&text);
@@ -1525,13 +1696,13 @@ class ChatterboxTTS:
             .filter(|engine| engine.speed == crate::registry::Speed::Native)
             .map(|engine| engine.id)
             .collect();
-        assert_eq!(native, vec!["piper", "sherpa", "kokoro"]);
+        assert_eq!(native, vec!["piper", "sherpa", "kokoro", "cosyvoice"]);
         let stretched: Vec<&str> = crate::registry::SYNTHESIS
             .iter()
             .filter(|engine| engine.speed == crate::registry::Speed::Stretched)
             .map(|engine| engine.id)
             .collect();
-        assert_eq!(stretched, vec!["chatterbox", "xtts"]);
+        assert_eq!(stretched, vec!["chatterbox", "xtts", "voxcpm"]);
         assert!(crate::registry::SYNTHESIS
             .iter()
             .all(|engine| engine.speed.accepts()));
@@ -1550,6 +1721,7 @@ class ChatterboxTTS:
             voices: &["voice-pt"],
             window: crate::registry::RefWindow::Best,
             emotion: false,
+            design: false,
             speed: crate::registry::Speed::Unsupported,
             default: false,
         };

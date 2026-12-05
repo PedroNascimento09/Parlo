@@ -49,6 +49,9 @@ struct SpeechRequest {
     emotion: Option<f32>,
     #[serde(default)]
     stream: Option<bool>,
+    /// The OpenAI field for a voice built from words, which is design.
+    #[serde(default)]
+    instructions: Option<String>,
 }
 
 fn spoken_language(request: &SpeechRequest) -> Option<&'static str> {
@@ -360,11 +363,49 @@ pub(crate) fn speech(
             }
         };
     }
-    let speech = match asked {
-        Some(voice) if !is_openai_voice(voice) => {
+    let description = request
+        .instructions
+        .as_deref()
+        .map(str::trim)
+        .filter(|words| !words.is_empty());
+    if let Some(words) = description {
+        if words.chars().count() > 600 {
+            return fail(
+                stream,
+                "400 Bad Request",
+                "instructions is longer than 600 characters, which is more than a voice needs",
+                "invalid_request_error",
+                Some("instructions"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        if request.stream == Some(true) {
+            return fail(
+                stream,
+                "400 Bad Request",
+                "a designed voice reads in one piece; ask without stream",
+                "invalid_request_error",
+                Some("stream"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        if crate::voice::design_engine().is_none() {
+            return fail(
+                stream,
+                "409 Conflict",
+                "voice design needs an engine this build can run: voxcpm or cosyvoice, both Apache-2.0, switched on with PARLO_TTS_DESIGN",
+                "invalid_request_error",
+                Some("instructions"),
+            )
+            .map(|()| Flow::Serve);
+        }
+    }
+    let speech = match (description, asked) {
+        (Some(words), _) => session.speak_designed(words, input, pace),
+        (None, Some(voice)) if !is_openai_voice(voice) => {
             session.speak_with_voice_reading(voice, input, pace, request.emotion)
         }
-        _ => match spoken_language(&request) {
+        (None, _) => match spoken_language(&request) {
             Some(language) => session.speak_in(input, language),
             None => session.speak(input),
         },

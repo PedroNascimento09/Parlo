@@ -186,6 +186,8 @@ across the calls, Piper at commit `342f2c5`, Kokoro at `ced2c51`, sherpa-onnx at
 | Kokoro 82M | af_heart, English | 354 MB | 2.67 s | 1.24 s, **0.465 real time** | 2.91 s, loading included | 24000 Hz |
 | Chatterbox | built in English voice | 3.2 GB | 2.48 s | 23.9 s, **9.6 times real time** | 50.8 s, loading included | 24000 Hz |
 | XTTS-v2 | cloned voice, seventeen languages | 2.1 GB | not measured | not measured | not measured | 24000 Hz, stated by the model |
+| VoxCPM2 | a voice designed from words | not measured | not measured | not measured | not measured | 48000 Hz, stated by the model |
+| CosyVoice 2 Instruct | a voice designed from words | not measured | not measured | not measured | not measured | 22050 Hz, stated by the model |
 
 The Portuguese sentence is `Hoje está um dia bonito em Lisboa e apetece passear
 à beira do rio.` and the English one is `The quick brown fox jumps over the

@@ -16,6 +16,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   code is MIT but its weights are not, so the route refuses with the licence in
   the message until `PARLO_SEPARATOR_LICENCE=accept-research-only` is set, and
   that use is not cleared for commercial work.
+- Two engines build a voice from words, under a licence that allows selling
+  it. **VoxCPM2** (`voxcpm`) reads a description in parentheses before the text
+  and speaks in that voice; **CosyVoice-300M-Instruct** (`cosyvoice`) reads an
+  instruction instead. Both are Apache-2.0 on weights and runtime, both declare
+  the `design` capability and no voice of their own, and both are off until
+  `PARLO_TTS_DESIGN=1`. `POST /v1/audio/speech` takes the OpenAI `instructions`
+  field and hands it to them, refusing a long instruction, a stream beside one,
+  and a build with no design engine (a `409` that names both engines and the
+  switch).
 - A dub comes back retimed. Every rendered line is fitted to its slot with a
   pace change, a second pass measures and closes what the first left, and the
   picture lasts the timeline: cut where it ends, or its last frame held when it

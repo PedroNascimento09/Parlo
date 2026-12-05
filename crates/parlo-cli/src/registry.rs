@@ -1454,6 +1454,9 @@ pub struct SynthSpec {
     pub voices: &'static [&'static str],
     pub window: RefWindow,
     pub emotion: bool,
+    /// The engine builds a voice from words instead of reading with one it
+    /// was given, so it declares no voice of its own.
+    pub design: bool,
     pub speed: Speed,
     pub default: bool,
 }
@@ -1496,6 +1499,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         ],
         window: RefWindow::Best,
         emotion: false,
+        design: false,
         speed: Speed::Native,
         default: true,
     },
@@ -1510,6 +1514,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         voices: &["voice-sherpa-pt", "voice-sherpa-en"],
         window: RefWindow::Best,
         emotion: false,
+        design: false,
         speed: Speed::Native,
         default: false,
     },
@@ -1580,6 +1585,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         ],
         window: RefWindow::Best,
         emotion: false,
+        design: false,
         speed: Speed::Native,
         default: false,
     },
@@ -1594,6 +1600,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         voices: &["voice-chatterbox-en"],
         window: RefWindow::Head,
         emotion: true,
+        design: false,
         speed: Speed::Stretched,
         default: false,
     },
@@ -1608,7 +1615,38 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         voices: &["voice-xtts-multi"],
         window: RefWindow::Best,
         emotion: false,
+        design: false,
         speed: Speed::Stretched,
+        default: false,
+    },
+    SynthSpec {
+        id: "voxcpm",
+        name: "VoxCPM2",
+        licence: "Apache-2.0 weights and runtime",
+        commercial: true,
+        devices: CPU,
+        sidecar: "engines/tts-voxcpm",
+        protocol: 1,
+        voices: &[],
+        window: RefWindow::Best,
+        emotion: false,
+        design: true,
+        speed: Speed::Stretched,
+        default: false,
+    },
+    SynthSpec {
+        id: "cosyvoice",
+        name: "CosyVoice 2 Instruct",
+        licence: "Apache-2.0 weights and runtime",
+        commercial: true,
+        devices: CPU,
+        sidecar: "engines/tts-cosyvoice",
+        protocol: 1,
+        voices: &[],
+        window: RefWindow::Best,
+        emotion: false,
+        design: true,
+        speed: Speed::Native,
         default: false,
     },
 ];
@@ -1616,6 +1654,8 @@ pub const SYNTHESIS: &[SynthSpec] = &[
 const FLAGS: &[(&str, &str)] = &[
     ("chatterbox", "PARLO_TTS_EXPRESSIVE"),
     ("xtts", "PARLO_TTS_MULTILINGUAL"),
+    ("voxcpm", "PARLO_TTS_DESIGN"),
+    ("cosyvoice", "PARLO_TTS_DESIGN"),
 ];
 
 pub fn flag_for(engine: &str) -> Option<&'static str> {
@@ -1789,7 +1829,11 @@ mod tests {
     #[test]
     fn every_synthesis_voice_is_a_declared_voice_model() {
         for engine in SYNTHESIS {
-            assert!(!engine.voices.is_empty(), "{} has no voices", engine.id);
+            assert!(
+                engine.design || !engine.voices.is_empty(),
+                "{} has no voices and designs none",
+                engine.id
+            );
             for voice in engine.voices {
                 let spec = model(voice).unwrap_or_else(|| panic!("{voice} is not a model"));
                 assert_eq!(spec.kind, "voice", "{voice} is not a voice");
@@ -1815,9 +1859,11 @@ mod tests {
             .filter(|engine| flag_for(engine.id).is_some())
             .map(|engine| engine.id)
             .collect();
-        assert_eq!(switched, ["chatterbox", "xtts"]);
+        assert_eq!(switched, ["chatterbox", "xtts", "voxcpm", "cosyvoice"]);
         assert_eq!(flag_for("chatterbox"), Some("PARLO_TTS_EXPRESSIVE"));
         assert_eq!(flag_for("xtts"), Some("PARLO_TTS_MULTILINGUAL"));
+        assert_eq!(flag_for("voxcpm"), Some("PARLO_TTS_DESIGN"));
+        assert_eq!(flag_for("cosyvoice"), Some("PARLO_TTS_DESIGN"));
         assert!(!switched_on(None), "an unset switch keeps the engine off");
         assert!(!switched_on(Some("0")), "zero keeps the engine off");
         assert!(!switched_on(Some("")), "an empty value keeps it off");
@@ -1994,6 +2040,33 @@ mod tests {
         assert!(non_commercial("voice-xtts-multi"));
         assert!(!non_commercial("voice-pt"));
         assert!(!non_commercial("parakeet"));
+    }
+
+    #[test]
+    fn two_engines_build_a_voice_from_words_under_a_permissive_licence() {
+        let designing: Vec<&str> = SYNTHESIS
+            .iter()
+            .filter(|engine| engine.design)
+            .map(|engine| engine.id)
+            .collect();
+        assert_eq!(designing, vec!["voxcpm", "cosyvoice"]);
+        for engine in SYNTHESIS.iter().filter(|engine| engine.design) {
+            assert!(
+                engine.voices.is_empty(),
+                "{} designs its voice, so it declares none",
+                engine.id
+            );
+            assert!(
+                engine.commercial,
+                "{} may not be offered if its words cannot be sold",
+                engine.id
+            );
+            assert!(!engine.default, "{} is never the default reader", engine.id);
+        }
+        assert!(SYNTHESIS
+            .iter()
+            .filter(|engine| !engine.design)
+            .all(|engine| !engine.voices.is_empty()));
     }
 
     fn repo(path: &str) -> String {

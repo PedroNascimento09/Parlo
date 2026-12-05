@@ -261,6 +261,14 @@ pub fn resolve_in<'a>(
     })
 }
 
+/// The first engine in this build that builds a voice from words, and that the
+/// environment has switched on. Two are shipped, both Apache-2.0.
+pub fn design_engine() -> Option<&'static crate::registry::SynthSpec> {
+    crate::registry::SYNTHESIS
+        .iter()
+        .find(|engine| engine.design && crate::registry::enabled(engine))
+}
+
 pub fn for_language(engine: &str, language: &str) -> Result<Choice<'static>, String> {
     switched_on(engine)?;
     for_language_in(registry::SYNTHESIS, engine, language)
@@ -369,6 +377,7 @@ mod tests {
             voices: &["voice-pt"],
             window: registry::RefWindow::Best,
             emotion: false,
+            design: false,
             speed: registry::Speed::Native,
             default: true,
         },
@@ -383,6 +392,7 @@ mod tests {
             voices: &["voice-br"],
             window: registry::RefWindow::Best,
             emotion: false,
+            design: false,
             speed: registry::Speed::Native,
             default: false,
         },
@@ -519,6 +529,7 @@ mod tests {
             voices: Box::leak(vec![voice].into_boxed_slice()),
             window: registry::RefWindow::Best,
             emotion: false,
+            design: false,
             speed: registry::Speed::Native,
             default: false,
         };

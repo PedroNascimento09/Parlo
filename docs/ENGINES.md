@@ -147,6 +147,16 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `kokoro` | Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes | [`engines/tts-kokoro`](../engines/tts-kokoro) |
 | `chatterbox` | MIT weights and runtime, BSD-3 torch and librosa beside them | [`engines/tts-chatterbox`](../engines/tts-chatterbox) |
 | `xtts` | CPML weights and output, non commercial, MPL-2.0 runtime | [`engines/tts-xtts`](../engines/tts-xtts) |
+| `voxcpm` | Apache-2.0 weights and runtime | [`engines/tts-voxcpm`](../engines/tts-voxcpm) |
+| `cosyvoice` | Apache-2.0 weights and runtime | [`engines/tts-cosyvoice`](../engines/tts-cosyvoice) |
+
+Two of these engines build a voice instead of borrowing one: `voxcpm`
+(VoxCPM2) reads a description in parentheses before the text, and
+`cosyvoice` (CosyVoice-300M-Instruct) reads an instruction in words. Both
+are Apache-2.0 on weights and runtime, so a designed voice may be sold;
+both declare no voice of their own, because the words are the voice. They
+are switched on with `PARLO_TTS_DESIGN=1`, the way the expressive and
+multilingual engines keep behind their own switches.
 
 The voices each engine declares, and the licence of every voice model, are in the checked inventory [FEATURES.md](FEATURES.md), which is compared with the code and with this page on every build.
 

@@ -593,7 +593,27 @@ Still open in this phase:
   lacks is a consent recording for a third party's voice, an engine-chosen window
   inside a long reference (Parlo keeps the first thirty seconds), and a way to
   point the clone at weights the user already has.
-- The seed, the divergence flag and the locked take the reference keeps around
+- Done on 5 December 2026 for a design engine, two of them:
+
+- `voxcpm` (VoxCPM2) and `cosyvoice` (CosyVoice-300M-Instruct) declare the
+  `design` capability in the registry and in the protocol: a `speak` carries a
+  `design` description instead of a voice id, the engine builds the voice from
+  it, and the client checks the capability before the process starts. Both are
+  Apache-2.0 on weights and runtime, which is the difference that matters against
+  the reference's default design engine: its OmniVoice weights are CC-BY-NC, so
+  a voice designed there cannot be sold. Both are off until
+  `PARLO_TTS_DESIGN=1`.
+- The adapters are `engines/tts-voxcpm/serve.py` and
+  `engines/tts-cosyvoice/serve.py`, each refusing a `speak` with no description
+  by name, and each proven against a stub model that records what it was asked
+  for: the description reaches VoxCPM2 as `(description)text`, and reaches
+  CosyVoice as the instruction beside the pace. Neither was run against real
+  weights here, so both stay `not measured` in `docs/BENCHMARKS.md`.
+- `POST /v1/audio/speech` carries the OpenAI `instructions` field to them; the
+  presets of `parlo voice design` still name a catalogue voice, because turning a
+  preset into an engine instruction is the next step, not this one.
+
+The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait
   for it.
 - The gallery: search, favourites and a preview beside the built-in voices, and
