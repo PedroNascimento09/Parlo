@@ -278,8 +278,9 @@ pub(crate) fn speech(
         )
         .map(|()| Flow::Serve);
     }
-    let pace = request.speed.unwrap_or(1.0);
-    if (pace - 1.0).abs() > 0.01 && !matches!(asked, Some(voice) if !is_openai_voice(voice)) {
+    let pace = request.speed;
+    let asks_for_a_pace = pace.is_some_and(|level| (level - 1.0).abs() > 0.01);
+    if asks_for_a_pace && !matches!(asked, Some(voice) if !is_openai_voice(voice)) {
         return fail(
             stream,
             "400 Bad Request",

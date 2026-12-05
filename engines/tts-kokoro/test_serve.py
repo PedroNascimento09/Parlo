@@ -134,9 +134,51 @@ class Kokoro(unittest.TestCase):
     def test_the_pace_of_the_request_reaches_the_model(self):
         engine = self.serve.Engine()
         engine.speak("Ola", "voice-kokoro-af-heart", 1.4)
-        engine.speak("Ola outra vez", "voice-kokoro-af-heart", None)
+        engine.speak("Ola outra vez", "voice-kokoro-af-heart", 1.0)
         paces = (self.folder / "speed.txt").read_text(encoding="utf-8").split()
         self.assertEqual(paces, ["1.4", "1.0"])
+
+    def test_the_engine_base_is_the_pace_a_request_that_names_none_gets(self):
+        self.addCleanup(os.environ.pop, "PARLO_TTS_SPEED", None)
+        engine = self.serve.Engine()
+        os.environ["PARLO_TTS_SPEED"] = "1.2"
+        engine.speak("Ola", "voice-kokoro-af-heart", self.serve.pace_of({"op": "speak"}))
+        engine.speak(
+            "Ola outra vez",
+            "voice-kokoro-af-heart",
+            self.serve.pace_of({"op": "speak", "speed": 0.9}),
+        )
+        paces = (self.folder / "speed.txt").read_text(encoding="utf-8").split()
+        self.assertEqual([round(float(pace), 2) for pace in paces], [1.2, 1.08])
+
+    def test_a_request_without_a_pace_reads_at_the_engine_base(self):
+        environment = dict(os.environ)
+        environment["PARLO_TTS_SPEED"] = "0.8"
+        requests = [
+            {
+                "op": "speak",
+                "id": 1,
+                "text": "Ola",
+                "voice": "voice-kokoro-af-heart",
+            },
+            {"op": "bye"},
+        ]
+        lines = "".join(json.dumps(request) + "\n" for request in requests)
+        output = subprocess.run(
+            [sys.executable, str(HERE / "serve.py")],
+            input=lines,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=environment,
+            timeout=120,
+            check=False,
+        )
+        replies = [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
+        self.assertEqual([reply["op"] for reply in replies], ["hello", "speak", "bye"])
+        paces = (self.folder / "speed.txt").read_text(encoding="utf-8").split()
+        self.assertAlmostEqual(float(paces[0]), 0.8, places=9)
+
 
     def test_a_pace_out_of_range_is_refused_and_the_process_keeps_reading(self):
         requests = [

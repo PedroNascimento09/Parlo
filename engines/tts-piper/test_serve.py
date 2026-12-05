@@ -94,6 +94,53 @@ class Piper(unittest.TestCase):
         self.assertAlmostEqual(float(scales[1]), 1 / 0.75, places=9)
         self.assertEqual(scales[2], "default")
 
+    def test_the_engine_base_is_the_pace_a_request_that_names_none_gets(self):
+        self.addCleanup(os.environ.pop, "PARLO_TTS_SPEED", None)
+        engine = self.serve.Engine()
+        os.environ["PARLO_TTS_SPEED"] = "0.8"
+        engine.speak(1, "Ola", "voice-pt", self.serve.pace_of({"op": "speak"}))
+        engine.speak(2, "Ola", "voice-pt", self.serve.pace_of({"op": "speak", "speed": 1.5}))
+        engine.speak(3, "Ola", "voice-pt", self.serve.pace_of({"op": "speak", "speed": 2.0}))
+        os.environ["PARLO_TTS_SPEED"] = "1.5"
+        engine.speak(4, "Ola", "voice-pt", self.serve.pace_of({"op": "speak", "speed": 2.0}))
+        os.environ["PARLO_TTS_SPEED"] = "fast"
+        engine.speak(5, "Ola", "voice-pt", self.serve.pace_of({"op": "speak"}))
+        scales = [float(scale) for scale in self.note.read_text(encoding="utf-8").split()[:4]]
+        self.assertAlmostEqual(scales[0], 1 / 0.8, places=9)
+        self.assertAlmostEqual(scales[1], 1 / 1.2, places=9)
+        self.assertAlmostEqual(scales[2], 1 / 1.6, places=9)
+        self.assertAlmostEqual(scales[3], 0.5, places=9)
+        self.assertEqual(
+            self.note.read_text(encoding="utf-8").split()[4],
+            "default",
+            "a base that is not a pace falls back to 1.0",
+        )
+
+    def test_a_request_without_a_pace_reads_at_the_engine_base(self):
+        environment = dict(os.environ)
+        environment["PARLO_TTS_SPEED"] = "0.8"
+        environment["PYTHONPATH"] = str(self.folder)
+        requests = [
+            {"op": "speak", "id": 1, "text": "Ola", "voice": "voice-pt"},
+            {"op": "bye"},
+        ]
+        lines = "".join(json.dumps(request) + "\n" for request in requests)
+        output = subprocess.run(
+            [sys.executable, str(HERE / "serve.py")],
+            input=lines,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=environment,
+            timeout=120,
+            check=False,
+        )
+        replies = [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
+        self.assertEqual([reply["op"] for reply in replies], ["hello", "speak", "bye"])
+        scales = self.note.read_text(encoding="utf-8").split()
+        self.assertAlmostEqual(float(scales[0]), 1 / 0.8, places=9)
+
+
     def test_a_pace_out_of_range_is_refused_and_the_process_keeps_reading(self):
         environment = dict(os.environ)
         environment["PYTHONPATH"] = str(self.folder)

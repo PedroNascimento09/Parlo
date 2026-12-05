@@ -11,6 +11,38 @@ MAX_TEXT = 4_000
 MAX_SPEED = 2.0
 MIN_SPEED = 0.5
 BUSY_WAIT = 2.0
+BASE_SPEED_VAR = "PARLO_TTS_SPEED"
+
+
+def base_speed() -> float:
+    """The pace the engine reads at when a request asks for none."""
+    raw = os.environ.get(BASE_SPEED_VAR)
+    if raw is None or not raw.strip():
+        return 1.0
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or not MIN_SPEED <= value <= MAX_SPEED:
+        print(
+            f"{BASE_SPEED_VAR}={raw} is not a pace between {MIN_SPEED} and {MAX_SPEED};"
+            " reading at 1.0",
+            file=sys.stderr,
+            flush=True,
+        )
+        return 1.0
+    return value
+
+
+def pace_of(request: dict) -> float:
+    """The pace of one request: its factor over the engine's base, in range."""
+    pace = base_speed()
+    requested = request.get("speed")
+    if requested is not None:
+        pace *= float(requested)
+    return min(max(pace, MIN_SPEED), MAX_SPEED)
+
+
 THREADS = 2
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -105,9 +137,9 @@ class Engine:
         self.loaded[voice] = sherpa_onnx.OfflineTts(config)
         return self.loaded[voice]
 
-    def speak(self, text: str, voice: str, speed: float):
+    def speak(self, text: str, voice: str, pace: float):
         model = self.load(voice)
-        audio = model.generate(text, sid=0, speed=1.0 if speed is None else speed)
+        audio = model.generate(text, sid=0, speed=pace)
         pcm = array.array(
             "h",
             (int(max(-1.0, min(1.0, float(sample))) * 32767) for sample in audio.samples),
@@ -118,11 +150,11 @@ class Engine:
 
 
 def speak_job(
-    engine: Engine, request_id: int, text: str, voice: str, speed: float, done: threading.Event
+    engine: Engine, request_id: int, text: str, voice: str, pace: float, done: threading.Event
 ) -> None:
     try:
         with engine.synthesize_lock:
-            pcm16, rate = engine.speak(text, voice, speed)
+            pcm16, rate = engine.speak(text, voice, pace)
         reply(
             {
                 "op": "speak",
@@ -204,7 +236,7 @@ def main() -> int:
             voice = request.get("voice")
             if not isinstance(voice, str) or not voice:
                 raise EngineError("bad_voice", "voice must be a non empty string")
-            speed = request.get("speed", 1.0)
+            speed = request.get("speed")
             if (
                 speed is not None
                 and (
@@ -215,6 +247,7 @@ def main() -> int:
                 )
             ):
                 raise EngineError("bad_speed", "speed must be a number between 0.5 and 2.0")
+            pace = pace_of(request)
             if not done.is_set():
                 done.wait(timeout=BUSY_WAIT)
             if not done.is_set():
@@ -223,7 +256,7 @@ def main() -> int:
             done = threading.Event()
             worker = threading.Thread(
                 target=speak_job,
-                args=(engine, request["id"], text, voice, None if speed is None else float(speed), done),
+                args=(engine, request["id"], text, voice, pace, done),
                 daemon=True,
             )
             worker.start()

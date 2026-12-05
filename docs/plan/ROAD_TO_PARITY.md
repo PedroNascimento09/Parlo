@@ -338,6 +338,12 @@ Done on 4 December 2026 for the pace of a reading:
   returns the rate the audio really has, so a header never lies about the pace.
 - The parts of a long text keep one pace, a stretched engine is stretched per
   part, and the 180 ms between parts stays 180 ms at the new rate. `/v1/audio/speech` takes `speed` beside `voice` and `emotion`, with `400` and `param: "speed"` for a value out of range or without a voice that names an engine.
+- A request without a pace sends none, so an engine keeps the base it was set to
+  in `PARLO_TTS_SPEED`; a request with one multiplies that base and clamps the
+  product to the range it reads. Proven in Rust (the fake engine receives no
+  `speed` when none is asked for, and 1.3 when one is) and in the Piper and
+  Kokoro stubs (base alone, base times factor, a base that is not a pace reading
+  at 1.0).
 - Proven against stubs: the capability, the refusal, the two decimals on the
   wire, the stretch arithmetic, the three together (pace, level, 5 600
   characters), Piper's inverse length scale, Kokoro's pace, and a bad pace that

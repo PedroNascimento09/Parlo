@@ -72,7 +72,9 @@ level outside the range.
 
 `speed` is the pace, from 0.5 to 2.0: refused outside that range with `400` and
 `param: "speed"`, and like `emotion` it needs a voice this build offers, because
-the pace is the engine's. It applies to the whole `input`, including the parts a
+the pace is the engine's. Leaving `speed` out names no pace, and the engine
+keeps the base it is set to (`PARLO_TTS_SPEED`) instead of being forced to 1.0;
+a factor given here multiplies that base and the product stays inside the range. It applies to the whole `input`, including the parts a
 long text is cut into, and the 180 ms between those parts is not stretched with
 the speech. A voice whose engine has no pace of its own is resampled by the
 client, which reports the rate the audio really has.
@@ -80,8 +82,8 @@ client, which reports the rate the audio really has.
 `input` may be up to 32000 characters. The client cuts what exceeds the 4000 a
 single engine request holds after the last sentence that fits and joins the
 audio with a pause, so a chapter is read in one call. An `input` above the bound
-is a `400` naming `input`, and the `speed` field still has to be 1 in this
-build. A profile is read by the cloning engine that takes its language, from the reference kept on this machine, and a revoked profile is refused by name. The eleven voice names the OpenAI API defines (`alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `onyx`, `nova`, `sage`, `shimmer`, `verse`) are accepted and mean the voice the app is set to, because none of them exists here. A name nothing answers to is refused with `400` and `param: "voice"`, naming what the app can speak. Without `voice`, the configured voice reads.
+is a `400` naming `input`, and an `input` without `speed` reads at the
+pace the engine is set to rather than at a forced 1.0. A profile is read by the cloning engine that takes its language, from the reference kept on this machine, and a revoked profile is refused by name. The eleven voice names the OpenAI API defines (`alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `onyx`, `nova`, `sage`, `shimmer`, `verse`) are accepted and mean the voice the app is set to, because none of them exists here. A name nothing answers to is refused with `400` and `param: "voice"`, naming what the app can speak. Without `voice`, the configured voice reads.
 
 ## POST /v1/audio/transcriptions/stream
 

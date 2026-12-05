@@ -295,6 +295,13 @@ stretched engine is asked at its own 1.0 and each part is stretched after it
 arrives, and the 180 ms between parts is inserted at the rate the audio has, so
 the pause stays 180 ms of real time whatever the pace.
 
+The base of a pace is the engine's, not the client's. A request that names no
+pace sends no `speed` field at all, so the adapter reads at `PARLO_TTS_SPEED`,
+which it validates once per request and reports on stderr before reading at 1.0;
+a factor multiplies that base and the product is clamped to 0.5–2.0. Until now
+the client filled in 1.0 on every request, which silenced an operator's base
+entirely: the number looked honoured and was not.
+
 Proven here: the registry declares a policy per engine; a factor for a synthetic
 `Unsupported` engine is refused naming the engines that take one; 2.5 fails the
 range; the fake engine receives `1.4` and then `1.0`; the stretch turns eight

@@ -32,8 +32,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   pace, is no longer sent backwards: 1.4 used to read slower. A stretched engine
   resamples and returns the rate its audio really has, long text keeps one pace
   with an unstretched pause between parts, and `/v1/audio/speech` takes `speed`
-  beside `voice` and `emotion`. Not measured: how any pace sounds, because no
-  engine weights are installed on this machine.
+  beside `voice` and `emotion`. A request that names no pace sends none, so an
+  engine reads at the base it was set to in `PARLO_TTS_SPEED`, and a factor is
+  applied over that base instead of replacing it. Not measured: how any pace
+  sounds, because no engine weights are installed on this machine.
 - An expressive engine takes a level per request. The registry says which
   engines take one, `speak` carries an optional `emotion` from 0.0 to 2.0, and
   Chatterbox passes it to the model as `exaggeration`, so one process can read a

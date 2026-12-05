@@ -65,7 +65,16 @@ engine `Speed::Native` when its model takes the factor, `Speed::Stretched` when
 it does not and the client changes the rate instead, and `Speed::Unsupported`
 when neither is possible. A capability the engine does not have is refused by
 name before any process starts, and an engine is never handed a factor it
-cannot read. When the client stretches, it resamples the audio to
+cannot read.
+
+`speed` is optional, and leaving it out means something: the client then sends
+no `speed` field, and the adapter reads at the base pace it was set to in
+`PARLO_TTS_SPEED` (0.5 to 2.0, default 1.0, reported on stderr and replaced by
+1.0 when the value is not a pace). A request that carries a factor multiplies
+that base, and the product is clamped to 0.5–2.0: a base of 1.2 read at 1.5 is
+1.8, and 1.5 read at 2.0 is 2.0. The base belongs to the adapter and only to an
+engine with a native pace; an engine the client stretches does not read
+`PARLO_TTS_SPEED`, because its model would ignore it. When the client stretches, it resamples the audio to
 `sample_rate * factor` and returns that larger rate, so the short audio really
 is at that rate and a WAV written from it carries the truth; the pause between
 the parts of a long text stays 180 ms whatever the pace, and every part carries
