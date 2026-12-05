@@ -5846,3 +5846,65 @@ body.nav-closed .rail-word {
     position: static;
   }
 }
+
+.api-root {
+  display: contents;
+}
+
+.api-root.away {
+  display: none;
+}
+
+.api-page {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.api-secret {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-wash);
+}
+
+.api-secret code {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  word-break: break-all;
+}
+
+.api-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.api-fact {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.api-fact dt {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.api-fact dd {
+  margin: 0;
+  color: var(--ink);
+  word-break: break-all;
+}

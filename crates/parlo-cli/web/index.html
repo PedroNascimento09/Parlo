@@ -61,7 +61,10 @@ try {
     </div>
     <div class="rail-group" data-group="adjust">
       <p class="rail-group-label" aria-hidden="true">Adjust</p>
-      <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+8"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
+      <a href="#api" data-route="api" aria-keyshortcuts="Alt+8"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 7.4 4 12l4.6 4.6"/><path d="M15.4 7.4 20 12l-4.6 4.6"/><path d="M13.6 4.6 10.4 19.4"/></svg>
+        <span class="rail-word">API</span>
+      </a>
+      <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+9"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
         <span class="rail-word" data-i18n="nav.settings">Settings</span>
       </a>
     </div>
@@ -691,6 +694,83 @@ try {
     </div>
     <ul class="activity-list" id="activity-errors-list"></ul>
     <p class="settings-note" id="activity-errors-note" aria-live="polite"></p>
+  </section>
+
+  </section>
+
+  <section class="api-root" id="api" aria-label="API">
+
+  <section class="settings api-page" id="api-endpoints" aria-labelledby="api-endpoints-title">
+    <div class="settings-head">
+      <h2 id="api-endpoints-title">Endpoints</h2>
+      <p class="settings-note">Every route this server answers, read from the route table the tests hold it to. The filter looks at the path, the group and the method.</p>
+    </div>
+    <p class="activity-state" id="api-endpoints-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <label class="field" for="api-endpoints-filter">
+        <span class="field-label">Filter</span>
+        <input id="api-endpoints-filter" class="field-input" type="search" autocomplete="off" spellcheck="false" placeholder="models, live, token">
+      </label>
+      <button id="api-endpoints-refresh" class="swap" type="button">Refresh</button>
+    </div>
+    <ul class="activity-list" id="api-endpoints-list"></ul>
+    <p class="settings-note" id="api-endpoints-note" aria-live="polite"></p>
+  </section>
+
+  <section class="settings api-page" id="api-tokens" aria-labelledby="api-tokens-title">
+    <div class="settings-head">
+      <h2 id="api-tokens-title">Tokens</h2>
+      <p class="settings-note">Named tokens for a script or another machine, stored hashed and shown masked. The full value appears once, when it is created.</p>
+    </div>
+    <p class="activity-state" id="api-tokens-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <label class="field" for="api-tokens-label">
+        <span class="field-label">Name</span>
+        <input id="api-tokens-label" class="field-input" type="text" maxlength="48" autocomplete="off" spellcheck="false" placeholder="Laptop">
+      </label>
+      <button id="api-tokens-create" class="install" type="button">Create a token</button>
+      <button id="api-tokens-refresh" class="swap" type="button">Refresh</button>
+    </div>
+    <div class="api-secret" id="api-tokens-secret" aria-live="polite" hidden></div>
+    <ul class="activity-list" id="api-tokens-list"></ul>
+    <p class="settings-note" id="api-tokens-note" aria-live="polite"></p>
+  </section>
+
+  <section class="settings api-page" id="api-requests" aria-labelledby="api-requests-title">
+    <div class="settings-head">
+      <h2 id="api-requests-title">Requests</h2>
+      <p class="settings-note">What this server answered, as it answered it: method, path, code, duration, caller and the moment. It fills as you use the app.</p>
+    </div>
+    <p class="activity-state" id="api-requests-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <label class="field" for="api-requests-filter">
+        <span class="field-label">Only</span>
+        <select id="api-requests-filter" class="field-input">
+          <option value="">every answer</option>
+          <option value="2">2xx</option>
+          <option value="4">4xx</option>
+          <option value="5">5xx</option>
+        </select>
+      </label>
+      <button id="api-requests-refresh" class="swap" type="button">Refresh</button>
+      <button id="api-requests-clear" class="swap" type="button">Clear the log</button>
+    </div>
+    <ul class="activity-list" id="api-requests-list"></ul>
+    <p class="settings-note" id="api-requests-note" aria-live="polite"></p>
+  </section>
+
+  <section class="settings api-page" id="api-diagnostics" aria-labelledby="api-diagnostics-title">
+    <div class="settings-head">
+      <h2 id="api-diagnostics-title">Diagnostics</h2>
+      <p class="settings-note">The server describing itself: version, port, data folder, how long it has been up and what it is holding. Nothing here is typed in by hand.</p>
+    </div>
+    <p class="activity-state" id="api-diagnostics-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <button id="api-diagnostics-refresh" class="swap" type="button">Refresh</button>
+      <button id="api-diagnostics-ping" class="install" type="button">Send a test request</button>
+    </div>
+    <dl class="api-facts" id="api-diagnostics-list"></dl>
+    <p class="settings-note" id="api-diagnostics-note" aria-live="polite"></p>
   </section>
 
   </section>
@@ -2063,5 +2143,6 @@ try {
 <script src="/app.js"></script>
 <script src="/live.js"></script>
 <script src="/activity.js"></script>
+<script src="/api.js"></script>
 </body>
 </html>

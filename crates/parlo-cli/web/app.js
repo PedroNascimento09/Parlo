@@ -7852,6 +7852,7 @@ const ROUTES = {
   library: ["library", "library-tabs", "dub", "batch", "stories", "history"],
   voice: ["voice"],
   insights: ["insights"],
+  api: ["api", "api-endpoints", "api-tokens", "api-requests", "api-diagnostics"],
   settings: [
     "settings-tabs",
     "settings-layout",
@@ -7908,6 +7909,12 @@ if (subnavLinks.length && "IntersectionObserver" in window) {
 let currentRoute = "home";
 
 const NAV_TREE = {
+  api: [
+    { hash: "api/endpoints", label: ["api.endpoints", "Endpoints"] },
+    { hash: "api/tokens", label: ["api.tokens", "Tokens"] },
+    { hash: "api/requests", label: ["api.requests", "Requests"] },
+    { hash: "api/diagnostics", label: ["api.diagnostics", "Diagnostics"] },
+  ],
   activity: [
     { hash: "activity/downloads", label: ["activity.downloads", "Downloads"] },
     { hash: "activity/jobs", label: ["activity.jobs", "Jobs"] },
@@ -8098,6 +8105,7 @@ const NAV_TITLES = {
   meetings: ["nav.meetings", "Meetings"],
   live: ["nav.live", "Live"],
   activity: ["nav.activity", "Activity"],
+  api: ["nav.api", "API"],
   voice: ["nav.voice", "Voice"],
   library: ["nav.library", "Library"],
   insights: ["nav.insights", "Insights"],
@@ -8109,7 +8117,7 @@ const RAIL_GROUPS = [
   ["listen", "Listen", ["home", "meetings", "live"]],
   ["create", "Create", ["voice"]],
   ["review", "Review", ["library", "activity", "insights"]],
-  ["adjust", "Adjust", ["settings"]],
+  ["adjust", "Adjust", ["api", "settings"]],
 ];
 
 function groupOfRoute(route) {
@@ -8238,6 +8246,7 @@ function showRoute(name) {
   showLibraryTab(libraryTab);
   showLiveTab(liveTab);
   showActivityTab(activityTab);
+  showApiTab(apiTab);
   showSettingsTab(settingsTab, settingsLeaf);
   if (route === "voice" && studioReady) {
     showStudioTab(voiceLeaf || "voices");
@@ -8271,6 +8280,7 @@ function routeNow() {
   settingsLeaf = parsed.settingsLeaf;
   liveTab = parsed.liveTab;
   activityTab = parsed.activityTab;
+  apiTab = parsed.apiTab;
   showRoute(parsed.route);
   showMeetingView();
   if (changedRoute) {
@@ -8429,7 +8439,8 @@ const ROUTE_KEYS = {
   5: "library",
   6: "activity",
   7: "insights",
-  8: "settings",
+  8: "api",
+  9: "settings",
 };
 
 document.addEventListener("keydown", (event) => {
@@ -8563,6 +8574,31 @@ function showActivityTab(name) {
   }
   if (window.ParloActivity) {
     window.ParloActivity.show(chosen);
+  }
+}
+
+const API_TABS = {
+  endpoints: ["api-endpoints"],
+  tokens: ["api-tokens"],
+  requests: ["api-requests"],
+  diagnostics: ["api-diagnostics"],
+};
+
+let apiTab = "endpoints";
+
+function showApiTab(name) {
+  const chosen = API_TABS[name] ? name : "endpoints";
+  apiTab = chosen;
+  for (const [key, ids] of Object.entries(API_TABS)) {
+    for (const id of ids) {
+      const element = document.getElementById(id);
+      if (element) {
+        element.classList.toggle("tab-away", key !== chosen);
+      }
+    }
+  }
+  if (window.ParloApi) {
+    window.ParloApi.show(chosen);
   }
 }
 
