@@ -1,44 +1,44 @@
 :root {
   color-scheme: light;
-  --canvas: #f2f3f6;
-  --canvas-deep: #e7e9ef;
+  --canvas: #fbfbfa;
+  --canvas-deep: #f2f2ef;
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --surface-sunken: #eaecf1;
-  --ink: #0f1218;
-  --ink-soft: #333a46;
-  --muted: #586070;
-  --muted-soft: #7b8392;
-  --line: #dde0e8;
-  --line-strong: #bfc4d0;
-  --line-ink: #0f1218;
-  --accent: #1c3fd6;
-  --accent-deep: #142fae;
-  --accent-wash: #e6eaff;
+  --surface-sunken: #f3f3f0;
+  --ink: #0e0e10;
+  --ink-soft: #2c2c30;
+  --muted: #66666c;
+  --muted-soft: #8a8a90;
+  --line: #e7e7e2;
+  --line-strong: #d0d0ca;
+  --line-ink: #0e0e10;
+  --accent: #101012;
+  --accent-deep: #2a2a2e;
+  --accent-wash: #f1f1ee;
   --accent-ink: #ffffff;
-  --signal: #cc3325;
-  --signal-deep: #a52619;
-  --signal-wash: #fbe8e5;
-  --listen: #cc3325;
-  --ok: #0d6b43;
-  --warn: #83510a;
-  --error: #a3221a;
-  --danger: #a3221a;
+  --signal: #b4453a;
+  --signal-deep: #8f332a;
+  --signal-wash: #f6eae8;
+  --listen: #b4453a;
+  --ok: #2f6b4f;
+  --warn: #7a5a1f;
+  --error: #a3372d;
+  --danger: #a3372d;
   --menu: #ffffff;
-  --focus: #1c3fd6;
+  --focus: #0e0e10;
   --tech: #3c4452;
   --paper: var(--canvas);
   --bar: #0f1218;
   --bar-ink: #f4f6fa;
   --bar-muted: #98a0af;
   --pop: #ffffff;
-  --r-sm: 6px;
-  --r: 10px;
-  --r-lg: 14px;
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 18px;
   --r-pill: 999px;
-  --shadow-sm: none;
-  --shadow: 0 1px 2px rgba(15, 18, 24, 0.06), 0 8px 20px -14px rgba(15, 18, 24, 0.25);
-  --shadow-lg: 0 2px 8px rgba(15, 18, 24, 0.08), 0 30px 64px -34px rgba(15, 18, 24, 0.45);
+  --shadow-sm: 0 1px 2px rgba(14, 14, 16, 0.04);
+  --shadow: 0 1px 2px rgba(14, 14, 16, 0.05), 0 14px 30px -22px rgba(14, 14, 16, 0.35);
+  --shadow-lg: 0 2px 10px rgba(14, 14, 16, 0.06), 0 34px 70px -40px rgba(14, 14, 16, 0.45);
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -54,7 +54,7 @@
   --page-max: 1180px;
   --page-pad: 28px;
   --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-display: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-label: "Cascadia Mono", "Consolas", ui-monospace, monospace;
   --font-mono: "Cascadia Mono", "Consolas", ui-monospace, monospace;
   --text-xs: 10.5px;
@@ -76,40 +76,40 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #0b0d11;
-  --canvas-deep: #070809;
-  --surface: #12151b;
-  --surface-raised: #191d25;
-  --surface-sunken: #0e1116;
-  --ink: #eef1f6;
-  --ink-soft: #c6ccd8;
-  --muted: #99a1b0;
-  --muted-soft: #7c8494;
-  --line: #242935;
-  --line-strong: #394050;
-  --line-ink: #eef1f6;
-  --accent: #86a0ff;
-  --accent-deep: #a9bcff;
-  --accent-wash: #18213c;
-  --accent-ink: #0b0d11;
-  --signal: #ff6b5c;
-  --signal-deep: #ff8f83;
-  --signal-wash: #2c1513;
-  --listen: #ff6b5c;
-  --ok: #4ec98a;
-  --warn: #e0a23a;
-  --error: #f07171;
-  --danger: #f07171;
-  --menu: #191d25;
-  --focus: #86a0ff;
-  --tech: #b3b9c6;
-  --bar: #070809;
-  --bar-ink: #eef1f6;
-  --bar-muted: #98a0af;
-  --pop: #191d25;
-  --shadow-sm: none;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 24px -16px rgba(0, 0, 0, 0.85);
-  --shadow-lg: 0 2px 8px rgba(0, 0, 0, 0.55), 0 32px 68px -36px rgba(0, 0, 0, 0.95);
+  --canvas: #0b0b0c;
+  --canvas-deep: #060607;
+  --surface: #121213;
+  --surface-raised: #171718;
+  --surface-sunken: #19191b;
+  --ink: #f5f5f2;
+  --ink-soft: #d7d7d2;
+  --muted: #a1a1a6;
+  --muted-soft: #7e7e84;
+  --line: #262628;
+  --line-strong: #3c3c40;
+  --line-ink: #f5f5f2;
+  --accent: #f2f2ef;
+  --accent-deep: #ffffff;
+  --accent-wash: #1d1d1f;
+  --accent-ink: #0b0b0c;
+  --signal: #e08579;
+  --signal-deep: #f0a79d;
+  --signal-wash: #2a1715;
+  --listen: #e08579;
+  --ok: #6fbf95;
+  --warn: #d5ab63;
+  --error: #e58a80;
+  --danger: #e58a80;
+  --menu: #171718;
+  --focus: #f5f5f2;
+  --tech: #c3c3bd;
+  --bar: #060607;
+  --bar-ink: #f5f5f2;
+  --bar-muted: #9d9da2;
+  --pop: #171718;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.55), 0 16px 34px -24px rgba(0, 0, 0, 0.9);
+  --shadow-lg: 0 2px 10px rgba(0, 0, 0, 0.6), 0 36px 72px -40px rgba(0, 0, 0, 0.95);
 }
 
 *,
@@ -4565,9 +4565,7 @@ details.insights-tools > summary:focus-visible {
 
 body {
   background-color: var(--canvas);
-  background-image:
-    radial-gradient(1200px 640px at 8% -10%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
-    radial-gradient(900px 520px at 96% 4%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 72%);
+  background-image: none;
   font-family: var(--font-ui);
   font-size: var(--text-base);
   letter-spacing: 0.002em;
@@ -5922,4 +5920,188 @@ body.nav-closed .rail-word {
 .voices-result audio {
   width: 100%;
   max-width: 460px;
+}
+
+.shell.route-in #main > section:not(.away):not(.tab-away) {
+  animation: page-in 240ms var(--ease) both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rail a::before {
+  inset-block: 12px;
+  inset-inline-start: -2px;
+  width: 3px;
+  background: var(--ink);
+  border-radius: 999px;
+}
+
+.rail a[aria-current="page"],
+.rail a.on,
+.rail a.active {
+  color: var(--ink);
+  background: var(--surface-sunken);
+}
+
+.nav-item[aria-current="page"],
+.nav-item.on {
+  background: var(--surface-sunken);
+  color: var(--ink);
+}
+
+.nav-item[aria-current="page"]::before,
+.nav-item.on::before {
+  background: var(--ink);
+}
+
+.install,
+.swap,
+.theme-choice,
+.rail a,
+.nav-item,
+.nav-fold {
+  transition:
+    color var(--fast) var(--ease),
+    background var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    transform 140ms var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.install {
+  border-color: var(--accent);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset;
+}
+
+.install:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 12px 24px -18px rgba(14, 14, 16, 0.6);
+}
+
+.install:active,
+.swap:active,
+.theme-choice:active,
+.rail a:active {
+  transform: scale(0.975);
+}
+
+.activity-item,
+.api-fact,
+.models-card,
+.gate-card,
+.settings-row,
+.studio-panel {
+  transition: border-color var(--base) var(--ease), box-shadow var(--base) var(--ease), transform var(--base) var(--ease);
+}
+
+.activity-item:hover,
+.api-fact:hover,
+.models-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 26px 26px 22px;
+  max-width: 520px;
+  width: calc(100% - 40px);
+  box-shadow: var(--shadow-lg);
+}
+
+dialog::backdrop {
+  background: rgba(14, 14, 16, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+dialog[open] {
+  animation: dialog-in 200ms var(--ease) both;
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-in 200ms var(--ease) both;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.licence-dialog h2 {
+  margin: 0 0 8px;
+  font-size: var(--text-2xl);
+}
+
+.licence-dialog p {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.licence-dialog code {
+  display: block;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface-sunken);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  word-break: break-word;
+}
+
+.licence-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell.route-in #main > section:not(.away):not(.tab-away),
+  dialog[open],
+  dialog[open]::backdrop {
+    animation: none;
+  }
+
+  .activity-item:hover,
+  .api-fact:hover,
+  .models-card:hover,
+  .install:hover {
+    transform: none;
+  }
+
+  .install:active,
+  .swap:active,
+  .theme-choice:active,
+  .rail a:active {
+    transform: none;
+  }
 }
