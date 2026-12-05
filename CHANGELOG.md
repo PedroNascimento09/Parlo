@@ -16,6 +16,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   code is MIT but its weights are not, so the route refuses with the licence in
   the message until `PARLO_SEPARATOR_LICENCE=accept-research-only` is set, and
   that use is not cleared for commercial work.
+- A book arrives as the file a person already has. `POST /stories/import`
+  reads txt, markdown, **EPUB** and **text PDF**: the EPUB in the spine order its
+  package lists, its headings as chapters, without scripts or styles; the PDF as
+  the text its pages draw, with word gaps where the page kerns one. A scanned PDF
+  is refused with the word OCR rather than saved empty, and a Word file still
+  names the extension it cannot read.
 - A story exports as an EPUB. `GET /stories/{id}/epub` writes the chapters as
   XHTML with a navigation page and the metadata a reader shows, in an archive a
   reader opens without an extra library: the mimetype comes first and stored, and

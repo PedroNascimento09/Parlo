@@ -597,28 +597,18 @@ fn assign(chapters: &mut [Chapter], language: &str) -> Result<Vec<Character>, St
     Ok(characters)
 }
 
-/// Reads a text or markdown manuscript into a story: headings become chapters,
-/// blank lines separate paragraphs, `NAME:` opens a paragraph that person says,
-/// and everything keeps the order it was written in. A PDF, EPUB or Word file is
-/// refused by name, because this build reads plain text.
+/// Reads a manuscript into a story: headings become chapters, blank lines
+/// separate paragraphs, `NAME:` opens a paragraph that person says, and
+/// everything keeps the order it was written in. Text and Markdown are read as
+/// they are, an EPUB in the order its package lists its pages, and a PDF as the
+/// text its pages draw; a Word file is refused by name.
 pub fn import(
     path: &std::path::Path,
     title: Option<&str>,
     author: Option<&str>,
     language: &str,
 ) -> Result<Story, String> {
-    let extension = path
-        .extension()
-        .and_then(|extension| extension.to_str())
-        .unwrap_or_default()
-        .to_ascii_lowercase();
-    if !matches!(extension.as_str(), "txt" | "md" | "markdown" | "text") {
-        return Err(format!(
-            "a manuscript here is txt or markdown; {extension} needs a reader this build does not have"
-        ));
-    }
-    let body = fs::read_to_string(path)
-        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    let body = crate::manuscript::read(path)?;
     let stem = path
         .file_stem()
         .map(|stem| stem.to_string_lossy().to_string())

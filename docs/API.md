@@ -137,14 +137,19 @@ characters, so a name can never leave the projects folder.
 
 ## POST /stories/import
 
-Takes `{"path", "title"?, "author"?, "language"?}` and makes a story from a plain
-text or markdown manuscript. A markdown heading, a line that starts with
-chapter, capítulo, capitulo or parte followed by something, and a line that is
-only a number each start a chapter; blank lines separate the paragraphs, which
-become lines of a narrator voice in the requested language. The title is the one
-given, or the file name, and the answer is the story with its ids ready to
-render. A PDF, EPUB or Word file is a `400` that says which reader is missing,
-and a manuscript with no text is refused rather than saved empty.
+Takes `{"path", "title"?, "author"?, "language"?}` and makes a story from a
+manuscript. Four containers are read: txt and markdown as they are, an EPUB as
+the pages its package lists in spine order (so a spine that differs from the
+archive order still reads in the book's order, headings become chapters, and
+scripts and styles are not text), and a PDF as the text its pages draw, with a
+line per text position and a word gap where the page kerns one. A markdown
+heading, a line that starts with chapter, capítulo, capitulo or parte followed by
+something, and a line that is only a number each start a chapter; blank lines
+separate the paragraphs, which become lines of a narrator voice in the requested
+language. The title is the one given, or the file name, and the answer is the
+story with its ids ready to render. A Word file is a `400` that names the
+extension it cannot read, a scanned PDF is refused with the word OCR instead of
+being saved empty, and an EPUB with no page text is refused the same way.
 
 A manuscript that announces its speakers keeps them: a paragraph that starts
 with `ANA: ...`, `**Ana:** ...` or `__Ana:__ ...` becomes a line that person

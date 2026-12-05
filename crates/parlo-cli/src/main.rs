@@ -59,6 +59,7 @@ mod licence;
 mod listen;
 mod locales;
 mod loopback;
+mod manuscript;
 mod mcp;
 mod media;
 mod meeting;

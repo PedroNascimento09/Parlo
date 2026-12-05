@@ -1049,9 +1049,22 @@ Done:
   files beside the manifest. `/mcp/tools` lists the agent tools as plain JSON for
   discovery.
 
-Still open in this phase: stories with a per-line cast, the audiobook import from
-EPUB and PDF, the tool pages in the app, and the isolation and diarization
-surfaces.
+Done on 5 December 2026 for the book a person already has:
+`crates/parlo-cli/src/manuscript.rs` reads txt, markdown, EPUB and text PDF, and
+`story::import` uses it, so the CLI and the import route take a book without a
+conversion step first. The EPUB is read from its central directory, its pages in
+the order the package's spine lists them, its headings become the `#` lines
+`story::parse` turns into chapters, and its scripts and styles are dropped. The
+PDF has each content stream inflated and the text its operators draw extracted,
+with a negative kerning inside a `TJ` array read as a word gap. A scanned PDF is
+refused with the word OCR, never guessed at, and an EPUB with no page text is
+refused too. Six tests cover the spine order against archive order, the heading
+that becomes a chapter, the PDF lines, both refusals and an unknown container.
+Not measured: a real published book, because no EPUB or PDF from a store was read
+on this machine.
+
+Still open in this phase: stories with a per-line cast, the tool pages in the
+app, and the isolation and diarization surfaces.
 
 ## P8. Distribution
 

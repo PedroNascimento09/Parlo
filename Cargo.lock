@@ -2620,6 +2620,7 @@ dependencies = [
  "arboard",
  "base64 0.22.1",
  "cpal",
+ "flate2",
  "parlo-core",
  "rcgen",
  "rusqlite",
