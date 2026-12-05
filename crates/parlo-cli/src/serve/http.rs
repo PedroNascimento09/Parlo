@@ -115,6 +115,7 @@ pub(crate) fn respond(
     content_type: &str,
     body: &[u8],
 ) -> Result<(), String> {
+    crate::serve::record::finish(status);
     let cache = if content_type.starts_with("text/")
         || content_type.starts_with("application/json")
         || content_type.starts_with("image/svg")

@@ -1,8 +1,8 @@
 use super::super::auth::authorised;
 use super::super::http::{error_json, respond, respond_json, Stream};
 use super::super::{
-    Flow, ACTIVITY_SCRIPT, CAPTIONS, INDEX, ISLAND, LANGUAGES, LANGUAGES_TABLE, LIVE, LIVE_SCRIPT,
-    MEETING_PAD, OVERLAY, ROUTES_SCRIPT, SCRIPT, STYLESHEET, VERSION,
+    Flow, ACTIVITY_SCRIPT, API_SCRIPT, CAPTIONS, INDEX, ISLAND, LANGUAGES, LANGUAGES_TABLE, LIVE,
+    LIVE_SCRIPT, MEETING_PAD, OVERLAY, ROUTES_SCRIPT, SCRIPT, STYLESHEET, VERSION,
 };
 use crate::captions;
 use crate::config;
@@ -29,6 +29,7 @@ pub(crate) fn route(
                 | "/live.html"
                 | "/live.js"
                 | "/activity.js"
+                | "/api.js"
                 | "/meeting-pad"
                 | "/meeting-pad.html"
                 | "/app.js"
@@ -87,6 +88,16 @@ fn handle(
             "200 OK",
             "text/javascript; charset=utf-8",
             LIVE_SCRIPT.as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/api.js" {
+        return respond(
+            stream,
+            "200 OK",
+            "text/javascript; charset=utf-8",
+            API_SCRIPT.as_bytes(),
         )
         .map(|()| Flow::Serve);
     }

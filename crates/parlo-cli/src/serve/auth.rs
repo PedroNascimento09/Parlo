@@ -7,18 +7,23 @@ pub fn new_token() -> Result<String, String> {
     Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
 }
 
-pub(crate) fn authorised(headers: &[(String, String)], token: &str) -> bool {
-    headers.iter().any(|(name, value)| {
-        if name == "authorization" {
-            value
+pub(crate) fn credential(headers: &[(String, String)]) -> Option<String> {
+    headers
+        .iter()
+        .find_map(|(name, value)| match name.as_str() {
+            "authorization" => value
                 .strip_prefix("Bearer ")
-                .is_some_and(|candidate| constant_time_eq(candidate.trim(), token))
-        } else if name == "x-parlo-token" {
-            constant_time_eq(value, token)
-        } else {
-            false
-        }
-    })
+                .map(|candidate| candidate.trim().to_string()),
+            "x-parlo-token" => Some(value.clone()),
+            _ => None,
+        })
+}
+
+pub(crate) fn authorised(headers: &[(String, String)], token: &str) -> bool {
+    let Some(value) = credential(headers) else {
+        return false;
+    };
+    constant_time_eq(&value, token) || super::tokens::accepts(&value).is_some()
 }
 
 pub(crate) fn constant_time_eq(left: &str, right: &str) -> bool {

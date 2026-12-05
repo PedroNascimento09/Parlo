@@ -12,8 +12,11 @@ mod auth;
 mod dub_exports;
 mod dub_project;
 pub(crate) mod http;
+pub(crate) mod inventory;
 mod multipart;
+mod record;
 mod routes;
+pub(crate) mod tokens;
 use dub_project::{
     apply_dub, apply_project_edits, load_requested_project, project_json, write_cues, ProjectEdit,
 };
@@ -58,6 +61,7 @@ const CAPTIONS: &str = include_str!("../../web/captions.html");
 const LIVE: &str = include_str!("../../web/live.html");
 const LIVE_SCRIPT: &str = include_str!("../../web/live.js");
 const ACTIVITY_SCRIPT: &str = include_str!("../../web/activity.js");
+const API_SCRIPT: &str = include_str!("../../web/api.js");
 const MEETING_PAD: &str = include_str!("../../web/meeting-pad.html");
 
 #[derive(serde::Deserialize)]
@@ -168,6 +172,23 @@ fn handle(
         .filter_map(|line| line.split_once(':'))
         .map(|(name, value)| (name.trim().to_ascii_lowercase(), value.trim().to_string()))
         .collect();
+
+    let caller = auth::credential(&headers);
+    let label = if share.is_some() {
+        "share PIN".to_string()
+    } else if let Some(label) = caller.as_deref().and_then(tokens::label) {
+        label
+    } else if caller
+        .as_deref()
+        .is_some_and(|value| auth::constant_time_eq(value, token))
+    {
+        "master".to_string()
+    } else if remote {
+        "none".to_string()
+    } else {
+        "local".to_string()
+    };
+    record::begin(method, path, &label);
 
     if let Some(share) = share {
         if !host_is_share(&headers, share.port) {
@@ -293,6 +314,21 @@ fn handle(
     }
 
     if let Some(answer) = routes::activity::route(method, path, stream, &headers, token, &body) {
+        return answer;
+    }
+
+    if let Some(answer) = routes::api::route(
+        method,
+        path,
+        stream,
+        &headers,
+        token,
+        &body,
+        &routes::api::Context {
+            port,
+            uptime: started.elapsed().as_secs(),
+        },
+    ) {
         return answer;
     }
 
