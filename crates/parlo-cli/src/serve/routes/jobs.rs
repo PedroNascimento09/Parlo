@@ -106,12 +106,7 @@ pub(crate) fn create(
         )
         .map(|()| Flow::Serve);
     }
-    let id = jobs::manager().submit("models", "Download the remaining models", "", |handle| {
-        models::download_remaining(
-            |stage, progress| handle.progress(stage, progress),
-            || handle.cancelled(),
-        )
-    });
+    let id = jobs::start_models();
     let accepted = serde_json::json!({ "id": id, "state": "queued" }).to_string();
     respond_json(stream, "202 Accepted", &accepted).map(|()| Flow::Serve)
 }

@@ -57,6 +57,7 @@ const ISLAND: &str = include_str!("../../web/island.html");
 const CAPTIONS: &str = include_str!("../../web/captions.html");
 const LIVE: &str = include_str!("../../web/live.html");
 const LIVE_SCRIPT: &str = include_str!("../../web/live.js");
+const ACTIVITY_SCRIPT: &str = include_str!("../../web/activity.js");
 const MEETING_PAD: &str = include_str!("../../web/meeting-pad.html");
 
 #[derive(serde::Deserialize)]
@@ -288,6 +289,10 @@ fn handle(
     }
 
     if let Some(answer) = routes::logs::route(method, path, stream, &headers, token) {
+        return answer;
+    }
+
+    if let Some(answer) = routes::activity::route(method, path, stream, &headers, token, &body) {
         return answer;
     }
 

@@ -8,6 +8,7 @@ use parlo_core::wav::write_pcm16;
 use parlo_core::{EchoEngine, Engine, Wav};
 
 mod actions;
+mod activity;
 mod agents;
 mod ask;
 mod audiobook;

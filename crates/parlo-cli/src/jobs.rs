@@ -367,6 +367,15 @@ impl Manager {
     }
 }
 
+pub fn start_models() -> String {
+    manager().submit("models", "Download the remaining models", "", |handle| {
+        crate::models::download_remaining(
+            |stage, progress| handle.progress(stage, progress),
+            || handle.cancelled(),
+        )
+    })
+}
+
 pub fn manager() -> &'static Manager {
     MANAGER.get_or_init(|| {
         #[cfg(test)]

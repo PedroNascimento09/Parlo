@@ -1,3 +1,4 @@
+pub(super) mod activity;
 pub(super) mod batch;
 pub(super) mod clipboard;
 pub(super) mod command;

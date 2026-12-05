@@ -1,3 +1,4 @@
+mod activity;
 mod docs;
 mod dubbing;
 mod http;
@@ -487,6 +488,17 @@ const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/meeting-pad.html", false),
     ("GET", "/app.js", false),
     ("GET", "/live.js", false),
+    ("GET", "/activity/downloads", true),
+    ("POST", "/activity/downloads/start", true),
+    ("POST", "/activity/downloads/cancel", true),
+    ("GET", "/activity/jobs", true),
+    ("POST", "/activity/jobs/cancel", true),
+    ("GET", "/activity/sessions", true),
+    ("POST", "/activity/sessions/open", true),
+    ("POST", "/activity/sessions/clear", true),
+    ("GET", "/activity/errors", true),
+    ("POST", "/activity/errors/clear", true),
+    ("GET", "/activity.js", false),
     ("GET", "/routes.js", false),
     ("GET", "/languages.js", false),
     ("GET", "/languages.json", false),

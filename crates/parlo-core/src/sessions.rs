@@ -172,6 +172,14 @@ impl Log {
             .map(|start| start.id)
     }
 
+    pub fn clear(&self) -> Result<(), String> {
+        match fs::remove_file(&self.path) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(format!("the session log could not be cleared: {error}")),
+        }
+    }
+
     pub fn recent(&self, limit: usize) -> Vec<Sighting> {
         self.records()
             .iter()
@@ -343,6 +351,16 @@ mod tests {
             "parlo-sessions-{}-{unique}/log",
             std::process::id()
         ))
+    }
+
+    #[test]
+    fn clearing_the_log_removes_what_it_held_without_failing_twice() {
+        let log = Log::at(temporary().join("sessions.jsonl"));
+        log.crash(7, "the engine stopped", "engine.rs:12");
+        assert_eq!(log.recent(10).len(), 1);
+        log.clear().expect("the log was cleared");
+        assert!(log.recent(10).is_empty());
+        log.clear().expect("clearing an empty log is not an error");
     }
 
     #[test]
