@@ -11,6 +11,7 @@
     "live",
     "library",
     "voice",
+    "voices",
     "activity",
     "insights",
     "api",
@@ -20,6 +21,7 @@
   const LIVE_TABS = ["translate", "mic", "captions"];
   const ACTIVITY_TABS = ["downloads", "jobs", "sessions", "errors"];
   const API_TABS = ["endpoints", "tokens", "requests", "diagnostics"];
+  const VOICES_TABS = ["engines", "presets", "synthesize", "history"];
   const SETTINGS_TABS = [
     "dictation",
     "languages",
@@ -62,6 +64,8 @@
     const activityTab =
       route === "activity" && ACTIVITY_TABS.includes(tab) ? tab : "downloads";
     const apiTab = route === "api" && API_TABS.includes(tab) ? tab : "endpoints";
+    const voicesTab =
+      route === "voices" && VOICES_TABS.includes(tab) ? tab : "engines";
     let canonical = route;
     if (route === "live") {
       canonical = "live/" + liveTab;
@@ -69,6 +73,8 @@
       canonical = "activity/" + activityTab;
     } else if (route === "api") {
       canonical = "api/" + apiTab;
+    } else if (route === "voices") {
+      canonical = "voices/" + voicesTab;
     } else if (route === "voice") {
       canonical = "voice" + (voiceLeaf ? "/" + voiceLeaf : "");
     } else if (route === "library") {
@@ -88,6 +94,7 @@
       liveTab,
       activityTab,
       apiTab,
+      voicesTab,
       canonical,
     };
   }
@@ -98,6 +105,7 @@
     LIVE_TABS,
     ACTIVITY_TABS,
     API_TABS,
+    VOICES_TABS,
     SETTINGS_TABS,
     STUDIO_TABS,
     LIBRARY_LEAVES,

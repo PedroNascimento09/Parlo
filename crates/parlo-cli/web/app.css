@@ -5908,3 +5908,18 @@ body.nav-closed .rail-word {
   color: var(--ink);
   word-break: break-all;
 }
+
+.voices-root {
+  display: grid;
+  gap: 22px;
+}
+
+.voices-result {
+  display: grid;
+  gap: 10px;
+}
+
+.voices-result audio {
+  width: 100%;
+  max-width: 460px;
+}

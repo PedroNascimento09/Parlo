@@ -46,6 +46,9 @@ try {
       <a href="#voice" data-route="voice" aria-keyshortcuts="Alt+4"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.2" rx="2.8"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V20.4"/><path d="M8.6 20.4h6.8"/></svg>
         <span class="rail-word" data-i18n="nav.voice">Voice</span>
       </a>
+      <a href="#voices" data-route="voices" aria-keyshortcuts="Alt+0"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 8.4h3.2l4-3v13.2l-4-3H4.6z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
+        <span class="rail-word">Voices</span>
+      </a>
     </div>
     <div class="rail-group" data-group="review">
       <p class="rail-group-label" aria-hidden="true">Review</p>
@@ -694,6 +697,92 @@ try {
     </div>
     <ul class="activity-list" id="activity-errors-list"></ul>
     <p class="settings-note" id="activity-errors-note" aria-live="polite"></p>
+  </section>
+
+  </section>
+
+  <section class="voices-root" id="voices" aria-label="Voices">
+
+  <section class="settings api-page" id="voices-engines" aria-labelledby="voices-engines-title">
+    <div class="settings-head">
+      <h2 id="voices-engines-title">Engines</h2>
+      <p class="settings-note">Every speech engine this build can read with, from the same catalogue the server answers with. Choosing one keeps it for the sessions and the syntheses that follow.</p>
+    </div>
+    <p class="activity-state" id="voices-engines-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <label class="field" for="voices-engines-filter">
+        <span class="field-label">Filter</span>
+        <input id="voices-engines-filter" class="field-input" type="search" autocomplete="off" spellcheck="false" placeholder="espeak, apache, pt">
+      </label>
+      <button id="voices-engines-refresh" class="swap" type="button">Refresh</button>
+    </div>
+    <ul class="activity-list" id="voices-engines-list"></ul>
+    <p class="settings-note" id="voices-engines-note" aria-live="polite"></p>
+  </section>
+
+  <section class="settings api-page" id="voices-presets" aria-labelledby="voices-presets-title">
+    <div class="settings-head">
+      <h2 id="voices-presets-title">Voices</h2>
+      <p class="settings-note">The voices the chosen engine offers, and the presets kept beside them: a name, a voice and a pace, written to the server so the next session finds them.</p>
+    </div>
+    <p class="activity-state" id="voices-presets-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <label class="field" for="voices-presets-name">
+        <span class="field-label">Name</span>
+        <input id="voices-presets-name" class="field-input" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Slow Portuguese">
+      </label>
+      <label class="field" for="voices-presets-voice">
+        <span class="field-label">Voice</span>
+        <select id="voices-presets-voice" class="field-input"></select>
+      </label>
+      <label class="field" for="voices-presets-speed">
+        <span class="field-label">Pace</span>
+        <input id="voices-presets-speed" class="field-input" type="number" min="0.5" max="2" step="0.1" value="1">
+      </label>
+      <button id="voices-presets-create" class="install" type="button">Keep this voice</button>
+      <button id="voices-presets-refresh" class="swap" type="button">Refresh</button>
+    </div>
+    <ul class="activity-list" id="voices-presets-list"></ul>
+    <p class="settings-note" id="voices-presets-note" aria-live="polite"></p>
+  </section>
+
+  <section class="settings api-page" id="voices-synthesize" aria-labelledby="voices-synthesize-title">
+    <div class="settings-head">
+      <h2 id="voices-synthesize-title">Synthesise</h2>
+      <p class="settings-note">A real request to the chosen engine. The server writes a WAV, keeps it and answers with the path; the player below is that file, read back through the same token.</p>
+    </div>
+    <p class="activity-state" id="voices-synthesize-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <label class="field" for="voices-synthesize-text">
+        <span class="field-label">Text</span>
+        <input id="voices-synthesize-text" class="field-input" type="text" maxlength="4000" autocomplete="off" placeholder="Bom dia, isto é o Parlo a falar.">
+      </label>
+      <label class="field" for="voices-synthesize-voice">
+        <span class="field-label">Voice</span>
+        <select id="voices-synthesize-voice" class="field-input"></select>
+      </label>
+      <label class="field" for="voices-synthesize-speed">
+        <span class="field-label">Pace</span>
+        <input id="voices-synthesize-speed" class="field-input" type="number" min="0.5" max="2" step="0.1" value="1">
+      </label>
+      <button id="voices-synthesize-send" class="install" type="button">Read it aloud</button>
+    </div>
+    <div id="voices-synthesize-result" class="voices-result" aria-live="polite"></div>
+    <p class="settings-note" id="voices-synthesize-note" aria-live="polite"></p>
+  </section>
+
+  <section class="settings api-page" id="voices-history" aria-labelledby="voices-history-title">
+    <div class="settings-head">
+      <h2 id="voices-history-title">History</h2>
+      <p class="settings-note">Every synthesis this server produced: the engine, the voice, how long the audio runs and when it was made. Clearing removes the lines and the WAV files beside them.</p>
+    </div>
+    <p class="activity-state" id="voices-history-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <button id="voices-history-refresh" class="swap" type="button">Refresh</button>
+      <button id="voices-history-clear" class="swap" type="button">Clear the history</button>
+    </div>
+    <ul class="activity-list" id="voices-history-list"></ul>
+    <p class="settings-note" id="voices-history-note" aria-live="polite"></p>
   </section>
 
   </section>
@@ -2143,6 +2232,7 @@ try {
 <script src="/app.js"></script>
 <script src="/live.js"></script>
 <script src="/activity.js"></script>
+<script src="/voices.js"></script>
 <script src="/api.js"></script>
 </body>
 </html>

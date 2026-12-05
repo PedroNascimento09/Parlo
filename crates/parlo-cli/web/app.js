@@ -7853,6 +7853,13 @@ const ROUTES = {
   voice: ["voice"],
   insights: ["insights"],
   api: ["api", "api-endpoints", "api-tokens", "api-requests", "api-diagnostics"],
+  voices: [
+    "voices",
+    "voices-engines",
+    "voices-presets",
+    "voices-synthesize",
+    "voices-history",
+  ],
   settings: [
     "settings-tabs",
     "settings-layout",
@@ -7909,6 +7916,12 @@ if (subnavLinks.length && "IntersectionObserver" in window) {
 let currentRoute = "home";
 
 const NAV_TREE = {
+  voices: [
+    { hash: "voices/engines", label: ["voices.engines", "Engines"] },
+    { hash: "voices/presets", label: ["voices.presets", "Voices"] },
+    { hash: "voices/synthesize", label: ["voices.synthesize", "Synthesise"] },
+    { hash: "voices/history", label: ["voices.history", "History"] },
+  ],
   api: [
     { hash: "api/endpoints", label: ["api.endpoints", "Endpoints"] },
     { hash: "api/tokens", label: ["api.tokens", "Tokens"] },
@@ -8106,6 +8119,7 @@ const NAV_TITLES = {
   live: ["nav.live", "Live"],
   activity: ["nav.activity", "Activity"],
   api: ["nav.api", "API"],
+  voices: ["nav.voices", "Voices"],
   voice: ["nav.voice", "Voice"],
   library: ["nav.library", "Library"],
   insights: ["nav.insights", "Insights"],
@@ -8115,7 +8129,7 @@ const NAV_TITLES = {
 /* The four groups the rail is read in, filed before the router uses them. */
 const RAIL_GROUPS = [
   ["listen", "Listen", ["home", "meetings", "live"]],
-  ["create", "Create", ["voice"]],
+  ["create", "Create", ["voice", "voices"]],
   ["review", "Review", ["library", "activity", "insights"]],
   ["adjust", "Adjust", ["api", "settings"]],
 ];
@@ -8247,6 +8261,7 @@ function showRoute(name) {
   showLiveTab(liveTab);
   showActivityTab(activityTab);
   showApiTab(apiTab);
+  showVoicesTab(voicesTab);
   showSettingsTab(settingsTab, settingsLeaf);
   if (route === "voice" && studioReady) {
     showStudioTab(voiceLeaf || "voices");
@@ -8281,6 +8296,7 @@ function routeNow() {
   liveTab = parsed.liveTab;
   activityTab = parsed.activityTab;
   apiTab = parsed.apiTab;
+  voicesTab = parsed.voicesTab;
   showRoute(parsed.route);
   showMeetingView();
   if (changedRoute) {
@@ -8432,6 +8448,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 const ROUTE_KEYS = {
+  0: "voices",
   1: "home",
   2: "meetings",
   3: "live",
@@ -8599,6 +8616,31 @@ function showApiTab(name) {
   }
   if (window.ParloApi) {
     window.ParloApi.show(chosen);
+  }
+}
+
+const VOICES_TABS = {
+  engines: ["voices-engines"],
+  presets: ["voices-presets"],
+  synthesize: ["voices-synthesize"],
+  history: ["voices-history"],
+};
+
+let voicesTab = "engines";
+
+function showVoicesTab(name) {
+  const chosen = VOICES_TABS[name] ? name : "engines";
+  voicesTab = chosen;
+  for (const [key, ids] of Object.entries(VOICES_TABS)) {
+    for (const id of ids) {
+      const element = document.getElementById(id);
+      if (element) {
+        element.classList.toggle("tab-away", key !== chosen);
+      }
+    }
+  }
+  if (window.ParloVoices) {
+    window.ParloVoices.show(chosen);
   }
 }
 

@@ -64,6 +64,17 @@ The rail carries a **Live** section with three pages, each one talking to the lo
 
 The three pages name the recogniser in use under their controls, and every state line is either what is happening or the sentence that says what failed.
 
+## The Voices section
+
+The rail carries a **Voices** section (`Alt+0`) with four pages, filed under Create, that read the speech engine catalogue and ask it to speak:
+
+- **Engines** lists every engine the build can read with, from `GET /voices/engines`: name, id, licence, the languages its voices read and the voices themselves, with the engine that is chosen marked and a filter over the four. **Use this engine** posts to `/voices/engines/select`, which writes the choice to the data folder, so the next session and the syntheses that follow read with it.
+- **Voices** lists the voices of the chosen engine from `GET /voices/catalogue` and the presets kept beside them: a name, a voice and a pace, created with `POST /voices/presets` and removed with `POST /voices/presets/delete`. A preset is a line in the data folder, not a copy of a model.
+- **Synthesise** posts the text, the voice and the pace to `/voices/say`, which runs the engine, writes the WAV into the data folder and answers with its path, its duration and its size; the page plays the file back through `/voices/audio/<id>` and says which engine answered or, when the engine refuses, the sentence it gave.
+- **History** reads `GET /voices/history`: the text, the engine, the voice, the duration, the moment and the path of every WAV still kept, newest first. **Clear the history** takes a second click and removes the lines and the files.
+
+Each page loads when it is opened and not before, every state line says what is loading, what came back or what failed, and an engine that is not installed answers with the exact command the adapter would have run.
+
 ## The API section
 
 The rail carries an **API** section with four pages, filed under Adjust, that describe and drive the local server:

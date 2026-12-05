@@ -10,7 +10,7 @@ const app = readFileSync(join(here, "app.js"), "utf8").replace(/\r\n/g, "\n");
 const routeSource = readFileSync(join(here, "routes.js"), "utf8").replace(/\r\n/g, "\n");
 const css = readFileSync(join(here, "app.css"), "utf8").replace(/\r\n/g, "\n");
 
-test("the rail carries nine destinations", () => {
+test("the rail carries ten destinations", () => {
   const nav = index.slice(index.indexOf('<nav class="rail"'), index.indexOf("</nav>"));
   const routes = [...nav.matchAll(/data-route="([a-z]+)"/g)].map((match) => match[1]);
   assert.deepEqual(routes, [
@@ -18,6 +18,7 @@ test("the rail carries nine destinations", () => {
     "meetings",
     "live",
     "voice",
+    "voices",
     "library",
     "activity",
     "insights",
@@ -35,9 +36,10 @@ test("the two secondary screens stay one click away", () => {
 test("the number keys follow the rail", () => {
   assert.match(
     app,
-    /const ROUTE_KEYS = \{[\s\S]*?1: "home",\s*2: "meetings",\s*3: "live",\s*4: "voice",\s*5: "library",\s*6: "activity",\s*7: "insights",\s*8: "api",\s*9: "settings",\s*\};/
+    /const ROUTE_KEYS = \{[\s\S]*?0: "voices",\s*1: "home",\s*2: "meetings",\s*3: "live",\s*4: "voice",\s*5: "library",\s*6: "activity",\s*7: "insights",\s*8: "api",\s*9: "settings",\s*\};/
   );
   for (const [number, route] of [
+    ["0", "voices"],
     ["1", "home"],
     ["2", "meetings"],
     ["3", "live"],
