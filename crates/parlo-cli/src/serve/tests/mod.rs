@@ -3,6 +3,7 @@ mod dubbing;
 mod http;
 mod jobs;
 mod library;
+mod live;
 mod media;
 mod openai;
 mod routes;
@@ -416,6 +417,10 @@ const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/history/captures", true),
     ("POST", "/history/retranscribe", true),
     ("POST", "/history/compare", true),
+    ("GET", "/live/state", true),
+    ("GET", "/live/device", true),
+    ("POST", "/live/translate", true),
+    ("POST", "/live/captions", true),
     ("GET", "/locale", false),
     ("GET", "/settings", true),
     ("POST", "/settings", true),
@@ -481,6 +486,7 @@ const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/meeting-pad", false),
     ("GET", "/meeting-pad.html", false),
     ("GET", "/app.js", false),
+    ("GET", "/live.js", false),
     ("GET", "/routes.js", false),
     ("GET", "/languages.js", false),
     ("GET", "/languages.json", false),

@@ -10,6 +10,7 @@ pub(super) mod dub_root;
 pub(super) mod elevenlabs;
 pub(super) mod jobs;
 pub(super) mod listen;
+pub(super) mod live;
 pub(super) mod logs;
 pub(super) mod mcp;
 pub(super) mod media;

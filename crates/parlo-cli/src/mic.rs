@@ -74,10 +74,90 @@ pub fn cable_for(device: &str) -> Option<&'static str> {
     if folded.contains("voicemeeter input") || folded.contains("voicemeeter aux input") {
         return Some("VoiceMeeter");
     }
+    if folded.contains("blackhole") {
+        return Some("BlackHole");
+    }
+    if folded.contains("loopback audio") {
+        return Some("Loopback");
+    }
     if folded.contains("scream") {
         return Some("Scream");
     }
     None
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VirtualMicrophone {
+    pub available: bool,
+    pub device: Option<String>,
+    pub cable: Option<&'static str>,
+    pub instruction: String,
+    pub outputs: Vec<String>,
+}
+
+pub fn describe_outputs(devices: &[String]) -> VirtualMicrophone {
+    for (index, device) in devices.iter().enumerate() {
+        if let Some(cable) = cable_for(device) {
+            return VirtualMicrophone {
+                available: true,
+                device: Some(device.clone()),
+                cable: Some(cable),
+                instruction: format!(
+                    "{device} ({cable}) is ready: parlo listen --play --speaker {index} sends the translation into it, and the calling app picks the {cable} recording side as its microphone"
+                ),
+                outputs: devices.to_vec(),
+            };
+        }
+    }
+    VirtualMicrophone {
+        available: false,
+        device: None,
+        cable: None,
+        instruction: windows_guidance(devices),
+        outputs: devices.to_vec(),
+    }
+}
+
+pub fn describe_linux(module: Option<u32>) -> VirtualMicrophone {
+    match module {
+        Some(id) => VirtualMicrophone {
+            available: true,
+            device: Some("Parlo".to_string()),
+            cable: Some("Parlo monitor"),
+            instruction: format!(
+                "the Parlo microphone is loaded as module {id}; the calling app picks the Parlo monitor as its microphone"
+            ),
+            outputs: vec![SINK_DESCRIPTION.to_string()],
+        },
+        None => VirtualMicrophone {
+            available: false,
+            device: None,
+            cable: None,
+            instruction: "Parlo has no microphone of its own in this session: run parlo mic setup, then pick the Parlo monitor as the microphone in the calling app".to_string(),
+            outputs: Vec::new(),
+        },
+    }
+}
+
+pub fn virtual_microphone() -> VirtualMicrophone {
+    if cfg!(target_os = "linux") {
+        return describe_linux(
+            list_command()
+                .run()
+                .ok()
+                .and_then(|listing| find_module(&listing)),
+        );
+    }
+    match crate::playback::devices() {
+        Ok(devices) => describe_outputs(&devices),
+        Err(error) => VirtualMicrophone {
+            available: false,
+            device: None,
+            cable: None,
+            instruction: format!("Parlo could not read this computer's sound devices: {error}"),
+            outputs: Vec::new(),
+        },
+    }
 }
 
 pub fn windows_guidance(devices: &[String]) -> String {
@@ -162,6 +242,63 @@ pub(crate) fn remove() -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_output_cable_is_reported_as_the_virtual_microphone() {
+        let devices = vec![
+            "Speakers (Realtek(R) Audio)".to_string(),
+            "CABLE Input (VB-Audio Virtual Cable)".to_string(),
+        ];
+        let found = describe_outputs(&devices);
+        assert!(found.available);
+        assert_eq!(found.cable, Some("VB-CABLE"));
+        assert!(
+            found.instruction.contains("--speaker 1"),
+            "{}",
+            found.instruction
+        );
+        assert_eq!(found.outputs.len(), 2);
+    }
+
+    #[test]
+    fn no_cable_says_which_one_to_install_and_what_parlo_does_not_do() {
+        let found = describe_outputs(&["Speakers (Realtek(R) Audio)".to_string()]);
+        assert!(!found.available);
+        assert!(found.device.is_none());
+        assert!(
+            found.instruction.contains("VB-CABLE"),
+            "{}",
+            found.instruction
+        );
+        assert!(
+            found.instruction.contains("Parlo never installs a driver"),
+            "{}",
+            found.instruction
+        );
+    }
+
+    #[test]
+    fn a_loaded_linux_module_is_a_virtual_microphone() {
+        let found = describe_linux(Some(7));
+        assert!(found.available);
+        assert_eq!(found.device.as_deref(), Some("Parlo"));
+        assert!(
+            found.instruction.contains("module 7"),
+            "{}",
+            found.instruction
+        );
+    }
+
+    #[test]
+    fn an_unloaded_linux_module_names_the_command_that_loads_it() {
+        let found = describe_linux(None);
+        assert!(!found.available);
+        assert!(
+            found.instruction.contains("parlo mic setup"),
+            "{}",
+            found.instruction
+        );
+    }
 
     #[test]
     fn a_vb_cable_output_is_named_with_its_index() {

@@ -56,6 +56,7 @@ const LANGUAGES_TABLE: &str = include_str!("../../web/languages.json");
 const ISLAND: &str = include_str!("../../web/island.html");
 const CAPTIONS: &str = include_str!("../../web/captions.html");
 const LIVE: &str = include_str!("../../web/live.html");
+const LIVE_SCRIPT: &str = include_str!("../../web/live.js");
 const MEETING_PAD: &str = include_str!("../../web/meeting-pad.html");
 
 #[derive(serde::Deserialize)]
@@ -397,6 +398,11 @@ fn handle(
     }
 
     if let Some(answer) = routes::jobs::route(method, path, stream, &headers, token, &body) {
+        return answer;
+    }
+
+    if let Some(answer) = routes::live::route(method, path, stream, &headers, token, &body, session)
+    {
         return answer;
     }
 
