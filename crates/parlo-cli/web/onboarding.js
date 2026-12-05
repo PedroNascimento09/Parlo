@@ -90,6 +90,10 @@ function setupShow(step) {
       dot.dataset.at = String(index === at);
     });
   }
+  const skip = document.getElementById("setup-skip");
+  if (skip) {
+    skip.hidden = step === "done";
+  }
 }
 
 async function setupLoad() {
@@ -295,6 +299,7 @@ async function setupDecideLicence(accept) {
 async function setupStartDownload() {
   setupShow("download");
   setupDownload.disabled = true;
+  setupDownload.hidden = false;
   setupRetry.hidden = true;
   setupFinish.hidden = true;
   setupSay("Starting the download", "loading");
@@ -350,9 +355,11 @@ async function setupPoll() {
           setupSay("Everything you chose is installed.", "done");
           setupFinish.hidden = false;
           setupRetry.hidden = true;
+          setupDownload.hidden = true;
         } else {
           setupSay("The download stopped before it finished. Nothing is broken: run it again, or skip and come back.", "error");
           setupRetry.hidden = false;
+          setupDownload.hidden = true;
         }
         return;
       }

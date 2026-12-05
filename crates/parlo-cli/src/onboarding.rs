@@ -97,9 +97,18 @@ fn now() -> u64 {
 }
 
 fn root() -> PathBuf {
-    match std::env::var(ENV_VAR) {
-        Ok(dir) if !dir.is_empty() => PathBuf::from(dir),
-        _ => crate::config::data_root(),
+    if let Ok(dir) = std::env::var(ENV_VAR) {
+        if !dir.is_empty() {
+            return PathBuf::from(dir);
+        }
+    }
+    #[cfg(test)]
+    {
+        std::env::temp_dir().join("parlo-onboarding-default")
+    }
+    #[cfg(not(test))]
+    {
+        crate::config::data_root()
     }
 }
 
@@ -229,7 +238,9 @@ pub fn plan_for(features: &[String], installed: &[crate::models::Model]) -> Plan
             let model = installed.iter().find(|model| model.id == *id);
             if !model.is_some_and(|model| model.installed) {
                 plan.missing.push(id);
-                plan.bytes += crate::registry::model(id).map(|spec| spec.bytes).unwrap_or(0);
+                plan.bytes += crate::registry::model(id)
+                    .map(|spec| spec.bytes)
+                    .unwrap_or(0);
             }
         }
     }
@@ -252,8 +263,7 @@ fn option_value(feature: &Feature, installed: &[crate::models::Model]) -> Value 
         })
         .collect();
     let licence = feature.licence.and_then(licence_of).map(|(engine, text)| {
-        let accepted = crate::registry::engine(engine)
-            .is_some_and(|spec| crate::licence::accepted(spec));
+        let accepted = crate::registry::engine(engine).is_some_and(crate::licence::accepted);
         json!({
             "engine": engine,
             "text": text,
@@ -272,7 +282,10 @@ fn option_value(feature: &Feature, installed: &[crate::models::Model]) -> Value 
 
 pub fn value() -> Value {
     let current = state();
-    let features = current.as_ref().map(|state| state.features.clone()).unwrap_or_default();
+    let features = current
+        .as_ref()
+        .map(|state| state.features.clone())
+        .unwrap_or_default();
     let installed = crate::models::status();
     let options: Vec<Value> = FEATURES
         .iter()
@@ -361,7 +374,11 @@ mod tests {
     #[test]
     fn two_features_share_the_plan_without_duplicates() {
         let plan = plan_for(
-            &["dictate".to_string(), "dictate".to_string(), "speak".to_string()],
+            &[
+                "dictate".to_string(),
+                "dictate".to_string(),
+                "speak".to_string(),
+            ],
             &installed(&["whisper-tiny"]),
         );
         assert_eq!(plan.units, vec!["recognition", "voice"]);
