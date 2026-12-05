@@ -20,8 +20,14 @@ fn the_setup_detects_a_first_run_offers_features_and_resumes_where_it_stopped() 
     assert_eq!(first["done"], false);
     let options = first["options"].as_array().unwrap();
     assert_eq!(options.len(), 5);
-    let ids: Vec<&str> = options.iter().map(|row| row["id"].as_str().unwrap()).collect();
-    assert_eq!(ids, vec!["dictate", "speak", "translate", "meetings", "clone"]);
+    let ids: Vec<&str> = options
+        .iter()
+        .map(|row| row["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        ids,
+        vec!["dictate", "speak", "translate", "meetings", "clone"]
+    );
     let dictate = options.iter().find(|row| row["id"] == "dictate").unwrap();
     let dictate_models: Vec<&str> = dictate["models"]
         .as_array()

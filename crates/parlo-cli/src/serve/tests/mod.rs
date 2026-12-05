@@ -7,11 +7,11 @@ mod jobs;
 mod library;
 mod live;
 mod media;
+mod onboarding;
 mod openai;
 mod routes;
 mod session_routes;
 mod share;
-mod onboarding;
 mod voices;
 mod websocket;
 

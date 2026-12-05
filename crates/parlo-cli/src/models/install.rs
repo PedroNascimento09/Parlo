@@ -351,7 +351,8 @@ pub fn download_units(
     let missing: Vec<&str> = current
         .iter()
         .filter(|model| {
-            !model.installed && crate::models::unit_of(model.id).is_some_and(|unit| chosen.contains(&unit))
+            !model.installed
+                && crate::models::unit_of(model.id).is_some_and(|unit| chosen.contains(&unit))
         })
         .map(|model| model.id)
         .collect();
