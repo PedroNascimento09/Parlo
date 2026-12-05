@@ -150,6 +150,29 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `voxcpm` | Apache-2.0 weights and runtime | [`engines/tts-voxcpm`](../engines/tts-voxcpm) |
 | `cosyvoice` | Apache-2.0 weights and runtime | [`engines/tts-cosyvoice`](../engines/tts-cosyvoice) |
 | `native` | Apache-2.0, Parlo's own code, no model weights | [`engines/tts-native`](../engines/tts-native) |
+| `espeak-ng` | GPL-3.0-or-later | [`engines/tts-command`](../engines/tts-command) |
+| `espeak` | GPL-3.0-or-later | [`engines/tts-command`](../engines/tts-command) |
+| `flite` | MIT-like (CMU) | [`engines/tts-command`](../engines/tts-command) |
+| `festival` | MIT-like (CMU) | [`engines/tts-command`](../engines/tts-command) |
+| `pico2wave` | Apache-2.0 | [`engines/tts-command`](../engines/tts-command) |
+| `mimic3` | MPL-2.0 | [`engines/tts-command`](../engines/tts-command) |
+| `mimic` | GPL-3.0-or-later | [`engines/tts-command`](../engines/tts-command) |
+| `rhvoice` | LGPL-2.1-or-later | [`engines/tts-command`](../engines/tts-command) |
+| `ekho` | GPL-2.0-or-later | [`engines/tts-command`](../engines/tts-command) |
+| `balcon` | Proprietary, free to use | [`engines/tts-command`](../engines/tts-command) |
+| `sapi` | Proprietary system voice | [`engines/tts-command`](../engines/tts-command) |
+| `say` | Proprietary system voice | [`engines/tts-command`](../engines/tts-command) |
+| `coqui` | MPL-2.0 runtime, weights by model | [`engines/tts-command`](../engines/tts-command) |
+| `kokoro-cli` | Apache-2.0 | [`engines/tts-command`](../engines/tts-command) |
+| `mbrola` | Non commercial MBROLA voices | [`engines/tts-command`](../engines/tts-command) |
+
+Fifteen of these engines are programs the machine already has, run by one
+adapter in `engines/tts-command`: eSpeak NG, eSpeak, Flite, Festival, SVOX Pico,
+Mimic 3, Mimic, RHVoice, Ekho, Balabolka, Windows SAPI 5, macOS `say`, Coqui TTS,
+the Kokoro CLI and MBROLA. The adapter runs the program the engine names, reads
+the WAV it writes and answers on the same protocol as the others; a program that
+is not installed fails with the exact command it would have run. Their voices
+ship as names in this build, so nothing is downloaded for them.
 
 Two of these engines build a voice instead of borrowing one: `voxcpm`
 (VoxCPM2) reads a description in parentheses before the text, and

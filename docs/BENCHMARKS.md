@@ -1037,6 +1037,41 @@ Measured on 2026-11-06 on the Windows 11 reference laptop with a debug build, th
 
 Conditions: Windows 11 reference laptop, 12 cores, 15 GB of memory, no gpu, build `5b2b7ef`, debug profile, Parakeet 0.6B v3 and the European Portuguese Piper voice on disk. The echo row measures the frame path without a recogniser, so it is not a dictation speed; the cascade row is one 2.5 s sentence through the installed recogniser.
 
+## Speech engines that run as a command
+
+Fifteen engines are programs run by `engines/tts-command` rather than Python
+packages: `espeak-ng`, `espeak`, `flite`, `festival`, `pico2wave`, `mimic3`,
+`mimic`, `rhvoice`, `ekho`, `balcon`, `sapi`, `say`, `coqui`, `kokoro-cli` and
+`mbrola`. The table records, for each one, whether the program is installed on
+this Windows machine and the command the adapter builds; a row changes only
+after `PARLO_TTS_ENGINE=<id> python engines/tts-command/serve.py` answers a
+`speak` with samples here.
+
+| Engine | Installed here | Command the adapter runs | Result |
+|---|---|---|---|
+| espeak-ng | no | `espeak-ng -v pt -s 175 -w out.wav TEXT` | not run |
+| espeak | no | `espeak -v en -s 175 -w out.wav TEXT` | not run |
+| flite | no | `flite -voice slt -t TEXT -o out.wav` | not run |
+| festival | no | `text2wave -o out.wav -eval (voice_kal_diphone)` with the text on stdin | not run |
+| pico2wave | no | `pico2wave -l es-ES -w out.wav TEXT` | not run |
+| mimic3 | no | `mimic3 --voice en_US/vctk_low --output-wav out.wav TEXT` | not run |
+| mimic | no | `mimic -t TEXT -o out.wav` | not run |
+| rhvoice | no | `RHVoice-test -p Anna -o out.wav` with the text on stdin | not run |
+| ekho | no | `ekho -v Mandarin -o out.wav TEXT` | not run |
+| balcon | no | `balcon -t TEXT -w out.wav -n "Microsoft Zira Desktop"` | not run |
+| sapi | powershell yes, voice not checked | `powershell -NoProfile -Command Add-Type System.Speech; ... Speak` | not run |
+| say | no, macOS only | `say -v Samantha -o out.wav --data-format=LEI16@22050 TEXT` | not run |
+| coqui | no | `tts --text TEXT --out_path out.wav --model_name tts_models/en/ljspeech/tacotron2-DDC` | not run |
+| kokoro-cli | no | `kokoro-tts text.txt out.wav --voice af_heart` | not run |
+| mbrola | no | `espeak-ng -v mb-pt1 -s 175 -w out.wav TEXT` | not run |
+
+The error every one of these rows produces today is the same shape, with the
+exact program that is missing: `the espeak-ng command is not installed here,
+so espeak-ng cannot speak: the adapter would run `espeak-ng -v pt -s 175 -w
+out.wav ola``. The adapter itself is proved by `engines/tts-command/test_serve.py`,
+which runs a fake program that writes a WAV, one that exits non zero and one
+that writes a file that is not WAV.
+
 ## Stem separation
 
 `demucs` 4.1.0 with `htdemucs` on the CPU, run through the dub separator, on 3 December 2026. The source is the committed 5.85 s fixture `engines/cascade/tests/fixtures/separation/centered-speech.wav`: a synthetic voice at the centre and two tones on the sides. The weights, 83.9 MB, were already in the Hugging Face cache.

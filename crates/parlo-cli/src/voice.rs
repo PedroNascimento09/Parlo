@@ -252,6 +252,7 @@ pub fn resolve_in<'a>(
     };
     let file = match model.source {
         Source::Voice(file) | Source::Preset(file, _) => file,
+        Source::Builtin => model.id,
         _ => return Err(format!("{} is not a voice model", model.id)),
     };
     Ok(Choice {
@@ -298,6 +299,7 @@ pub fn for_language_in<'a>(
     };
     let file = match model.source {
         Source::Voice(file) | Source::Preset(file, _) => file,
+        Source::Builtin => model.id,
         _ => return Err(format!("{} is not a voice model", model.id)),
     };
     Ok(Choice {

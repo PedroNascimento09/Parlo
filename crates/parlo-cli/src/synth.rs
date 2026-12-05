@@ -1041,7 +1041,10 @@ fn pool_run<T>(
             );
             thread::sleep(wait);
         }
-        let extra = [("PARLO_TTS_MODELS", declared.clone())];
+        let extra = [
+            ("PARLO_TTS_MODELS", declared.clone()),
+            ("PARLO_TTS_ENGINE", spec.id.to_string()),
+        ];
         match Synth::start_with(&script_for(spec), &voices_directory(), &extra) {
             Ok(synth) => {
                 slot.synth = Some(synth);
@@ -1711,7 +1714,28 @@ class ChatterboxTTS:
             .collect();
         assert_eq!(
             native,
-            vec!["piper", "sherpa", "kokoro", "cosyvoice", "native"]
+            vec![
+                "piper",
+                "sherpa",
+                "kokoro",
+                "cosyvoice",
+                "native",
+                "espeak-ng",
+                "espeak",
+                "flite",
+                "festival",
+                "pico2wave",
+                "mimic3",
+                "mimic",
+                "rhvoice",
+                "ekho",
+                "balcon",
+                "sapi",
+                "say",
+                "coqui",
+                "kokoro-cli",
+                "mbrola",
+            ]
         );
         let stretched: Vec<&str> = crate::registry::SYNTHESIS
             .iter()

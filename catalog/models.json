@@ -4401,6 +4401,261 @@
       ],
       "size_mb": 198,
       "unit": "sherpa-stream-zh-en"
+    },
+    {
+      "id": "voice-espeak-ng-pt",
+      "kind": "voice",
+      "version": "program",
+      "license": "GPL-3.0-or-later",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "eSpeak NG; the voice name is the argument the adapter passes",
+      "name": "eSpeak NG Portuguese",
+      "purpose": "Read text aloud through eSpeak NG",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-espeak-ng-pt",
+      "category": "voice"
+    },
+    {
+      "id": "voice-espeak-en",
+      "kind": "voice",
+      "version": "program",
+      "license": "GPL-3.0-or-later",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "eSpeak; the voice name is the argument the adapter passes",
+      "name": "eSpeak English",
+      "purpose": "Read text aloud through eSpeak",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-espeak-en",
+      "category": "voice"
+    },
+    {
+      "id": "voice-flite-en",
+      "kind": "voice",
+      "version": "program",
+      "license": "MIT-like (CMU)",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "CMU Flite; the voice name is the argument the adapter passes",
+      "name": "Flite English",
+      "purpose": "Read text aloud through CMU Flite",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-flite-en",
+      "category": "voice"
+    },
+    {
+      "id": "voice-festival-en",
+      "kind": "voice",
+      "version": "program",
+      "license": "MIT-like (CMU)",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Festival; the voice name is the argument the adapter passes",
+      "name": "Festival English",
+      "purpose": "Read text aloud through Festival",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-festival-en",
+      "category": "voice"
+    },
+    {
+      "id": "voice-pico-es",
+      "kind": "voice",
+      "version": "program",
+      "license": "Apache-2.0",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "SVOX Pico; the voice name is the argument the adapter passes",
+      "name": "Pico Spanish",
+      "purpose": "Read text aloud through SVOX Pico",
+      "languages": [
+        "es"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pico-es",
+      "category": "voice"
+    },
+    {
+      "id": "voice-mimic3-en",
+      "kind": "voice",
+      "version": "program",
+      "license": "MPL-2.0",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Mycroft Mimic 3; the voice name is the argument the adapter passes",
+      "name": "Mimic 3 English",
+      "purpose": "Read text aloud through Mycroft Mimic 3",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-mimic3-en",
+      "category": "voice"
+    },
+    {
+      "id": "voice-mimic-en",
+      "kind": "voice",
+      "version": "program",
+      "license": "GPL-3.0-or-later",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Mycroft Mimic; the voice name is the argument the adapter passes",
+      "name": "Mimic English",
+      "purpose": "Read text aloud through Mycroft Mimic",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-mimic-en",
+      "category": "voice"
+    },
+    {
+      "id": "voice-rhvoice-ru",
+      "kind": "voice",
+      "version": "program",
+      "license": "LGPL-2.1-or-later",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "RHVoice; the voice name is the argument the adapter passes",
+      "name": "RHVoice Russian",
+      "purpose": "Read text aloud through RHVoice",
+      "languages": [
+        "ru"
+      ],
+      "size_mb": 0,
+      "unit": "voice-rhvoice-ru",
+      "category": "voice"
+    },
+    {
+      "id": "voice-ekho-zh",
+      "kind": "voice",
+      "version": "program",
+      "license": "GPL-2.0-or-later",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Ekho; the voice name is the argument the adapter passes",
+      "name": "Ekho Mandarin",
+      "purpose": "Read text aloud through Ekho",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 0,
+      "unit": "voice-ekho-zh",
+      "category": "voice"
+    },
+    {
+      "id": "voice-balcon-en",
+      "kind": "voice",
+      "version": "program",
+      "license": "Proprietary, free to use",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Balabolka; the voice name is the argument the adapter passes",
+      "name": "Balcon English",
+      "purpose": "Read text aloud through Balabolka",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-balcon-en",
+      "category": "voice"
+    },
+    {
+      "id": "voice-sapi-pt",
+      "kind": "voice",
+      "version": "program",
+      "license": "Proprietary system voice",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Windows SAPI 5; the voice name is the argument the adapter passes",
+      "name": "Windows SAPI Portuguese",
+      "purpose": "Read text aloud through Windows SAPI 5",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-sapi-pt",
+      "category": "voice"
+    },
+    {
+      "id": "voice-say-en",
+      "kind": "voice",
+      "version": "program",
+      "license": "Proprietary system voice",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "macOS say; the voice name is the argument the adapter passes",
+      "name": "macOS Samantha",
+      "purpose": "Read text aloud through macOS say",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-say-en",
+      "category": "voice"
+    },
+    {
+      "id": "voice-coqui-en",
+      "kind": "voice",
+      "version": "program",
+      "license": "MPL-2.0 runtime, weights by model",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Coqui TTS; the voice name is the argument the adapter passes",
+      "name": "Coqui English",
+      "purpose": "Read text aloud through Coqui TTS",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-coqui-en",
+      "category": "voice"
+    },
+    {
+      "id": "voice-kokoro-cli-en",
+      "kind": "voice",
+      "version": "program",
+      "license": "Apache-2.0",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "Kokoro CLI; the voice name is the argument the adapter passes",
+      "name": "Kokoro CLI English",
+      "purpose": "Read text aloud through Kokoro CLI",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-kokoro-cli-en",
+      "category": "voice"
+    },
+    {
+      "id": "voice-mbrola-pt",
+      "kind": "voice",
+      "version": "program",
+      "license": "Non commercial MBROLA voices",
+      "status": "built in",
+      "source": "built into this build, no download",
+      "attribution": "MBROLA; the voice name is the argument the adapter passes",
+      "name": "MBROLA Portuguese",
+      "purpose": "Read text aloud through MBROLA",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-mbrola-pt",
+      "category": "voice"
     }
   ]
 }
