@@ -7841,6 +7841,7 @@ const ROUTES = {
     "status-list",
   ],
   meetings: ["meetings"],
+  live: ["live", "live-translate", "live-mic", "live-captions"],
   library: ["library", "library-tabs", "dub", "batch", "stories", "history"],
   voice: ["voice"],
   insights: ["insights"],
@@ -7900,6 +7901,11 @@ if (subnavLinks.length && "IntersectionObserver" in window) {
 let currentRoute = "home";
 
 const NAV_TREE = {
+  live: [
+    { hash: "live/translate", label: ["live.translate.tab", "Translate while speaking"] },
+    { hash: "live/mic", label: ["live.mic.tab", "Virtual microphone"] },
+    { hash: "live/captions", label: ["live.captions.tab", "Live captions"] },
+  ],
   library: [
     { hash: "library/history", label: ["library.tabs.history", "Transcripts"] },
     { hash: "library/files", label: ["library.tabs.files", "Dubbing"] },
@@ -8077,6 +8083,7 @@ function buildNavItem(node, current) {
 const NAV_TITLES = {
   home: ["nav.home", "Home"],
   meetings: ["nav.meetings", "Meetings"],
+  live: ["nav.live", "Live"],
   voice: ["nav.voice", "Voice"],
   library: ["nav.library", "Library"],
   insights: ["nav.insights", "Insights"],
@@ -8085,7 +8092,7 @@ const NAV_TITLES = {
 
 /* The four groups the rail is read in, filed before the router uses them. */
 const RAIL_GROUPS = [
-  ["listen", "Listen", ["home", "meetings"]],
+  ["listen", "Listen", ["home", "meetings", "live"]],
   ["create", "Create", ["voice"]],
   ["review", "Review", ["library", "insights"]],
   ["adjust", "Adjust", ["settings"]],
@@ -8215,6 +8222,7 @@ function showRoute(name) {
     }
   }
   showLibraryTab(libraryTab);
+  showLiveTab(liveTab);
   showSettingsTab(settingsTab, settingsLeaf);
   if (route === "voice" && studioReady) {
     showStudioTab(voiceLeaf || "voices");
@@ -8246,6 +8254,7 @@ function routeNow() {
   voiceLeaf = parsed.voiceLeaf;
   settingsTab = parsed.settingsTab;
   settingsLeaf = parsed.settingsLeaf;
+  liveTab = parsed.liveTab;
   showRoute(parsed.route);
   showMeetingView();
   if (changedRoute) {
@@ -8396,7 +8405,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-const ROUTE_KEYS = { 1: "home", 2: "meetings", 3: "voice", 4: "library", 5: "insights", 6: "settings" };
+const ROUTE_KEYS = { 1: "home", 2: "meetings", 3: "live", 4: "voice", 5: "library", 6: "insights", 7: "settings" };
 
 document.addEventListener("keydown", (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey) {
@@ -8481,6 +8490,30 @@ for (const button of document.querySelectorAll("#library-tabs .tab")) {
   button.addEventListener("click", () => {
     navigate("library", button.dataset.tab);
   });
+}
+
+const LIVE_TABS = {
+  translate: ["live-translate"],
+  mic: ["live-mic"],
+  captions: ["live-captions"],
+};
+
+let liveTab = "translate";
+
+function showLiveTab(name) {
+  const chosen = LIVE_TABS[name] ? name : "translate";
+  liveTab = chosen;
+  for (const [key, ids] of Object.entries(LIVE_TABS)) {
+    for (const id of ids) {
+      const element = document.getElementById(id);
+      if (element) {
+        element.classList.toggle("tab-away", key !== chosen);
+      }
+    }
+  }
+  if (window.ParloLive) {
+    window.ParloLive.show(chosen);
+  }
 }
 
 const SETTINGS_TABS = {

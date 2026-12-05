@@ -37,25 +37,28 @@ try {
       <a href="#meetings" data-route="meetings" aria-keyshortcuts="Alt+2"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.2" cy="8.6" r="3"/><path d="M3.8 19c0-2.9 2.4-4.7 5.4-4.7s5.4 1.8 5.4 4.7"/><path d="M16 6.4a3 3 0 0 1 0 5.8"/><path d="M17.9 14.6c1.8.6 3 2 3 4.4"/></svg>
         <span class="rail-word" data-i18n="nav.meetings">Meetings</span>
       </a>
+      <a href="#live" data-route="live" aria-keyshortcuts="Alt+3"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 12h2.4l1.8-4.6 2.4 9.2 2.2-6.2 1.6 1.6h6.8"/></svg>
+        <span class="rail-word" data-i18n="nav.live">Live</span>
+      </a>
     </div>
     <div class="rail-group" data-group="create">
       <p class="rail-group-label" aria-hidden="true">Create</p>
-      <a href="#voice" data-route="voice" aria-keyshortcuts="Alt+3"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.2" rx="2.8"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V20.4"/><path d="M8.6 20.4h6.8"/></svg>
+      <a href="#voice" data-route="voice" aria-keyshortcuts="Alt+4"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.2" rx="2.8"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V20.4"/><path d="M8.6 20.4h6.8"/></svg>
         <span class="rail-word" data-i18n="nav.voice">Voice</span>
       </a>
     </div>
     <div class="rail-group" data-group="review">
       <p class="rail-group-label" aria-hidden="true">Review</p>
-      <a href="#library" data-route="library" aria-keyshortcuts="Alt+4"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h9"/><path d="M17 17.5h3"/></svg>
+      <a href="#library" data-route="library" aria-keyshortcuts="Alt+5"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h9"/><path d="M17 17.5h3"/></svg>
         <span class="rail-word" data-i18n="nav.library">Library</span>
       </a>
-      <a href="#insights" data-route="insights" aria-keyshortcuts="Alt+5"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 20h18.4"/><path d="M6.6 20v-6.2"/><path d="M12 20V7.4"/><path d="M17.4 20v-9.6"/></svg>
+      <a href="#insights" data-route="insights" aria-keyshortcuts="Alt+6"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 20h18.4"/><path d="M6.6 20v-6.2"/><path d="M12 20V7.4"/><path d="M17.4 20v-9.6"/></svg>
         <span class="rail-word" data-i18n="nav.insights">Insights</span>
       </a>
     </div>
     <div class="rail-group" data-group="adjust">
       <p class="rail-group-label" aria-hidden="true">Adjust</p>
-      <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+6"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
+      <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+7"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
         <span class="rail-word" data-i18n="nav.settings">Settings</span>
       </a>
     </div>
@@ -555,6 +558,72 @@ try {
         </aside>
       </div>
     </section>
+  </section>
+
+  <section class="live-root" id="live" aria-label="Live">
+
+  <section class="settings live-page" id="live-translate" aria-labelledby="live-translate-title">
+    <div class="settings-head">
+      <h2 id="live-translate-title">Translate while you speak</h2>
+      <p class="settings-note">Parlo listens to the microphone in short windows and writes the translation as you go. Audio never leaves this computer.</p>
+    </div>
+    <p class="live-state" id="live-translate-state" role="status" aria-live="polite">Stopped. Nothing is being heard.</p>
+    <div class="settings-row">
+      <label class="field" for="live-translate-from">
+        <span class="field-label">From</span>
+        <select id="live-translate-from" class="field-input"></select>
+      </label>
+      <label class="field" for="live-translate-to">
+        <span class="field-label">To</span>
+        <select id="live-translate-to" class="field-input"></select>
+      </label>
+    </div>
+    <div class="settings-row live-actions">
+      <button id="live-translate-start" class="install" type="button">Start listening</button>
+      <button id="live-translate-stop" class="swap" type="button" disabled>Stop</button>
+    </div>
+    <div class="live-panes">
+      <div class="live-pane">
+        <h3>Heard</h3>
+        <p id="live-translate-heard" aria-live="polite"></p>
+      </div>
+      <div class="live-pane">
+        <h3>Translation</h3>
+        <p id="live-translate-out" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="settings-note" id="live-translate-recogniser"></p>
+  </section>
+
+  <section class="settings live-page" id="live-mic" aria-labelledby="live-mic-title">
+    <div class="settings-head">
+      <h2 id="live-mic-title">Virtual microphone</h2>
+      <p class="settings-note">A calling app can only listen to a microphone the system shows it. This page says whether this computer has a virtual one Parlo can speak into, and what to install when it has not.</p>
+    </div>
+    <p class="live-state" id="live-mic-state" role="status" aria-live="polite">Checking this computer…</p>
+    <div class="settings-row live-actions">
+      <button id="live-mic-check" class="swap" type="button">Check again</button>
+      <button id="live-mic-copy" class="swap" type="button" disabled>Copy the command</button>
+    </div>
+    <ul class="live-devices" id="live-mic-devices"></ul>
+    <p class="settings-note" id="live-mic-instruction"></p>
+  </section>
+
+  <section class="settings live-page" id="live-captions" aria-labelledby="live-captions-title">
+    <div class="settings-head">
+      <h2 id="live-captions-title">Live captions</h2>
+      <p class="settings-note">Words appear while you speak, first as a partial the recogniser can still change, then as the finished phrase.</p>
+    </div>
+    <p class="live-state" id="live-captions-state" role="status" aria-live="polite">Stopped. Nothing is being heard.</p>
+    <div class="settings-row live-actions">
+      <button id="live-captions-start" class="install" type="button">Start captions</button>
+      <button id="live-captions-stop" class="swap" type="button" disabled>Stop</button>
+      <button id="live-captions-open" class="swap" type="button">Open the caption window</button>
+    </div>
+    <div class="live-lines" id="live-captions-lines" aria-live="polite"></div>
+    <p class="settings-note" id="live-captions-recogniser"></p>
+  </section>
+
   </section>
 
   <div class="settings-layout" id="settings-layout">
@@ -1923,5 +1992,6 @@ try {
 <script src="/languages.js"></script>
 <script src="/routes.js"></script>
 <script src="/app.js"></script>
+<script src="/live.js"></script>
 </body>
 </html>

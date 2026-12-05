@@ -26,7 +26,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check the page script parses
-        run: node --check crates/parlo-cli/web/app.js
+        run: |
+          node --check crates/parlo-cli/web/app.js
+          node --check crates/parlo-cli/web/live.js
 
       - name: Test interface routes and language choices
         run: |
@@ -40,6 +42,7 @@ jobs:
           node --test crates/parlo-cli/web/logs-page.test.mjs
           node --test crates/parlo-cli/web/sweep.test.mjs
           node --test crates/parlo-cli/web/gate-plain-language.test.mjs
+          node --test crates/parlo-cli/web/live-pages.test.js
           node crates/parlo-cli/web/check-languages.mjs
 
       - name: Install toolchain

@@ -10,10 +10,18 @@ const app = readFileSync(join(here, "app.js"), "utf8").replace(/\r\n/g, "\n");
 const routeSource = readFileSync(join(here, "routes.js"), "utf8").replace(/\r\n/g, "\n");
 const css = readFileSync(join(here, "app.css"), "utf8").replace(/\r\n/g, "\n");
 
-test("the rail carries six destinations", () => {
+test("the rail carries seven destinations", () => {
   const nav = index.slice(index.indexOf('<nav class="rail"'), index.indexOf("</nav>"));
   const routes = [...nav.matchAll(/data-route="([a-z]+)"/g)].map((match) => match[1]);
-  assert.deepEqual(routes, ["home", "meetings", "voice", "library", "insights", "settings"]);
+  assert.deepEqual(routes, [
+    "home",
+    "meetings",
+    "live",
+    "voice",
+    "library",
+    "insights",
+    "settings",
+  ]);
 });
 
 test("the two secondary screens stay one click away", () => {
@@ -23,14 +31,18 @@ test("the two secondary screens stay one click away", () => {
 });
 
 test("the number keys follow the rail", () => {
-  assert.match(app, /const ROUTE_KEYS = \{ 1: "home", 2: "meetings", 3: "voice", 4: "library", 5: "insights", 6: "settings" \};/);
+  assert.match(
+    app,
+    /const ROUTE_KEYS = \{ 1: "home", 2: "meetings", 3: "live", 4: "voice", 5: "library", 6: "insights", 7: "settings" \};/,
+  );
   for (const [number, route] of [
     ["1", "home"],
     ["2", "meetings"],
-    ["3", "voice"],
-    ["4", "library"],
-    ["5", "insights"],
-    ["6", "settings"],
+    ["3", "live"],
+    ["4", "voice"],
+    ["5", "library"],
+    ["6", "insights"],
+    ["7", "settings"],
   ]) {
     assert.match(index, new RegExp(`data-route="${route}" aria-keyshortcuts="Alt\\+${number}"`));
   }
