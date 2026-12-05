@@ -609,9 +609,21 @@ Still open in this phase:
   for: the description reaches VoxCPM2 as `(description)text`, and reaches
   CosyVoice as the instruction beside the pace. Neither was run against real
   weights here, so both stay `not measured` in `docs/BENCHMARKS.md`.
-- `POST /v1/audio/speech` carries the OpenAI `instructions` field to them; the
-  presets of `parlo voice design` still name a catalogue voice, because turning a
-  preset into an engine instruction is the next step, not this one.
+- `POST /v1/audio/speech` carries the OpenAI `instructions` field to them.
+- A preset is now the words, not only the voice that stands in for them:
+  `design::Words` turns the four axes and the accent into one sentence
+  ("An older, warm, mid-pitched voice, speaking European Portuguese at a steady
+  pace, with a lisbon accent."), the preset carries it as `instruction`, a file
+  written before the engines existed gains it when it is read, and
+  `--instruction` writes free words of its own up to 600 characters, which is
+  the reference's free description. `parlo voice design` prints the sentence it
+  will send and whether an engine here can render it; `--say "uma frase" --out
+  fala.wav` reads the text through that engine and writes a wave beside a record
+  of the words, the engine, the licence and the measured seconds, rate and peak.
+  With no design engine on, the render is refused by name with
+  `PARLO_TTS_DESIGN=1`, the two Apache-2.0 engines and nothing written; that
+  refusal is what this machine exercises, because no weights are installed here,
+  so a designed wave stays `not measured`.
 
 The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait

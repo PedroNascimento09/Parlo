@@ -16,6 +16,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   code is MIT but its weights are not, so the route refuses with the licence in
   the message until `PARLO_SEPARATOR_LICENCE=accept-research-only` is set, and
   that use is not cleared for commercial work.
+- A voice preset is words now, not only the voice that stands in for them.
+  `parlo voice design` turns age, gender, pace, timbre and accent into one
+  sentence ("An older, warm, mid-pitched voice, speaking European Portuguese at
+  a steady pace, with a lisbon accent."), keeps it in the preset, prints it, and
+  takes `--instruction` for free words of your own. `--say "uma frase" --out
+  fala.wav` reads the text through VoxCPM2 or CosyVoice and writes the wave
+  beside a record of the words, the engine and the licence; a preset file from
+  before the design engines gains its sentence when it is read. Without a design
+  engine switched on the render is refused by name, and nothing is written.
 - Two engines build a voice from words, under a licence that allows selling
   it. **VoxCPM2** (`voxcpm`) reads a description in parentheses before the text
   and speaks in that voice; **CosyVoice-300M-Instruct** (`cosyvoice`) reads an

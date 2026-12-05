@@ -7,6 +7,9 @@ use crate::registry;
 
 pub const AXES: &str = "age, gender, pace and timbre";
 
+/// The most an engine that designs a voice accepts as a description.
+pub const MAX_INSTRUCTION: usize = 600;
+
 const AGES: &[&str] = &["young", "adult", "older"];
 const GENDERS: &[&str] = &["low", "middle", "high"];
 const PACES: &[&str] = &["slow", "steady", "brisk"];
@@ -73,12 +76,67 @@ impl Words {
         }
     }
 
-    pub fn label(&self) -> String {
-        let mut label = format!("{} {} {} voice", self.age, self.timbre, self.gender);
-        if !self.accent.is_empty() {
-            label.push_str(&format!(" with a {} accent", self.accent));
+    fn pitch(&self) -> &'static str {
+        match self.gender.as_str() {
+            "low" => "low-pitched",
+            "high" => "high-pitched",
+            _ => "mid-pitched",
         }
-        label
+    }
+
+    fn tempo(&self) -> &'static str {
+        match self.pace.as_str() {
+            "slow" => "slowly",
+            "brisk" => "fairly quickly",
+            _ => "at a steady pace",
+        }
+    }
+
+    /// The same words as one sentence, in the form a design engine reads: an
+    /// engine that builds a voice from words takes this, and one that cannot
+    /// falls back to the catalogue voice beside it.
+    pub fn instruction(&self, language: &str) -> String {
+        let article = match self.age.as_str() {
+            "adult" | "older" => "An",
+            _ => "A",
+        };
+        let mut sentence = format!(
+            "{article} {}, {}, {} voice, speaking {} {}",
+            self.age,
+            self.timbre,
+            self.pitch(),
+            language_name(language),
+            self.tempo()
+        );
+        if !self.accent.is_empty() {
+            sentence.push_str(&format!(", with a {} accent", self.accent));
+        }
+        sentence.push('.');
+        sentence
+    }
+}
+
+/// The name a design engine reads, because a model trained on English words
+/// does better with `European Portuguese` than with `pt-pt`.
+fn language_name(language: &str) -> &str {
+    match language.to_ascii_lowercase().as_str() {
+        "pt" | "pt-pt" => "European Portuguese",
+        "pt-br" => "Brazilian Portuguese",
+        "en" | "en-us" | "en-gb" => "English",
+        "es" | "es-es" => "Spanish",
+        "fr" | "fr-fr" => "French",
+        "de" | "de-de" => "German",
+        "it" | "it-it" => "Italian",
+        "nl" => "Dutch",
+        "pl" => "Polish",
+        "ru" => "Russian",
+        "tr" => "Turkish",
+        "ar" => "Arabic",
+        "hi" => "Hindi",
+        "ja" => "Japanese",
+        "ko" => "Korean",
+        "zh" => "Chinese",
+        other => Box::leak(other.to_string().into_boxed_str()),
     }
 }
 
@@ -89,6 +147,10 @@ pub struct Preset {
     pub engine: String,
     pub voice: String,
     pub speed: f32,
+    /// The same words as one sentence a design engine reads. Empty in a file
+    /// written before the engines existed, and filled in when it is read.
+    #[serde(default)]
+    pub instruction: String,
     pub words: Words,
 }
 
@@ -99,25 +161,59 @@ pub fn design(name: &str, language: &str, words: &Words) -> Result<Preset, Strin
     }
     let language = language.trim().to_ascii_lowercase().replace('_', "-");
     let (engine, voice) = voice_for(&language)?;
+    let instruction = words.instruction(&language);
     Ok(Preset {
         name: name.to_string(),
         language,
         engine: engine.to_string(),
         voice: voice.to_string(),
         speed: words.speed(),
+        instruction,
         words: words.clone(),
     })
 }
 
 pub fn note(preset: &Preset) -> String {
+    note_with(preset, crate::voice::design_engine())
+}
+
+pub fn note_with(preset: &Preset, engine: Option<&registry::SynthSpec>) -> String {
+    let render = match engine {
+        Some(engine) => format!(
+            "{} ({}) designs the voice from those words, {}",
+            engine.name,
+            engine.id,
+            if engine.commercial {
+                "commercial use ok"
+            } else {
+                "non commercial"
+            }
+        ),
+        None => format!(
+            "No engine here designs a voice until PARLO_TTS_DESIGN=1 turns on voxcpm (VoxCPM2) and cosyvoice (CosyVoice-2 Instruct), both Apache-2.0; until then the preset reads with {} {} at {:.2} speed",
+            preset.engine, preset.voice, preset.speed
+        ),
+    };
     format!(
-        "This build sets the pace ({:.2}) and picks {} {} for {}. The {} is written down, not designed: no engine here turns words into a timbre, so the voice sounds as it already does.",
-        preset.speed,
-        preset.engine,
-        preset.voice,
-        preset.language,
-        preset.words.label()
+        "The words it sends are \"{}\" {}",
+        preset.instruction, render
     )
+}
+
+/// A preset can carry words of its own instead of the four axes, which is what
+/// the reference calls a free description.
+pub fn set_instruction(preset: &mut Preset, text: &str) -> Result<(), String> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Err("an instruction cannot be empty".to_string());
+    }
+    if text.chars().count() > MAX_INSTRUCTION {
+        return Err(format!(
+            "the instruction is longer than {MAX_INSTRUCTION} characters, which is more than a voice needs"
+        ));
+    }
+    preset.instruction = text.to_string();
+    Ok(())
 }
 
 fn base(language: &str) -> &str {
@@ -169,6 +265,11 @@ pub fn load(root: &Path) -> Result<Vec<Preset>, String> {
             file.display()
         )
     })?;
+    for preset in &mut presets {
+        if preset.instruction.trim().is_empty() {
+            preset.instruction = preset.words.instruction(&preset.language);
+        }
+    }
     presets.sort_by_key(|preset| preset.name.to_lowercase());
     Ok(presets)
 }
@@ -263,24 +364,30 @@ fn create(root: &Path, args: &[String]) -> Result<(), String> {
     let mut name = String::new();
     let mut language = crate::config::load().to;
     let mut words = Words::default();
+    let mut instruction = None;
+    let mut say = None;
+    let mut out = PathBuf::from("design.wav");
     let mut index = 0;
     while index < args.len() {
         let argument = args[index].as_str();
         match argument {
-            "--language" | "--age" | "--gender" | "--pace" | "--timbre" | "--accent" => {
+            "--language" | "--age" | "--gender" | "--pace" | "--timbre" | "--accent"
+            | "--instruction" | "--say" | "--out" => {
                 let value = args
                     .get(index + 1)
                     .ok_or_else(|| format!("{argument} needs a value"))?;
-                if argument == "--language" {
-                    language = value.clone();
-                } else {
-                    words.set(&argument[2..], value.as_str())?;
+                match argument {
+                    "--language" => language = value.clone(),
+                    "--instruction" => instruction = Some(value.clone()),
+                    "--say" => say = Some(value.clone()),
+                    "--out" => out = PathBuf::from(value),
+                    axis => words.set(&axis[2..], value.as_str())?,
                 }
                 index += 2;
             }
             other if other.starts_with("--") => {
                 return Err(format!(
-                    "there is no {other} flag; design takes --language, --age, --gender, --pace, --timbre and --accent"
+                    "there is no {other} flag; design takes --language, --age, --gender, --pace, --timbre, --accent, --instruction, --say and --out"
                 ))
             }
             other => {
@@ -294,14 +401,93 @@ fn create(root: &Path, args: &[String]) -> Result<(), String> {
             }
         }
     }
-    let preset = design(&name, &language, &words)?;
+    let mut preset = design(&name, &language, &words)?;
+    if let Some(words) = instruction.as_deref() {
+        set_instruction(&mut preset, words)?;
+    }
     keep(root, &preset)?;
     println!(
         "{} for {}, at {:.2} speed through {} {}",
         preset.name, preset.language, preset.speed, preset.engine, preset.voice
     );
     println!("{}", note(&preset));
+    if let Some(body) = say.as_deref() {
+        let body = body.trim();
+        if body.is_empty() {
+            return Err("--say needs the sentence to read".to_string());
+        }
+        render(&preset, body, &out)?;
+    }
     Ok(())
+}
+
+fn render(preset: &Preset, text: &str, out: &Path) -> Result<(), String> {
+    render_with(preset, text, out, crate::voice::design_engine())
+}
+
+/// The words go to the engine as a description, and what comes back is a wave
+/// beside a record of the words, the engine and the licence they were made
+/// under. An engine that designs nothing is a named refusal, never silence.
+fn render_with(
+    preset: &Preset,
+    text: &str,
+    out: &Path,
+    engine: Option<&'static registry::SynthSpec>,
+) -> Result<(), String> {
+    let engine = engine.ok_or_else(no_design_engine)?;
+    let (pcm16, rate) =
+        crate::synth::speak_designed(engine.id, text, &preset.instruction, Some(preset.speed))?;
+    if pcm16.is_empty() {
+        return Err(format!("{} produced no audio", engine.name));
+    }
+    let samples: Vec<f32> = pcm16
+        .chunks_exact(2)
+        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32_768.0)
+        .collect();
+    let peak = samples
+        .iter()
+        .fold(0.0_f32, |loudest, sample| loudest.max(sample.abs()));
+    let seconds = samples.len() as f32 / rate as f32;
+    let format = parlo_core::AudioFormat::mono(rate).map_err(|error| error.to_string())?;
+    let wav = parlo_core::wav::write_pcm16(&parlo_core::Wav { format, samples });
+    fs::write(out, &wav).map_err(|error| format!("cannot write {}: {error}", out.display()))?;
+    println!(
+        "{} designed the voice for \"{}\"",
+        engine.name, preset.instruction
+    );
+    println!(
+        "wrote {} ({:.2} s at {} Hz, loudest sample {:.2})",
+        out.display(),
+        seconds,
+        rate,
+        peak
+    );
+    let metadata = serde_json::json!({
+        "preset": preset.name,
+        "engine": engine.id,
+        "licence": engine.licence,
+        "instruction": preset.instruction,
+        "language": preset.language,
+        "speed": preset.speed,
+        "seconds": seconds,
+        "rate": rate,
+        "peak": peak,
+    });
+    let sidecar = out.with_extension("json");
+    fs::write(
+        &sidecar,
+        serde_json::to_string_pretty(&metadata).unwrap_or_else(|_| metadata.to_string()),
+    )
+    .map_err(|error| format!("cannot write {}: {error}", sidecar.display()))?;
+    println!(
+        "the words and the engine are written beside it in {}",
+        sidecar.display()
+    );
+    Ok(())
+}
+
+fn no_design_engine() -> String {
+    "voice design needs an engine this build can run: voxcpm (VoxCPM2) and cosyvoice (CosyVoice-2 Instruct) are Apache-2.0, and PARLO_TTS_DESIGN=1 turns them on; without one a preset is only words".to_string()
 }
 
 fn record(root: &Path, args: &[String]) -> Result<(), String> {
@@ -588,6 +774,7 @@ fn list(root: &Path) -> Result<(), String> {
             "{} for {}, {:.2} speed, {} {}",
             preset.name, preset.language, preset.speed, preset.engine, preset.voice
         );
+        println!("           \"{}\"", preset.instruction);
     }
     Ok(())
 }
@@ -642,22 +829,85 @@ mod tests {
     }
 
     #[test]
-    fn a_design_picks_a_real_voice_and_says_what_it_did_not_design() {
+    fn a_design_picks_a_real_voice_and_carries_the_words_it_would_send() {
         let preset = design(
             "Warm Ana",
             "pt_PT",
-            &words(&[("age", "older"), ("timbre", "warm")]),
+            &words(&[("age", "older"), ("timbre", "warm"), ("accent", "lisbon")]),
         )
         .unwrap();
         assert_eq!(preset.language, "pt-pt");
         assert_eq!(preset.voice, "voice-pt");
         assert_eq!(preset.engine, "piper");
-        let note = note(&preset);
-        assert!(
-            note.contains("no engine here turns words into a timbre"),
-            "{note}"
+        assert_eq!(
+            preset.instruction,
+            "An older, warm, mid-pitched voice, speaking European Portuguese at a steady pace, with a lisbon accent."
         );
-        assert!(note.contains("older warm middle voice"), "{note}");
+        let note = note_with(&preset, None);
+        assert!(note.contains("PARLO_TTS_DESIGN=1"), "{note}");
+        assert!(note.contains(&preset.instruction), "{note}");
+    }
+
+    #[test]
+    fn a_design_engine_is_named_where_it_will_render_the_words() {
+        let preset = design("Mine", "pt", &words(&[("pace", "brisk")])).unwrap();
+        let engine = registry::engine("voxcpm").expect("VoxCPM2 is in the registry");
+        let note = note_with(&preset, Some(engine));
+        assert!(note.contains("VoxCPM2"), "{note}");
+        assert!(note.contains("commercial use ok"), "{note}");
+        assert!(note.contains("fairly quickly"), "{note}");
+    }
+
+    #[test]
+    fn a_preset_can_carry_words_of_its_own() {
+        let mut preset = design("Mine", "pt", &Words::default()).unwrap();
+        set_instruction(
+            &mut preset,
+            "  a tired radio host, close to the microphone  ",
+        )
+        .unwrap();
+        assert_eq!(
+            preset.instruction,
+            "a tired radio host, close to the microphone"
+        );
+        assert!(set_instruction(&mut preset, "   ").is_err());
+        let too_long = "a".repeat(MAX_INSTRUCTION + 1);
+        let refused = set_instruction(&mut preset, &too_long).unwrap_err();
+        assert!(refused.contains("600"), "{refused}");
+        assert_eq!(
+            preset.instruction,
+            "a tired radio host, close to the microphone"
+        );
+    }
+
+    #[test]
+    fn a_preset_written_before_the_engines_gains_the_sentence_when_read() {
+        let root = scratch("upgrade");
+        fs::write(
+            path(&root),
+            r#"[{"name":"Old","language":"pt","engine":"piper","voice":"voice-pt","speed":0.85,"words":{"age":"young","gender":"low","pace":"brisk","timbre":"bright","accent":"porto"}}]"#,
+        )
+        .unwrap();
+        let preset = load(&root).unwrap().remove(0);
+        assert_eq!(
+            preset.instruction,
+            "A young, bright, low-pitched voice, speaking European Portuguese fairly quickly, with a porto accent."
+        );
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_render_without_a_design_engine_names_the_switch_and_writes_nothing() {
+        let preset = design("Mine", "pt", &Words::default()).unwrap();
+        let out = scratch("render").join("design.wav");
+        let refused = render_with(&preset, "Bom dia.", &out, None).unwrap_err();
+        assert!(refused.contains("PARLO_TTS_DESIGN=1"), "{refused}");
+        assert!(
+            refused.contains("voxcpm") && refused.contains("cosyvoice"),
+            "{refused}"
+        );
+        assert!(!out.is_file(), "a refused render leaves no wave");
+        fs::remove_dir_all(out.parent().unwrap()).unwrap();
     }
 
     #[test]
