@@ -10,6 +10,21 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A **Live** section in the rail with three pages that work, not three placeholders.
+  **Translate while speaking** records a 2.5 second window, posts it to
+  `/live/translate` with the pair from Settings and shows the words beside their
+  translation; **Virtual microphone** asks `/live/device` what this computer has
+  and either names the cable and the `parlo listen --play --speaker N` command
+  that feeds it, or says which cable to install and that Parlo installs no
+  driver by itself; **Live captions** posts each window to `/live/captions` and
+  paints the partial the recogniser still holds before the finished phrase
+  replaces it. The three routes answer with the recogniser the settings hold,
+  refuse a pair with no model before the engine runs, and say what failed in a
+  sentence. Tested with a recording engine and a streaming engine, so the
+  partial path is proved without weights or a microphone, plus a page test for
+  the sections, controls and states. The virtual microphone itself still needs
+  a cable installed on the machine: that is measured, named and explained on
+  the page, not papered over.
 - Eleven recognisers, and two of them stream. `whisper-large-v2`,
   `whisper-large-v3-turbo` and `whisper-distil-large-v3` join the five sizes the
   build already had, and `sherpa-stream-en` and `sherpa-stream-zh-en` are the

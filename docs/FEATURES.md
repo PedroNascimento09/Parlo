@@ -16,6 +16,18 @@ a hand edit, so the generator is its own check.
 | Read aloud | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-kokoro-af-alloy, voice-kokoro-af-aoede, voice-kokoro-af-bella, voice-kokoro-af-heart, voice-kokoro-af-jessica, voice-kokoro-af-kore, voice-kokoro-af-nicole, voice-kokoro-af-nova, voice-kokoro-af-river, voice-kokoro-af-sarah, voice-kokoro-af-sky, voice-kokoro-am-adam, voice-kokoro-am-echo, voice-kokoro-am-eric, voice-kokoro-am-fenrir, voice-kokoro-am-liam, voice-kokoro-am-michael, voice-kokoro-am-onyx, voice-kokoro-am-puck, voice-kokoro-am-santa, voice-kokoro-bf-alice, voice-kokoro-bf-emma, voice-kokoro-bf-isabella, voice-kokoro-bf-lily, voice-kokoro-bm-daniel, voice-kokoro-bm-fable, voice-kokoro-bm-george, voice-kokoro-bm-lewis, voice-kokoro-ef-dora, voice-kokoro-em-alex, voice-kokoro-em-santa, voice-kokoro-en, voice-kokoro-ff-siwis, voice-kokoro-hf-alpha, voice-kokoro-hf-beta, voice-kokoro-hm-omega, voice-kokoro-hm-psi, voice-kokoro-if-sara, voice-kokoro-im-nicola, voice-kokoro-jf-alpha, voice-kokoro-jf-gongitsune, voice-kokoro-jf-nezumi, voice-kokoro-jf-tebukuro, voice-kokoro-jm-kumo, voice-kokoro-pf-dora, voice-kokoro-pm-alex, voice-kokoro-pm-santa, voice-kokoro-zf-xiaobei, voice-kokoro-zf-xiaoni, voice-kokoro-zf-xiaoxiao, voice-kokoro-zf-xiaoyi, voice-kokoro-zm-yunjian, voice-kokoro-zm-yunxi, voice-kokoro-zm-yunxia, voice-kokoro-zm-yunyang, voice-native-en, voice-native-pt, voice-nl, voice-pl, voice-pt, voice-ro, voice-ru, voice-sherpa-en, voice-sherpa-pt, voice-sv, voice-tr, voice-uk, voice-xtts-multi |
 | Translation | mt-ca-en, mt-cs-en, mt-da-en, mt-de-en, mt-el-en, mt-en-ca, mt-en-cs, mt-en-da, mt-en-el, mt-en-es, mt-en-fi, mt-en-fr, mt-en-hu, mt-en-it, mt-en-pl, mt-en-pt, mt-en-ro, mt-en-sv, mt-en-tr, mt-en-uk, mt-es-en, mt-es-pt, mt-fi-en, mt-fr-de, mt-fr-pt, mt-hu-en, mt-it-en, mt-nl-en, mt-pl-en, mt-pt-en, mt-pt-es, mt-pt-fr, mt-pt-it, mt-pt-nl, mt-pt-ru, mt-ro-en, mt-ru-en, mt-sv-en, mt-tr-en, mt-uk-en |
 
+## Live
+
+The rail has a Live section with three pages, each one behind a route that answers:
+
+| Page | Route | What it does |
+|---|---|---|
+| Translate while speaking | `POST /live/translate` | records a 2.5 second window, writes it down with the recogniser chosen in Settings and shows the words beside the translation; a pair with no model is refused before the engine runs |
+| Virtual microphone | `GET /live/device` | names the cable it finds and the `parlo listen --play --speaker N` command that feeds it, or says which cable to install and that Parlo installs no driver by itself |
+| Live captions | `POST /live/captions` | paints the partial the recogniser still holds, then the finished phrase |
+
+Both listening pages read `GET /live/state` on load, so the page names the recogniser in use rather than guessing it.
+
 ## Synthesis engines
 
 | Engine | Licence | Voices |

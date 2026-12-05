@@ -52,7 +52,17 @@ The `Live` toggle beside the record control turns the page into an interpreter t
 
 Every window costs its own 2.5 seconds plus the processing time published in [BENCHMARKS.md](BENCHMARKS.md), so the wait per sentence is about three seconds. Live mode cannot remove that window: it is how the recogniser knows a sentence ended. It refuses to start while a file is dubbing, and it needs the models installed, because there is nothing to translate with until they are there.
 
-Live mode is not the way into a call. Neither a window nor a page can present itself as a microphone, so until the virtual microphone ships the practical route on Windows and macOS is a virtual cable with `parlo listen --play --speaker N`, described in the README.
+Live mode is not the way into a call. Neither a window nor a page can present itself as a microphone, so the practical route on Windows and macOS is a virtual cable with `parlo listen --play --speaker N`, described in the README.
+
+## The Live section
+
+The rail carries a **Live** section with three pages, each one talking to the local server instead of pretending:
+
+- **Translate while speaking** keeps the same 2.5 second loop as the toggle above, from inside the app: it reads the pair from the settings, records a window, posts it to `/live/translate` and shows what was heard beside what was translated. If the pair has no translation model the page says which pair is missing instead of showing an empty box.
+- **Virtual microphone** asks `/live/device` what this computer offers. On a machine with a virtual cable it names the device and the command that sends the translation into it, and the copy button copies that command; on a machine without one it says that Windows gives no program a microphone of its own without a signed driver, names the cable to install, and repeats that Parlo never installs a driver by itself.
+- **Live captions** posts each window to `/live/captions` and paints the partial the recogniser is still holding, then replaces it with the finished phrase. The recogniser is the one chosen in Settings, so a streaming model shows words before the window ends and a windowed one shows them when the window is read.
+
+The three pages name the recogniser in use under their controls, and every state line is either what is happening or the sentence that says what failed.
 
 ## Languages and the recogniser
 
@@ -131,4 +141,4 @@ The page talks to two places only: the local server on `127.0.0.1`, and the GitH
 - Portuguese and English only.
 - Machine translation quality, not human quality.
 - The first translation arrives a few seconds after you start speaking, and live mode keeps that wait for every window.
-- Live translation exists in the page, but a call app still sees the system microphone: routing the translated voice into Zoom, Meet or Teams needs the virtual cable today.
+- Live translation exists in the page, but a call app still sees the system microphone: routing the translated voice into Zoom, Meet or Teams needs the virtual cable today, and the Live › Virtual microphone page names the cable it finds and the command that uses it.
