@@ -56,7 +56,7 @@ Live mode is not the way into a call. Neither a window nor a page can present it
 
 ## Languages and the recogniser
 
-The settings row offers the two languages whose models ship, Portuguese and English, in either direction, and the two recognisers: **Parakeet**, the default, which measured faster and more accurate on this project's test audio, and **Whisper**, smaller, for a machine that cannot spare the 640 MB. The list of languages is deliberately short: offering a pair without its Argos package and its voice would be a button that fails when pressed.
+The settings row offers the two languages whose models ship, Portuguese and English, in either direction, and eleven recognisers: **Parakeet**, the default, which measured faster and more accurate on this project's test audio; eight **Whisper** sizes, from tiny to large v3 turbo and the distilled large, for a machine that cannot spare the 640 MB or one that wants the most accurate ear; and two **streaming zipformers**, English and Chinese–English, which decode as the audio arrives so the words appear before the phrase ends. Portuguese has no streaming weights upstream, so streaming covers English only and Portuguese stays on Parakeet. The list of languages is deliberately short: offering a pair without its Argos package and its voice would be a button that fails when pressed.
 
 Applying a change unloads the models and loads the new ones, which takes about twenty seconds on the reference machine, and the page says so while it happens rather than looking frozen. Everything else on the screen keeps working through the wait.
 

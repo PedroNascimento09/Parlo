@@ -787,12 +787,7 @@ pub fn decode_pcm16(bytes: &[u8]) -> Vec<f32> {
 /// backend and, for Whisper, the size faster-whisper loads. A setting that
 /// never reached the process was the reason choosing Whisper changed nothing.
 fn recogniser_environment() -> Vec<(&'static str, String)> {
-    let (backend, size) = crate::config::recogniser(&crate::config::load().stt);
-    let mut pairs = vec![("PARLO_CASCADE_STT", backend.to_string())];
-    if let Some(size) = size {
-        pairs.push(("PARLO_CASCADE_MODEL", size.to_string()));
-    }
-    pairs
+    crate::config::engine_variables(&crate::config::load().stt)
 }
 
 #[cfg(test)]

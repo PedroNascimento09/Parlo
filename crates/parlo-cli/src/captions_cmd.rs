@@ -68,6 +68,9 @@ pub(crate) fn captions(args: &[String]) -> Result<(), String> {
     }
     set_direction(&from, &to)?;
     crate::inference::configure(&stt)?;
+    for (name, value) in config::engine_variables(&stt) {
+        env::set_var(name, value);
+    }
     env::set_var("PARLO_CASCADE_CAPTIONS", "1");
     env::set_var("PARLO_CASCADE_SEGMENT", format!("{window}"));
 
@@ -178,7 +181,9 @@ pub(crate) fn dictate(args: &[String]) -> Result<(), String> {
     config::check_stt(&stt)?;
     env::set_var("PARLO_CASCADE_SOURCE", &from);
     env::set_var("PARLO_CASCADE_TARGET", &from);
-    env::set_var("PARLO_CASCADE_STT", &stt);
+    for (name, value) in config::engine_variables(&stt) {
+        env::set_var(name, value);
+    }
     env::set_var("PARLO_CASCADE_DICTATE", "1");
     env::set_var("PARLO_CASCADE_SEGMENT", format!("{window}"));
 

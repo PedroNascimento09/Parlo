@@ -134,6 +134,31 @@ fn voice_size(directory: &Path, file: &str) -> (bool, u64) {
     )
 }
 
+fn stream_size(directory: &Path) -> (bool, u64) {
+    let tokens = directory.join("tokens.txt");
+    if !tokens.is_file() {
+        return (false, 0);
+    }
+    let models: Vec<PathBuf> = fs::read_dir(directory)
+        .map(|entries| {
+            entries
+                .flatten()
+                .map(|entry| entry.path())
+                .filter(|path| path.extension().and_then(|kind| kind.to_str()) == Some("onnx"))
+                .collect()
+        })
+        .unwrap_or_default();
+    if models.len() < 3 {
+        return (false, 0);
+    }
+    let bytes = models
+        .iter()
+        .filter_map(|path| fs::metadata(path).ok().map(|data| data.len()))
+        .sum::<u64>()
+        + fs::metadata(&tokens).map(|data| data.len()).unwrap_or(0);
+    (true, bytes)
+}
+
 pub fn status() -> Vec<Model> {
     let root = models_root();
     crate::registry::MODELS
@@ -146,6 +171,9 @@ pub fn status() -> Vec<Model> {
                         Some(bytes) => (true, bytes),
                         None => (false, 0),
                     }
+                }
+                crate::registry::Source::Stream(name) => {
+                    stream_size(&root.join("stream").join(name))
                 }
                 crate::registry::Source::Voice(file) => voice_size(&root, file),
                 crate::registry::Source::Preset(file, _) => {
@@ -273,6 +301,7 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
         crate::registry::Source::Translation(source, target) => {
             translation_paths(&root, source, target)
         }
+        crate::registry::Source::Stream(name) => vec![root.join("stream").join(name)],
         crate::registry::Source::Speaker(file) => vec![root.join(file)],
         crate::registry::Source::Builtin => Vec::new(),
         crate::registry::Source::Whisper(size) => whisper_cache()

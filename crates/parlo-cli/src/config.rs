@@ -3,13 +3,18 @@ pub use parlo_core::settings::{data_root, load, path, save};
 #[cfg(test)]
 pub use parlo_core::settings::Config;
 
-pub const RECOGNISERS: [&str; 6] = [
+pub const RECOGNISERS: [&str; 11] = [
     "parakeet",
     "whisper",
     "whisper-tiny",
     "whisper-small",
     "whisper-medium",
+    "whisper-large-v2",
     "whisper-large-v3",
+    "whisper-large-v3-turbo",
+    "whisper-distil-large-v3",
+    "sherpa-stream-en",
+    "sherpa-stream-zh-en",
 ];
 
 /// What the engine is started with for a recogniser named in the settings:
@@ -17,11 +22,39 @@ pub const RECOGNISERS: [&str; 6] = [
 pub fn recogniser(id: &str) -> (&'static str, Option<&'static str>) {
     match id {
         "parakeet" => ("parakeet", None),
+        "sherpa-stream-en" | "sherpa-stream-zh-en" => ("stream", None),
         "whisper-tiny" => ("whisper", Some("tiny")),
         "whisper-small" => ("whisper", Some("small")),
         "whisper-medium" => ("whisper", Some("medium")),
+        "whisper-large-v2" => ("whisper", Some("large-v2")),
         "whisper-large-v3" => ("whisper", Some("large-v3")),
+        "whisper-large-v3-turbo" => ("whisper", Some("large-v3-turbo")),
+        "whisper-distil-large-v3" => ("whisper", Some("distil-large-v3")),
         _ => ("whisper", Some("base")),
+    }
+}
+
+/// The variables a sidecar is started with so the chosen recogniser is the one
+/// that runs, whichever family it belongs to.
+pub fn engine_variables(chosen: &str) -> Vec<(&'static str, String)> {
+    let (backend, size) = recogniser(chosen);
+    let mut pairs = vec![("PARLO_CASCADE_STT", backend.to_string())];
+    if let Some(size) = size {
+        pairs.push(("PARLO_CASCADE_MODEL", size.to_string()));
+    }
+    if let Some(folder) = stream_model(chosen) {
+        pairs.push(("PARLO_CASCADE_STREAM_MODEL", folder.to_string()));
+    }
+    pairs
+}
+
+/// The folder a streaming recogniser reads its weights from, or nothing for a
+/// recogniser that is loaded by another runtime.
+pub fn stream_model(id: &str) -> Option<&'static str> {
+    match id {
+        "sherpa-stream-en" => Some("en"),
+        "sherpa-stream-zh-en" => Some("zh-en"),
+        _ => None,
     }
 }
 
@@ -98,6 +131,36 @@ mod tests {
             recogniser("whisper-large-v3"),
             ("whisper", Some("large-v3"))
         );
+        assert_eq!(recogniser("sherpa-stream-en"), ("stream", None));
+    }
+
+    #[test]
+    fn the_chosen_recogniser_is_what_the_engine_is_told_to_load() {
+        assert_eq!(
+            engine_variables("sherpa-stream-zh-en"),
+            vec![
+                ("PARLO_CASCADE_STT", "stream".to_string()),
+                ("PARLO_CASCADE_STREAM_MODEL", "zh-en".to_string()),
+            ]
+        );
+        assert_eq!(
+            engine_variables("whisper-distil-large-v3"),
+            vec![
+                ("PARLO_CASCADE_STT", "whisper".to_string()),
+                ("PARLO_CASCADE_MODEL", "distil-large-v3".to_string()),
+            ]
+        );
+        assert_eq!(
+            engine_variables("parakeet"),
+            vec![("PARLO_CASCADE_STT", "parakeet".to_string())]
+        );
+    }
+
+    #[test]
+    fn a_streaming_recogniser_names_the_folder_it_reads() {
+        assert_eq!(stream_model("sherpa-stream-en"), Some("en"));
+        assert_eq!(stream_model("sherpa-stream-zh-en"), Some("zh-en"));
+        assert_eq!(stream_model("parakeet"), None);
     }
 
     #[test]

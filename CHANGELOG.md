@@ -10,6 +10,21 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Eleven recognisers, and two of them stream. `whisper-large-v2`,
+  `whisper-large-v3-turbo` and `whisper-distil-large-v3` join the five sizes the
+  build already had, and `sherpa-stream-en` and `sherpa-stream-zh-en` are the
+  first recognisers that decode while the audio arrives instead of reading the
+  whole buffer again every window: `PARLO_CASCADE_STT=stream` starts an
+  `OnlineRecognizer` over the int8 streaming zipformer, `OnlineSession` reports
+  the words it holds as partials and only finishes a phrase on silence, a
+  segment limit or the end of the recording, and `PARLO_CASCADE_STREAM_MODEL`
+  names the folder (`en` or `zh-en`) the weights are read from. The chosen
+  recogniser reaches the engine for every family now, including the live
+  captions path, which used to leave the engine on its own default. A streaming
+  adapter test drives a fake recogniser, so the partial path is proved without
+  downloading 72 MB of weights; the weights themselves were never run here,
+  and Portuguese has no streaming model upstream, so streaming is English (and
+  Chinese–English) only.
 - Five recognisers instead of one Whisper size. `whisper-tiny`, `whisper-small`,
   `whisper-medium` and `whisper-large-v3` are rows of the model list now, beside
   Parakeet and the Whisper base the build already offered, each with its own
