@@ -52,13 +52,16 @@ try {
       <a href="#library" data-route="library" aria-keyshortcuts="Alt+5"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h9"/><path d="M17 17.5h3"/></svg>
         <span class="rail-word" data-i18n="nav.library">Library</span>
       </a>
-      <a href="#insights" data-route="insights" aria-keyshortcuts="Alt+6"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 20h18.4"/><path d="M6.6 20v-6.2"/><path d="M12 20V7.4"/><path d="M17.4 20v-9.6"/></svg>
+      <a href="#activity" data-route="activity" aria-keyshortcuts="Alt+6"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4v3"/><path d="M12 17.6v3"/><path d="M3.4 12h3"/><path d="M17.6 12h3"/><circle cx="12" cy="12" r="5.6"/><path d="M12 9.4V12l1.8 1.2"/></svg>
+        <span class="rail-word">Activity</span>
+      </a>
+      <a href="#insights" data-route="insights" aria-keyshortcuts="Alt+7"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 20h18.4"/><path d="M6.6 20v-6.2"/><path d="M12 20V7.4"/><path d="M17.4 20v-9.6"/></svg>
         <span class="rail-word" data-i18n="nav.insights">Insights</span>
       </a>
     </div>
     <div class="rail-group" data-group="adjust">
       <p class="rail-group-label" aria-hidden="true">Adjust</p>
-      <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+7"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
+      <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+8"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
         <span class="rail-word" data-i18n="nav.settings">Settings</span>
       </a>
     </div>
@@ -622,6 +625,72 @@ try {
     </div>
     <div class="live-lines" id="live-captions-lines" aria-live="polite"></div>
     <p class="settings-note" id="live-captions-recogniser"></p>
+  </section>
+
+  </section>
+
+  <section class="activity-root" id="activity" aria-label="Activity">
+
+  <section class="settings activity-page" id="activity-downloads" aria-labelledby="activity-downloads-title">
+    <div class="settings-head">
+      <h2 id="activity-downloads-title">Downloads</h2>
+      <p class="settings-note">Every model and engine this machine keeps, what is here and what is missing. Sizes come from the files, progress from the job the server is running.</p>
+    </div>
+    <p class="activity-state" id="activity-downloads-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <button id="activity-downloads-refresh" class="swap" type="button">Refresh</button>
+      <button id="activity-downloads-start" class="install" type="button" disabled>Download what is missing</button>
+      <button id="activity-downloads-cancel" class="swap" type="button" disabled>Stop the download</button>
+    </div>
+    <div class="activity-meter" id="activity-downloads-meter" hidden><span id="activity-downloads-bar"></span></div>
+    <ul class="activity-list" id="activity-downloads-list"></ul>
+    <p class="settings-note" id="activity-downloads-note" aria-live="polite"></p>
+  </section>
+
+  <section class="settings activity-page" id="activity-jobs" aria-labelledby="activity-jobs-title">
+    <div class="settings-head">
+      <h2 id="activity-jobs-title">Jobs</h2>
+      <p class="settings-note">Transcription, dubbing and model work share one queue on the server. A job waiting in the queue can still be stopped; a finished one keeps its result and its error.</p>
+    </div>
+    <p class="activity-state" id="activity-jobs-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <button id="activity-jobs-refresh" class="swap" type="button">Refresh</button>
+    </div>
+    <ul class="activity-list" id="activity-jobs-list"></ul>
+    <p class="settings-note" id="activity-jobs-note" aria-live="polite"></p>
+  </section>
+
+  <section class="settings activity-page" id="activity-sessions" aria-labelledby="activity-sessions-title">
+    <div class="settings-head">
+      <h2 id="activity-sessions-title">Sessions</h2>
+      <p class="settings-note">What Parlo heard and what it wrote, newest first. Where it came from, how long it took and what it produced are read from the entry itself.</p>
+    </div>
+    <p class="activity-state" id="activity-sessions-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <button id="activity-sessions-refresh" class="swap" type="button">Refresh</button>
+      <button id="activity-sessions-clear" class="swap" type="button">Clear the list</button>
+    </div>
+    <div class="activity-split">
+      <ul class="activity-list" id="activity-sessions-list"></ul>
+      <div class="activity-detail" id="activity-sessions-detail" aria-live="polite">
+        <p class="settings-note">Open a session to read all of it.</p>
+      </div>
+    </div>
+    <p class="settings-note" id="activity-sessions-note" aria-live="polite"></p>
+  </section>
+
+  <section class="settings activity-page" id="activity-errors" aria-labelledby="activity-errors-title">
+    <div class="settings-head">
+      <h2 id="activity-errors-title">Errors</h2>
+      <p class="settings-note">Every crash the engine recorded in its session log, with the file and line that saw it. Nothing on this page is invented.</p>
+    </div>
+    <p class="activity-state" id="activity-errors-state" role="status" aria-live="polite">Not loaded yet.</p>
+    <div class="settings-row activity-actions">
+      <button id="activity-errors-refresh" class="swap" type="button">Refresh</button>
+      <button id="activity-errors-clear" class="swap" type="button">Clear the log</button>
+    </div>
+    <ul class="activity-list" id="activity-errors-list"></ul>
+    <p class="settings-note" id="activity-errors-note" aria-live="polite"></p>
   </section>
 
   </section>
@@ -1993,5 +2062,6 @@ try {
 <script src="/routes.js"></script>
 <script src="/app.js"></script>
 <script src="/live.js"></script>
+<script src="/activity.js"></script>
 </body>
 </html>

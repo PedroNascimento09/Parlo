@@ -5,9 +5,10 @@
     root.ParloRoutes = factory();
   }
 })(typeof globalThis === "object" ? globalThis : this, function () {
-  const ROUTES = ["home", "meetings", "live", "library", "voice", "insights", "settings"];
+  const ROUTES = ["home", "meetings", "live", "library", "voice", "activity", "insights", "settings"];
   const LIBRARY_TABS = ["history", "files", "batch", "stories"];
   const LIVE_TABS = ["translate", "mic", "captions"];
+  const ACTIVITY_TABS = ["downloads", "jobs", "sessions", "errors"];
   const SETTINGS_TABS = [
     "dictation",
     "languages",
@@ -47,9 +48,13 @@
     const voiceLeaf = route === "voice" && STUDIO_TABS.includes(tab) ? tab : "";
     const settingsLeaf = route === "settings" ? leaves(SETTINGS_LEAVES, settingsTab) : "";
     const liveTab = route === "live" && LIVE_TABS.includes(tab) ? tab : "translate";
+    const activityTab =
+      route === "activity" && ACTIVITY_TABS.includes(tab) ? tab : "downloads";
     let canonical = route;
     if (route === "live") {
       canonical = "live/" + liveTab;
+    } else if (route === "activity") {
+      canonical = "activity/" + activityTab;
     } else if (route === "voice") {
       canonical = "voice" + (voiceLeaf ? "/" + voiceLeaf : "");
     } else if (route === "library") {
@@ -67,6 +72,7 @@
       settingsTab,
       settingsLeaf,
       liveTab,
+      activityTab,
       canonical,
     };
   }
@@ -75,6 +81,7 @@
     ROUTES,
     LIBRARY_TABS,
     LIVE_TABS,
+    ACTIVITY_TABS,
     SETTINGS_TABS,
     STUDIO_TABS,
     LIBRARY_LEAVES,

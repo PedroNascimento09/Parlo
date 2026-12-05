@@ -29,6 +29,7 @@ jobs:
         run: |
           node --check crates/parlo-cli/web/app.js
           node --check crates/parlo-cli/web/live.js
+          node --check crates/parlo-cli/web/activity.js
 
       - name: Test interface routes and language choices
         run: |
@@ -43,6 +44,7 @@ jobs:
           node --test crates/parlo-cli/web/sweep.test.mjs
           node --test crates/parlo-cli/web/gate-plain-language.test.mjs
           node --test crates/parlo-cli/web/live-pages.test.js
+          node --test crates/parlo-cli/web/activity-pages.test.js
           node crates/parlo-cli/web/check-languages.mjs
 
       - name: Install toolchain

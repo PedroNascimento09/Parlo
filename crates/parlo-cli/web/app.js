@@ -7842,6 +7842,13 @@ const ROUTES = {
   ],
   meetings: ["meetings"],
   live: ["live", "live-translate", "live-mic", "live-captions"],
+  activity: [
+    "activity",
+    "activity-downloads",
+    "activity-jobs",
+    "activity-sessions",
+    "activity-errors",
+  ],
   library: ["library", "library-tabs", "dub", "batch", "stories", "history"],
   voice: ["voice"],
   insights: ["insights"],
@@ -7901,6 +7908,12 @@ if (subnavLinks.length && "IntersectionObserver" in window) {
 let currentRoute = "home";
 
 const NAV_TREE = {
+  activity: [
+    { hash: "activity/downloads", label: ["activity.downloads", "Downloads"] },
+    { hash: "activity/jobs", label: ["activity.jobs", "Jobs"] },
+    { hash: "activity/sessions", label: ["activity.sessions", "Sessions"] },
+    { hash: "activity/errors", label: ["activity.errors", "Errors"] },
+  ],
   live: [
     { hash: "live/translate", label: ["live.translate.tab", "Translate while speaking"] },
     { hash: "live/mic", label: ["live.mic.tab", "Virtual microphone"] },
@@ -8084,6 +8097,7 @@ const NAV_TITLES = {
   home: ["nav.home", "Home"],
   meetings: ["nav.meetings", "Meetings"],
   live: ["nav.live", "Live"],
+  activity: ["nav.activity", "Activity"],
   voice: ["nav.voice", "Voice"],
   library: ["nav.library", "Library"],
   insights: ["nav.insights", "Insights"],
@@ -8094,7 +8108,7 @@ const NAV_TITLES = {
 const RAIL_GROUPS = [
   ["listen", "Listen", ["home", "meetings", "live"]],
   ["create", "Create", ["voice"]],
-  ["review", "Review", ["library", "insights"]],
+  ["review", "Review", ["library", "activity", "insights"]],
   ["adjust", "Adjust", ["settings"]],
 ];
 
@@ -8223,6 +8237,7 @@ function showRoute(name) {
   }
   showLibraryTab(libraryTab);
   showLiveTab(liveTab);
+  showActivityTab(activityTab);
   showSettingsTab(settingsTab, settingsLeaf);
   if (route === "voice" && studioReady) {
     showStudioTab(voiceLeaf || "voices");
@@ -8255,6 +8270,7 @@ function routeNow() {
   settingsTab = parsed.settingsTab;
   settingsLeaf = parsed.settingsLeaf;
   liveTab = parsed.liveTab;
+  activityTab = parsed.activityTab;
   showRoute(parsed.route);
   showMeetingView();
   if (changedRoute) {
@@ -8405,7 +8421,16 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-const ROUTE_KEYS = { 1: "home", 2: "meetings", 3: "live", 4: "voice", 5: "library", 6: "insights", 7: "settings" };
+const ROUTE_KEYS = {
+  1: "home",
+  2: "meetings",
+  3: "live",
+  4: "voice",
+  5: "library",
+  6: "activity",
+  7: "insights",
+  8: "settings",
+};
 
 document.addEventListener("keydown", (event) => {
   if (!event.altKey || event.ctrlKey || event.metaKey) {
@@ -8513,6 +8538,31 @@ function showLiveTab(name) {
   }
   if (window.ParloLive) {
     window.ParloLive.show(chosen);
+  }
+}
+
+const ACTIVITY_TABS = {
+  downloads: ["activity-downloads"],
+  jobs: ["activity-jobs"],
+  sessions: ["activity-sessions"],
+  errors: ["activity-errors"],
+};
+
+let activityTab = "downloads";
+
+function showActivityTab(name) {
+  const chosen = ACTIVITY_TABS[name] ? name : "downloads";
+  activityTab = chosen;
+  for (const [key, ids] of Object.entries(ACTIVITY_TABS)) {
+    for (const id of ids) {
+      const element = document.getElementById(id);
+      if (element) {
+        element.classList.toggle("tab-away", key !== chosen);
+      }
+    }
+  }
+  if (window.ParloActivity) {
+    window.ParloActivity.show(chosen);
   }
 }
 
