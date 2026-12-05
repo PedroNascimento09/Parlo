@@ -82,6 +82,7 @@ mod refine;
 mod registry;
 mod remote;
 mod retention;
+mod retime;
 mod sample;
 mod secure;
 mod serve;

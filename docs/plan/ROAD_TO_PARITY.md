@@ -647,13 +647,45 @@ Done on this machine:
   `docs/MODEL_LICENSES.md` is marked non-commercial, Parlo ships neither code
   nor weights, and nothing downloads them unless the user installs `demucs`.
 
+Done on 5 December 2026 for retiming and the timing pass:
+
+- `crates/parlo-cli/src/retime.rs` fits every rendered line to the slot the
+  timeline gives it with a pace change (ffmpeg `atempo`, chained outside what one
+  filter reads), so the cadence and the pitch stay; a second pass measures what
+  the first left and closes it. The fitted lines are joined at the samples their
+  slots start on, and the picture is kept with the track, cut where the timeline
+  ends or holding its last frame when it was shorter. The picture is re-encoded,
+  because a copied stream stopped at the packet it reached and made a 2 s timeline
+  come out at 2.2 s.
+- The dub report carries a `retime` block: the timeline's length, whether there
+  is a picture, and per line the slot, the audio the line arrived with, the
+  residual drift, the policy (`natural`, `speed`, `stretch`, `hold`) and the pace
+  factor. `dub::run` adds it after the engine answers, so the command and the API
+  both hand it back.
+- A line that still misses the 40 ms tolerance after the correction pass, or
+  that would need more than 2.5 times its own pace and stop sounding like a
+  person, fails the render with the line, the drift and the tolerance in the
+  sentence, instead of leaving a quiet gap in the mix.
+- Measured on this machine with synthetic fixtures generated in the tests
+  (ffmpeg 9.0.2): a 1300 ms line in a 1000 ms slot came back at a 1.300x pace
+  with a residual of +2 ms; an 800 ms line in a 1000 ms slot came back at 0.800x
+  with -6 ms; the 440 Hz tone of the first line stayed at 440 Hz, which is what
+  proves the pace change was not a resample; and a 2.000 s timeline over a
+  3 s picture gave a 2.000 s file that still carries its picture.
+- Not measured: real speech (no engine weights here), a 15-minute file, and the
+  picture being slowed instead of the audio being fitted.
+
 Not done yet in this phase:
 
-- Retiming that slows the video, a second recognition pass with per-line drift,
-  takes, the extra translation channels, per-stage checkpoints and resume
-  after a kill, and the 15-minute end-to-end run. All of them are `not
-  measured` above and none is claimed here.
-- 5 of 8 bullets remain; the lane's acceptance line is not true yet.
+- Slowing the picture itself to fit the speech: the fit is on the audio and the
+  picture is cut or held, so a picture that must stretch is still open.
+- A second **recognition** pass over the dubbed audio to correct subtitle timings
+  from what was actually said: the pass here measures the synthesised timing, not
+  a fresh transcript.
+- The extra translation channels, per-stage checkpoints and resume after a kill,
+  and the 15-minute end-to-end run. All of them are `not measured` and none is
+  claimed here.
+- 4 of 8 bullets remain; the lane's acceptance line is not true yet.
 
 ## P6. Dictation depth
 

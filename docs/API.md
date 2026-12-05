@@ -249,6 +249,32 @@ picture silent) or `failed`. The report closes with `qc`, the counts of those
 four, so a client can list only the lines that need a person. The report written
 to disk carries the same numbers.
 
+## The retiming of a dub
+
+A finished dub lasts what its timeline says. Every rendered line is fitted to the
+slot the timeline gives it with a pace change (ffmpeg's `atempo`), so the
+speaker's cadence and pitch survive it; a second pass measures what the first
+left and closes it. The picture then lasts the timeline: frames are cut where the
+timeline ends, or the last frame is held when the picture was shorter, and the
+picture is re-encoded because a copied stream stops at the packet it reaches and
+made a 2 s timeline come out at 2.2 s.
+
+The report gains a `retime` block:
+
+```
+"retime": {"seconds": 2.0, "video": true,
+  "lines": [{"id": "l1", "slot_ms": 1000, "measured_ms": 1300,
+             "residual_ms": 2, "policy": "speed", "factor": 1.3}]}
+```
+
+`measured_ms` is the audio the line arrived with, `residual_ms` is how far the
+fitted audio still is from its slot (positive is long), `policy` is `natural`,
+`speed`, `stretch` or `hold`, and `factor` is the pace change applied. A line
+whose audio still misses the tolerance of 40 ms after the correction pass, or
+that would need more than 2.5 times its own pace and stop sounding like a person,
+fails the render with the line, the drift and the tolerance in the message,
+instead of a silent gap in the mix.
+
 ## The music under a dubbing
 
 A dubbing keeps its own duck floor. `POST /dub` with `x-parlo-duck-floor: 0.2`

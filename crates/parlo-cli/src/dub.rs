@@ -76,6 +76,10 @@ pub struct Dub {
     pub exports: Vec<Export>,
     #[serde(default)]
     pub separation: String,
+    /// What the retiming stage did: the timeline's length and, per line, the
+    /// slot, the audio it started from and the drift it still carries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub retime: Option<crate::retime::Retime>,
     #[serde(default)]
     pub separation_note: Option<String>,
 }
@@ -381,8 +385,18 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     if let Some(track) = &track {
         command.arg("--track").arg(track);
     }
-    if let Some(lines_dir) = &lines_dir {
-        command.arg("--lines-dir").arg(lines_dir);
+    let lines = match (&lines_dir, &out) {
+        (Some(path), _) => Some(path.clone()),
+        (None, Some(path)) => Some(path.parent().unwrap_or(Path::new(".")).join(format!(
+            "{}-lines",
+            path.file_stem()
+                .map(|stem| stem.to_string_lossy().to_string())
+                .unwrap_or_else(|| "dub".to_string())
+        ))),
+        (None, None) => None,
+    };
+    if let Some(lines) = &lines {
+        command.arg("--lines-dir").arg(lines);
     }
     if let Some(work) = &work {
         command.arg("--work").arg(work);
@@ -426,6 +440,47 @@ pub fn run(request: &Request) -> Result<Dub, String> {
         serde_json::from_str(&text).map_err(|error| format!("invalid dub report: {error}"))?;
     dub.engine = engine.id.to_string();
     dub.voices = record_voices(&mut dub.lines, engine.id)?;
+    let (Some(target), Some(directory)) = (out.as_ref(), lines.as_ref()) else {
+        return Ok(dub);
+    };
+    if !target.is_file() {
+        return Ok(dub);
+    }
+    let placed: Vec<crate::retime::Placed> = dub
+        .lines
+        .iter()
+        .filter(|line| !line.failed && !line.skipped)
+        .filter_map(|line| {
+            let name = line.file.clone()?;
+            let slot = line.slot_end.unwrap_or(line.end) - line.start;
+            let file = directory.join(name);
+            if !file.is_file() || slot <= 0.0 {
+                return None;
+            }
+            Some(crate::retime::Placed {
+                id: line
+                    .id
+                    .clone()
+                    .unwrap_or_else(|| format!("{:.2}s", line.start)),
+                start: line.start,
+                slot,
+                file,
+            })
+        })
+        .collect();
+    if placed.is_empty() {
+        return Ok(dub);
+    }
+    let scratch = env::temp_dir().join(format!(
+        "parlo-retime-{}-{}.{}",
+        std::process::id(),
+        stamp(),
+        "work"
+    ));
+    let retimed = crate::retime::apply(&placed, &source, target, &scratch)?;
+    fs::remove_dir_all(&scratch).ok();
+    dub.seconds = retimed.seconds;
+    dub.retime = Some(retimed);
     Ok(dub)
 }
 

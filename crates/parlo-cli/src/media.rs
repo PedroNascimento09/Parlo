@@ -45,7 +45,7 @@ fn codec(format: &str) -> Result<(&'static str, &'static str), String> {
     }
 }
 
-fn run(args: &[String]) -> Result<(), String> {
+pub(crate) fn run(args: &[String]) -> Result<(), String> {
     let output = Command::new("ffmpeg")
         .args(args)
         .output()

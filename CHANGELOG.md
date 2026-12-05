@@ -16,6 +16,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   code is MIT but its weights are not, so the route refuses with the licence in
   the message until `PARLO_SEPARATOR_LICENCE=accept-research-only` is set, and
   that use is not cleared for commercial work.
+- A dub comes back retimed. Every rendered line is fitted to its slot with a
+  pace change, a second pass measures and closes what the first left, and the
+  picture lasts the timeline: cut where it ends, or its last frame held when it
+  was shorter. The report carries a `retime` block with the slot, the audio the
+  line arrived with, the residual drift and the policy per line, and a line that
+  cannot close inside 40 ms fails the render naming the line and the drift.
 - A book arrives as the file a person already has. `POST /stories/import`
   reads txt, markdown, **EPUB** and **text PDF**: the EPUB in the spine order its
   package lists, its headings as chapters, without scripts or styles; the PDF as
