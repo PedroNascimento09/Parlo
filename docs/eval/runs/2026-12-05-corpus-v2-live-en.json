@@ -1,0 +1,74 @@
+{
+  "conditions": "synthesized on this machine by piper voice-en and read back by parakeet, so every number crossed the two; the sentences are fixed text, not human speech",
+  "corpus": "parlo eval en, 6 fixed sentences",
+  "mean_wer": 0.013888888888888888,
+  "measurements": [
+    {
+      "audio_s": 3.93578231292517,
+      "hypothesis": "Good morning, the sentence exists to measure the voice that reads it.",
+      "recognition_rtf": 1.1146847186117257,
+      "recognition_s": 4.3871564,
+      "reference": "Good morning, this sentence exists to measure the voice that reads it.",
+      "synthesis_rtf": 1.6506391064021018,
+      "synthesis_s": 6.4965562,
+      "wer": 0.08333333333333333
+    },
+    {
+      "audio_s": 3.4133333333333336,
+      "hypothesis": "The train leaves at half past seven from the eastern station.",
+      "recognition_rtf": 0.12801749999999998,
+      "recognition_s": 0.4369664,
+      "reference": "The train leaves at half past seven from the eastern station.",
+      "synthesis_rtf": 0.36178356445312493,
+      "synthesis_s": 1.2348879,
+      "wer": 0.0
+    },
+    {
+      "audio_s": 3.0650340136054424,
+      "hypothesis": "It rained all afternoon without stopping for a single moment.",
+      "recognition_rtf": 0.12895331609552557,
+      "recognition_s": 0.3952463,
+      "reference": "It rained all afternoon without stopping for a single moment.",
+      "synthesis_rtf": 0.4019748865855824,
+      "synthesis_s": 1.2320667,
+      "wer": 0.0
+    },
+    {
+      "audio_s": 2.9024943310657596,
+      "hypothesis": "I would like two tickets for the concert on Saturday night.",
+      "recognition_rtf": 0.1298848359375,
+      "recognition_s": 0.37699,
+      "reference": "I would like two tickets for the concert on Saturday night.",
+      "synthesis_rtf": 0.42392733960937495,
+      "synthesis_s": 1.2304467,
+      "wer": 0.0
+    },
+    {
+      "audio_s": 2.6122448979591835,
+      "hypothesis": "My brother lives in a white house near the river.",
+      "recognition_rtf": 0.13196186171875002,
+      "recognition_s": 0.3447167,
+      "reference": "My brother lives in a white house near the river.",
+      "synthesis_rtf": 0.4402918734375001,
+      "synthesis_s": 1.1501502000000001,
+      "wer": 0.0
+    },
+    {
+      "audio_s": 2.6586848072562357,
+      "hypothesis": "Tomorrow I get up early to catch the first bus.",
+      "recognition_rtf": 0.1332542688148199,
+      "recognition_s": 0.3542811,
+      "reference": "Tomorrow I get up early to catch the first bus.",
+      "synthesis_rtf": 0.44759540384484175,
+      "synthesis_s": 1.1900151,
+      "wer": 0.0
+    }
+  ],
+  "recognisers": [
+    {
+      "hypothesis": "Good morning, the sentence exists to measure the voice that reads it. The train leaves at half past seven from the eastern station. It rained all afternoon without stopping for a single moment. I would like two tickets for the concert on Saturday night. My brother lives in a white house near the river. Tomorrow I get up early to catch the first bus.",
+      "id": "parakeet",
+      "reference": "Good morning, this sentence exists to measure the voice that reads it. The train leaves at half past seven from the eastern station. It rained all afternoon without stopping for a single moment. I would like two tickets for the concert on Saturday night. My brother lives in a white house near the river. Tomorrow I get up early to catch the first bus."
+    }
+  ]
+}

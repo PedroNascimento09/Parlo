@@ -197,6 +197,7 @@ fn print_help() {
     println!("  autostart [on|off]                 start Parlo when you sign in");
     println!("  demo [out.wav]                     run the pipeline on synthetic speech");
     println!("  diagnostics [--out FILE]           write versions, devices, model and engine states and the last errors to one file");
+    println!("  eval [--voice V --language L]      read a fixed corpus aloud and back, and print the word error rate and both times real audio");
     println!("  eval --run FILE                    print word error rate, speaker similarity, the rating proxy and dub drift for one run");
     println!("  bench [--json]                     measure every engine on this machine");
     println!("  bench dictate [--runs N] [--json]  measure end of audio to text, with the stages");

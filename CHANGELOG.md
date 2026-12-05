@@ -10,6 +10,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `parlo eval` measures instead of only reading. With no `--run` it reads a
+  fixed corpus out loud with the voice installed here, hands every wave back to
+  the recogniser, and prints the word error rate of each sentence beside the
+  time each side took relative to the audio — then writes the run file that
+  `parlo eval --run` already knew how to print. `--voice`, `--language`,
+  `--stt` and `--out` choose the voice, which corpus (pt, en, es, fr, de),
+  which recogniser and where the run lands. The first sentence carries the
+  engine start, and the report says so instead of hiding it.
 - A recording can be pulled into its voice and its background.
   `POST /media/separate` runs the separator once and answers both files, with a
   note and provenance. It is **off by default and says why**: the separator's

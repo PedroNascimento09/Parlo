@@ -133,8 +133,83 @@ pub fn drift(planned: &[u64], actual: &[u64]) -> Result<Drift, String> {
     })
 }
 
+/// The sentences a run measures. No digits and no abbreviations, because a
+/// recogniser spelling out or contracting a number would be counted as an
+/// error that has nothing to do with the voice or the ear.
+const CORPUS: &[(&str, &[&str])] = &[
+    (
+        "pt",
+        &[
+            "Bom dia, esta frase serve para medir a voz que a lê.",
+            "O comboio parte às sete e meia da estação do oriente.",
+            "A chuva caiu durante toda a tarde sem parar um instante.",
+            "Queria duas entradas para o concerto de sábado à noite.",
+            "O meu irmão vive numa casa branca perto do rio.",
+            "Amanhã levanto-me cedo para apanhar o primeiro autocarro.",
+        ],
+    ),
+    (
+        "en",
+        &[
+            "Good morning, this sentence exists to measure the voice that reads it.",
+            "The train leaves at half past seven from the eastern station.",
+            "It rained all afternoon without stopping for a single moment.",
+            "I would like two tickets for the concert on Saturday night.",
+            "My brother lives in a white house near the river.",
+            "Tomorrow I get up early to catch the first bus.",
+        ],
+    ),
+    (
+        "es",
+        &[
+            "Buenos días, esta frase sirve para medir la voz que la lee.",
+            "El tren sale a las siete y media de la estación del este.",
+            "Quería dos entradas para el concierto del sábado por la noche.",
+        ],
+    ),
+    (
+        "fr",
+        &[
+            "Bonjour, cette phrase sert à mesurer la voix qui la lit.",
+            "Le train part à sept heures et demie de la gare de l'est.",
+            "Je voudrais deux billets pour le concert de samedi soir.",
+        ],
+    ),
+    (
+        "de",
+        &[
+            "Guten Morgen, dieser Satz misst die Stimme, die ihn liest.",
+            "Der Zug fährt um halb acht vom Ostbahnhof ab.",
+            "Ich möchte zwei Karten für das Konzert am Samstagabend.",
+        ],
+    ),
+];
+
+fn corpus(language: &str) -> Result<&'static [&'static str], String> {
+    let base = language
+        .split('-')
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    CORPUS
+        .iter()
+        .find(|(code, _)| *code == base)
+        .map(|(_, sentences)| *sentences)
+        .ok_or_else(|| {
+            let read: Vec<&str> = CORPUS.iter().map(|(code, _)| *code).collect();
+            format!(
+                "there is no corpus for {language} yet; a run measures {}",
+                read.join(", ")
+            )
+        })
+}
+
 pub(crate) fn command(args: &[String]) -> Result<(), String> {
     let mut run = None;
+    let mut voice = None;
+    let mut language = None;
+    let mut stt = None;
+    let mut out = None;
     let mut index = 0;
     while index < args.len() {
         match args[index].as_str() {
@@ -142,15 +217,209 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
                 run = Some(args.get(index + 1).ok_or("--run needs a file")?.to_string());
                 index += 2;
             }
+            "--voice" | "--language" | "--stt" | "--out" => {
+                let flag = args[index].clone();
+                let value = args
+                    .get(index + 1)
+                    .ok_or_else(|| format!("{flag} needs a value"))?
+                    .clone();
+                match flag.as_str() {
+                    "--voice" => voice = Some(value),
+                    "--language" => language = Some(value),
+                    "--stt" => stt = Some(value),
+                    _ => out = Some(value),
+                }
+                index += 2;
+            }
             other => return Err(format!("unknown option: {other}")),
         }
     }
-    let run = run.ok_or("usage: parlo eval --run FILE")?;
+    if run.is_some() && voice.is_some() {
+        return Err("--run reads a written run; drop --voice to measure a new one".to_string());
+    }
+    let run = match run {
+        Some(run) => run,
+        None => {
+            return live(
+                voice.as_deref(),
+                language.as_deref(),
+                stt.as_deref(),
+                out.as_deref(),
+            )
+        }
+    };
     let text = fs::read_to_string(&run).map_err(|error| format!("cannot read {run}: {error}"))?;
     let document: serde_json::Value =
         serde_json::from_str(&text).map_err(|error| format!("{run} is not json: {error}"))?;
     print!("{}", report(&document));
     Ok(())
+}
+
+/// The engine a catalogue voice belongs to, so a run can name both.
+fn engine_of(voice: &str) -> Result<&'static crate::registry::SynthSpec, String> {
+    for engine in crate::registry::SYNTHESIS {
+        if engine.voices.contains(&voice) {
+            return Ok(engine);
+        }
+    }
+    let known: Vec<&str> = crate::registry::SYNTHESIS
+        .iter()
+        .flat_map(|engine| engine.voices.iter().copied())
+        .collect();
+    Err(format!(
+        "there is no voice called {voice}; this build reads with {}",
+        known.join(", ")
+    ))
+}
+
+/// One sentence met a machine twice: the synthesizer wrote it, the recogniser
+/// read it back, and the difference between what was asked and what was heard
+/// is the number a user can feel.
+struct Sample {
+    reference: String,
+    hypothesis: String,
+    synth_s: f64,
+    stt_s: f64,
+    audio_s: f64,
+}
+
+fn listen(
+    pipeline: &mut parlo_core::Pipeline,
+    pcm: &[u8],
+    rate: u32,
+) -> Result<(String, f64), String> {
+    let started = std::time::Instant::now();
+    let samples: Vec<f32> = pcm
+        .chunks_exact(2)
+        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32_768.0)
+        .collect();
+    let mut resampler = parlo_core::Resampler::new(rate, 16_000);
+    let mut moved = Vec::with_capacity(samples.len() * 16_000 / rate.max(1) as usize + 8);
+    resampler.process(&samples, &mut moved);
+    let pcm16: Vec<u8> = moved
+        .iter()
+        .flat_map(|sample| {
+            let value = (sample * 32_768.0).clamp(-32_768.0, 32_767.0) as i16;
+            value.to_le_bytes()
+        })
+        .collect();
+    // `dictate` is the ear on its own: no translation pass is asked for, so a
+    // missing translation model cannot turn into a warning on every sentence.
+    let heard = pipeline
+        .dictate(&pcm16)
+        .map_err(|error| format!("the recogniser did not answer: {error}"))?;
+    Ok((heard, started.elapsed().as_secs_f64()))
+}
+
+fn live(
+    voice: Option<&str>,
+    language: Option<&str>,
+    stt: Option<&str>,
+    out: Option<&str>,
+) -> Result<(), String> {
+    let stored = crate::config::load();
+    let language = language.unwrap_or(&stored.from).to_string();
+    let (engine, voice) = match voice {
+        Some(voice) => (engine_of(voice)?.id, voice.to_string()),
+        None => {
+            let (engine, voice) = crate::design::catalogue_voice(&language)?;
+            (engine, voice.to_string())
+        }
+    };
+    let stt = stt.unwrap_or(&stored.stt).to_string();
+    let sentences = corpus(&language)?;
+
+    crate::inference::configure(&stt)?;
+    let format = parlo_core::AudioFormat::mono(16_000).map_err(|error| error.to_string())?;
+    let mut pipeline = parlo_core::Pipeline::new(
+        parlo_core::PipelineConfig::new(format, format),
+        crate::build_engine(&stored.engine)?,
+    )
+    .map_err(|error| error.to_string())?;
+    // No language pair is set on purpose: the run asks for a transcript, not a
+    // translation, and the corpus already fixes which language was spoken.
+
+    println!(
+        "parlo eval, {voice} through {engine}, {} sentences read back by {stt}",
+        sentences.len()
+    );
+    let mut samples = Vec::new();
+    for (index, sentence) in sentences.iter().enumerate() {
+        let started = std::time::Instant::now();
+        let (pcm, rate) = crate::synth::speak_paced(engine, sentence, &voice, None, None)?;
+        let synth_s = started.elapsed().as_secs_f64();
+        let audio_s = pcm.len() as f64 / 2.0 / f64::from(rate);
+        let (heard, stt_s) = listen(&mut pipeline, &pcm, rate)?;
+        println!("  {:>2}. {} Hz, {audio_s:.2} s", index + 1, rate);
+        println!("      said  {sentence}");
+        println!("      heard {heard}");
+        samples.push(Sample {
+            reference: (*sentence).to_string(),
+            hypothesis: heard,
+            synth_s,
+            stt_s,
+            audio_s,
+        });
+    }
+
+    let document = run_json(engine, &voice, &language, &stt, &samples);
+    print!("{}", report(&document));
+    if let Some(path) = out {
+        fs::write(
+            path,
+            serde_json::to_string_pretty(&document).unwrap_or_default(),
+        )
+        .map_err(|error| format!("cannot write {path}: {error}"))?;
+        println!("wrote {path}; parlo eval --run {path} prints it again");
+    }
+    Ok(())
+}
+
+fn run_json(
+    engine: &str,
+    voice: &str,
+    language: &str,
+    stt: &str,
+    samples: &[Sample],
+) -> serde_json::Value {
+    let rates: Vec<f64> = samples
+        .iter()
+        .filter_map(|sample| word_error_rate(&sample.reference, &sample.hypothesis).ok())
+        .collect();
+    let mean = if rates.is_empty() {
+        None
+    } else {
+        Some(rates.iter().sum::<f64>() / rates.len() as f64)
+    };
+    let measurements: Vec<serde_json::Value> = samples
+        .iter()
+        .map(|sample| {
+            let speech = sample.audio_s.max(0.001);
+            serde_json::json!({
+                "reference": sample.reference,
+                "hypothesis": sample.hypothesis,
+                "wer": word_error_rate(&sample.reference, &sample.hypothesis).ok(),
+                "audio_s": sample.audio_s,
+                "synthesis_s": sample.synth_s,
+                "synthesis_rtf": sample.synth_s / speech,
+                "recognition_s": sample.stt_s,
+                "recognition_rtf": sample.stt_s / speech,
+            })
+        })
+        .collect();
+    serde_json::json!({
+        "corpus": format!("parlo eval {language}, {} fixed sentences", samples.len()),
+        "conditions": format!(
+            "synthesized on this machine by {engine} {voice} and read back by {stt}, so every number crossed the two; the sentences are fixed text, not human speech"
+        ),
+        "mean_wer": mean,
+        "recognisers": [{
+            "id": stt,
+            "reference": samples.iter().map(|sample| sample.reference.clone()).collect::<Vec<_>>().join(" "),
+            "hypothesis": samples.iter().map(|sample| sample.hypothesis.clone()).collect::<Vec<_>>().join(" "),
+        }],
+        "measurements": measurements,
+    })
 }
 
 fn report(run: &serde_json::Value) -> String {
@@ -277,6 +546,41 @@ fn report(run: &serde_json::Value) -> String {
     if rows == 0 {
         out.push_str("  not measured\n");
     }
+    if let Some(entries) = run["measurements"]
+        .as_array()
+        .filter(|list| !list.is_empty())
+    {
+        out.push_str("measured\n");
+        out.push_str(&format!(
+            "  {:>3}  {:>7}  {:>10}  {:>10}  sentence\n",
+            "", "WER", "synthesis", "recognition"
+        ));
+        let mut worst_synth: f64 = 0.0;
+        let mut worst_ear: f64 = 0.0;
+        for (index, entry) in entries.iter().enumerate() {
+            let wer = entry["wer"].as_f64();
+            let synthesis = entry["synthesis_rtf"].as_f64().unwrap_or(0.0);
+            let recognition = entry["recognition_rtf"].as_f64().unwrap_or(0.0);
+            worst_synth = worst_synth.max(synthesis);
+            worst_ear = worst_ear.max(recognition);
+            out.push_str(&format!(
+                "  {:>3}  {:>7}  {:>9.2}x  {:>9.2}x  {}\n",
+                index + 1,
+                match wer {
+                    Some(value) => format!("{value:.3}"),
+                    None => "not measured".to_string(),
+                },
+                synthesis,
+                recognition,
+                entry["reference"].as_str().unwrap_or("")
+            ));
+        }
+        if let Some(mean) = run["mean_wer"].as_f64() {
+            out.push_str(&format!(
+                "  mean WER {mean:.3}; slowest sentence {worst_synth:.2}x to speak, {worst_ear:.2}x to hear (both are times real audio)\n"
+            ));
+        }
+    }
     out
 }
 
@@ -321,6 +625,58 @@ mod tests {
         assert_eq!(value.max_ms, 60);
         assert!((value.mean_ms - 26.666).abs() < 0.01);
         assert!(drift(&[1000], &[]).is_err());
+    }
+
+    #[test]
+    fn the_corpus_is_fixed_per_language_and_an_unknown_one_lists_what_it_has() {
+        assert_eq!(corpus("pt-br").unwrap().len(), 6);
+        assert_eq!(corpus("pt").unwrap().len(), 6);
+        assert_eq!(corpus("en").unwrap().len(), 6);
+        let refused = corpus("tlh").unwrap_err();
+        assert!(refused.contains("pt, en, es, fr, de"), "{refused}");
+    }
+
+    #[test]
+    fn a_measured_run_keeps_every_number_the_report_prints() {
+        let samples = vec![
+            Sample {
+                reference: "Bom dia, esta frase serve".to_string(),
+                hypothesis: "bom dia esta frase serve".to_string(),
+                synth_s: 0.42,
+                stt_s: 0.21,
+                audio_s: 3.0,
+            },
+            Sample {
+                reference: "O comboio parte as sete".to_string(),
+                hypothesis: "o comboio parte as sete e meia".to_string(),
+                synth_s: 0.6,
+                stt_s: 0.3,
+                audio_s: 3.0,
+            },
+        ];
+        let run = run_json("piper", "voice-br", "pt-br", "parakeet", &samples);
+        let printed = report(&run);
+        assert!(printed.contains("mean WER 0.200"), "{printed}");
+        assert!(
+            printed.contains("0.20x to speak, 0.10x to hear"),
+            "the times real audio of the slowest sentence: {printed}"
+        );
+        assert_eq!(run["measurements"].as_array().unwrap().len(), 2);
+        let mean = run["mean_wer"].as_f64().unwrap();
+        assert!((mean - 0.2).abs() < 1e-9, "mean {mean}");
+    }
+
+    #[test]
+    fn no_voice_in_the_registry_is_named_with_the_ones_there_are() {
+        let refused = match engine_of("voice-xx") {
+            Err(reason) => reason,
+            Ok(_) => panic!("voice-xx is not a voice"),
+        };
+        assert!(
+            refused.contains("voice-br") || refused.contains("voice-pt"),
+            "{refused}"
+        );
+        assert_eq!(engine_of("voice-br").unwrap().id, "piper");
     }
 
     #[test]

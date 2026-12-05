@@ -635,6 +635,14 @@ Still open in this phase:
   the browser. That run is the whole loop, measured from the page and not from a
   unit test; a **designed** wave is still `not measured`, because no design
   weights are installed here.
+- The numbers exist too: `parlo eval` with no `--run` reads a fixed corpus
+  aloud, hands every wave back to the recogniser, and writes the run file. On
+  this machine, 5 December 2026: **0.111** and **0.172** mean word error rate
+  in Portuguese over two takes and **0.014** in English through parakeet,
+  synthesis at **0.38x to 0.50x** real time and recognition at **0.13x to
+  0.16x** once warm, with the first sentence carrying the engine start. The measurements are in
+  `docs/eval/runs/2026-12-05-corpus-v2-live*.json`, one line per sentence, so a
+  claim about the voice or the ear can be checked instead of believed.
 
 The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait

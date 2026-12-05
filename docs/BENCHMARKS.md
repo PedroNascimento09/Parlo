@@ -1065,9 +1065,28 @@ The corpus is [docs/eval/corpus-v1.json](eval/corpus-v1.json), version v1, fixed
 
 | Metric | Value | Conditions |
 |---|---|---|
-| Word error rate per recogniser | 0.077 English; Portuguese 0.111 and 0.222 over two takes | Parakeet int8, cascade pipeline, 4 December 2026, three sentences per language, piper reading the fixed text at speed 1.0 (`en_US-lessac-medium`, `pt_BR-faber-medium`), resampled to 16 kHz mono, no noise. Synthetic speech with one voice per language, so this measures the recogniser on clean synthetic input and is not a human-speech number. Every edit is in the run file. |
+| Word error rate per recogniser | 0.014 English and 0.111 Portuguese on the live corpus of 5 December 2026; 0.077 English, 0.111 and 0.222 Portuguese over two takes on corpus v1 | Parakeet int8, cascade pipeline, 4 December 2026, three sentences per language, piper reading the fixed text at speed 1.0 (`en_US-lessac-medium`, `pt_BR-faber-medium`), resampled to 16 kHz mono, no noise. Synthetic speech with one voice per language, so this measures the recogniser on clean synthetic input and is not a human-speech number. Every edit is in the run file. |
 | Speaker similarity per clone | not measured | no clone has been run here |
 | MOS proxy per synthesiser | not measured | no listening panel has rated a run |
 | Drift per dubbed line | not measured | no dubbed file has been timed against its plan |
 
-The recogniser row comes from `docs/eval/runs/2026-12-04-corpus-v1-synthetic.json`, made with `python tools/corpus_run.py` against two running servers. The English errors are `eight` read as `8` and `three` read as `3`, and the Portuguese ones are `parte` heard as `pates`, `Deixei` as `Deixe` and the accents of `três`, `Amanhã`, `manhã` and `pão`. The same English take scored 0.077 twice; the Portuguese one scored 0.111 on a first take and 0.222 on the committed one, because piper draws a fresh noise every time it reads the text and the recogniser hears the difference. Handing the same wav to the recogniser twice returned the same sentence both times, so the spread is the take, not the recogniser field. The other three rows say `not measured` because no run exists for them; a row changes only when a run file produced by `parlo eval` exists for it, and it then carries its conditions beside it in the same table.
+### A run without a file, 5 December 2026
+
+`parlo eval` now makes the run as well as reading it: with no `--run` it reads a fixed corpus with the voice installed here, hands every wave back to the recogniser, and writes the file `parlo eval --run` prints. `parlo eval --language pt-br --out FILE` is the whole harness, with nothing between the numbers and the reader but one command.
+
+The corpus lives in `crates/parlo-cli/src/evaluation.rs`: six Portuguese sentences and six English ones, three Spanish, three French and three German, written with their own accents. No digits and no abbreviations, so a recogniser that spells a number out is not counted as a voice error.
+
+| What | pt-BR | en | Conditions |
+|---|---|---|---|
+| Mean word error rate | **0.172**, and **0.111** on an earlier take | **0.014** | parakeet int8 through cascade `dictate`, six sentences per language |
+| Synthesis, warm | **0.38x to 0.47x** | **0.36x to 0.45x** | piper `pt_BR-faber-medium` and `en_US-lessac-medium` at 22050 Hz, one sentence at a time |
+| First sentence | 2.35x | 1.65x | the engine start and the weights, paid once |
+| Recognition, warm | **0.13x to 0.14x** | **0.13x** | the same wave resampled to 16 kHz mono, no noise |
+
+Every edit is in the run files, `docs/eval/runs/2026-12-05-corpus-v2-live.json` and `-en.json`, under `measurements`. In the committed Portuguese take: `frase` came back as `fase`, `O comboio` as `O combo eu`, `caiu` as `chucaiu`, `entradas` as `encadas`, `concerto` as `conceito`, `levanto-me` as `levando-me`, and `às sete e meia` as `às 7h30` — the same meaning, three edits by the letter, which alone is most of that sentence's 0.455. In English the only edit was `this` heard as `the` in the first line, the one that also carries the engine start.
+
+The two Portuguese takes of the same corpus with the same binary scored **0.172** and **0.111**, and the edits differ between them (`Queria` heard as `Teria` and `A chuva caiu` as `A chucai` on the first), because piper draws a fresh noise every time it reads the text. Handing one wave to the recogniser twice returns the same sentence both times, so the spread is the take, not the ear. One number from one take would have hidden that.
+
+Conditions: Windows 11, 12 threads, no graphics card (this build has no backend for the AMD RX 6500 XT), piper and parakeet on the CPU, weights warm after the first sentence, one run per language. A human voice, a cloned voice, a designed voice and a graphics card are still `not measured` here.
+
+The recogniser row below comes from `docs/eval/runs/2026-12-04-corpus-v1-synthetic.json`, made with `python tools/corpus_run.py` against two running servers. The English errors are `eight` read as `8` and `three` read as `3`, and the Portuguese ones are `parte` heard as `pates`, `Deixei` as `Deixe` and the accents of `três`, `Amanhã`, `manhã` and `pão`. The same English take scored 0.077 twice; the Portuguese one scored 0.111 on a first take and 0.222 on the committed one, because piper draws a fresh noise every time it reads the text and the recogniser hears the difference. Handing the same wav to the recogniser twice returned the same sentence both times, so the spread is the take, not the recogniser field. The other three rows say `not measured` because no run exists for them; a row changes only when a run file produced by `parlo eval` exists for it, and it then carries its conditions beside it in the same table.

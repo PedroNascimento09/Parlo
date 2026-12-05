@@ -1,0 +1,74 @@
+{
+  "conditions": "synthesized on this machine by piper voice-br and read back by parakeet, so every number crossed the two; the sentences are fixed text, not human speech",
+  "corpus": "parlo eval pt-br, 6 fixed sentences",
+  "mean_wer": 0.17180134680134682,
+  "measurements": [
+    {
+      "audio_s": 2.809614512471655,
+      "hypothesis": "Bom dia, esta fase serve para medir a voz que a lê.",
+      "recognition_rtf": 1.556441455078125,
+      "recognition_s": 4.3730005,
+      "reference": "Bom dia, esta frase serve para medir a voz que a lê.",
+      "synthesis_rtf": 2.3459572730501033,
+      "synthesis_s": 6.5912356,
+      "wer": 0.08333333333333333
+    },
+    {
+      "audio_s": 2.8792743764172335,
+      "hypothesis": "O combo eu parte às 7h30 da estação do Oriente.",
+      "recognition_rtf": 0.13981185791015624,
+      "recognition_s": 0.4025567,
+      "reference": "O comboio parte às sete e meia da estação do oriente.",
+      "synthesis_rtf": 0.472267495983493,
+      "synthesis_s": 1.3597877,
+      "wer": 0.45454545454545453
+    },
+    {
+      "audio_s": 3.0418140589569163,
+      "hypothesis": "A chucaiu durante toda a tarde sem parar um instante.",
+      "recognition_rtf": 0.12622612446326334,
+      "recognition_s": 0.3839564,
+      "reference": "A chuva caiu durante toda a tarde sem parar um instante.",
+      "synthesis_rtf": 0.41393486767950854,
+      "synthesis_s": 1.2591128999999999,
+      "wer": 0.18181818181818182
+    },
+    {
+      "audio_s": 2.8792743764172335,
+      "hypothesis": "Queria duas encadas para o conceito de sábado à noite.",
+      "recognition_rtf": 0.12936498968308974,
+      "recognition_s": 0.3724773,
+      "reference": "Queria duas entradas para o concerto de sábado à noite.",
+      "synthesis_rtf": 0.3811862144814768,
+      "synthesis_s": 1.0975397,
+      "wer": 0.2
+    },
+    {
+      "audio_s": 2.461315192743764,
+      "hypothesis": "O meu irmão vive numa casa branca perto do rio.",
+      "recognition_rtf": 0.12931614810583728,
+      "recognition_s": 0.3182878,
+      "reference": "O meu irmão vive numa casa branca perto do rio.",
+      "synthesis_rtf": 0.43713743090359675,
+      "synthesis_s": 1.075933,
+      "wer": 0.0
+    },
+    {
+      "audio_s": 2.809614512471655,
+      "hypothesis": "Amanhã levando-me cedo para apanhar o primeiro autocarro.",
+      "recognition_rtf": 0.12991056188662192,
+      "recognition_s": 0.3649986,
+      "reference": "Amanhã levanto-me cedo para apanhar o primeiro autocarro.",
+      "synthesis_rtf": 0.3823215943795196,
+      "synthesis_s": 1.0741763,
+      "wer": 0.1111111111111111
+    }
+  ],
+  "recognisers": [
+    {
+      "hypothesis": "Bom dia, esta fase serve para medir a voz que a lê. O combo eu parte às 7h30 da estação do Oriente. A chucaiu durante toda a tarde sem parar um instante. Queria duas encadas para o conceito de sábado à noite. O meu irmão vive numa casa branca perto do rio. Amanhã levando-me cedo para apanhar o primeiro autocarro.",
+      "id": "parakeet",
+      "reference": "Bom dia, esta frase serve para medir a voz que a lê. O comboio parte às sete e meia da estação do oriente. A chuva caiu durante toda a tarde sem parar um instante. Queria duas entradas para o concerto de sábado à noite. O meu irmão vive numa casa branca perto do rio. Amanhã levanto-me cedo para apanhar o primeiro autocarro."
+    }
+  ]
+}
