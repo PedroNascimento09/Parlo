@@ -510,6 +510,7 @@ def main() -> int:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--srt", type=Path)
     parser.add_argument("--keep-background", action="store_true")
+    parser.add_argument("--duck-floor", type=float, default=DUCKING_FLOOR)
     parser.add_argument("--cues", type=Path)
     parser.add_argument("--timing", default="natural")
     parser.add_argument("--fastest", type=float, default=1.25)
@@ -660,7 +661,7 @@ def main() -> int:
             if background is not None:
                 track = np.clip(track + read_wav(background) * BACKGROUND_GAIN, -1.0, 1.0)
             else:
-                envelope = ducking(len(samples), active)
+                envelope = ducking(len(samples), active, floor=args.duck_floor)
                 track = np.clip(track + samples * BACKGROUND_GAIN * envelope, -1.0, 1.0)
         write_wav(track_path, track)
         mux(ffmpeg, args.source, track_path, out, video)

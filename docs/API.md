@@ -146,6 +146,14 @@ given, or the file name, and the answer is the story with its ids ready to
 render. A PDF, EPUB or Word file is a `400` that says which reader is missing,
 and a manuscript with no text is refused rather than saved empty.
 
+A manuscript that announces its speakers keeps them: a paragraph that starts
+with `ANA: ...`, `**Ana:** ...` or `__Ana:__ ...` becomes a line that person
+says, every name gets a character and a voice of its own for the story
+language, and the remaining paragraphs stay with the narrator. Lowercase text
+with a colon, and `Note:` or `Chapter 1:` lines, stay prose. A language with
+fewer voices than names reuses them rather than dropping a character, and every
+speaker keeps an id so its voice and pace can be edited afterwards.
+
 ## GET /engines
 
 Every speech engine this build carries, with `resident` (a process is up now),

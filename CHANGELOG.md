@@ -10,6 +10,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- An imported manuscript brings its cast. `POST /stories/import` now reads
+  `ANA: ...` and `**Ana:** ...` as the person speaking that paragraph, gives
+  every name a character and a voice of its own for the story language, and
+  leaves the rest to the narrator, so a play or a dialogue-heavy book arrives
+  ready to render instead of read in one voice. A lowercase sentence with a
+  colon is prose and stays with the narrator.
+- The dub says how far the music drops. `parlo dub --duck-floor 0.15` sets the
+  floor the background goes to while a line speaks (`0.35` was the only value
+  before), and the render keeps that floor smooth rather than pumping.
 - A reading can stream. `/v1/audio/speech` with `stream: true` and a `wav` or
   `pcm` format answers chunked: the wave header leaves with the first part and
   every later part follows as it is read, so playback starts before the last

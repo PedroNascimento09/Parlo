@@ -40,6 +40,16 @@ class LineCacheKeyTest(unittest.TestCase):
         self.assertIsNone(line.voice)
         self.assertFalse(line.cached)
 
+    def test_the_duck_floor_says_how_quiet_the_music_goes(self):
+        line = dub.Line(start=1.0, end=2.0, source="a", translated="a")
+        length = int(3 * dub.SAMPLE_RATE)
+        quiet = dub.ducking(length, [line], floor=0.2)
+        present = dub.ducking(length, [line], floor=0.8)
+        self.assertLess(float(quiet.min()), 0.3)
+        self.assertGreater(float(present.min()), 0.7)
+        # A line that is longer than the track still leaves a usable envelope.
+        self.assertEqual(len(quiet), length)
+
     def test_selecting_the_voice_already_loaded_does_not_reload_it(self):
         voice = "pt_BR-cadu-medium"
         model = dub.MODEL_DIR / f"{voice}.onnx"

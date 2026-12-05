@@ -45,17 +45,28 @@ def rebuild(lines: list[Line], length: int, directory: Path) -> np.ndarray:
     return np.clip(track, -1.0, 1.0)
 
 
-def ducking(length: int, lines: list[Line], fade_seconds: float = 0.15) -> np.ndarray:
+def ducking(
+    length: int,
+    lines: list[Line],
+    fade_seconds: float = 0.15,
+    floor: float = DUCKING_FLOOR,
+) -> np.ndarray:
+    """The music under the lines, lowered while someone speaks.
+
+    `floor` is how quiet the background goes, so a mix can be told to keep the
+    music present or to get it out of the way.
+    """
+    floor = min(max(float(floor), 0.0), 1.0)
     envelope = np.ones(length, dtype=np.float32)
     fade = max(int(fade_seconds * SAMPLE_RATE), 1)
     for line in lines:
         start = max(int(line.start * SAMPLE_RATE) - fade, 0)
         end = min(int(line.end * SAMPLE_RATE) + fade, length)
         if end > start:
-            envelope[start:end] = DUCKING_FLOOR
+            envelope[start:end] = floor
     kernel = np.ones(fade * 2 + 1, dtype=np.float32) / (fade * 2 + 1)
     smoothed = np.convolve(envelope, kernel, mode="same")
-    return np.clip(smoothed, DUCKING_FLOOR, 1.0).astype(np.float32)
+    return np.clip(smoothed, floor, 1.0).astype(np.float32)
 
 
 def write_report(
