@@ -422,18 +422,34 @@ liveMicCopy.addEventListener("click", async () => {
   }, 1500);
 });
 
+let liveLoaded = false;
+
+function onLiveRoute() {
+  return location.hash.replace(/^#/, "").startsWith("live");
+}
+
+function ensureLiveState() {
+  if (liveLoaded) {
+    return;
+  }
+  liveLoaded = true;
+  loadLiveState().catch((error) => {
+    liveTranslateRecogniser.textContent = error.message;
+    liveCaptionsRecogniser.textContent = error.message;
+  });
+}
+
 window.ParloLive = {
   show(name) {
+    if (!onLiveRoute()) {
+      return;
+    }
+    ensureLiveState();
     if (name === "mic" && !liveDevice) {
       checkDevice();
     }
   },
 };
-
-loadLiveState().catch((error) => {
-  liveTranslateRecogniser.textContent = error.message;
-  liveCaptionsRecogniser.textContent = error.message;
-});
 
 const liveBootTab = window.ParloRoutes
   ? ParloRoutes.parseHash(location.hash).liveTab

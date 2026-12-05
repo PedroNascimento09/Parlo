@@ -127,4 +127,5 @@ test("the section refuses to look alive when it is not", () => {
     live.includes("dataset.tone"),
     "the state line has no tone the styles can paint",
   );
+  assert.ok(live.includes("onLiveRoute()"), "the pages ask the server on every route");
 });
