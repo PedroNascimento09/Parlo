@@ -64,6 +64,17 @@ The rail carries a **Live** section with three pages, each one talking to the lo
 
 The three pages name the recogniser in use under their controls, and every state line is either what is happening or the sentence that says what failed.
 
+## The Activity section
+
+The rail carries an **Activity** section with four pages, filed under Review, that read the server instead of a story about it:
+
+- **Downloads** lists every model the registry declares, its size and whether it is on this machine, and shows the download job the server is running with its stage, percentage and error. The start button submits the same `models` job the welcome screen submits, and the stop button cancels that job in the queue, so a download started here can be watched from anywhere and stopped without leaving the page.
+- **Jobs** reads the queue: kind, title, state, stage, progress, when it started and the error that ended it. Anything queued or running can be stopped from here; a finished job keeps its result and its message.
+- **Sessions** lists what Parlo heard and what it wrote, newest first, with the app or mode it came from, the pair, the duration and a second click to clear the list. Open shows the whole entry in the panel beside it, and the text can be copied back.
+- **Errors** reads the crashes in the session log, each with the message the engine recorded and the file and line that saw it. Clear wipes the log on a second click; the log is the same one `/logs` reads, not a second copy.
+
+The downloads and jobs pages watch the server every three seconds while they are on screen, and stop as soon as the reader leaves the section.
+
 ## Languages and the recogniser
 
 The settings row offers the two languages whose models ship, Portuguese and English, in either direction, and eleven recognisers: **Parakeet**, the default, which measured faster and more accurate on this project's test audio; eight **Whisper** sizes, from tiny to large v3 turbo and the distilled large, for a machine that cannot spare the 640 MB or one that wants the most accurate ear; and two **streaming zipformers**, English and Chinese–English, which decode as the audio arrives so the words appear before the phrase ends. Portuguese has no streaming weights upstream, so streaming covers English only and Portuguese stays on Parakeet. The list of languages is deliberately short: offering a pair without its Argos package and its voice would be a button that fails when pressed.

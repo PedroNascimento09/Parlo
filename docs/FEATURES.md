@@ -28,6 +28,20 @@ The rail has a Live section with three pages, each one behind a route that answe
 
 Both listening pages read `GET /live/state` on load, so the page names the recogniser in use rather than guessing it.
 
+## Activity
+
+The rail has an Activity section with four pages, each one behind a route that answers:
+
+| Page | Route | What it does |
+|---|---|---|
+| Downloads | `GET /activity/downloads` | every model the registry declares, what is installed and what is missing, plus the progress, stage and error of the download job the server is running |
+| Downloads | `POST /activity/downloads/start`, `POST /activity/downloads/cancel` | starts the same models job the welcome screen starts, or stops the one already in the queue |
+| Jobs | `GET /activity/jobs`, `POST /activity/jobs/cancel` | the queue with each job's state, stage, progress and error; anything unfinished can be stopped |
+| Sessions | `GET /activity/sessions`, `POST /activity/sessions/open`, `POST /activity/sessions/clear` | what was heard and written, where it came from, how long it took; open one in full or clear the list on a second click |
+| Errors | `GET /activity/errors`, `POST /activity/errors/clear` | the crashes the engine recorded in its session log, with the message and the file and line that saw them |
+
+Every page names what it could not do instead of showing an empty box, and the queue page keeps watching the server only while it is open.
+
 ## Synthesis engines
 
 | Engine | Licence | Voices |

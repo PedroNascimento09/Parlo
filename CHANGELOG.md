@@ -10,6 +10,26 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- An **Activity** section in the rail with four pages, all of them reading the
+  server rather than a story about it. **Downloads** lists every model the
+  registry declares, what is on this machine and what is missing, shows the live
+  progress and error of the download job the server is running, starts the same
+  job the welcome screen starts (`POST /activity/downloads/start`) and stops it
+  through the queue (`POST /activity/downloads/cancel`). **Jobs** reads the
+  queue, with state, stage, progress, error and a Stop for anything unfinished
+  (`POST /activity/jobs/cancel`). **Sessions** lists what was heard and written
+  with where it came from and how long it took, opens one in full
+  (`POST /activity/sessions/open`) and clears the list on a second click
+  (`POST /activity/sessions/clear`). **Errors** reads the crashes the engine
+  recorded in its session log, with the message and the file and line that saw
+  it, and clears the log the same way (`POST /activity/errors/clear`). Tested
+  with a held job driven from running to cancelled through the routes, a
+  download that reports 40 percent and then fails with its own sentence, the
+  builders for sessions and errors fed by fixtures, and a page test that demands
+  every control, every empty state and every failure line. Starting a download
+  submits the real job: no weight is fetched by the test suite, and the test
+  build has no download runner, so only the refusal of a download already
+  running is proved there.
 - A **Live** section in the rail with three pages that work, not three placeholders.
   **Translate while speaking** records a 2.5 second window, posts it to
   `/live/translate` with the pair from Settings and shows the words beside their
