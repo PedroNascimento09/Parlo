@@ -8083,6 +8083,32 @@ const NAV_TITLES = {
   settings: ["nav.settings", "Settings"],
 };
 
+/* The four groups the rail is read in, filed before the router uses them. */
+const RAIL_GROUPS = [
+  ["listen", "Listen", ["home", "meetings"]],
+  ["create", "Create", ["voice"]],
+  ["review", "Review", ["library", "insights"]],
+  ["adjust", "Adjust", ["settings"]],
+];
+
+function groupOfRoute(route) {
+  const found = RAIL_GROUPS.find(([, , routes]) => routes.includes(route));
+  return found ? found[0] : "";
+}
+
+/// The rail lights the group the route lives in, so the shape of the app is
+/// readable from the menu instead of guessed from the highlighted word.
+function paintRailGroups(route) {
+  const group = groupOfRoute(route);
+  document.body.dataset.group = group;
+  for (const block of document.querySelectorAll(".rail-group")) {
+    const active = block.dataset.group === group;
+    block.classList.toggle("is-active", active);
+    block.setAttribute("aria-current", active ? "true" : "false");
+  }
+}
+
+
 function renderNavSub() {
   if (!navSub) {
     return;
@@ -8172,6 +8198,7 @@ function paintCrumbs() {
 function showRoute(name) {
   const route = ROUTES[name] ? name : "home";
   currentRoute = route;
+  paintRailGroups(route);
   for (const [key, ids] of Object.entries(ROUTES)) {
     for (const id of ids) {
       const element = document.getElementById(id);
@@ -12297,3 +12324,223 @@ if (designInstruction) {
 }
 
 loadDesign();
+
+
+/* --- rail groups and the command palette ---------------------------------- */
+
+let paletteRoot = null;
+let paletteInput = null;
+let paletteList = null;
+let paletteEmpty = null;
+let paletteCount = null;
+let paletteShown = [];
+let paletteAt = 0;
+let paletteOpen = false;
+let paletteReturn = null;
+
+/// Every page the app can show, in the order the menu shows it: the sections
+/// and then the pages and sub pages the router already knows about.
+function collectPaletteEntries() {
+  const entries = [];
+  const seen = new Set();
+  const push = (hash, title, group, kind) => {
+    if (!hash || seen.has(hash)) {
+      return;
+    }
+    seen.add(hash);
+    entries.push({ hash, title, group, kind });
+  };
+  for (const [, label, routes] of RAIL_GROUPS) {
+    for (const route of routes) {
+      const titled = NAV_TITLES[route];
+      push(route, titled ? t(titled[0], titled[1]) : route, label, "section");
+      for (const node of NAV_TREE[route] || []) {
+        push(node.hash, navLabel(node), label, "page");
+        for (const child of node.children || []) {
+          push(child.hash, navLabel(child), label, "page");
+        }
+      }
+    }
+  }
+  return entries;
+}
+
+function buildPalette() {
+  paletteRoot = document.createElement("div");
+  paletteRoot.className = "palette";
+  paletteRoot.hidden = true;
+  paletteRoot.innerHTML = [
+    '<div class="palette-scrim" data-palette-close></div>',
+    '<div class="palette-card" role="dialog" aria-modal="true" aria-label="Search pages">',
+    '  <div class="palette-field">',
+    '    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 20 20"/></svg>',
+    '    <input id="palette-input" type="text" autocomplete="off" spellcheck="false" placeholder="Search pages, settings and tools" aria-label="Search pages" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list">',
+    '    <kbd>Esc</kbd>',
+    "  </div>",
+    '  <ul class="palette-list" id="palette-list" role="listbox" aria-label="Pages"></ul>',
+    '  <p class="palette-empty" hidden>Nothing matches that.</p>',
+    '  <div class="palette-foot">',
+    "    <span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> move</span>",
+    "    <span><kbd>Enter</kbd> open</span>",
+    '    <span id="palette-count"></span>',
+    "  </div>",
+    "</div>",
+  ].join("\n");
+  document.body.append(paletteRoot);
+  paletteInput = paletteRoot.querySelector("#palette-input");
+  paletteList = paletteRoot.querySelector("#palette-list");
+  paletteEmpty = paletteRoot.querySelector(".palette-empty");
+  paletteCount = paletteRoot.querySelector("#palette-count");
+  paletteInput.addEventListener("input", () => paintPalette());
+  paletteInput.addEventListener("keydown", paletteKey);
+  paletteRoot.addEventListener("mousedown", (event) => {
+    if (event.target.closest("[data-palette-close]")) {
+      closePalette();
+    }
+  });
+}
+
+function paletteMatches(query) {
+  const needle = query.trim().toLowerCase();
+  const entries = collectPaletteEntries();
+  if (!needle) {
+    return entries;
+  }
+  return entries.filter((entry) =>
+    (entry.title + " " + entry.group + " " + entry.hash).toLowerCase().includes(needle),
+  );
+}
+
+function paintPalette() {
+  if (!paletteList) {
+    return;
+  }
+  paletteShown = paletteMatches(paletteInput.value);
+  paletteAt = Math.min(paletteAt, Math.max(0, paletteShown.length - 1));
+  paletteList.replaceChildren();
+  paletteShown.forEach((entry, index) => {
+    const item = document.createElement("li");
+    item.className = "palette-item";
+    item.id = "palette-item-" + index;
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", String(index === paletteAt));
+    if (index === paletteAt) {
+      item.classList.add("is-at");
+    }
+    const title = document.createElement("span");
+    title.className = "palette-title";
+    title.textContent = entry.title;
+    const group = document.createElement("span");
+    group.className = "palette-group";
+    group.textContent = entry.group;
+    item.append(title, group);
+    item.addEventListener("mousemove", () => {
+      if (paletteAt !== index) {
+        paletteAt = index;
+        paintPaletteSelection();
+      }
+    });
+    item.addEventListener("click", () => paletteGo(entry.hash));
+    paletteList.append(item);
+  });
+  paletteEmpty.hidden = paletteShown.length > 0;
+  paletteCount.textContent = paletteShown.length
+    ? paletteShown.length + (paletteShown.length === 1 ? " page" : " pages")
+    : "";
+  paintPaletteSelection();
+}
+
+function paintPaletteSelection() {
+  if (!paletteList || !paletteInput) {
+    return;
+  }
+  const items = paletteList.querySelectorAll(".palette-item");
+  items.forEach((item, index) => {
+    const at = index === paletteAt;
+    item.classList.toggle("is-at", at);
+    item.setAttribute("aria-selected", String(at));
+  });
+  const current = items[paletteAt];
+  if (current) {
+    current.scrollIntoView({ block: "nearest" });
+    paletteInput.setAttribute("aria-activedescendant", current.id);
+  }
+}
+
+function paletteKey(event) {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    closePalette();
+    return;
+  }
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    if (!paletteShown.length) {
+      return;
+    }
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    paletteAt = (paletteAt + step + paletteShown.length) % paletteShown.length;
+    paintPaletteSelection();
+    return;
+  }
+  if (event.key === "Enter") {
+    event.preventDefault();
+    const entry = paletteShown[paletteAt];
+    if (entry) {
+      paletteGo(entry.hash);
+    }
+  }
+}
+
+function paletteGo(hash) {
+  closePalette();
+  const path = "#" + hash;
+  if (location.hash === path) {
+    routeNow();
+  } else {
+    location.hash = path;
+  }
+}
+
+function openPalette() {
+  if (!paletteRoot) {
+    buildPalette();
+  }
+  paletteReturn = document.activeElement;
+  paletteRoot.hidden = false;
+  paletteOpen = true;
+  document.documentElement.classList.add("palette-open");
+  paletteInput.value = "";
+  paletteAt = 0;
+  paintPalette();
+  paletteInput.focus();
+}
+
+function closePalette() {
+  if (!paletteRoot || !paletteOpen) {
+    return;
+  }
+  paletteRoot.hidden = true;
+  paletteOpen = false;
+  document.documentElement.classList.remove("palette-open");
+  if (paletteReturn && typeof paletteReturn.focus === "function") {
+    paletteReturn.focus();
+  }
+}
+
+document.addEventListener("keydown", (event) => {
+  const key = (event.key || "").toLowerCase();
+  if (key === "k" && (event.ctrlKey || event.metaKey) && !event.altKey) {
+    event.preventDefault();
+    if (paletteOpen) {
+      closePalette();
+    } else {
+      openPalette();
+    }
+  }
+});
+
+const paletteButton = document.getElementById("palette-open");
+if (paletteButton) {
+  paletteButton.addEventListener("click", () => openPalette());
+}

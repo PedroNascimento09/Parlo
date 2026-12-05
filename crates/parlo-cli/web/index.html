@@ -29,24 +29,36 @@ try {
 <div class="shell">
 <header class="masthead" id="masthead">
   <nav class="rail" aria-label="Sections" data-i18n-aria-label="nav.sections">
-    <a href="#home" data-route="home" aria-keyshortcuts="Alt+1"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.4 9.8V20h11.2V9.8"/><path d="M10 20v-4.6h4V20"/></svg>
-      <span class="rail-word" data-i18n="nav.home">Home</span>
-    </a>
-    <a href="#meetings" data-route="meetings" aria-keyshortcuts="Alt+2"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.2" cy="8.6" r="3"/><path d="M3.8 19c0-2.9 2.4-4.7 5.4-4.7s5.4 1.8 5.4 4.7"/><path d="M16 6.4a3 3 0 0 1 0 5.8"/><path d="M17.9 14.6c1.8.6 3 2 3 4.4"/></svg>
-      <span class="rail-word" data-i18n="nav.meetings">Meetings</span>
-    </a>
-    <a href="#voice" data-route="voice" aria-keyshortcuts="Alt+3"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.2" rx="2.8"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V20.4"/><path d="M8.6 20.4h6.8"/></svg>
-      <span class="rail-word" data-i18n="nav.voice">Voice</span>
-    </a>
-    <a href="#library" data-route="library" aria-keyshortcuts="Alt+4"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h9"/><path d="M17 17.5h3"/></svg>
-      <span class="rail-word" data-i18n="nav.library">Library</span>
-    </a>
-    <a href="#insights" data-route="insights" aria-keyshortcuts="Alt+5"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 20h18.4"/><path d="M6.6 20v-6.2"/><path d="M12 20V7.4"/><path d="M17.4 20v-9.6"/></svg>
-      <span class="rail-word" data-i18n="nav.insights">Insights</span>
-    </a>
-    <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+6"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
-      <span class="rail-word" data-i18n="nav.settings">Settings</span>
-    </a>
+    <div class="rail-group" data-group="listen">
+      <p class="rail-group-label" aria-hidden="true">Listen</p>
+      <a href="#home" data-route="home" aria-keyshortcuts="Alt+1"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.4 9.8V20h11.2V9.8"/><path d="M10 20v-4.6h4V20"/></svg>
+        <span class="rail-word" data-i18n="nav.home">Home</span>
+      </a>
+      <a href="#meetings" data-route="meetings" aria-keyshortcuts="Alt+2"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.2" cy="8.6" r="3"/><path d="M3.8 19c0-2.9 2.4-4.7 5.4-4.7s5.4 1.8 5.4 4.7"/><path d="M16 6.4a3 3 0 0 1 0 5.8"/><path d="M17.9 14.6c1.8.6 3 2 3 4.4"/></svg>
+        <span class="rail-word" data-i18n="nav.meetings">Meetings</span>
+      </a>
+    </div>
+    <div class="rail-group" data-group="create">
+      <p class="rail-group-label" aria-hidden="true">Create</p>
+      <a href="#voice" data-route="voice" aria-keyshortcuts="Alt+3"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.2" rx="2.8"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V20.4"/><path d="M8.6 20.4h6.8"/></svg>
+        <span class="rail-word" data-i18n="nav.voice">Voice</span>
+      </a>
+    </div>
+    <div class="rail-group" data-group="review">
+      <p class="rail-group-label" aria-hidden="true">Review</p>
+      <a href="#library" data-route="library" aria-keyshortcuts="Alt+4"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h9"/><path d="M17 17.5h3"/></svg>
+        <span class="rail-word" data-i18n="nav.library">Library</span>
+      </a>
+      <a href="#insights" data-route="insights" aria-keyshortcuts="Alt+5"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 20h18.4"/><path d="M6.6 20v-6.2"/><path d="M12 20V7.4"/><path d="M17.4 20v-9.6"/></svg>
+        <span class="rail-word" data-i18n="nav.insights">Insights</span>
+      </a>
+    </div>
+    <div class="rail-group" data-group="adjust">
+      <p class="rail-group-label" aria-hidden="true">Adjust</p>
+      <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+6"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg>
+        <span class="rail-word" data-i18n="nav.settings">Settings</span>
+      </a>
+    </div>
   </nav>
   <div class="nav-column">
     <div class="nav-head">
@@ -140,6 +152,11 @@ try {
         <rect x="142.28" y="24.09" width="1.91" height="15.97" rx="0.96" />
       </svg></a>
   <p class="crumbs" id="crumbs" aria-label="Path"></p>
+  <button class="palette-open" id="palette-open" type="button" aria-keyshortcuts="Control+K Meta+K" aria-label="Search pages">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 20 20"/></svg>
+    <span>Search pages</span>
+    <kbd>Ctrl K</kbd>
+  </button>
 </div>
 
 
