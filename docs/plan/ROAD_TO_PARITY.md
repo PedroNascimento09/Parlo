@@ -1063,8 +1063,17 @@ that becomes a chapter, the PDF lines, both refusals and an unknown container.
 Not measured: a real published book, because no EPUB or PDF from a store was read
 on this machine.
 
-Still open in this phase: stories with a per-line cast, the tool pages in the
-app, and the isolation and diarization surfaces.
+Done on 5 December 2026 for the cast line by line: a story line carries an
+optional `voice`, any voice the speaker's engine declares, and the render sends
+that stem instead of the character's, so one sentence can be read by another
+voice of the same engine without a second character. A voice the engine does not
+declare is refused with the engine, the voice and the line in the sentence. Two
+tests cover the line's own voice winning over the character's and the refusal.
+Still open for the cast: a line cannot yet choose a different **engine**, because
+a batch render is one engine per run.
+
+Still open in this phase: the tool pages in the app, and the isolation and
+diarization surfaces.
 
 ## P8. Distribution
 

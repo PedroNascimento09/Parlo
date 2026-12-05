@@ -226,6 +226,7 @@ mod tests {
         StoryLine {
             id: id.to_string(),
             speaker: speaker.to_string(),
+            voice: None,
             text: text.to_string(),
             pace: 1.0,
             state: crate::story::PENDING.to_string(),

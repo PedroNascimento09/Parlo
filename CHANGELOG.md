@@ -22,6 +22,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   the text its pages draw, with word gaps where the page kerns one. A scanned PDF
   is refused with the word OCR rather than saved empty, and a Word file still
   names the extension it cannot read.
+- A story line can name the voice that reads it. `"voice"` on a line takes
+  any voice its speaker's engine declares, so a cast is set line by line and a
+  character no longer needs a twin for one sentence; a voice the engine lacks is
+  refused with the engine, the voice and the line in the message.
 - A story exports as an EPUB. `GET /stories/{id}/epub` writes the chapters as
   XHTML with a navigation page and the metadata a reader shows, in an archive a
   reader opens without an extra library: the mimetype comes first and stored, and

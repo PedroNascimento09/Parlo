@@ -151,6 +151,11 @@ story with its ids ready to render. A Word file is a `400` that names the
 extension it cannot read, a scanned PDF is refused with the word OCR instead of
 being saved empty, and an EPUB with no page text is refused the same way.
 
+A line carries the speaker's voice unless it names one itself: `"voice"`
+on a line is any voice the speaker's engine declares, and the cast can then be
+set line by line without a character for every shade. A voice the engine does
+not declare is a `400` that names the engine, the voice and the line.
+
 A manuscript that announces its speakers keeps them: a paragraph that starts
 with `ANA: ...`, `**Ana:** ...` or `__Ana:__ ...` becomes a line that person
 says, every name gets a character and a voice of its own for the story

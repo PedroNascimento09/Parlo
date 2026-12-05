@@ -51,6 +51,10 @@ pub struct StoryLine {
     #[serde(default)]
     pub id: String,
     pub speaker: String,
+    /// A voice of the speaker's engine that reads this line instead of the
+    /// character's own, so a cast can be set line by line.
+    #[serde(default)]
+    pub voice: Option<String>,
     pub text: String,
     #[serde(default = "one")]
     pub pace: f64,
@@ -303,6 +307,19 @@ fn normalize(draft: Draft) -> Result<Story, String> {
             if !character_ids.contains(&speaker) {
                 return Err(format!("the line {line_id} has an unknown speaker"));
             }
+            let voice = match line.voice.as_deref().map(str::trim) {
+                Some(own) if !own.is_empty() => {
+                    let engine = characters
+                        .iter()
+                        .find(|character| character.id == speaker)
+                        .map(|character| character.engine.as_str())
+                        .unwrap_or_default();
+                    let choice = crate::voice::resolve(engine, own)
+                        .map_err(|error| format!("{error}, for the line {line_id}"))?;
+                    Some(crate::voice::stem(choice.model).to_string())
+                }
+                _ => None,
+            };
             let text = clean(&line.text, "a line", MAX_TEXT)?;
             if !line.pace.is_finite() || !(0.8..=1.25).contains(&line.pace) {
                 return Err(format!("the line {line_id} has an invalid pace"));
@@ -310,6 +327,7 @@ fn normalize(draft: Draft) -> Result<Story, String> {
             lines.push(StoryLine {
                 id: line_id,
                 speaker,
+                voice,
                 text,
                 pace: line.pace,
                 state: PENDING.to_string(),
@@ -392,6 +410,7 @@ fn flush_paragraph(
     lines.push(StoryLine {
         id: format!("l{number}"),
         speaker: speaker.take().unwrap_or_else(|| "narrator".to_string()),
+        voice: None,
         text: text.to_string(),
         pace: 1.0,
         state: PENDING.to_string(),
@@ -731,9 +750,12 @@ pub fn render(
     let mut lines = Vec::new();
     for chapter in &story.chapters {
         for line in &chapter.lines {
-            let voice = voices
-                .get(line.speaker.as_str())
-                .ok_or_else(|| format!("the line {} has an unknown speaker", line.id))?;
+            let voice = match line.voice.as_deref() {
+                Some(own) => own,
+                None => voices
+                    .get(line.speaker.as_str())
+                    .ok_or_else(|| format!("the line {} has an unknown speaker", line.id))?,
+            };
             lines.push(serde_json::json!({
                 "id": line.id,
                 "text": line.text,
@@ -948,6 +970,7 @@ mod tests {
                     StoryLine {
                         id: String::new(),
                         speaker: "c1".to_string(),
+                        voice: None,
                         text: "Olá.".to_string(),
                         pace: 1.0,
                         state: String::new(),
@@ -960,6 +983,7 @@ mod tests {
                     StoryLine {
                         id: String::new(),
                         speaker: "c2".to_string(),
+                        voice: None,
                         text: "Olá.".to_string(),
                         pace: 1.0,
                         state: String::new(),
@@ -987,6 +1011,34 @@ mod tests {
         let mut request = draft();
         request.chapters[0].lines[0].speaker = "c9".to_string();
         assert!(normalize(request).is_err());
+    }
+
+    #[test]
+    fn a_line_can_name_the_voice_that_reads_it() {
+        let mut request = draft();
+        request.chapters[0].lines[0].voice = Some(VOICES[1].to_string());
+        let story = normalize(request).unwrap();
+        let own = crate::voice::resolve("piper", VOICES[1]).unwrap();
+        let speaker = crate::voice::resolve("piper", VOICES[0]).unwrap();
+        assert_eq!(
+            story.chapters[0].lines[0].voice.as_deref(),
+            Some(crate::voice::stem(own.model))
+        );
+        assert_ne!(
+            story.chapters[0].lines[0].voice.as_deref(),
+            Some(crate::voice::stem(speaker.model))
+        );
+        assert_eq!(story.chapters[0].lines[1].voice, None);
+    }
+
+    #[test]
+    fn a_line_voice_its_engine_lacks_is_refused_naming_both() {
+        let mut request = draft();
+        request.chapters[0].lines[0].voice = Some("pt_BR-cadu-medium".to_string());
+        let refused = normalize(request).unwrap_err();
+        assert!(refused.contains("piper"), "{refused}");
+        assert!(refused.contains("pt_BR-cadu-medium"), "{refused}");
+        assert!(refused.contains("line"), "{refused}");
     }
 
     #[test]

@@ -348,6 +348,7 @@ mod tests {
                     lines: vec![StoryLine {
                         id: "l1".to_string(),
                         speaker: "c1".to_string(),
+                        voice: None,
                         text: "Olá.".to_string(),
                         pace: 1.0,
                         state: crate::story::DONE.to_string(),
@@ -364,6 +365,7 @@ mod tests {
                     lines: vec![StoryLine {
                         id: "l2".to_string(),
                         speaker: "c1".to_string(),
+                        voice: None,
                         text: "Adeus.".to_string(),
                         pace: 1.0,
                         state: crate::story::DONE.to_string(),
