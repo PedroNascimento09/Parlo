@@ -9,6 +9,8 @@ use crate::models;
 
 use super::json_string;
 
+type PartSink<'a> = &'a mut dyn FnMut(&[u8], u32) -> Result<(), String>;
+
 pub(super) struct Chosen {
     pub(super) engine: String,
     pub(super) stt: String,
@@ -575,7 +577,7 @@ impl Session {
         text: &str,
         speed: Option<f32>,
         emotion: Option<f32>,
-        on_part: &mut dyn FnMut(&[u8], u32) -> Result<(), String>,
+        on_part: PartSink<'_>,
     ) -> Result<u32, String> {
         if crate::voice::profile_named(voice)?.is_some() {
             return Err("a saved profile reads in one piece, not in parts".to_string());

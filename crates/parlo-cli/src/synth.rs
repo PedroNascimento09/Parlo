@@ -15,6 +15,10 @@ use serde_json::{json, Value};
 
 use crate::registry::{Source, SynthSpec};
 
+/// One part of a reading as it arrives: the bytes and the sample rate they
+/// were made at.
+type PartSink<'a> = &'a mut dyn FnMut(&[u8], u32) -> Result<(), String>;
+
 pub const PROTOCOL: u8 = 1;
 const MAX_TEXT: usize = 4_000;
 const MAX_PARTS: usize = 512;
@@ -380,7 +384,7 @@ impl Synth {
         speed: Option<f32>,
         emotion: Option<f32>,
         stretch: Option<f32>,
-        on_part: &mut dyn FnMut(&[u8], u32) -> Result<(), String>,
+        on_part: PartSink<'_>,
     ) -> Result<u32, String> {
         self.speak_parts(
             text,
@@ -419,7 +423,7 @@ impl Synth {
         text: &str,
         stretch: Option<f32>,
         mut read: impl FnMut(&str) -> Result<(Vec<u8>, u32), String>,
-        on_part: &mut dyn FnMut(&[u8], u32) -> Result<(), String>,
+        on_part: PartSink<'_>,
     ) -> Result<u32, String> {
         let parts = parts_of(text);
         if parts.is_empty() {
@@ -967,7 +971,7 @@ pub fn speak_each(
     voice: &str,
     speed: Option<f32>,
     emotion: Option<f32>,
-    on_part: &mut dyn FnMut(&[u8], u32) -> Result<(), String>,
+    on_part: PartSink<'_>,
 ) -> Result<u32, String> {
     pool_run(engine, None, speed, emotion, |synth, wire, stretch| {
         synth.speak_each(text, voice, wire, emotion, stretch, on_part)
