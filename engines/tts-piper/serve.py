@@ -43,8 +43,17 @@ def pace_of(request: dict) -> float:
 
 
 
-sys.stdin.reconfigure(encoding="utf-8", errors="replace")
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+def read_utf8(stream) -> None:
+    """A stream that cannot be re-encoded is left alone rather than crashing:
+    the engine still speaks when its stdin is a pipe the test harness owns."""
+    try:
+        stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
+
+
+read_utf8(sys.stdin)
+read_utf8(sys.stdout)
 
 write_lock = threading.Lock()
 cancel_lock = threading.Lock()
