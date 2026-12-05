@@ -10,6 +10,26 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- An **API** section in the rail with four pages that describe and drive the
+  server. **Endpoints** lists every route the server answers from the route table
+  the tests hold it to, with method, path, whether a token is needed and what the
+  part is for, and a filter over path, group and method. **Tokens** creates named
+  tokens (`POST /api/tokens`), lists them masked with their creation moment, last
+  use and request count, and revokes them (`POST /api/tokens/revoke`); the secret
+  is stored as a SHA-256 digest, shown once when it is created, and accepted by
+  the same gate as the master token. **Requests** is the real log of what the
+  server answered, filled by the response writer: method, path, status,
+  duration, caller and request id, with a 2xx/4xx/5xx filter and a clear on a
+  second click. **Diagnostics** reports what the server says about itself (version,
+  port, uptime, data folder, route count, installed models, queue, transcripts,
+  tokens, recorded requests) and its test button sends a real `POST /api/ping`
+  whose round trip is shown and which then appears in Requests. Tested with a
+  token created, used against `/api/diagnostics` and revoked until the same
+  request answers 401; a request log holding a 200 and a 401 that the clear
+  removes; the endpoint list compared to the route table; and page tests that
+  demand every control, every empty state and every failure line. The token
+  store lives in the data folder in release builds and in a temporary file under
+  test, so the suite never touches the tokens of the machine running it.
 - An **Activity** section in the rail with four pages, all of them reading the
   server rather than a story about it. **Downloads** lists every model the
   registry declares, what is on this machine and what is missing, shows the live

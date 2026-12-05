@@ -64,6 +64,17 @@ The rail carries a **Live** section with three pages, each one talking to the lo
 
 The three pages name the recogniser in use under their controls, and every state line is either what is happening or the sentence that says what failed.
 
+## The API section
+
+The rail carries an **API** section with four pages, filed under Adjust, that describe and drive the local server:
+
+- **Endpoints** lists every route the server answers, with method, path, whether it needs a token and what that part of the app is for. The list comes from the same route table the server tests check the router against, so a route added to the server without a row fails the suite instead of quietly missing from the page. The filter looks at path, group and method as you type.
+- **Tokens** creates a named token for a script or another machine. The secret is shown once, with a copy button, and only its SHA-256 digest is kept; the list shows the name, the masked value, when it was created, when it was last used and how many requests it has opened. Revoke removes it and the next request that presents it answers 401. A token is accepted by the same gate as the token the window carries.
+- **Requests** is the log the server writes while it answers: method, path, status, duration, which caller (the window's own token, a named token, a share PIN or nobody) and the request id. It fills as the app is used, the filter splits 2xx, 4xx and 5xx, and clear takes a second click.
+- **Diagnostics** shows what the server reports about itself: version, port, uptime, the data folder, how many routes it answers, how many models are installed, what is in the queue, how many transcripts and log entries it holds, and how many tokens and requests exist. The test button sends a real `POST /api/ping`, prints the round trip in milliseconds, and the request shows up in Requests.
+
+The requests page watches the server every three seconds while it is on screen and stops when the reader leaves the section.
+
 ## The Activity section
 
 The rail carries an **Activity** section with four pages, filed under Review, that read the server instead of a story about it:

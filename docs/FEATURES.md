@@ -28,6 +28,19 @@ The rail has a Live section with three pages, each one behind a route that answe
 
 Both listening pages read `GET /live/state` on load, so the page names the recogniser in use rather than guessing it.
 
+## API
+
+The rail has an API section with four pages, each one behind a route that answers:
+
+| Page | Route | What it does |
+|---|---|---|
+| Endpoints | `GET /api/endpoints` | every route the server answers, read from the route table the tests hold it to: method, path, whether it needs a token, group and what the part is for |
+| Tokens | `GET /api/tokens`, `POST /api/tokens`, `POST /api/tokens/revoke` | named tokens stored as SHA-256 digests, listed masked with their last use, shown in full once at creation and revoked on demand |
+| Requests | `GET /api/requests`, `POST /api/requests/clear` | the requests the server answered, recorded by the response writer with status, duration, caller and id |
+| Diagnostics | `GET /api/diagnostics`, `POST /api/ping` | version, port, uptime, data folder, route count, installed models, queue, transcripts, tokens and recorded requests; the test button earns its round trip |
+
+A named token is accepted wherever the master token is, and a request that uses one is recorded with that token's name.
+
 ## Activity
 
 The rail has an Activity section with four pages, each one behind a route that answers:
