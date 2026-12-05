@@ -145,6 +145,107 @@ class VoiceActivity:
         return self._voiced, list(self._ring[: self.pre_roll_frames * FRAME_SAMPLES])
 
 
+class OnlineSession:
+    """A recogniser that decodes as audio arrives, so a partial is the words it
+    holds now rather than a second reading of the whole buffer."""
+
+    mode = "online"
+
+    def __init__(
+        self,
+        transcriber,
+        sample_rate: int = SAMPLE_RATE,
+        segment_seconds: float = 6.0,
+        min_audio_seconds: float = 0.4,
+        silence_seconds: float = 0.45,
+        rounds: int = 2,
+        clock=time.perf_counter,
+    ):
+        if segment_seconds <= 0:
+            raise ValueError("segment_seconds must be positive")
+        self.transcriber = transcriber
+        self.sample_rate = sample_rate
+        self.segment_seconds = segment_seconds
+        self.min_audio_seconds = min_audio_seconds
+        self.silence_seconds = silence_seconds
+        self._clock = clock
+        self._policy = StabilityPolicy(rounds)
+        self._samples = 0
+        self._tail: list[float] = []
+        self._silence = 0.0
+        self._speech = False
+
+    @property
+    def policy(self) -> str:
+        return self._policy.policy
+
+    @property
+    def audio_seconds(self) -> float:
+        return self._samples / self.sample_rate
+
+    @property
+    def audio_ms(self) -> int:
+        return int(round(self.audio_seconds * 1000))
+
+    def feed(self, samples) -> list[TextEvent]:
+        samples = list(samples)
+        if not samples:
+            return []
+        self._samples += len(samples)
+        self._track(samples)
+        started = self._clock()
+        text = self.transcriber.accept(samples)
+        latency = int((self._clock() - started) * 1000)
+        words = text.split()
+        events = self._policy.observe(words, self.audio_ms, latency)
+        if self._closing():
+            events.extend(self._take_final(latency))
+        return events
+
+    def close(self) -> list[TextEvent]:
+        if self._samples == 0:
+            return []
+        return self._take_final(0)
+
+    def reset(self) -> None:
+        self.transcriber.reset()
+        self._samples = 0
+        self._tail = []
+        self._silence = 0.0
+        self._speech = False
+        self._policy.reset()
+
+    def _closing(self) -> bool:
+        if self.audio_seconds >= self.segment_seconds:
+            return True
+        return (
+            self._speech
+            and self.audio_seconds >= self.min_audio_seconds
+            and self._silence >= self.silence_seconds
+        )
+
+    def _take_final(self, latency: int) -> list[TextEvent]:
+        finish = getattr(self.transcriber, "finish", None)
+        text = finish() if callable(finish) else ""
+        events = self._policy.finalize(text.split(), self.audio_ms, latency)
+        self.reset()
+        return events
+
+    def _track(self, samples) -> None:
+        frame_samples = self.sample_rate * FRAME_MS // 1000
+        self._tail.extend(samples)
+        frames = len(self._tail) // frame_samples
+        for index in range(frames):
+            frame = self._tail[index * frame_samples : (index + 1) * frame_samples]
+            if rms(frame) >= SILENCE_RMS:
+                self._speech = True
+                self._silence = 0.0
+            else:
+                self._silence += FRAME_MS / 1000
+        if frames:
+            del self._tail[: frames * frame_samples]
+
+
 class StreamingSession:
     mode = "stream"
 

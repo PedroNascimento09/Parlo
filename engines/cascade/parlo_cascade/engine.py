@@ -10,7 +10,7 @@ from pathlib import Path
 from .corrections import CLEAN_MODES, clean
 from .intelligence import Intelligence, config_path, settings_from_config
 from .models import models_dir
-from .streaming import StreamingSession, TextEvent
+from .streaming import OnlineSession, StreamingSession, TextEvent
 from .tts import PiperVoice, VoiceUnavailable
 from .vad import announce, energy_trim, gate_from_environment
 
@@ -22,10 +22,19 @@ MODEL_DIR = models_dir()
 REQUIRED_MODULES = ("numpy", "sherpa_onnx")
 DEFAULT_THREADS = 4
 KEPT_WRITERS = 2
-STT_BACKENDS = ("parakeet", "whisper")
+STT_BACKENDS = ("parakeet", "whisper", "stream")
 STT_DEVICES = {"parakeet": ("cuda", "directml"), "whisper": ("cuda",)}
 INFERENCE_BACKENDS = ("cpu", "cuda", "directml", "vulkan")
-WHISPER_SIZES = ("tiny", "base", "small", "medium", "large-v3")
+WHISPER_SIZES = (
+    "tiny",
+    "base",
+    "small",
+    "medium",
+    "large-v2",
+    "large-v3",
+    "large-v3-turbo",
+    "distil-large-v3",
+)
 PARAKEET_DIR = MODEL_DIR / "parakeet"
 PARAKEET_FILES = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
 VOICES = {
@@ -221,7 +230,9 @@ class CascadeEngine:
         self._tts = None
         self._translator = None
         self._writers: dict[str, object] = {}
-        self._stream: StreamingSession | None = None
+        self._stream: StreamingSession | OnlineSession | None = None
+        self._online = None
+        self.stream_mode = "online" if self.stt == "stream" else "reprocess"
         self._silent_seconds = 0.0
         self._embedder = None
 
@@ -657,9 +668,27 @@ class CascadeEngine:
             self._stream = None
             self.stream_segment = window
         samples = pcm16_to_float(pcm16)
+        if self.stt == "stream":
+            if not isinstance(self._stream, OnlineSession):
+                self._stream = OnlineSession(
+                    self._online_transcriber(), segment_seconds=window
+                )
+            return self._stream.feed(samples)
         if self._stream is None:
             self._stream = StreamingSession(self._transcribe, segment_seconds=window)
         return self._stream.feed(samples)
+
+    def _online_transcriber(self):
+        from .online import OnlineTranscriber, StreamingUnavailable, model_folder
+
+        if self._online is None:
+            name = os.environ.get("PARLO_CASCADE_STREAM_MODEL", "en").strip() or "en"
+            try:
+                self._online = OnlineTranscriber(model_folder(name))
+            except StreamingUnavailable as failure:
+                raise EngineUnavailable(str(failure)) from failure
+            print(f"stream: native partials from {name}", file=sys.stderr, flush=True)
+        return self._online
 
     def close_stream(self) -> list[TextEvent]:
         if self._stream is None:

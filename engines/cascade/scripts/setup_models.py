@@ -403,6 +403,86 @@ def verify(part: Path, target: Path, written: int, sha256: str | None, size: int
     part.replace(target)
 
 
+STREAM_BASE = "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer"
+
+STREAM_FILES = {
+    "stream-en": (
+        "en",
+        f"{STREAM_BASE}-en-2023-06-26/resolve/main",
+        (
+            (
+                "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+                "encoder.int8.onnx",
+                "563fde436d16cf7607cf408cd6b30909819d03162652ef389c2450ced3f45ac1",
+                71083163,
+            ),
+            (
+                "decoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+                "decoder.int8.onnx",
+                "98da299f471e38bb4e1a8df579b8cc9122d6039576a77e357b3c60f17dd83b02",
+                1307236,
+            ),
+            (
+                "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx",
+                "joiner.int8.onnx",
+                "d944208d660d67c8d72cd2acaeac971fa5ceb8c80e76c1968148846fedd6e297",
+                259335,
+            ),
+            (
+                "tokens.txt",
+                "tokens.txt",
+                "49e3c2646595fd907228b3c6787069658f67b17377c60aeb8619c4551b2316fb",
+                5048,
+            ),
+        ),
+    ),
+    "stream-zh-en": (
+        "zh-en",
+        f"{STREAM_BASE}-bilingual-zh-en-2023-02-20/resolve/main",
+        (
+            (
+                "encoder-epoch-99-avg-1.int8.onnx",
+                "encoder.int8.onnx",
+                "8fa764187a261844f859d7143ebaa563af5d10adfece4c18a8f414c88cba2a9b",
+                181895032,
+            ),
+            (
+                "decoder-epoch-99-avg-1.int8.onnx",
+                "decoder.int8.onnx",
+                "1a70c593d71e53f023f5f55b0b4cfff5055abb786ee3992e5f63dc2e273cc4fa",
+                13091040,
+            ),
+            (
+                "joiner-epoch-99-avg-1.int8.onnx",
+                "joiner.int8.onnx",
+                "1ed689c5ed19dbaa725d9d191bb4822b5f4855a39e1ffd28cbc1f340d25b2ee0",
+                3228404,
+            ),
+            (
+                "tokens.txt",
+                "tokens.txt",
+                "a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3",
+                56317,
+            ),
+        ),
+    ),
+}
+
+
+def install_stream(units) -> None:
+    from_mirror = bool(os.environ.get("PARLO_MODELS_SOURCE", "").strip())
+    for unit in units:
+        folder, base, files = STREAM_FILES[unit]
+        for remote, local, digest, size in files:
+            download(
+                mirrored(f"{base}/{remote}"),
+                MODELS / "stream" / folder / local,
+                None if from_mirror else digest,
+                None if from_mirror else size,
+            )
+        print(f"installed {unit} in {MODELS / 'stream' / folder}")
+
+
 def install_voices(names=None) -> None:
     for name in DEFAULT_VOICES if names is None else names:
         url, path = VOICES[name]
@@ -610,6 +690,8 @@ UNITS = (
     "mt-ru-en",
     "speakers",
     "whisper",
+    "stream-en",
+    "stream-zh-en",
 )
 
 
@@ -619,7 +701,16 @@ def main(argv=None) -> int:
     parser.add_argument("--voice", choices=["", "pt_br"], default="")
     parser.add_argument(
         "--whisper",
-        choices=["tiny", "base", "small", "medium", "large-v3"],
+        choices=[
+            "tiny",
+            "base",
+            "small",
+            "medium",
+            "large-v2",
+            "large-v3",
+            "large-v3-turbo",
+            "distil-large-v3",
+        ],
         default="base",
     )
     parser.add_argument("--only", nargs="+", choices=list(UNITS), default=None)
@@ -686,6 +777,10 @@ def main(argv=None) -> int:
         install_parakeet()
     elif "whisper" in only:
         warm_whisper(args.whisper)
+
+    streams = [unit for unit in (only or ()) if unit.startswith("stream-")]
+    if streams:
+        install_stream(streams)
 
     if only and "speakers" in only:
         install_speakers()
