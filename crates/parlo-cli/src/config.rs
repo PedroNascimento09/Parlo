@@ -123,6 +123,7 @@ mod tests {
             start_hidden: true,
             fillers: vec!["basically".to_string()],
             whats_new_seen: "0.8.0".to_string(),
+
             vad: "silero".to_string(),
             engine_devices: Default::default(),
             unload: 15,

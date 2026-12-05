@@ -113,12 +113,14 @@ fn local(host: &str) -> bool {
 mod tests {
     use super::*;
 
-    const ASSETS: [(&str, &str); 5] = [
+    const ASSETS: [(&str, &str); 7] = [
         ("app.js", include_str!("../web/app.js")),
         ("index.html", include_str!("../web/index.html")),
         ("captions.html", include_str!("../web/captions.html")),
         ("island.html", include_str!("../web/island.html")),
         ("live.html", include_str!("../web/live.html")),
+        ("meeting-pad.html", include_str!("../web/meeting-pad.html")),
+        ("overlay.css", include_str!("../web/overlay.css")),
     ];
 
     #[test]

@@ -1,8 +1,8 @@
 use super::super::auth::authorised;
 use super::super::http::{error_json, respond, respond_json, Stream};
 use super::super::{
-    Flow, CAPTIONS, INDEX, ISLAND, LANGUAGES, LANGUAGES_TABLE, LIVE, MEETING_PAD, ROUTES_SCRIPT,
-    SCRIPT, STYLESHEET, VERSION,
+    Flow, CAPTIONS, INDEX, ISLAND, LANGUAGES, LANGUAGES_TABLE, LIVE, MEETING_PAD, OVERLAY,
+    ROUTES_SCRIPT, SCRIPT, STYLESHEET, VERSION,
 };
 use crate::captions;
 use crate::config;
@@ -20,6 +20,7 @@ pub(crate) fn route(
         (
             "GET",
             "/" | "/app.css"
+                | "/overlay.css"
                 | "/island"
                 | "/island.html"
                 | "/captions"
@@ -64,6 +65,16 @@ fn handle(
             "200 OK",
             "text/css; charset=utf-8",
             STYLESHEET.as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/overlay.css" {
+        return respond(
+            stream,
+            "200 OK",
+            "text/css; charset=utf-8",
+            OVERLAY.as_bytes(),
         )
         .map(|()| Flow::Serve);
     }
