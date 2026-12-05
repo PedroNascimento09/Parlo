@@ -101,7 +101,7 @@ pub fn listen(handle: AppHandle) {
     const MOD_CONTROL: u32 = 0x0002;
     const MOD_SHIFT: u32 = 0x0004;
     const MOD_WIN: u32 = 0x0008;
-    const HOLD_MS: u128 = 250;
+    const HOLD_DEFAULT: u32 = 250;
 
     static APP: Mutex<Option<AppHandle>> = Mutex::new(None);
     static KEY: AtomicU32 = AtomicU32::new(0);
@@ -129,6 +129,8 @@ pub fn listen(handle: AppHandle) {
     static COPY_HELD_KEY: AtomicU32 = AtomicU32::new(0);
     static PRESSED_AT: Mutex<Option<Instant>> = Mutex::new(None);
     static PRESS: AtomicU32 = AtomicU32::new(0);
+    static HOLD: AtomicU32 = AtomicU32::new(HOLD_DEFAULT);
+    static TAP_RECORDS: AtomicBool = AtomicBool::new(false);
 
     #[repr(C)]
     struct Key {
@@ -250,17 +252,18 @@ pub fn listen(handle: AppHandle) {
             show(&handle);
             tell(&handle, "window.parloArm && window.parloArm()");
             remember_target(&handle);
+            let hold_ms = u128::from(HOLD.load(Ordering::Relaxed));
             let elapsed = PRESSED_AT
                 .lock()
                 .ok()
                 .and_then(|slot| *slot)
                 .map(|start| start.elapsed().as_millis())
-                .unwrap_or(HOLD_MS);
-            if elapsed < HOLD_MS {
-                std::thread::sleep(Duration::from_millis((HOLD_MS - elapsed) as u64));
+                .unwrap_or(hold_ms);
+            if elapsed < hold_ms {
+                std::thread::sleep(Duration::from_millis((hold_ms - elapsed) as u64));
             }
             if !still_down() {
-                if current() {
+                if current() && !RECORDING.load(Ordering::Relaxed) {
                     tell(&handle, "window.parloReady && window.parloReady()");
                 }
                 return;
@@ -279,6 +282,22 @@ pub fn listen(handle: AppHandle) {
             if !still_down() {
                 RECORDING.store(false, Ordering::Relaxed);
             }
+        });
+    }
+
+    #[cfg(windows)]
+    fn tap_start() {
+        if RECORDING.swap(true, Ordering::Relaxed) {
+            return;
+        }
+        if let Ok(mut slot) = PRESSED_AT.lock() {
+            *slot = None;
+        }
+        with_app(|handle| {
+            show(handle);
+            tell(handle, "window.parloArm && window.parloArm()");
+            remember_target(handle);
+            tell(handle, "window.parloBegin && window.parloBegin()");
         });
     }
 
@@ -390,9 +409,25 @@ pub fn listen(handle: AppHandle) {
                     )
                 {
                     HELD.store(false, Ordering::Relaxed);
-                    key_up();
+                    let elapsed = PRESSED_AT
+                        .lock()
+                        .ok()
+                        .and_then(|slot| *slot)
+                        .map(|start| start.elapsed().as_millis() as u64)
+                        .unwrap_or(u64::MAX);
+                    if TAP_RECORDS.load(Ordering::Relaxed)
+                        && !RECORDING.load(Ordering::Relaxed)
+                        && parlo_core::hotkey::tap_keeps(elapsed, HOLD.load(Ordering::Relaxed))
+                    {
+                        tap_start();
+                    } else {
+                        key_up();
+                    }
                 } else if matches(KEY.load(Ordering::Relaxed), MODS.load(Ordering::Relaxed)) {
-                    if pressed && !HELD.swap(true, Ordering::Relaxed) {
+                    if pressed && RECORDING.load(Ordering::Relaxed) {
+                        RECORDING.store(false, Ordering::Relaxed);
+                        key_up();
+                    } else if pressed && !HELD.swap(true, Ordering::Relaxed) {
                         armed();
                     } else if released && HELD.swap(false, Ordering::Relaxed) {
                         key_up();
@@ -501,6 +536,15 @@ pub fn listen(handle: AppHandle) {
     set_copy(&stored.copy_shortcut);
     KEY.store(shortcut.key, Ordering::Relaxed);
     MODS.store(shortcut.modifiers, Ordering::Relaxed);
+    HOLD.store(
+        if stored.hold_threshold_ms == 0 {
+            HOLD_DEFAULT
+        } else {
+            stored.hold_threshold_ms
+        },
+        Ordering::Relaxed,
+    );
+    TAP_RECORDS.store(stored.tap_records, Ordering::Relaxed);
     FREE_KEY.store(free.key, Ordering::Relaxed);
     FREE_MODS.store(free.modifiers, Ordering::Relaxed);
     CAPTIONS_KEY.store(captions.key, Ordering::Relaxed);
@@ -521,6 +565,7 @@ pub fn listen(handle: AppHandle) {
             stored.command.clone(),
             stored.meeting.clone(),
         );
+        let mut seen_hold = (stored.hold_threshold_ms, stored.tap_records);
         loop {
             std::thread::sleep(Duration::from_millis(750));
             let latest = settings::load();
@@ -533,10 +578,21 @@ pub fn listen(handle: AppHandle) {
                 latest.command.clone(),
                 latest.meeting.clone(),
             );
-            if now == seen {
+            let now_hold = (latest.hold_threshold_ms, latest.tap_records);
+            if now == seen && now_hold == seen_hold {
                 continue;
             }
             seen = now;
+            seen_hold = now_hold;
+            HOLD.store(
+                if latest.hold_threshold_ms == 0 {
+                    HOLD_DEFAULT
+                } else {
+                    latest.hold_threshold_ms
+                },
+                Ordering::Relaxed,
+            );
+            TAP_RECORDS.store(latest.tap_records, Ordering::Relaxed);
             set_copy(&latest.copy_shortcut);
             if let Some((dictation, free, captions, undo, command, meeting)) =
                 parlo_core::shortcut::resolve(
@@ -707,11 +763,28 @@ mod bridge_tests {
         let hook = include_str!("island.rs");
         let line = hook
             .lines()
-            .find(|line| line.contains("const HOLD_MS"))
+            .find(|line| line.contains("const HOLD_DEFAULT"))
             .expect("the hold threshold moved");
         assert!(
             line.contains("250"),
             "a tap and a hold are told apart after too long: {line}"
+        );
+        assert!(
+            hook.contains("HOLD.store("),
+            "the threshold from the settings never reaches the hook"
+        );
+    }
+
+    #[test]
+    fn a_tap_can_keep_recording_until_the_next_press() {
+        let hook = include_str!("island.rs");
+        assert!(
+            hook.contains("parlo_core::hotkey::tap_keeps("),
+            "a short press can never keep recording"
+        );
+        assert!(
+            hook.contains("fn tap_start()"),
+            "a tap has no way to start a dictation"
         );
     }
 

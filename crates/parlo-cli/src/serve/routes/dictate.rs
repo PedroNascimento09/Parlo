@@ -130,7 +130,8 @@ pub(crate) fn finish(
     let text = crate::snippets::apply(&text, snippets);
     let text = crate::style::shape(&text, style);
     let text = crate::refine::text(&text);
-    let cleaned = crate::cleanup::clean_with(&text, from, punctuation);
+    let fillers = crate::config::load().fillers;
+    let cleaned = crate::cleanup::clean_more(&text, from, punctuation, &fillers);
     crate::cleanup::with_hook(
         cleaned,
         crate::cleanup::configured().as_deref(),

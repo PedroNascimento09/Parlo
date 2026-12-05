@@ -114,6 +114,11 @@ pub fn current() -> Result<Option<String>, String> {
     Ok(clipboard.text())
 }
 
+pub fn set(text: &str) -> Result<(), String> {
+    let mut clipboard = Clipboard::new().map_err(|error| error.to_string())?;
+    Clipboard::set_text(&mut clipboard, text).map_err(|error| error.to_string())
+}
+
 pub fn keep(text: &str) -> Result<(), String> {
     let text = text.trim();
     if text.is_empty() {

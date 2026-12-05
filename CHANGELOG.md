@@ -10,6 +10,21 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Five dictation switches are yours to set. Silence mutes the speakers for the
+  length of a recording and puts the level back from a guard that runs even
+  when the recording fails; other platforms answer that they have no way to do
+  it rather than pretending. A hold threshold sets how long a press must last
+  before it records, and a short tap can either open the panel or start and
+  keep recording until the next press. Insertion is either typed key by key or
+  pasted in one go, which is the difference between a field that takes fast
+  text and one that drops it. A window opened at sign-in can open hidden, the
+  panel reads and turns the sign-in entry without the terminal, and up to fifty
+  extra words or short phrases are dropped from the transcript like `um` and
+  `er`, each in the note that says what was cleaned. Proved by tests: the tap
+  rule at and around the threshold, a named word and a named phrase going
+  whole, an empty list changing nothing, and `/autostart` in both directions.
+  Not proved here: that the speakers come back, which needs sound on this
+  machine, and the paste or the key presses landing in another window.
 - Speed is a parameter per request. The registry says where an engine's pace
   comes from, native on Piper, sherpa-onnx and Kokoro, stretched by the client on
   Chatterbox and XTTS, and a factor an engine cannot read is refused by name

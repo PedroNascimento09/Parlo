@@ -21,6 +21,10 @@ pub fn ends_hold(key: u32, trigger: u32, modifiers: u32) -> bool {
     key == trigger || modifier_bit(key) & modifiers != 0
 }
 
+pub fn tap_keeps(elapsed_ms: u64, threshold_ms: u32) -> bool {
+    threshold_ms > 0 && elapsed_ms < u64::from(threshold_ms)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -44,6 +48,13 @@ mod tests {
         assert!(ends_hold(0x11, 0x44, MOD_CONTROL | MOD_ALT));
         assert!(ends_hold(0x10, 0x44, MOD_SHIFT));
         assert!(ends_hold(0x5B, 0x44, MOD_WIN));
+    }
+
+    #[test]
+    fn a_release_under_the_threshold_keeps_recording() {
+        assert!(tap_keeps(120, 300));
+        assert!(!tap_keeps(300, 300));
+        assert!(!tap_keeps(120, 0));
     }
 
     #[test]

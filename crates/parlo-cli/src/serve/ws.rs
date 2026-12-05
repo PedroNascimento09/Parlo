@@ -67,6 +67,18 @@ pub(crate) fn stream(
         .map(|()| Flow::Serve);
     }
 
+    let _quiet = if crate::config::load().mute_playing {
+        match crate::mute::mute() {
+            Ok(guard) => Some(guard),
+            Err(error) => {
+                println!("the speakers stay as they are: {error}");
+                None
+            }
+        }
+    } else {
+        None
+    };
+
     let accept = derive_accept_key(key.trim().as_bytes());
     let answer = format!(
         "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: {accept}\r\n\r\n"

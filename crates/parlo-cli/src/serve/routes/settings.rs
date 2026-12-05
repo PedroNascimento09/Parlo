@@ -5,6 +5,11 @@ use crate::serve::http::Stream;
 use parlo_core::settings::Intelligence;
 use std::time::Duration;
 
+#[derive(serde::Deserialize)]
+struct Autostart {
+    on: bool,
+}
+
 pub(crate) fn route(
     method: &str,
     path: &str,
@@ -21,6 +26,7 @@ pub(crate) fn route(
             | "/intelligence/key"
             | "/intelligence/key/delete"
             | "/intelligence/test"
+            | "/autostart"
     ) {
         return None;
     }
@@ -179,6 +185,13 @@ fn handle(
                 && requested.share_port.is_none()
                 && requested.trailing_space.is_none()
                 && requested.submit.is_none()
+                && requested.mute_playing.is_none()
+                && requested.hold_threshold_ms.is_none()
+                && requested.tap_records.is_none()
+                && requested.insert_mode.is_none()
+                && requested.start_hidden.is_none()
+                && requested.fillers.is_none()
+                && requested.autostart.is_none()
                 && requested.locale.is_none();
             if only_shortcut {
                 return respond_json(stream, "200 OK", &session.as_json()).map(|()| Flow::Serve);
@@ -356,13 +369,102 @@ fn handle(
             }
         }
 
-        if requested.trailing_space.is_some() || requested.submit.is_some() {
+        if let Some(on) = requested.hold_threshold_ms {
+            if on > 5_000 {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    "{\"error\":\"a tap is at most five seconds\"}",
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
+        if let Some(mode) = requested.insert_mode.as_deref() {
+            let wanted = match crate::insert::check_mode(mode) {
+                Ok(value) => value,
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "400 Bad Request",
+                        &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                    )
+                    .map(|()| Flow::Serve)
+                }
+            };
+            let mut config = crate::config::load();
+            config.insert_mode = wanted;
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
+        if let Some(list) = requested.fillers.as_ref() {
+            let mut kept: Vec<String> = Vec::new();
+            for filler in list {
+                match crate::cleanup::check_filler(filler) {
+                    Ok(word) if !kept.contains(&word) => kept.push(word),
+                    Ok(_) => {}
+                    Err(error) => {
+                        return respond_json(
+                            stream,
+                            "400 Bad Request",
+                            &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                        )
+                        .map(|()| Flow::Serve);
+                    }
+                }
+            }
+            if kept.len() > 50 {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    "{\"error\":\"at most fifty filler words are kept\"}",
+                )
+                .map(|()| Flow::Serve);
+            }
+            let mut config = crate::config::load();
+            config.fillers = kept;
+            if let Err(error) = crate::config::save(&config) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+
+        if requested.trailing_space.is_some()
+            || requested.submit.is_some()
+            || requested.mute_playing.is_some()
+            || requested.hold_threshold_ms.is_some()
+            || requested.tap_records.is_some()
+            || requested.start_hidden.is_some()
+        {
             let mut config = crate::config::load();
             if let Some(on) = requested.trailing_space {
                 config.trailing_space = on;
             }
             if let Some(on) = requested.submit {
                 config.submit = on;
+            }
+            if let Some(on) = requested.mute_playing {
+                config.mute_playing = on;
+            }
+            if let Some(ms) = requested.hold_threshold_ms {
+                config.hold_threshold_ms = ms;
+            }
+            if let Some(on) = requested.tap_records {
+                config.tap_records = on;
+            }
+            if let Some(on) = requested.start_hidden {
+                config.start_hidden = on;
             }
             if let Err(error) = crate::config::save(&config) {
                 return respond_json(
@@ -651,6 +753,13 @@ fn handle(
             && requested.share_port.is_none()
             && requested.trailing_space.is_none()
             && requested.submit.is_none()
+            && requested.mute_playing.is_none()
+            && requested.hold_threshold_ms.is_none()
+            && requested.tap_records.is_none()
+            && requested.insert_mode.is_none()
+            && requested.start_hidden.is_none()
+            && requested.fillers.is_none()
+            && requested.autostart.is_none()
             && requested.locale.is_none();
         if only_settings {
             return respond_json(stream, "200 OK", &session.as_json()).map(|()| Flow::Serve);
@@ -734,6 +843,42 @@ fn handle(
             );
         }
         return respond_json(stream, "200 OK", &session.as_json()).map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/autostart" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        return respond_json(stream, "200 OK", &crate::autostart_cmd::state_json())
+            .map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/autostart" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let wanted: Autostart = match serde_json::from_slice(body) {
+            Ok(wanted) => wanted,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error.to_string())),
+                )
+                .map(|()| Flow::Serve)
+            }
+        };
+        return match crate::autostart_cmd::turn(wanted.on) {
+            Ok(state) => respond_json(stream, "200 OK", &state).map(|()| Flow::Serve),
+            Err(error) => respond_json(
+                stream,
+                "400 Bad Request",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve),
+        };
     }
 
     if method == "GET" && path == "/intelligence" {

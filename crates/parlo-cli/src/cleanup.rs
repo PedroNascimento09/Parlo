@@ -35,14 +35,29 @@ impl Change {
 
 #[cfg(test)]
 pub fn clean(text: &str, language: &str) -> Cleaned {
-    clean_with(text, language, "auto")
+    clean_more(text, language, "auto", &[])
 }
 
-pub fn clean_with(text: &str, language: &str, punctuation: &str) -> Cleaned {
+pub fn check_filler(value: &str) -> Result<String, String> {
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        return Err("a filler word cannot be empty".to_string());
+    }
+    if trimmed.chars().count() > 40 {
+        return Err("a filler phrase is at most forty characters".to_string());
+    }
+    if trimmed.chars().any(char::is_control) {
+        return Err("a filler phrase has characters Parlo cannot use".to_string());
+    }
+    Ok(trimmed.to_lowercase())
+}
+
+pub fn clean_more(text: &str, language: &str, punctuation: &str, fillers: &[String]) -> Cleaned {
     let base = language.split(['-', '_']).next().unwrap_or("");
     let english = base == "en";
     let mut changes = Vec::new();
     let mut out = drop_hesitations(text, english, &mut changes);
+    out = drop_fillers(&out, fillers, &mut changes);
     if english {
         out = collapse_stutters(&out, &mut changes);
         out = fix_pronoun(&out, &mut changes);
@@ -217,6 +232,54 @@ fn drop_hesitations(text: &str, english: bool, changes: &mut Vec<Change>) -> Str
     remove(text, &spans)
 }
 
+fn drop_fillers(text: &str, fillers: &[String], changes: &mut Vec<Change>) -> String {
+    let mut cues: Vec<Vec<String>> = fillers
+        .iter()
+        .map(|filler| {
+            filler
+                .split_whitespace()
+                .map(|word| {
+                    word.trim_matches(|mark: char| ".,!?;:".contains(mark))
+                        .to_lowercase()
+                })
+                .filter(|word| !word.is_empty())
+                .collect::<Vec<String>>()
+        })
+        .filter(|cue| !cue.is_empty())
+        .collect();
+    if cues.is_empty() {
+        return text.to_string();
+    }
+    cues.sort_by_key(|cue| std::cmp::Reverse(cue.len()));
+    let ranges = words(text);
+    let folded: Vec<String> = ranges
+        .iter()
+        .map(|(start, end)| {
+            text[*start..*end]
+                .trim_matches(|mark: char| ".,!?;:".contains(mark))
+                .to_lowercase()
+        })
+        .collect();
+    let mut spans = Vec::new();
+    let mut index = 0;
+    while index < ranges.len() {
+        let hit = cues.iter().find(|cue| {
+            index + cue.len() <= ranges.len() && folded[index..index + cue.len()] == cue[..]
+        });
+        match hit {
+            Some(cue) => {
+                let start = ranges[index].0;
+                let stop = ranges[index + cue.len() - 1].1;
+                changes.push(Change::new("filler", &text[start..stop], ""));
+                spans.push((start, stop));
+                index += cue.len();
+            }
+            None => index += 1,
+        }
+    }
+    remove(text, &spans)
+}
+
 fn collapse_stutters(text: &str, changes: &mut Vec<Change>) -> String {
     let ranges = words(text);
     let mut spans = Vec::new();
@@ -378,15 +441,15 @@ mod tests {
 
     #[test]
     fn a_profile_that_keeps_the_punctuation_leaves_the_end_alone() {
-        let cleaned = clean_with("good morning", "en", "off");
+        let cleaned = clean_more("good morning", "en", "off", &[]);
         assert_eq!(cleaned.text, "good morning");
         assert!(cleaned.changes.is_empty());
         assert_eq!(
-            clean_with("good , morning", "en", "off").text,
+            clean_more("good , morning", "en", "off", &[]).text,
             "good , morning"
         );
         assert_eq!(
-            clean_with("good , morning", "en", "auto").text,
+            clean_more("good , morning", "en", "auto", &[]).text,
             "Good, morning."
         );
         assert_eq!(clean("good morning", "en").text, "Good morning.");
@@ -450,6 +513,29 @@ mod tests {
                 text: "Hello world.".to_string(),
                 changes: vec![Change::new("sentence", "hello world", "Hello world.")],
             }
+        );
+    }
+
+    #[test]
+    fn a_word_the_person_named_is_dropped() {
+        let fillers = vec!["basically".to_string()];
+        let cleaned = clean_more("It is basically the same file.", "en", "auto", &fillers);
+        assert_eq!(cleaned.text, "It is the same file.");
+        assert!(cleaned.changes.iter().any(|change| change.rule == "filler"));
+    }
+
+    #[test]
+    fn a_phrase_the_person_named_is_dropped_whole() {
+        let fillers = vec!["you know".to_string()];
+        let cleaned = clean_more("Send it you know today.", "en", "auto", &fillers);
+        assert_eq!(cleaned.text, "Send it today.");
+    }
+
+    #[test]
+    fn an_empty_filler_list_changes_nothing() {
+        assert_eq!(
+            clean_more("Same words.", "en", "auto", &[]).text,
+            "Same words."
         );
     }
 

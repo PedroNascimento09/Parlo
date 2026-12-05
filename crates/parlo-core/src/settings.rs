@@ -81,6 +81,27 @@ pub struct Config {
     /// command.
     #[serde(default)]
     pub submit: bool,
+    /// Silences what is playing while a dictation records, then restores it.
+    #[serde(default)]
+    pub mute_playing: bool,
+    /// Milliseconds a press must last before it counts as a hold; 0 uses the
+    /// built in 250 ms.
+    #[serde(default)]
+    pub hold_threshold_ms: u32,
+    /// A press shorter than the threshold starts recording instead of only
+    /// opening the panel, which the next press stops.
+    #[serde(default)]
+    pub tap_records: bool,
+    /// How the text lands: `type` writes it key by key, `paste` sets the
+    /// clipboard and presses the paste chord.
+    #[serde(default = "default_insert")]
+    pub insert_mode: String,
+    /// Opens the window without showing it when Parlo starts.
+    #[serde(default)]
+    pub start_hidden: bool,
+    /// Words dropped from a dictation beside the built in hesitations.
+    #[serde(default)]
+    pub fillers: Vec<String>,
     /// The version whose release notes were already shown once, empty before
     /// the first update this install saw.
     #[serde(default)]
@@ -262,6 +283,12 @@ impl Default for Config {
             always_on: false,
             trailing_space: false,
             submit: false,
+            mute_playing: false,
+            hold_threshold_ms: 0,
+            tap_records: false,
+            insert_mode: default_insert(),
+            start_hidden: false,
+            fillers: Vec::new(),
             whats_new_seen: String::new(),
             engine_devices: BTreeMap::new(),
             unload: 30,
@@ -279,6 +306,10 @@ impl Default for Config {
 
 fn default_chunk() -> u32 {
     10
+}
+
+fn default_insert() -> String {
+    "type".to_string()
 }
 
 fn default_inference() -> String {

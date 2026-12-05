@@ -119,6 +119,20 @@ struct Settings {
     #[serde(default)]
     submit: Option<bool>,
     #[serde(default)]
+    mute_playing: Option<bool>,
+    #[serde(default)]
+    hold_threshold_ms: Option<u32>,
+    #[serde(default)]
+    tap_records: Option<bool>,
+    #[serde(default)]
+    insert_mode: Option<String>,
+    #[serde(default)]
+    start_hidden: Option<bool>,
+    #[serde(default)]
+    fillers: Option<Vec<String>>,
+    #[serde(default)]
+    autostart: Option<bool>,
+    #[serde(default)]
     engine_devices: Option<std::collections::BTreeMap<String, String>>,
     #[serde(default)]
     channel: Option<String>,

@@ -41,6 +41,51 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
                     _ => return Err("sending after dictation is either on or off".to_string()),
                 }
             }
+            "--mute" => {
+                config.mute_playing = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("muting while recording is either on or off".to_string()),
+                }
+            }
+            "--hold-threshold" => {
+                let ms: u32 = value
+                    .trim_end_matches("ms")
+                    .parse()
+                    .map_err(|_| "the tap threshold is a number of milliseconds".to_string())?;
+                if ms > 5_000 {
+                    return Err("a tap is at most five seconds".to_string());
+                }
+                config.hold_threshold_ms = ms;
+            }
+            "--tap-record" => {
+                config.tap_records = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("tap to record is either on or off".to_string()),
+                }
+            }
+            "--insert" => config.insert_mode = crate::insert::check_mode(&value)?,
+            "--start-hidden" => {
+                config.start_hidden = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("starting hidden is either on or off".to_string()),
+                }
+            }
+            "--fillers" => {
+                let mut kept: Vec<String> = Vec::new();
+                for filler in value.split(',') {
+                    if filler.trim().is_empty() {
+                        continue;
+                    }
+                    let word = crate::cleanup::check_filler(filler)?;
+                    if !kept.contains(&word) {
+                        kept.push(word);
+                    }
+                }
+                config.fillers = kept;
+            }
             "--write" => {
                 if value.is_empty() || value == "off" {
                     config.write.clear();
@@ -145,6 +190,29 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
         if config.trailing_space { "on" } else { "off" }
     );
     println!("  send     {}", if config.submit { "on" } else { "off" });
+    println!(
+        "  mute     {}",
+        if config.mute_playing { "on" } else { "off" }
+    );
+    if config.hold_threshold_ms == 0 {
+        println!("  tap      off");
+    } else {
+        println!("  tap      {} ms", config.hold_threshold_ms);
+    }
+    println!(
+        "  tap      record on a tap: {}",
+        if config.tap_records { "on" } else { "off" }
+    );
+    println!("  insert   {}", config.insert_mode);
+    println!(
+        "  hidden   {}",
+        if config.start_hidden { "on" } else { "off" }
+    );
+    if config.fillers.is_empty() {
+        println!("  fillers  none");
+    } else {
+        println!("  fillers  {}", config.fillers.join(", "));
+    }
     if config.write.is_empty() {
         println!("  write    off");
     } else {

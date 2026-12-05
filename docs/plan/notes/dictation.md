@@ -227,6 +227,42 @@ Reference read: `backend/services/dictation_cleanup.py`,
   between Enter and another chord. Parlo ships Enter only, and the note says so
   rather than pretending a choice exists.
 
+### The five rows the reference had and Parlo did not
+
+Filled in on 5 December 2026, each one a switch the person owns rather than a
+behaviour guessed for them.
+
+- Silence. `mute_playing` mutes the speakers for the length of a recording and
+  puts them back exactly as they were, from one `Drop` guard, so a failure
+  mid-dictation still restores what was there. `IAudioEndpointVolume` on Core
+  Audio does the work on Windows, and the guard remembers both the mute flag
+  and the level. Not proven here: whether the level really returns, because
+  that needs speakers on this machine, so only the build is checked, and the
+  other platforms keep a stub that does nothing rather than pretending.
+- Hold against tap. `hold_threshold_ms` replaces the 250 ms constant the island
+  used: a press shorter than the threshold is a tap. `tap_records` then decides
+  whether a tap opens the panel and waits or starts recording, which the next
+  press stops. The hook keeps the number in an atomic, so a change in the
+  settings reaches a held key without a restart, and the hold thread no longer
+  sends the panel back to ready when a tap has already started a dictation.
+- Type or paste. `insert_mode` picks between typing the text key by key and
+  copying it and sending the paste chord, which is the difference between a
+  field that takes fast input and one that drops it. Polish and live text keep
+  typing, because a paste would replace what is already there.
+- Start hidden and autostart. The sign-in entry already existed; `start_hidden`
+  reaches `parlo app`, so a window opened at sign-in opens away from the desk,
+  and `GET/POST /autostart` lets the panel read and turn the entry without the
+  terminal.
+- Fillers. `fillers` holds up to 50 words or short phrases, up to 40 characters
+  each and free of control characters, dropped from the final transcript by the
+  rule that already drops `um` and `er`, and counted in the same
+  `rule: "filler"` note, so cleanup stays honest about what it removed. An
+  empty list changes nothing.
+
+Why not the reference's chord list for sending: it lets a person pick Enter or
+another chord. Parlo sends Enter only, as the note above says, and these five
+rows do not add a second keyboard path.
+
 ## Open questions
 
 - Whether a second dictation model may be demoted after a silent decode, and

@@ -11,6 +11,7 @@ mod win {
     const VK_BACK: u16 = 0x08;
     const VK_CONTROL: u16 = 0x11;
     const VK_C: u16 = 0x43;
+    pub(crate) const VK_V: u16 = 0x56;
     pub const SW_RESTORE: i32 = 9;
 
     #[repr(C)]
@@ -465,6 +466,24 @@ pub fn press_enter(target: usize) -> Result<(), String> {
 }
 
 #[cfg(windows)]
+pub fn paste(target: usize, text: &str) -> Result<(), String> {
+    use win::*;
+    let window = target as Window;
+    if !is_front(window) {
+        return Err("the window you were writing in is not in front any more".to_string());
+    }
+    crate::clipboard::set(text)?;
+    send(&[
+        Input::control(false),
+        Input::key(VK_V, false),
+        Input::key(VK_V, true),
+        Input::control(true),
+    ])?;
+    remember_last(target, text);
+    Ok(())
+}
+
+#[cfg(windows)]
 fn send(batch: &[win::Input]) -> Result<(), String> {
     let sent = unsafe {
         win::SendInput(
@@ -622,6 +641,17 @@ pub fn type_text(target: usize, text: &str) -> Result<(), String> {
 }
 
 #[cfg(target_os = "linux")]
+pub fn paste(target: usize, text: &str) -> Result<(), String> {
+    if x11::active_window()? != target {
+        return Err("the window you were writing in is not in front any more".to_string());
+    }
+    crate::clipboard::set(text)?;
+    x11::key("ctrl+v")?;
+    remember_last(target, text);
+    Ok(())
+}
+
+#[cfg(target_os = "linux")]
 pub fn press_enter(target: usize) -> Result<(), String> {
     if x11::active_window()? != target {
         return Err("the window you were writing in is not in front any more".to_string());
@@ -645,6 +675,22 @@ pub fn type_text(target: usize, text: &str) -> Result<(), String> {
 }
 
 #[cfg(target_os = "macos")]
+pub fn paste(target: usize, text: &str) -> Result<(), String> {
+    let app = mac::frontmost()?;
+    let held = CAPTURED_APP
+        .lock()
+        .map_err(|_| "the program in front could not be read".to_string())?
+        .clone();
+    if held.as_deref() != Some(app.as_str()) {
+        return Err("the program you were writing in is not in front any more".to_string());
+    }
+    crate::clipboard::set(text)?;
+    mac::run("tell application \"System Events\" to keystroke \"v\" using command down")?;
+    remember_last(target, text);
+    Ok(())
+}
+
+#[cfg(target_os = "macos")]
 pub fn press_enter(_target: usize) -> Result<(), String> {
     mac::run("tell application \"System Events\" to key code 36").map(|_| ())
 }
@@ -657,6 +703,19 @@ pub fn type_text(_target: usize, _text: &str) -> Result<(), String> {
 #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 pub fn press_enter(_target: usize) -> Result<(), String> {
     Err(NO_FIELD.to_string())
+}
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
+pub fn paste(_target: usize, _text: &str) -> Result<(), String> {
+    Err(NO_FIELD.to_string())
+}
+
+pub fn check_mode(value: &str) -> Result<String, String> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "type" | "typing" => Ok("type".to_string()),
+        "paste" | "clipboard" => Ok("paste".to_string()),
+        other => Err(format!("{other} is not a way to write, use type or paste")),
+    }
 }
 
 #[cfg(windows)]

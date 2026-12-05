@@ -964,6 +964,27 @@ so in `docs/plan/notes/dictation.md`.
 
 Still open in this phase: insertion verified on Windows from the suite.
 
+### P6 status, 5 December 2026
+
+- The dictation switches the reference had and Parlo did not are settings now,
+  not constants: silencing the speakers while the microphone is open, a hold
+  threshold with a tap that keeps recording, typing against pasting, opening
+  hidden with the sign-in entry, and a list of extra words to drop.
+  `mute.rs` swallows the sound through `IAudioEndpointVolume` and restores the
+  flag and the level from a `Drop` guard, so a recording that dies still puts
+  the speakers back; other platforms answer with a stub instead of pretending.
+  The island reads the threshold from the config into an atomic, so a change
+  reaches the hook without a restart. `insert_mode` chooses `paste`, which
+  copies first and sends the chord, for polish and live text it keeps typing.
+  `fillers` takes up to 50 words or phrases, 40 characters each, refused when
+  they carry control characters, and each one is dropped as `rule: "filler"`.
+  `GET/POST /autostart` tells the panel whether the sign-in entry exists.
+  Proven by tests: the tap rule under and over the threshold, a named word and
+  a named phrase dropped whole, an empty list changing nothing, the config
+  round trip, and the route table covering `/autostart` in both directions.
+  Not proven here: that the speakers really come back, which needs sound
+  playing on this machine, and the key injection or paste into another window.
+
 ## P7. Creation surfaces
 
 - Stories: a real timeline (cast, per-line voice, pacing, music bed), not a fixed

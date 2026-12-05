@@ -349,8 +349,12 @@ impl Session {
             );
         }
         if replace.is_empty() {
-            let field = insert::field();
-            insert::replace_span(&*field, window, replace, text)?;
+            if crate::config::load().insert_mode == "paste" {
+                insert::paste(window, text)?;
+            } else {
+                let field = insert::field();
+                insert::replace_span(&*field, window, replace, text)?;
+            }
         } else {
             insert::replace_recorded(window, replace, text)?;
         }
@@ -523,7 +527,7 @@ impl Session {
         voice: &str,
         text: &str,
     ) -> Result<(Vec<u8>, u32), String> {
-        self.speak_with_voice_reading(voice, text, 1.0, None)
+        self.speak_with_voice_reading(voice, text, None, None)
     }
 
     /// The same read aloud at a pace and with a level of expression, for the
@@ -532,7 +536,7 @@ impl Session {
         &self,
         voice: &str,
         text: &str,
-        speed: f32,
+        speed: Option<f32>,
         emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
@@ -543,12 +547,7 @@ impl Session {
             .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;
-        match emotion {
-            Some(level) => {
-                crate::synth::speak_emotional(engine.id, text, choice.model.id, speed, level)
-            }
-            None => crate::synth::speak_as(engine.id, text, choice.model.id, speed),
-        }
+        crate::synth::speak_paced(engine.id, text, choice.model.id, speed, emotion)
     }
 
     fn speak_profile(
@@ -693,8 +692,9 @@ impl Session {
         let stored = crate::config::load();
         let languages = serde_json::to_string(&stored.preferred_languages())
             .unwrap_or_else(|_| "[]".to_string());
+        let fillers = serde_json::to_string(&stored.fillers).unwrap_or_else(|_| "[]".to_string());
         format!(
-            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"inference\":\"{}\",\"vad\":\"{}\",\"microphone\":\"{}\",\"always_on\":{},\"trailing_space\":{},\"submit\":{},\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages}}}",
+            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"inference\":\"{}\",\"vad\":\"{}\",\"microphone\":\"{}\",\"always_on\":{},\"trailing_space\":{},\"submit\":{},\"mute_playing\":{},\"hold_threshold_ms\":{},\"tap_records\":{},\"insert_mode\":\"{}\",\"start_hidden\":{},\"fillers\":{fillers},\"autostart\":{},\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages}}}",
             json_string(&chosen.engine),
             json_string(&chosen.stt),
             json_string(&chosen.from),
@@ -722,6 +722,12 @@ impl Session {
             stored.always_on,
             stored.trailing_space,
             stored.submit,
+            stored.mute_playing,
+            stored.hold_threshold_ms,
+            stored.tap_records,
+            json_string(&stored.insert_mode),
+            stored.start_hidden,
+            parlo_core::autostart::entry().is_some(),
             json_string(&stored.update_channel),
             stored.share,
             json_string(&stored.share_pin),

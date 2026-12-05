@@ -46,6 +46,23 @@ fn window_command() -> Result<String, String> {
     }
 }
 
+pub(crate) fn state_json() -> String {
+    match autostart::entry() {
+        Some(entry) => serde_json::json!({ "on": true, "entry": entry }).to_string(),
+        None => serde_json::json!({ "on": false, "entry": "" }).to_string(),
+    }
+}
+
+pub(crate) fn turn(on: bool) -> Result<String, String> {
+    if on {
+        let command = window_command()?;
+        autostart::enable(&command)?;
+    } else {
+        autostart::disable()?;
+    }
+    Ok(state_json())
+}
+
 pub(crate) fn summary() -> String {
     match autostart::entry() {
         Some(entry) => format!("on ({entry})"),

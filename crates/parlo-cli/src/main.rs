@@ -62,6 +62,7 @@ mod mcp;
 mod meeting;
 mod mic;
 mod models;
+mod mute;
 mod narration;
 #[cfg(test)]
 mod network;
@@ -707,7 +708,7 @@ fn app_command(args: &[String]) -> Result<(), String> {
         "the Parlo window is not beside this program; install the latest release".to_string()
     })?;
     let mut command = Command::new(&window);
-    if hidden {
+    if hidden || stored.start_hidden {
         command.arg("--hidden");
     }
     command
