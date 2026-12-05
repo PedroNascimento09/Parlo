@@ -1,7 +1,11 @@
+import argparse
 import importlib.util
+import json
 import math
+import shutil
 import subprocess
 import sys
+import tempfile
 import wave
 from pathlib import Path
 
@@ -111,9 +115,8 @@ def decode(ffmpeg: str, source: Path, target: Path, count: int, rate: int) -> st
     return None
 
 
-def separate_stems(
-    ffmpeg: str, source: Path, target: Path, work: Path, seconds: float
-) -> tuple[Path | None, str]:
+def stems_of(source: Path, work: Path, seconds: float) -> tuple[Path | None, str]:
+    """Runs the separator once and answers the folder that holds both stems."""
     limit = timeout_for(seconds)
     out = work / "separated"
     try:
@@ -142,13 +145,84 @@ def separate_stems(
         lines = [line.strip() for line in result.stderr.splitlines() if line.strip()]
         detail = lines[-1][:DETAIL_LIMIT] if lines else f"status {result.returncode}"
         return None, f"the separator failed: {detail}"
-    stem = out / MODEL / source.stem / "no_vocals.wav"
+    return out / MODEL / source.stem, ""
+
+
+def separate_stems(
+    ffmpeg: str, source: Path, target: Path, work: Path, seconds: float
+) -> tuple[Path | None, str]:
+    folder, reason = stems_of(source, work, seconds)
+    if folder is None:
+        return None, reason
+    stem = folder / "no_vocals.wav"
     if not stem.is_file():
         return None, "the separator produced no background track"
     failure = decode(ffmpeg, stem, target, 1, SAMPLE_RATE)
     if failure:
         return None, failure
     return target, f"The {MODEL} separator removed the voice and kept the music."
+
+
+def split_stems(
+    ffmpeg: str,
+    source: Path,
+    vocals: Path,
+    background: Path,
+    work: Path,
+    seconds: float,
+) -> tuple[bool, str]:
+    """Both halves of a recording: the voice on its own and what sits under it."""
+    folder, reason = stems_of(source, work, seconds)
+    if folder is None:
+        return False, reason
+    for name, target in (("vocals.wav", vocals), ("no_vocals.wav", background)):
+        stem = folder / name
+        if not stem.is_file():
+            return False, f"the separator produced no {name[:-4]} track"
+        failure = decode(ffmpeg, stem, target, 1, SAMPLE_RATE)
+        if failure:
+            return False, failure
+    return True, f"The {MODEL} separator split the recording into voice and background."
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="Split a recording into its voice and its background"
+    )
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--vocals", type=Path, required=True)
+    parser.add_argument("--background", type=Path, required=True)
+    parser.add_argument("--work", type=Path)
+    parser.add_argument("--seconds", type=float, default=0.0)
+    args = parser.parse_args()
+
+    if not args.source.is_file():
+        raise SystemExit(f"{args.source} does not exist")
+    if not separator_available():
+        raise SystemExit(
+            f"the {MODEL} separator is not installed; add the separation models with the setup"
+        )
+    ffmpeg = shutil.which("ffmpeg")
+    if ffmpeg is None:
+        raise SystemExit("ffmpeg is not on the path")
+    args.vocals.parent.mkdir(parents=True, exist_ok=True)
+    args.background.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="parlo-stems-") as scratch:
+        work = args.work or Path(scratch)
+        work.mkdir(parents=True, exist_ok=True)
+        ok, note = split_stems(
+            ffmpeg, args.source, args.vocals, args.background, work, args.seconds
+        )
+    print(
+        json.dumps(
+            {"vocals": str(args.vocals), "background": str(args.background), "note": note}
+        )
+    )
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
 
 
 def ducked(reason: str) -> tuple[None, str, str]:

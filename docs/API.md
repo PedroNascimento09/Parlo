@@ -163,6 +163,25 @@ sentence that says what is missing when the engine is not ready. An engine that
 sits idle is closed by its own adapter after a quiet period, so `resident` is a
 fact about this moment and not a promise.
 
+## POST /media/separate
+
+Pulls one recording into its voice and what plays under it:
+`{"input": "song.mp4", "output": "stems/"}` answers
+`{"vocals": "...-vocals.wav", "background": "...-background.wav", "note": ...,
+"provenance": [...]}`. Without `output` the stems go beside the recording, in
+`<name>-stems/`. The separator runs once for both halves, so the voice and the
+background come from the same pass.
+
+**This is off by default, because of a licence.** The separator's code is MIT,
+but its `htdemucs` weights are not: their author states they are for scientific
+purposes only, and they were trained on a non-commercial corpus. The route
+therefore answers `409` with that sentence until a person sets
+`PARLO_SEPARATOR_LICENCE=accept-research-only`, and even then the use it enables
+is not cleared for commercial work. A separator that ships weights under a
+licence that allows it is the way out; until one is in the pack, dubbing's
+"keep background" already depends on these same weights and carries the same
+restriction.
+
 ## GET /stories/{id}/epub
 
 Builds the story as an EPUB 3 beside its other files and answers it as

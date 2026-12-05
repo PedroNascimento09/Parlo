@@ -10,6 +10,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A recording can be pulled into its voice and its background.
+  `POST /media/separate` runs the separator once and answers both files, with a
+  note and provenance. It is **off by default and says why**: the separator's
+  code is MIT but its weights are not, so the route refuses with the licence in
+  the message until `PARLO_SEPARATOR_LICENCE=accept-research-only` is set, and
+  that use is not cleared for commercial work.
 - A story exports as an EPUB. `GET /stories/{id}/epub` writes the chapters as
   XHTML with a navigation page and the metadata a reader shows, in an archive a
   reader opens without an extra library: the mimetype comes first and stored, and

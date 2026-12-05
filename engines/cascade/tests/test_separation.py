@@ -172,3 +172,69 @@ class StemsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class SplitTest(unittest.TestCase):
+    def test_both_halves_are_written_from_one_run_of_the_separator(self):
+        if not TOOLS:
+            self.skipTest("ffmpeg is not installed")
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            source = root / "song.wav"
+            write_wave(source, np.zeros(separation.SAMPLE_RATE, dtype=np.float32), 2)
+            work = root / "work"
+            work.mkdir()
+            vocals = root / "out-vocals.wav"
+            background = root / "out-background.wav"
+            calls = []
+
+            real_run = separation.subprocess.run
+
+            def fake_run(command, **kwargs):
+                if "demucs" not in command:
+                    return real_run(command, **kwargs)
+                calls.append(command)
+                folder = work / "separated" / separation.MODEL / "song"
+                folder.mkdir(parents=True, exist_ok=True)
+                write_wave(
+                    folder / "vocals.wav",
+                    np.full(separation.SEPARATOR_RATE, 0.25, dtype=np.float32),
+                    1,
+                )
+                write_wave(
+                    folder / "no_vocals.wav",
+                    np.full(separation.SEPARATOR_RATE, 0.1, dtype=np.float32),
+                    1,
+                )
+                return mock.Mock(returncode=0, stderr="")
+
+            with mock.patch.object(separation.subprocess, "run", fake_run):
+                ok, note = separation.split_stems(
+                    FFMPEG, source, vocals, background, work, 1.0
+                )
+            self.assertTrue(ok, note)
+            self.assertEqual(len(calls), 1, "the separator runs once for both stems")
+            self.assertTrue(vocals.is_file())
+            self.assertTrue(background.is_file())
+            self.assertIn("split", note)
+
+    def test_a_missing_separator_is_named_before_anything_is_decoded(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            source = Path(scratch) / "song.wav"
+            write_wave(source, np.zeros(8, dtype=np.float32), 2)
+            with mock.patch.object(separation, "separator_available", return_value=False):
+                with mock.patch.object(
+                    sys,
+                    "argv",
+                    [
+                        "separation.py",
+                        str(source),
+                        "--vocals",
+                        str(Path(scratch) / "a.wav"),
+                        "--background",
+                        str(Path(scratch) / "b.wav"),
+                    ],
+                ):
+                    with self.assertRaises(SystemExit) as raised:
+                        separation.main()
+        self.assertIn("not installed", str(raised.exception))
+

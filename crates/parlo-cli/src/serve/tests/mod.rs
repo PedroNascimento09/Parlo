@@ -3,6 +3,7 @@ mod dubbing;
 mod http;
 mod jobs;
 mod library;
+mod media;
 mod openai;
 mod routes;
 mod session_routes;
@@ -350,6 +351,7 @@ const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/v1/models", false),
     ("GET", "/engines", false),
     ("GET", "/models/packs", false),
+    ("POST", "/media/separate", true),
     ("POST", "/models/packs/", true),
     ("GET", "/v1/voices", false),
     ("GET", "/mcp/tools", true),
