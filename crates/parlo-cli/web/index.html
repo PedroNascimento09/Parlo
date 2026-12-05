@@ -293,6 +293,31 @@ try {
       </div>
     </header>
 
+    <section class="home-resume" id="home-setup-resume" hidden aria-live="polite">
+      <div class="home-resume-text">
+        <strong data-i18n="setup.resume">Your setup is not finished</strong>
+        <span id="home-setup-missing"></span>
+      </div>
+      <button class="install" id="home-setup-resume-more" type="button" data-i18n="setup.resume.Open">Continue setup</button>
+    </section>
+
+    <section class="home-capabilities" id="home-capabilities" aria-labelledby="home-capabilities-title">
+      <div class="home-recent-head">
+        <h2 class="home-label" id="home-capabilities-title" data-i18n="home.everything">Everything Parlo does</h2>
+        <a class="home-link" href="#voices/engines" data-i18n="nav.licences">Licences</a>
+      </div>
+      <ul class="home-card-grid">
+        <li><a class="home-card" href="#voice"><strong data-i18n="home.cap.voice">Speak in your voice</strong><span data-i18n="home.cap.voiceNote">Clone, design and compare voices, then read any text aloud.</span></a></li>
+        <li><a class="home-card" href="#voices/engines"><strong data-i18n="home.cap.engines">23 engines, one place</strong><span data-i18n="home.cap.enginesNote">Choose, install and licence every engine that can speak here.</span></a></li>
+        <li><a class="home-card" href="#meetings"><strong data-i18n="home.cap.meetings">Meetings</strong><span data-i18n="home.cap.meetingsNote">Record, split by speaker and read the notes.</span></a></li>
+        <li><a class="home-card" href="#live"><strong data-i18n="home.cap.live">Live</strong><span data-i18n="home.cap.liveNote">Listen and caption while someone speaks.</span></a></li>
+        <li><a class="home-card" href="#library"><strong data-i18n="home.cap.library">Library</strong><span data-i18n="home.cap.libraryNote">Every file Parlo wrote, kept on this machine.</span></a></li>
+        <li><a class="home-card" href="#activity"><strong data-i18n="home.cap.activity">Activity</strong><span data-i18n="home.cap.activityNote">What ran, what is running and what stopped.</span></a></li>
+        <li><a class="home-card" href="#api"><strong data-i18n="home.cap.api">API and shortcuts</strong><span data-i18n="home.cap.apiNote">Drive Parlo from your own programs.</span></a></li>
+        <li><a class="home-card" href="#settings/models"><strong data-i18n="home.cap.models">Models and setup</strong><span data-i18n="home.cap.modelsNote">Download only what you use, and see what is missing.</span></a></li>
+      </ul>
+    </section>
+
     <div class="home-body">
     <div class="home-primary">
       <p class="home-eyebrow" data-i18n="text.Dictation">Dictation</p>
@@ -2227,6 +2252,68 @@ try {
 
 </div>
 </div>
+<div class="setup" id="setup" hidden aria-labelledby="setup-welcome-title">
+  <div class="setup-card" role="dialog" aria-modal="true" aria-labelledby="setup-welcome-title">
+    <header class="setup-head">
+      <p class="setup-step" id="setup-step-label">Step 1 of 5</p>
+      <button class="swap" id="setup-skip" type="button">Skip for now</button>
+    </header>
+    <div class="setup-dots" id="setup-dots" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <section class="setup-panel" id="setup-welcome">
+      <h2 id="setup-welcome-title">Welcome to Parlo</h2>
+      <p class="setup-lede">Everything here runs on this computer. Parlo writes what you say, speaks what you write and reads your meetings, and nothing leaves the machine unless you ask it to.</p>
+      <p class="setup-lede">Next you pick what you want it to do. Parlo downloads only the models those features need, so dictation alone stays small.</p>
+      <div class="setup-actions">
+        <button class="install" id="setup-begin" type="button">Choose what I want</button>
+      </div>
+    </section>
+
+    <section class="setup-panel" id="setup-features" hidden>
+      <h2>What should Parlo do?</h2>
+      <p class="setup-lede">Tick what you will use. You can add or remove anything later in Settings, and skipping leaves the app usable with what is already installed.</p>
+      <div class="setup-options" id="setup-options" role="group" aria-label="Features"></div>
+      <p class="settings-note" id="setup-plan"></p>
+      <div class="setup-actions">
+        <button class="install" id="setup-continue" type="button">Continue</button>
+      </div>
+    </section>
+
+    <section class="setup-panel" id="setup-licence" hidden>
+      <h2>A licence comes first</h2>
+      <p class="setup-lede"><strong id="setup-licence-name"></strong> is non commercial. Read the terms, then accept to turn it on or decline to cancel that part of the setup.</p>
+      <code class="setup-terms" id="setup-licence-text"></code>
+      <p class="settings-note">Accepting keeps the receipt on this machine. Declining removes the features that need it: cloning stays off, everything else you chose continues.</p>
+      <div class="setup-actions">
+        <button class="swap" id="setup-decline" type="button">Decline and cancel cloning</button>
+        <button class="install" id="setup-accept" type="button">Accept and turn it on</button>
+      </div>
+    </section>
+
+    <section class="setup-panel" id="setup-panel-download" hidden>
+      <h2>Downloading what you chose</h2>
+      <p class="setup-lede" id="setup-download-lede">Parlo fetches only the models for the features you ticked. Stopping here is safe: the partial file resumes next time.</p>
+      <div class="setup-progress"><div class="models-bar" id="setup-bar"><span id="setup-fill"></span></div></div>
+      <ul class="setup-items" id="setup-items"></ul>
+      <div class="setup-actions">
+        <button class="swap" id="setup-retry" type="button" hidden>Try again</button>
+        <button class="install" id="setup-download" type="button">Download now</button>
+        <button class="install" id="setup-finish" type="button" hidden>Finish</button>
+      </div>
+    </section>
+
+    <section class="setup-panel" id="setup-done" hidden>
+      <h2>You are set</h2>
+      <p class="setup-lede">Parlo is ready. Hold the dictation shortcut anywhere to write, or open Voices to make it speak.</p>
+      <div class="setup-actions">
+        <button class="install" id="setup-open" type="button">Open Parlo</button>
+      </div>
+    </section>
+
+    <p class="settings-note setup-note" id="setup-note" aria-live="polite"></p>
+  </div>
+</div>
+
 <dialog id="licence-dialog" class="licence-dialog" aria-labelledby="licence-dialog-title">
   <h2 id="licence-dialog-title">This engine asks for its licence first</h2>
   <p id="licence-dialog-body"></p>
@@ -2237,6 +2324,7 @@ try {
     <button id="licence-dialog-accept" class="install" type="button">Accept and turn it on</button>
   </div>
 </dialog>
+<script src="/onboarding.js"></script>
 <script src="/languages.js"></script>
 <script src="/routes.js"></script>
 <script src="/app.js"></script>

@@ -341,6 +341,53 @@ pub fn quick_start(
     }
 }
 
+pub fn download_units(
+    units: &[&str],
+    mut progress: impl FnMut(&str, f32),
+    cancelled: impl Fn() -> bool,
+) -> Result<(), String> {
+    let chosen: Vec<&str> = units.to_vec();
+    let current = status();
+    let missing: Vec<&str> = current
+        .iter()
+        .filter(|model| {
+            !model.installed && crate::models::unit_of(model.id).is_some_and(|unit| chosen.contains(&unit))
+        })
+        .map(|model| model.id)
+        .collect();
+    if missing.is_empty() {
+        return Ok(());
+    }
+    install(&chosen)?;
+    let deadline = Instant::now() + Duration::from_secs(3_600);
+    loop {
+        if cancelled() {
+            let _ = cancel();
+            return Ok(());
+        }
+        let current = status();
+        let installed = missing
+            .iter()
+            .filter(|id| {
+                current
+                    .iter()
+                    .any(|model| model.id == **id && model.installed)
+            })
+            .count();
+        progress("download", installed as f32 / missing.len() as f32);
+        if installed == missing.len() {
+            return Ok(());
+        }
+        if Instant::now() > deadline {
+            return Err("the download did not finish within an hour".to_string());
+        }
+        if !downloading(&current) {
+            return Err("the download stopped before it finished".to_string());
+        }
+        std::thread::sleep(Duration::from_millis(500));
+    }
+}
+
 pub fn download_remaining(
     mut progress: impl FnMut(&str, f32),
     cancelled: impl Fn() -> bool,

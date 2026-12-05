@@ -376,6 +376,19 @@ pub fn start_models() -> String {
     })
 }
 
+pub fn start_units(units: &[String]) -> String {
+    let chosen: Vec<String> = units.to_vec();
+    let title = format!("Download what the setup needs: {}", chosen.join(", "));
+    manager().submit("models", &title, "", move |handle| {
+        let refs: Vec<&str> = chosen.iter().map(|unit| unit.as_str()).collect();
+        crate::models::download_units(
+            &refs,
+            |stage, progress| handle.progress(stage, progress),
+            || handle.cancelled(),
+        )
+    })
+}
+
 pub fn manager() -> &'static Manager {
     MANAGER.get_or_init(|| {
         #[cfg(test)]

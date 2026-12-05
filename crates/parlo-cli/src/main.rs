@@ -71,6 +71,7 @@ mod narration;
 #[cfg(test)]
 mod network;
 mod notes;
+mod onboarding;
 mod packs;
 mod playback;
 mod profiles;

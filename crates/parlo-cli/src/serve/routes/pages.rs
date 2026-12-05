@@ -2,7 +2,8 @@ use super::super::auth::authorised;
 use super::super::http::{error_json, respond, respond_json, Stream};
 use super::super::{
     Flow, ACTIVITY_SCRIPT, API_SCRIPT, CAPTIONS, INDEX, ISLAND, LANGUAGES, LANGUAGES_TABLE, LIVE,
-    LIVE_SCRIPT, MEETING_PAD, OVERLAY, ROUTES_SCRIPT, SCRIPT, STYLESHEET, VERSION, VOICES_SCRIPT,
+    LIVE_SCRIPT, MEETING_PAD, ONBOARDING_SCRIPT, OVERLAY, ROUTES_SCRIPT, SCRIPT, STYLESHEET,
+    VERSION, VOICES_SCRIPT,
 };
 use crate::captions;
 use crate::config;
@@ -30,6 +31,7 @@ pub(crate) fn route(
                 | "/live.js"
                 | "/activity.js"
                 | "/voices.js"
+                | "/onboarding.js"
                 | "/api.js"
                 | "/meeting-pad"
                 | "/meeting-pad.html"
@@ -89,6 +91,16 @@ fn handle(
             "200 OK",
             "text/javascript; charset=utf-8",
             LIVE_SCRIPT.as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/onboarding.js" {
+        return respond(
+            stream,
+            "200 OK",
+            "text/javascript; charset=utf-8",
+            ONBOARDING_SCRIPT.as_bytes(),
         )
         .map(|()| Flow::Serve);
     }
