@@ -2001,27 +2001,34 @@ try {
       </div>
 
       <section class="studio-panel" id="studio-panel-voices" role="tabpanel" aria-labelledby="studio-tab-voices" tabindex="0">
-<div class="studio-compose">
-      <div class="studio-compose-head">
-        <label class="field-label" for="studio-text" data-i18n="studio.script">Script</label>
-        <span class="studio-count" id="studio-count" aria-hidden="true">0 / 4096</span>
-      </div>
-      <textarea id="studio-text" class="field-input studio-text" maxlength="4096" rows="5" data-i18n-placeholder="studio.scriptPlaceholder" placeholder="Type or paste up to 4,096 characters."></textarea>
-      <div class="studio-controls">
-        <div class="field studio-voice-field">
-          <label class="field-label" for="studio-voice" data-i18n="studio.voice">Voice</label>
-          <select id="studio-voice" class="field-input"></select>
+<div class="studio-speech">
+      <div class="studio-editor">
+        <div class="studio-compose-head">
+          <label class="field-label" for="studio-text" data-i18n="studio.script">Script</label>
+          <span class="studio-count" id="studio-count" aria-hidden="true">0 / 4096</span>
         </div>
-        <div class="studio-controls-actions">
-          <button id="studio-generate" class="install studio-generate" type="button" data-i18n="studio.generate" disabled>Generate speech</button>
+        <textarea id="studio-text" class="field-input studio-text" maxlength="4096" rows="8" data-i18n-placeholder="studio.scriptPlaceholder" placeholder="Type or paste up to 4,096 characters."></textarea>
+        <div class="studio-result" id="studio-result" hidden>
+          <audio id="studio-audio" controls preload="metadata"></audio>
+          <a id="studio-download" class="swap studio-download" href="#" download="parlo-studio.wav" data-i18n="studio.download">Download WAV</a>
+        </div>
+        <div class="studio-generate-bar">
+          <span class="studio-hint" data-i18n="studio.local">Everything stays here</span>
           <button id="studio-clear" class="swap studio-clear" type="button" data-i18n="studio.clear">Clear the script</button>
+          <button id="studio-generate" class="install studio-generate" type="button" data-i18n="studio.generate" disabled>Generate speech</button>
         </div>
+        <p class="studio-note" id="studio-note" aria-live="polite"></p>
       </div>
-      <div class="studio-result" id="studio-result" hidden>
-        <audio id="studio-audio" controls preload="metadata"></audio>
-        <a id="studio-download" class="swap studio-download" href="#" download="parlo-studio.wav" data-i18n="studio.download">Download WAV</a>
-      </div>
-      <p class="studio-note" id="studio-note" aria-live="polite"></p>
+
+      <aside class="studio-inspector" aria-labelledby="studio-voice-heading">
+        <h2 class="inspector-title" id="studio-voice-heading" data-i18n="studio.voice">Voice</h2>
+        <div class="studio-inspector-body">
+          <select id="studio-voice" class="field-input studio-voice-select" aria-label="Voice"></select>
+          <p class="studio-hint" data-i18n="studio.voiceHint">Your voices, then the engines installed on this computer.</p>
+          <a class="home-link" href="#voice-library/engines" data-i18n="studio.browseVoices">Browse voices and engines</a>
+          <a class="home-link" href="#voice-studio/clone">Cloning</a>
+        </div>
+      </aside>
     </div>
 
     <section class="studio-takes" aria-labelledby="studio-takes-title">

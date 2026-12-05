@@ -8155,6 +8155,7 @@ function groupOfRoute(route) {
 function paintRailGroups(route) {
   const group = groupOfRoute(route);
   document.body.dataset.group = group;
+  document.body.dataset.route = route;
   for (const block of document.querySelectorAll(".rail-group")) {
     const active = block.dataset.group === group;
     block.classList.toggle("is-active", active);
