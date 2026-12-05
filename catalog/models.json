@@ -4101,6 +4101,66 @@
       "size_mb": 0,
       "unit": "voice-native-en",
       "category": "voice"
+    },
+    {
+      "id": "whisper-tiny-weights",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Whisper tiny",
+      "purpose": "Speech to text",
+      "version": "tiny",
+      "license": "MIT",
+      "status": "verified",
+      "source": "https://huggingface.co/Systran/faster-whisper-tiny",
+      "attribution": "Whisper tiny, MIT, converted by Systran for faster-whisper",
+      "languages": ["en", "pt", "es", "fr", "de", "it", "nl", "pl", "ru", "uk", "tr", "sv", "fi", "da", "cs", "ro", "el", "hu", "ca", "ar", "hi", "ja", "ko", "zh"],
+      "size_mb": 75,
+      "unit": "whisper-tiny"
+    },
+    {
+      "id": "whisper-small-weights",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Whisper small",
+      "purpose": "Speech to text",
+      "version": "small",
+      "license": "MIT",
+      "status": "verified",
+      "source": "https://huggingface.co/Systran/faster-whisper-small",
+      "attribution": "Whisper small, MIT, converted by Systran for faster-whisper",
+      "languages": ["en", "pt", "es", "fr", "de", "it", "nl", "pl", "ru", "uk", "tr", "sv", "fi", "da", "cs", "ro", "el", "hu", "ca", "ar", "hi", "ja", "ko", "zh"],
+      "size_mb": 484,
+      "unit": "whisper-small"
+    },
+    {
+      "id": "whisper-medium-weights",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Whisper medium",
+      "purpose": "Speech to text",
+      "version": "medium",
+      "license": "MIT",
+      "status": "verified",
+      "source": "https://huggingface.co/Systran/faster-whisper-medium",
+      "attribution": "Whisper medium, MIT, converted by Systran for faster-whisper",
+      "languages": ["en", "pt", "es", "fr", "de", "it", "nl", "pl", "ru", "uk", "tr", "sv", "fi", "da", "cs", "ro", "el", "hu", "ca", "ar", "hi", "ja", "ko", "zh"],
+      "size_mb": 1530,
+      "unit": "whisper-medium"
+    },
+    {
+      "id": "whisper-large-v3-weights",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Whisper large v3",
+      "purpose": "Speech to text",
+      "version": "large-v3",
+      "license": "MIT",
+      "status": "verified",
+      "source": "https://huggingface.co/Systran/faster-whisper-large-v3",
+      "attribution": "Whisper large v3, MIT, converted by Systran for faster-whisper",
+      "languages": ["en", "pt", "es", "fr", "de", "it", "nl", "pl", "ru", "uk", "tr", "sv", "fi", "da", "cs", "ro", "el", "hu", "ca", "ar", "hi", "ja", "ko", "zh"],
+      "size_mb": 3090,
+      "unit": "whisper-large-v3"
     }
   ]
 }

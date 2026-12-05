@@ -10,6 +10,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Five recognisers instead of one Whisper size. `whisper-tiny`, `whisper-small`,
+  `whisper-medium` and `whisper-large-v3` are rows of the model list now, beside
+  Parakeet and the Whisper base the build already offered, each with its own
+  weight size, its catalogue row, its licence and its own entry in
+  Settings › Recogniser. The size is what actually loads: the chosen recogniser
+  used to live only in the settings file, and the engine was always started with
+  its own default, so picking Whisper changed the label and not the ear. The
+  engine now receives `PARLO_CASCADE_STT` and `PARLO_CASCADE_MODEL` at start,
+  and the installer hands `--whisper <size>` to the download script, so a size
+  that is chosen is a size that is fetched, loaded and measured. Not proved
+  here: audio from any of the four new sizes, because their weights are not
+  installed on this machine.
 - A speech engine of our own. **Parlo Native** (`native`) turns letters into
   phonemes with Portuguese and English rules, drives a glottal pulse train and
   shaped noise through three band pass resonators tuned to each phoneme's

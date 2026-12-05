@@ -148,10 +148,23 @@ fn spawn(units: &[&str], accepted: bool, quiet: bool) -> Result<Child, String> {
             }
             let mut command = Command::new(python());
             command.arg(&script);
+            let normalised: Vec<&str> = units
+                .iter()
+                .map(|unit| {
+                    if whisper_size(unit).is_some() {
+                        "whisper"
+                    } else {
+                        *unit
+                    }
+                })
+                .collect();
             if units.is_empty() {
                 command.args(["--stt", "parakeet"]);
             } else {
-                command.arg("--only").args(units);
+                command.arg("--only").args(&normalised);
+            }
+            if let Some(size) = units.iter().find_map(|unit| whisper_size(unit)) {
+                command.args(["--whisper", size]);
             }
             if units
                 .iter()
@@ -204,6 +217,15 @@ pub fn install_blocking(units: &[&str]) -> Result<(), String> {
             return Err("the download stopped before it finished".to_string());
         }
         std::thread::sleep(Duration::from_millis(500));
+    }
+}
+
+/// The size a Whisper recogniser names, or nothing for any other unit: the
+/// installer takes one `whisper` unit and a size beside it.
+fn whisper_size(id: &str) -> Option<&'static str> {
+    match crate::registry::model(id)?.source {
+        crate::registry::Source::Whisper(size) => Some(size),
+        _ => None,
     }
 }
 

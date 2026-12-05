@@ -182,6 +182,9 @@ impl SidecarEngine {
         if !warmup {
             command.env("PARLO_CASCADE_WARMUP", "0");
         }
+        for (name, value) in recogniser_environment() {
+            command.env(name, value);
+        }
         if std::env::var_os("PARLO_ESPEAK_DATA").is_none() {
             if let Some(data) = espeak_data_for(engine) {
                 command.env("PARLO_ESPEAK_DATA", data);
@@ -209,6 +212,9 @@ impl SidecarEngine {
             .stderr(Stdio::inherit());
         if !warmup {
             command.env("PARLO_CASCADE_WARMUP", "0");
+        }
+        for (name, value) in recogniser_environment() {
+            command.env(name, value);
         }
         let child = command.spawn().map_err(|error| {
             EngineError::Unavailable(format!(
@@ -775,6 +781,18 @@ pub fn decode_pcm16(bytes: &[u8]) -> Vec<f32> {
         .chunks_exact(2)
         .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32_768.0)
         .collect()
+}
+
+/// The recogniser the settings name, handed to the engine at start: the
+/// backend and, for Whisper, the size faster-whisper loads. A setting that
+/// never reached the process was the reason choosing Whisper changed nothing.
+fn recogniser_environment() -> Vec<(&'static str, String)> {
+    let (backend, size) = crate::config::recogniser(&crate::config::load().stt);
+    let mut pairs = vec![("PARLO_CASCADE_STT", backend.to_string())];
+    if let Some(size) = size {
+        pairs.push(("PARLO_CASCADE_MODEL", size.to_string()));
+    }
+    pairs
 }
 
 #[cfg(test)]

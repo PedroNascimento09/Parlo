@@ -3,7 +3,27 @@ pub use parlo_core::settings::{data_root, load, path, save};
 #[cfg(test)]
 pub use parlo_core::settings::Config;
 
-pub const RECOGNISERS: [&str; 2] = ["parakeet", "whisper"];
+pub const RECOGNISERS: [&str; 6] = [
+    "parakeet",
+    "whisper",
+    "whisper-tiny",
+    "whisper-small",
+    "whisper-medium",
+    "whisper-large-v3",
+];
+
+/// What the engine is started with for a recogniser named in the settings:
+/// the backend and, for Whisper, the size faster-whisper loads.
+pub fn recogniser(id: &str) -> (&'static str, Option<&'static str>) {
+    match id {
+        "parakeet" => ("parakeet", None),
+        "whisper-tiny" => ("whisper", Some("tiny")),
+        "whisper-small" => ("whisper", Some("small")),
+        "whisper-medium" => ("whisper", Some("medium")),
+        "whisper-large-v3" => ("whisper", Some("large-v3")),
+        _ => ("whisper", Some("base")),
+    }
+}
 
 pub fn check_stt(value: &str) -> Result<(), String> {
     if RECOGNISERS.contains(&value) {
@@ -58,6 +78,27 @@ pub fn check_pair(from: &str, to: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_recogniser_the_settings_accept_has_a_model() {
+        for id in RECOGNISERS {
+            assert!(
+                crate::registry::model(id).is_some(),
+                "{id} is accepted and not declared in MODELS"
+            );
+        }
+    }
+
+    #[test]
+    fn a_recogniser_reaches_the_engine_as_a_backend_and_a_size() {
+        assert_eq!(recogniser("parakeet"), ("parakeet", None));
+        assert_eq!(recogniser("whisper"), ("whisper", Some("base")));
+        assert_eq!(recogniser("whisper-tiny"), ("whisper", Some("tiny")));
+        assert_eq!(
+            recogniser("whisper-large-v3"),
+            ("whisper", Some("large-v3"))
+        );
+    }
 
     #[test]
     fn defaults_match_the_documented_pair() {

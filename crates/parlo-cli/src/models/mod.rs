@@ -141,8 +141,8 @@ pub fn status() -> Vec<Model> {
         .map(|spec| {
             let (installed, bytes) = match spec.source {
                 crate::registry::Source::Parakeet => size(&root.join("parakeet"), PARAKEET_FILES),
-                crate::registry::Source::Whisper => {
-                    match whisper_cache().and_then(|cache| whisper_installed(&cache)) {
+                crate::registry::Source::Whisper(size) => {
+                    match whisper_cache().and_then(|cache| whisper_installed(&cache, size)) {
                         Some(bytes) => (true, bytes),
                         None => (false, 0),
                     }
@@ -175,7 +175,7 @@ pub fn status() -> Vec<Model> {
 pub fn ready(models: &[Model]) -> bool {
     models
         .iter()
-        .filter(|model| model.id != "whisper" && model.id != "speakers")
+        .filter(|model| !model.id.starts_with("whisper") && model.id != "speakers")
         .all(|model| model.installed)
 }
 
@@ -207,8 +207,8 @@ pub fn whisper_cache() -> Option<PathBuf> {
         })
 }
 
-pub fn whisper_installed(cache: &Path) -> Option<u64> {
-    let folder = cache.join("models--Systran--faster-whisper-base");
+pub fn whisper_installed(cache: &Path, size: &str) -> Option<u64> {
+    let folder = cache.join(format!("models--Systran--faster-whisper-{size}"));
     let snapshots = fs::read_dir(folder.join("snapshots")).ok()?;
     for entry in snapshots.flatten() {
         let model = entry.path().join("model.bin");
@@ -275,9 +275,8 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
         }
         crate::registry::Source::Speaker(file) => vec![root.join(file)],
         crate::registry::Source::Builtin => Vec::new(),
-        crate::registry::Source::Whisper => {
-            whisper_cache().map(|cache| vec![cache.join("models--Systran--faster-whisper-base")])?
-        }
+        crate::registry::Source::Whisper(size) => whisper_cache()
+            .map(|cache| vec![cache.join(format!("models--Systran--faster-whisper-{size}"))])?,
     })
 }
 

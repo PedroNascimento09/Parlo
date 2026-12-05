@@ -130,9 +130,10 @@ fn whisper_is_installed_only_when_the_weights_are_there() {
         .join("snapshots")
         .join("abc");
     fs::create_dir_all(&folder).unwrap();
-    assert_eq!(whisper_installed(&cache), None);
+    assert_eq!(whisper_installed(&cache, "base"), None);
     fs::write(folder.join("model.bin"), vec![0u8; 2048]).unwrap();
-    assert_eq!(whisper_installed(&cache), Some(2048));
+    assert_eq!(whisper_installed(&cache, "base"), Some(2048));
+    assert_eq!(whisper_installed(&cache, "small"), None);
     let _ = fs::remove_dir_all(&root);
 }
 
