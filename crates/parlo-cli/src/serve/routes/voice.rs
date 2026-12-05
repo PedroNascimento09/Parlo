@@ -23,6 +23,19 @@ pub(crate) fn route(
     Some(handle(method, path, stream, headers, token, body, session))
 }
 
+/// The voice a language reads with when no engine designs one, for the refusal
+/// that offers the reader a way to hear the text anyway.
+fn design_fallback(language: &str) -> serde_json::Value {
+    match crate::design::catalogue_voice(language) {
+        Ok((engine, voice)) => serde_json::json!({
+            "engine": engine,
+            "voice": voice,
+            "language": language,
+        }),
+        Err(_) => serde_json::Value::Null,
+    }
+}
+
 fn handle(
     method: &str,
     path: &str,
@@ -507,6 +520,211 @@ fn handle(
             "readings": readings,
             "sample_rate": rate,
             "audio": base64::engine::general_purpose::STANDARD.encode(&wav),
+        })
+        .to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/voice/design" {
+        let root = crate::config::data_root();
+        let presets: Vec<serde_json::Value> = crate::design::load(&root)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|preset| {
+                serde_json::json!({
+                    "name": preset.name,
+                    "language": preset.language,
+                    "instruction": preset.instruction,
+                    "engine": preset.engine,
+                    "voice": preset.voice,
+                    "speed": preset.speed,
+                })
+            })
+            .collect();
+        let engines: Vec<serde_json::Value> = crate::registry::SYNTHESIS
+            .iter()
+            .filter(|engine| engine.design)
+            .map(|engine| {
+                serde_json::json!({
+                    "id": engine.id,
+                    "name": engine.name,
+                    "licence": engine.licence,
+                    "commercial": engine.commercial,
+                    "on": crate::registry::enabled(engine),
+                })
+            })
+            .collect();
+        let fallback = design_fallback(crate::config::load().to.as_str());
+        let body = serde_json::json!({
+            "presets": presets,
+            "engines": engines,
+            "fallback": fallback,
+        })
+        .to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/voice/design" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        #[derive(serde::Deserialize)]
+        struct DesignRequest {
+            text: String,
+            #[serde(default)]
+            instruction: Option<String>,
+            #[serde(default)]
+            language: Option<String>,
+            #[serde(default)]
+            speed: Option<f32>,
+            #[serde(default)]
+            mode: Option<String>,
+        }
+        let request: DesignRequest = match serde_json::from_slice(body) {
+            Ok(request) => request,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error.to_string())),
+                )
+                .map(|()| Flow::Serve)
+            }
+        };
+        let text = request.text.trim().to_string();
+        if text.is_empty() {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json("write something to read aloud first"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        if let Some(pace) = request.speed {
+            if !(0.5..=2.0).contains(&pace) {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &error_json("the speed must be between 0.5 and 2.0"),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
+        let language = request
+            .language
+            .clone()
+            .unwrap_or_else(|| crate::config::load().to);
+        let catalogue = request.mode.as_deref() == Some("catalogue");
+        let (engine, voice, licence, designed, instruction) = if catalogue {
+            let (engine, voice) = match crate::design::catalogue_voice(&language) {
+                Ok(found) => found,
+                Err(error) => {
+                    return respond_json(stream, "400 Bad Request", &error_json(&error))
+                        .map(|()| Flow::Serve)
+                }
+            };
+            let licence = crate::registry::engine(engine)
+                .map(|spec| spec.licence)
+                .unwrap_or("");
+            (
+                engine.to_string(),
+                voice.to_string(),
+                licence.to_string(),
+                false,
+                String::new(),
+            )
+        } else {
+            let instruction = request
+                .instruction
+                .as_deref()
+                .map(str::trim)
+                .unwrap_or("")
+                .to_string();
+            if instruction.is_empty() {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &error_json("the voice needs words that describe it"),
+                )
+                .map(|()| Flow::Serve);
+            }
+            if instruction.chars().count() > crate::design::MAX_INSTRUCTION {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &error_json(&format!(
+                        "the description is longer than {} characters",
+                        crate::design::MAX_INSTRUCTION
+                    )),
+                )
+                .map(|()| Flow::Serve);
+            }
+            let Some(spec) = crate::voice::design_engine() else {
+                let body = serde_json::json!({
+                    "error": "voice design needs an engine this build can run: voxcpm (VoxCPM2) and cosyvoice (CosyVoice-2 Instruct) are Apache-2.0, and PARLO_TTS_DESIGN=1 turns them on",
+                    "code": "no_design_engine",
+                    "hint": "The installed voice still reads your text, with the button beside this one.",
+                    "fallback": design_fallback(&language),
+                })
+                .to_string();
+                return respond_json(stream, "409 Conflict", &body).map(|()| Flow::Serve);
+            };
+            (
+                spec.id.to_string(),
+                String::new(),
+                spec.licence.to_string(),
+                true,
+                instruction,
+            )
+        };
+        let speech = if designed {
+            session.speak_designed(&instruction, &text, request.speed)
+        } else {
+            session.speak_with_voice_reading(&voice, &text, request.speed, None)
+        };
+        let (pcm16, rate) = match speech {
+            Ok(speech) => speech,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve)
+            }
+        };
+        if pcm16.is_empty() {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &error_json("the voice produced no audio"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let wav = match synthesized_wav(&pcm16, rate) {
+            Ok(wav) => wav,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+                )
+                .map(|()| Flow::Serve)
+            }
+        };
+        use base64::Engine as _;
+        let seconds = pcm16.len() as f32 / 2.0 / rate as f32;
+        let body = serde_json::json!({
+            "audio": base64::engine::general_purpose::STANDARD.encode(&wav),
+            "engine": engine,
+            "voice": voice,
+            "licence": licence,
+            "designed": designed,
+            "instruction": instruction,
+            "seconds": seconds,
+            "rate": rate,
+            "sample_rate": rate,
         })
         .to_string();
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);

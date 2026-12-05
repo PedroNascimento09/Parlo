@@ -16,6 +16,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   code is MIT but its weights are not, so the route refuses with the licence in
   the message until `PARLO_SEPARATOR_LICENCE=accept-research-only` is set, and
   that use is not cleared for commercial work.
+- A **Design** tab in the Voice studio closes the circuit: it lists the
+  presets with the sentence each one sends, takes words of your own, reads the
+  text through VoxCPM2 or CosyVoice, and plays the wave with its engine, length
+  and sample rate beside it. When no design engine is switched on, the page says
+  so — the engine names and `PARLO_TTS_DESIGN=1` — and offers the installed
+  voice instead, so the tab still reads your text with Piper. The reading comes
+  back from `POST /voice/design` as a wave and its record; `GET /voice/design`
+  carries the presets, both engines and which voice stands in.
 - A voice preset is words now, not only the voice that stands in for them.
   `parlo voice design` turns age, gender, pace, timbre and accent into one
   sentence ("An older, warm, mid-pitched voice, speaking European Portuguese at

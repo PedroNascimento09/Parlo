@@ -5902,6 +5902,10 @@ function renderMeetings(meetings) {
   );
   paintHomeMeeting();
   paintMeetingLiveStrip();
+  const meetingCount = document.getElementById("home-jump-meetings");
+  if (meetingCount) {
+    meetingCount.textContent = meetings.length ? String(meetings.length) : "";
+  }
   if (meetingDetailId && !meetingDetail.hidden) {
     const meeting = meetingsCache.find((item) => item.id === meetingDetailId);
     if (meeting && (meetingDetailPainted !== meeting.id || meetingWatch(meeting))) {
@@ -7909,6 +7913,7 @@ const NAV_TREE = {
       children: [
         { hash: "voice/voices", label: ["studio.profiles", "Your voices"] },
         { hash: "voice/clone", label: ["studio.clone", "Cloning"] },
+        { hash: "voice/design", label: ["studio.designTab", "Design a voice"] },
         { hash: "voice/compare", gap: true, label: ["studio.compare", "Compare voices"] },
         { hash: "voice/packs", label: ["studio.packs", "Voice packs"] },
         { hash: "voice/pronounce", label: ["studio.pronounce", "Pronunciation"] },
@@ -8015,7 +8020,7 @@ function foldNavOnLeave() {
 
 const navKicker = document.getElementById("nav-kicker");
 const crumbs = document.getElementById("crumbs");
-const openGroups = new Set(["library/voice", "settings/writing", "settings/models", "settings/advanced"]);
+const openGroups = new Set();
 
 function navLabel(node) {
   return t(node.label[0], node.label[1]);
@@ -8146,8 +8151,11 @@ function paintCrumbs() {
     return;
   }
   const trail = crumbTrail();
+  if (!trail.length) {
+    trail.push(t("nav." + currentRoute, currentRoute));
+  }
   crumbs.replaceChildren();
-  crumbs.hidden = trail.length === 0;
+  crumbs.hidden = false;
   trail.forEach((label, index) => {
     if (index) {
       const separator = document.createElement("span");
@@ -8186,6 +8194,9 @@ function showRoute(name) {
   }
   renderNavSub();
   paintCrumbs();
+  for (const panel of document.querySelectorAll("main details")) {
+    panel.open = true;
+  }
   const shell = document.querySelector(".shell");
   if (shell) {
     shell.classList.remove("route-in");
@@ -8309,7 +8320,13 @@ function setNavClosed(closed, remember) {
 }
 
 const navPreference = navStored();
-setNavClosed(navPreference === "closed" || (navPreference === null && !navWide.matches), false);
+setNavClosed(navPreference === "closed" || !navWide.matches, false);
+
+navWide.addEventListener("change", (event) => {
+  if (!event.matches) {
+    setNavClosed(true, false);
+  }
+});
 
 if (navToggle) {
   navToggle.addEventListener("click", () => {
@@ -9031,6 +9048,19 @@ const studioTakes = document.getElementById("studio-takes");
 const studioCount = document.getElementById("studio-count");
 const studioClear = document.getElementById("studio-clear");
 const studioTakesClear = document.getElementById("studio-takes-clear");
+const designSpeak = document.getElementById("design-speak");
+const designFallback = document.getElementById("design-fallback");
+const designInstruction = document.getElementById("design-instruction");
+const designText = document.getElementById("design-text");
+const designLanguage = document.getElementById("design-language");
+const designSpeed = document.getElementById("design-speed");
+const designNote = document.getElementById("design-note");
+const designRefusal = document.getElementById("design-refusal");
+const designState = document.getElementById("design-state");
+const designPresets = document.getElementById("design-presets");
+const designAudio = document.getElementById("design-audio");
+const designDownload = document.getElementById("design-download");
+
 const studioTabs = Array.from(document.querySelectorAll("[data-studio-tab]"));
 studioReady = true;
 if (currentRoute === "voice" && voiceLeaf) {
@@ -9063,6 +9093,9 @@ function showStudioTab(name, moveFocus) {
   }
   if (chosen.dataset.studioTab === "clone") {
     loadCloning();
+  }
+  if (chosen.dataset.studioTab === "design") {
+    loadDesign();
   }
 }
 
@@ -10261,6 +10294,155 @@ if (soundsToggle && soundVolume) {
     const percent = Number(soundVolume.value) || 0;
     void save({ sound_volume: percent / 100 }, "The tone plays at " + percent + "% volume.");
   });
+}
+
+const trailingSpaceToggle = document.getElementById("settings-trailing-space");
+const submitToggle = document.getElementById("settings-submit");
+if (trailingSpaceToggle && submitToggle) {
+  const note = document.getElementById("finish-note");
+  fetch("/settings", {
+    cache: "no-store",
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((settings) => {
+      if (!settings) {
+        return;
+      }
+      trailingSpaceToggle.checked = settings.trailing_space === true;
+      submitToggle.checked = settings.submit === true;
+    })
+    .catch(() => {});
+  const save = async (body) => {
+    try {
+      const response = await fetch("/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify(body),
+      });
+      const detail = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(detail.error || "That could not be saved.");
+      }
+      if (note) {
+        note.textContent = "Saved. It applies to the next thing you dictate.";
+      }
+    } catch (failure) {
+      if (note) {
+        note.textContent = failure.message || "That could not be saved.";
+      }
+    }
+  };
+  trailingSpaceToggle.addEventListener("change", () => {
+    void save({ trailing_space: trailingSpaceToggle.checked });
+  });
+  submitToggle.addEventListener("change", () => {
+    void save({ submit: submitToggle.checked });
+  });
+}
+
+const muteToggle = document.getElementById("settings-mute");
+const tapRecordsToggle = document.getElementById("settings-tap-records");
+const holdInput = document.getElementById("settings-hold");
+const insertSelect = document.getElementById("settings-insert");
+const autostartToggle = document.getElementById("settings-autostart");
+const startHiddenToggle = document.getElementById("settings-start-hidden");
+const fillersInput = document.getElementById("settings-fillers");
+const fillersSave = document.getElementById("settings-fillers-save");
+if (
+  muteToggle &&
+  tapRecordsToggle &&
+  holdInput &&
+  insertSelect &&
+  autostartToggle &&
+  startHiddenToggle
+) {
+  const holdNote = document.getElementById("hold-note");
+  const tell = (text) => {
+    if (holdNote) {
+      holdNote.textContent = text;
+    }
+  };
+  fetch("/settings", {
+    cache: "no-store",
+    headers: { Authorization: "Bearer " + token },
+  })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((settings) => {
+      if (!settings) {
+        return;
+      }
+      muteToggle.checked = settings.mute_playing === true;
+      tapRecordsToggle.checked = settings.tap_records === true;
+      holdInput.value = String(settings.hold_threshold_ms || 250);
+      insertSelect.value = settings.insert_mode === "paste" ? "paste" : "type";
+      autostartToggle.checked = settings.autostart === true;
+      startHiddenToggle.checked = settings.start_hidden === true;
+      if (fillersInput) {
+        fillersInput.value = (settings.fillers || []).join(", ");
+      }
+    })
+    .catch(() => {});
+  const save = async (body, done) => {
+    try {
+      const response = await fetch("/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify(body),
+      });
+      const detail = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(detail.error || "That could not be saved.");
+      }
+      tell(done || "Saved. It applies to the next thing you dictate.");
+    } catch (failure) {
+      tell(failure.message || "That could not be saved.");
+    }
+  };
+  muteToggle.addEventListener("change", () => {
+    void save({ mute_playing: muteToggle.checked });
+  });
+  tapRecordsToggle.addEventListener("change", () => {
+    void save({ tap_records: tapRecordsToggle.checked });
+  });
+  holdInput.addEventListener("change", () => {
+    const ms = Math.max(0, Math.min(5000, Number(holdInput.value) || 0));
+    holdInput.value = String(ms);
+    void save({ hold_threshold_ms: ms });
+  });
+  insertSelect.addEventListener("change", () => {
+    void save({ insert_mode: insertSelect.value });
+  });
+  startHiddenToggle.addEventListener("change", () => {
+    void save({ start_hidden: startHiddenToggle.checked });
+  });
+  autostartToggle.addEventListener("change", async () => {
+    try {
+      const response = await fetch("/autostart", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ on: autostartToggle.checked }),
+      });
+      const detail = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(detail.error || "That could not be saved.");
+      }
+      autostartToggle.checked = detail.on === true;
+      tell(autostartToggle.checked ? "Parlo opens when you sign in." : "Parlo no longer opens when you sign in.");
+    } catch (failure) {
+      autostartToggle.checked = !autostartToggle.checked;
+      tell(failure.message || "That could not be saved.");
+    }
+  });
+  if (fillersInput && fillersSave) {
+    fillersSave.addEventListener("click", () => {
+      const words = fillersInput.value
+        .split(",")
+        .map((word) => word.trim())
+        .filter(Boolean);
+      void save({ fillers: words }, "Saved. Those words are dropped from here on.");
+    });
+  }
 }
 
 const historyKeep = document.getElementById("history-keep");
@@ -11926,3 +12108,192 @@ async function loadCloning() {
   await loadCloneVoices();
   await loadCloneTakes();
 }
+
+
+function bytesOfBase64(text) {
+  const raw = atob(text);
+  const bytes = new Uint8Array(raw.length);
+  for (let index = 0; index < raw.length; index += 1) {
+    bytes[index] = raw.charCodeAt(index);
+  }
+  return bytes;
+}
+
+function setDesignLanguage(value) {
+  if (!value || !designLanguage) {
+    return;
+  }
+  const wanted = String(value).toLowerCase();
+  const options = Array.from(designLanguage.options);
+  const exact = options.find((option) => option.value.toLowerCase() === wanted);
+  const looser = options.find((option) => option.value.toLowerCase().startsWith(wanted));
+  if (exact || looser) {
+    designLanguage.value = (exact || looser).value;
+  }
+}
+
+function designPreset(preset) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "swap";
+  button.dataset.preset = preset.name;
+  button.textContent = preset.name + (preset.language ? " · " + preset.language : "");
+  button.addEventListener("click", () => {
+    designInstruction.value = preset.instruction || "";
+    setDesignLanguage(preset.language);
+    if (preset.speed) {
+      designSpeed.value = String(preset.speed);
+    }
+    const carried = preset.voice
+      ? " " + t("studio.designPresetFallback", "Without a design engine it reads with") +
+        " " + preset.engine + " " + preset.voice + "."
+      : "";
+    designNote.textContent =
+      t("studio.designPresetPicked", "The preset's words are in the box. Change them if you like.") + carried;
+    designInstruction.focus();
+  });
+  return button;
+}
+
+async function loadDesign() {
+  if (!designSpeak || !designPresets) {
+    return;
+  }
+  try {
+    const response = await fetch("/voice/design", {
+      headers: { Authorization: "Bearer " + token },
+    });
+    const answer = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(answer.error || t("studio.designFailed", "The design engines could not be read."));
+    }
+    designPresets.replaceChildren();
+    if (!answer.presets || answer.presets.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "voice-note";
+      empty.textContent = t(
+        "studio.designNoPresets",
+        'No preset yet. parlo voice design "Warm Ana" --language pt keeps one, and it appears here.',
+      );
+      designPresets.append(empty);
+    } else {
+      for (const preset of answer.presets) {
+        designPresets.append(designPreset(preset));
+      }
+    }
+    const on = (answer.engines || []).filter((engine) => engine.on);
+    if (on.length) {
+      designState.textContent =
+        on.map((engine) => engine.name + " (" + engine.id + "), " + engine.licence).join("; ") +
+        " " +
+        t("studio.designOn", "builds the voice from your words.");
+      designRefusal.hidden = true;
+      designFallback.hidden = true;
+    } else {
+      designState.textContent = t(
+        "studio.designOff",
+        "No design engine is switched on here: VoxCPM2 (voxcpm) and CosyVoice 2 (cosyvoice) are Apache-2.0, and PARLO_TTS_DESIGN=1 turns them on.",
+      );
+      designFallback.hidden = !(answer.fallback && answer.fallback.voice);
+      if (answer.fallback && answer.fallback.voice) {
+        designFallback.textContent =
+          t("studio.designFallback", "Read it with the installed voice") +
+          " (" + answer.fallback.engine + " " + answer.fallback.voice + ")";
+      }
+    }
+    if (answer.fallback && answer.fallback.language) {
+      setDesignLanguage(answer.fallback.language);
+    }
+  } catch (failure) {
+    designState.textContent = failure.message || "";
+  }
+}
+
+async function designRead(mode) {
+  const text = designText.value.trim();
+  if (!text) {
+    designNote.textContent = t("studio.emptyText", "Write something to read aloud first.");
+    designText.focus();
+    return;
+  }
+  const body = {
+    text,
+    language: designLanguage.value,
+    speed: Number(designSpeed.value),
+  };
+  if (mode === "catalogue") {
+    body.mode = "catalogue";
+  } else {
+    body.instruction = designInstruction.value.trim();
+  }
+  designSpeak.disabled = true;
+  designNote.textContent = t("studio.generating", "Generating…");
+  try {
+    const response = await fetch("/voice/design", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify(body),
+    });
+    const answer = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (answer.code === "no_design_engine") {
+        designRefusal.hidden = false;
+        designRefusal.textContent = [answer.error, answer.hint].filter(Boolean).join(" ");
+        if (answer.fallback && answer.fallback.voice) {
+          designFallback.hidden = false;
+          designFallback.textContent =
+            t("studio.designFallback", "Read it with the installed voice") +
+            " (" + answer.fallback.engine + " " + answer.fallback.voice + ")";
+        }
+      }
+      throw new Error(answer.error || t("studio.designFailed", "The design engines could not be read."));
+    }
+    const blob = new Blob([bytesOfBase64(answer.audio || "")], { type: "audio/wav" });
+    const url = URL.createObjectURL(blob);
+    designAudio.src = url;
+    designAudio.hidden = false;
+    designDownload.href = url;
+    designDownload.hidden = false;
+    designRefusal.hidden = true;
+    const where = [answer.engine, answer.voice].filter(Boolean).join(" ");
+    designNote.textContent =
+      where +
+      " · " + Number(answer.seconds || 0).toFixed(2) + " s · " +
+      Number(answer.rate || 0) + " Hz · " +
+      (answer.designed
+        ? t("studio.designDesigned", "the voice was built from the words")
+        : t("studio.designCatalogue", "read with a voice that was already installed"));
+    designAudio.play().catch(() => {});
+  } catch (failure) {
+    // The refusal block carries the reason and the switch; the note carries
+    // only what came back, so the same sentence is never printed twice.
+    if (designRefusal && !designRefusal.hidden) {
+      designNote.textContent = "";
+    } else {
+      designNote.textContent =
+        failure.message || t("studio.designFailed", "The design engines could not be read.");
+    }
+  } finally {
+    designSpeak.disabled = false;
+  }
+}
+
+if (designSpeak) {
+  designSpeak.addEventListener("click", () => {
+    void designRead("design");
+  });
+}
+
+if (designFallback) {
+  designFallback.addEventListener("click", () => {
+    void designRead("catalogue");
+  });
+}
+
+if (designInstruction) {
+  designInstruction.addEventListener("input", () => {
+    designRefusal.hidden = true;
+  });
+}
+
+loadDesign();

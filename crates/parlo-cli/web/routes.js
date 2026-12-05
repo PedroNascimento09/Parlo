@@ -18,7 +18,7 @@
     "you",
     "advanced",
   ];
-  const STUDIO_TABS = ["voices", "clone", "compare", "packs", "pronounce"];
+  const STUDIO_TABS = ["voices", "clone", "design", "compare", "packs", "pronounce"];
   const LIBRARY_LEAVES = {};
   const VOICE_LEAVES = STUDIO_TABS;
   const SETTINGS_LEAVES = {

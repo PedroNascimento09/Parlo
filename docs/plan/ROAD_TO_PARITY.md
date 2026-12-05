@@ -624,6 +624,17 @@ Still open in this phase:
   `PARLO_TTS_DESIGN=1`, the two Apache-2.0 engines and nothing written; that
   refusal is what this machine exercises, because no weights are installed here,
   so a designed wave stays `not measured`.
+- The user's end of it exists: the **Design** tab under Voice lists the presets
+  with their sentence, takes free words, sends text and instruction to
+  `POST /voice/design`, and plays the wave beside the engine, the seconds and
+  the sample rate. `GET /voice/design` carries the presets, the two engines and
+  their state. With no design engine on, the refusal names both engines and
+  `PARLO_TTS_DESIGN=1` in a block of its own, and the button beside it reads the
+  text with the voice whose weights are already installed — on this machine
+  Piper, `voice-br`, 3.07 s at 22050 Hz through the page, played to the end in
+  the browser. That run is the whole loop, measured from the page and not from a
+  unit test; a **designed** wave is still `not measured`, because no design
+  weights are installed here.
 
 The seed, the divergence flag and the locked take the reference keeps around
   a design: they mean nothing until an engine renders a design, so they wait

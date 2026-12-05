@@ -160,7 +160,7 @@ pub fn design(name: &str, language: &str, words: &Words) -> Result<Preset, Strin
         return Err("a preset needs a name between 1 and 40 characters".to_string());
     }
     let language = language.trim().to_ascii_lowercase().replace('_', "-");
-    let (engine, voice) = voice_for(&language)?;
+    let (engine, voice) = catalogue_voice(&language)?;
     let instruction = words.instruction(&language);
     Ok(Preset {
         name: name.to_string(),
@@ -216,13 +216,26 @@ pub fn set_instruction(preset: &mut Preset, text: &str) -> Result<(), String> {
     Ok(())
 }
 
+fn installed(model: &registry::ModelSpec) -> bool {
+    match model.source {
+        registry::Source::Voice(file) => crate::config::data_root()
+            .join("models")
+            .join(file)
+            .is_file(),
+        _ => false,
+    }
+}
+
 fn base(language: &str) -> &str {
     language.split('-').next().unwrap_or("")
 }
 
-fn voice_for(language: &str) -> Result<(&'static str, &'static str), String> {
+/// The engine and voice a language reads with when nothing is designed:
+/// the fallback the design page offers and a preset falls back to.
+pub fn catalogue_voice(language: &str) -> Result<(&'static str, &'static str), String> {
     let code = base(language);
     let mut read: Vec<&'static str> = Vec::new();
+    let mut stood_in: Option<(&'static str, &'static str)> = None;
     for engine in registry::SYNTHESIS {
         if registry::flag_for(engine.id).is_some() && !registry::enabled(engine) {
             continue;
@@ -237,9 +250,19 @@ fn voice_for(language: &str) -> Result<(&'static str, &'static str), String> {
                 }
             }
             if model.languages.contains(&code) {
-                return Ok((engine.id, id));
+                // A voice whose weights are already here reads now; one that
+                // would have to be downloaded first is only the stand in.
+                if installed(model) {
+                    return Ok((engine.id, id));
+                }
+                if stood_in.is_none() {
+                    stood_in = Some((engine.id, id));
+                }
             }
         }
+    }
+    if let Some(choice) = stood_in {
+        return Ok(choice);
     }
     read.sort_unstable();
     Err(format!(
@@ -837,8 +860,12 @@ mod tests {
         )
         .unwrap();
         assert_eq!(preset.language, "pt-pt");
-        assert_eq!(preset.voice, "voice-pt");
         assert_eq!(preset.engine, "piper");
+        assert!(
+            preset.voice == "voice-pt" || preset.voice == "voice-br",
+            "{} reads Portuguese",
+            preset.voice
+        );
         assert_eq!(
             preset.instruction,
             "An older, warm, mid-pitched voice, speaking European Portuguese at a steady pace, with a lisbon accent."
