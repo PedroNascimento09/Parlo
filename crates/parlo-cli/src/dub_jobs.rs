@@ -34,6 +34,10 @@ pub struct Job {
     pub fastest: f64,
     pub slowest: f64,
     pub keep_background: bool,
+    /// How far the background drops under a line. A run saved before this
+    /// existed reads as `None`, which is the old fixed floor.
+    #[serde(default)]
+    pub duck_floor: Option<f64>,
     #[serde(default)]
     pub separation: String,
     #[serde(default)]
@@ -174,6 +178,7 @@ mod tests {
             fastest: 1.25,
             slowest: 0.9,
             keep_background: false,
+            duck_floor: Some(0.2),
             separation: "off".to_string(),
             separation_note: None,
             seconds: 0.0,
@@ -214,5 +219,20 @@ mod tests {
         assert!(path(dir, "../secret").is_none());
         assert!(path(dir, "a/b").is_none());
         assert!(path(dir, "video.mp4").is_some());
+    }
+
+    #[test]
+    fn a_saved_dubbing_keeps_its_floor_and_an_old_one_still_reads() {
+        let text = serde_json::to_string(&sample()).unwrap();
+        let back: Job = serde_json::from_str(&text).unwrap();
+        assert_eq!(back.duck_floor, Some(0.2));
+        let mut value: serde_json::Value = serde_json::from_str(&text).unwrap();
+        value.as_object_mut().unwrap().remove("duck_floor");
+        let old: Job = serde_json::from_value(value).unwrap();
+        assert_eq!(
+            old.duck_floor, None,
+            "a run saved before the floor reads as before"
+        );
+        assert_eq!(old.from, "pt");
     }
 }

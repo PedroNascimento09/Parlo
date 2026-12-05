@@ -95,9 +95,110 @@ pub struct Request<'a> {
     pub retry: Option<String>,
     pub skip: Option<String>,
     pub keep_background: bool,
+    pub duck_floor: Option<f64>,
     pub timing: &'a str,
     pub fastest: f64,
     pub slowest: f64,
+}
+
+/// The floor the background music drops to under a line, as the render takes
+/// it: 0 is silence, 1 leaves it untouched. Anything else is refused before a
+/// render starts, so the command line and the API reject the same values.
+pub fn floor_argument(floor: f64) -> Result<String, String> {
+    if !floor.is_finite() || !(0.0..=1.0).contains(&floor) {
+        return Err(format!("the duck floor is between 0 and 1, not {floor}"));
+    }
+    Ok(format!("{floor}"))
+}
+
+/// Reads a floor that arrived as text, in a header or a body, and refuses it the
+/// way a render would.
+pub fn parse_floor(value: &str) -> Result<f64, String> {
+    let floor: f64 = value
+        .trim()
+        .parse()
+        .map_err(|_| format!("the duck floor {value:?} is not a number"))?;
+    floor_argument(floor)?;
+    Ok(floor)
+}
+
+/// A take is one reading of a line kept beside the active one, so a person can
+/// listen to both and keep the better one.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Take {
+    pub number: u32,
+    pub name: String,
+    pub bytes: u64,
+}
+
+/// `<active>` without its extension, with `-take-N` on the end.
+pub fn take_name(active: &str, number: u32) -> String {
+    let stem = active.strip_suffix(".wav").unwrap_or(active);
+    format!("{stem}-take-{number}.wav")
+}
+
+fn take_number(active: &str, name: &str) -> Option<u32> {
+    let stem = active.strip_suffix(".wav").unwrap_or(active);
+    let rest = name.strip_prefix(stem)?.strip_prefix("-take-")?;
+    let digits = rest.strip_suffix(".wav")?;
+    let number: u32 = digits.parse().ok()?;
+    (number > 0).then_some(number)
+}
+
+fn safe_audio_name(active: &str, directory: &Path) -> Result<PathBuf, String> {
+    if active.is_empty()
+        || active.contains('/')
+        || active.contains('\\')
+        || active.contains("..")
+        || !active.ends_with(".wav")
+    {
+        return Err("the line has an unsafe audio name".to_string());
+    }
+    Ok(directory.join(active))
+}
+
+/// The takes kept beside a line, oldest first.
+pub fn takes(directory: &Path, active: &str) -> Vec<Take> {
+    let Ok(entries) = fs::read_dir(directory) else {
+        return Vec::new();
+    };
+    let mut takes: Vec<Take> = entries
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().to_string();
+            let number = take_number(active, &name)?;
+            let bytes = entry.metadata().map(|data| data.len()).unwrap_or(0);
+            Some(Take {
+                number,
+                name,
+                bytes,
+            })
+        })
+        .collect();
+    takes.sort_by_key(|take| take.number);
+    takes
+}
+
+/// Puts the chosen take in the place the mix reads, and keeps the reading that
+/// was there as the next take, so both are still there afterwards.
+pub fn promote_take(directory: &Path, active: &str, chosen: u32) -> Result<Vec<Take>, String> {
+    let current = safe_audio_name(active, directory)?;
+    let kept = takes(directory, active);
+    let Some(take) = kept.iter().find(|take| take.number == chosen) else {
+        return Err(format!("this line has no take {chosen}"));
+    };
+    let source = directory.join(&take.name);
+    if !source.is_file() {
+        return Err(format!("take {chosen} is missing from disk"));
+    }
+    if current.is_file() {
+        let next = kept.iter().map(|take| take.number).max().unwrap_or(0) + 1;
+        fs::rename(&current, directory.join(take_name(active, next)))
+            .map_err(|error| format!("cannot keep the current take: {error}"))?;
+    }
+    fs::copy(&source, &current)
+        .map_err(|error| format!("cannot promote take {chosen}: {error}"))?;
+    Ok(takes(directory, active))
 }
 
 pub struct LinesRequest {
@@ -283,6 +384,9 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     if request.keep_background {
         command.arg("--keep-background");
     }
+    if let Some(floor) = request.duck_floor {
+        command.arg("--duck-floor").arg(floor_argument(floor)?);
+    }
 
     let status = command.status().map_err(|error| {
         format!("cannot start {python}: {error}; install the cascade requirements first")
@@ -429,6 +533,14 @@ pub fn safe_name(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::PathBuf;
+
+    fn scratch(name: &str) -> PathBuf {
+        let directory = std::env::temp_dir().join(format!("parlo-{name}-{}", std::process::id()));
+        fs::remove_dir_all(&directory).ok();
+        fs::create_dir_all(&directory).expect("a scratch directory");
+        directory
+    }
 
     #[test]
     fn a_line_is_judged_by_the_audio_it_produced() {
@@ -532,5 +644,46 @@ mod tests {
     fn a_target_language_the_engine_cannot_read_is_refused_before_it_starts() {
         let refused = crate::voice::for_language("piper", "ja").unwrap_err();
         assert!(refused.contains("ja"), "{refused}");
+    }
+
+    #[test]
+    fn a_floor_outside_the_range_is_refused_before_a_render_starts() {
+        assert_eq!(floor_argument(0.2).as_deref(), Ok("0.2"));
+        assert_eq!(floor_argument(0.0).as_deref(), Ok("0"));
+        assert!(floor_argument(1.5).is_err());
+        assert!(floor_argument(-0.1).is_err());
+        assert!(floor_argument(f64::NAN).is_err());
+        assert!(parse_floor("half").is_err());
+        assert_eq!(parse_floor(" 0.2 ").as_ref().copied(), Ok(0.2));
+    }
+
+    #[test]
+    fn a_promoted_take_is_what_the_next_mix_reads() {
+        let directory = scratch("takes");
+        fs::write(directory.join("l1.wav"), b"old").unwrap();
+        fs::write(directory.join("l1-take-1.wav"), b"new").unwrap();
+        let takes = promote_take(&directory, "l1.wav", 1).expect("a promotion");
+        assert_eq!(fs::read(directory.join("l1.wav")).unwrap(), b"new");
+        assert_eq!(
+            fs::read(directory.join("l1-take-2.wav")).unwrap(),
+            b"old",
+            "the reading that was active is kept, not overwritten"
+        );
+        assert_eq!(
+            takes.iter().map(|take| take.number).collect::<Vec<u32>>(),
+            [1, 2]
+        );
+        fs::remove_dir_all(&directory).ok();
+    }
+
+    #[test]
+    fn a_line_without_takes_keeps_the_reading_it_has() {
+        let directory = scratch("no-takes");
+        fs::write(directory.join("l1.wav"), b"only").unwrap();
+        assert!(takes(&directory, "l1.wav").is_empty());
+        assert!(promote_take(&directory, "l1.wav", 1).is_err());
+        assert!(promote_take(&directory, "../l1.wav", 1).is_err());
+        assert_eq!(fs::read(directory.join("l1.wav")).unwrap(), b"only");
+        fs::remove_dir_all(&directory).ok();
     }
 }

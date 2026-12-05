@@ -194,6 +194,25 @@ def line_file(identifier: str, voice: str | None = None, pace: float = 1.0) -> s
     return f"{stem}-{key}.wav"
 
 
+def keep_take(directory: Path, name: str) -> str | None:
+    """Moves the audio a line has now to the next free take.
+
+    A re-render replaces the file the mix reads, so the reading it replaces is
+    kept beside it as `<stem>-take-N.wav` and can be promoted back.
+    """
+    current = directory / name
+    if not current.is_file():
+        return None
+    stem = name[:-4] if name.endswith(".wav") else name
+    number = 1
+    existing = {path.name for path in directory.iterdir()} if directory.is_dir() else set()
+    while f"{stem}-take-{number}.wav" in existing:
+        number += 1
+    kept = f"{stem}-take-{number}.wav"
+    current.rename(directory / kept)
+    return kept
+
+
 def render_line(
     engine: CascadeEngine,
     samples: np.ndarray,
@@ -257,6 +276,7 @@ def render_line(
     name = None
     if lines_dir is not None:
         name = line_file(identifier, voice, cue.pace if cue is not None else 1.0)
+        keep_take(lines_dir, name)
         write_wav(lines_dir / name, audio)
     return (
         Line(

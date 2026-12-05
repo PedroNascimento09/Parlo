@@ -194,6 +194,24 @@ picture silent) or `failed`. The report closes with `qc`, the counts of those
 four, so a client can list only the lines that need a person. The report written
 to disk carries the same numbers.
 
+## The music under a dubbing
+
+A dubbing keeps its own duck floor. `POST /dub` with `x-parlo-duck-floor: 0.2`
+saves it with the run (it lands in the run's `manifest.json`), and every render
+or re-render of that run hands the same value to the engine, so resuming a
+dubbing tomorrow ducks exactly as the first pass did. Without the header the run
+keeps the old fixed floor, which is also what a run saved before this field
+read as.
+
+## Takes of a line
+
+`GET /dub/{id}/lines/{line}/takes` lists the readings kept beside the one in the
+mix: `{"line": "l3", "active": "l3-....wav", "takes": [{"number": 1, "name": ...,
+"bytes": ...}]}`. A re-render never overwrites what it replaces; the previous
+reading becomes `<active>-take-N.wav`, and `POST /dub/{id}/lines/{line}/take/N`
+puts take N in the place the next mix reads while the reading that was there is
+kept as the next take. Neither route re-renders anything.
+
 Dubbing jobs queued through the API. `POST /v1/jobs` with the project takes the work, `GET /v1/jobs/` lists it and `GET /v1/jobs/{id}` reports one.
 
 ```bash

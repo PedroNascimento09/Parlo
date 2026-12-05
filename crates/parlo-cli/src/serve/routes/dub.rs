@@ -364,6 +364,7 @@ fn handle(
                 retry: None,
                 skip: None,
                 keep_background: job.keep_background,
+                duck_floor: job.duck_floor,
                 timing: &job.timing,
                 fastest: job.fastest,
                 slowest: job.slowest,
@@ -424,6 +425,7 @@ fn handle(
                         slowest: job.slowest,
                         project_id: Some(project.id.clone()),
                         keep_background: job.keep_background,
+                        duck_floor: job.duck_floor,
                         separation: job.separation.clone(),
                         separation_note: job.separation_note.clone(),
                         seconds: result.seconds,
@@ -506,6 +508,60 @@ fn handle(
         };
     }
 
+    if method == "POST" && path.starts_with("/dub/") && path.contains("/lines/") {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let rest = path.trim_start_matches("/dub/");
+        let Some((head, chosen)) = rest.rsplit_once("/take/") else {
+            return respond_json(stream, "404 Not Found", &error_json("not found"))
+                .map(|()| Flow::Serve);
+        };
+        let Some((id, line_id)) = head.split_once("/lines/") else {
+            return respond_json(stream, "404 Not Found", &error_json("not found"))
+                .map(|()| Flow::Serve);
+        };
+        let state = match dub_files().lock() {
+            Ok(files) => files.iter().find(|file| file.id == id).cloned(),
+            Err(_) => None,
+        };
+        let Some(state) = state else {
+            return respond_json(stream, "404 Not Found", &error_json("not found"))
+                .map(|()| Flow::Serve);
+        };
+        let Some(active) = state
+            .lines
+            .iter()
+            .find(|line| line.id.as_deref() == Some(line_id))
+            .and_then(|line| line.file.clone())
+        else {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json(&format!("line {line_id} has no audio in this render")),
+            )
+            .map(|()| Flow::Serve);
+        };
+        let Ok(number) = chosen.parse::<u32>() else {
+            return respond_json(stream, "400 Bad Request", &error_json("a take is a number"))
+                .map(|()| Flow::Serve);
+        };
+        return match dub::promote_take(&state.lines_dir, &active, number) {
+            Ok(takes) => {
+                let body = serde_json::json!({
+                    "line": line_id,
+                    "active": active,
+                    "takes": takes,
+                });
+                respond_json(stream, "200 OK", &body.to_string()).map(|()| Flow::Serve)
+            }
+            Err(error) => {
+                respond_json(stream, "400 Bad Request", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
+    }
+
     if method == "POST" && path.starts_with("/dub/") {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
@@ -576,6 +632,50 @@ fn handle(
         return answered(stream, state, result);
     }
 
+    if method == "GET" && path.starts_with("/dub/") && path.ends_with("/takes") {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let rest = path.trim_start_matches("/dub/");
+        let Some(head) = rest.strip_suffix("/takes") else {
+            return respond_json(stream, "404 Not Found", &error_json("not found"))
+                .map(|()| Flow::Serve);
+        };
+        let Some((id, line_id)) = head.split_once("/lines/") else {
+            return respond_json(stream, "404 Not Found", &error_json("not found"))
+                .map(|()| Flow::Serve);
+        };
+        let state = match dub_files().lock() {
+            Ok(files) => files.iter().find(|file| file.id == id).cloned(),
+            Err(_) => None,
+        };
+        let Some(state) = state else {
+            return respond_json(stream, "404 Not Found", &error_json("not found"))
+                .map(|()| Flow::Serve);
+        };
+        let Some(active) = state
+            .lines
+            .iter()
+            .find(|line| line.id.as_deref() == Some(line_id))
+            .and_then(|line| line.file.clone())
+        else {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json(&format!("line {line_id} has no audio in this render")),
+            )
+            .map(|()| Flow::Serve);
+        };
+        let takes = dub::takes(&state.lines_dir, &active);
+        let body = serde_json::json!({
+            "line": line_id,
+            "active": active,
+            "takes": takes,
+        });
+        return respond_json(stream, "200 OK", &body.to_string()).map(|()| Flow::Serve);
+    }
+
     if method == "GET" && path.starts_with("/dub/") {
         let rest = path.trim_start_matches("/dub/");
         if let Some((id, format)) = rest.split_once("/export/") {
@@ -637,6 +737,7 @@ fn render_request<'a>(
         retry,
         skip,
         keep_background: state.keep_background,
+        duck_floor: state.duck_floor,
         timing: &state.timing,
         fastest: state.fastest,
         slowest: state.slowest,
@@ -707,7 +808,7 @@ fn answered(
 
 #[cfg(test)]
 mod tests {
-    use super::flagged_ids;
+    use super::{flagged_ids, render_request};
     use crate::dub::Line;
 
     fn line(id: &str, issues: &[&str], skipped: bool) -> Line {
@@ -737,5 +838,42 @@ mod tests {
     #[test]
     fn a_clean_run_has_nothing_to_retry() {
         assert!(flagged_ids(&[line("a", &[], false)]).is_empty());
+    }
+
+    #[test]
+    fn a_saved_floor_reaches_the_next_render() {
+        let directory = std::env::temp_dir().join(format!("parlo-floor-{}", std::process::id()));
+        let file = crate::serve::dub_exports::DubFile {
+            id: "j1".to_string(),
+            job_dir: directory.clone(),
+            upload: directory.join("in.mp4"),
+            dubbed: directory.join("out.mp4"),
+            srt: directory.join("out.srt"),
+            track: directory.join("track.wav"),
+            lines_dir: directory.join("lines"),
+            report: directory.join("report.json"),
+            cues: None,
+            name: "out.mp4".to_string(),
+            from: "pt".to_string(),
+            to: "en".to_string(),
+            timing: "natural".to_string(),
+            fastest: 1.25,
+            slowest: 0.9,
+            project_id: None,
+            keep_background: true,
+            duck_floor: Some(0.2),
+            separation: "off".to_string(),
+            separation_note: None,
+            seconds: 0.0,
+            lines: Vec::new(),
+            exports: Vec::new(),
+        };
+        let request = render_request(&file, Some("l1".to_string()), None);
+        assert_eq!(
+            request.duck_floor,
+            Some(0.2),
+            "the floor saved with the run is the one the next render is told"
+        );
+        assert_eq!(request.retry.as_deref(), Some("l1"));
     }
 }

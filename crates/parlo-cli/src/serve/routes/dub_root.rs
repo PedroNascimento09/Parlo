@@ -235,6 +235,16 @@ fn handle_root(
     let report = directory.join(format!("{id}-report.json"));
     let work = directory.join("work");
     let keep_background = header(headers, "x-parlo-background").is_some();
+    let duck_floor = match header(headers, "x-parlo-duck-floor") {
+        Some(value) => match dub::parse_floor(&value) {
+            Ok(floor) => Some(floor),
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error))
+                    .map(|()| Flow::Serve);
+            }
+        },
+        None => None,
+    };
     let mut job = dub_jobs::Job {
         id: id.clone(),
         project_id: project_id.clone(),
@@ -265,6 +275,7 @@ fn handle_root(
         fastest,
         slowest,
         keep_background,
+        duck_floor,
         separation: "off".to_string(),
         separation_note: None,
         seconds: 0.0,
@@ -298,6 +309,7 @@ fn handle_root(
         retry: None,
         skip: None,
         keep_background,
+        duck_floor,
         timing: &timing,
         fastest,
         slowest,
@@ -362,6 +374,7 @@ fn handle_root(
                 slowest,
                 project_id,
                 keep_background,
+                duck_floor,
                 separation: result.separation.clone(),
                 separation_note: result.separation_note.clone(),
                 seconds: result.seconds,

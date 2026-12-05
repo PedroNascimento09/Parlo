@@ -460,6 +460,7 @@ fn render(batch: &Batch, index: usize) -> Result<Rendered, String> {
         retry: None,
         skip: None,
         keep_background: batch.keep_background,
+        duck_floor: None,
         timing: &batch.timing,
         fastest: batch.fastest,
         slowest: batch.slowest,

@@ -1,7 +1,10 @@
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+
+import numpy as np
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -49,6 +52,38 @@ class LineCacheKeyTest(unittest.TestCase):
         self.assertGreater(float(present.min()), 0.7)
         # A line that is longer than the track still leaves a usable envelope.
         self.assertEqual(len(quiet), length)
+
+    def test_a_rerender_keeps_the_reading_it_replaces(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            directory = Path(scratch)
+            dub.write_wav(directory / "l1.wav", np.zeros(8, dtype=np.float32))
+            self.assertEqual(dub.keep_take(directory, "l1.wav"), "l1-take-1.wav")
+            self.assertFalse((directory / "l1.wav").exists())
+            dub.write_wav(directory / "l1.wav", np.zeros(16, dtype=np.float32))
+            self.assertEqual(dub.keep_take(directory, "l1.wav"), "l1-take-2.wav")
+            self.assertTrue((directory / "l1-take-1.wav").is_file())
+            self.assertTrue((directory / "l1-take-2.wav").is_file())
+            self.assertIsNone(dub.keep_take(directory, "absent.wav"))
+
+    def test_the_mix_reads_the_file_the_line_names(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            directory = Path(scratch)
+            dub.write_wav(directory / "l1.wav", np.ones(100, dtype=np.float32) * 0.5)
+            dub.write_wav(directory / "l1-take-1.wav", np.ones(900, dtype=np.float32) * 0.5)
+            line = dub.Line(
+                start=0.0,
+                end=100 / dub.SAMPLE_RATE,
+                source="a",
+                translated="a",
+                file="l1.wav",
+            )
+            mix = dub.rebuild([line], 1000, directory)
+            voiced = int(np.count_nonzero(np.abs(mix) > 0.1))
+            self.assertLess(
+                voiced,
+                200,
+                "the mix reads the active take, not a spare one beside it",
+            )
 
     def test_selecting_the_voice_already_loaded_does_not_reload_it(self):
         voice = "pt_BR-cadu-medium"
