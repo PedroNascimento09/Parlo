@@ -811,6 +811,16 @@ pub fn render(
     })
 }
 
+/// The story as an EPUB, written beside its other files. The text is the
+/// manuscript the story already holds, so the book and the reading agree.
+pub fn epub(id: &str) -> Result<(PathBuf, String), String> {
+    let story = read(id)?;
+    let name = format!("{}.epub", crate::dub::safe_name(&story.title));
+    let target = directory(id)?.join(&name);
+    crate::epub::write(&story, &target)?;
+    Ok((target, name))
+}
+
 pub fn audiobook(id: &str) -> Result<(PathBuf, String), String> {
     let story = read(id)?;
     cast(&story.characters)?;

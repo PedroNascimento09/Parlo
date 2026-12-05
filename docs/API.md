@@ -163,6 +163,16 @@ sentence that says what is missing when the engine is not ready. An engine that
 sits idle is closed by its own adapter after a quiet period, so `resident` is a
 fact about this moment and not a promise.
 
+## GET /stories/{id}/epub
+
+Builds the story as an EPUB 3 beside its other files and answers it as
+`{title}.epub`: the chapters become XHTML (`<strong>Name</strong>` before a line
+that person says), with a navigation page, `content.opf` carrying the title,
+language, author and identifier, and a mimetype entry that comes first and is
+stored, which is what a reader looks for. The text is the manuscript the story
+already holds, so an export never disagrees with the reading. A story with no
+chapters is refused with `404` and the reason rather than an empty book.
+
 ## Model packs
 
 `GET /models/packs` answers the curated sets a person can install in one go:

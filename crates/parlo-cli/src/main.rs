@@ -41,6 +41,7 @@ mod dub;
 mod dub_jobs;
 mod engines;
 mod engines_cmd;
+mod epub;
 mod evaluation;
 mod finish;
 mod hardware;

@@ -10,6 +10,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A story exports as an EPUB. `GET /stories/{id}/epub` writes the chapters as
+  XHTML with a navigation page and the metadata a reader shows, in an archive a
+  reader opens without an extra library: the mimetype comes first and stored, and
+  each entry carries its checksum.
 - Models come in packs. `GET /models/packs` lists three curated sets
   (reading, dictation, dubbing) with what is installed and what is missing, and
   `POST /models/packs/{id}` starts the download of exactly the missing ones, so

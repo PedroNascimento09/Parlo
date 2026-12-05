@@ -123,6 +123,12 @@ fn handle(
         };
     }
     if method == "GET" {
+        if let Some(id) = rest.strip_suffix("/epub") {
+            return match story::epub(id) {
+                Ok((path, name)) => respond_file(stream, &path, &name).map(|()| Flow::Serve),
+                Err(error) => failure(stream, "404 Not Found", &error),
+            };
+        }
         if let Some(id) = rest.strip_suffix("/audiobook") {
             return match story::audiobook(id) {
                 Ok((path, name)) => respond_file(stream, &path, &name).map(|()| Flow::Serve),
