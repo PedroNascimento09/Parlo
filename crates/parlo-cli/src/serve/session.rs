@@ -550,6 +550,27 @@ impl Session {
         crate::synth::speak_paced(engine.id, text, choice.model.id, speed, emotion)
     }
 
+    /// The same read aloud, part by part, for a client that wants to start
+    /// playing before the last sentence is made. A saved profile reads in one
+    /// piece, because the cloning engine has no part boundary to hand over.
+    pub(super) fn speak_each_with_voice(
+        &self,
+        voice: &str,
+        text: &str,
+        speed: Option<f32>,
+        emotion: Option<f32>,
+        on_part: &mut dyn FnMut(&[u8], u32) -> Result<(), String>,
+    ) -> Result<u32, String> {
+        if crate::voice::profile_named(voice)?.is_some() {
+            return Err("a saved profile reads in one piece, not in parts".to_string());
+        }
+        let engine = crate::voice::engine_for(voice)
+            .or_else(crate::voice::default_engine)
+            .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
+        let choice = crate::voice::resolve(engine.id, voice)?;
+        crate::synth::speak_each(engine.id, text, choice.model.id, speed, emotion, on_part)
+    }
+
     fn speak_profile(
         &self,
         profile: &parlo_core::voice::Profile,

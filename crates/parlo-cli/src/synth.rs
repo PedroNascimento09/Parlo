@@ -186,6 +186,7 @@ impl Synth {
         outcome
     }
 
+    #[cfg(test)]
     pub fn speak(&self, text: &str, voice: &str, speed: f32) -> Result<(Vec<u8>, u32), String> {
         self.speak_with_id(self.next_request_id(), text, voice, Some(speed), None)
     }
@@ -316,20 +317,38 @@ impl Synth {
                 MAX_TEXT * MAX_PARTS
             ));
         }
-        if parts.len() == 1 {
-            let (pcm, rate) = match (speed, emotion) {
-                (Some(pace), None) => self.speak(&parts[0], voice, pace)?,
-                _ => {
-                    self.speak_with_id(self.next_request_id(), &parts[0], voice, speed, emotion)?
-                }
-            };
-            return Ok(match stretch {
-                Some(factor) => stretch_pcm(&pcm, rate, factor),
-                None => (pcm, rate),
-            });
+        let mut audio: Vec<u8> = Vec::new();
+        let rate = self.speak_each(text, voice, speed, emotion, stretch, &mut |pcm, rate| {
+            let _ = rate;
+            audio.extend_from_slice(pcm);
+            Ok(())
+        })?;
+        Ok((audio, rate))
+    }
+
+    /// The same read aloud, handed over one part at a time, so a client can
+    /// play the first sentence while the rest is still being made. A part
+    /// arrives with the silence that precedes it, already at the reported rate.
+    pub fn speak_each(
+        &self,
+        text: &str,
+        voice: &str,
+        speed: Option<f32>,
+        emotion: Option<f32>,
+        stretch: Option<f32>,
+        on_part: &mut dyn FnMut(&[u8], u32) -> Result<(), String>,
+    ) -> Result<u32, String> {
+        let parts = parts_of(text);
+        if parts.is_empty() {
+            if text.trim().is_empty() {
+                return Err("there is nothing to speak".to_string());
+            }
+            return Err(format!(
+                "the text is longer than {} characters",
+                MAX_TEXT * MAX_PARTS
+            ));
         }
         let total = parts.len();
-        let mut audio: Vec<u8> = Vec::new();
         let mut rate = 0;
         for (position, part) in parts.iter().enumerate() {
             let (pcm, part_rate) = self
@@ -346,13 +365,14 @@ impl Synth {
                     "the speech engine changed its sample rate from {rate} to {part_rate} between the parts of one request"
                 ));
             }
-            if !audio.is_empty() {
-                let pause = pause_bytes(rate);
-                audio.resize(audio.len() + pause, 0);
+            let mut handed = Vec::with_capacity(pcm.len() + 8_192);
+            if position > 0 {
+                handed.resize(pause_bytes(rate), 0);
             }
-            audio.extend_from_slice(&pcm);
+            handed.extend_from_slice(&pcm);
+            on_part(&handed, rate)?;
         }
-        Ok((audio, rate))
+        Ok(rate)
     }
 
     #[cfg(test)]
@@ -822,6 +842,34 @@ fn speak_with(
     cloned: Option<(&str, &Reference<'_>)>,
     emotion: Option<f32>,
 ) -> Result<(Vec<u8>, u32), String> {
+    pool_run(engine, cloned, speed, emotion, |synth, wire, stretch| {
+        synth.speak_all(text, voice, wire, emotion, stretch)
+    })
+}
+
+/// The same read aloud, handed over one part at a time, for a client that starts
+/// playing before the last sentence is made.
+pub fn speak_each(
+    engine: &str,
+    text: &str,
+    voice: &str,
+    speed: Option<f32>,
+    emotion: Option<f32>,
+    on_part: &mut dyn FnMut(&[u8], u32) -> Result<(), String>,
+) -> Result<u32, String> {
+    pool_run(engine, None, speed, emotion, |synth, wire, stretch| {
+        synth.speak_each(text, voice, wire, emotion, stretch, on_part)
+    })
+}
+
+/// Starts the engine a voice needs, keeps it warm, and runs one reading on it.
+fn pool_run<T>(
+    engine: &str,
+    cloned: Option<(&str, &Reference<'_>)>,
+    speed: Option<f32>,
+    emotion: Option<f32>,
+    run: impl FnOnce(&Synth, Option<f32>, Option<f32>) -> Result<T, String>,
+) -> Result<T, String> {
     let spec = engine_spec(engine)?;
     if let Some(pace) = speed {
         speed_policy(spec, pace)?;
@@ -893,7 +941,7 @@ fn speak_with(
     let Some(synth) = slot.synth.as_ref() else {
         return Err("the speech engine did not start".to_string());
     };
-    let outcome = synth.speak_all(text, voice, wire_speed, emotion, stretch);
+    let outcome = run(synth, wire_speed, stretch);
     if outcome.is_err() && synth.is_dead() {
         slot.synth = None;
         slot.declared = None;
@@ -1636,6 +1684,36 @@ class ChatterboxTTS:
             .expect("the pace is sent");
         let seen = fs::read_to_string(&notes).expect("the notes");
         assert_eq!(seen.lines().last(), Some("1.3"), "{seen}");
+        assert!(synth.shutdown().is_ok());
+    }
+
+    #[test]
+    fn a_streamed_reading_hands_over_one_part_at_a_time() {
+        if !python_available() {
+            return;
+        }
+        let fixture = Fixture::new("stream");
+        let mut synth = Synth::start_with(
+            &fixture.script(),
+            &fixture.voices(),
+            &[("FAKE_MODE", "ok".to_string())],
+        )
+        .expect("the fake engine starts");
+        let text = format!("{}fim.\n", text_of(1_400)).repeat(4);
+        let mut parts = 0;
+        let mut bytes = 0;
+        let rate = synth
+            .speak_each(&text, "a", Some(1.0), None, None, &mut |pcm, part_rate| {
+                assert!(!pcm.is_empty(), "a part carries audio");
+                assert_eq!(part_rate, 16_000, "every part reports one rate");
+                parts += 1;
+                bytes += pcm.len();
+                Ok(())
+            })
+            .expect("a long text streams");
+        assert_eq!(parts, 2, "the text is cut into two parts");
+        assert!(bytes > 0);
+        assert_eq!(rate, 16_000);
         assert!(synth.shutdown().is_ok());
     }
 

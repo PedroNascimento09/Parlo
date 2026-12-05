@@ -10,6 +10,21 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A reading can stream. `/v1/audio/speech` with `stream: true` and a `wav` or
+  `pcm` format answers chunked: the wave header leaves with the first part and
+  every later part follows as it is read, so playback starts before the last
+  sentence is made. The same read is used for both paths, so a streamed chapter
+  and a buffered one hold the same audio.
+- ElevenLabs shaped speech, media tools, projects and provenance. `GET /v1/voices`
+  and `GET /v1/models` plus `POST /v1/text-to-speech/{voice_id}` let a client
+  written for ElevenLabs speak here, with `output_format` and
+  `voice_settings.speed` honoured and a voice that names nothing refused with the
+  list. `/media/trim`, `/media/normalise` and `/media/convert` do the three verbs
+  with ffmpeg and refuse by name. A project is one `.parlo` file that remembers
+  each file by path and hash, so opening it says what is missing or changed, and
+  exporting copies the files beside the manifest. Every file the media tools write
+  gets a `provenance.json` beside it: operation, source, bytes, sha256, time,
+  tool and version, marked as generated, made offline.
 - Five dictation switches are yours to set. Silence mutes the speakers for the
   length of a recording and puts the level back from a guard that runs even
   when the recording fails; other platforms answer that they have no way to do

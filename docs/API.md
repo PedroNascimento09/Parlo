@@ -79,11 +79,66 @@ long text is cut into, and the 180 ms between those parts is not stretched with
 the speech. A voice whose engine has no pace of its own is resampled by the
 client, which reports the rate the audio really has.
 
+A `stream: true` in the body and a `wav` or `pcm` format answer with
+`Transfer-Encoding: chunked` instead of a length: the wave header goes out as
+soon as the first part of the text is read, and every later part follows as its
+own chunk, so a client can start playing before the last sentence is made. The
+header carries placeholder sizes because the total is not known when it is
+written. A stream names a voice that this build offers, because it is the engine
+that streams; a saved profile answers in one piece.
+
 `input` may be up to 32000 characters. The client cuts what exceeds the 4000 a
 single engine request holds after the last sentence that fits and joins the
 audio with a pause, so a chapter is read in one call. An `input` above the bound
 is a `400` naming `input`, and an `input` without `speed` reads at the
 pace the engine is set to rather than at a forced 1.0. A profile is read by the cloning engine that takes its language, from the reference kept on this machine, and a revoked profile is refused by name. The eleven voice names the OpenAI API defines (`alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `onyx`, `nova`, `sage`, `shimmer`, `verse`) are accepted and mean the voice the app is set to, because none of them exists here. A name nothing answers to is refused with `400` and `param: "voice"`, naming what the app can speak. Without `voice`, the configured voice reads.
+
+## ElevenLabs shaped speech
+
+`GET /v1/voices` lists the voices this build offers as `voice_id` with
+`category: "premade"`, and `GET /v1/models` answers one `parlo_tts` model, so a
+client written for ElevenLabs can list before it speaks.
+
+`POST /v1/text-to-speech/{voice_id}` takes `{"text": "...", "output_format":
+"mp3_44100_128"}` and answers audio. `output_format` is the query parameter the
+ElevenLabs clients send, and it is also read from the body; the writers here are
+`mp3_44100_128`, `mp3_44100_192`, `wav_16000` and `pcm_16000`. `voice_settings.speed`
+is the pace, 0.5 to 2.0, and it is refused outside that range. A `voice_id` that
+names nothing here answers `400` with `detail.param: "voice_id"` and the list of
+voices, instead of reading in a different voice.
+
+## Media
+
+`POST /media/trim` takes `{"input", "start_ms", "end_ms", "output"?}`,
+`POST /media/normalise` takes `{"input", "output"?}` and levels to -16 LUFS with
+a -1.5 dB ceiling, and `POST /media/convert` takes `{"input", "format", "output"?}`
+where the format is `wav`, `flac`, `mp3` or `ogg`. The answer names the written
+file, its bytes and its provenance record. A missing input, an end before the
+start and a format with no writer are each a `400` that says which.
+
+Every file these write gets `<name>.provenance.json` beside it: the operation,
+the source, the bytes, the sha256, the time, the tool and its version, and
+`"generated": true`. It is made on this machine and needs no network, which is
+what a disclosure of synthetic audio needs.
+
+## Projects
+
+`GET /projects` lists the names, `POST /projects` takes `{"name"}` and makes one,
+`GET /projects/{name}` returns the project with the problems found now,
+`POST /projects/{name}/add` takes `{"path", "role"?, "notes"?}`,
+`POST /projects/{name}/remove` takes `{"path"}` and `POST /projects/{name}/export`
+takes `{"to"}` and copies the manifest and every file into that folder.
+
+A project is one `.parlo` file: a name, a time, optional notes and a list of
+files with their role, bytes and sha256. Adding a file does not copy it; opening
+the project later says which files are `missing`, `changed` or `unreadable`. The
+name is letters, digits, spaces, dots, dashes and underscores, at most 64
+characters, so a name can never leave the projects folder.
+
+## GET /mcp/tools
+
+The MCP tools as a plain JSON list, for a client that only wants to browse them
+before it connects.
 
 ## POST /v1/audio/transcriptions/stream
 

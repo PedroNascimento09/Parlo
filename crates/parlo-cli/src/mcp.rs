@@ -61,7 +61,7 @@ fn serve_with<R: BufRead, W: Write>(input: R, mut output: W) -> Result<(), Strin
     Ok(())
 }
 
-fn tools() -> Value {
+pub fn tools() -> Value {
     json!([
         {
             "name": "list_meetings",

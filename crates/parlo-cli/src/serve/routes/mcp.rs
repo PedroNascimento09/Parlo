@@ -11,6 +11,26 @@ pub(crate) fn route(
     token: &str,
     body: &[u8],
 ) -> Option<Result<Flow, String>> {
+    if path == "/mcp/tools" {
+        if method != "GET" {
+            return Some(
+                respond_json(
+                    stream,
+                    "405 Method Not Allowed",
+                    &error_json("the tool list is a GET"),
+                )
+                .map(|()| Flow::Serve),
+            );
+        }
+        if !authorised(headers, token) {
+            return Some(
+                respond_json(stream, "401 Unauthorized", &error_json("wrong token"))
+                    .map(|()| Flow::Serve),
+            );
+        }
+        let tools = crate::mcp::tools();
+        return Some(respond_json(stream, "200 OK", &tools.to_string()).map(|()| Flow::Serve));
+    }
     if path != "/mcp" {
         return None;
     }

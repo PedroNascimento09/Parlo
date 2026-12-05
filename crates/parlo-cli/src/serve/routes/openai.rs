@@ -47,6 +47,8 @@ struct SpeechRequest {
     speed: Option<f32>,
     #[serde(default)]
     emotion: Option<f32>,
+    #[serde(default)]
+    stream: Option<bool>,
 }
 
 fn spoken_language(request: &SpeechRequest) -> Option<&'static str> {
@@ -290,6 +292,74 @@ pub(crate) fn speech(
         )
         .map(|()| Flow::Serve);
     }
+    if request.stream == Some(true) && matches!(format.as_str(), "wav" | "pcm") {
+        let voice = match asked {
+            Some(voice) if !is_openai_voice(voice) => voice,
+            _ => {
+                return fail(
+                    stream,
+                    "400 Bad Request",
+                    "a stream needs a voice this build offers, because it names the engine that streams",
+                    "invalid_request_error",
+                    Some("voice"),
+                )
+                .map(|()| Flow::Serve);
+            }
+        };
+        let content_type = if format == "pcm" {
+            "audio/pcm"
+        } else {
+            "audio/wav"
+        };
+        let mut opened = false;
+        let mut wrote = 0usize;
+        let outcome =
+            session.speak_each_with_voice(voice, input, pace, request.emotion, &mut |pcm, rate| {
+                if !opened {
+                    crate::serve::http::stream_audio_head(stream, content_type)?;
+                    if format == "wav" {
+                        crate::serve::http::stream_wav_head(stream, rate)?;
+                    }
+                    opened = true;
+                }
+                wrote += pcm.len();
+                crate::serve::http::stream_chunk(stream, pcm)
+            });
+        return match outcome {
+            Ok(_) => {
+                if !opened {
+                    return fail(
+                        stream,
+                        "500 Internal Server Error",
+                        "the voice produced no audio",
+                        "server_error",
+                        None,
+                    )
+                    .map(|()| Flow::Serve);
+                }
+                crate::serve::http::stream_end(stream)?;
+                let _ = wrote;
+                Ok(Flow::Serve)
+            }
+            Err(error) => {
+                if opened {
+                    // The client already has audio; a status line can no longer
+                    // be sent, so the stream simply ends where the failure was.
+                    let _ = crate::serve::http::stream_end(stream);
+                    Ok(Flow::Serve)
+                } else {
+                    fail(
+                        stream,
+                        "500 Internal Server Error",
+                        &error,
+                        "server_error",
+                        None,
+                    )
+                    .map(|()| Flow::Serve)
+                }
+            }
+        };
+    }
     let speech = match asked {
         Some(voice) if !is_openai_voice(voice) => {
             session.speak_with_voice_reading(voice, input, pace, request.emotion)
@@ -362,7 +432,7 @@ pub(crate) fn speech(
     respond(stream, "200 OK", "audio/wav", &wav).map(|()| Flow::Serve)
 }
 
-fn encode_mp3(wav: &[u8]) -> Result<Vec<u8>, String> {
+pub(crate) fn encode_mp3(wav: &[u8]) -> Result<Vec<u8>, String> {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|elapsed| elapsed.as_nanos())

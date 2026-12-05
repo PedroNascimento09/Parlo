@@ -1031,6 +1031,28 @@ Done:
 
 Still open in this phase: stories, the audiobook import, and the tool pages.
 
+### P7 status, 5 December 2026, second pass
+
+Done:
+
+- A reading streams over `/v1/audio/speech` with `stream: true`: chunked
+  transfer, a wave header with placeholder sizes, one chunk per part of the
+  text, and the same `speak_each` that the buffered path collects into a whole
+  file. A saved profile answers in one piece, because the cloning engine has no
+  part boundary to hand over.
+- An ElevenLabs shaped surface (`/v1/voices`, `/v1/models`,
+  `/v1/text-to-speech/{voice_id}`), three media verbs (`/media/trim`,
+  `/media/normalise`, `/media/convert`) and a `provenance.json` beside every file
+  they write, marked as generated and hashed, with no network involved.
+- Projects as one `.parlo` file per project: files are remembered by path and
+  sha256, a check names what is missing or changed, and an export copies the
+  files beside the manifest. `/mcp/tools` lists the agent tools as plain JSON for
+  discovery.
+
+Still open in this phase: stories with a per-line cast, the audiobook import from
+EPUB and PDF, the tool pages in the app, and the isolation and diarization
+surfaces.
+
 ## P8. Distribution
 
 Installing and updating without a certificate authority or a store fee.

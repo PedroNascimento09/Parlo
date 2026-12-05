@@ -357,11 +357,34 @@ fn handle(
         return answer;
     }
 
+    if let Some(answer) = routes::elevenlabs::route(
+        routes::elevenlabs::Ask {
+            method,
+            path,
+            query,
+        },
+        stream,
+        &headers,
+        token,
+        &body,
+        session,
+    ) {
+        return answer;
+    }
+
+    if let Some(answer) = routes::media::route(method, path, stream, &headers, token, &body) {
+        return answer;
+    }
+
     if let Some(answer) = routes::mcp::route(method, path, stream, &headers, token, &body) {
         return answer;
     }
 
     if let Some(answer) = routes::batch::route(method, path, stream, &headers, token, &body) {
+        return answer;
+    }
+
+    if let Some(answer) = routes::projects::route(method, path, stream, &headers, token, &body) {
         return answer;
     }
 
