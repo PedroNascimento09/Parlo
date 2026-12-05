@@ -64,7 +64,6 @@ const ACTIVITY_SCRIPT: &str = include_str!("../../web/activity.js");
 const API_SCRIPT: &str = include_str!("../../web/api.js");
 const VOICES_SCRIPT: &str = include_str!("../../web/voices.js");
 const ONBOARDING_SCRIPT: &str = include_str!("../../web/onboarding.js");
-const ILLUSTRATIONS_SCRIPT: &str = include_str!("../../web/illustrations.js");
 const MEETING_PAD: &str = include_str!("../../web/meeting-pad.html");
 
 #[derive(serde::Deserialize)]

@@ -28,7 +28,21 @@ try {
 <a class="skip-link" href="#main" data-i18n="nav.skip">Skip to content</a>
 <div class="shell">
 <header class="masthead" id="masthead">
-  <nav class="rail" aria-label="Sections" data-i18n-aria-label="nav.sections">
+<nav class="rail" aria-label="Sections" data-i18n-aria-label="nav.sections">
+<div class="nav-head">
+      <a class="nav-brandline" href="#home" aria-label="Parlo">
+        <span class="nav-brandmark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="nav-brandword">Parlo</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="true" aria-controls="nav-sub">
+        <span class="nav-toggle-icon" aria-hidden="true">‹</span>
+        <span class="skip-label">Menu</span>
+      </button>
+    </div>
+    <label class="nav-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 20 20"/></svg>
+      <input id="nav-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search pages" aria-label="Search the menu" data-i18n-placeholder="nav.searchPages" data-i18n-aria-label="nav.searchPages">
+    </label>
     <div class="rail-group" data-group="workspace">
       <p class="rail-group-label">Workspace</p>
       <a href="#home" data-route="home" aria-keyshortcuts="Alt+1"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4l8 7.2"/><path d="M6.4 9.8V20h11.2V9.8"/><path d="M10 20v-4.6h4V20"/></svg><span class="rail-word">Home</span></a>
@@ -59,30 +73,16 @@ try {
       <p class="rail-group-label">Preferences</p>
       <a href="#settings" data-route="settings" aria-keyshortcuts="Alt+9"><svg class="rail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8" cy="17" r="2.1"/></svg><span class="rail-word">Settings</span></a>
     </div>
-  </nav>
-  <div class="nav-column">
-    <div class="nav-head">
-      <a class="nav-brandline" href="#home" aria-label="Parlo">
-        <span class="nav-brandword">parlo</span>
-        <span class="nav-brandnote">voice studio</span>
-      </a>
-
-      <label class="nav-search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 20 20"/></svg>
-        <input id="nav-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search pages" aria-label="Search the menu" data-i18n-placeholder="nav.searchPages" data-i18n-aria-label="nav.searchPages">
-      </label>
-      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="true" aria-controls="nav-sub">
-        <span class="nav-toggle-icon" aria-hidden="true">‹</span>
-        <span class="skip-label">Menu</span>
-      </button>
-    </div>
-    <p class="nav-kicker" id="nav-kicker"></p>
-    <nav class="rail-sub" id="nav-sub" aria-label="Sections" data-i18n-aria-label="nav.sections" hidden></nav>
-    <p class="nav-empty" id="nav-empty" role="status" data-i18n="nav.searchEmpty" hidden>No page matches</p>
     <div class="masthead-foot">
       <a class="beta-badge" href="#settings/advanced/beta" title="Beta build: dictation, translation and captions are tested on one machine and have not been validated by other people.">Beta</a>
       <span class="version" id="status-version"></span>
     </div>
+  
+  </nav>
+  <div class="nav-column">
+    <p class="nav-kicker" id="nav-kicker"></p>
+    <nav class="rail-sub" id="nav-sub" aria-label="Sections" data-i18n-aria-label="nav.sections" hidden></nav>
+    <p class="nav-empty" id="nav-empty" role="status" data-i18n="nav.searchEmpty" hidden>No page matches</p>
   </div>
 </header>
 <div class="nav-scrim" id="nav-scrim" aria-hidden="true"></div>
@@ -274,47 +274,10 @@ try {
 
   <section class="stage home" id="status-list" aria-labelledby="home-greeting">
     <header class="home-hero">
-      <div class="home-hero-text">
-        <p class="home-date" id="home-date"></p>
-        <h1 class="home-greeting" id="home-greeting">Hello again</h1>
-        <p class="home-lede" data-i18n="home.lede">Your voice workspace is ready. Everything here runs on this computer, and nothing leaves it.</p>
-      </div>
-      <button class="home-search" type="button" id="home-palette" aria-label="Search pages and actions">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 20 20"/></svg>
-        <span>Search Parlo</span>
-        <kbd>Ctrl K</kbd>
-      </button>
+      <p class="home-date" id="home-date"></p>
+      <h1 class="home-greeting" id="home-greeting">Hello again</h1>
+      <p class="home-lede" data-i18n="home.lede">Say it once. Parlo writes it where the cursor is, and nothing leaves this computer.</p>
     </header>
-
-    <section class="home-actions" aria-labelledby="home-actions-title">
-      <h2 class="home-label" id="home-actions-title">What would you like to do?</h2>
-      <div class="action-grid">
-        <a class="action-card" data-tone="coral" href="#dictation">
-          <span class="art" data-art="dictation" aria-hidden="true"></span>
-          <strong>Dictate</strong>
-          <span>Turn your speech into text, anywhere.</span>
-          <span class="action-cta">Ctrl+Alt+D</span>
-        </a>
-        <a class="action-card" data-tone="sky" href="#live/translate">
-          <span class="art" data-art="translate" aria-hidden="true"></span>
-          <strong>Translate</strong>
-          <span>Speak naturally, understand more.</span>
-          <span class="action-cta">Live translation</span>
-        </a>
-        <a class="action-card" data-tone="lavender" href="#voice-studio/voices">
-          <span class="art" data-art="voice" aria-hidden="true"></span>
-          <strong>Create a voice</strong>
-          <span>Create speech with a voice you choose.</span>
-          <span class="action-cta">Voice Studio</span>
-        </a>
-        <a class="action-card" data-tone="sage" href="#meetings">
-          <span class="art" data-art="meetings" aria-hidden="true"></span>
-          <strong>Record a meeting</strong>
-          <span>Capture conversations and keep the important details.</span>
-          <span class="action-cta">Ctrl+Alt+Shift+M</span>
-        </a>
-      </div>
-    </section>
 
     <section class="home-resume" id="home-setup-resume" hidden aria-live="polite">
       <div class="home-resume-text">
@@ -324,27 +287,47 @@ try {
       <button class="install" id="home-setup-resume-more" type="button" data-i18n="setup.resume.Open">Continue setup</button>
     </section>
 
-    <section class="home-explore" aria-labelledby="home-explore-title">
-      <h2 class="home-label" id="home-explore-title">Explore Parlo</h2>
-      <ul class="explore-list">
-        <li><a href="#voice-studio/clone">Voice Studio</a></li>
-        <li><a href="#voice-library/engines">Voice Library</a></li>
-        <li><a href="#audio-media">Audio &amp; Media</a></li>
-        <li><a href="#library/stories">Stories</a></li>
-        <li><a href="#api/endpoints">API</a></li>
-        <li><a href="#insights">Insights</a></li>
-      </ul>
-    </section>
-
     <div class="home-body">
     <div class="home-primary">
-      <p class="home-eyebrow" data-i18n="text.Dictation">Dictation</p>
-      <p class="home-prompt">
+      <nav class="home-card-grid" aria-label="Start something">
+        <a class="action-card" href="#dictation">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.4" width="5.6" height="10.4" rx="2.8"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4v3.2"/><path d="M8.6 20.6h6.8"/></svg>
+          <strong>Dictate</strong>
+          <span class="action-cta">Ctrl+Alt+D</span>
+        </a>
+        <a class="action-card" href="#live/translate">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 12h2.4l1.8-4.6 2.4 9.2 2.2-6.2 1.6 1.6h6.8"/></svg>
+          <strong>Translate</strong>
+          <span class="action-cta">Live</span>
+        </a>
+        <a class="action-card" href="#voice-studio/voices">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.4" y="3.6" width="5.2" height="9.6" rx="2.6"/><path d="M5.8 11a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.2v3.2"/><path d="M3 7.4v9.2"/><path d="M21 7.4v9.2"/></svg>
+          <strong>Speak text</strong>
+          <span class="action-cta">Voice Studio</span>
+        </a>
+        <a class="action-card" href="#meetings">
+          <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.2" cy="8.6" r="3"/><path d="M3.8 19c0-2.9 2.4-4.7 5.4-4.7s5.4 1.8 5.4 4.7"/><path d="M16 6.4a3 3 0 0 1 0 5.8"/><path d="M17.9 14.6c1.8.6 3 2 3 4.4"/></svg>
+          <strong>Meeting</strong>
+          <span class="action-cta">Ctrl+Alt+Shift+M</span>
+        </a>
+      </nav>
+
+      <section class="home-recent" id="home-recent" aria-labelledby="home-recent-title">
+        <div class="home-recent-head">
+          <h2 class="home-label" id="home-recent-title" data-i18n="text.Recent dictations">Recent dictations</h2>
+          <a class="home-link" href="#library/history" data-i18n="nav.library">Library</a>
+        </div>
+        <ul class="home-recent-list" id="home-recent-list"></ul>
+        <p class="home-recent-empty" id="home-recent-empty" data-i18n="home.nothing">Nothing yet</p>
+      </section>
+
+      <div class="home-prompt">
         <span data-i18n="home.hold">Hold</span>
         <kbd id="status-shortcut" aria-label="Dictation shortcut" data-i18n-aria-label="home.shortcutLabel">Ctrl+Alt+D</kbd>
         <span data-i18n="home.andSpeak">and speak.</span>
-      </p>
+      </div>
       <p class="home-hint" data-i18n="home.hint">Let go, and the words land at the cursor, in any program.</p>
+
       <div class="home-drop" id="home-drop">
         <input id="home-drop-file" type="file" accept="audio/*,video/*" hidden data-i18n-aria-label="home.dropChoose" aria-label="Write down a recording">
         <button class="home-drop-choose" id="home-drop-choose" type="button" data-i18n="home.dropChoose">Write down a recording</button>
@@ -358,20 +341,13 @@ try {
           </div>
         </div>
       </div>
-      <section class="home-recent" id="home-recent" aria-labelledby="home-recent-title">
-        <div class="home-recent-head">
-          <h2 class="home-label" id="home-recent-title" data-i18n="text.Recent dictations">Recent dictations</h2>
-          <a class="home-link" href="#library/history" data-i18n="nav.library">Library</a>
-        </div>
-        <ul class="home-recent-list" id="home-recent-list"></ul>
-        <p class="home-recent-empty" id="home-recent-empty" data-i18n="home.nothing">Nothing yet</p>
-      </section>
+
       <p class="home-undo"><kbd id="status-undo-shortcut">Ctrl+Alt+Z</kbd><span data-i18n="text.Undo shortcut">Undo shortcut</span></p>
       <p class="stage-sub"><span id="status-languages" data-i18n="text.Portuguese to English">Portuguese to English</span><span class="stage-sep" aria-hidden="true">·</span><span id="status-mode">translating</span></p>
     </div>
 
-    <div class="home-column">
-    <section class="home-setup" id="home-setup" aria-labelledby="home-setup-title" hidden>
+    <aside class="home-column" aria-label="Ready to use">
+      <section class="home-setup" id="home-setup" aria-labelledby="home-setup-title" hidden>
       <div class="home-recent-head">
         <h2 class="home-label" id="home-setup-title" data-i18n="home.setup.title">Get set up</h2>
         <button class="swap" id="home-setup-hide" type="button" data-i18n="home.setup.hide">Dismiss</button>
@@ -398,16 +374,9 @@ try {
       <span class="home-meeting-text" id="home-meeting-text"></span>
       <span class="home-meeting-go" data-i18n="text.Open">Open</span>
     </a>
-      <section class="home-panel home-jump" aria-labelledby="home-jump-title">
-        <h2 class="home-label" id="home-jump-title" data-i18n="nav.sections">Sections</h2>
-        <a class="home-jump-link" href="#meetings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.2" cy="8.6" r="3"/><path d="M3.8 19c0-2.9 2.4-4.7 5.4-4.7s5.4 1.8 5.4 4.7"/><path d="M16 6.4a3 3 0 0 1 0 5.8"/><path d="M17.9 14.6c1.8.6 3 2 3 4.4"/></svg><span data-i18n="nav.meetings">Meetings</span><span class="home-jump-count" id="home-jump-meetings"></span></a>
-        <a class="home-jump-link" href="#voice-studio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.6" width="5.6" height="10.2" rx="2.8"/><path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.6V20.4"/><path d="M8.6 20.4h6.8"/></svg><span data-i18n="nav.voice">Voice</span></a>
-        <a class="home-jump-link" href="#library/history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h9"/><path d="M17 17.5h3"/></svg><span data-i18n="nav.library">Library</span></a>
-        <a class="home-jump-link" href="#insights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 20h18.4"/><path d="M6.6 20v-6.2"/><path d="M12 20V7.4"/><path d="M17.4 20v-9.6"/></svg><span data-i18n="nav.insights">Insights</span></a>
-      </section>
 
-    <div class="home-grid">
-      <section class="home-panel" aria-labelledby="home-ready-title">
+      <div class="home-grid">
+        <section class="home-panel" aria-labelledby="home-ready-title">
         <h2 class="home-label" id="home-ready-title" data-i18n="home.readiness">Readiness</h2>
         <dl class="home-ready">
           <div class="home-ready-item"><dt class="home-ready-label" data-i18n="home.engine">Engine</dt><dd id="home-engine" data-i18n="text.starting">starting</dd></div>
@@ -419,44 +388,67 @@ try {
           <p class="home-mic-note" id="home-mic-note" aria-live="polite" data-i18n="gate.microphone.idle">Say hello. The bar moves when the microphone hears you.</p>
           <button class="swap home-mic-check-button" id="home-mic-check" type="button" data-i18n="gate.microphone.check">Check it now</button>
         </div>
-      </section>
-    </div>
-    </div>
+      </div>
+        </aside>
     </div>
 
+    <p class="home-more">
+      <a href="#voice-studio/voices">Voice Studio</a>
+      <span aria-hidden="true">·</span>
+      <a href="#voice-library/engines">Voice Library</a>
+      <span aria-hidden="true">·</span>
+      <a href="#audio-media">Audio &amp; Media</a>
+    </p>
   </section>
 
   <section class="page dictation" id="dictation" aria-labelledby="dictation-title">
-    <header class="page-head page-head-art">
+    <header class="page-head">
       <div>
         <p class="page-kicker">Dictation</p>
-        <h1 id="dictation-title">Speak naturally. Parlo writes for you.</h1>
-        <p class="page-lede">Your words appear where the cursor is, in any program, and your voice never leaves this computer.</p>
+        <h1 id="dictation-title">Speak, and it is written.</h1>
+        <p class="page-lede">Dictate here to try it, or hold the shortcut in any program.</p>
       </div>
-      <span class="art art-large" data-art="dictation" aria-hidden="true"></span>
     </header>
 
-    <div class="dictation-stage">
-      <div class="dictation-key">
-        <kbd id="dictation-shortcut">Ctrl+Alt+D</kbd>
-        <p>Hold to speak at once. Tap to open the bar and choose.</p>
+    <div class="try">
+      <div class="try-main">
+        <div class="try-card">
+          <label class="visually-hidden" for="try-text" data-i18n="text.Your dictation">Your dictation</label>
+          <textarea class="try-text" id="try-text" rows="8" spellcheck="false" placeholder="Press Start dictating, then speak. The words land here."></textarea>
+          <div class="try-bar">
+            <div class="try-bars" id="try-bars" data-live="false" aria-hidden="true"></div>
+            <span class="try-state" id="try-state" aria-live="polite">Ready</span>
+          </div>
+        </div>
+        <div class="try-foot">
+          <span class="try-count" id="try-count">0 words</span>
+          <div class="try-actions">
+            <button class="swap" id="try-copy" type="button">Copy</button>
+            <button class="swap" id="try-clear" type="button">Clear</button>
+            <button class="install" id="try-start" type="button" aria-keyshortcuts="Control+Alt+D">Start dictating</button>
+          </div>
+        </div>
+        <p class="try-note" id="try-note" aria-live="polite"></p>
       </div>
-      <ul class="dictation-states">
-        <li><strong>Ready</strong><span>A tap opens the bar, holding starts the microphone at once.</span></li>
-        <li><strong>Listening</strong><span>The bar pulses, the words appear as you speak, and Escape cancels.</span></li>
-        <li><strong>Written</strong><span>The sentence lands at the cursor, and Ctrl+Alt+Z takes it back.</span></li>
-        <li><strong>If the window moved</strong><span>The text goes to the clipboard and the bar says so.</span></li>
-      </ul>
-      <div class="dictation-links">
-        <a class="install" href="#settings/dictation">Dictation settings</a>
-        <a class="swap" href="#settings/microphone">Test the microphone</a>
-        <a class="swap" href="#library/history">Recent dictations</a>
-      </div>
+
+      <aside class="inspector" aria-label="Dictation setup">
+        <h2 class="inspector-title">Setup</h2>
+        <dl>
+          <div class="inspector-row"><dt>Model</dt><dd id="try-model" data-i18n="text.checking">checking</dd></div>
+          <div class="inspector-row"><dt>Languages</dt><dd id="try-languages">—</dd></div>
+          <div class="inspector-row"><dt>Shortcut</dt><dd id="try-shortcut">Ctrl+Alt+D</dd></div>
+          <div class="inspector-row"><dt>Undo</dt><dd id="try-undo">Ctrl+Alt+Z</dd></div>
+        </dl>
+        <div class="inspector-links">
+          <a class="home-link" href="#settings/dictation" data-i18n="nav.dictationSettings">Dictation settings</a>
+          <a class="home-link" href="#settings/microphone" data-i18n="gate.microphone.check">Check it now</a>
+          <a class="home-link" href="#library/history" data-i18n="text.Recent dictations">Recent dictations</a>
+        </div>
+      </aside>
     </div>
 
     <section class="page-block">
       <h2>Without holding a key</h2>
-      <p class="page-lede">Three shortcuts live beside each other, and all of them can be changed in Settings.</p>
       <ul class="shortcut-list">
         <li><kbd>Ctrl+Alt+Shift+D</kbd><span>Hands free: keeps listening until you stop it.</span></li>
         <li><kbd>Ctrl+Alt+C</kbd><span>Captions: a slim bar over a call or a video.</span></li>
@@ -466,34 +458,49 @@ try {
   </section>
 
   <section class="page audio-media" id="audio-media" aria-labelledby="audio-media-title">
-    <header class="page-head page-head-art">
+    <header class="page-head">
       <div>
         <p class="page-kicker">Audio &amp; Media</p>
-        <h1 id="audio-media-title">Recordings, dubbing and narration.</h1>
-        <p class="page-lede">Everything is processed on this machine, with the files you already have.</p>
+        <h1 id="audio-media-title">Files in, voice out.</h1>
+        <p class="page-lede">Dub, batch, narrate or transcribe a recording you already have.</p>
       </div>
-      <span class="art art-large" data-art="dub" aria-hidden="true"></span>
     </header>
 
-    <div class="media-grid">
-      <a class="media-card" href="#library/files"><span class="art" data-art="dub" aria-hidden="true"></span><strong>Dub a file</strong><span>A video or an audio file in the other language, with subtitles.</span></a>
-      <a class="media-card" href="#library/batch"><span class="art" data-art="downloads" aria-hidden="true"></span><strong>Batch</strong><span>Several files at once, each with its own state.</span></a>
-      <a class="media-card" href="#library/stories"><span class="art" data-art="stories" aria-hidden="true"></span><strong>Stories</strong><span>A document or a book, narrated chapter by chapter.</span></a>
-      <a class="media-card" href="#library/history"><span class="art" data-art="library" aria-hidden="true"></span><strong>Transcripts</strong><span>Everything Parlo heard and wrote, kept in the Library.</span></a>
-    </div>
+    <ul class="media-list">
+      <li><a class="media-row" href="#library/files">
+        <span class="media-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.6"/><path d="M8 5.4v13.2M16 5.4v13.2"/><path d="M3.4 9.4h4.6M3.4 14.6h4.6M16 9.4h4.6M16 14.6h4.6"/></svg></span>
+        <span class="media-row-text"><strong>Dub a file</strong><span>A video or an audio file in the other language, with subtitles.</span></span>
+        <span class="media-row-go">→</span>
+      </a></li>
+      <li><a class="media-row" href="#library/batch">
+        <span class="media-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.2h16v11.6a1.6 1.6 0 0 1-1.6 1.6H5.6A1.6 1.6 0 0 1 4 18.8z"/><path d="M8.2 3.6h11.2"/><path d="M8.2 13h7.6M8.2 16.4h4.6"/></svg></span>
+        <span class="media-row-text"><strong>Batch</strong><span>Several files at once, each with its own state.</span></span>
+        <span class="media-row-go">→</span>
+      </a></li>
+      <li><a class="media-row" href="#library/stories">
+        <span class="media-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 5.4A1.6 1.6 0 0 1 6 3.8h4.4A2.2 2.2 0 0 1 12.6 6v14a2 2 0 0 0-2-2H4.4z"/><path d="M19.6 5.4A1.6 1.6 0 0 0 18 3.8h-4.4A2.2 2.2 0 0 0 11.4 6v14a2 2 0 0 1 2-2h6.2z"/></svg></span>
+        <span class="media-row-text"><strong>Stories</strong><span>A document or a book, narrated chapter by chapter.</span></span>
+        <span class="media-row-go">→</span>
+      </a></li>
+      <li><a class="media-row" href="#library/history">
+        <span class="media-row-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h9M17 17.5h3"/></svg></span>
+        <span class="media-row-text"><strong>Transcribe a recording</strong><span>Everything Parlo heard and wrote, kept in the Library.</span></span>
+        <span class="media-row-go">→</span>
+      </a></li>
+    </ul>
 
     <section class="page-block">
       <h2>Before a dub starts</h2>
       <ul class="check-list">
-        <li><kbd>ffmpeg</kbd> and <kbd>ffprobe</kbd> on the PATH.</li>
-        <li>The translation models for the pair, in Settings &rsaquo; Models.</li>
-        <li>The original audio can stay under the new voice.</li>
+        <li><kbd>ffmpeg</kbd><span>and ffprobe on the PATH.</span></li>
+        <li><kbd>Models</kbd><span>The translation models for the pair, in Settings, Models.</span></li>
+        <li><kbd>Audio</kbd><span>The original can stay under the new voice.</span></li>
       </ul>
       <p class="page-lede">Long files take minutes. The panel keeps counting while it works, and the finished media and its .srt download from the same page.</p>
     </section>
   </section>
 
-  <section class="page" id="insights" aria-labelledby="insights-title">
+<section class="page" id="insights" aria-labelledby="insights-title">
     <header class="page-head">
       <p class="page-kicker" data-i18n="insights.kicker">Your words</p>
       <h1 id="insights-title" data-i18n="insights.title">What you have dictated</h1>
@@ -2410,7 +2417,6 @@ try {
   </div>
 </dialog>
 <script src="/onboarding.js"></script>
-<script src="/illustrations.js"></script>
 <script src="/languages.js"></script>
 <script src="/routes.js"></script>
 <script src="/app.js"></script>

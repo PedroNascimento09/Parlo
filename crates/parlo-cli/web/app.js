@@ -1820,6 +1820,11 @@ function describeHomeModels(state) {
     homeModel.textContent = recogniser
       ? recogniser.name || recogniser.id
       : t("common.notInstalled", "not installed");
+    const dictationModel = document.getElementById("try-model");
+    if (dictationModel) {
+      dictationModel.textContent = homeModel.textContent;
+      dictationModel.dataset.filled = "true";
+    }
   }
 }
 
@@ -12716,3 +12721,329 @@ const paletteButton = document.getElementById("palette-open");
 if (paletteButton) {
   paletteButton.addEventListener("click", () => openPalette());
 }
+
+const tryText = document.getElementById("try-text");
+const tryStart = document.getElementById("try-start");
+const tryCopy = document.getElementById("try-copy");
+const tryClear = document.getElementById("try-clear");
+const tryState = document.getElementById("try-state");
+const tryCount = document.getElementById("try-count");
+const tryNote = document.getElementById("try-note");
+const tryBarsBox = document.getElementById("try-bars");
+const tryModel = document.getElementById("try-model");
+const tryLanguages = document.getElementById("try-languages");
+const tryShortcut = document.getElementById("try-shortcut");
+const tryUndo = document.getElementById("try-undo");
+const TRY_BARS = 40;
+let tryRecording = null;
+let tryLevels = null;
+
+if (tryBarsBox) {
+  const bars = [];
+  for (let index = 0; index < TRY_BARS; index += 1) {
+    const bar = document.createElement("span");
+    bar.style.height = "12%";
+    bars.push(bar);
+  }
+  tryBarsBox.replaceChildren(...bars);
+}
+
+function tryWords() {
+  const text = tryText ? tryText.value.trim() : "";
+  if (!text) {
+    return 0;
+  }
+  return text.split(/\s+/).length;
+}
+
+function paintTryCount() {
+  if (!tryCount) {
+    return;
+  }
+  const words = tryWords();
+  tryCount.textContent = words === 0 ? "0 words" : words + (words === 1 ? " word" : " words");
+}
+
+function paintTryBars(levels) {
+  if (!tryBarsBox) {
+    return;
+  }
+  const bars = tryBarsBox.children;
+  for (let index = 0; index < bars.length; index += 1) {
+    const level = levels ? levels[index % levels.length] : 0.12;
+    bars[index].style.height = Math.round(Math.max(0.12, Math.min(1, level)) * 100) + "%";
+  }
+}
+
+function paintTryState(label, live) {
+  if (tryState) {
+    tryState.textContent = label;
+  }
+  if (tryBarsBox) {
+    tryBarsBox.dataset.live = live ? "true" : "false";
+  }
+}
+
+function paintDictationPage() {
+  if (tryLanguages) {
+    const languages = document.getElementById("status-languages");
+    tryLanguages.textContent = languages ? languages.textContent : "—";
+  }
+  if (tryShortcut) {
+    const shortcut = document.getElementById("status-shortcut");
+    if (shortcut) {
+      tryShortcut.textContent = shortcut.textContent;
+    }
+  }
+  if (tryUndo) {
+    const undo = document.getElementById("status-undo-shortcut");
+    if (undo) {
+      tryUndo.textContent = undo.textContent;
+    }
+  }
+  if (tryModel && homeModel && tryModel.dataset.filled !== "true") {
+    tryModel.textContent = homeModel.textContent;
+  }
+  paintTryCount();
+}
+
+async function startTryDictation() {
+  if (tryRecording || !tryStart) {
+    return;
+  }
+  tryStart.disabled = true;
+  if (tryNote) {
+    tryNote.textContent = t("gate.dictate.waiting", "Waiting for the microphone…");
+  }
+  try {
+    const stream = await requestMicrophone({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+    });
+    const Context = window.AudioContext || window.webkitAudioContext;
+    const context = new Context();
+    const source = context.createMediaStreamSource(stream);
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 1024;
+    source.connect(analyser);
+    const processor = context.createScriptProcessor(4096, 1, 1);
+    const sink = context.createGain();
+    sink.gain.value = 0;
+    const chunks = [];
+    processor.onaudioprocess = (event) => {
+      const block = event.inputBuffer.getChannelData(0);
+      const copy = new Float32Array(block.length);
+      copy.set(block);
+      chunks.push(copy);
+    };
+    source.connect(processor);
+    processor.connect(sink);
+    sink.connect(context.destination);
+    if (context.state === "suspended") {
+      await context.resume();
+    }
+    tryLevels = new Float32Array(analyser.frequencyBinCount);
+    const started = Date.now();
+    tryRecording = {
+      stream,
+      context,
+      source,
+      processor,
+      sink,
+      analyser,
+      chunks,
+      started,
+      timer: null,
+    };
+    const draw = () => {
+      if (!tryRecording) {
+        return;
+      }
+      tryRecording.analyser.getByteFrequencyData(tryLevels);
+      const groups = [];
+      const step = Math.max(1, Math.floor(tryLevels.length / TRY_BARS));
+      for (let index = 0; index < TRY_BARS; index += 1) {
+        let total = 0;
+        for (let at = 0; at < step; at += 1) {
+          total += tryLevels[index * step + at] || 0;
+        }
+        groups.push(total / step / 180);
+      }
+      paintTryBars(groups);
+      const seconds = Math.floor((Date.now() - tryRecording.started) / 1000);
+      paintTryState("Listening " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"), true);
+      tryRecording.timer = requestAnimationFrame(draw);
+    };
+    tryRecording.timer = requestAnimationFrame(draw);
+    tryStart.disabled = false;
+    tryStart.textContent = "Stop and write";
+    if (tryNote) {
+      tryNote.textContent = "Speak. Press Stop and write when you finish.";
+    }
+    tryStart.focus();
+  } catch (failure) {
+    paintTryState("Ready", false);
+    paintTryBars(null);
+    tryStart.disabled = false;
+    if (tryNote) {
+      tryNote.textContent = describeMicrophoneError(failure);
+    }
+  }
+}
+
+async function finishTryDictation() {
+  if (!tryRecording) {
+    return;
+  }
+  const captured = tryRecording;
+  tryRecording = null;
+  if (captured.timer) {
+    cancelAnimationFrame(captured.timer);
+  }
+  captured.processor.onaudioprocess = null;
+  captured.processor.disconnect();
+  captured.source.disconnect();
+  captured.sink.disconnect();
+  captured.stream.getTracks().forEach((track) => track.stop());
+  const rate = captured.context.sampleRate;
+  await captured.context.close().catch(() => {});
+  if (tryStart) {
+    tryStart.textContent = "Start dictating";
+  }
+  paintTryState("Writing", false);
+  paintTryBars(null);
+  const length = captured.chunks.reduce((total, chunk) => total + chunk.length, 0);
+  const seconds = (Date.now() - captured.started) / 1000;
+  if (seconds < 0.6 || length < rate * 0.4) {
+    paintTryState("Ready", false);
+    if (tryNote) {
+      tryNote.textContent = "That was too short. Press Start dictating and say a full sentence.";
+    }
+    if (tryStart) {
+      tryStart.disabled = false;
+    }
+    return;
+  }
+  const merged = new Float32Array(length);
+  let offset = 0;
+  for (const chunk of captured.chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.length;
+  }
+  try {
+    const wav = encodeWav(downsample(merged, rate, TARGET_RATE), TARGET_RATE);
+    const response = await fetch("/dictate", {
+      method: "POST",
+      headers: { "Content-Type": "audio/wav", Authorization: "Bearer " + token },
+      body: wav,
+    });
+    const detail = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(detail.error || "Parlo did not answer. Check that Parlo is still running and try again.");
+    }
+    const text = ((detail.translation || "").trim() || (detail.text || "").trim());
+    if (!text) {
+      paintTryState("Ready", false);
+      if (tryNote) {
+        tryNote.textContent = "Nothing was heard. Move closer to the microphone and try again.";
+      }
+      return;
+    }
+    if (tryText) {
+      const written = tryText.value.trim();
+      tryText.value = written ? written + " " + text : text;
+      paintTryCount();
+    }
+    paintTryState("Written", false);
+    if (tryNote) {
+      tryNote.textContent = "Written. Select it, or copy it wherever you need it.";
+    }
+  } catch (failure) {
+    paintTryState("Ready", false);
+    if (tryNote) {
+      tryNote.textContent = failure.message || "Parlo did not answer. Check that Parlo is still running and try again.";
+    }
+  } finally {
+    if (tryStart) {
+      tryStart.disabled = false;
+    }
+  }
+}
+
+function stopTryDictation() {
+  if (!tryRecording) {
+    return;
+  }
+  tryRecording.stream.getTracks().forEach((track) => track.stop());
+  if (tryRecording.timer) {
+    cancelAnimationFrame(tryRecording.timer);
+  }
+  tryRecording.processor.onaudioprocess = null;
+  tryRecording.processor.disconnect();
+  tryRecording.source.disconnect();
+  tryRecording.sink.disconnect();
+  tryRecording.context.close().catch(() => {});
+  tryRecording = null;
+  paintTryState("Ready", false);
+  paintTryBars(null);
+  if (tryStart) {
+    tryStart.textContent = "Start dictating";
+    tryStart.disabled = false;
+  }
+}
+
+if (tryStart) {
+  tryStart.addEventListener("click", () => {
+    if (tryRecording) {
+      finishTryDictation();
+    } else {
+      startTryDictation();
+    }
+  });
+}
+
+if (tryText) {
+  tryText.addEventListener("input", paintTryCount);
+}
+
+if (tryCopy) {
+  tryCopy.addEventListener("click", async () => {
+    const text = tryText ? tryText.value.trim() : "";
+    if (!text) {
+      return;
+    }
+    const copied = await copyGateText(text);
+    if (tryNote) {
+      tryNote.textContent = copied
+        ? "Copied."
+        : "Copy was refused by the browser. Select the text and copy it by hand.";
+    }
+  });
+}
+
+if (tryClear) {
+  tryClear.addEventListener("click", () => {
+    if (tryText) {
+      tryText.value = "";
+      paintTryCount();
+      tryText.focus();
+    }
+  });
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || !tryRecording) {
+    return;
+  }
+  event.preventDefault();
+  stopTryDictation();
+});
+
+window.addEventListener("hashchange", () => {
+  if (ParloRoutes.parseHash(location.hash).route === "dictation") {
+    paintDictationPage();
+  } else {
+    stopTryDictation();
+  }
+});
+
+paintDictationPage();
