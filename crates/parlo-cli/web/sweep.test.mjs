@@ -12,11 +12,13 @@ const app = readFileSync(join(here, "app.js"), "utf8").replace(/\r\n/g, "\n");
 const css = readFileSync(join(here, "app.css"), "utf8").replace(/\r\n/g, "\n");
 const routes = require("./routes.js");
 
+const SECTION_IDS = { "voice-studio": "voice", "voice-library": "voices" };
 const SECTIONED_ROUTES = routes.ROUTES.filter((route) => route !== "home");
 
 test("every route and settings leaf has a section of its own", () => {
   for (const route of SECTIONED_ROUTES) {
-    assert.ok(index.includes(`id="${route}"`), `#${route} has no section`);
+    const id = SECTION_IDS[route] || route;
+    assert.ok(index.includes(`id="${id}"`), `#${route} has no section`);
   }
   for (const [tab, leaves] of Object.entries(routes.SETTINGS_LEAVES)) {
     const named = Array.isArray(leaves)

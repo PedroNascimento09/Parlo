@@ -68,8 +68,8 @@ test("the sub menu lists the four pages and the rail files them under adjust", (
   }
   assert.ok(app.includes('api: ["nav.api", "API"]'), "the section has no title");
   assert.ok(
-    app.includes('["adjust", "Adjust", ["api", "settings"]]'),
-    "api is filed outside adjust",
+    app.includes('["developer", "Developer", ["api"]]'),
+    "api is filed outside developer",
   );
 });
 

@@ -18,14 +18,18 @@ test("a leaf deep link keeps both levels", () => {
   assert.equal(settings.settingsLeaf, "library");
   assert.equal(settings.canonical, "settings/models/library");
 
-  const voice = routes.parseHash("#voice/compare");
-  assert.equal(voice.route, "voice");
+  const voice = routes.parseHash("#voice-studio/compare");
+  assert.equal(voice.route, "voice-studio");
   assert.equal(voice.voiceLeaf, "compare");
-  assert.equal(voice.canonical, "voice/compare");
+  assert.equal(voice.canonical, "voice-studio/compare");
 
   const legacy = routes.parseHash("#library/voice/packs");
-  assert.equal(legacy.route, "voice");
-  assert.equal(legacy.canonical, "voice/packs");
+  assert.equal(legacy.route, "voice-studio");
+  assert.equal(legacy.canonical, "voice-studio/packs");
+
+  const old = routes.parseHash("#voice/compare");
+  assert.equal(old.route, "voice-studio");
+  assert.equal(old.canonical, "voice-studio/compare");
 });
 
 test("the old dubbing link opens the dubbing tab", () => {

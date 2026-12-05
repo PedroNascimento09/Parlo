@@ -7840,6 +7840,8 @@ const ROUTES = {
     "welcome",
     "status-list",
   ],
+  dictation: ["dictation"],
+  "audio-media": ["audio-media"],
   meetings: ["meetings"],
   live: ["live", "live-translate", "live-mic", "live-captions"],
   activity: [
@@ -7850,10 +7852,10 @@ const ROUTES = {
     "activity-errors",
   ],
   library: ["library", "library-tabs", "dub", "batch", "stories", "history"],
-  voice: ["voice"],
+  "voice-studio": ["voice"],
   insights: ["insights"],
   api: ["api", "api-endpoints", "api-tokens", "api-requests", "api-diagnostics"],
-  voices: [
+  "voice-library": [
     "voices",
     "voices-engines",
     "voices-presets",
@@ -7916,11 +7918,11 @@ if (subnavLinks.length && "IntersectionObserver" in window) {
 let currentRoute = "home";
 
 const NAV_TREE = {
-  voices: [
-    { hash: "voices/engines", label: ["voices.engines", "Engines"] },
-    { hash: "voices/presets", label: ["voices.presets", "Voices"] },
-    { hash: "voices/synthesize", label: ["voices.synthesize", "Synthesise"] },
-    { hash: "voices/history", label: ["voices.history", "History"] },
+  "voice-library": [
+    { hash: "voice-library/engines", label: ["voices.engines", "Engines"] },
+    { hash: "voice-library/presets", label: ["voices.presets", "Voices"] },
+    { hash: "voice-library/synthesize", label: ["voices.synthesize", "Synthesise"] },
+    { hash: "voice-library/history", label: ["voices.history", "History"] },
   ],
   api: [
     { hash: "api/endpoints", label: ["api.endpoints", "Endpoints"] },
@@ -7945,17 +7947,17 @@ const NAV_TREE = {
     { hash: "library/batch", gap: true, label: ["library.tabs.batch", "Batch"] },
     { hash: "library/stories", label: ["library.tabs.stories", "Stories"] },
   ],
-  voice: [
+  "voice-studio": [
     {
-      hash: "voice",
+      hash: "voice-studio",
       label: ["nav.voice", "Voice"],
       children: [
-        { hash: "voice/voices", label: ["studio.profiles", "Your voices"] },
-        { hash: "voice/clone", label: ["studio.clone", "Cloning"] },
-        { hash: "voice/design", label: ["studio.designTab", "Design a voice"] },
-        { hash: "voice/compare", gap: true, label: ["studio.compare", "Compare voices"] },
-        { hash: "voice/packs", label: ["studio.packs", "Voice packs"] },
-        { hash: "voice/pronounce", label: ["studio.pronounce", "Pronunciation"] },
+        { hash: "voice-studio/voices", label: ["studio.profiles", "Your voices"] },
+        { hash: "voice-studio/clone", label: ["studio.clone", "Cloning"] },
+        { hash: "voice-studio/design", label: ["studio.designTab", "Design a voice"] },
+        { hash: "voice-studio/compare", gap: true, label: ["studio.compare", "Compare voices"] },
+        { hash: "voice-studio/packs", label: ["studio.packs", "Voice packs"] },
+        { hash: "voice-studio/pronounce", label: ["studio.pronounce", "Pronunciation"] },
       ],
     },
   ],
@@ -8119,8 +8121,10 @@ const NAV_TITLES = {
   live: ["nav.live", "Live"],
   activity: ["nav.activity", "Activity"],
   api: ["nav.api", "API"],
-  voices: ["nav.voices", "Voices"],
-  voice: ["nav.voice", "Voice"],
+  "voice-library": ["nav.voices", "Voice Library"],
+  "voice-studio": ["nav.voice", "Voice Studio"],
+  dictation: ["nav.dictation", "Dictation"],
+  "audio-media": ["nav.audioMedia", "Audio & Media"],
   library: ["nav.library", "Library"],
   insights: ["nav.insights", "Insights"],
   settings: ["nav.settings", "Settings"],
@@ -8128,10 +8132,12 @@ const NAV_TITLES = {
 
 /* The four groups the rail is read in, filed before the router uses them. */
 const RAIL_GROUPS = [
-  ["listen", "Listen", ["home", "meetings", "live"]],
-  ["create", "Create", ["voice", "voices"]],
-  ["review", "Review", ["library", "activity", "insights"]],
-  ["adjust", "Adjust", ["api", "settings"]],
+  ["workspace", "Workspace", ["home", "dictation", "live"]],
+  ["create", "Create", ["voice-studio", "voice-library", "audio-media"]],
+  ["organize", "Organize", ["meetings", "library", "activity"]],
+  ["insights", "Insights", ["insights"]],
+  ["developer", "Developer", ["api"]],
+  ["preferences", "Preferences", ["settings"]],
 ];
 
 function groupOfRoute(route) {
@@ -8263,7 +8269,7 @@ function showRoute(name) {
   showApiTab(apiTab);
   showVoicesTab(voicesTab);
   showSettingsTab(settingsTab, settingsLeaf);
-  if (route === "voice" && studioReady) {
+  if (route === "voice-studio" && studioReady) {
     showStudioTab(voiceLeaf || "voices");
   }
   renderNavSub();
@@ -8448,15 +8454,15 @@ document.addEventListener("keydown", (event) => {
 });
 
 const ROUTE_KEYS = {
-  0: "voices",
+  0: "voice-library",
   1: "home",
-  2: "meetings",
+  2: "dictation",
   3: "live",
-  4: "voice",
-  5: "library",
-  6: "activity",
-  7: "insights",
-  8: "api",
+  4: "voice-studio",
+  5: "audio-media",
+  6: "meetings",
+  7: "library",
+  8: "activity",
   9: "settings",
 };
 
@@ -9251,7 +9257,7 @@ const designDownload = document.getElementById("design-download");
 
 const studioTabs = Array.from(document.querySelectorAll("[data-studio-tab]"));
 studioReady = true;
-if (currentRoute === "voice" && voiceLeaf) {
+if (currentRoute === "voice-studio" && voiceLeaf) {
   showStudioTab(voiceLeaf);
 }
 
@@ -9317,7 +9323,7 @@ for (const tab of studioTabs) {
   });
 }
 
-if (studioTabs.length && !(currentRoute === "voice" && voiceLeaf)) {
+if (studioTabs.length && !(currentRoute === "voice-studio" && voiceLeaf)) {
   showStudioTab("voices");
 }
 
@@ -12700,6 +12706,11 @@ document.addEventListener("keydown", (event) => {
     }
   }
 });
+
+const homePalette = document.getElementById("home-palette");
+if (homePalette) {
+  homePalette.addEventListener("click", () => openPalette());
+}
 
 const paletteButton = document.getElementById("palette-open");
 if (paletteButton) {

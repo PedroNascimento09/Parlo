@@ -7,11 +7,13 @@
 })(typeof globalThis === "object" ? globalThis : this, function () {
   const ROUTES = [
     "home",
-    "meetings",
+    "dictation",
     "live",
+    "voice-studio",
+    "voice-library",
+    "audio-media",
+    "meetings",
     "library",
-    "voice",
-    "voices",
     "activity",
     "insights",
     "api",
@@ -22,6 +24,7 @@
   const ACTIVITY_TABS = ["downloads", "jobs", "sessions", "errors"];
   const API_TABS = ["endpoints", "tokens", "requests", "diagnostics"];
   const VOICES_TABS = ["engines", "presets", "synthesize", "history"];
+  const STUDIO_TABS = ["voices", "clone", "design", "compare", "packs", "pronounce"];
   const SETTINGS_TABS = [
     "dictation",
     "languages",
@@ -33,7 +36,6 @@
     "you",
     "advanced",
   ];
-  const STUDIO_TABS = ["voices", "clone", "design", "compare", "packs", "pronounce"];
   const LIBRARY_LEAVES = {};
   const VOICE_LEAVES = STUDIO_TABS;
   const SETTINGS_LEAVES = {
@@ -41,12 +43,19 @@
     models: ["installed", "library"],
     advanced: ["beta", "updates", "cleanup", "provider", "privacy", "logs", "about"],
   };
-  const ALIASES = { "library/meetings": "meetings", "library/dub": "library/files" };
+  const ALIASES = {
+    voice: "voice-studio",
+    voices: "voice-library",
+    "library/meetings": "meetings",
+    "library/dub": "library/files",
+  };
 
   function parseHash(hash) {
     let raw = String(hash || "#home").replace(/^#/, "");
     raw = raw.replace(/^library\/voice(?=\/|$)/, "voice");
     raw = ALIASES[raw] || raw;
+    raw = raw.replace(/^voice(?=\/|$)/, "voice-studio");
+    raw = raw.replace(/^voices(?=\/|$)/, "voice-library");
     const parts = raw.split("/");
     const name = parts[0] || "home";
     const route = ROUTES.includes(name) ? name : "home";
@@ -58,14 +67,14 @@
     const settingsTab =
       route === "settings" && SETTINGS_TABS.includes(tab) ? tab : "dictation";
     const libraryLeaf = route === "library" ? leaves(LIBRARY_LEAVES, libraryTab) : "";
-    const voiceLeaf = route === "voice" && STUDIO_TABS.includes(tab) ? tab : "";
+    const voiceLeaf = route === "voice-studio" && STUDIO_TABS.includes(tab) ? tab : "";
     const settingsLeaf = route === "settings" ? leaves(SETTINGS_LEAVES, settingsTab) : "";
     const liveTab = route === "live" && LIVE_TABS.includes(tab) ? tab : "translate";
     const activityTab =
       route === "activity" && ACTIVITY_TABS.includes(tab) ? tab : "downloads";
     const apiTab = route === "api" && API_TABS.includes(tab) ? tab : "endpoints";
     const voicesTab =
-      route === "voices" && VOICES_TABS.includes(tab) ? tab : "engines";
+      route === "voice-library" && VOICES_TABS.includes(tab) ? tab : "engines";
     let canonical = route;
     if (route === "live") {
       canonical = "live/" + liveTab;
@@ -73,10 +82,10 @@
       canonical = "activity/" + activityTab;
     } else if (route === "api") {
       canonical = "api/" + apiTab;
-    } else if (route === "voices") {
-      canonical = "voices/" + voicesTab;
-    } else if (route === "voice") {
-      canonical = "voice" + (voiceLeaf ? "/" + voiceLeaf : "");
+    } else if (route === "voice-library") {
+      canonical = "voice-library/" + voicesTab;
+    } else if (route === "voice-studio") {
+      canonical = "voice-studio" + (voiceLeaf ? "/" + voiceLeaf : "");
     } else if (route === "library") {
       canonical = "library/" + libraryTab + (libraryLeaf ? "/" + libraryLeaf : "");
     } else if (route === "settings") {

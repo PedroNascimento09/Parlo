@@ -74,8 +74,8 @@ test("declining the licence cancels the feature and says what stays available", 
 });
 
 test("the home page says what the app does and links every card somewhere real", () => {
-  const cards = [...index.matchAll(/class="home-card" href="#([^"]+)"/g)].map((hit) => hit[1]);
-  assert.ok(cards.length >= 8, `only ${cards.length} capability cards`);
+  const cards = [...index.matchAll(/class="action-card"[^>]*href="#([^"]+)"/g)].map((hit) => hit[1]);
+  assert.equal(cards.length, 4, `only ${cards.length} primary cards`);
   for (const href of cards) {
     const [route, leaf] = href.split("/");
     assert.ok(routes.includes(`"${route}"`), `the card points at #${href}, which no route reads`);

@@ -67,8 +67,8 @@ test("the sub menu lists the four pages and the rail files them under review", (
   }
   assert.ok(app.includes('activity: ["nav.activity", "Activity"]'), "the section has no title");
   assert.ok(
-    app.includes('["review", "Review", ["library", "activity", "insights"]]'),
-    "activity is filed outside review",
+    app.includes('["organize", "Organize", ["meetings", "library", "activity"]]'),
+    "activity is filed outside organize",
   );
 });
 

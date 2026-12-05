@@ -58,7 +58,7 @@ test("the sub menu lists the three pages under their own hashes", () => {
     assert.ok(tree.includes(`live/${tab}`), `${tab} has no sub menu entry`);
   }
   assert.ok(app.includes('live: ["nav.live", "Live"]'), "the section has no title");
-  assert.ok(app.includes('["listen", "Listen", ["home", "meetings", "live"]]'));
+  assert.ok(app.includes('["workspace", "Workspace", ["home", "dictation", "live"]]'));
 });
 
 test("every sub page is a section with the controls it claims", () => {

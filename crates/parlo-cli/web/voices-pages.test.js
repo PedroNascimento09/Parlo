@@ -54,29 +54,29 @@ const subPages = {
 };
 
 test("the rail carries the voices section and the router knows its four pages", () => {
-  assert.ok(index.includes('href="#voices"'), "the rail has no voices link");
-  assert.ok(index.includes('data-route="voices"'), "the voices link names no route");
+  assert.ok(index.includes('href="#voice-library"'), "the rail has no voice library link");
+  assert.ok(index.includes('data-route="voice-library"'), "the voices link names no route");
   assert.ok(
-    index.includes('data-route="voices" aria-keyshortcuts="Alt+0"'),
+    index.includes('data-route="voice-library" aria-keyshortcuts="Alt+0"'),
     "the voices link has no shortcut",
   );
   assert.deepEqual(VOICES_TABS, ["engines", "presets", "synthesize", "history"]);
-  assert.equal(parseHash("#voices").canonical, "voices/engines");
-  assert.equal(parseHash("#voices/presets").canonical, "voices/presets");
-  assert.equal(parseHash("#voices/synthesize").canonical, "voices/synthesize");
-  assert.equal(parseHash("#voices/history").canonical, "voices/history");
-  assert.equal(parseHash("#voices/nonsense").canonical, "voices/engines");
+  assert.equal(parseHash("#voices").canonical, "voice-library/engines");
+  assert.equal(parseHash("#voices/presets").canonical, "voice-library/presets");
+  assert.equal(parseHash("#voices/synthesize").canonical, "voice-library/synthesize");
+  assert.equal(parseHash("#voices/history").canonical, "voice-library/history");
+  assert.equal(parseHash("#voices/nonsense").canonical, "voice-library/engines");
 });
 
 test("the sub menu lists the four pages and the rail files them under create", () => {
   const start = app.indexOf("const NAV_TREE = {");
   const tree = app.slice(start, app.indexOf("  api: [", start));
   for (const tab of VOICES_TABS) {
-    assert.ok(tree.includes(`voices/${tab}`), `${tab} has no sub menu entry`);
+    assert.ok(tree.includes(`voice-library/${tab}`), `${tab} has no sub menu entry`);
   }
-  assert.ok(app.includes('voices: ["nav.voices", "Voices"]'), "the section has no title");
+  assert.ok(app.includes('"voice-library": ["nav.voices", "Voice Library"]'), "the section has no title");
   assert.ok(
-    app.includes('["create", "Create", ["voice", "voices"]]'),
+    app.includes('["create", "Create", ["voice-studio", "voice-library", "audio-media"]]'),
     "voices is filed outside create",
   );
 });
@@ -100,7 +100,7 @@ test("every sub page is a section with the controls it claims", () => {
 test("the router hides the pages the reader is not on", () => {
   assert.ok(
     app.includes(
-      'voices: [\n    "voices",\n    "voices-engines",\n    "voices-presets",\n    "voices-synthesize",\n    "voices-history",\n  ]',
+      '"voice-library": [\n    "voices",\n    "voices-engines",\n    "voices-presets",\n    "voices-synthesize",\n    "voices-history",\n  ]',
     ),
     "the router does not know the voices pages",
   );

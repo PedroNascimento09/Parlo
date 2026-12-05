@@ -189,6 +189,7 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("POST", "/api/ping", true),
     ("GET", "/api.js", false),
     ("GET", "/onboarding.js", false),
+    ("GET", "/illustrations.js", false),
     ("GET", "/voices/engines", true),
     ("POST", "/voices/engines/select", true),
     ("POST", "/voices/engines/licence", true),

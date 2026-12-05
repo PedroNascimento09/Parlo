@@ -10,44 +10,50 @@ const app = readFileSync(join(here, "app.js"), "utf8").replace(/\r\n/g, "\n");
 const routeSource = readFileSync(join(here, "routes.js"), "utf8").replace(/\r\n/g, "\n");
 const css = readFileSync(join(here, "app.css"), "utf8").replace(/\r\n/g, "\n");
 
-test("the rail carries ten destinations", () => {
+test("the rail carries twelve destinations in six groups", () => {
   const nav = index.slice(index.indexOf('<nav class="rail"'), index.indexOf("</nav>"));
-  const routes = [...nav.matchAll(/data-route="([a-z]+)"/g)].map((match) => match[1]);
+  const routes = [...nav.matchAll(/data-route="([a-z-]+)"/g)].map((match) => match[1]);
   assert.deepEqual(routes, [
     "home",
-    "meetings",
+    "dictation",
     "live",
-    "voice",
-    "voices",
+    "voice-studio",
+    "voice-library",
+    "audio-media",
+    "meetings",
     "library",
     "activity",
     "insights",
     "api",
     "settings",
   ]);
+  const groups = [...nav.matchAll(/data-group="([a-z]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(groups, ["workspace", "create", "organize", "insights", "developer", "preferences"]);
 });
 
-test("the two secondary screens stay one click away", () => {
-  assert.match(index, /<a class="home-link" href="#voice" data-i18n="nav.voice">/);
-  assert.match(index, /<a class="home-link" href="#insights"/);
+test("the create screens stay one click from the home page", () => {
+  assert.match(index, /<a href="#voice-studio\/[a-z]+">Voice Studio<\/a>/);
+  assert.match(index, /<a href="#voice-library\/[a-z]+">Voice Library<\/a>/);
+  assert.match(index, /<a href="#audio-media">Audio &amp; Media<\/a>/);
   assert.ok(routeSource.includes("^library"), "the old library/voice links still resolve");
+  assert.ok(routeSource.includes('voice: "voice-studio"'), "the old voice link resolves");
 });
 
 test("the number keys follow the rail", () => {
   assert.match(
     app,
-    /const ROUTE_KEYS = \{[\s\S]*?0: "voices",\s*1: "home",\s*2: "meetings",\s*3: "live",\s*4: "voice",\s*5: "library",\s*6: "activity",\s*7: "insights",\s*8: "api",\s*9: "settings",\s*\};/
+    /const ROUTE_KEYS = \{[\s\S]*?0: "voice-library",\s*1: "home",\s*2: "dictation",\s*3: "live",\s*4: "voice-studio",\s*5: "audio-media",\s*6: "meetings",\s*7: "library",\s*8: "activity",\s*9: "settings",\s*\};/
   );
   for (const [number, route] of [
-    ["0", "voices"],
+    ["0", "voice-library"],
     ["1", "home"],
-    ["2", "meetings"],
+    ["2", "dictation"],
     ["3", "live"],
-    ["4", "voice"],
-    ["5", "library"],
-    ["6", "activity"],
-    ["7", "insights"],
-    ["8", "api"],
+    ["4", "voice-studio"],
+    ["5", "audio-media"],
+    ["6", "meetings"],
+    ["7", "library"],
+    ["8", "activity"],
     ["9", "settings"],
   ]) {
     assert.match(index, new RegExp(`data-route="${route}" aria-keyshortcuts="Alt\\+${number}"`));

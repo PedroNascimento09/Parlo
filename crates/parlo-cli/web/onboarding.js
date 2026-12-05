@@ -100,13 +100,16 @@ async function setupLoad() {
   const data = await setupRequest("/onboarding");
   setupState.data = data;
   setupState.chosen = new Set(data.features || []);
-  const resumable = !data.completed;
+  const resumable = !data.completed && (data.first_run || (data.features || []).length > 0);
   if (setupRoot) {
     setupRoot.hidden = !resumable;
     document.body.classList.toggle("setup-open", resumable);
   }
   if (!resumable) {
     setupStopPolling();
+    if (setupResumeBanner) {
+      setupResumeBanner.hidden = !(data.missing || []).length;
+    }
     return data;
   }
   setupRenderOptions();
