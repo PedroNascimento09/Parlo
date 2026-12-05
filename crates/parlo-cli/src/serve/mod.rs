@@ -62,6 +62,7 @@ const LIVE: &str = include_str!("../../web/live.html");
 const LIVE_SCRIPT: &str = include_str!("../../web/live.js");
 const ACTIVITY_SCRIPT: &str = include_str!("../../web/activity.js");
 const API_SCRIPT: &str = include_str!("../../web/api.js");
+const VOICES_SCRIPT: &str = include_str!("../../web/voices.js");
 const MEETING_PAD: &str = include_str!("../../web/meeting-pad.html");
 
 #[derive(serde::Deserialize)]
@@ -314,6 +315,10 @@ fn handle(
     }
 
     if let Some(answer) = routes::activity::route(method, path, stream, &headers, token, &body) {
+        return answer;
+    }
+
+    if let Some(answer) = routes::voices::route(method, path, stream, &headers, token, &body) {
         return answer;
     }
 

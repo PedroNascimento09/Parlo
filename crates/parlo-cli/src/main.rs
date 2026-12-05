@@ -103,6 +103,7 @@ mod update;
 mod vad;
 mod voice;
 mod voicefile;
+mod voices;
 mod watch;
 mod workflow;
 

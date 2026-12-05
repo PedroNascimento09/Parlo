@@ -32,4 +32,5 @@ pub(super) mod stream;
 pub(super) mod update;
 pub(super) mod vocabulary;
 pub(super) mod voice;
+pub(super) mod voices;
 pub(super) mod watch;

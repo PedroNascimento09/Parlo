@@ -11,6 +11,7 @@ mod openai;
 mod routes;
 mod session_routes;
 mod share;
+mod voices;
 mod websocket;
 
 use super::*;

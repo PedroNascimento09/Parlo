@@ -188,6 +188,17 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/api/diagnostics", true),
     ("POST", "/api/ping", true),
     ("GET", "/api.js", false),
+    ("GET", "/voices/engines", true),
+    ("POST", "/voices/engines/select", true),
+    ("GET", "/voices/catalogue", true),
+    ("GET", "/voices/presets", true),
+    ("POST", "/voices/presets", true),
+    ("POST", "/voices/presets/delete", true),
+    ("POST", "/voices/say", true),
+    ("GET", "/voices/history", true),
+    ("POST", "/voices/history/clear", true),
+    ("GET", "/voices/audio/ID", true),
+    ("GET", "/voices.js", false),
 ];
 
 pub(crate) fn summary(path: &str) -> String {
