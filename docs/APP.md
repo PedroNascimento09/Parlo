@@ -175,3 +175,11 @@ The page talks to two places only: the local server on `127.0.0.1`, and the GitH
 - Machine translation quality, not human quality.
 - The first translation arrives a few seconds after you start speaking, and live mode keeps that wait for every window.
 - Live translation exists in the page, but a call app still sees the system microphone: routing the translated voice into Zoom, Meet or Teams needs the virtual cable today, and the Live › Virtual microphone page names the cable it finds and the command that uses it.
+
+## The first run
+
+A first launch is answered by `GET /onboarding`, not by guessing from installed files: the state lives in `onboarding.json` beside the settings, so a skip can be resumed and a reset can start the questions again. Five features are offered -- dictation, read aloud, translate, meetings and cloning -- and each one lists the models it needs, whether they are installed, and the licence that gates it.
+
+Only the chosen features' units reach the installer: dictation asks for `recognition` and `whisper-tiny`, read aloud for `voice`, translation for the two translation models. `POST /onboarding/start` queues that subset as a job; the sheet polls `GET /onboarding` for the job's progress and the per-model ticks, so a slow or stopped download says which model is missing instead of spinning.
+
+A feature whose engine is non commercial (cloning, `xtts`) answers `409` with the terms. The sheet shows them with **Accept and turn it on** and **Decline**. Accepting writes the receipt through the same route the Engines page uses and turns the engine on; declining removes the feature and leaves the rest of the setup running. Skipping the whole sheet leaves a banner on Home naming what is still missing.
