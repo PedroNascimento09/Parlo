@@ -163,6 +163,22 @@ sentence that says what is missing when the engine is not ready. An engine that
 sits idle is closed by its own adapter after a quiet period, so `resident` is a
 fact about this moment and not a promise.
 
+## Model packs
+
+`GET /models/packs` answers the curated sets a person can install in one go:
+`{"packs": [{"id": "narracao", "name": "Reading out loud", "purpose": ...,
+"models": [{"id": "voice-pt", "installed": true, "bytes": ...}], "missing":
+["voice-kokoro-en"], "bytes": 1234, "complete": false}]}`. The three packs are
+`narracao` (voices for a book), `ditado` (speech to text) and `dobragem`
+(transcribe, translate and speak over a picture); each one names only models the
+registry already carries, so a pack adds no new licence.
+
+`POST /models/packs/{id}` (with the token) starts a download of the models of
+that pack that are not on disk and answers `202 {"started": true, "installing":
+[...]}`. A pack that is already complete answers `409`, an unknown id answers
+`404` with the names of the packs, and the download is the same one `POST
+/models` starts, so it can be watched and cancelled the same way.
+
 ## GET /mcp/tools
 
 The MCP tools as a plain JSON list, for a client that only wants to browse them

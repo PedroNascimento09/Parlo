@@ -10,6 +10,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Models come in packs. `GET /models/packs` lists three curated sets
+  (reading, dictation, dubbing) with what is installed and what is missing, and
+  `POST /models/packs/{id}` starts the download of exactly the missing ones, so
+  a working combination is one choice instead of eleven.
 - An imported manuscript brings its cast. `POST /stories/import` now reads
   `ANA: ...` and `**Ana:** ...` as the person speaking that paragraph, gives
   every name a character and a voice of its own for the story language, and

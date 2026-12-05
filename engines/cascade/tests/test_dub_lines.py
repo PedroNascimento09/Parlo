@@ -111,6 +111,38 @@ class LineCacheKeyTest(unittest.TestCase):
             np.array_equal(mixed, dub.mix_background(track, samples, [line], dub.DUCKING_FLOOR))
         )
 
+    def test_two_processes_make_the_same_envelope_for_the_same_floor(self):
+        script = (
+            "import hashlib, sys\n"
+            "sys.path.insert(0, sys.argv[1])\n"
+            "import dub\n"
+            "mode = sys.argv[2]\n"
+            "if mode == 'cli':\n"
+            "    floor = dub.parser().parse_args(['source.mp4', '--duck-floor', '0.2']).duck_floor\n"
+            "else:\n"
+            "    floor = float(mode)\n"
+            "line = dub.Line(start=1.0, end=2.0, source='a', translated='a')\n"
+            "envelope = dub.ducking(int(3 * dub.SAMPLE_RATE), [line], floor=floor)\n"
+            "print(hashlib.sha256(envelope.tobytes()).hexdigest())\n"
+        )
+
+        def digest(mode):
+            result = subprocess.run(
+                [sys.executable, "-c", script, str(SCRIPTS), mode],
+                capture_output=True,
+                text=True,
+                cwd=str(SCRIPTS.parent),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return result.stdout.strip()
+
+        self.assertEqual(
+            digest("cli"),
+            digest("0.2"),
+            "a real command line of 0.2 makes the same envelope as 0.2",
+        )
+        self.assertNotEqual(digest("cli"), digest(str(dub.DUCKING_FLOOR)))
+
     def test_the_script_itself_offers_the_floor(self):
         result = subprocess.run(
             [sys.executable, str(SCRIPTS / "dub.py"), "--help"],

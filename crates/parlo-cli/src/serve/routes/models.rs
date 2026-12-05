@@ -62,6 +62,10 @@ pub(crate) fn route(
         let payload = serde_json::json!({ "engines": engines });
         return Some(respond_json(stream, "200 OK", &payload.to_string()).map(|()| Flow::Serve));
     }
+    if method == "GET" && path == "/models/packs" {
+        let payload = serde_json::json!({ "packs": models::packs::list() });
+        return Some(respond_json(stream, "200 OK", &payload.to_string()).map(|()| Flow::Serve));
+    }
     if method == "GET" && path == "/models" {
         let lifecycle = session.lifecycle_snapshot();
         let pair = {
@@ -130,6 +134,7 @@ pub(crate) fn route_actions(
     ) && !(method == "POST"
         && [
             "/models/download/",
+            "/models/packs/",
             "/models/rollback/",
             "/models/remove/",
             "/models/load/",
@@ -154,6 +159,44 @@ fn handle_action(
     body: &[u8],
     session: &Session,
 ) -> Result<Flow, String> {
+    if method == "POST" && path.starts_with("/models/packs/") {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let id = path.trim_start_matches("/models/packs/");
+        let Some(pack) = models::packs::find(id) else {
+            let known: Vec<&str> = models::packs::PACKS.iter().map(|pack| pack.id).collect();
+            return respond_json(
+                stream,
+                "404 Not Found",
+                &error_json(&format!(
+                    "there is no pack called {id}; the packs are {}",
+                    known.join(", ")
+                )),
+            )
+            .map(|()| Flow::Serve);
+        };
+        let missing = models::packs::missing(pack, &models::status());
+        if missing.is_empty() {
+            return respond_json(
+                stream,
+                "409 Conflict",
+                &error_json("every model in this pack is already installed"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        if let Err(error) = models::install(&missing) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let body = serde_json::json!({ "started": true, "installing": missing });
+        return respond_json(stream, "202 Accepted", &body.to_string()).map(|()| Flow::Serve);
+    }
     if method == "POST" && path == "/models/rest" {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")

@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use parlo_core::{device, UnitState};
 pub mod catalog;
 mod install;
+pub mod packs;
 mod rollback;
 pub mod verify;
 

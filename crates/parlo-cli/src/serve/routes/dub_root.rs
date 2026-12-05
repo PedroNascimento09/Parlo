@@ -35,6 +35,18 @@ fn handle_root(
         return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
             .map(|()| Flow::Serve);
     }
+    // The floor is checked before the upload is read, so a request that cannot
+    // render is refused without copying a file or starting a job.
+    let duck_floor = match header(headers, "x-parlo-duck-floor") {
+        Some(value) => match dub::parse_floor(&value) {
+            Ok(floor) => Some(floor),
+            Err(error) => {
+                return respond_json(stream, "400 Bad Request", &error_json(&error))
+                    .map(|()| Flow::Serve);
+            }
+        },
+        None => None,
+    };
     if !crate::config::load().features.translation {
         return respond_json(
             stream,
@@ -235,16 +247,6 @@ fn handle_root(
     let report = directory.join(format!("{id}-report.json"));
     let work = directory.join("work");
     let keep_background = header(headers, "x-parlo-background").is_some();
-    let duck_floor = match header(headers, "x-parlo-duck-floor") {
-        Some(value) => match dub::parse_floor(&value) {
-            Ok(floor) => Some(floor),
-            Err(error) => {
-                return respond_json(stream, "400 Bad Request", &error_json(&error))
-                    .map(|()| Flow::Serve);
-            }
-        },
-        None => None,
-    };
     let mut job = dub_jobs::Job {
         id: id.clone(),
         project_id: project_id.clone(),
