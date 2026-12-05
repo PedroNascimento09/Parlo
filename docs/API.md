@@ -169,6 +169,14 @@ print(json.loads(socket.recv()))
 
 ## POST /v1/jobs and GET /v1/jobs/{id}
 
+Each line of a dub report now carries its own quality: `seconds` is how long
+the rendered audio really is, `drift_ms` is that minus the slot the line was
+given, and `verdict` is `clean`, `overrun` (more than 120 ms longer, so it will
+push into the next line), `short` (more than 400 ms shorter, which leaves the
+picture silent) or `failed`. The report closes with `qc`, the counts of those
+four, so a client can list only the lines that need a person. The report written
+to disk carries the same numbers.
+
 Dubbing jobs queued through the API. `POST /v1/jobs` with the project takes the work, `GET /v1/jobs/` lists it and `GET /v1/jobs/{id}` reports one.
 
 ```bash

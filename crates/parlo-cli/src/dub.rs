@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 const DEFAULT_ENGINE_DIR: &str = "engines/cascade";
 
-#[derive(Clone, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct Line {
     pub start: f64,
     pub end: f64,
@@ -40,6 +40,15 @@ pub struct Line {
     pub dropped: u32,
     #[serde(default)]
     pub capped: bool,
+    /// How long the line really reads, measured from the audio it produced.
+    #[serde(default)]
+    pub seconds: f64,
+    /// The rendered length minus the slot it was given, in milliseconds.
+    #[serde(default)]
+    pub drift_ms: Option<i64>,
+    /// `clean`, `overrun`, `short` or `failed`, decided by the numbers above.
+    #[serde(default)]
+    pub verdict: Option<String>,
 }
 
 fn one() -> f64 {
@@ -99,13 +108,72 @@ pub struct LinesRequest {
     pub lines_dir: PathBuf,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct LinesReport {
     pub seconds: f64,
     pub rendered: usize,
     pub cached: usize,
     pub failed: usize,
     pub lines: Vec<Line>,
+    #[serde(default)]
+    pub qc: Qc,
+}
+
+/// A line is `overrun` when it reads more than 120 ms longer than its slot, so
+/// it will push into the next one, and `short` when it reads more than 400 ms
+/// shorter, which leaves the picture silent. Both numbers are the ones a
+/// dubbing editor acts on, and they come from the rendered audio, not a guess.
+pub const OVERRUN_MS: i64 = 120;
+pub const SHORT_MS: i64 = 400;
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Qc {
+    pub clean: usize,
+    pub overrun: usize,
+    pub short: usize,
+    pub failed: usize,
+}
+
+impl LinesReport {
+    /// Fills in the drift and the verdict of every line, and the counts above
+    /// them. Idempotent: reading a report that already carries them changes
+    /// nothing.
+    pub fn annotate(&mut self) {
+        let mut qc = Qc::default();
+        for line in &mut self.lines {
+            if line.failed {
+                line.drift_ms = None;
+                line.verdict = Some("failed".to_string());
+                qc.failed += 1;
+                continue;
+            }
+            if line.seconds <= 0.0 {
+                line.drift_ms = None;
+                line.verdict = None;
+                continue;
+            }
+            let slot_end = line.slot_end.unwrap_or(line.end);
+            let planned = slot_end - line.start;
+            if !planned.is_finite() || planned <= 0.0 {
+                line.drift_ms = None;
+                line.verdict = None;
+                continue;
+            }
+            let drift = ((line.seconds - planned) * 1000.0).round() as i64;
+            line.drift_ms = Some(drift);
+            if drift > OVERRUN_MS {
+                line.verdict = Some("overrun".to_string());
+                qc.overrun += 1;
+            } else if drift < -SHORT_MS {
+                line.verdict = Some("short".to_string());
+                qc.short += 1;
+            } else {
+                line.verdict = Some("clean".to_string());
+                qc.clean += 1;
+            }
+        }
+        self.qc = qc;
+    }
 }
 
 pub const TIMING_MODES: [&str; 5] = ["natural", "concise", "smart-fit", "stretch", "lip-sync"];
@@ -316,7 +384,15 @@ pub fn run_lines(request: &LinesRequest) -> Result<LinesReport, String> {
     }
     let text = fs::read_to_string(&report)
         .map_err(|error| format!("cannot read the story report {}: {error}", report.display()))?;
-    serde_json::from_str(&text).map_err(|error| format!("invalid story report: {error}"))
+    let mut parsed: LinesReport =
+        serde_json::from_str(&text).map_err(|error| format!("invalid story report: {error}"))?;
+    parsed.annotate();
+    // The report on disk carries the same verdicts as the answer, so a person
+    // reading it later sees what the client saw, without recomputing anything.
+    if let Ok(body) = serde_json::to_vec_pretty(&parsed) {
+        let _ = fs::write(&report, body);
+    }
+    Ok(parsed)
 }
 
 fn stamp() -> u128 {
@@ -353,6 +429,30 @@ pub fn safe_name(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_line_is_judged_by_the_audio_it_produced() {
+        let mut report: LinesReport = serde_json::from_str(
+            r#"{"seconds": 3.0, "rendered": 4, "cached": 0, "failed": 0, "lines": [
+                {"start": 0.0, "end": 2.0, "source": "a", "translated": "a", "seconds": 2.05},
+                {"start": 2.0, "end": 4.0, "source": "b", "translated": "b", "seconds": 2.9},
+                {"start": 4.0, "end": 6.0, "source": "c", "translated": "c", "seconds": 1.1},
+                {"start": 6.0, "end": 8.0, "source": "d", "translated": "d", "failed": true}
+            ]}"#,
+        )
+        .expect("a report");
+        report.annotate();
+        assert_eq!(report.qc.clean, 1);
+        assert_eq!(report.qc.overrun, 1);
+        assert_eq!(report.qc.short, 1);
+        assert_eq!(report.qc.failed, 1);
+        assert_eq!(report.lines[0].drift_ms, Some(50));
+        assert_eq!(report.lines[1].verdict.as_deref(), Some("overrun"));
+        assert_eq!(report.lines[2].drift_ms, Some(-900));
+        assert_eq!(report.lines[3].drift_ms, None);
+        report.annotate();
+        assert_eq!(report.qc.overrun, 1, "a second pass changes nothing");
+    }
 
     #[test]
     fn keeps_plain_names_and_drops_paths() {
