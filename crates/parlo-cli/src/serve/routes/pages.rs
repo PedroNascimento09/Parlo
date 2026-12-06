@@ -58,18 +58,7 @@ fn handle(
     token: &str,
     body: &[u8],
 ) -> Result<Flow, String> {
-    if method == "GET" && path == "/" {
-        let page = INDEX.replace("__PARLO_VERSION__", VERSION);
-        return respond(
-            stream,
-            "200 OK",
-            "text/html; charset=utf-8",
-            page.as_bytes(),
-        )
-        .map(|()| Flow::Serve);
-    }
-
-    if method == "GET" && path == "/next" {
+    if method == "GET" && (path == "/" || path == "/next") {
         let page = NEXT_INDEX.replace("__PARLO_VERSION__", VERSION);
         return respond(
             stream,

@@ -4,31 +4,53 @@ const versionMeta = document.querySelector('meta[name="parlo-version"]');
 const version = versionMeta && !versionMeta.content.startsWith("__") ? versionMeta.content : "";
 const seenKey = "parlo.studio.seen";
 const themeKey = "parlo.theme";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const state = {
   route: "dictate",
+  detail: "",
   settings: null,
   history: [],
   meetings: [],
   engines: [],
+  catalogue: null,
+  stories: [],
+  clips: [],
   filter: "all",
   query: "",
   mic: null,
-  welcomeMic: null,
+  welcomeMic: true,
+  audio: null,
+  busy: "",
+  note: "",
+  story: null,
 };
 
 function t(value, fallback) {
   return typeof value === "string" && value.trim() ? value : fallback;
 }
 
+function query(path) {
+  return path + (path.includes("?") ? "&" : "?") + "t=" + encodeURIComponent(token);
+}
+
 async function api(path, options = {}) {
   const headers = Object.assign({ "x-parlo-token": token }, options.headers || {});
-  if (options.body && !headers["content-type"]) {
+  if (options.body && !headers["content-type"] && !(options.body instanceof Blob)) {
     headers["content-type"] = "application/json";
   }
   const response = await fetch(path, Object.assign({}, options, { headers }));
   if (!response.ok) {
-    throw new Error(path + " answered " + response.status);
+    let message = path + " answered " + response.status;
+    try {
+      const body = await response.json();
+      if (body && body.error) {
+        message = body.error;
+      }
+    } catch (error) {
+      message = message;
+    }
+    throw new Error(message);
   }
   return response;
 }
@@ -39,14 +61,12 @@ async function json(path, options) {
 }
 
 function escapeHtml(value) {
-  return String(value)
+  return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function clock(date) {
   return String(date.getHours()).padStart(2, "0") + ":" + String(date.getMinutes()).padStart(2, "0");
@@ -54,8 +74,7 @@ function clock(date) {
 
 function when(seconds) {
   const date = new Date(seconds * 1000);
-  const today = new Date();
-  if (date.toDateString() === today.toDateString()) {
+  if (date.toDateString() === new Date().toDateString()) {
     return "Today " + clock(date);
   }
   return date.getDate() + " " + MONTHS[date.getMonth()] + " " + clock(date);
@@ -105,7 +124,7 @@ function toast(message) {
   box.textContent = message;
   box.classList.add("shown");
   clearTimeout(box.timer);
-  box.timer = setTimeout(() => box.classList.remove("shown"), 1900);
+  box.timer = setTimeout(() => box.classList.remove("shown"), 2000);
 }
 
 function keys(combo) {
@@ -118,6 +137,28 @@ function comboMarkup(combo) {
   return parts
     .map((part, index) => (index ? '<span class="combo-plus">+</span>' : "") + "<kbd>" + escapeHtml(part) + "</kbd>")
     .join("");
+}
+
+function currentShortcut() {
+  return t(state.settings && state.settings.shortcut, "Alt+Z");
+}
+
+function currentMeetingKey() {
+  return t(state.settings && state.settings.meeting, "Ctrl+Alt+Shift+M");
+}
+
+function brandAura() {
+  return '<div class="aura" aria-hidden="true"></div>';
+}
+
+function viewHead(eyebrow, title, lede) {
+  return [
+    '<div class="hero">',
+    brandAura(),
+    '<p class="eyebrow">' + escapeHtml(eyebrow) + "</p>",
+    '<h1 class="display">' + title + "</h1>",
+    lede ? '<p class="lede">' + escapeHtml(lede) + "</p>" : "",
+  ].join("");
 }
 
 function lines(list, limit) {
@@ -136,130 +177,233 @@ function lines(list, limit) {
       ].join("");
     })
     .join("");
-  if (!rows) {
-    return "";
-  }
-  return '<ul class="lines">' + rows + "</ul>";
+  return rows ? '<ul class="lines">' + rows + "</ul>" : "";
 }
 
-function dictateView() {
-  const shortcut = t(state.settings && state.settings.shortcut, "Alt+Z");
+const views = {};
+
+views.dictate = () => {
+  const shortcut = currentShortcut();
   const recent = state.history.slice(0, 5);
   const emptyHistory =
     '<div class="empty">Nothing yet. Hold ' +
     keys(shortcut) +
-    " anywhere and say something. The line appears here and lands in the app you were typing in.</div>";
+    " anywhere, say something, and it lands where you were typing. The line shows up here too.</div>";
   return [
     '<article class="view">',
-    '<div class="hero">',
-    '<div class="aura" aria-hidden="true"></div>',
-    '<p class="eyebrow">Dictation · everywhere</p>',
-    '<h1 class="display">Speak. It lands <em>where you type.</em></h1>',
-    '<p class="lede">Parlo writes into any app on this computer: your editor, your inbox, a chat box. Audio never leaves the machine.</p>',
+    viewHead("Dictation · everywhere", "Speak. It lands <em>where you type.</em>", "Parlo writes into any app on this computer. Audio never leaves the machine."),
     '<div class="combo"><span class="combo-keys">' + comboMarkup(shortcut) + '</span><p class="combo-note">Hold to talk, let go to write.</p></div>',
     '<div class="hero-actions">',
     '<button class="btn primary" type="button" data-mic>Check the microphone</button>',
     '<a class="btn ghost" href="#steps">How it works</a>',
     "</div>",
-    '<div class="mic-panel" id="mic-panel" hidden><div class="meter" data-meter><span></span></div><p class="status" data-mic-status>Waiting for the microphone…</p><p class="micro">Say a sentence. The bar should move.</p></div>',
+    '<div class="mic-panel" id="mic-panel" hidden><div class="meter" data-meter><span></span></div><p class="status" data-mic-status>Waiting for the microphone…</p><p class="micro">Say a sentence. The bar moves when it hears you.</p></div>',
     '<div class="hero-foot"><div class="island"><span class="island-dot"></span><span class="island-bars"><span></span><span></span><span></span><span></span><span></span></span><span class="island-state">Listening</span></div><p class="micro">The island follows you above every window.</p></div>',
     "</div>",
     '<section class="block"><div class="block-head"><h2 class="h2">Recent lines</h2><a href="#/library">See all</a></div>',
     lines(recent) || emptyHistory,
     "</section>",
-    '<section class="block" id="steps" style="margin-top:34px"><div class="block-head"><h2 class="h2">Three steps, no setup</h2></div>',
+    '<section class="block" id="steps"><div class="block-head"><h2 class="h2">Three steps, no setup</h2></div>',
     '<ol class="steps">',
     '<li class="step"><span class="step-num">01</span><h3>Hold the key</h3><p>Anywhere on the computer. The island appears, already listening.</p></li>',
-    '<li class="step"><span class="step-num">02</span><h3>Speak normally</h3><p>Pauses and filler words are cleaned as you go, in your own language.</p></li>',
+    '<li class="step"><span class="step-num">02</span><h3>Speak normally</h3><p>Pauses and filler words are cleaned as you go.</p></li>',
     '<li class="step"><span class="step-num">03</span><h3>Let go</h3><p>The words land at the cursor. Nothing is copied over, nothing is sent.</p></li>',
     "</ol>",
     "</section>",
     "</article>",
   ].join("");
+};
+
+function voiceOptions() {
+  const catalogue = state.catalogue || {};
+  const voices = Array.isArray(catalogue.voices) ? catalogue.voices : [];
+  const engine = catalogue.engine ? catalogue.engine.id : "";
+  return { voices, engine };
 }
 
-function voicesView() {
+views.speak = () => {
+  const { voices, engine } = voiceOptions();
+  const choices = voices
+    .map((voice) => {
+      const languages = Array.isArray(voice.languages) ? voice.languages.join(", ") : "";
+      return (
+        '<option value="' + escapeHtml(voice.id) + '" data-engine="' + escapeHtml(engine) + '">' +
+        escapeHtml(voice.name || voice.id) + (languages ? " · " + escapeHtml(languages) : "") +
+        "</option>"
+      );
+    })
+    .join("");
+  const presets = (Array.isArray(state.catalogue && state.catalogue.presets) ? state.catalogue.presets : [])
+    .map(
+      (preset) =>
+        '<button class="chip-action" type="button" data-preset="' + escapeHtml(preset.id) + '">' + escapeHtml(preset.name) + "</button>",
+    )
+    .join("");
+  return [
+    '<article class="view">',
+    viewHead("Speak", "Type it. <em>Hear it.</em>", "Any text, in a voice already on this computer. Nothing is uploaded."),
+    '<div class="composer">',
+    engineCards() ? '<div class="ready-strip">' + engineCards() + "</div>" : "",
+    '<label class="label" for="speak-text">What should it say?</label>',
+    '<textarea id="speak-text" class="input area" rows="5" placeholder="Type a sentence, a paragraph, or a whole page."></textarea>',
+    '<div class="composer-row">',
+    '<label class="field"><span class="label">Voice</span><select id="speak-voice" class="select">' + choices + "</select></label>",
+    '<label class="field"><span class="label">Speed</span><select id="speak-speed" class="select"><option value="0.9">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label>',
+    '<button class="btn primary" type="button" id="speak-go">Speak</button>',
+    "</div>",
+    '<div class="composer-save"><label class="field"><span class="label">Save this voice as</span><input id="preset-name" class="input" type="text" maxlength="40" placeholder="My reading voice"></label><button class="btn ghost" type="button" id="preset-save">Save preset</button></div>',
+    presets ? '<div class="preset-row"><span class="label">Saved</span>' + presets + "</div>" : "",
+    '<div class="alert" id="speak-note" hidden></div>',
+    '<div class="player" id="speak-player" hidden><audio controls></audio><a class="btn ghost" id="speak-download" download>Download</a></div>',
+    "</div>",
+    "</article>",
+  ].join("");
+};
+
+function engineCards() {
   const engines = state.engines || [];
   const ready = engines.filter((engine) => Number(engine.installed) > 0);
-  const featured = ready.filter((engine) => Number(engine.installed) > 1);
-  const waiting = engines.length - featured.length;
-  const cards = featured
-    .map((engine) => {
-      const installed = Number(engine.installed);
+  return ready
+    .slice(0, 3)
+    .map(
+      (engine) =>
+        '<div class="card"><span class="card-kicker"><span>' + escapeHtml(engine.name || engine.id) + '</span><span class="chip ready">Ready</span></span><h3>' +
+        Number(engine.installed) + (Number(engine.installed) === 1 ? " voice" : " voices") +
+        "</h3><p>" +
+        (engine.emotion ? "Takes emotion from the text." : "Reads text in a natural voice.") +
+        "</p></div>",
+    )
+    .join("");
+}
+
+views.books = () => {
+  if (state.detail) {
+    return storyView(state.detail);
+  }
+  const cards = state.stories
+    .map((story) => {
+      const chapters = (story.chapters || []).length;
+      const stateWord = t(story.state, "draft");
       return [
-        '<a class="card" href="/classic#voice-studio">',
-        '<span class="card-kicker"><span>' + escapeHtml(engine.name || engine.id) + '</span><span class="chip ready">Ready</span></span>',
-        '<h3>' + escapeHtml(installed === 1 ? "1 voice installed" : installed + " voices installed") + "</h3>",
-        "<p>" + escapeHtml(engine.emotion ? "Takes emotion from the text." : "Reads text in a natural voice.") + "</p>",
-        '<span class="card-cta">Open in the studio →</span>',
+        '<a class="card" href="#/books/' + encodeURIComponent(story.id) + '">',
+        '<span class="card-kicker"><span>' + escapeHtml(dayOf(story.created_at || 0)) + '</span><span class="chip' + (stateWord === "done" ? " ready" : "") + '">' + escapeHtml(STORY_STATES[stateWord] || stateWord) + "</span></span>",
+        "<h3>" + escapeHtml(story.title || "Untitled") + "</h3>",
+        "<p>" + (chapters === 1 ? "1 chapter" : chapters + " chapters") + " · " + escapeHtml(t(story.language, "pt")) + "</p>",
+        '<span class="card-cta">Open →</span>',
         "</a>",
       ].join("");
     })
     .join("");
-  const rest =
-    waiting > 0
-      ? '<div class="card"><span class="card-kicker"><span>Also here</span><span class="chip">' +
-        waiting +
-        '</span></span><h3>' +
-        (waiting === 1 ? "One more engine" : waiting + " more engines") +
-        '</h3><p>Mostly a single voice each, some still to download. All of them open from the studio.</p><a class="card-cta" href="/classic#voice-studio">Browse the engines →</a></div>'
-      : "";
+  const empty =
+    '<div class="card"><span class="card-kicker"><span>Nothing yet</span><span class="chip">Local</span></span><h3>Your first audiobook</h3><p>Paste a text below, pick a voice, and Parlo reads it chapter by chapter.</p></div>';
+  return [
+    '<article class="view">',
+    viewHead("Audiobooks", "A text becomes <em>a book you listen to.</em>", "Every line is read on this computer and joined into one file."),
+    '<section class="block" style="border-top:none;padding-top:8px"><div class="block-head"><h2 class="h2">New</h2><span class="micro">.m4b when it is done</span></div>',
+    '<div class="composer">',
+    '<label class="label" for="book-title">Title</label>',
+    '<input id="book-title" class="input" type="text" maxlength="120" placeholder="The book of the week">',
+    '<label class="label" for="book-text">Text</label>',
+    '<textarea id="book-text" class="input area" rows="7" placeholder="Paste a chapter, a story, an article."></textarea>',
+    '<div class="composer-row"><label class="field"><span class="label">Voice</span><select id="book-voice" class="select">' + storyVoiceOptions() + '</select></label><button class="btn primary" type="button" id="book-go">Make the audiobook</button></div>',
+    '<div class="alert" id="book-note" hidden></div>',
+    "</div>",
+    "</section>",
+    '<section class="block"><div class="block-head"><h2 class="h2">Your books</h2><span class="micro">' + (state.stories.length ? state.stories.length + " kept" : "None yet") + "</span></div>",
+    cards ? '<div class="grid">' + cards + "</div>" : empty,
+    "</section>",
+    "</article>",
+  ].join("");
+};
+
+function storyVoiceOptions() {
+  const { voices } = voiceOptions();
+  if (!voices.length) {
+    return '<option value="">No voices installed</option>';
+  }
+  return voices
+    .map(
+      (voice) =>
+        '<option value="' + escapeHtml(voice.id) + '" data-lang="' + escapeHtml((voice.languages || ["pt"])[0]) + '">' + escapeHtml(voice.name || voice.id) + "</option>",
+    )
+    .join("");
+}
+
+const STORY_STATES = { draft: "Draft", queued: "Queued", rendering: "Reading", done: "Ready", failed: "Stopped" };
+
+function storyState(story) {
+  return STORY_STATES[story.state] || t(story.state, "Draft");
+}
+
+function storyView(id) {
+  const story = state.story && state.story.id === id ? state.story : state.stories.find((item) => item.id === id);
+  if (!story) {
+    return [
+      '<article class="view">',
+      '<div class="hero">' + brandAura() + '<p class="eyebrow">Audiobooks</p><h1 class="display">Loading <em>the book…</em></h1></div>',
+      "</article>",
+    ].join("");
+  }
+  const chapters = (story.chapters || [])
+    .map(
+      (chapter) =>
+        '<li class="line"><div class="line-text">' + escapeHtml(chapter.title || "Chapter") + '<span class="line-sub">' + (chapter.lines || []).length + " lines</span></div><div class=\"line-meta\"><span>" + escapeHtml(t(chapter.state, "")) + "</span></div></li>",
+    )
+    .join("");
+  const done = t(story.state, "") === "done";
   return [
     '<article class="view">',
     '<div class="hero">',
-    '<div class="aura" aria-hidden="true"></div>',
-    '<p class="eyebrow">Voices</p>',
-    '<h1 class="display">A voice that sounds <em>like yours.</em></h1>',
-    '<p class="lede">Clone a voice from a short recording, keep a shelf of presets, or have a page read back to you. ' +
-      (featured.length
-        ? featured.length + (featured.length === 1 ? " engine has a full shelf of voices ready." : " engines have a full shelf of voices ready.")
-        : "No voices are installed yet; each one downloads the first time you use it.") +
-      "</p>",
-    '<div class="hero-actions"><a class="btn primary" href="/classic#voice-studio">Clone a voice</a><a class="btn ghost" href="/classic#voice-studio">Read text aloud</a></div>',
+    brandAura(),
+    '<p class="eyebrow">Audiobook · ' + escapeHtml(t(story.language, "pt")) + "</p>",
+    '<h1 class="display">' + escapeHtml(story.title || "Untitled") + "</h1>",
+    '<p class="lede">' + escapeHtml(storyState(story)) + " · " + (story.rendered || 0) + " lines read" + (story.failed ? " · " + story.failed + " failed" : "") + "</p>",
+    '<div class="hero-actions">',
+    '<button class="btn primary" type="button" data-book-render="' + escapeHtml(story.id) + '">' + (done ? "Render again" : "Render the book") + "</button>",
+    done ? '<a class="btn ghost" href="' + escapeHtml(query("/stories/" + encodeURIComponent(story.id) + "/audiobook")) + '" download>Download .m4b</a>' : "",
+    '<a class="btn ghost" href="#/books">All books</a>',
     "</div>",
-    '<section class="block"><div class="block-head"><h2 class="h2">Ready to speak</h2><a href="/classic#voice-studio">Manage</a></div>',
-    '<div class="grid">' + cards + rest + "</div>",
-    "</section>",
+    '<div class="alert" data-book-note hidden></div>',
+    "</div>",
+    '<section class="block"><div class="block-head"><h2 class="h2">Chapters</h2></div>' + (chapters ? '<ul class="lines">' + chapters + "</ul>" : '<div class="empty">This book has no chapters yet.</div>') + "</section>",
     "</article>",
   ].join("");
 }
 
-function meetingsView() {
-  const shortcut = t(state.settings && state.settings.meeting, "Ctrl+Alt+Shift+M");
+views.meetings = () => {
+  const key = currentMeetingKey();
   const written = (state.meetings || []).filter((meeting) => (meeting.segments || []).length > 0);
   const list = written
-    .slice(0, 12)
+    .slice(0, 20)
     .map((meeting) => {
       const count = (meeting.segments || []).length;
       return [
         '<li class="line">',
         '<div class="line-text">' + escapeHtml(meeting.title || "Untitled meeting") + '<span class="line-sub">' + count + (count === 1 ? " line" : " lines") + "</span></div>",
         '<div class="line-meta"><span>' + dayOf(meeting.started_at || 0) + "</span>",
-        '<a class="line-copy" href="/classic#meetings/' + encodeURIComponent(meeting.id) + '">Open</a></div>',
+        '<a class="line-copy" href="' + escapeHtml(query("/meetings/" + encodeURIComponent(meeting.id) + ".md")) + '" download>Transcript</a></div>',
         "</li>",
       ].join("");
     })
     .join("");
   const empty =
-    '<div class="card interactive"><span class="card-kicker"><span>Nothing recorded</span><span class="chip">Local</span></span><h3>A room, written down line by line</h3><p>Press ' +
-    keys(shortcut) +
-    " anywhere to open the thin meeting pad. Start it, and every line lands here with the time it was said.</p></div>";
+    '<div class="card"><span class="card-kicker"><span>Nothing recorded</span><span class="chip">Local</span></span><h3>A room, written down line by line</h3><p>Press ' +
+    keys(key) +
+    " anywhere to open the meeting pad, then start it. Every line lands here.</p></div>";
   return [
     '<article class="view">',
-    '<div class="hero"><p class="eyebrow">Meetings</p>',
-    '<h1 class="display">Every meeting, <em>kept.</em></h1>',
-    '<p class="lede">Parlo listens through the meeting pad and writes it down. Speaker separation when it is installed, nothing uploaded either way.</p>',
-    '<div class="combo"><span class="combo-keys">' + comboMarkup(shortcut) + '</span><p class="combo-note">Opens the pad on the right of the screen.</p></div>',
-    "</div>",
-    '<section class="block"><div class="block-head"><h2 class="h2">Transcripts</h2><span class="micro">' + (written.length ? written.length + (written.length === 1 ? " kept" : " kept") : "None yet") + "</span></div>",
+    viewHead("Meetings", "Every meeting, <em>kept.</em>", "Parlo listens through the meeting pad and writes it down. Speaker separation when it is installed."),
+    '<div class="combo"><span class="combo-keys">' + comboMarkup(key) + '</span><p class="combo-note">Press it, then Start in the pad.</p></div>',
+    '<p class="micro" style="margin-top:14px;max-width:52ch">The pad opens on the right of the screen and stays above other windows. Hiding it does not stop the recording.</p>',
+    '<section class="block"><div class="block-head"><h2 class="h2">Transcripts</h2><span class="micro">' + (written.length ? written.length + " kept" : "None yet") + "</span></div>",
     list ? '<ul class="lines">' + list + "</ul>" : empty,
     "</section>",
     "</article>",
   ].join("");
-}
+};
 
 function filteredHistory() {
-  const query = state.query.trim().toLowerCase();
+  const search = state.query.trim().toLowerCase();
   return state.history.filter((entry) => {
     if (state.filter === "text" && !entry.translation) {
       return false;
@@ -267,90 +411,102 @@ function filteredHistory() {
     if (state.filter === "dictate" && entry.mode !== "dictate") {
       return false;
     }
-    if (!query) {
+    if (!search) {
       return true;
     }
-    return (entry.text || "").toLowerCase().includes(query) || (entry.translation || "").toLowerCase().includes(query);
+    return (entry.text || "").toLowerCase().includes(search) || (entry.translation || "").toLowerCase().includes(search);
   });
 }
 
-function libraryView() {
+views.library = () => {
   const list = filteredHistory();
+  const clips = (state.clips || [])
+    .slice(0, 8)
+    .map(
+      (clip) =>
+        '<li class="line"><div class="line-text">' + escapeHtml(t(clip.text, "Read aloud")) + '<span class="line-sub">' + escapeHtml(t(clip.engine, "")) + "</span></div>" +
+        '<div class="line-meta"><span>' + when(clip.at || 0) + '</span><audio controls preload="none" src="' + escapeHtml(query("/voices/audio/" + encodeURIComponent(clip.file || ""))) + '"></audio></div></li>',
+    )
+    .join("");
   return [
     '<article class="view">',
-    '<div class="hero"><p class="eyebrow">Library</p>',
-    '<h1 class="display">Everything you <em>said.</em></h1>',
-    '<p class="lede">Every line Parlo wrote stays on this computer. Search it, copy it, or open the old library for transcripts and dubs.</p>',
-    "</div>",
+    viewHead("Library", "Everything you <em>said.</em>", "Every line stays on this computer. Search it, copy it, play back what was read aloud."),
     '<div class="filters" role="group" aria-label="Filter">',
     '<button class="filter" type="button" data-filter="all" aria-pressed="' + (state.filter === "all") + '">Everything</button>',
     '<button class="filter" type="button" data-filter="dictate" aria-pressed="' + (state.filter === "dictate") + '">Dictated</button>',
     '<button class="filter" type="button" data-filter="text" aria-pressed="' + (state.filter === "text") + '">Translated</button>',
     "</div>",
-    '<div class="toolbar"><input class="input" type="search" data-search placeholder="Search your lines…" value="' + escapeHtml(state.query) + '" aria-label="Search your lines"><a class="btn ghost" href="/classic#library">Full library</a></div>',
-    '<section class="block" style="margin-top:22px;border-top:none"><div class="block-head"><h2 class="h2">' + (list.length === 1 ? "1 line" : list.length + " lines") + '</h2><span class="micro">Newest first</span></div>',
+    '<div class="toolbar"><input class="input" type="search" data-search placeholder="Search your lines…" value="' + escapeHtml(state.query) + '" aria-label="Search your lines"></div>',
+    '<section class="block"><div class="block-head"><h2 class="h2">' + (list.length === 1 ? "1 line" : list.length + " lines") + '</h2><span class="micro">Newest first</span></div>',
     lines(list, 40) || '<div class="empty">Nothing matches yet.</div>',
     "</section>",
+    clips ? '<section class="block"><div class="block-head"><h2 class="h2">Read aloud</h2><span class="micro">' + state.clips.length + " clips</span></div><ul class=\"lines\">" + clips + "</ul></section>" : "",
     "</article>",
   ].join("");
-}
+};
 
-function settingsView() {
-  const shortcut = t(state.settings && state.settings.shortcut, "Alt+Z");
-  const meeting = t(state.settings && state.settings.meeting, "Ctrl+Alt+Shift+M");
+views.settings = () => {
   const theme = stored(themeKey) || "system";
+  const settings = state.settings || {};
   return [
     '<article class="view">',
-    '<div class="hero"><p class="eyebrow">Settings</p>',
-    '<h1 class="display">The few choices <em>Parlo needs.</em></h1>',
-    '<p class="lede">Everything else — engines, models, writing style, API — lives in the full studio.</p>',
-    "</div>",
+    viewHead("Settings", "The few choices <em>Parlo needs.</em>", "Shortcut, microphone, sound. Everything else runs on defaults."),
     '<div class="row">',
-    '<section class="panel"><h2>The key</h2><p>Hold it anywhere, speak, let go.</p><div class="panel-body">' + keys(shortcut) + '<a class="btn ghost" href="/classic#settings/shortcuts">Change the key</a></div></section>',
-    '<section class="panel"><h2>Microphone</h2><p>Parlo opens it only while the key is held.</p><div class="panel-body"><div class="meter" data-meter><span></span></div><p class="status" data-mic-status>Check it once, then forget it.</p><button class="btn ghost" type="button" data-mic>Check the microphone</button></div></section>',
-    '<section class="panel"><h2>Appearance</h2><p>Follow the system, or pin a theme.</p><div class="panel-body"><div class="segmented" role="group" aria-label="Appearance">',
+    '<section class="panel"><h2>The key</h2><p>Hold it anywhere, speak, let go.</p><div class="panel-body"><label class="field"><span class="label">Shortcut</span><input id="set-shortcut" class="input" type="text" value="' + escapeHtml(t(settings.shortcut, "Alt+Z")) + '" spellcheck="false"></label><button class="btn ghost" type="button" id="set-shortcut-save">Save the key</button></div></section>',
+    '<section class="panel"><h2>Microphone</h2><p>Opened only while the key is held.</p><div class="panel-body"><div class="meter" data-meter><span></span></div><p class="status" data-mic-status>Check it once, then forget it.</p><button class="btn ghost" type="button" data-mic>Check the microphone</button></div></section>',
+    '<section class="panel"><h2>Appearance</h2><p>Follow Windows, or pin a theme.</p><div class="panel-body"><div class="segmented" role="group" aria-label="Appearance">',
     '<button type="button" data-theme-choice="system" aria-pressed="' + (theme === "system") + '">System</button>',
     '<button type="button" data-theme-choice="light" aria-pressed="' + (theme === "light") + '">Light</button>',
     '<button type="button" data-theme-choice="dark" aria-pressed="' + (theme === "dark") + '">Dark</button>',
     "</div></div></section>",
-    '<section class="panel"><h2>The meeting pad</h2><p>Opens on the right of the screen.</p><div class="panel-body">' + keys(meeting) + '<a class="btn ghost" href="/classic#meetings">Open meetings</a></div></section>',
+    '<section class="panel"><h2>Sound</h2><p>A short chime when recording starts and stops.</p><div class="panel-body"><label class="field"><span class="label">Volume</span><input id="set-volume" class="input" type="range" min="0" max="100" step="5" value="' + Math.round((Number(settings.sound_volume) || 0.65) * 100) + '"></label><button class="btn ghost" type="button" id="set-volume-save">Save</button></div></section>',
     "</div>",
-    '<section class="block" style="margin-top:32px"><div class="block-head"><h2 class="h2">On this computer</h2><span class="micro">' + escapeHtml(version ? "Parlo " + version : "Parlo") + "</span></div>" +
-      '<p class="micro" style="max-width:60ch;line-height:1.7">Audio and text never leave the machine. The only outside call is the update check. Models, recordings and transcripts sit in your local data folder.</p>' +
-      '<div class="toolbar"><a class="btn primary" href="/classic">Open the full studio</a></div></section>',
+    '<section class="block"><div class="block-head"><h2 class="h2">On this computer</h2><span class="micro">' + escapeHtml(version ? "Parlo " + version : "Parlo") + "</span></div>" +
+      '<p class="micro" style="max-width:60ch;line-height:1.7">Audio and text never leave the machine. The only outside call is the update check.</p></section>',
     "</article>",
   ].join("");
-}
-
-const views = {
-  dictate: dictateView,
-  voices: voicesView,
-  meetings: meetingsView,
-  library: libraryView,
-  settings: settingsView,
 };
 
-function routeName() {
+function routeInfo() {
   const hash = location.hash.replace(/^#\/?/, "").split("?")[0];
-  const name = hash.split("/")[0];
-  return views[name] ? name : "dictate";
+  const parts = hash.split("/").filter(Boolean);
+  const name = parts[0] || "dictate";
+  return { name: views[name] ? name : "dictate", detail: parts[1] || "" };
 }
 
 function paintNav() {
-  const current = state.route;
   for (const item of document.querySelectorAll(".nav-item")) {
     const route = item.dataset.route || "";
-    item.setAttribute("aria-current", route === current ? "page" : "false");
+    item.setAttribute("aria-current", route === state.route ? "page" : "false");
   }
 }
 
 function render() {
   stopMic();
-  state.route = routeName();
+  const info = routeInfo();
+  state.route = info.name;
+  state.detail = info.detail;
   app.innerHTML = views[state.route]();
   paintNav();
   wire();
-  document.title = state.route === "dictate" ? "Parlo" : "Parlo · " + state.route[0].toUpperCase() + state.route.slice(1);
+  const titles = {
+    dictate: "Parlo",
+    speak: "Parlo · Speak",
+    books: "Parlo · Audiobooks",
+    meetings: "Parlo · Meetings",
+    library: "Parlo · Library",
+    settings: "Parlo · Settings",
+  };
+  document.title = titles[state.route] || "Parlo";
+}
+
+function note(element, message, bad) {
+  if (!element) {
+    return;
+  }
+  element.hidden = !message;
+  element.textContent = message;
+  element.classList.toggle("bad", Boolean(bad));
 }
 
 function wire() {
@@ -397,6 +553,206 @@ function wire() {
       paintTheme();
       render();
     });
+  }
+  const speakGo = app.querySelector("#speak-go");
+  if (speakGo) {
+    speakGo.addEventListener("click", speakNow);
+  }
+  for (const button of app.querySelectorAll("[data-preset]")) {
+    button.addEventListener("click", () => {
+      const preset = ((state.catalogue && state.catalogue.presets) || []).find((item) => item.id === button.dataset.preset);
+      const voice = app.querySelector("#speak-voice");
+      const speed = app.querySelector("#speak-speed");
+      if (preset && voice && preset.voice) {
+        voice.value = preset.voice;
+      }
+      if (preset && speed && preset.speed) {
+        speed.value = String(preset.speed);
+      }
+      toast("Preset loaded");
+    });
+  }
+  const presetSave = app.querySelector("#preset-save");
+  if (presetSave) {
+    presetSave.addEventListener("click", savePreset);
+  }
+  const bookGo = app.querySelector("#book-go");
+  if (bookGo) {
+    bookGo.addEventListener("click", makeBook);
+  }
+  for (const button of app.querySelectorAll("[data-book-render]")) {
+    button.addEventListener("click", () => renderBook(button.dataset.bookRender));
+  }
+  const shortcutSave = app.querySelector("#set-shortcut-save");
+  if (shortcutSave) {
+    shortcutSave.addEventListener("click", saveShortcut);
+  }
+  const volumeSave = app.querySelector("#set-volume-save");
+  if (volumeSave) {
+    volumeSave.addEventListener("click", saveVolume);
+  }
+}
+
+async function speakNow() {
+  const text = app.querySelector("#speak-text");
+  const voice = app.querySelector("#speak-voice");
+  const speed = app.querySelector("#speak-speed");
+  const noteBox = app.querySelector("#speak-note");
+  if (!text || !text.value.trim()) {
+    note(noteBox, "Type something first.", true);
+    text && text.focus();
+    return;
+  }
+  const button = app.querySelector("#speak-go");
+  button.disabled = true;
+  button.textContent = "Speaking…";
+  note(noteBox, "");
+  try {
+    const engine = (state.catalogue && state.catalogue.engine && state.catalogue.engine.id) || undefined;
+    const spoken = await json("/voices/say", {
+      method: "POST",
+      body: JSON.stringify({ text: text.value.trim(), engine, voice: voice && voice.value, speed: speed ? Number(speed.value) : 1 }),
+    });
+    const file = spoken && spoken.file ? spoken.file : spoken && spoken.spoken && spoken.spoken.file;
+    if (!file) {
+      throw new Error("the voice returned no audio");
+    }
+    const player = app.querySelector("#speak-player");
+    const audio = player.querySelector("audio");
+    audio.src = query("/voices/audio/" + encodeURIComponent(file));
+    player.hidden = false;
+    const download = app.querySelector("#speak-download");
+    download.href = audio.src;
+    download.setAttribute("download", file);
+    audio.play().catch(() => {});
+    loadClips();
+  } catch (failure) {
+    note(noteBox, failure.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Speak";
+  }
+}
+
+async function savePreset() {
+  const name = app.querySelector("#preset-name");
+  const voice = app.querySelector("#speak-voice");
+  const speed = app.querySelector("#speak-speed");
+  const noteBox = app.querySelector("#speak-note");
+  if (!name || !name.value.trim()) {
+    note(noteBox, "Give the preset a name.", true);
+    return;
+  }
+  try {
+    await api("/voices/presets", {
+      method: "POST",
+      body: JSON.stringify({ name: name.value.trim(), voice: voice.value, speed: Number(speed.value) }),
+    });
+    name.value = "";
+    await loadCatalogue();
+    render();
+    toast("Preset saved");
+  } catch (failure) {
+    note(noteBox, failure.message, true);
+  }
+}
+
+async function makeBook() {
+  const title = app.querySelector("#book-title");
+  const text = app.querySelector("#book-text");
+  const voice = app.querySelector("#book-voice");
+  const noteBox = app.querySelector("#book-note");
+  if (!text || !text.value.trim()) {
+    note(noteBox, "Paste the text to read.", true);
+    return;
+  }
+  const button = app.querySelector("#book-go");
+  button.disabled = true;
+  button.textContent = "Writing the book…";
+  note(noteBox, "");
+  try {
+    const chosen = voice && voice.selectedOptions && voice.selectedOptions[0];
+    const draft = {
+      title: (title && title.value.trim()) || "Untitled book",
+      language: t(chosen && chosen.dataset.lang, "pt"),
+      characters: [{ id: "narrator", name: "Narrator", engine: (state.catalogue && state.catalogue.engine && state.catalogue.engine.id) || "piper", voice: (voice && voice.value) || "voice-pt" }],
+      chapters: [
+        {
+          title: "Chapter 1",
+          lines: text.value
+            .split(/\n{2,}/)
+            .map((paragraph) => paragraph.trim())
+            .filter(Boolean)
+            .map((paragraph) => ({ speaker: "narrator", text: paragraph })),
+        },
+      ],
+    };
+    const story = await json("/stories", { method: "POST", body: JSON.stringify(draft) });
+    note(noteBox, "Book saved. Rendering the first chapter…");
+    location.hash = "#/books/" + encodeURIComponent(story.id);
+    state.detail = story.id;
+    state.story = story;
+    render();
+    await renderBook(story.id);
+  } catch (failure) {
+    note(noteBox, failure.message, true);
+    button.disabled = false;
+    button.textContent = "Make the audiobook";
+  }
+}
+
+async function renderBook(id) {
+  const noteBox = app.querySelector("[data-book-note]");
+  note(noteBox, "Rendering. This takes a moment per line…");
+  try {
+    await api("/stories/" + encodeURIComponent(id) + "/render", { method: "POST" });
+    await pollStory(id);
+  } catch (failure) {
+    note(noteBox, failure.message, true);
+  }
+}
+
+async function pollStory(id) {
+  for (let attempt = 0; attempt < 120; attempt += 1) {
+    const story = await json("/stories/" + encodeURIComponent(id));
+    state.story = story;
+    if (story.state === "done" || story.state === "failed") {
+      render();
+      const noteBox = app.querySelector("[data-book-note]");
+      note(noteBox, story.state === "done" ? "Ready. The download is above." : t(story.error, "The render failed."), story.state !== "done");
+      return;
+    }
+    if (state.route === "books" && state.detail === id && attempt % 3 === 0) {
+      const noteBox2 = app.querySelector("[data-book-note]");
+      note(noteBox2, "Rendering " + (story.rendered || 0) + " of " + countLines(story) + " lines…");
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
+}
+
+function countLines(story) {
+  return (story.chapters || []).reduce((total, chapter) => total + ((chapter.lines || []).length), 0);
+}
+
+async function saveShortcut() {
+  const input = app.querySelector("#set-shortcut");
+  try {
+    await api("/settings", { method: "POST", body: JSON.stringify({ shortcut: input.value.trim() }) });
+    await loadSettings();
+    toast("Shortcut saved");
+  } catch (failure) {
+    toast(failure.message);
+  }
+}
+
+async function saveVolume() {
+  const input = app.querySelector("#set-volume");
+  try {
+    await api("/settings", { method: "POST", body: JSON.stringify({ sound_volume: Number(input.value) / 100 }) });
+    await loadSettings();
+    toast("Volume saved");
+  } catch (failure) {
+    toast(failure.message);
   }
 }
 
@@ -514,39 +870,70 @@ function showWelcome() {
   document.getElementById("welcome-start").addEventListener("click", () => {
     box.hidden = true;
     store(seenKey, "1");
-    stopWelcomeMic();
+    state.welcomeMic = false;
+    stopMic();
     document.getElementById("app").focus();
   });
   document.getElementById("welcome-mic").addEventListener("click", () => {
     box.querySelector(".meter").hidden = false;
-    startWelcomeMic(box);
+    if (state.welcomeMic) {
+      state.welcomeMic = false;
+      startWelcomeMic(box);
+    } else {
+      stopMic();
+      state.welcomeMic = true;
+      document.getElementById("welcome-mic").textContent = "Check the microphone";
+    }
   });
 }
 
 function startWelcomeMic(box) {
   const button = document.getElementById("welcome-mic");
-  if (state.welcomeMic) {
-    stopWelcomeMic();
-    button.textContent = "Check the microphone";
-    return;
-  }
   button.textContent = "Stop";
-  const note = document.getElementById("welcome-note");
+  const noteBox = document.getElementById("welcome-note");
   startMic(box, (text) => {
-    note.textContent = text;
+    noteBox.textContent = text;
   }, () => {
-    stopWelcomeMic();
+    state.welcomeMic = true;
+    stopMic();
     button.textContent = "Check the microphone";
   });
-  state.welcomeMic = true;
 }
 
-function stopWelcomeMic() {
-  state.welcomeMic = null;
-  stopMic();
+async function loadSettings() {
+  state.settings = await json("/settings");
 }
 
-function start() {
+async function loadHistory() {
+  const value = await json("/history");
+  state.history = Array.isArray(value) ? value : [];
+}
+
+async function loadMeetings() {
+  const value = await json("/meetings");
+  state.meetings = Array.isArray(value) ? value : [];
+}
+
+async function loadEngines() {
+  const value = await json("/engines");
+  state.engines = Array.isArray(value && value.engines) ? value.engines : [];
+}
+
+async function loadCatalogue() {
+  state.catalogue = await json("/voices/catalogue");
+}
+
+async function loadStories() {
+  const value = await json("/stories");
+  state.stories = Array.isArray(value && value.stories) ? value.stories : [];
+}
+
+async function loadClips() {
+  const value = await json("/voices/history");
+  state.clips = Array.isArray(value && value.takes) ? value.takes : [];
+}
+
+async function boot() {
   paintTheme();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (!stored(themeKey)) {
@@ -562,24 +949,31 @@ function start() {
   window.addEventListener("hashchange", render);
   render();
   showWelcome();
-  Promise.allSettled([
-    json("/settings").then((value) => {
-      state.settings = value;
-    }),
-    json("/history").then((value) => {
-      state.history = Array.isArray(value) ? value : [];
-    }),
-    json("/meetings").then((value) => {
-      state.meetings = Array.isArray(value) ? value : [];
-    }),
-    json("/engines").then((value) => {
-      state.engines = Array.isArray(value && value.engines) ? value.engines : [];
-    }),
-  ]).then(() => {
-    if (!state.mic && !state.welcomeMic) {
-      render();
+  const loaded = await Promise.allSettled([
+    loadSettings(),
+    loadHistory(),
+    loadMeetings(),
+    loadEngines(),
+    loadCatalogue(),
+    loadStories(),
+    loadClips(),
+  ]);
+  const failed = loaded.filter((item) => item.status === "rejected");
+  if (failed.length) {
+    toast("Some data did not load: " + failed[0].reason.message);
+  }
+  if (!state.mic) {
+    render();
+    if (state.route === "books" && state.detail) {
+      try {
+        state.story = await json("/stories/" + encodeURIComponent(state.detail));
+        render();
+      } catch (error) {
+        state.detail = "";
+        render();
+      }
     }
-  });
+  }
 }
 
-start();
+boot();
