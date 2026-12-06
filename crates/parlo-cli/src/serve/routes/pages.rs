@@ -2,8 +2,8 @@ use super::super::auth::authorised;
 use super::super::http::{error_json, respond, respond_json, Stream};
 use super::super::{
     Flow, ACTIVITY_SCRIPT, API_SCRIPT, CAPTIONS, INDEX, ISLAND, LANGUAGES, LANGUAGES_TABLE, LIVE,
-    LIVE_SCRIPT, MEETING_PAD, ONBOARDING_SCRIPT, OVERLAY, ROUTES_SCRIPT, SCRIPT, STYLESHEET,
-    VERSION, VOICES_SCRIPT,
+    LIVE_SCRIPT, MEETING_PAD, NEXT_INDEX, NEXT_SCRIPT, NEXT_STYLESHEET, ONBOARDING_SCRIPT,
+    OVERLAY, ROUTES_SCRIPT, SCRIPT, STYLESHEET, VERSION, VOICES_SCRIPT,
 };
 use crate::captions;
 use crate::config;
@@ -20,7 +20,11 @@ pub(crate) fn route(
         (method, path),
         (
             "GET",
-            "/" | "/app.css"
+            "/" | "/classic"
+                | "/next"
+                | "/next.css"
+                | "/next.js"
+                | "/app.css"
                 | "/overlay.css"
                 | "/island"
                 | "/island.html"
@@ -61,6 +65,48 @@ fn handle(
             "200 OK",
             "text/html; charset=utf-8",
             page.as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/next" {
+        let page = NEXT_INDEX.replace("__PARLO_VERSION__", VERSION);
+        return respond(
+            stream,
+            "200 OK",
+            "text/html; charset=utf-8",
+            page.as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/classic" {
+        let page = INDEX.replace("__PARLO_VERSION__", VERSION);
+        return respond(
+            stream,
+            "200 OK",
+            "text/html; charset=utf-8",
+            page.as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/next.css" {
+        return respond(
+            stream,
+            "200 OK",
+            "text/css; charset=utf-8",
+            NEXT_STYLESHEET.as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/next.js" {
+        return respond(
+            stream,
+            "200 OK",
+            "text/javascript; charset=utf-8",
+            NEXT_SCRIPT.as_bytes(),
         )
         .map(|()| Flow::Serve);
     }

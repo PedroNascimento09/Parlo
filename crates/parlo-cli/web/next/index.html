@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0a0a09">
+<meta name="parlo-version" content="__PARLO_VERSION__">
+<title>Parlo</title>
+<link rel="stylesheet" href="/next.css">
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<div class="shell">
+  <nav class="rail" aria-label="Workspaces">
+    <a class="wordmark" href="#/" aria-label="Parlo">
+      <span class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+      <span class="wordmark-name">Parlo</span>
+    </a>
+    <div class="nav">
+      <a class="nav-item" data-route="" href="#/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg>
+        <span>Dictate</span>
+      </a>
+      <a class="nav-item" data-route="voices" href="#/voices">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-4M8 18V6M12 16V8M16 20V4M20 14v-4"/></svg>
+        <span>Voices</span>
+      </a>
+      <a class="nav-item" data-route="meetings" href="#/meetings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.4 19.2a5.6 5.6 0 0 1 11.2 0"/><circle cx="17" cy="9.4" r="2.4"/><path d="M15.4 19.2a4.4 4.4 0 0 1 5.2-4.3"/></svg>
+        <span>Meetings</span>
+      </a>
+      <a class="nav-item" data-route="library" href="#/library">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.4h4.6v13.2H4zM10.6 5.4h4.6v13.2h-4.6z"/><path d="M17.2 6.6l2.6-.7 3.1 12.4-2.6.7z"/></svg>
+        <span>Library</span>
+      </a>
+    </div>
+    <div class="rail-foot">
+      <a class="nav-item" data-route="settings" href="#/settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+        <span>Settings</span>
+      </a>
+      <a class="quiet-link" href="/classic">Full studio<span aria-hidden="true">↗</span></a>
+      <p class="version mono" id="version"></p>
+    </div>
+  </nav>
+  <main id="app" tabindex="-1"></main>
+</div>
+<div class="welcome" id="welcome" hidden>
+  <div class="welcome-card">
+    <span class="welcome-brand"><span class="mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span>Parlo</span></span>
+    <h1>Parlo is ready.</h1>
+    <p>Hold <kbd>Alt</kbd><span class="combo-plus">+</span><kbd>Z</kbd> anywhere on this computer, say a sentence, and let go. The words land where you were typing.</p>
+    <div class="welcome-actions">
+      <button class="btn primary" id="welcome-mic" type="button">Check the microphone</button>
+      <button class="btn ghost" id="welcome-start" type="button">Start</button>
+    </div>
+    <div class="meter" data-meter hidden><span></span></div>
+    <p class="micro" id="welcome-note">Nothing leaves this computer.</p>
+  </div>
+</div>
+<script src="/next.js"></script>
+</body>
+</html>
