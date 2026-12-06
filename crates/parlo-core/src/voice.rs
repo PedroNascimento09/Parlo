@@ -229,7 +229,7 @@ impl Store {
         let mut profiles = Vec::new();
         for entry in fs::read_dir(&self.root)? {
             let path = entry?.path();
-            if !path.is_dir() {
+            if !path.join("profile.json").is_file() {
                 continue;
             }
             profiles.push(read(&path)?);
