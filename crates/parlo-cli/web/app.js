@@ -903,7 +903,9 @@ async function refreshHealth() {
     if (homeEngine) {
       homeEngine.textContent = statusWord(health.engine || "unknown");
     }
-    languagesEl.textContent = describePair(health.from, health.to);
+    if (languagesEl) {
+      languagesEl.textContent = describePair(health.from, health.to);
+    }
   } catch (failure) {
     engineEl.textContent = statusWord("not answering");
     if (homeEngine) {
@@ -927,14 +929,18 @@ async function refreshHealth() {
     if (meetingKeyEl) {
       meetingKeyEl.textContent = values.meeting || "Ctrl+Alt+Shift+M";
     }
-    insightsKey.textContent = currentShortcut;
+    if (insightsKey) {
+      insightsKey.textContent = currentShortcut;
+    }
     const translating = values.write
       ? values.write !== values.from
       : values.translation && values.from !== values.to;
     const written = values.write || (translating ? values.to : values.from);
-    modeEl.textContent = translating
-      ? t("mode.translating", "translating to {language}", { language: languageName(written) })
-      : t("mode.writing", "writing in {language}", { language: languageName(written) });
+    if (modeEl) {
+      modeEl.textContent = translating
+        ? t("mode.translating", "translating to {language}", { language: languageName(written) })
+        : t("mode.writing", "writing in {language}", { language: languageName(written) });
+    }
   } catch (failure) {
     shortcutEl.textContent = statusWord("unknown");
   }
@@ -9703,7 +9709,7 @@ const gateDictateResult = document.getElementById("gate-dictate-result");
 const gateDictateNote = document.getElementById("gate-dictate-note");
 const onboardingReview = document.getElementById("onboarding-review");
 const onboardingStatus = document.getElementById("onboarding-status");
-const GATE_STEPS = ["gate-name", "gate-languages", "gate-microphone", "gate-dictate"];
+const GATE_STEPS = ["gate-name", "gate-microphone", "gate-dictate"];
 const styleControls = [
   ...document.querySelectorAll(".style-card"),
   ...document.querySelectorAll(".style-chip"),
@@ -10069,24 +10075,22 @@ function paintSettingsName() {
   paintOnboardingStatus();
 }
 
-nameSave.addEventListener("click", () => {
-  if (!nameInput.value.trim()) {
+nameSave.addEventListener("click", async () => {
+  if (nameInput.value.trim()) {
+    if (!storeName(nameInput.value)) {
+      nameNote.textContent = t(
+        "gate.name.short",
+        "Two letters at least, so it reads like a name.",
+      );
+      nameInput.focus();
+      return;
+    }
     nameNote.textContent = "";
-    paintGate();
-    gateStep("gate-languages");
-    return;
   }
-  if (!storeName(nameInput.value)) {
-    nameNote.textContent = t(
-      "gate.name.short",
-      "Two letters at least, so it reads like a name.",
-    );
-    nameInput.focus();
-    return;
-  }
-  nameNote.textContent = "";
   paintGate();
-  gateStep("gate-languages");
+  if (await saveGatePair()) {
+    gateStep("gate-microphone");
+  }
 });
 
 nameInput.addEventListener("keydown", (event) => {
@@ -10122,9 +10126,13 @@ gateSwap.addEventListener("click", () => {
   gateTo.value = from;
 });
 
-gatePairSave.addEventListener("click", async () => {
-  gatePairSave.disabled = true;
-  gatePairNote.textContent = t("gate.pair.saving", "Saving the pair…");
+async function saveGatePair() {
+  if (gatePairSave) {
+    gatePairSave.disabled = true;
+  }
+  if (gatePairNote) {
+    gatePairNote.textContent = t("gate.pair.saving", "Saving the pair…");
+  }
   try {
     const response = await fetch("/settings", {
       method: "POST",
@@ -10133,18 +10141,31 @@ gatePairSave.addEventListener("click", async () => {
     });
     const detail = await response.json().catch(() => ({}));
     if (!response.ok) {
-      gatePairNote.textContent = detail.error || "The pair could not be saved. Try again.";
-      return;
+      if (gatePairNote) {
+        gatePairNote.textContent = detail.error || "The pair could not be saved. Try again.";
+      }
+      return false;
     }
     reflectSettings(detail);
-    gatePairNote.textContent = "";
-    gateStep("gate-microphone");
+    if (gatePairNote) {
+      gatePairNote.textContent = "";
+    }
+    return true;
   } catch (failure) {
-    gatePairNote.textContent = t("text.The pair could not be saved. Check that Parlo is still running.", "The pair could not be saved. Check that Parlo is still running.");
+    if (gatePairNote) {
+      gatePairNote.textContent = t("text.The pair could not be saved. Check that Parlo is still running.", "The pair could not be saved. Check that Parlo is still running.");
+    }
+    return false;
   } finally {
-    gatePairSave.disabled = false;
+    if (gatePairSave) {
+      gatePairSave.disabled = false;
+    }
   }
-});
+}
+
+if (gatePairSave) {
+  gatePairSave.addEventListener("click", saveGatePair);
+}
 
 gateMicCheck.addEventListener("click", async () => {
   gateMicCheck.disabled = true;

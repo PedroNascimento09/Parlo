@@ -137,11 +137,11 @@ try {
     </div>
   </div>
 <section class="gate" id="name-gate" aria-labelledby="gate-title" hidden>
-  <div class="gate-card">
-    <div class="gate-head">
-      <p class="gate-progress" id="gate-progress">Step 1 of 4</p>
+  <div class="gate-shell">
+    <header class="gate-bar">
+      <p class="gate-progress" id="gate-progress">Step 1 of 3</p>
       <button id="gate-skip-all" class="gate-skip" type="button" data-i18n="gate.skipAll">Skip the guide</button>
-    </div>
+    </header>
     <div class="gate-step" id="gate-name">
       <p class="gate-kicker" data-i18n="gate.welcome">Welcome</p>
       <h1 id="gate-title" data-i18n="gate.name.title">What should Parlo call you?</h1>
@@ -150,14 +150,10 @@ try {
         <span class="field-label" data-i18n="gate.name.label">Your name</span>
         <input id="name-input" class="field-input" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="">
       </label>
-      <button id="name-save" class="install" type="button" data-i18n="gate.continue">Continue</button>
-      <p class="gate-note" id="name-note" aria-live="polite"></p>
-    </div>
-    <div class="gate-step" id="gate-languages" hidden>
       <p class="gate-kicker" data-i18n="gate.languages.kicker">Languages</p>
-      <h1 data-i18n="gate.languages.title">Which two languages do you use?</h1>
       <p class="gate-note" data-i18n="gate.languages.note">The one you speak, and the one Parlo writes when translation is on. Then: we check the microphone.</p>
-      <div class="gate-pair">
+      <fieldset class="gate-pair">
+        <legend class="gate-kicker" data-i18n="gate.languages.title">Which two languages do you use?</legend>
         <label class="field" for="gate-from">
           <span class="field-label" data-i18n="gate.from">I speak</span>
           <select id="gate-from" class="field-input">
@@ -173,16 +169,15 @@ try {
             <option value="en" data-i18n="text.English">English</option>
           </select>
         </label>
-      </div>
-      <div class="gate-actions">
-        <button id="gate-pair-save" class="install" type="button" data-i18n="gate.continue">Continue</button>
-      </div>
+      </fieldset>
       <p class="gate-note" id="gate-pair-note" aria-live="polite"></p>
+      <p class="gate-note" id="name-note" aria-live="polite"></p>
+      <button id="name-save" class="install large" type="button" data-i18n="gate.continue">Continue</button>
     </div>
     <div class="gate-step" id="gate-microphone" hidden>
       <p class="gate-kicker" data-i18n="gate.microphone.kicker">Microphone</p>
       <h1 data-i18n="gate.microphone.title">Let's check your microphone.</h1>
-      <p class="gate-note" data-i18n="gate.microphone.note">Parlo asks Windows for permission, once. If Windows says no, open Settings, then Privacy and security, then Microphone, and allow Parlo. Then: how you write.</p>
+      <p class="gate-note" data-i18n="gate.microphone.note">Parlo asks Windows for permission, once. If Windows says no, open Settings, then Privacy and security, then Microphone, and allow Parlo.</p>
       <div class="gate-meter" aria-hidden="true"><span id="gate-mic-meter"></span></div>
       <p class="gate-note" id="gate-mic-level" aria-live="polite" data-i18n="gate.microphone.idle">Say hello. The bar moves when the microphone hears you.</p>
       <div class="gate-actions">
@@ -194,7 +189,7 @@ try {
     <div class="gate-step" id="gate-dictate" hidden>
       <p class="gate-kicker" data-i18n="gate.dictate.kicker">First sentence</p>
       <h1 data-i18n="gate.dictate.title">Say your first sentence.</h1>
-      <p class="gate-note" data-i18n="gate.dictate.note">Tap Record, say one short sentence, then tap Stop. Parlo writes it here and copies it for you. Then: the Home screen.</p>
+      <p class="gate-note" data-i18n="gate.dictate.note">Tap Record, say one short sentence, then tap Stop. Parlo writes it here and copies it for you.</p>
       <div class="gate-actions">
         <button id="gate-dictate-record" class="install" type="button" data-i18n="gate.dictate.record">Record</button>
         <button id="gate-dictate-copy" class="swap" type="button" disabled data-i18n="gate.dictate.copy">Copy the sentence</button>
@@ -205,7 +200,7 @@ try {
       </label>
       <p class="gate-note" id="gate-dictate-note" aria-live="polite"></p>
       <div class="gate-actions">
-        <button id="gate-finish" class="install" type="button" disabled data-i18n="gate.finish">Start using Parlo</button>
+        <button id="gate-finish" class="install large" type="button" disabled data-i18n="gate.finish">Start using Parlo</button>
       </div>
     </div>
   </div>
@@ -225,31 +220,14 @@ try {
     <p class="progress welcome-status" id="welcome-status" aria-live="polite" hidden></p>
   </section>
 
-  <section class="stage home" id="status-list" aria-labelledby="home-greeting">
+    <section class="stage home" id="status-list" aria-labelledby="home-greeting">
     <header class="home-hero">
       <div class="aura" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="home-hero-content">
         <p class="home-date" id="home-date"></p>
         <h1 class="home-greeting" id="home-greeting">Hello again</h1>
         <p class="home-lede" data-i18n="home.lede">Say it once. Parlo writes it where the cursor is, and nothing leaves this computer.</p>
-      </div>
-      <div class="home-hero-stats" aria-label="Quick stats">
-        <div class="stat-card" id="stat-words">
-          <span class="stat-value" data-i18n="insights.words">0</span>
-          <span class="stat-label" data-i18n="insights.words">Words</span>
-        </div>
-        <div class="stat-card" id="stat-minutes">
-          <span class="stat-value" data-i18n="insights.minutes">0.0</span>
-          <span class="stat-label" data-i18n="insights.minutes">Minutes</span>
-        </div>
-        <div class="stat-card" id="stat-sessions">
-          <span class="stat-value" data-i18n="insights.count">0</span>
-          <span class="stat-label" data-i18n="insights.count">Sessions</span>
-        </div>
-        <div class="stat-card" id="stat-rate">
-          <span class="stat-value" data-i18n="insights.rate">—</span>
-          <span class="stat-label" data-i18n="insights.rate">WPM</span>
-        </div>
+        <p class="stage-sub"><span id="status-languages"></span><span id="status-mode"></span></p>
       </div>
     </header>
 
@@ -262,208 +240,137 @@ try {
     </section>
 
     <div class="home-body">
-    <div class="home-primary">
-      <section class="home-actions-section" aria-labelledby="home-actions-title">
-        <header class="home-section-head">
-          <div>
-            <p class="home-label">Quick actions</p>
-            <h2 id="home-actions-title">Start something</h2>
+      <div class="home-primary">
+        <div class="home-prompt-wrap">
+          <p class="home-label">Quick start</p>
+          <div class="home-prompt">
+            <span data-i18n="home.hold">Hold</span>
+            <kbd id="status-shortcut" aria-label="Dictation shortcut" data-i18n-aria-label="home.shortcutLabel">Ctrl+Alt+D</kbd>
+            <span data-i18n="home.andSpeak">and speak.</span>
           </div>
-        </header>
-        <nav class="home-card-grid" aria-label="Start something">
-          <a class="action-card" href="#dictation" data-action="dictate">
-            <div class="action-icon-wrap">
-              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.2" y="3.4" width="5.6" height="10.4" rx="2.8"/><path d="M5.6 11a6.4 6.4 0 0 0 12.8 0"/><path d="M12 17.4v3.2"/><path d="M8.6 20.6h6.8"/></svg>
+          <p class="home-hint" data-i18n="home.hint">Let go, and the words land at the cursor, in any program.</p>
+          <p class="home-hint"><kbd id="status-undo-shortcut">Ctrl+Alt+Z</kbd> <span data-i18n="text.Undo shortcut">Undo last insertion</span></p>
+        </div>
+
+        <section class="home-recent" id="home-recent" aria-labelledby="home-recent-title">
+          <div class="home-section-head">
+            <div>
+              <h2 id="home-recent-title" data-i18n="text.Recent dictations">Recent dictations</h2>
+              <p>Your latest text stays on this machine.</p>
             </div>
-            <strong>Dictate</strong>
-            <span class="action-cta">Ctrl+Alt+D</span>
-            <p class="action-desc">Speak and it writes at your cursor</p>
-          </a>
-          <a class="action-card" href="#live/translate" data-action="translate">
-            <div class="action-icon-wrap">
-              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 12h2.4l1.8-4.6 2.4 9.2 2.2-6.2 1.6 1.6h6.8"/></svg>
+            <a class="home-link" href="#library/history" data-i18n="nav.library">Open Library</a>
+          </div>
+          <ul class="home-recent-list" id="home-recent-list"></ul>
+          <p class="home-recent-empty" id="home-recent-empty" data-i18n="home.nothing">Nothing yet. Press <kbd>Ctrl+Alt+D</kbd> and speak.</p>
+        </section>
+      </div>
+
+      <aside class="home-column" aria-label="Ready to use">
+        <a class="home-meeting" id="home-meeting" href="#meetings" hidden>
+          <span class="meeting-live-dot" aria-hidden="true"></span>
+          <span class="home-meeting-text" id="home-meeting-text"></span>
+          <span class="home-meeting-go" data-i18n="text.Open">Open</span>
+        </a>
+
+        <div class="home-grid">
+          <section class="home-panel" aria-labelledby="home-ready-title">
+            <header class="home-panel-head">
+              <h2 class="home-label" id="home-ready-title" data-i18n="home.readiness">Readiness</h2>
+              <span class="status-indicator" id="overall-status" aria-live="polite">
+                <span class="status-dot"></span>
+                <span data-i18n="home.checking">Checking…</span>
+              </span>
+            </header>
+            <dl class="home-ready">
+              <div class="home-ready-item">
+                <dt class="home-ready-label" data-i18n="home.engine">Engine</dt>
+                <dd id="home-engine" data-i18n="text.starting"><span class="status-dot starting"></span>Starting</dd>
+              </div>
+              <div class="home-ready-item">
+                <dt class="home-ready-label" data-i18n="home.model">Model</dt>
+                <dd id="home-model" data-i18n="text.checking"><span class="status-dot checking"></span>Checking</dd>
+              </div>
+              <div class="home-ready-item">
+                <dt class="home-ready-label" data-i18n="home.microphone">Microphone</dt>
+                <dd id="home-mic"><span class="status-dot unchecked"></span>Not checked</dd>
+              </div>
+            </dl>
+            <div class="home-mic-check">
+              <div class="gate-meter" aria-hidden="true"><span id="home-mic-meter"></span></div>
+              <p class="home-mic-note" id="home-mic-note" aria-live="polite" data-i18n="gate.microphone.idle">Say hello. The bar moves when the microphone hears you.</p>
+              <button class="swap home-mic-check-button" id="home-mic-check" type="button" data-i18n="gate.microphone.check">Check it now</button>
             </div>
-            <strong>Translate live</strong>
-            <span class="action-cta">Live</span>
-            <p class="action-desc">Speak one language, see another</p>
-          </a>
-          <a class="action-card" href="#voice-studio/voices" data-action="speak">
-            <div class="action-icon-wrap">
-              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9.4" y="3.6" width="5.2" height="9.6" rx="2.6"/><path d="M5.8 11a6.2 6.2 0 0 0 12.4 0"/><path d="M12 17.2v3.2"/><path d="M3 7.4v9.2"/><path d="M21 7.4v9.2"/></svg>
+          </section>
+
+          <section class="home-setup" id="home-setup" aria-labelledby="home-setup-title" hidden>
+            <div class="home-recent-head">
+              <h2 class="home-label" id="home-setup-title" data-i18n="home.setup.title">Get set up</h2>
+              <button class="swap" id="home-setup-hide" type="button" data-i18n="home.setup.hide">Dismiss</button>
             </div>
-            <strong>Speak text</strong>
-            <span class="action-cta">Voice Studio</span>
-            <p class="action-desc">Turn text into natural speech</p>
-          </a>
-          <a class="action-card" href="#meetings" data-action="meeting">
-            <div class="action-icon-wrap">
-              <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.2" cy="8.6" r="3"/><path d="M3.8 19c0-2.9 2.4-4.7 5.4-4.7s5.4 1.8 5.4 4.7"/><path d="M16 6.4a3 3 0 0 1 0 5.8"/><path d="M17.9 14.6c1.8.6 3 2 3 4.4"/></svg>
+            <ol class="home-setup-list">
+              <li class="home-setup-item" id="setup-model">
+                <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
+                <span class="home-setup-text"><strong data-i18n="home.setup.model">Get the dictation model</strong><span class="home-setup-note" data-i18n="home.setup.modelNote">Parlo needs one download before it can write what you say.</span></span>
+                <a class="home-link setup-action" href="#settings/models/library" data-i18n="home.setup.download">Download</a>
+              </li>
+              <li class="home-setup-item" id="setup-mic">
+                <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
+                <span class="home-setup-text"><strong data-i18n="home.setup.mic">Let Parlo hear you</strong><span class="home-setup-note" data-i18n="home.setup.micNote">Say a few words and check that the bar moves.</span></span>
+                <button class="swap setup-action" id="setup-mic-check" type="button" data-i18n="home.setup.check">Check</button>
+              </li>
+              <li class="home-setup-item" id="setup-first">
+                <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
+                <span class="home-setup-text"><strong data-i18n="home.setup.first">Dictate your first sentence</strong><span class="home-setup-note" data-i18n="home.setup.firstNote">Hold the shortcut, speak, and let go. The words land at the cursor.</span></span>
+              </li>
+            </ol>
+          </section>
+
+          <section class="home-panel" aria-labelledby="home-model-title">
+            <header class="home-panel-head">
+              <h2 class="home-label" id="home-model-title" data-i18n="home.activeModel">Active model</h2>
+            </header>
+            <div class="model-info" id="home-model-info">
+              <div class="model-info-row">
+                <span class="model-info-label" data-i18n="home.modelName">Model</span>
+                <span class="model-info-value" id="home-active-model">—</span>
+              </div>
+              <div class="model-info-row">
+                <span class="model-info-label" data-i18n="home.modelEngine">Engine</span>
+                <span class="model-info-value" id="home-active-engine">—</span>
+              </div>
+              <div class="model-info-row">
+                <span class="model-info-label" data-i18n="home.modelLanguages">Languages</span>
+                <span class="model-info-value" id="home-active-langs">—</span>
+              </div>
+              <a class="home-link" href="#settings/models/library" data-i18n="home.changeModel">Change model</a>
             </div>
-            <strong>Meeting</strong>
-            <span class="action-cta">Ctrl+Alt+Shift+M</span>
-            <p class="action-desc">Record, transcribe, summarize</p>
-          </a>
+          </section>
+
+          <section class="home-panel" aria-labelledby="home-voice-title">
+            <header class="home-panel-head">
+              <h2 class="home-label" id="home-voice-title" data-i18n="home.activeVoice">Active voice</h2>
+            </header>
+            <div class="voice-info" id="home-voice-info">
+              <div class="voice-info-row">
+                <span class="voice-info-label" data-i18n="home.voiceProfile">Profile</span>
+                <span class="voice-info-value" id="home-active-voice">None</span>
+              </div>
+              <div class="voice-info-row">
+                <span class="voice-info-label" data-i18n="home.voiceQuality">Quality</span>
+                <span class="voice-info-value" id="home-voice-quality">—</span>
+              </div>
+              <a class="home-link" href="#voice-studio/voices" data-i18n="home.setupVoice">Set up voice</a>
+            </div>
+          </section>
+        </div>
+
+        <nav class="home-links" aria-label="Start something">
+          <a class="action-card" href="#dictation" data-action="dictate"><strong>Dictate</strong><span class="action-cta">Ctrl+Alt+D</span></a>
+          <a class="action-card" href="#live/translate" data-action="translate"><strong>Translate live</strong><span class="action-cta">Live</span></a>
+          <a class="action-card" href="#voice-studio/voices" data-action="speak"><strong>Speak text</strong><span class="action-cta">Voice Studio</span></a>
+          <a class="action-card" href="#meetings" data-action="meeting"><strong>Meeting</strong><span class="action-cta">Ctrl+Alt+Shift+M</span></a>
         </nav>
-      </section>
-
-      <section class="home-recent" id="home-recent" aria-labelledby="home-recent-title">
-        <div class="home-section-head">
-          <div>
-            <p class="home-label">Library</p>
-            <h2 id="home-recent-title" data-i18n="text.Recent dictations">Recent dictations</h2>
-            <p>Your latest text stays on this machine.</p>
-          </div>
-          <a class="home-link" href="#library/history" data-i18n="nav.library">Open Library</a>
-        </div>
-        <ul class="home-recent-list" id="home-recent-list"></ul>
-        <p class="home-recent-empty" id="home-recent-empty" data-i18n="home.nothing">Nothing yet. Press <kbd>Ctrl+Alt+D</kbd> and speak.</p>
-      </section>
-
-      <div class="home-prompt-wrap">
-        <p class="home-label">Quick start</p>
-        <div class="home-prompt">
-          <span data-i18n="home.hold">Hold</span>
-          <kbd id="status-shortcut" aria-label="Dictation shortcut" data-i18n-aria-label="home.shortcutLabel">Ctrl+Alt+D</kbd>
-          <span data-i18n="home.andSpeak">and speak.</span>
-        </div>
-        <p class="home-hint" data-i18n="home.hint">Let go, and the words land at the cursor, in any program.</p>
-      </div>
-
-      <div class="home-drop" id="home-drop">
-        <input id="home-drop-file" type="file" accept="audio/*,video/*" hidden data-i18n-aria-label="home.dropChoose" aria-label="Write down a recording">
-        <div class="home-drop-content">
-          <div class="home-drop-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          </div>
-          <button class="home-drop-choose" id="home-drop-choose" type="button" data-i18n="home.dropChoose">Write down a recording</button>
-          <p class="home-drop-hint" data-i18n="home.dropHint">Drop an audio or video file here and its words land in your history.</p>
-        </div>
-        <p class="progress home-drop-status" id="home-drop-status" aria-live="polite" hidden></p>
-        <div class="home-drop-result" id="home-drop-result" hidden>
-          <textarea class="gate-result" id="home-drop-text" rows="4" readonly data-i18n-aria-label="home.dropText" aria-label="The words Parlo heard"></textarea>
-          <div class="home-drop-actions">
-            <button class="swap" id="home-drop-copy" type="button" data-i18n="text.Copy">Copy</button>
-            <a class="home-link" href="#library/history" data-i18n="nav.library">Library</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="home-shortcuts">
-        <div class="shortcut-item">
-          <kbd id="status-undo-shortcut">Ctrl+Alt+Z</kbd>
-          <span data-i18n="text.Undo shortcut">Undo last insertion</span>
-        </div>
-        <div class="shortcut-item">
-          <kbd>Ctrl+Alt+Shift+D</kbd>
-          <span>Hands-free dictation</span>
-        </div>
-        <div class="shortcut-item">
-          <kbd>Ctrl+Alt+C</kbd>
-          <span>Live captions</span>
-        </div>
-      </div>
-
-      <p class="stage-sub"><span id="status-languages" data-i18n="text.Portuguese to English">Portuguese to English</span><span class="stage-sep" aria-hidden="true">·</span><span id="status-mode">translating</span></p>
-    </div>
-
-    <aside class="home-column" aria-label="Ready to use">
-      <section class="home-setup" id="home-setup" aria-labelledby="home-setup-title" hidden>
-      <div class="home-recent-head">
-        <h2 class="home-label" id="home-setup-title" data-i18n="home.setup.title">Get set up</h2>
-        <button class="swap" id="home-setup-hide" type="button" data-i18n="home.setup.hide">Dismiss</button>
-      </div>
-      <ol class="home-setup-list">
-        <li class="home-setup-item" id="setup-model">
-          <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
-          <span class="home-setup-text"><strong data-i18n="home.setup.model">Get the dictation model</strong><span class="home-setup-note" data-i18n="home.setup.modelNote">Parlo needs one download before it can write what you say.</span></span>
-          <a class="home-link setup-action" href="#settings/models/library" data-i18n="home.setup.download">Download</a>
-        </li>
-        <li class="home-setup-item" id="setup-mic">
-          <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
-          <span class="home-setup-text"><strong data-i18n="home.setup.mic">Let Parlo hear you</strong><span class="home-setup-note" data-i18n="home.setup.micNote">Say a few words and check that the bar moves.</span></span>
-          <button class="swap setup-action" id="setup-mic-check" type="button" data-i18n="home.setup.check">Check</button>
-        </li>
-        <li class="home-setup-item" id="setup-first">
-          <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
-          <span class="home-setup-text"><strong data-i18n="home.setup.first">Dictate your first sentence</strong><span class="home-setup-note" data-i18n="home.setup.firstNote">Hold the shortcut, speak, and let go. The words land at the cursor.</span></span>
-        </li>
-      </ol>
-    </section>
-    <a class="home-meeting" id="home-meeting" href="#meetings" hidden>
-      <span class="meeting-live-dot" aria-hidden="true"></span>
-      <span class="home-meeting-text" id="home-meeting-text"></span>
-      <span class="home-meeting-go" data-i18n="text.Open">Open</span>
-    </a>
-
-      <div class="home-grid">
-        <section class="home-panel" aria-labelledby="home-ready-title">
-        <header class="home-panel-head">
-          <h2 class="home-label" id="home-ready-title" data-i18n="home.readiness">Readiness</h2>
-          <span class="status-indicator" id="overall-status" aria-live="polite">
-            <span class="status-dot"></span>
-            <span data-i18n="home.checking">Checking…</span>
-          </span>
-        </header>
-        <dl class="home-ready">
-          <div class="home-ready-item">
-            <dt class="home-ready-label" data-i18n="home.engine">Engine</dt>
-            <dd id="home-engine" data-i18n="text.starting"><span class="status-dot starting"></span>Starting</dd>
-          </div>
-          <div class="home-ready-item">
-            <dt class="home-ready-label" data-i18n="home.model">Model</dt>
-            <dd id="home-model" data-i18n="text.checking"><span class="status-dot checking"></span>Checking</dd>
-          </div>
-          <div class="home-ready-item">
-            <dt class="home-ready-label" data-i18n="home.microphone">Microphone</dt>
-            <dd id="home-mic"><span class="status-dot unchecked"></span>Not checked</dd>
-          </div>
-        </dl>
-        <div class="home-mic-check">
-          <div class="gate-meter" aria-hidden="true"><span id="home-mic-meter"></span></div>
-          <p class="home-mic-note" id="home-mic-note" aria-live="polite" data-i18n="gate.microphone.idle">Say hello. The bar moves when the microphone hears you.</p>
-          <button class="swap home-mic-check-button" id="home-mic-check" type="button" data-i18n="gate.microphone.check">Check it now</button>
-        </div>
-        </section>
-
-        <section class="home-panel" aria-labelledby="home-model-title">
-        <header class="home-panel-head">
-          <h2 class="home-label" id="home-model-title" data-i18n="home.activeModel">Active model</h2>
-        </header>
-        <div class="model-info" id="home-model-info">
-          <div class="model-info-row">
-            <span class="model-info-label" data-i18n="home.modelName">Model</span>
-            <span class="model-info-value" id="home-active-model">—</span>
-          </div>
-          <div class="model-info-row">
-            <span class="model-info-label" data-i18n="home.modelEngine">Engine</span>
-            <span class="model-info-value" id="home-active-engine">—</span>
-          </div>
-          <div class="model-info-row">
-            <span class="model-info-label" data-i18n="home.modelLanguages">Languages</span>
-            <span class="model-info-value" id="home-active-langs">—</span>
-          </div>
-          <a class="home-link" href="#settings/models/library" data-i18n="home.changeModel">Change model</a>
-        </div>
-        </section>
-
-        <section class="home-panel" aria-labelledby="home-voice-title">
-        <header class="home-panel-head">
-          <h2 class="home-label" id="home-voice-title" data-i18n="home.activeVoice">Active voice</h2>
-        </header>
-        <div class="voice-info" id="home-voice-info">
-          <div class="voice-info-row">
-            <span class="voice-info-label" data-i18n="home.voiceProfile">Profile</span>
-            <span class="voice-info-value" id="home-active-voice">None</span>
-          </div>
-          <div class="voice-info-row">
-            <span class="voice-info-label" data-i18n="home.voiceQuality">Quality</span>
-            <span class="voice-info-value" id="home-voice-quality">—</span>
-          </div>
-          <a class="home-link" href="#voice-studio/voices" data-i18n="home.setupVoice">Set up voice</a>
-        </div>
-        </section>
-      </div>
-    </aside>
+      </aside>
     </div>
 
     <p class="home-more">
@@ -678,206 +585,130 @@ try {
     </header>
 
     <div class="studio-workbench">
-      <nav class="studio-tabs" role="tablist" aria-label="Meetings sections" id="meetings-tabs">
-        <button class="studio-tab" role="tab" aria-selected="true" aria-controls="tab-sessions" data-tab="sessions">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 6.5h16"/><path d="M4 12h16"/><path d="M4 17.5h9"/><path d="M17 17.5h3"/></svg>
-          <span>Sessions</span>
-        </button>
-        <button class="studio-tab" role="tab" aria-selected="false" aria-controls="tab-memory" data-tab="memory">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3.8 19c0-2.9 2.4-4.7 5.4-4.7s5.4 1.8 5.4 4.7"/><path d="M16 6.4a3 3 0 0 1 0 5.8"/><path d="M17.9 14.6c1.8.6 3 2 3 4.4"/></svg>
-          <span>Memory</span>
-        </button>
-        <button class="studio-tab" role="tab" aria-selected="false" aria-controls="tab-record" data-tab="record">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
-          <span>Record</span>
-        </button>
-        <button class="studio-tab" role="tab" aria-selected="false" aria-controls="tab-tools" data-tab="tools">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 1 4.6 9a1.65 1.65 0 0 1 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 1-.33 1.82V9a2 2 0 0 1 2-2 2 2 0 0 1 2 2h.09a1.65 1.65 0 0 1 1 1.51"/></svg>
-          <span>Tools</span>
-        </button>
-      </nav>
-
-      <!-- Sessions Tab -->
-      <div class="studio-panel" role="tabpanel" id="tab-sessions" aria-labelledby="meetings-tabs" hidden>
-        <section class="studio-card" aria-labelledby="sessions-search-title">
-          <header class="studio-card-head">
-            <h2 id="sessions-search-title" class="studio-card-title">Search transcripts</h2>
+      <div id="meetings-main">
+        <section class="settings meeting-list-card" id="meeting-list-section" aria-labelledby="sessions-list-title">
+          <header class="settings-head">
+            <h2 id="sessions-list-title">Transcripts</h2>
+            <p class="settings-note">Every meeting Parlo wrote down, newest first. Nothing was uploaded anywhere.</p>
           </header>
-          <div class="studio-controls">
-            <div class="studio-control-group studio-wide">
-              <label class="field field-wide" for="meeting-search">
-                <span class="field-label">Search</span>
-                <input id="meeting-search" class="field-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search every transcript...">
-              </label>
-            </div>
-          </div>
+          <label class="field field-wide" for="meeting-search">
+            <span class="field-label">Search</span>
+            <input id="meeting-search" class="field-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search every transcript...">
+          </label>
           <div class="status" id="meeting-matches" aria-live="polite"></div>
+          <div class="media-list" id="meeting-list"></div>
         </section>
 
-        <section class="studio-card" aria-labelledby="ask-sessions-title">
-          <header class="studio-card-head">
-            <h2 id="ask-sessions-title" class="studio-card-title">Ask these transcripts</h2>
-          </header>
-          <div class="studio-controls">
-            <div class="studio-control-group studio-wide">
-              <label class="field field-wide" for="meeting-question">
-                <span class="field-label">Question</span>
-                <input id="meeting-question" class="field-input" type="search" autocomplete="off" placeholder="What was decided about the launch?">
-              </label>
-            </div>
+        <p class="studio-note" id="meeting-pad-note">Press <kbd id="meeting-key">Ctrl+Alt+Shift+M</kbd> anywhere to open the thin meeting pad on the right of the screen. The same key hides it and the recording keeps going. <a class="meeting-link" href="#settings/shortcuts">Change this key</a></p>
+
+        <details class="more section" id="meeting-ask">
+          <summary>Ask about a meeting</summary>
+          <div class="settings-row">
+            <label class="field field-wide" for="meeting-question">
+              <span class="field-label">Question</span>
+              <input id="meeting-question" class="field-input" type="search" autocomplete="off" placeholder="What was decided about the launch?">
+            </label>
           </div>
-          <div class="studio-controls-actions">
+          <div class="settings-row activity-actions">
             <button id="meeting-ask" class="install" type="button">Ask this meeting</button>
             <button id="meeting-ask-all" class="swap" type="button">Ask every meeting</button>
           </div>
           <p class="studio-note" id="meeting-answer" aria-live="polite"></p>
           <dl class="status" id="meeting-citations"></dl>
-        </section>
+        </details>
 
-        <section class="studio-card" aria-labelledby="sessions-list-title">
-          <header class="studio-card-head">
-            <h2 id="sessions-list-title" class="studio-card-title">Transcripts</h2>
-          </header>
-          <div class="media-list" id="meeting-list"></div>
-        </section>
-      </div>
-
-      <!-- Memory Tab -->
-      <div class="studio-panel" role="tabpanel" id="tab-memory" aria-labelledby="meetings-tabs" hidden>
-        <section class="studio-card" aria-labelledby="memory-search-title">
-          <header class="studio-card-head">
-            <h2 id="memory-search-title" class="studio-card-title">Search memory</h2>
-            <p class="studio-card-subtitle">Search across all meeting transcripts</p>
-          </header>
-          <div class="studio-controls">
-            <div class="studio-control-group studio-wide">
-              <label class="field field-wide" for="memory-search">
-                <span class="field-label">Search</span>
-                <input id="memory-search" class="field-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search all meetings...">
-              </label>
-            </div>
+        <details class="more section" id="meeting-memory">
+          <summary>Search every meeting at once</summary>
+          <div class="settings-row">
+            <label class="field field-wide" for="memory-search">
+              <span class="field-label">Search</span>
+              <input id="memory-search" class="field-input" type="search" autocomplete="off" spellcheck="false" placeholder="Search all meetings...">
+            </label>
           </div>
           <div class="status" id="memory-matches" aria-live="polite"></div>
           <p class="studio-note" id="memory-summary-text" aria-live="polite"></p>
-        </section>
-
-        <section class="studio-card" aria-labelledby="memory-ask-title">
-          <header class="studio-card-head">
-            <h2 id="memory-ask-title" class="studio-card-title">Ask all meetings</h2>
-          </header>
-          <div class="studio-controls">
-            <div class="studio-control-group studio-wide">
-              <label class="field field-wide" for="memory-question">
-                <span class="field-label">Question</span>
-                <input id="memory-question" class="field-input" type="search" autocomplete="off" placeholder="What was decided about the budget across all meetings?">
-              </label>
-            </div>
+          <div class="settings-row">
+            <label class="field field-wide" for="memory-question">
+              <span class="field-label">Question</span>
+              <input id="memory-question" class="field-input" type="search" autocomplete="off" placeholder="What was decided about the budget across all meetings?">
+            </label>
           </div>
-          <div class="studio-controls-actions">
+          <div class="settings-row activity-actions">
             <button id="memory-ask" class="install" type="button">Ask all meetings</button>
           </div>
           <p class="studio-note" id="memory-answer" aria-live="polite"></p>
           <dl class="status" id="memory-citations"></dl>
-        </section>
-      </div>
+        </details>
 
-      <!-- Record Tab -->
-      <div class="studio-panel" role="tabpanel" id="tab-record" aria-labelledby="meetings-tabs" hidden>
-        <section class="studio-card" aria-labelledby="record-system-title">
-          <header class="studio-card-head">
-            <h2 id="record-system-title" class="studio-card-title">Record system audio</h2>
-            <p class="studio-card-subtitle">Use this when the talking happens in another window. Pick that window with its audio when the browser asks, and Parlo writes down what plays, never the microphone.</p>
-          </header>
-          <div class="studio-controls">
-            <div class="studio-control-group studio-wide">
-              <label class="field" for="meeting-title">
-                <span class="field-label">Title</span>
-                <input id="meeting-title" class="field-input" type="text" maxlength="60" placeholder="Name this meeting" autocomplete="off">
-              </label>
-            </div>
+        <details class="more section" id="meeting-import-label">
+          <summary>Import a transcript</summary>
+          <div class="settings-row">
+            <label class="field field-wide" for="meeting-import-title">
+              <span class="field-label">Title</span>
+              <input id="meeting-import-title" class="field-input" type="text" maxlength="60" autocomplete="off" placeholder="Name this transcript">
+            </label>
           </div>
-          <div class="studio-controls-actions">
+          <div class="settings-row">
+            <label class="field field-wide" for="meeting-text">
+              <span class="field-label">Transcript</span>
+              <textarea id="meeting-text" class="field-input" rows="4" placeholder="Speaker 1: we ship it on Friday&#10;Speaker 2: I will write the notes."></textarea>
+            </label>
+          </div>
+          <div class="settings-row activity-actions">
+            <button id="meeting-import" class="install" type="button">Import transcript</button>
+            <button id="meeting-export" class="swap" type="button">Copy all as Markdown</button>
+            <button id="meeting-summary" class="swap" type="button">Summarise the latest</button>
+          </div>
+        </details>
+
+        <details class="more section" id="meeting-local">
+          <summary>Record from this computer</summary>
+          <div class="settings-row">
+            <label class="field" for="meeting-title">
+              <span class="field-label">Title</span>
+              <input id="meeting-title" class="field-input" type="text" maxlength="60" placeholder="Name this meeting" autocomplete="off">
+            </label>
+          </div>
+          <div class="settings-row activity-actions">
             <button id="meeting-live" class="install live" type="button" aria-pressed="false">
               <span class="live-dot" aria-hidden="true"></span>
               <span data-i18n="text.Record this computer's sound">Record this computer's sound</span>
             </button>
             <button id="meeting-pause" class="swap" type="button" aria-pressed="false" disabled>Pause</button>
           </div>
+          <p class="studio-note">Use this when the talking happens in another window. Pick that window with its audio when the browser asks; Parlo writes down what plays, never the microphone.</p>
           <p class="studio-note" id="meeting-live-note" aria-live="polite"></p>
-        </section>
-
-        <section class="studio-card" aria-labelledby="record-mic-title">
-          <header class="studio-card-head">
-            <h2 id="record-mic-title" class="studio-card-title">Record microphone</h2>
-            <p class="studio-card-subtitle">Record from your microphone for in-person meetings.</p>
-          </header>
-          <div class="studio-controls">
-            <div class="studio-control-group studio-wide">
-              <label class="field" for="meeting-mic-title">
-                <span class="field-label">Title</span>
-                <input id="meeting-mic-title" class="field-input" type="text" maxlength="60" placeholder="Name this meeting" autocomplete="off">
-              </label>
-            </div>
+          <div class="settings-row">
+            <label class="field" for="meeting-mic-title">
+              <span class="field-label">Microphone title</span>
+              <input id="meeting-mic-title" class="field-input" type="text" maxlength="60" placeholder="Name this meeting" autocomplete="off">
+            </label>
           </div>
-          <div class="studio-controls-actions">
-            <button id="meeting-mic-start" class="install" type="button">Start microphone recording</button>
+          <div class="settings-row activity-actions">
+            <button id="meeting-mic-start" class="swap" type="button">Start microphone recording</button>
           </div>
           <p class="studio-note" id="meeting-mic-note" aria-live="polite"></p>
-        </section>
-      </div>
+        </details>
 
-      <!-- Tools Tab -->
-      <div class="studio-panel" role="tabpanel" id="tab-tools" aria-labelledby="meetings-tabs" hidden>
-        <section class="studio-card" aria-labelledby="import-title">
-          <header class="studio-card-head">
-            <h2 id="import-title" class="studio-card-title">Import a transcript</h2>
-          </header>
-          <div class="studio-controls">
-            <div class="studio-control-group studio-wide">
-              <label class="field field-wide" for="meeting-import-title">
-                <span class="field-label">Title</span>
-                <input id="meeting-import-title" class="field-input" type="text" maxlength="60" autocomplete="off" placeholder="Name this transcript">
-              </label>
-            </div>
-            <div class="studio-control-group studio-wide">
-              <label class="field field-wide" for="meeting-text">
-                <span class="field-label">Transcript</span>
-                <textarea id="meeting-text" class="field-input" rows="4" placeholder="Speaker 1: we ship it on Friday&#10;Speaker 2: I will write the notes."></textarea>
-              </label>
-            </div>
+        <details class="more section settings-nested" id="retention">
+          <summary>Meeting retention</summary>
+          <p class="settings-note">Meetings older than the window can be removed. Preview first; nothing is deleted until you confirm.</p>
+          <div class="settings-row">
+            <label class="field" for="retention-days">
+              <span class="field-label">Older than</span>
+              <select id="retention-days" class="field-input">
+                <option value="30">30 days</option>
+                <option value="90">90 days</option>
+                <option value="180">6 months</option>
+                <option value="365">One year</option>
+              </select>
+            </label>
+            <label class="field" for="history-keep">
+              <span class="field-label">Keep at most</span>
+              <input id="history-keep" class="field-input" type="number" min="0" max="10000" step="50" value="0">
+            </label>
           </div>
-          <div class="studio-controls-actions">
-            <button id="meeting-import" class="install" type="button">Import transcript</button>
-            <button id="meeting-export" class="swap" type="button">Copy all as Markdown</button>
-            <button id="meeting-summary" class="swap" type="button">Summarise the latest</button>
-          </div>
-        </section>
-
-        <section class="studio-card" aria-labelledby="retention-title">
-          <header class="studio-card-head">
-            <h2 id="retention-title" class="studio-card-title">Meeting retention</h2>
-            <p class="studio-card-subtitle">Meetings older than the window can be removed. Preview first; nothing is deleted until you confirm.</p>
-          </header>
-          <div class="studio-controls">
-            <div class="studio-control-group">
-              <label class="field" for="retention-days">
-                <span class="field-label">Older than</span>
-                <select id="retention-days" class="field-input">
-                  <option value="30">30 days</option>
-                  <option value="90">90 days</option>
-                  <option value="180">6 months</option>
-                  <option value="365">One year</option>
-                </select>
-              </label>
-            </div>
-            <div class="studio-control-group">
-              <label class="field" for="history-keep">
-                <span class="field-label">Keep at most</span>
-                <input id="history-keep" class="field-input" type="number" min="0" max="10000" step="50" value="0">
-              </label>
-            </div>
-          </div>
-          <div class="studio-controls-actions">
+          <div class="settings-row activity-actions">
             <button id="retention-check" class="swap" type="button">Check older meetings</button>
           </div>
           <p class="studio-note" id="retention-note" aria-live="polite"></p>
@@ -885,18 +716,11 @@ try {
             <p class="settings-note field-wide" id="retention-count"></p>
             <button id="retention-delete" class="install" type="button" hidden>Delete these meetings permanently</button>
           </div>
-        </section>
-
-        <section class="studio-card" aria-labelledby="shortcut-reminder-title">
-          <header class="studio-card-head">
-            <h2 id="shortcut-reminder-title" class="studio-card-title">Quick start</h2>
-          </header>
-          <p class="studio-note">Press <kbd id="meeting-key">Ctrl+Alt+Shift+M</kbd> anywhere to start a meeting in the thin pad on the right of the screen; the same key hides it, and the recording keeps going. <a class="meeting-link" href="#settings/shortcuts">Change this key</a></p>
-        </section>
+        </details>
       </div>
     </div>
 
-    <!-- Meeting Detail (hidden by default) -->
+        <!-- Meeting Detail (hidden by default) -->
     <section class="meeting-detail" id="meeting-detail" hidden aria-labelledby="meeting-detail-title">
       <a class="meeting-back" id="meeting-detail-back" href="#meetings">All meetings</a>
       <div class="meeting-detail-head">
@@ -1069,196 +893,107 @@ try {
 
   </section>
 
-  <section class="voices-root" id="voices" aria-label="Voices">
-
-  <section class="studio" id="voice-studio" aria-labelledby="voice-studio-title">
-    <header class="studio-head">
-      <div class="studio-intro">
-        <h1 class="studio-title">Voice Studio</h1>
-        <p class="studio-lede">Create, test and manage voices for translation and synthesis. Every voice stays on this computer.</p>
+    <section class="voices-root" id="voices" aria-label="Voices">
+    <section class="settings voices-page" id="voices-engines" aria-labelledby="voices-engines-title">
+      <header class="settings-head">
+        <p class="page-kicker">Voice Library</p>
+        <h2 id="voices-engines-title">Engines on this computer</h2>
+        <p class="settings-note">A reader installed here. Nothing is downloaded and nothing leaves the machine.</p>
+      </header>
+      <div class="list-toolbar">
+        <label class="field" for="voices-engines-filter">
+          <span class="field-label">Filter</span>
+          <input id="voices-engines-filter" class="field-input" type="search" autocomplete="off" spellcheck="false" placeholder="espeak, apache, pt">
+        </label>
+        <button id="voices-engines-refresh" class="swap" type="button">Refresh</button>
       </div>
-      <div class="studio-badge" id="voice-engine-badge">
-        <span class="badge-dot" aria-hidden="true"></span>
-        <span id="voice-engine-name">Select an engine</span>
+      <p class="activity-state" id="voices-engines-state" role="status" aria-live="polite">Loading…</p>
+      <ul class="activity-list" id="voices-engines-list"></ul>
+      <p class="studio-note" id="voices-engines-note" aria-live="polite"></p>
+      <dl class="status" id="engine-status">
+        <div class="status-row"><dt>Status</dt><dd id="engine-status-state"><span class="status-dot checking"></span> Loading…</dd></div>
+        <div class="status-row"><dt>Engine</dt><dd id="engine-status-name">—</dd></div>
+        <div class="status-row"><dt>Voices available</dt><dd id="engine-status-count">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="settings voices-page" id="voices-presets" aria-labelledby="voices-presets-title">
+      <header class="settings-head">
+        <p class="page-kicker">Voice Library</p>
+        <h2 id="voices-presets-title">Saved voices</h2>
+        <p class="settings-note">A voice and a pace you keep, so you never pick them twice.</p>
+      </header>
+      <div class="settings-row">
+        <label class="field" for="voices-presets-name">
+          <span class="field-label">Name</span>
+          <input id="voices-presets-name" class="field-input" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Slow Portuguese">
+        </label>
+        <label class="field" for="voices-presets-voice">
+          <span class="field-label">Voice</span>
+          <select id="voices-presets-voice" class="field-input studio-voice-field"></select>
+        </label>
+        <label class="field" for="voices-presets-speed">
+          <span class="field-label">Pace</span>
+          <input id="voices-presets-speed" class="field-input" type="number" min="0.5" max="2" step="0.1" value="1">
+        </label>
       </div>
-    </header>
-
-    <div class="studio-workbench">
-      <nav class="studio-tabs" role="tablist" aria-label="Voice Studio sections" id="voice-studio-tabs">
-        <button class="studio-tab" role="tab" aria-selected="true" aria-controls="tab-synthesize" data-tab="synthesize">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg>
-          <span>Synthesize</span>
-        </button>
-        <button class="studio-tab" role="tab" aria-selected="false" aria-controls="tab-presets" data-tab="presets">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          <span>Presets</span>
-        </button>
-        <button class="studio-tab" role="tab" aria-selected="false" aria-controls="tab-engines" data-tab="engines">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-          <span>Engines</span>
-        </button>
-        <button class="studio-tab" role="tab" aria-selected="false" aria-controls="tab-history" data-tab="history">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 12h18"/><path d="M12 3v18"/><path d="M12 3a9 9 0 0 0 0 18"/><path d="M12 12a3 3 0 0 1 0 6"/></svg>
-          <span>History</span>
-        </button>
-      </nav>
-
-      <!-- Synthesize Tab -->
-      <div class="studio-panel" role="tabpanel" id="tab-synthesize" aria-labelledby="voice-studio-tabs" hidden>
-        <div class="synthesize-layout">
-          <div class="synthesize-main">
-            <section class="studio-card" aria-labelledby="synthesize-input-title">
-              <header class="studio-card-head">
-                <h2 id="synthesize-input-title" class="studio-card-title">Text to synthesize</h2>
-              </header>
-              <label class="visually-hidden" for="voices-synthesize-text" data-i18n="text.Text">Text</label>
-              <textarea id="voices-synthesize-text" class="studio-text" rows="6" maxlength="4000" autocomplete="off" spellcheck="false" placeholder="Type or paste text to hear it spoken..."></textarea>
-              <div class="studio-controls">
-                <div class="studio-control-group">
-                  <label class="studio-label" for="voices-synthesize-voice">Voice</label>
-                  <select id="voices-synthesize-voice" class="field-input studio-voice-field"></select>
-                </div>
-                <div class="studio-control-group">
-                  <label class="studio-label" for="voices-synthesize-speed">Pace</label>
-                  <input id="voices-synthesize-speed" class="field-input" type="number" min="0.5" max="2" step="0.1" value="1" style="max-width: 100px;">
-                </div>
-              </div>
-              <div class="studio-controls-actions">
-                <button id="voices-synthesize-send" class="install large" type="button">Read it aloud</button>
-                <button id="voices-synthesize-clear" class="swap" type="button">Clear</button>
-              </div>
-            </section>
-
-            <section class="studio-card" aria-labelledby="synthesize-result-title">
-              <header class="studio-card-head">
-                <h2 id="synthesize-result-title" class="studio-card-title">Result</h2>
-                <span class="studio-result-state" id="synthesize-result-state" aria-live="polite">
-                  <span class="state-dot"></span>
-                  <span>Ready</span>
-                </span>
-              </header>
-              <div id="voices-synthesize-result" class="voices-result" aria-live="polite"></div>
-              <div class="audio-visualizer" id="audio-visualizer" aria-hidden="true" hidden>
-                <div class="visualizer-bars" id="visualizer-bars"></div>
-              </div>
-              <p class="studio-note" id="voices-synthesize-note" aria-live="polite"></p>
-            </section>
-          </div>
-
-          <aside class="synthesize-sidebar" aria-label="Engine status">
-            <section class="studio-card" aria-labelledby="engine-status-title">
-              <header class="studio-card-head">
-                <h2 id="engine-status-title" class="studio-card-title">Engine</h2>
-              </header>
-              <div class="engine-status" id="engine-status">
-                <div class="engine-status-row">
-                  <span class="engine-status-label">Status</span>
-                  <span class="engine-status-value" id="engine-status-state">
-                    <span class="status-dot checking"></span>
-                    Loading…
-                  </span>
-                </div>
-                <div class="engine-status-row">
-                  <span class="engine-status-label">Engine</span>
-                  <span class="engine-status-value" id="engine-status-name">—</span>
-                </div>
-                <div class="engine-status-row">
-                  <span class="engine-status-label">Voices available</span>
-                  <span class="engine-status-value" id="engine-status-count">—</span>
-                </div>
-              </div>
-              <div class="studio-controls-actions" style="margin-top: var(--space-4);">
-                <button id="voices-engines-refresh" class="swap" type="button">Refresh engines</button>
-              </div>
-            </section>
-
-            <section class="studio-card" aria-labelledby="quick-presets-title">
-              <header class="studio-card-head">
-                <h2 id="quick-presets-title" class="studio-card-title">Your presets</h2>
-              </header>
-              <div class="presets-quick-list" id="presets-quick-list">
-                <p class="studio-empty">No presets yet. Create one in the Presets tab.</p>
-              </div>
-            </section>
-          </aside>
-        </div>
+      <div class="settings-row activity-actions">
+        <button id="voices-presets-create" class="install" type="button">Keep this voice</button>
+        <button id="voices-presets-refresh" class="swap" type="button">Refresh voices</button>
+        <button id="voices-presets-refresh-list" class="swap" type="button" aria-label="Refresh">Refresh</button>
       </div>
+      <p class="activity-state" id="voices-presets-state" role="status" aria-live="polite">Loading…</p>
+      <ul class="activity-list" id="voices-presets-list"></ul>
+      <div class="presets-quick-list" id="presets-quick-list"></div>
+      <p class="studio-note" id="voices-presets-note" aria-live="polite"></p>
+    </section>
 
-      <!-- Presets Tab -->
-      <div class="studio-panel" role="tabpanel" id="tab-presets" aria-labelledby="voice-studio-tabs" hidden>
-        <section class="studio-card" aria-labelledby="create-preset-title">
-          <header class="studio-card-head">
-            <h2 id="create-preset-title" class="studio-card-title">Create a preset</h2>
-          </header>
-          <div class="studio-form-row">
-            <div class="studio-control-group studio-wide">
-              <label class="studio-label" for="voices-presets-name">Name</label>
-              <input id="voices-presets-name" class="field-input" type="text" maxlength="60" autocomplete="off" spellcheck="false" placeholder="Slow Portuguese">
-            </div>
-          </div>
-          <div class="studio-controls">
-            <div class="studio-control-group">
-              <label class="studio-label" for="voices-presets-voice">Voice</label>
-              <select id="voices-presets-voice" class="field-input studio-voice-field"></select>
-            </div>
-            <div class="studio-control-group">
-              <label class="studio-label" for="voices-presets-speed">Pace</label>
-              <input id="voices-presets-speed" class="field-input" type="number" min="0.5" max="2" step="0.1" value="1">
-            </div>
-          </div>
-          <div class="studio-controls-actions">
-            <button id="voices-presets-create" class="install" type="button">Keep this voice</button>
-            <button id="voices-presets-refresh" class="swap" type="button">Refresh voices</button>
-          </div>
-        </section>
-
-        <section class="studio-card" aria-labelledby="presets-list-title">
-          <header class="studio-card-head">
-            <h2 id="presets-list-title" class="studio-card-title">Saved presets</h2>
-            <button id="voices-presets-refresh-list" class="swap" type="button" aria-label="Refresh">Refresh</button>
-          </header>
-          <ul class="activity-list" id="voices-presets-list"></ul>
-          <p class="studio-note" id="voices-presets-note" aria-live="polite"></p>
-        </section>
+    <section class="settings voices-page" id="voices-synthesize" aria-labelledby="voices-synthesize-title">
+      <header class="settings-head">
+        <p class="page-kicker">Voice Library</p>
+        <h2 id="voices-synthesize-title">Read text aloud</h2>
+        <p class="settings-note">Write a line, pick a voice, hear it back. The text and the audio stay here.</p>
+      </header>
+      <label class="field field-wide" for="voices-synthesize-text">
+        <span class="field-label">Text</span>
+        <textarea id="voices-synthesize-text" class="field-input" rows="6" maxlength="4000" autocomplete="off" spellcheck="false" placeholder="Type or paste text to hear it spoken..."></textarea>
+      </label>
+      <div class="settings-row">
+        <label class="field" for="voices-synthesize-voice">
+          <span class="field-label">Voice</span>
+          <select id="voices-synthesize-voice" class="field-input studio-voice-field"></select>
+        </label>
+        <label class="field" for="voices-synthesize-speed">
+          <span class="field-label">Pace</span>
+          <input id="voices-synthesize-speed" class="field-input" type="number" min="0.5" max="2" step="0.1" value="1">
+        </label>
       </div>
-
-      <!-- Engines Tab -->
-      <div class="studio-panel" role="tabpanel" id="tab-engines" aria-labelledby="voice-studio-tabs" hidden>
-        <section class="studio-card" aria-labelledby="engines-list-title">
-          <header class="studio-card-head">
-            <h2 id="engines-list-title" class="studio-card-title">Available engines</h2>
-            <div class="studio-controls-actions">
-              <label class="field" for="voices-engines-filter">
-                <span class="field-label">Filter</span>
-                <input id="voices-engines-filter" class="field-input" type="search" autocomplete="off" spellcheck="false" placeholder="espeak, apache, pt" style="max-width: 240px;">
-              </label>
-              <button id="voices-engines-refresh" class="swap" type="button">Refresh</button>
-            </div>
-          </header>
-          <p class="activity-state" id="voices-engines-state" role="status" aria-live="polite">Loading…</p>
-          <ul class="activity-list" id="voices-engines-list"></ul>
-          <p class="studio-note" id="voices-engines-note" aria-live="polite"></p>
-        </section>
+      <div class="settings-row activity-actions">
+        <button id="voices-synthesize-send" class="install" type="button">Read it aloud</button>
+        <button id="voices-synthesize-clear" class="swap" type="button">Clear</button>
       </div>
-
-      <!-- History Tab -->
-      <div class="studio-panel" role="tabpanel" id="tab-history" aria-labelledby="voice-studio-tabs" hidden>
-        <section class="studio-card" aria-labelledby="history-list-title">
-          <header class="studio-card-head">
-            <h2 id="history-list-title" class="studio-card-title">Synthesis history</h2>
-            <div class="studio-controls-actions">
-              <button id="voices-history-refresh" class="swap" type="button">Refresh</button>
-              <button id="voices-history-clear" class="swap" type="button">Clear the history</button>
-            </div>
-          </header>
-          <p class="activity-state" id="voices-history-state" role="status" aria-live="polite">Loading…</p>
-          <ul class="activity-list" id="voices-history-list"></ul>
-          <p class="studio-note" id="voices-history-note" aria-live="polite"></p>
-        </section>
+      <p class="activity-state" id="voices-synthesize-state" role="status" aria-live="polite">Ready.</p>
+      <div class="activity-detail" id="voices-synthesize-result" aria-live="polite"></div>
+      <div class="audio-visualizer" id="audio-visualizer" aria-hidden="true" hidden>
+        <div class="visualizer-bars" id="visualizer-bars"></div>
       </div>
-    </div>
-  </section>
+      <p class="studio-note" id="voices-synthesize-note" aria-live="polite"></p>
+    </section>
 
+    <section class="settings voices-page" id="voices-history" aria-labelledby="voices-history-title">
+      <header class="settings-head">
+        <p class="page-kicker">Voice Library</p>
+        <h2 id="voices-history-title">Everything you read aloud</h2>
+        <p class="settings-note">A list of what was spoken, when, and with which voice.</p>
+      </header>
+      <div class="list-toolbar">
+        <button id="voices-history-refresh" class="swap" type="button">Refresh</button>
+        <button id="voices-history-clear" class="swap" type="button">Clear the history</button>
+      </div>
+      <p class="activity-state" id="voices-history-state" role="status" aria-live="polite">Loading…</p>
+      <ul class="activity-list" id="voices-history-list"></ul>
+      <p class="studio-note" id="voices-history-note" aria-live="polite"></p>
+    </section>
   </section>
 
   <section class="api-root" id="api" aria-label="API">
@@ -2350,6 +2085,8 @@ try {
               <button id="story-save" class="install" type="button">Save story</button>
               <button id="story-render" class="install" type="button" hidden>Render audio</button>
               <button id="story-cancel" class="swap" type="button" hidden>Cancel render</button>
+              <a id="story-audiobook" class="batch-report" href="#" hidden data-i18n="text.Download M4B audiobook">Download M4B audiobook</a>
+              <a id="story-queue" class="batch-report" href="#batch" hidden data-i18n="text.Open the queue">Open the queue</a>
               <span class="story-status" id="story-status" aria-live="polite"></span>
             </div>
           </div>
@@ -2490,16 +2227,7 @@ try {
       </div>
     </div>
   </section>
-          <button id="story-render" class="swap" type="button" data-i18n="text.Render story">Render story</button>
-          <a id="story-audiobook" class="batch-report" href="#" hidden data-i18n="text.Download M4B audiobook">Download M4B audiobook</a>
-          <a id="story-queue" class="batch-report" href="#batch" hidden data-i18n="text.Open the queue">Open the queue</a>
-        </div>
-        <p class="progress batch-status" id="story-status" aria-live="polite" hidden></p>
-        <dl class="story-state" id="story-state" hidden></dl>
-      </div>
-    </div>
-  </section>
-<section class="settings library-panel" id="history" aria-labelledby="history-title">
+<section class="settings library-panel" id="history" aria-labelledby="history-title"><section class="settings library-panel" id="history" aria-labelledby="history-title">
     <div class="settings-head">
       <p class="page-kicker" data-i18n="nav.library">Library</p>
       <h2 id="history-title" data-i18n="text.Recent dictations">Recent dictations</h2>
