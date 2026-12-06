@@ -49,25 +49,6 @@ const KEPT_DUBS: usize = 8;
 
 const DUB_TIMEOUT: Duration = Duration::from_secs(3_600);
 const VERSION: &str = env!("CARGO_PKG_VERSION");
-const INDEX: &str = include_str!("../../web/index.html");
-const NEXT_INDEX: &str = include_str!("../../web/next/index.html");
-const NEXT_STYLESHEET: &str = include_str!("../../web/next/next.css");
-const NEXT_SCRIPT: &str = include_str!("../../web/next/next.js");
-const STYLESHEET: &str = include_str!("../../web/app.css");
-const OVERLAY: &str = include_str!("../../web/overlay.css");
-const SCRIPT: &str = include_str!("../../web/app.js");
-const LANGUAGES: &str = include_str!("../../web/languages.js");
-const ROUTES_SCRIPT: &str = include_str!("../../web/routes.js");
-const LANGUAGES_TABLE: &str = include_str!("../../web/languages.json");
-const ISLAND: &str = include_str!("../../web/island.html");
-const CAPTIONS: &str = include_str!("../../web/captions.html");
-const LIVE: &str = include_str!("../../web/live.html");
-const LIVE_SCRIPT: &str = include_str!("../../web/live.js");
-const ACTIVITY_SCRIPT: &str = include_str!("../../web/activity.js");
-const API_SCRIPT: &str = include_str!("../../web/api.js");
-const VOICES_SCRIPT: &str = include_str!("../../web/voices.js");
-const ONBOARDING_SCRIPT: &str = include_str!("../../web/onboarding.js");
-const MEETING_PAD: &str = include_str!("../../web/meeting-pad.html");
 
 #[derive(serde::Deserialize)]
 struct Settings {
@@ -342,10 +323,6 @@ fn handle(
             uptime: started.elapsed().as_secs(),
         },
     ) {
-        return answer;
-    }
-
-    if let Some(answer) = routes::pages::route(method, path, stream, &headers, token, &body) {
         return answer;
     }
 

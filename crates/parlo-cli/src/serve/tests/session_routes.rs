@@ -1,26 +1,6 @@
 use super::*;
 
 #[test]
-fn the_locale_route_answers_with_the_table() {
-    let (port, _stop) = start_server();
-    let answer = ask(port, "GET /locale HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
-    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
-    let body = body_json(&answer);
-    let strings = body
-        .get("strings")
-        .and_then(|value| value.as_object())
-        .unwrap();
-    assert!(strings.contains_key("nav.home"));
-    assert_eq!(
-        body.get("available")
-            .and_then(|value| value.as_array())
-            .unwrap()
-            .len(),
-        21
-    );
-}
-
-#[test]
 fn a_speaker_count_is_kept_with_the_meeting() {
     let (port, stop) = start_server();
     let started = send(

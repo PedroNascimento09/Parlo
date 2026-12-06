@@ -192,14 +192,6 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
     assert_eq!(body_json(&cleared)["cleared"], 1);
     assert!(!path.is_file(), "the WAV outlived the history");
 
-    let script = send(port, "GET", "/voices.js", "");
-    assert!(status(&script).contains("200"), "{script}");
-    assert!(
-        script.contains("window.ParloVoices"),
-        "the script is not served"
-    );
-    assert!(script.contains("text/javascript"), "the script has no type");
-
     stop.store(false, Ordering::SeqCst);
     std::env::remove_var("PARLO_VOICES_TEST_DIR");
     let _ = std::fs::remove_dir_all(dir);

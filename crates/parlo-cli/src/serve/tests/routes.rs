@@ -36,32 +36,6 @@ fn every_route_that_needs_a_token_refuses_a_wrong_one() {
 }
 
 #[test]
-fn the_extra_pages_answer_with_html() {
-    let (port, stop) = start_server();
-    for path in [
-        "/island",
-        "/island.html",
-        "/captions",
-        "/captions.html",
-        "/live",
-        "/live.html",
-    ] {
-        let answer = send(port, "GET", path, "");
-        assert!(
-            answer.starts_with("HTTP/1.1 200") || answer.starts_with("HTTP/1.1 409"),
-            "{path}: {answer}"
-        );
-        if answer.starts_with("HTTP/1.1 200") {
-            assert!(
-                answer.contains("text/html; charset=utf-8"),
-                "{path}: {answer}"
-            );
-        }
-    }
-    stop.store(false, std::sync::atomic::Ordering::SeqCst);
-}
-
-#[test]
 fn the_read_only_routes_report_their_state() {
     let (port, stop) = start_server();
     for path in [

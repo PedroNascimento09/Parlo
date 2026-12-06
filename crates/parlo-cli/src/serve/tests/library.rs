@@ -103,36 +103,4 @@ fn the_library_payloads_carry_the_fields_the_panels_read() {
     for key in ["id", "title", "state", "characters", "chapters"] {
         assert!(payload.get(key).is_some(), "stories lost {key}");
     }
-
-    let app = include_str!("../../../web/app.js");
-    for token in [
-        "meeting.segments",
-        "meeting.speakers",
-        "meeting.decisions",
-        "meeting.actions",
-        "batch.targets",
-        "story.characters",
-        "project.exports",
-        "entry.translation",
-    ] {
-        assert!(app.contains(token), "the panels no longer read {token}");
-    }
-}
-
-#[test]
-fn an_empty_write_choice_follows_the_pair() {
-    let table: serde_json::Value =
-        serde_json::from_str(include_str!("../../../web/languages.json"))
-            .expect("a language table");
-    for pair in table["pairs"].as_array().expect("language pairs") {
-        let from = pair[0].as_str().expect("a source language");
-        let to = pair[1].as_str().expect("a target language");
-        assert!(
-            crate::config::check_language(to),
-            "{to} would be refused with a 400"
-        );
-        assert_eq!(dictation_target("", from, to, true), to);
-        assert_eq!(dictation_target("", from, to, false), from);
-        assert_eq!(dictation_target(to, from, to, true), to);
-    }
 }

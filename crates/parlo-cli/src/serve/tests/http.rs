@@ -272,23 +272,6 @@ fn json_strings_survive_windows_paths_and_quotes() {
 }
 
 #[test]
-fn the_app_page_carries_the_running_version() {
-    let page = INDEX.replace("__PARLO_VERSION__", VERSION);
-    assert!(page.contains(&format!("content=\"{VERSION}\"")));
-    assert!(!page.contains("__PARLO_VERSION__"));
-    assert!(page.contains("/app.css") && page.contains("/app.js"));
-}
-
-#[test]
-fn the_island_page_dictates_and_carries_the_version() {
-    let page = ISLAND.replace("__PARLO_VERSION__", VERSION);
-    assert!(page.contains("/dictate"));
-    assert!(page.contains("/update"));
-    assert!(page.contains(&format!("content=\"{VERSION}\"")));
-    assert!(!page.contains("__PARLO_VERSION__"));
-}
-
-#[test]
 fn dub_uploads_get_their_own_size_limit() {
     assert_eq!(body_limit("POST /dub HTTP/1.1"), MAX_DUB_BODY);
     assert_eq!(body_limit("POST /dub/import HTTP/1.1"), MAX_BODY);

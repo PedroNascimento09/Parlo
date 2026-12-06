@@ -3,7 +3,7 @@
     { "name": "Dictation", "proof": "crates/parlo-cli/src/serve/routes/dictate.rs" },
     { "name": "Meetings", "proof": "crates/parlo-cli/src/meeting.rs" },
     { "name": "Voice", "proof": "crates/parlo-cli/src/serve/routes/voice.rs" },
-    { "name": "Library", "proof": "crates/parlo-cli/web/routes.js" },
+    { "name": "Library", "proof": "crates/parlo-cli/src/serve/routes/profiles_history.rs" },
     { "name": "Insights", "proof": "crates/parlo-cli/src/serve/routes/desktop.rs" },
     { "name": "Settings", "proof": "crates/parlo-cli/src/serve/routes/settings.rs" },
     { "name": "Dubbing", "proof": "crates/parlo-cli/src/dub.rs" },

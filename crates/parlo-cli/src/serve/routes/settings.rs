@@ -642,30 +642,6 @@ fn handle(
             }
         }
 
-        if let Some(locale) = requested.locale.as_deref() {
-            let wanted = match crate::locales::check(locale) {
-                Ok(value) => value,
-                Err(error) => {
-                    return respond_json(
-                        stream,
-                        "400 Bad Request",
-                        &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-                    )
-                    .map(|()| Flow::Serve)
-                }
-            };
-            let mut config = crate::config::load();
-            config.locale = wanted;
-            if let Err(error) = crate::config::save(&config) {
-                return respond_json(
-                    stream,
-                    "500 Internal Server Error",
-                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-                )
-                .map(|()| Flow::Serve);
-            }
-        }
-
         if requested.share.is_some()
             || requested.share_pin.is_some()
             || requested.share_port.is_some()

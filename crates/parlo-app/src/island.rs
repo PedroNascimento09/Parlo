@@ -674,45 +674,6 @@ mod bridge_tests {
     }
 
     #[test]
-    fn the_hook_drives_the_overlay_through_its_bridge() {
-        let hook = include_str!("island.rs");
-        let page = include_str!("../../parlo-cli/web/island.html");
-        for call in [
-            "parloArm",
-            "parloBegin",
-            "parloStop",
-            "parloReady",
-            "parloEscape",
-        ] {
-            assert!(
-                hook.contains(&format!("window.{call} && window.{call}()")),
-                "the hook never fires {call}"
-            );
-            assert!(
-                page.contains(&format!("window.{call} =")),
-                "the overlay never exposes {call}"
-            );
-        }
-    }
-
-    #[test]
-    fn the_island_says_which_profile_it_applied() {
-        let page = include_str!("../../parlo-cli/web/island.html");
-        assert!(
-            page.contains("const appliedProfile = result.profile;"),
-            "the island never reads the profile the reply carries"
-        );
-        assert!(
-            page.contains("t(\"island.profile\""),
-            "the island never shows the profile"
-        );
-        assert!(
-            page.contains("[result.note, cleaning, profileLine]"),
-            "the profile line never reaches the status beside the sentence"
-        );
-    }
-
-    #[test]
     fn the_island_is_revealed_without_activating() {
         let hook = include_str!("island.rs");
         assert!(
@@ -822,15 +783,6 @@ mod bridge_tests {
         assert!(
             start < call,
             "escape is read after the hook has already returned"
-        );
-    }
-
-    #[test]
-    fn the_island_can_be_dragged_from_the_page_the_engine_serves() {
-        let page = include_str!("../../parlo-cli/web/island.html");
-        assert!(
-            page.contains("startDragging") && page.contains("pointerdown"),
-            "the island has no way to be moved"
         );
     }
 }

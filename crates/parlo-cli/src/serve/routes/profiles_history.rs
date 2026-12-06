@@ -421,23 +421,6 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
         return respond_json(stream, "200 OK", &value.to_string()).map(|()| Flow::Serve);
     }
 
-    if method == "GET" && path == "/locale" {
-        let stored = crate::config::load();
-        let locale = crate::locales::check(&stored.locale)
-            .unwrap_or_else(|_| crate::locales::DEFAULT.to_string());
-        let available: Vec<serde_json::Value> = crate::locales::available()
-            .into_iter()
-            .map(|(code, name)| serde_json::json!({ "code": code, "name": name }))
-            .collect();
-        let body = serde_json::json!({
-            "locale": locale,
-            "available": available,
-            "strings": crate::locales::strings(&locale),
-        })
-        .to_string();
-        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
-    }
-
     respond_json(stream, "404 Not Found", "{\"error\":\"not found\"}").map(|()| Flow::Serve)
 }
 

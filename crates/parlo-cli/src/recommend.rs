@@ -96,15 +96,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_presented_languages_are_the_ones_the_app_shows() {
-        let mut ours = PRESENTED.to_vec();
-        ours.sort_unstable();
-        let mut theirs = crate::locales::locales();
-        theirs.sort();
-        assert_eq!(ours, theirs);
-    }
-
-    #[test]
     fn every_pick_names_a_model_the_app_offers() {
         for language in PRESENTED {
             for pick in picks(language) {

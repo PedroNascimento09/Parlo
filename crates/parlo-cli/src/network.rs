@@ -113,26 +113,6 @@ fn local(host: &str) -> bool {
 mod tests {
     use super::*;
 
-    const ASSETS: [(&str, &str); 7] = [
-        ("app.js", include_str!("../web/app.js")),
-        ("index.html", include_str!("../web/index.html")),
-        ("captions.html", include_str!("../web/captions.html")),
-        ("island.html", include_str!("../web/island.html")),
-        ("live.html", include_str!("../web/live.html")),
-        ("meeting-pad.html", include_str!("../web/meeting-pad.html")),
-        ("overlay.css", include_str!("../web/overlay.css")),
-    ];
-
-    #[test]
-    fn the_app_asks_this_machine_for_everything() {
-        let app = include_str!("../web/app.js");
-        assert!(targets(app).is_empty());
-        assert!(app.contains("fetch(\"/update\""));
-        for (name, source) in ASSETS {
-            assert!(leaving(source).is_empty(), "{name}");
-        }
-    }
-
     #[test]
     fn a_request_to_another_machine_is_caught() {
         assert_eq!(

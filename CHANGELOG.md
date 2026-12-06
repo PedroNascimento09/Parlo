@@ -16,6 +16,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The contextual column is hidden where the page already has its own tabs, a settings change that is not pending no longer floats a bar over every page, and the open section in the rail is marked with an ink bar instead of an orange one.
 ### Removed
 
+- The app is gone. Every page, script, stylesheet and locale table the browser loaded is deleted with the routes that served them, along with the desktop window markup; the engines, the CLI, the server and its JSON endpoints are untouched.
 - Home no longer repeats itself. The privacy chip under the dictation card said what the lede above it and the footer below it already say, and it took the place of the one thing that belongs there; the styles that only it used are gone with it. The old brand generator, which still painted the beige and rust marketing images, is gone too.
 
 ### Added

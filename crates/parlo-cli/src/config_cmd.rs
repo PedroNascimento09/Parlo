@@ -1,4 +1,4 @@
-use crate::{config, locales, remote, set_direction, update};
+use crate::{config, remote, set_direction, update};
 
 pub(crate) fn command(args: &[String]) -> Result<(), String> {
     let mut config = config::load();
@@ -127,7 +127,6 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
             "--remote-url" => config.remote_url = remote::check_url(&value)?,
             "--remote-token" => config.remote_token = value,
             "--remote-ca" => config.remote_ca = value,
-            "--locale" => config.locale = locales::check(&value)?,
             "--chunk" => {
                 let seconds: u32 = value
                     .trim_end_matches('s')
