@@ -12,8 +12,8 @@ const localesMeta = JSON.parse(readFileSync(join(here, "locales/meta.json"), "ut
 
 function homeCard() {
   const start = index.indexOf('class="home-primary"');
-  const end = index.indexOf('class="home-grid"');
-  assert.ok(start >= 0 && end > start, "the dictation card sits above the grid");
+  const end = index.indexOf('class="home-card-grid');
+  assert.ok(start >= 0 && end > start, "the shortcut card sits above the quick actions");
   return index.slice(start, end);
 }
 

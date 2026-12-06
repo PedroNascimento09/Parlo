@@ -101,6 +101,10 @@ try {
     <span class="nav-toggle-bar" aria-hidden="true"></span>
     <span class="skip-label">Menu</span>
   </button>
+  <a class="brand" href="#home" aria-label="Parlo home">
+    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+    <span class="brand-name">Parlo</span>
+  </a>
   <div class="app-bar-meta">
     <p class="crumbs" id="crumbs" aria-label="Path"></p>
     <p class="app-bar-status"><span class="app-status-dot" aria-hidden="true"></span><span id="app-bar-status">Ready</span></p>
@@ -222,7 +226,6 @@ try {
 
     <section class="stage home" id="status-list" aria-labelledby="home-greeting">
     <header class="home-hero">
-      <div class="aura" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="home-hero-content">
         <p class="home-date" id="home-date"></p>
         <h1 class="home-greeting" id="home-greeting">Hello again</h1>
@@ -247,6 +250,7 @@ try {
             <span data-i18n="home.hold">Hold</span>
             <kbd id="status-shortcut" aria-label="Dictation shortcut" data-i18n-aria-label="home.shortcutLabel">Ctrl+Alt+D</kbd>
             <span data-i18n="home.andSpeak">and speak.</span>
+            <span class="home-prompt-scope">any app · any text field</span>
           </div>
           <p class="home-hint" data-i18n="home.hint">Let go, and the words land at the cursor, in any program.</p>
           <p class="home-undo"><kbd id="status-undo-shortcut">Ctrl+Alt+Z</kbd> <span data-i18n="text.Undo shortcut">Undo last insertion</span></p>
@@ -279,97 +283,28 @@ try {
           <span class="home-meeting-go" data-i18n="text.Open">Open</span>
         </a>
 
-        <div class="home-grid">
-          <section class="home-panel" aria-labelledby="home-ready-title">
-            <header class="home-panel-head">
-              <h2 class="home-label" id="home-ready-title" data-i18n="home.readiness">Readiness</h2>
-              <span class="status-indicator" id="overall-status" aria-live="polite">
-                <span class="status-dot"></span>
-                <span data-i18n="home.checking">Checking…</span>
-              </span>
-            </header>
-            <dl class="home-ready">
-              <div class="home-ready-item">
-                <dt class="home-ready-label" data-i18n="home.engine">Engine</dt>
-                <dd id="home-engine" data-i18n="text.starting"><span class="status-dot starting"></span>Starting</dd>
-              </div>
-              <div class="home-ready-item">
-                <dt class="home-ready-label" data-i18n="home.model">Model</dt>
-                <dd id="home-model" data-i18n="text.checking"><span class="status-dot checking"></span>Checking</dd>
-              </div>
-              <div class="home-ready-item">
-                <dt class="home-ready-label" data-i18n="home.microphone">Microphone</dt>
-                <dd id="home-mic"><span class="status-dot unchecked"></span>Not checked</dd>
-              </div>
-            </dl>
-            <div class="home-mic-check">
-              <div class="gate-meter" aria-hidden="true"><span id="home-mic-meter"></span></div>
-              <p class="home-mic-note" id="home-mic-note" aria-live="polite" data-i18n="gate.microphone.idle">Say hello. The bar moves when the microphone hears you.</p>
-              <button class="swap home-mic-check-button" id="home-mic-check" type="button" data-i18n="gate.microphone.check">Check it now</button>
-            </div>
-          </section>
-
-          <section class="home-setup" id="home-setup" aria-labelledby="home-setup-title" hidden>
-            <div class="home-recent-head">
-              <h2 class="home-label" id="home-setup-title" data-i18n="home.setup.title">Get set up</h2>
-              <button class="swap" id="home-setup-hide" type="button" data-i18n="home.setup.hide">Dismiss</button>
-            </div>
-            <ol class="home-setup-list">
-              <li class="home-setup-item" id="setup-model">
-                <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
-                <span class="home-setup-text"><strong data-i18n="home.setup.model">Get the dictation model</strong><span class="home-setup-note" data-i18n="home.setup.modelNote">Parlo needs one download before it can write what you say.</span></span>
-                <a class="home-link setup-action" href="#settings/models/library" data-i18n="home.setup.download">Download</a>
-              </li>
-              <li class="home-setup-item" id="setup-mic">
-                <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
-                <span class="home-setup-text"><strong data-i18n="home.setup.mic">Let Parlo hear you</strong><span class="home-setup-note" data-i18n="home.setup.micNote">Say a few words and check that the bar moves.</span></span>
-                <button class="swap setup-action" id="setup-mic-check" type="button" data-i18n="home.setup.check">Check</button>
-              </li>
-              <li class="home-setup-item" id="setup-first">
-                <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
-                <span class="home-setup-text"><strong data-i18n="home.setup.first">Dictate your first sentence</strong><span class="home-setup-note" data-i18n="home.setup.firstNote">Hold the shortcut, speak, and let go. The words land at the cursor.</span></span>
-              </li>
-            </ol>
-          </section>
-
-          <section class="home-panel" aria-labelledby="home-model-title">
-            <header class="home-panel-head">
-              <h2 class="home-label" id="home-model-title" data-i18n="home.activeModel">Active model</h2>
-            </header>
-            <div class="model-info" id="home-model-info">
-              <div class="model-info-row">
-                <span class="model-info-label" data-i18n="home.modelName">Model</span>
-                <span class="model-info-value" id="home-active-model">—</span>
-              </div>
-              <div class="model-info-row">
-                <span class="model-info-label" data-i18n="home.modelEngine">Engine</span>
-                <span class="model-info-value" id="home-active-engine">—</span>
-              </div>
-              <div class="model-info-row">
-                <span class="model-info-label" data-i18n="home.modelLanguages">Languages</span>
-                <span class="model-info-value" id="home-active-langs">—</span>
-              </div>
-              <a class="home-link" href="#settings/models/library" data-i18n="home.changeModel">Change model</a>
-            </div>
-          </section>
-
-          <section class="home-panel" aria-labelledby="home-voice-title">
-            <header class="home-panel-head">
-              <h2 class="home-label" id="home-voice-title" data-i18n="home.activeVoice">Active voice</h2>
-            </header>
-            <div class="voice-info" id="home-voice-info">
-              <div class="voice-info-row">
-                <span class="voice-info-label" data-i18n="home.voiceProfile">Profile</span>
-                <span class="voice-info-value" id="home-active-voice">None</span>
-              </div>
-              <div class="voice-info-row">
-                <span class="voice-info-label" data-i18n="home.voiceQuality">Quality</span>
-                <span class="voice-info-value" id="home-voice-quality">—</span>
-              </div>
-              <a class="home-link" href="#voice-studio/voices" data-i18n="home.setupVoice">Set up voice</a>
-            </div>
-          </section>
-        </div>
+        <section class="home-setup" id="home-setup" aria-labelledby="home-setup-title" hidden>
+          <div class="home-section-head">
+            <h2 id="home-setup-title" data-i18n="home.setup.title">Get set up</h2>
+            <button class="swap" id="home-setup-hide" type="button" data-i18n="home.setup.hide">Dismiss</button>
+          </div>
+          <ol class="home-setup-list">
+            <li class="home-setup-item" id="setup-model">
+              <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
+              <span class="home-setup-text"><strong data-i18n="home.setup.model">Get the dictation model</strong><span class="home-setup-note" data-i18n="home.setup.modelNote">Parlo needs one download before it can write what you say.</span></span>
+              <a class="home-link setup-action" href="#settings/models/library" data-i18n="home.setup.download">Download</a>
+            </li>
+            <li class="home-setup-item" id="setup-mic">
+              <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
+              <span class="home-setup-text"><strong data-i18n="home.setup.mic">Let Parlo hear you</strong><span class="home-setup-note" data-i18n="home.setup.micNote">Say a few words and check that the bar moves.</span></span>
+              <button class="swap setup-action" id="setup-mic-check" type="button" data-i18n="home.setup.check">Check</button>
+            </li>
+            <li class="home-setup-item" id="setup-first">
+              <span class="home-setup-mark" aria-hidden="true"></span><span class="visually-hidden" data-state></span>
+              <span class="home-setup-text"><strong data-i18n="home.setup.first">Dictate your first sentence</strong><span class="home-setup-note" data-i18n="home.setup.firstNote">Hold the shortcut, speak, and let go. The words land at the cursor.</span></span>
+            </li>
+          </ol>
+        </section>
       </aside>
     </div>
 
@@ -386,8 +321,8 @@ try {
     <header class="page-head">
       <div>
         <p class="page-kicker">Dictation</p>
-        <h1 id="dictation-title">Speak, and it is written.</h1>
-        <p class="page-lede">Dictate here to try it, or hold the shortcut in any program.</p>
+        <h1 id="dictation-title">Speak, and it lands where you type.</h1>
+        <p class="page-lede">Parlo listens from a small island that floats over any program. Nothing is written inside Parlo.</p>
       </div>
       <div class="page-head-actions">
         <a class="home-link" href="#settings/dictation" data-i18n="nav.dictationSettings">Dictation settings</a>
@@ -395,96 +330,45 @@ try {
       </div>
     </header>
 
-    <div class="dictation-layout">
-      <div class="dictation-main">
-        <section class="dictation-card" aria-labelledby="dictation-try-title">
-          <header class="dictation-card-head">
-            <h2 id="dictation-try-title" class="dictation-card-title">Try dictation</h2>
-            <div class="dictation-mode-badge" id="dictation-mode-badge" aria-live="polite">
-              <span class="mode-dot"></span>
-              <span>Ready</span>
-            </div>
-          </header>
-          <label class="visually-hidden" for="try-text" data-i18n="text.Your dictation">Your dictation</label>
-          <textarea class="try-text" id="try-text" rows="10" spellcheck="false" placeholder="Press Start dictating, then speak. The words land here."></textarea>
-          <div class="try-bar">
-            <div class="try-bars" id="try-bars" data-live="false" aria-hidden="true"></div>
-            <span class="try-state" id="try-state" aria-live="polite">Ready</span>
-          </div>
-          <div class="try-foot">
-            <div class="try-meta">
-              <span class="try-count" id="try-count">0 words</span>
-              <span class="try-duration" id="try-duration" hidden>0.0s</span>
-            </div>
-            <div class="try-actions">
-              <button class="swap" id="try-copy" type="button" data-i18n="text.Copy">Copy</button>
-              <button class="swap" id="try-clear" type="button" data-i18n="text.Clear">Clear</button>
-              <button class="install large" id="try-start" type="button" aria-keyshortcuts="Control+Alt+D" data-i18n="dictation.start">Start dictating</button>
-            </div>
-          </div>
-          <p class="try-note" id="try-note" aria-live="polite"></p>
-        </section>
-
-        <section class="dictation-shortcuts" aria-labelledby="dictation-shortcuts-title">
-          <h2 id="dictation-shortcuts-title" class="dictation-section-title">Shortcuts</h2>
-          <ul class="shortcut-list">
-            <li>
-              <kbd>Ctrl+Alt+D</kbd>
-              <span data-i18n="dictation.shortcut.pushToTalk">Push to talk: hold, speak, release.</span>
-            </li>
-            <li>
-              <kbd>Ctrl+Alt+Shift+D</kbd>
-              <span data-i18n="dictation.shortcut.handsFree">Hands free: tap to start, tap to stop.</span>
-            </li>
-            <li>
-              <kbd>Ctrl+Alt+C</kbd>
-              <span data-i18n="dictation.shortcut.captions">Captions: a slim bar over a call or video.</span>
-            </li>
-            <li>
-              <kbd>Ctrl+Alt+Shift+M</kbd>
-              <span data-i18n="dictation.shortcut.meeting">Meeting pad: a thin panel on the right.</span>
-            </li>
-            <li>
-              <kbd>Escape</kbd>
-              <span data-i18n="dictation.shortcut.cancel">Cancel: discard audio, nothing is written.</span>
-            </li>
-          </ul>
-        </section>
+    <section class="island-stage" aria-labelledby="island-title">
+      <h2 class="visually-hidden" id="island-title">The dictation island</h2>
+      <p class="island-kicker" aria-hidden="true">The island</p>
+      <div class="island">
+        <span class="island-dot" aria-hidden="true"></span>
+        <svg class="island-wave" viewBox="0 0 84 20" aria-hidden="true"><path d="M0 10h6l3-6 4 12 4-9 4 5h6l3-4 4 8 4-6h6l3-3 4 6 4-5h6l3-2 4 4h9"/></svg>
+        <span class="island-state" id="try-state" aria-live="polite">Listening</span>
+        <span class="island-hint">let go to write</span>
       </div>
+      <p class="island-caption">This is what shows up at the bottom of the screen while you hold the shortcut. Release, and the sentence is already in your document.</p>
+    </section>
 
-      <aside class="inspector" aria-label="Dictation setup">
-        <header class="inspector-head">
-          <h2 class="inspector-title">Setup</h2>
-        </header>
-        <dl class="inspector-list">
-          <div class="inspector-row">
-            <dt>Model</dt>
-            <dd id="try-model" data-i18n="text.checking">checking</dd>
-          </div>
-          <div class="inspector-row">
-            <dt>Engine</dt>
-            <dd id="try-engine">—</dd>
-          </div>
-          <div class="inspector-row">
-            <dt>Languages</dt>
-            <dd id="try-languages">—</dd>
-          </div>
-          <div class="inspector-row">
-            <dt>Shortcut</dt>
-            <dd id="try-shortcut">Ctrl+Alt+D</dd>
-          </div>
-          <div class="inspector-row">
-            <dt>Undo</dt>
-            <dd id="try-undo">Ctrl+Alt+Z</dd>
-          </div>
-        </dl>
-        <div class="inspector-links">
-          <a class="home-link" href="#settings/dictation" data-i18n="nav.dictationSettings">Dictation settings</a>
-          <a class="home-link" href="#settings/microphone" data-i18n="gate.microphone.check">Check microphone</a>
-          <a class="home-link" href="#library/history" data-i18n="text.Recent dictations">Recent dictations</a>
-        </div>
-      </aside>
+    <div class="shortcut-cards">
+      <article class="shortcut-card">
+        <p class="shortcut-kicker">Push to talk</p>
+        <p class="shortcut-keys"><kbd id="try-shortcut">Ctrl+Alt+D</kbd></p>
+        <p class="shortcut-text">Hold while you speak, release to insert. Works in any text field.</p>
+      </article>
+      <article class="shortcut-card">
+        <p class="shortcut-kicker">Hands free</p>
+        <p class="shortcut-keys"><kbd>Ctrl+Alt+Shift+D</kbd></p>
+        <p class="shortcut-text">Tap once to start and again to stop, with both hands where they were.</p>
+      </article>
+      <article class="shortcut-card">
+        <p class="shortcut-kicker">Take it back</p>
+        <p class="shortcut-keys"><kbd id="try-undo">Ctrl+Alt+Z</kbd></p>
+        <p class="shortcut-text">Removes the sentence Parlo just wrote, wherever it was written.</p>
+      </article>
     </div>
+
+    <section class="dictation-where" aria-labelledby="dictation-where-title">
+      <h2 id="dictation-where-title">Where it works</h2>
+      <p>Anywhere the cursor blinks: a mail window, a document, a chat, a browser field, an editor. Parlo types for you and leaves the clipboard alone.</p>
+      <ul class="where-list">
+        <li>Your words go to the window you were already in, never here.</li>
+        <li>The island disappears on release, so nothing covers your work.</li>
+        <li>Audio is handled on this computer and is never uploaded.</li>
+      </ul>
+    </section>
   </section>
 
   <section class="page audio-media" id="audio-media" aria-labelledby="audio-media-title">

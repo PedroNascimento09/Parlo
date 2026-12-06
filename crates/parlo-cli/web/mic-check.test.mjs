@@ -26,14 +26,12 @@ const KEYS = [
   "text.The microphone did not answer. Close the program using it, then try again.",
 ];
 
-test("the readiness panel carries the check button, note and live bar", () => {
-  assert.match(index, /id="home-mic-check"/);
-  assert.match(index, /id="home-mic-note"/);
-  assert.match(index, /id="home-mic-meter"/);
-  assert.match(index, /data-i18n="gate\.microphone\.check"/);
-  assert.match(index, /data-i18n="gate\.microphone\.idle"/);
-  assert.match(index, /aria-live="polite"/);
-  assert.doesNotMatch(index, /<dd id="home-mic">not checked<\/dd>\s*<\/dl>\s*<\/section>/);
+test("the home no longer carries a readiness panel", () => {
+  assert.doesNotMatch(index, /id="home-mic-check"/);
+  assert.doesNotMatch(index, /id="home-mic-meter"/);
+  assert.doesNotMatch(index, /id="home-engine"/);
+  assert.doesNotMatch(index, /id="home-model"/);
+  assert.match(index, /id="gate-microphone"/);
 });
 
 test("the check reads the microphone and only then says ready", () => {
@@ -103,8 +101,8 @@ test("every locale carries the words the mic check uses", () => {
   assert.notEqual(locales.strings.pt["gate.microphone.idle"], locales.strings.en["gate.microphone.idle"]);
 });
 
-test("the check block carries its own styles", () => {
-  assert.match(css, /\.home-mic-check \{/);
-  assert.match(css, /\.home-mic-note \{/);
-  assert.match(css, /\.home-mic-check-button \{/);
+test("home cards carry their own styles", () => {
+  assert.match(css, /.home-prompt-wrap {/);
+  assert.match(css, /.home-recent {/);
+  assert.match(css, /.action-card {/);
 });
