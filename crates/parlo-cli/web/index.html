@@ -249,7 +249,7 @@ try {
             <span data-i18n="home.andSpeak">and speak.</span>
           </div>
           <p class="home-hint" data-i18n="home.hint">Let go, and the words land at the cursor, in any program.</p>
-          <p class="home-hint"><kbd id="status-undo-shortcut">Ctrl+Alt+Z</kbd> <span data-i18n="text.Undo shortcut">Undo last insertion</span></p>
+          <p class="home-undo"><kbd id="status-undo-shortcut">Ctrl+Alt+Z</kbd> <span data-i18n="text.Undo shortcut">Undo last insertion</span></p>
         </div>
 
         <section class="home-recent" id="home-recent" aria-labelledby="home-recent-title">
@@ -263,6 +263,13 @@ try {
           <ul class="home-recent-list" id="home-recent-list"></ul>
           <p class="home-recent-empty" id="home-recent-empty" data-i18n="home.nothing">Nothing yet. Press <kbd>Ctrl+Alt+D</kbd> and speak.</p>
         </section>
+
+        <nav class="home-card-grid home-links" aria-label="Start something">
+          <a class="action-card" href="#dictation" data-action="dictate"><strong>Dictate</strong><span class="action-cta">Ctrl+Alt+D</span></a>
+          <a class="action-card" href="#live/translate" data-action="translate"><strong>Translate live</strong><span class="action-cta">Live</span></a>
+          <a class="action-card" href="#voice-studio/voices" data-action="speak"><strong>Speak text</strong><span class="action-cta">Voice Studio</span></a>
+          <a class="action-card" href="#meetings" data-action="meeting"><strong>Meeting</strong><span class="action-cta">Ctrl+Alt+Shift+M</span></a>
+        </nav>
       </div>
 
       <aside class="home-column" aria-label="Ready to use">
@@ -363,13 +370,6 @@ try {
             </div>
           </section>
         </div>
-
-        <nav class="home-links" aria-label="Start something">
-          <a class="action-card" href="#dictation" data-action="dictate"><strong>Dictate</strong><span class="action-cta">Ctrl+Alt+D</span></a>
-          <a class="action-card" href="#live/translate" data-action="translate"><strong>Translate live</strong><span class="action-cta">Live</span></a>
-          <a class="action-card" href="#voice-studio/voices" data-action="speak"><strong>Speak text</strong><span class="action-cta">Voice Studio</span></a>
-          <a class="action-card" href="#meetings" data-action="meeting"><strong>Meeting</strong><span class="action-cta">Ctrl+Alt+Shift+M</span></a>
-        </nav>
       </aside>
     </div>
 
@@ -1076,6 +1076,11 @@ try {
   <div class="settings-layout" id="settings-layout">
 
   <div class="settings-panes">
+
+  <header class="page-head settings-page-head">
+    <h1 class="page-title">Settings</h1>
+    <p class="page-lede">Every choice Parlo remembers, kept on this computer.</p>
+  </header>
 
   <section class="settings" id="you" aria-labelledby="you-title">
     <div class="settings-head">
@@ -2227,7 +2232,7 @@ try {
       </div>
     </div>
   </section>
-<section class="settings library-panel" id="history" aria-labelledby="history-title"><section class="settings library-panel" id="history" aria-labelledby="history-title">
+<section class="settings library-panel" id="history" aria-labelledby="history-title">
     <div class="settings-head">
       <p class="page-kicker" data-i18n="nav.library">Library</p>
       <h2 id="history-title" data-i18n="text.Recent dictations">Recent dictations</h2>

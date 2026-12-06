@@ -68,5 +68,5 @@ test("the menu sits in a sidebar that folds away", () => {
   assert.match(index, /<button class="nav-open" id="nav-open"/);
   assert.match(index, /localStorage\.getItem\("parlo\.nav"\)/);
   assert.match(app, /localStorage\.setItem\("parlo\.nav"/);
-  assert.match(css, /body\.nav-closed \{\s*padding-left: 0;/);
+  assert.match(css, /html\[data-nav="rail"\] \.masthead/);
 });

@@ -8170,17 +8170,53 @@ function paintRailGroups(route) {
 }
 
 
+let flyoutRoute = "";
+let flyoutTimer = 0;
+
+function navRoute() {
+  return flyoutRoute || currentRoute;
+}
+
+function openNavFlyout(route, anchor) {
+  const panel = document.getElementById("nav-column");
+  if (!panel) {
+    return;
+  }
+  window.clearTimeout(flyoutTimer);
+  flyoutRoute = NAV_TREE[route] ? route : "";
+  renderNavSub();
+  panel.classList.toggle("is-open", Boolean(flyoutRoute));
+  if (flyoutRoute && anchor) {
+    const height = panel.offsetHeight || 320;
+    const wanted = anchor.getBoundingClientRect().top - 8;
+    const top = Math.max(12, Math.min(wanted, window.innerHeight - height - 16));
+    panel.style.top = top + "px";
+  }
+}
+
+function closeNavFlyout() {
+  window.clearTimeout(flyoutTimer);
+  flyoutTimer = window.setTimeout(() => {
+    flyoutRoute = "";
+    const panel = document.getElementById("nav-column");
+    if (panel) {
+      panel.classList.remove("is-open");
+    }
+  }, 140);
+}
+
 function renderNavSub() {
   if (!navSub) {
     return;
   }
+  const route = navRoute();
   if (navKicker) {
-    const title = NAV_TITLES[currentRoute];
+    const title = NAV_TITLES[route];
     navKicker.textContent = title ? t(title[0], title[1]) : "";
     navKicker.hidden = !title;
   }
-  const tree = NAV_TREE[currentRoute];
-  if (!tree && navStateNow() === "open") {
+  const tree = NAV_TREE[route];
+  if (!tree && !flyoutRoute && navStateNow() === "open") {
     navRoot.dataset.nav = "rail";
     paintNavState();
   }
@@ -8204,7 +8240,7 @@ function renderNavSub() {
     return;
   }
   const current = currentPath();
-  const headingFor = (hash) => (NAV_GROUPS[currentRoute] || []).find(([, , hashes]) => hashes.includes(hash));
+  const headingFor = (hash) => (NAV_GROUPS[route] || []).find(([, , hashes]) => hashes.includes(hash));
   let heading = null;
   for (const node of tree) {
     const group = headingFor(node.hash);
@@ -8496,21 +8532,30 @@ if (navScrim) {
   navScrim.addEventListener("click", () => applyNavState("hidden", false));
 }
 
+for (const link of document.querySelectorAll(".rail a[data-route]")) {
+  link.addEventListener("mouseenter", () => openNavFlyout(link.dataset.route, link));
+  link.addEventListener("focus", () => openNavFlyout(link.dataset.route, link));
+}
+
+const navPanel = document.getElementById("nav-column");
+
+if (navPanel) {
+  navPanel.addEventListener("mouseenter", () => window.clearTimeout(flyoutTimer));
+  navPanel.addEventListener("mouseleave", closeNavFlyout);
+}
+
+document.querySelector(".rail")?.addEventListener("mouseleave", closeNavFlyout);
+
 document.querySelector(".rail")?.addEventListener("click", (event) => {
   const link = event.target.closest("a[data-route]");
   if (!link || !navWide.matches) {
     return;
   }
   const route = link.dataset.route;
-  if (!NAV_TREE[route]) {
+  if (!NAV_TREE[route] || navWide.matches) {
     return;
   }
   event.preventDefault();
-  const already = route === currentRoute && navStateNow() === "open";
-  if (already) {
-    applyNavState("rail", true);
-    return;
-  }
   applyNavState("open", true);
   if (route !== currentRoute) {
     location.hash = "#" + route;
