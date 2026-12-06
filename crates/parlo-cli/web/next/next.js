@@ -254,9 +254,29 @@ views.speak = () => {
     '<div class="alert" id="speak-note" hidden></div>',
     '<div class="player" id="speak-player" hidden><audio controls></audio><a class="btn ghost" id="speak-download" download>Download</a></div>',
     "</div>",
+    recentClips(),
     "</article>",
   ].join("");
 };
+
+function recentClips() {
+  const rows = (state.clips || [])
+    .slice(0, 3)
+    .map(
+      (clip) =>
+        '<li class="line"><div class="line-text">' + escapeHtml(t(clip.text, "Read aloud")) + '<span class="line-sub">' + when(clip.at || 0) + " · " + escapeHtml(t(clip.engine, "")) + "</span></div>" +
+        '<div class="line-meta"><audio controls preload="none" src="' + escapeHtml(query("/voices/audio/" + encodeURIComponent(clip.file || ""))) + '"></audio></div></li>',
+    )
+    .join("");
+  if (!rows) {
+    return "";
+  }
+  return (
+    '<section class="block"><div class="block-head"><h2 class="h2">Recent clips</h2><a href="#/library/clips">See all</a></div><ul class="lines">' +
+    rows +
+    "</ul></section>"
+  );
+}
 
 function engineLine() {
   const ready = (state.engines || []).filter((engine) => Number(engine.installed) > 0).slice(0, 3);
