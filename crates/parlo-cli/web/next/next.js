@@ -151,12 +151,11 @@ function brandAura() {
   return '<div class="aura" aria-hidden="true"></div>';
 }
 
-function viewHead(eyebrow, title, lede) {
+function viewHead(title, lede) {
   return [
     '<div class="hero">',
     brandAura(),
-    '<p class="eyebrow">' + escapeHtml(eyebrow) + "</p>",
-    '<h1 class="display">' + title + "</h1>",
+    '<h1 class="display">' + escapeHtml(title) + "</h1>",
     lede ? '<p class="lede">' + escapeHtml(lede) + "</p>" : "",
   ].join("");
 }
@@ -191,7 +190,7 @@ views.dictate = () => {
     " anywhere, say something, and it lands where you were typing. The line shows up here too.</div>";
   return [
     '<article class="view">',
-    viewHead("Dictation · everywhere", "Speak. It lands <em>where you type.</em>", "Parlo writes into any app on this computer. Audio never leaves the machine."),
+    viewHead("Dictate", "Hold the key anywhere on this computer, say a sentence, and let go. The words land where you were typing."),
     '<div class="combo"><span class="combo-keys">' + comboMarkup(shortcut) + '</span><p class="combo-note">Hold to talk, let go to write.</p></div>',
     '<div class="hero-actions">',
     '<button class="btn primary" type="button" data-mic>Check the microphone</button>',
@@ -203,11 +202,11 @@ views.dictate = () => {
     '<section class="block"><div class="block-head"><h2 class="h2">Recent lines</h2><a href="#/library">See all</a></div>',
     lines(recent) || emptyHistory,
     "</section>",
-    '<section class="block" id="steps"><div class="block-head"><h2 class="h2">Three steps, no setup</h2></div>',
+    '<section class="block" id="steps"><div class="block-head"><h2 class="h2">How it works</h2></div>',
     '<ol class="steps">',
-    '<li class="step"><span class="step-num">01</span><h3>Hold the key</h3><p>Anywhere on the computer. The island appears, already listening.</p></li>',
-    '<li class="step"><span class="step-num">02</span><h3>Speak normally</h3><p>Pauses and filler words are cleaned as you go.</p></li>',
-    '<li class="step"><span class="step-num">03</span><h3>Let go</h3><p>The words land at the cursor. Nothing is copied over, nothing is sent.</p></li>',
+    '<li class="step"><span class="step-num">1</span><div><h3>Hold the key</h3><p>Anywhere on the computer. The island appears, already listening.</p></div></li>',
+    '<li class="step"><span class="step-num">2</span><div><h3>Speak normally</h3><p>Pauses and filler words are cleaned as you go.</p></div></li>',
+    '<li class="step"><span class="step-num">3</span><div><h3>Let go</h3><p>The words land at the cursor. Nothing is sent anywhere.</p></div></li>',
     "</ol>",
     "</section>",
     "</article>",
@@ -241,17 +240,16 @@ views.speak = () => {
     .join("");
   return [
     '<article class="view">',
-    viewHead("Speak", "Type it. <em>Hear it.</em>", "Any text, in a voice already on this computer. Nothing is uploaded."),
+    viewHead("Speak", "Any text, in a voice already on this computer. Nothing is uploaded."),
     '<div class="composer">',
-    engineCards() ? '<div class="ready-strip">' + engineCards() + "</div>" : "",
-    '<label class="label" for="speak-text">What should it say?</label>',
-    '<textarea id="speak-text" class="input area" rows="5" placeholder="Type a sentence, a paragraph, or a whole page."></textarea>',
+    engineLine(),
+    '<textarea id="speak-text" class="input area" rows="5" aria-label="Text to speak" placeholder="Type a sentence, a paragraph, or a whole page."></textarea>',
     '<div class="composer-row">',
     '<label class="field"><span class="label">Voice</span><select id="speak-voice" class="select">' + choices + "</select></label>",
     '<label class="field"><span class="label">Speed</span><select id="speak-speed" class="select"><option value="0.9">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label>',
     '<button class="btn primary" type="button" id="speak-go">Speak</button>',
     "</div>",
-    '<div class="composer-save"><label class="field"><span class="label">Save this voice as</span><input id="preset-name" class="input" type="text" maxlength="40" placeholder="My reading voice"></label><button class="btn ghost" type="button" id="preset-save">Save preset</button></div>',
+    '<div class="composer-save"><input id="preset-name" class="input" type="text" maxlength="40" aria-label="Preset name" placeholder="Name this voice"><button class="btn ghost" type="button" id="preset-save">Save preset</button></div>',
     presets ? '<div class="preset-row"><span class="label">Saved</span>' + presets + "</div>" : "",
     '<div class="alert" id="speak-note" hidden></div>',
     '<div class="player" id="speak-player" hidden><audio controls></audio><a class="btn ghost" id="speak-download" download>Download</a></div>',
@@ -260,20 +258,14 @@ views.speak = () => {
   ].join("");
 };
 
-function engineCards() {
-  const engines = state.engines || [];
-  const ready = engines.filter((engine) => Number(engine.installed) > 0);
-  return ready
-    .slice(0, 3)
-    .map(
-      (engine) =>
-        '<div class="card"><span class="card-kicker"><span>' + escapeHtml(engine.name || engine.id) + '</span><span class="chip ready">Ready</span></span><h3>' +
-        Number(engine.installed) + (Number(engine.installed) === 1 ? " voice" : " voices") +
-        "</h3><p>" +
-        (engine.emotion ? "Takes emotion from the text." : "Reads text in a natural voice.") +
-        "</p></div>",
-    )
-    .join("");
+function engineLine() {
+  const ready = (state.engines || []).filter((engine) => Number(engine.installed) > 0).slice(0, 3);
+  if (!ready.length) {
+    return "";
+  }
+  const total = ready.reduce((sum, engine) => sum + Number(engine.installed), 0);
+  const names = ready.map((engine) => escapeHtml(engine.name || engine.id)).join(", ");
+  return '<p class="engines">' + total + (total === 1 ? " voice" : " voices") + " on this computer · " + names + "</p>";
 }
 
 views.books = () => {
@@ -298,13 +290,11 @@ views.books = () => {
     '<div class="card"><span class="card-kicker"><span>Nothing yet</span><span class="chip">Local</span></span><h3>Your first audiobook</h3><p>Paste a text below, pick a voice, and Parlo reads it chapter by chapter.</p></div>';
   return [
     '<article class="view">',
-    viewHead("Audiobooks", "A text becomes <em>a book you listen to.</em>", "Every line is read on this computer and joined into one file."),
-    '<section class="block" style="border-top:none;padding-top:8px"><div class="block-head"><h2 class="h2">New</h2><span class="micro">.m4b when it is done</span></div>',
+    viewHead("Audiobooks", "A text becomes one audio file, read on this computer, chapter by chapter."),
+    '<section class="block flush"><div class="block-head"><h2 class="h2">New book</h2><span class="micro">.m4b when it is done</span></div>',
     '<div class="composer">',
-    '<label class="label" for="book-title">Title</label>',
-    '<input id="book-title" class="input" type="text" maxlength="120" placeholder="The book of the week">',
-    '<label class="label" for="book-text">Text</label>',
-    '<textarea id="book-text" class="input area" rows="7" placeholder="Paste a chapter, a story, an article."></textarea>',
+    '<input id="book-title" class="input" type="text" maxlength="120" aria-label="Book title" placeholder="Title">',
+    '<textarea id="book-text" class="input area" rows="7" aria-label="Book text" placeholder="Paste a chapter, a story, an article."></textarea>',
     '<div class="composer-row"><label class="field"><span class="label">Voice</span><select id="book-voice" class="select">' + storyVoiceOptions() + '</select></label><button class="btn primary" type="button" id="book-go">Make the audiobook</button></div>',
     '<div class="alert" id="book-note" hidden></div>',
     "</div>",
@@ -392,9 +382,9 @@ views.meetings = () => {
     " anywhere to open the meeting pad, then start it. Every line lands here.</p></div>";
   return [
     '<article class="view">',
-    viewHead("Meetings", "Every meeting, <em>kept.</em>", "Parlo listens through the meeting pad and writes it down. Speaker separation when it is installed."),
+    viewHead("Meetings", "Parlo writes the meeting down through the pad, line by line. Speaker separation when it is installed."),
     '<div class="combo"><span class="combo-keys">' + comboMarkup(key) + '</span><p class="combo-note">Press it, then Start in the pad.</p></div>',
-    '<p class="micro" style="margin-top:14px;max-width:52ch">The pad opens on the right of the screen and stays above other windows. Hiding it does not stop the recording.</p>',
+    '<p class="micro hint">The pad opens on the right of the screen and stays above other windows. Hiding it does not stop the recording.</p>',
     '<section class="block"><div class="block-head"><h2 class="h2">Transcripts</h2><span class="micro">' + (written.length ? written.length + " kept" : "None yet") + "</span></div>",
     list ? '<ul class="lines">' + list + "</ul>" : empty,
     "</section>",
@@ -418,19 +408,34 @@ function filteredHistory() {
   });
 }
 
-views.library = () => {
-  const list = filteredHistory();
-  const clips = (state.clips || [])
-    .slice(0, 8)
+function clipRows() {
+  return (state.clips || [])
+    .slice(0, 40)
     .map(
       (clip) =>
         '<li class="line"><div class="line-text">' + escapeHtml(t(clip.text, "Read aloud")) + '<span class="line-sub">' + escapeHtml(t(clip.engine, "")) + "</span></div>" +
         '<div class="line-meta"><span>' + when(clip.at || 0) + '</span><audio controls preload="none" src="' + escapeHtml(query("/voices/audio/" + encodeURIComponent(clip.file || ""))) + '"></audio></div></li>',
     )
     .join("");
+}
+
+views.clips = () => {
+  const rows = clipRows();
   return [
     '<article class="view">',
-    viewHead("Library", "Everything you <em>said.</em>", "Every line stays on this computer. Search it, copy it, play back what was read aloud."),
+    viewHead("Read aloud", "Every clip Parlo has spoken on this computer, kept so you can play it again."),
+    '<section class="block flush"><div class="block-head"><h2 class="h2">' + (rows ? state.clips.length + (state.clips.length === 1 ? " clip" : " clips") : "No clips yet") + "</h2>" + (rows ? '<span class="micro">Newest first</span>' : "") + "</div>",
+    rows ? '<ul class="lines">' + rows + "</ul>" : '<div class="empty">Speak something on the Speak page and it lands here.</div>',
+    "</section>",
+    "</article>",
+  ].join("");
+};
+
+views.library = () => {
+  const list = filteredHistory();
+  return [
+    '<article class="view">',
+    viewHead("Library", "Every line stays on this computer. Search it, copy it, or read it back."),
     '<div class="filters" role="group" aria-label="Filter">',
     '<button class="filter" type="button" data-filter="all" aria-pressed="' + (state.filter === "all") + '">Everything</button>',
     '<button class="filter" type="button" data-filter="dictate" aria-pressed="' + (state.filter === "dictate") + '">Dictated</button>',
@@ -440,7 +445,6 @@ views.library = () => {
     '<section class="block"><div class="block-head"><h2 class="h2">' + (list.length === 1 ? "1 line" : list.length + " lines") + '</h2><span class="micro">Newest first</span></div>',
     lines(list, 40) || '<div class="empty">Nothing matches yet.</div>',
     "</section>",
-    clips ? '<section class="block"><div class="block-head"><h2 class="h2">Read aloud</h2><span class="micro">' + state.clips.length + " clips</span></div><ul class=\"lines\">" + clips + "</ul></section>" : "",
     "</article>",
   ].join("");
 };
@@ -450,10 +454,10 @@ views.settings = () => {
   const settings = state.settings || {};
   return [
     '<article class="view">',
-    viewHead("Settings", "The few choices <em>Parlo needs.</em>", "Shortcut, microphone, sound. Everything else runs on defaults."),
+    viewHead("Settings", "Shortcut, microphone, sound. Everything else runs on defaults."),
     '<div class="row">',
     '<section class="panel"><h2>The key</h2><p>Hold it anywhere, speak, let go.</p><div class="panel-body"><label class="field"><span class="label">Shortcut</span><input id="set-shortcut" class="input" type="text" value="' + escapeHtml(t(settings.shortcut, "Alt+Z")) + '" spellcheck="false"></label><button class="btn ghost" type="button" id="set-shortcut-save">Save the key</button></div></section>',
-    '<section class="panel"><h2>Microphone</h2><p>Opened only while the key is held.</p><div class="panel-body"><div class="meter" data-meter><span></span></div><p class="status" data-mic-status>Check it once, then forget it.</p><button class="btn ghost" type="button" data-mic>Check the microphone</button></div></section>',
+    '<section class="panel"><h2>Microphone</h2><p>Opened only while the key is held.</p><div class="panel-body"><p class="status" data-mic-status>Check it once, then forget it.</p><button class="btn ghost" type="button" data-mic>Check the microphone</button><div class="meter" data-meter><span></span></div></div></section>',
     '<section class="panel"><h2>Appearance</h2><p>Follow Windows, or pin a theme.</p><div class="panel-body"><div class="segmented" role="group" aria-label="Appearance">',
     '<button type="button" data-theme-choice="system" aria-pressed="' + (theme === "system") + '">System</button>',
     '<button type="button" data-theme-choice="light" aria-pressed="' + (theme === "light") + '">Light</button>',
@@ -462,7 +466,7 @@ views.settings = () => {
     '<section class="panel"><h2>Sound</h2><p>A short chime when recording starts and stops.</p><div class="panel-body"><label class="field"><span class="label">Volume</span><input id="set-volume" class="input" type="range" min="0" max="100" step="5" value="' + Math.round((Number(settings.sound_volume) || 0.65) * 100) + '"></label><button class="btn ghost" type="button" id="set-volume-save">Save</button></div></section>',
     "</div>",
     '<section class="block"><div class="block-head"><h2 class="h2">On this computer</h2><span class="micro">' + escapeHtml(version ? "Parlo " + version : "Parlo") + "</span></div>" +
-      '<p class="micro" style="max-width:60ch;line-height:1.7">Audio and text never leave the machine. The only outside call is the update check.</p></section>',
+      '<p class="micro hint">Audio and text never leave the machine. The only outside call is the update check.</p></section>',
     "</article>",
   ].join("");
 };
@@ -471,6 +475,9 @@ function routeInfo() {
   const hash = location.hash.replace(/^#\/?/, "").split("?")[0];
   const parts = hash.split("/").filter(Boolean);
   const name = parts[0] || "dictate";
+  if (name === "library" && parts[1] === "clips") {
+    return { name: "clips", detail: "" };
+  }
   return { name: views[name] ? name : "dictate", detail: parts[1] || "" };
 }
 
@@ -495,6 +502,7 @@ function render() {
     books: "Parlo · Audiobooks",
     meetings: "Parlo · Meetings",
     library: "Parlo · Library",
+    clips: "Parlo · Read aloud",
     settings: "Parlo · Settings",
   };
   document.title = titles[state.route] || "Parlo";
@@ -930,7 +938,7 @@ async function loadStories() {
 
 async function loadClips() {
   const value = await json("/voices/history");
-  state.clips = Array.isArray(value && value.takes) ? value.takes : [];
+  state.clips = Array.isArray(value && value.entries) ? value.entries : [];
 }
 
 async function boot() {
