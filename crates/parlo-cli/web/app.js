@@ -51,10 +51,9 @@ const versionEl = document.getElementById("status-version");
 const modelsBox = document.getElementById("models");
 const homeEngine = document.getElementById("home-engine");
 const homeModel = document.getElementById("home-model");
-const homeMic = document.getElementById("home-mic");
-const homeMicCheck = document.getElementById("home-mic-check");
-const homeMicNote = document.getElementById("home-mic-note");
-const homeMicMeter = document.getElementById("home-mic-meter");
+const micCheck = document.getElementById("settings-mic-check");
+const micNote = document.getElementById("settings-mic-note");
+const micMeter = document.getElementById("settings-mic-meter");
 const modelsList = document.getElementById("models-list");
 const modelsCancel = document.getElementById("models-cancel");
 const featureTranslation = document.getElementById("feature-translation");
@@ -214,12 +213,12 @@ if ("scrollRestoration" in history) {
   history.scrollRestoration = "manual";
 }
 
-let homeMicStream = null;
-let homeMicContext = null;
-let homeMicFrame = null;
-let homeMicAnalyser = null;
-let homeMicLevels = null;
-let homeMicTimer = null;
+let micStream = null;
+let micContext = null;
+let micFrame = null;
+let micAnalyser = null;
+let micLevels = null;
+let micTimer = null;
 let homeRecogniser = false;
 let savedSettings = { from: "pt", to: "en", stt: "parakeet" };
 let currentShortcut = "Ctrl+Alt+D";
@@ -943,11 +942,6 @@ async function refreshHealth() {
     }
   } catch (failure) {
     shortcutEl.textContent = statusWord("unknown");
-  }
-  if (homeMic) {
-    homeMic.textContent = statusWord(
-      localStorage.getItem("parlo.mic") === "ready" ? "ready" : "not checked",
-    );
   }
 }
 
@@ -2140,8 +2134,8 @@ if (homeSetupHide) {
   });
 }
 
-if (setupMicCheck && homeMicCheck) {
-  setupMicCheck.addEventListener("click", () => homeMicCheck.click());
+if (setupMicCheck && micCheck) {
+  setupMicCheck.addEventListener("click", () => micCheck.click());
 }
 
 const homeDrop = document.getElementById("home-drop");
@@ -5853,6 +5847,10 @@ function renderMeetings(meetings) {
   if (ask) {
     ask.hidden = !meetings.length;
   }
+  const emptyMeetings = document.getElementById("meetings-empty");
+  if (emptyMeetings) {
+    emptyMeetings.hidden = meetings.length > 0;
+  }
   const items = meetings.map((meeting) => {
     const open = document.createElement("button");
     open.type = "button";
@@ -8371,9 +8369,9 @@ function routeNow() {
     requestAnimationFrame(() => window.scrollTo(0, 0));
   }
   if (parsed.route !== "home") {
-    stopHomeMicCheck();
-    if (homeMicNote) {
-      homeMicNote.textContent = t("gate.microphone.idle", "Tap «Check it now» and say hello. The bar moves when it can hear you.");
+    stopMicCheck();
+    if (micNote) {
+      micNote.textContent = t("gate.microphone.idle", "Tap «Check it now» and say hello. The bar moves when it can hear you.");
     }
   }
   try {
@@ -8809,7 +8807,7 @@ const SETTINGS_TABS = {
   microphone: ["microphone"],
   shortcuts: ["shortcuts"],
   you: ["you"],
-  advanced: ["beta", "updates", "intelligence", "provider", "privacy", "logs", "about"],
+  advanced: ["beta", "updates", "intelligence", "engine", "provider", "privacy", "logs", "about"],
 };
 
 let settingsTab = "dictation";
@@ -9856,101 +9854,98 @@ function startGateMicMeter(stream) {
   drawGateMeter();
 }
 
-function stopHomeMicCheck() {
-  if (homeMicFrame) {
-    cancelAnimationFrame(homeMicFrame);
-    homeMicFrame = null;
+function stopMicCheck() {
+  if (micFrame) {
+    cancelAnimationFrame(micFrame);
+    micFrame = null;
   }
-  if (homeMicTimer) {
-    clearTimeout(homeMicTimer);
-    homeMicTimer = null;
+  if (micTimer) {
+    clearTimeout(micTimer);
+    micTimer = null;
   }
-  if (homeMicStream) {
-    homeMicStream.getTracks().forEach((track) => track.stop());
-    homeMicStream = null;
+  if (micStream) {
+    micStream.getTracks().forEach((track) => track.stop());
+    micStream = null;
   }
-  if (homeMicContext && homeMicContext.state !== "closed") {
-    homeMicContext.close().catch(() => {});
+  if (micContext && micContext.state !== "closed") {
+    micContext.close().catch(() => {});
   }
-  homeMicContext = null;
-  homeMicAnalyser = null;
-  homeMicLevels = null;
-  if (homeMicMeter) {
-    homeMicMeter.style.width = "0%";
+  micContext = null;
+  micAnalyser = null;
+  micLevels = null;
+  if (micMeter) {
+    micMeter.style.width = "0%";
   }
-  if (homeMicCheck) {
-    homeMicCheck.textContent = t("gate.microphone.check", "Check it now");
+  if (micCheck) {
+    micCheck.textContent = t("gate.microphone.check", "Check it now");
   }
 }
 
-function drawHomeMicMeter() {
-  if (!homeMicAnalyser || !homeMicLevels) {
-    homeMicFrame = null;
+function drawMicMeter() {
+  if (!micAnalyser || !micLevels) {
+    micFrame = null;
     return;
   }
-  homeMicFrame = requestAnimationFrame(drawHomeMicMeter);
-  homeMicAnalyser.getFloatTimeDomainData(homeMicLevels);
+  micFrame = requestAnimationFrame(drawMicMeter);
+  micAnalyser.getFloatTimeDomainData(micLevels);
   let sum = 0;
-  for (let index = 0; index < homeMicLevels.length; index += 1) {
-    sum += homeMicLevels[index] * homeMicLevels[index];
+  for (let index = 0; index < micLevels.length; index += 1) {
+    sum += micLevels[index] * micLevels[index];
   }
-  const rms = Math.sqrt(sum / homeMicLevels.length);
+  const rms = Math.sqrt(sum / micLevels.length);
   const decibels = 20 * Math.log10(rms + 1e-6);
   const level = Math.min(1, Math.max(0, (decibels + 60) / 60));
-  if (homeMicMeter) {
-    homeMicMeter.style.width = (level * 100).toFixed(1) + "%";
+  if (micMeter) {
+    micMeter.style.width = (level * 100).toFixed(1) + "%";
   }
-  if (homeMicNote && level > 0.08) {
-    homeMicNote.textContent = t("gate.microphone.heard", "The microphone hears you. Continue when you are ready.");
+  if (micNote && level > 0.08) {
+    micNote.textContent = t("gate.microphone.heard", "The microphone hears you. Continue when you are ready.");
   }
 }
 
-function startHomeMicCheck(stream) {
-  stopHomeMicCheck();
-  homeMicStream = stream;
+function startMicCheck(stream) {
+  stopMicCheck();
+  micStream = stream;
   const AudioContext = window.AudioContext || window.webkitAudioContext;
-  homeMicContext = new AudioContext();
-  homeMicAnalyser = homeMicContext.createAnalyser();
-  homeMicAnalyser.fftSize = 2048;
-  homeMicLevels = new Float32Array(homeMicAnalyser.fftSize);
-  homeMicContext.createMediaStreamSource(stream).connect(homeMicAnalyser);
-  if (homeMicContext.state === "suspended") {
-    homeMicContext.resume().catch(() => {});
+  micContext = new AudioContext();
+  micAnalyser = micContext.createAnalyser();
+  micAnalyser.fftSize = 2048;
+  micLevels = new Float32Array(micAnalyser.fftSize);
+  micContext.createMediaStreamSource(stream).connect(micAnalyser);
+  if (micContext.state === "suspended") {
+    micContext.resume().catch(() => {});
   }
-  drawHomeMicMeter();
+  drawMicMeter();
 }
 
-if (homeMicCheck) {
-  homeMicCheck.addEventListener("click", async () => {
-    if (homeMicStream) {
-      stopHomeMicCheck();
-      homeMicNote.textContent = t("gate.microphone.idle", "Tap «Check it now» and say hello. The bar moves when it can hear you.");
+if (micCheck) {
+  micCheck.addEventListener("click", async () => {
+    if (micStream) {
+      stopMicCheck();
+      micNote.textContent = t("gate.microphone.idle", "Tap «Check it now» and say hello. The bar moves when it can hear you.");
       return;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      homeMicNote.textContent = t("text.This browser cannot open a microphone.", "This browser cannot open a microphone.");
+      micNote.textContent = t("text.This browser cannot open a microphone.", "This browser cannot open a microphone.");
       return;
     }
-    homeMicNote.textContent = t("gate.microphone.waiting", "Waiting for Windows…");
+    micNote.textContent = t("gate.microphone.waiting", "Waiting for Windows…");
     try {
       const stream = await requestMicrophone({
         audio: { channelCount: 1, echoCancellation: true },
       });
-      startHomeMicCheck(stream);
+      startMicCheck(stream);
       remember("parlo.mic", "ready");
-      if (homeMic) {
-        homeMic.textContent = statusWord("ready");
-      }
       paintSetup();
-      homeMicNote.textContent = t("gate.microphone.ok", "The microphone works. Tap Continue when you are ready.");
-      homeMicCheck.textContent = t("gate.dictate.stop", "Stop");
-      homeMicTimer = setTimeout(() => {
-        stopHomeMicCheck();
-        homeMicNote.textContent = t("gate.microphone.ok", "The microphone works. Tap Continue when you are ready.");
+      micNote.textContent = t("gate.microphone.ok", "The microphone works. Tap Continue when you are ready.");
+      micCheck.textContent = t("gate.dictate.stop", "Stop");
+      micTimer = setTimeout(() => {
+        stopMicCheck();
+        micNote.textContent = t("gate.microphone.ok", "The microphone works. Tap Continue when you are ready.");
       }, 20000);
     } catch (failure) {
-      stopHomeMicCheck();
-      homeMicNote.textContent = describeMicrophoneError(failure);
+      stopMicCheck();
+      micNote.textContent = describeMicrophoneError(failure);
     }
   });
 }
@@ -10221,9 +10216,6 @@ gateMicCheck.addEventListener("click", async () => {
     });
     startGateMicMeter(stream);
     remember("parlo.mic", "ready");
-    if (homeMic) {
-      homeMic.textContent = statusWord("ready");
-    }
     gateMicNote.textContent = t("gate.microphone.ok", "The microphone answers. Continue when you are ready.");
     if (gateMicLevel) {
       gateMicLevel.textContent = t("gate.microphone.idle", "Tap Check it now, then speak. The bar moves when the microphone hears you.");

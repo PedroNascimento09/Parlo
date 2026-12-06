@@ -5520,7 +5520,10 @@ details.section > :last-child {
 
 .home-primary,
 .home-column {
-  width: 100.home-body {
+  width: 100%;
+}
+
+.home-body {
   align-items: stretch;
 }
 
@@ -5682,5 +5685,322 @@ details.section > :last-child {
 @media (max-width: 760px) {
   .home-prompt-scope {
     display: none;
+  }
+}
+/* Settings, meetings and the first-run guide wear the same card shape as home. */
+.settings-layout {
+  padding: clamp(24px, 4vw, 56px) clamp(18px, 4vw, 64px) 96px;
+}
+
+.settings-panes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 960px;
+}
+
+.settings-page-head {
+  margin: 0 0 4px;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: clamp(20px, 2.4vw, 30px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+}
+
+.settings-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.settings-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.settings-note {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px;
+  padding: 16px 18px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.settings .field-label {
+  margin-bottom: 6px;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.settings .field-input {
+  min-height: 40px;
+  padding: 9px 12px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.settings .field-input:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+
+.settings .install,
+.settings .swap {
+  border-radius: 999px;
+}
+
+.settings .install {
+  min-height: 38px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+
+.settings .swap {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.settings .swap:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.check {
+  padding: 9px 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 13.5px;
+}
+
+.stage-facts {
+  gap: 8px 24px;
+  padding: 16px 18px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.stage-facts dt {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* The microphone check keeps the readiness meter, now where it belongs. */
+.mic-check {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.mic-check-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mic-check-label {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mic-check-meter {
+  height: 6px;
+  overflow: hidden;
+  background: var(--line-strong);
+  border-radius: 999px;
+}
+
+.mic-check-meter span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--ink);
+  border-radius: 999px;
+  transition: width 90ms linear;
+}
+
+.mic-check-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* An empty meetings page says what to do instead of showing nothing. */
+.empty-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(22px, 2.6vw, 34px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+}
+
+.empty-kicker {
+  margin: 0;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.empty-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.empty-text {
+  max-width: 54ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.empty-hint {
+  color: var(--faint);
+  font-size: 12.5px;
+}
+
+/* First run: the same mark, card and tone as the rest of the app. */
+.gate-shell {
+  max-width: 720px;
+  padding: clamp(22px, 3vw, 34px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+}
+
+.gate-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.gate-brand {
+  gap: 9px;
+  font-size: 17px;
+}
+
+.gate-progress {
+  margin: 0 auto 0 0;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.gate-kicker {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+}
+
+.gate h1 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.8vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.gate .field-input {
+  min-height: 42px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.gate-actions {
+  gap: 10px;
+}
+
+.gate .install,
+.gate .swap {
+  border-radius: 999px;
+}
+
+.gate-result {
+  min-height: 96px;
+  padding: 16px 18px;
+  color: var(--ink);
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.gate-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+@media (max-width: 900px) {
+  .settings-row {
+    align-items: stretch;
+  }
+
+  .settings-row > * {
+    flex: 1 1 100%;
   }
 }

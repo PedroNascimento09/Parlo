@@ -36,8 +36,8 @@ test("the card shows the sentences the shortcut already wrote", () => {
   assert.doesNotMatch(index, /id="home-recent" hidden/);
 });
 
-test("leaving the home screen releases the microphone", () => {
-  assert.match(app, /if \(parsed\.route !== "home"\) \{\n    stopHomeMicCheck\(\);/);
+test("the microphone check is released when the route changes", () => {
+  assert.match(app, /if \(parsed\.route !== "home"\) \{\n    stopMicCheck\(\);/);
 });
 
 test("the removed control left no words behind", () => {
@@ -49,10 +49,10 @@ test("the removed control left no words behind", () => {
   }
 });
 
-test("the home microphone state exists before the first route runs", () => {
+test("the microphone meter state exists before the first route runs", () => {
   const boot = app.indexOf("\nrouteNow();\n");
-  const declaration = app.indexOf("let homeMicFrame = null;");
+  const declaration = app.indexOf("let micFrame = null;");
   assert.ok(boot > 0, "the page runs a route on load");
-  assert.ok(declaration > 0, "homeMicFrame is declared");
-  assert.ok(declaration < boot, "homeMicFrame must be declared before the first route runs");
+  assert.ok(declaration > 0, "micFrame is declared");
+  assert.ok(declaration < boot, "micFrame must be declared before the first route runs");
 });

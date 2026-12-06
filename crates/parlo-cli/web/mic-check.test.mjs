@@ -26,17 +26,20 @@ const KEYS = [
   "text.The microphone did not answer. Close the program using it, then try again.",
 ];
 
-test("the home no longer carries a readiness panel", () => {
+test("home carries no readiness panel and the check lives in settings", () => {
   assert.doesNotMatch(index, /id="home-mic-check"/);
   assert.doesNotMatch(index, /id="home-mic-meter"/);
   assert.doesNotMatch(index, /id="home-engine"/);
   assert.doesNotMatch(index, /id="home-model"/);
+  const pane = index.slice(index.indexOf('id="microphone"'), index.indexOf('id="vocabulary"'));
+  assert.match(pane, /id="settings-mic-check"/);
+  assert.match(pane, /id="settings-mic-meter"/);
   assert.match(index, /id="gate-microphone"/);
 });
 
 test("the check reads the microphone and only then says ready", () => {
-  const at = app.indexOf('homeMicCheck.addEventListener("click"');
-  assert.ok(at > 0, "the home mic check handler exists");
+  const at = app.indexOf('micCheck.addEventListener("click"');
+  assert.ok(at > 0, "the settings mic check handler exists");
   const handler = app.slice(at, app.indexOf("} catch (failure) {", at));
   assert.match(handler, /requestMicrophone\(/);
   assert.match(app, /function requestMicrophone\(settings\)/);
@@ -45,17 +48,16 @@ test("the check reads the microphone and only then says ready", () => {
   const granted = app.indexOf('remember("parlo.mic", "ready")');
   const caught = app.indexOf("} catch (failure) {", at);
   assert.ok(granted > at && granted < caught, "ready is recorded only after the stream opens");
-  assert.match(app, /homeMic\.textContent = statusWord\("ready"\)/);
 });
 
 test("each state is honest: waiting, open, heard, blocked, absent, busy and unsupported", () => {
-  assert.match(app, /homeMicNote\.textContent = t\("gate\.microphone\.waiting"/);
-  assert.match(app, /homeMicNote\.textContent = t\("gate\.microphone\.ok"/);
-  assert.match(app, /homeMicNote\.textContent = t\("text\.This browser cannot open a microphone\."/);
+  assert.match(app, /micNote\.textContent = t\("gate\.microphone\.waiting"/);
+  assert.match(app, /micNote\.textContent = t\("gate\.microphone\.ok"/);
+  assert.match(app, /micNote\.textContent = t\("text\.This browser cannot open a microphone\."/);
   assert.match(app, /failure\.name === "NotAllowedError"/);
   assert.match(app, /failure\.name === "NotFoundError"/);
   assert.match(app, /failure\.name === "NotReadableError"/);
-  assert.match(app, /homeMicNote\.textContent = describeMicrophoneError\(failure\)/);
+  assert.match(app, /micNote\.textContent = describeMicrophoneError\(failure\)/);
 });
 
 test("a microphone that never answers gives up and says so", () => {
@@ -77,15 +79,15 @@ test("microphone errors speak the visitor language", () => {
 });
 
 test("the bar moves with the live input and stops cleanly", () => {
-  assert.match(app, /function drawHomeMicMeter\(\)/);
-  assert.match(app, /homeMicAnalyser\.getFloatTimeDomainData\(homeMicLevels\)/);
-  assert.match(app, /homeMicMeter\.style\.width = \(level \* 100\)\.toFixed\(1\) \+ "%"/);
+  assert.match(app, /function drawMicMeter\(\)/);
+  assert.match(app, /micAnalyser\.getFloatTimeDomainData\(micLevels\)/);
+  assert.match(app, /micMeter\.style\.width = \(level \* 100\)\.toFixed\(1\) \+ "%"/);
   assert.match(app, /level > 0\.08/);
-  assert.match(app, /function stopHomeMicCheck\(\)/);
-  assert.match(app, /homeMicStream\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\)/);
-  assert.match(app, /clearTimeout\(homeMicTimer\)/);
-  assert.match(app, /homeMicTimer = setTimeout\(\(\) => \{\s*stopHomeMicCheck\(\);/);
-  assert.match(app, /if \(parsed\.route !== "home"\) \{\s*stopHomeMicCheck\(\);/);
+  assert.match(app, /function stopMicCheck\(\)/);
+  assert.match(app, /micStream\.getTracks\(\)\.forEach\(\(track\) => track\.stop\(\)\)/);
+  assert.match(app, /clearTimeout\(micTimer\)/);
+  assert.match(app, /micTimer = setTimeout\(\(\) => \{\s*stopMicCheck\(\);/);
+  assert.match(app, /if \(parsed\.route !== "home"\) \{\s*stopMicCheck\(\);/);
 });
 
 test("every locale carries the words the mic check uses", () => {
@@ -101,8 +103,11 @@ test("every locale carries the words the mic check uses", () => {
   assert.notEqual(locales.strings.pt["gate.microphone.idle"], locales.strings.en["gate.microphone.idle"]);
 });
 
-test("home cards carry their own styles", () => {
-  assert.match(css, /.home-prompt-wrap {/);
-  assert.match(css, /.home-recent {/);
-  assert.match(css, /.action-card {/);
+test("home, settings and meetings carry their own card styles", () => {
+  assert.match(css, /\.home-prompt-wrap \{/);
+  assert.match(css, /\.home-recent \{/);
+  assert.match(css, /\.action-card \{/);
+  assert.match(css, /\.settings-row \{/);
+  assert.match(css, /\.empty-card \{/);
+  assert.match(css, /\.mic-check \{/);
 });

@@ -143,6 +143,10 @@ try {
 <section class="gate" id="name-gate" aria-labelledby="gate-title" hidden>
   <div class="gate-shell">
     <header class="gate-bar">
+      <a class="brand gate-brand" href="#home" aria-label="Parlo">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-name">Parlo</span>
+      </a>
       <p class="gate-progress" id="gate-progress">Step 1 of 3</p>
       <button id="gate-skip-all" class="gate-skip" type="button" data-i18n="gate.skipAll">Skip the guide</button>
     </header>
@@ -193,13 +197,13 @@ try {
     <div class="gate-step" id="gate-dictate" hidden>
       <p class="gate-kicker" data-i18n="gate.dictate.kicker">First sentence</p>
       <h1 data-i18n="gate.dictate.title">Say your first sentence.</h1>
-      <p class="gate-note" data-i18n="gate.dictate.note">Tap Record, say one short sentence, then tap Stop. Parlo writes it here and copies it for you.</p>
+      <p class="gate-note" data-i18n="gate.dictate.note">Tap Record, say one short sentence, then tap Stop. This is exactly what Parlo types into any program, at the cursor.</p>
       <div class="gate-actions">
         <button id="gate-dictate-record" class="install" type="button" data-i18n="gate.dictate.record">Record</button>
         <button id="gate-dictate-copy" class="swap" type="button" disabled data-i18n="gate.dictate.copy">Copy the sentence</button>
       </div>
       <label class="field" for="gate-dictate-result">
-        <span class="field-label" data-i18n="gate.dictate.result">Your sentence</span>
+        <span class="field-label" data-i18n="gate.dictate.result">What Parlo wrote</span>
         <textarea id="gate-dictate-result" class="field-input gate-result" rows="3" readonly placeholder=""></textarea>
       </label>
       <p class="gate-note" id="gate-dictate-note" aria-live="polite"></p>
@@ -470,6 +474,15 @@ try {
 
     <div class="studio-workbench">
       <div id="meetings-main">
+        <section class="empty-card" id="meetings-empty" hidden>
+          <p class="empty-kicker">Meetings</p>
+          <h2 class="empty-title">A meeting becomes text, line by line</h2>
+          <p class="empty-text">Press Ctrl+Alt+Shift+M anywhere and start a meeting. Every line lands here with the time it was said, and nothing leaves this computer.</p>
+          <div class="empty-actions">
+            <a class="install" href="#settings/shortcuts">Change the key</a>
+            <span class="empty-hint">Or import a transcript you already have.</span>
+          </div>
+        </section>
         <section class="settings meeting-list-card" id="meeting-list-section" aria-labelledby="sessions-list-title">
           <header class="settings-head">
             <h2 id="sessions-list-title">Transcripts</h2>
@@ -1031,47 +1044,6 @@ try {
     </div>
     <p class="settings-note" id="features-note" aria-live="polite"></p>
     <div class="settings-row">
-      <label class="field field-wide" for="settings-stt">
-              <span class="field-label" data-i18n="text.Recogniser">Recogniser</span>
-              <select id="settings-stt" class="field-input">
-                <option value="parakeet" data-i18n="text.Parakeet, more accurate">Parakeet, more accurate</option>
-                <option value="whisper" data-i18n="text.Whisper, smaller download">Whisper, smaller download</option>
-                <option value="whisper-tiny">Whisper tiny, the fastest</option>
-                <option value="whisper-small">Whisper small</option>
-                <option value="whisper-medium">Whisper medium</option>
-                <option value="whisper-large-v3">Whisper large v3, the most accurate</option>
-                <option value="whisper-large-v2">Whisper large v2</option>
-                <option value="whisper-large-v3-turbo">Whisper large v3 turbo, fast and accurate</option>
-                <option value="whisper-distil-large-v3">Whisper distil large v3, the quickest large</option>
-                <option value="sherpa-stream-en">Streaming English, words as you speak</option>
-                <option value="sherpa-stream-zh-en">Streaming Chinese and English, words as you speak</option>
-              </select>
-            </label>
-    </div>
-    <div class="settings-row">
-      <label class="field field-wide" for="settings-compute">
-        <span class="field-label" data-i18n="text.Work on">Work on</span>
-        <select id="settings-compute" class="field-input">
-          <option value="auto" data-i18n="text.This computer decides, using the graphics card when it helps">This computer decides, using the graphics card when it helps</option>
-          <option value="cpu" data-i18n="text.The processor only">The processor only</option>
-        </select>
-      </label>
-      <p class="settings-note field-wide" id="compute-note" aria-live="polite" data-i18n="text.The processor is slower but leaves the graphics card to other programs.">The processor is slower but leaves the graphics card to other programs.</p>
-    </div>
-    <div class="settings-row">
-      <label class="field field-wide" for="settings-inference">
-        <span class="field-label" data-i18n="text.Read speech on">Read speech on</span>
-        <select id="settings-inference" class="field-input">
-          <option value="auto" data-i18n="text.This computer decides, using the graphics card when it helps">This computer decides, using the graphics card when it helps</option>
-          <option value="cuda">CUDA</option>
-          <option value="directml">DirectML</option>
-          <option value="vulkan">Vulkan</option>
-          <option value="cpu" data-i18n="text.The processor only">The processor only</option>
-        </select>
-      </label>
-      <p class="settings-note field-wide" id="inference-note" aria-live="polite"></p>
-    </div>
-    <div class="settings-row">
       <label class="field field-wide" for="settings-vad">
         <span class="field-label" data-i18n="text.Speech detection">Speech detection</span>
         <select id="settings-vad" class="field-input">
@@ -1277,9 +1249,17 @@ try {
       <h2 id="microphone-title" data-i18n="settings.tabs.microphone">Microphone</h2>
       <p class="settings-note" data-i18n="text.Check what Parlo hears and what it plays back.">Check what Parlo hears and what it plays back.</p>
     </div>
+    <div class="mic-check">
+      <div class="mic-check-head">
+        <span class="mic-check-label">Live level</span>
+        <button id="settings-mic-check" class="swap" type="button" data-i18n="gate.microphone.check">Check it now</button>
+      </div>
+      <div class="mic-check-meter" aria-hidden="true"><span id="settings-mic-meter"></span></div>
+      <p class="mic-check-note" id="settings-mic-note" aria-live="polite" data-i18n="gate.microphone.idle">Say hello. The bar moves when the microphone hears you.</p>
+    </div>
 <div class="settings-row">
       <div class="field field-wide">
-        <span class="field-label" data-i18n="text.Microphone check">Microphone check</span>
+        <span class="field-label">Devices</span>
         <p class="settings-note" id="tools-inputs"></p>
         <p class="settings-note" id="tools-outputs"></p>
         <p class="settings-note" id="tools-mic"></p>
@@ -1521,7 +1501,54 @@ try {
       <p class="settings-note field-wide" id="channel-note" aria-live="polite" data-i18n="text.Only tested releases arrive. A preview build installed earlier still updates to the next stable.">Only tested releases arrive. A preview build installed earlier still updates to the next stable.</p>
     </div>
   </section>
-  <section class="settings" id="intelligence" aria-labelledby="intelligence-title">
+    <section class="settings" id="engine" aria-labelledby="engine-title">
+    <div class="settings-head">
+      <h2 id="engine-title">Engine</h2>
+      <p class="settings-note">Which model reads your speech and what it runs on. Leave these alone unless Parlo picks the wrong one for this computer.</p>
+    </div>
+<div class="settings-row">
+      <label class="field field-wide" for="settings-stt">
+              <span class="field-label" data-i18n="text.Recogniser">Recogniser</span>
+              <select id="settings-stt" class="field-input">
+                <option value="parakeet" data-i18n="text.Parakeet, more accurate">Parakeet, more accurate</option>
+                <option value="whisper" data-i18n="text.Whisper, smaller download">Whisper, smaller download</option>
+                <option value="whisper-tiny">Whisper tiny, the fastest</option>
+                <option value="whisper-small">Whisper small</option>
+                <option value="whisper-medium">Whisper medium</option>
+                <option value="whisper-large-v3">Whisper large v3, the most accurate</option>
+                <option value="whisper-large-v2">Whisper large v2</option>
+                <option value="whisper-large-v3-turbo">Whisper large v3 turbo, fast and accurate</option>
+                <option value="whisper-distil-large-v3">Whisper distil large v3, the quickest large</option>
+                <option value="sherpa-stream-en">Streaming English, words as you speak</option>
+                <option value="sherpa-stream-zh-en">Streaming Chinese and English, words as you speak</option>
+              </select>
+            </label>
+    </div>
+    <div class="settings-row">
+      <label class="field field-wide" for="settings-compute">
+        <span class="field-label" data-i18n="text.Work on">Work on</span>
+        <select id="settings-compute" class="field-input">
+          <option value="auto" data-i18n="text.This computer decides, using the graphics card when it helps">This computer decides, using the graphics card when it helps</option>
+          <option value="cpu" data-i18n="text.The processor only">The processor only</option>
+        </select>
+      </label>
+      <p class="settings-note field-wide" id="compute-note" aria-live="polite" data-i18n="text.The processor is slower but leaves the graphics card to other programs.">The processor is slower but leaves the graphics card to other programs.</p>
+    </div>
+    <div class="settings-row">
+      <label class="field field-wide" for="settings-inference">
+        <span class="field-label" data-i18n="text.Read speech on">Read speech on</span>
+        <select id="settings-inference" class="field-input">
+          <option value="auto" data-i18n="text.This computer decides, using the graphics card when it helps">This computer decides, using the graphics card when it helps</option>
+          <option value="cuda">CUDA</option>
+          <option value="directml">DirectML</option>
+          <option value="vulkan">Vulkan</option>
+          <option value="cpu" data-i18n="text.The processor only">The processor only</option>
+        </select>
+      </label>
+      <p class="settings-note field-wide" id="inference-note" aria-live="polite"></p>
+    </div>
+  </section>
+<section class="settings" id="intelligence" aria-labelledby="intelligence-title">
     <div class="settings-head">
       <h2 id="intelligence-title" data-i18n="text.How dictation is cleaned up">How dictation is cleaned up</h2>
       <p class="settings-note" id="intelligence-note" aria-live="polite" data-i18n="text.Reading what Parlo is set to do.">Reading what Parlo is set to do.</p>
