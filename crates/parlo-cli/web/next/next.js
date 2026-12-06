@@ -477,7 +477,7 @@ views.settings = () => {
     viewHead("Settings", "Shortcut, microphone, sound. Everything else runs on defaults."),
     '<div class="row">',
     '<section class="panel"><h2>The key</h2><p>Hold it anywhere, speak, let go.</p><div class="panel-body"><label class="field"><span class="label">Shortcut</span><input id="set-shortcut" class="input" type="text" value="' + escapeHtml(t(settings.shortcut, "Alt+Z")) + '" spellcheck="false"></label><button class="btn ghost" type="button" id="set-shortcut-save">Save the key</button></div></section>',
-    '<section class="panel"><h2>Microphone</h2><p>Opened only while the key is held.</p><div class="panel-body"><p class="status" data-mic-status>Check it once, then forget it.</p><button class="btn ghost" type="button" data-mic>Check the microphone</button><div class="meter" data-meter><span></span></div></div></section>',
+    '<section class="panel"><h2>Microphone</h2><p>Opened only while the key is held.</p><div class="panel-body"><p class="status" data-mic-status>Check it once, then forget it.</p><button class="btn ghost" type="button" data-mic>Check the microphone</button></div></section>',
     '<section class="panel"><h2>Appearance</h2><p>Follow Windows, or pin a theme.</p><div class="panel-body"><div class="segmented" role="group" aria-label="Appearance">',
     '<button type="button" data-theme-choice="system" aria-pressed="' + (theme === "system") + '">System</button>',
     '<button type="button" data-theme-choice="light" aria-pressed="' + (theme === "light") + '">Light</button>',
