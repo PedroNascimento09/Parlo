@@ -8159,7 +8159,7 @@ function paintRailGroups(route) {
   for (const block of document.querySelectorAll(".rail-group")) {
     const active = block.dataset.group === group;
     block.classList.toggle("is-active", active);
-    block.setAttribute("aria-current", active ? "true" : "false");
+    block.dataset.active = active ? "true" : "false";
   }
 }
 
@@ -8174,13 +8174,22 @@ function renderNavSub() {
     navKicker.hidden = !title;
   }
   const tree = NAV_TREE[currentRoute];
-  document.body.classList.toggle("nav-slim", !tree);
+  if (!tree && navStateNow() === "open") {
+    navRoot.dataset.nav = "rail";
+    paintNavState();
+  }
   navSub.hidden = !tree;
   navSub.replaceChildren();
   unfoldedBySearch.clear();
   if (navSearch) {
     navSearch.value = "";
     navSearch.closest(".nav-search").hidden = !tree;
+  }
+  for (const link of document.querySelectorAll(".rail a[data-route]")) {
+    const word = link.querySelector(".rail-word");
+    if (word && word.textContent.trim()) {
+      link.dataset.tip = word.textContent.trim();
+    }
   }
   if (!tree) {
     if (navEmpty) {
@@ -8233,7 +8242,8 @@ function paintCrumbs() {
   }
   const trail = crumbTrail();
   if (!trail.length) {
-    trail.push(t("nav." + currentRoute, currentRoute));
+    const title = NAV_TITLES[currentRoute];
+    trail.push(title ? t(title[0], title[1]) : "");
   }
   crumbs.replaceChildren();
   crumbs.hidden = false;
@@ -8310,6 +8320,9 @@ function routeNow() {
   apiTab = parsed.apiTab;
   voicesTab = parsed.voicesTab;
   showRoute(parsed.route);
+  if (changedRoute && navWide.matches && NAV_TREE[parsed.route] && navStateNow() === "rail") {
+    applyNavState("open", false);
+  }
   showMeetingView();
   if (changedRoute) {
     window.scrollTo(0, 0);
@@ -8374,69 +8387,149 @@ function navStored() {
   }
 }
 
-function setNavClosed(closed, remember) {
-  const wasClosed = document.body.classList.contains("nav-closed");
-  document.documentElement.classList.remove("nav-preclosed");
-  document.body.classList.toggle("nav-closed", closed);
+const navHide = document.getElementById("nav-hide");
+const navRoot = document.documentElement;
+
+function navStateNow() {
+  return navRoot.dataset.nav || "open";
+}
+
+function defaultNavState(route) {
+  if (!navWide.matches) {
+    return "hidden";
+  }
+  return NAV_TREE[route] ? "open" : "rail";
+}
+
+function paintNavState() {
+  const state = navStateNow();
+  const drawer = !navWide.matches && state !== "hidden";
+  const open = state === "open" || drawer;
   const openLabel = t("nav.openMenu", "Open the menu");
   const closeLabel = t("nav.closeMenu", "Close the menu");
+  document.body.classList.toggle("nav-open", drawer);
   if (navToggle) {
-    navToggle.setAttribute("aria-expanded", String(!closed));
-    navToggle.setAttribute("aria-label", closed ? openLabel : closeLabel);
-    const icon = navToggle.querySelector(".nav-toggle-icon");
-    if (icon) {
-      icon.textContent = closed ? "›" : "‹";
-    }
+    navToggle.setAttribute("aria-expanded", String(open));
+    navToggle.setAttribute("aria-label", open ? closeLabel : openLabel);
   }
   if (navOpen) {
-    navOpen.setAttribute("aria-expanded", String(!closed));
+    navOpen.setAttribute("aria-expanded", String(state !== "hidden"));
     navOpen.setAttribute("aria-label", openLabel);
+  }
+  if (navHide) {
+    navHide.setAttribute("aria-expanded", String(state !== "hidden"));
   }
   const workspace = document.querySelector(".workspace");
   if (workspace) {
-    workspace.inert = !closed && !navWide.matches;
+    workspace.inert = drawer;
   }
-  if (closed !== wasClosed && !navWide.matches) {
-    const target = closed ? navOpen : navToggle;
-    if (target && target.offsetParent !== null) {
-      target.focus();
-    }
-  }
+}
+
+function applyNavState(state, remember) {
+  const next = state === "open" || state === "rail" ? state : "hidden";
+  navRoot.dataset.nav = next;
+  navRoot.classList.remove("nav-preclosed");
   if (remember) {
     try {
-      localStorage.setItem("parlo.nav", closed ? "closed" : "open");
+      localStorage.setItem("parlo.nav", next === "hidden" ? "hidden" : next);
     } catch (error) {}
   }
+  paintNavState();
+}
+
+function setNavClosed(closed, remember) {
+  applyNavState(closed ? "hidden" : defaultNavState(currentRoute), remember);
 }
 
 const navPreference = navStored();
-setNavClosed(navPreference === "closed" || !navWide.matches, false);
+const navStart = !navWide.matches
+  ? "hidden"
+  : navPreference === "hidden"
+    ? "hidden"
+    : navPreference === "rail"
+      ? "rail"
+      : defaultNavState(currentRoute);
+applyNavState(navStart, false);
 
-navWide.addEventListener("change", (event) => {
-  if (!event.matches) {
-    setNavClosed(true, false);
-  }
+navWide.addEventListener("change", () => {
+  applyNavState(navWide.matches ? defaultNavState(currentRoute) : "hidden", false);
 });
 
+function toggleNavPanel() {
+  const state = navStateNow();
+  if (!navWide.matches) {
+    applyNavState(state === "hidden" ? "open" : "hidden", true);
+    return;
+  }
+  applyNavState(state === "open" || state === "hidden" ? "rail" : "open", true);
+}
+
+function revealNav() {
+  if (!navWide.matches) {
+    applyNavState("open", true);
+    return;
+  }
+  applyNavState(defaultNavState(currentRoute), true);
+}
+
 if (navToggle) {
-  navToggle.addEventListener("click", () => {
-    setNavClosed(!document.body.classList.contains("nav-closed"), true);
-  });
+  navToggle.addEventListener("click", toggleNavPanel);
 }
 
 if (navOpen) {
-  navOpen.addEventListener("click", () => {
-    setNavClosed(false, true);
-  });
+  navOpen.addEventListener("click", revealNav);
+}
+
+if (navHide) {
+  navHide.addEventListener("click", () => applyNavState("hidden", true));
 }
 
 const navScrim = document.getElementById("nav-scrim");
 
 if (navScrim) {
-  navScrim.addEventListener("click", () => {
-    setNavClosed(true, false);
-  });
+  navScrim.addEventListener("click", () => applyNavState("hidden", false));
 }
+
+document.querySelector(".rail")?.addEventListener("click", (event) => {
+  const link = event.target.closest("a[data-route]");
+  if (!link || !navWide.matches) {
+    return;
+  }
+  const route = link.dataset.route;
+  if (!NAV_TREE[route]) {
+    return;
+  }
+  event.preventDefault();
+  const already = route === currentRoute && navStateNow() === "open";
+  if (already) {
+    applyNavState("rail", true);
+    return;
+  }
+  applyNavState("open", true);
+  if (route !== currentRoute) {
+    location.hash = "#" + route;
+  }
+});
+
+document.querySelector(".rail")?.addEventListener("keydown", (event) => {
+  if (!navWide.matches || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) {
+    return;
+  }
+  event.preventDefault();
+  if (event.key === "ArrowRight") {
+    applyNavState("open", true);
+    const first = navSub?.querySelector(".nav-item");
+    if (first) {
+      first.focus();
+    }
+    return;
+  }
+  applyNavState("rail", true);
+  const current = document.querySelector('.rail a[data-route][aria-current="page"]');
+  if (current) {
+    current.focus();
+  }
+});
 
 document.querySelector(".masthead")?.addEventListener("click", (event) => {
   if (event.target.closest("a") && !navWide.matches) {
@@ -8445,8 +8538,8 @@ document.querySelector(".masthead")?.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !navWide.matches && !document.body.classList.contains("nav-closed")) {
-    setNavClosed(true, false);
+  if (event.key === "Escape" && !navWide.matches && navStateNow() !== "hidden") {
+    applyNavState("hidden", false);
     return;
   }
   if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "b") {
@@ -8455,7 +8548,7 @@ document.addEventListener("keydown", (event) => {
       return;
     }
     event.preventDefault();
-    setNavClosed(!document.body.classList.contains("nav-closed"), true);
+    applyNavState(navStateNow() === "hidden" ? defaultNavState(currentRoute) : "hidden", true);
   }
 });
 
