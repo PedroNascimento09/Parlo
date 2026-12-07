@@ -22,8 +22,8 @@ pub struct Request {
     pub cloning: Option<String>,
     pub reference: Option<PathBuf>,
     /// The licence the rendered audio carries, when the engine asks recipients
-    /// of an output to receive the terms or their address. CPML does.
-    pub licence: Option<&'static str>,
+    /// of an output to receive the terms or their address.
+    pub licence: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -76,6 +76,7 @@ impl Engine for Pocket {
         fs::write(&text_file, &request.text)
             .map_err(|error| format!("cannot write {}: {error}", text_file.display()))?;
         let mut command = Command::new(&python);
+        crate::config::apply_huggingface(&mut command);
         command
             .arg(&script)
             .arg("--text-file")
@@ -221,7 +222,7 @@ pub fn provenance(
         let cloning = request.cloning.as_deref().unwrap_or("skipped");
         comment.push_str(&format!("; profile={profile}; cloning={cloning}"));
     }
-    if let Some(licence) = request.licence {
+    if let Some(licence) = &request.licence {
         comment.push_str(&format!("; licence={licence}"));
     }
     let written = std::time::SystemTime::now()
@@ -586,7 +587,7 @@ mod tests {
         let engine = Fake::new(tone(2.0));
         let mut wanted = request();
         wanted.profile = Some("Ana".to_string());
-        wanted.licence = Some("CPML 1.0.0, non commercial, https://coqui.ai/cpml");
+        wanted.licence = Some("CPML 1.0.0, non commercial, https://coqui.ai/cpml".to_string());
         let summary = narrate(&engine, &wanted, &out).unwrap();
         let bytes = fs::read(&out).unwrap();
         let listed = chunks(&bytes);

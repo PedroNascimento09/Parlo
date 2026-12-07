@@ -474,6 +474,7 @@ mod licence_tests {
         id: "piper",
         name: "Piper",
         licence: "GPL-3.0-or-later runtime, MIT voices",
+        terms: "",
         commercial: true,
         devices: &["cpu"],
         sidecar: "engines/tts-piper",
@@ -529,6 +530,7 @@ mod licence_tests {
     fn a_non_commercial_engine_is_never_the_default() {
         let broken = SynthSpec {
             licence: "CC BY-NC-SA 4.0",
+            terms: "",
             commercial: false,
             ..ENGINE
         };
@@ -541,6 +543,7 @@ mod licence_tests {
         );
         let optional = SynthSpec {
             licence: "CC BY-NC-SA 4.0",
+            terms: "",
             commercial: false,
             default: false,
             ..ENGINE

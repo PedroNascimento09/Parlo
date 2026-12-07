@@ -13,12 +13,12 @@ use parlo_core::settings::{Acceptance, Config};
 use crate::registry::{self, SynthSpec};
 
 /// The text a receipt pins. For a non commercial engine it carries the address
-/// the terms ask recipients of an output to receive.
+/// the terms it was logged under.
 pub fn licence_text(engine: &SynthSpec) -> String {
-    if engine.commercial {
-        engine.licence.to_string()
+    if !engine.commercial && !engine.terms.is_empty() {
+        format!("{}; {}", engine.licence, engine.terms)
     } else {
-        format!("{}; https://coqui.ai/cpml", engine.licence)
+        engine.licence.to_string()
     }
 }
 
@@ -84,7 +84,7 @@ pub fn set_in(config: &mut Config, engine: &SynthSpec, on: bool) -> Result<(), S
         return Err(format!(
             "{} is non commercial, so its licence has to be accepted before it is switched on: read {} and run `parlo voice setup {} --accept-non-commercial`",
             engine.name,
-            "https://coqui.ai/cpml",
+            licence_text(engine),
             engine.id
         ));
     }

@@ -62,6 +62,30 @@ pub struct Synth {
     inner: Arc<Inner>,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Expression {
+    #[default]
+    None,
+    Level(f32),
+    Shape(f32),
+}
+
+impl Expression {
+    fn level(self) -> Option<f32> {
+        match self {
+            Expression::Level(level) => Some(level),
+            _ => None,
+        }
+    }
+
+    fn shape(self) -> Option<f32> {
+        match self {
+            Expression::Shape(level) => Some(level),
+            _ => None,
+        }
+    }
+}
+
 impl Synth {
     pub fn start_with(
         script: &Path,
@@ -74,8 +98,9 @@ impl Synth {
                 script.display()
             ));
         }
-        let python = std::env::var("PARLO_PYTHON").unwrap_or_else(|_| "python".to_string());
+        let python = crate::sidecar::python_for(script.parent().unwrap_or(Path::new(".")));
         let mut command = Command::new(&python);
+        crate::config::apply_huggingface(&mut command);
         command
             .arg(script)
             .env("PARLO_PIPER_VOICES", voices)
@@ -362,34 +387,56 @@ impl Synth {
         text: &str,
         voice: &str,
         speed: Option<f32>,
-        emotion: Option<f32>,
+        expression: Expression,
+        walk: bool,
         stretch: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let mut audio: Vec<u8> = Vec::new();
-        let rate = self.speak_each(text, voice, speed, emotion, stretch, &mut |pcm, rate| {
-            let _ = rate;
-            audio.extend_from_slice(pcm);
-            Ok(())
-        })?;
+        let rate = self.speak_each(
+            text,
+            voice,
+            speed,
+            expression,
+            walk,
+            stretch,
+            &mut |pcm, rate| {
+                let _ = rate;
+                audio.extend_from_slice(pcm);
+                Ok(())
+            },
+        )?;
         Ok((audio, rate))
     }
 
     /// The same read aloud, handed over one part at a time, so a client can
     /// play the first sentence while the rest is still being made. A part
     /// arrives with the silence that precedes it, already at the reported rate.
+    #[allow(clippy::too_many_arguments)]
     pub fn speak_each(
         &self,
         text: &str,
         voice: &str,
         speed: Option<f32>,
-        emotion: Option<f32>,
+        expression: Expression,
+        walk: bool,
         stretch: Option<f32>,
         on_part: PartSink<'_>,
     ) -> Result<u32, String> {
         self.speak_parts(
             text,
+            speed,
+            walk,
             stretch,
-            |part| self.speak_with_id(self.next_request_id(), part, voice, speed, emotion),
+            expression,
+            |part, asked| {
+                self.speak_with_id(
+                    self.next_request_id(),
+                    part,
+                    voice,
+                    asked,
+                    expression.level(),
+                )
+            },
             on_part,
         )
     }
@@ -406,8 +453,11 @@ impl Synth {
         let mut audio: Vec<u8> = Vec::new();
         let rate = self.speak_parts(
             text,
+            speed,
+            true,
             stretch,
-            |part| self.speak_designed_with_id(self.next_request_id(), part, design, speed),
+            Expression::None,
+            |part, asked| self.speak_designed_with_id(self.next_request_id(), part, design, asked),
             &mut |pcm, rate| {
                 let _ = rate;
                 audio.extend_from_slice(pcm);
@@ -417,12 +467,15 @@ impl Synth {
         Ok((audio, rate))
     }
 
-    #[allow(clippy::type_complexity)]
+    #[allow(clippy::type_complexity, clippy::too_many_arguments)]
     fn speak_parts(
         &self,
         text: &str,
+        speed: Option<f32>,
+        walk: bool,
         stretch: Option<f32>,
-        mut read: impl FnMut(&str) -> Result<(Vec<u8>, u32), String>,
+        expression: Expression,
+        mut read: impl FnMut(&str, Option<f32>) -> Result<(Vec<u8>, u32), String>,
         on_part: PartSink<'_>,
     ) -> Result<u32, String> {
         let parts = parts_of(text);
@@ -436,10 +489,16 @@ impl Synth {
             ));
         }
         let total = parts.len();
+        let target = target_level(expression.shape());
         let mut rate = 0;
         for (position, part) in parts.iter().enumerate() {
-            let (pcm, part_rate) =
-                read(part).map_err(|error| format!("part {} of {total}: {error}", position + 1))?;
+            let (pace, pause) = manner(part, position);
+            let asked = speed.map(|asked| match (walk, stretch) {
+                (true, None) => asked * pace,
+                _ => asked,
+            });
+            let (pcm, part_rate) = read(part, asked)
+                .map_err(|error| format!("part {} of {total}: {error}", position + 1))?;
             let (pcm, part_rate) = match stretch {
                 Some(factor) => stretch_pcm(&pcm, part_rate, factor),
                 None => (pcm, part_rate),
@@ -451,11 +510,13 @@ impl Synth {
                     "the speech engine changed its sample rate from {rate} to {part_rate} between the parts of one request"
                 ));
             }
-            let mut handed = Vec::with_capacity(pcm.len() + 8_192);
+            let mut levelled = pcm;
+            even_level(&mut levelled, target);
+            let mut handed = Vec::with_capacity(levelled.len() + 8_192);
             if position > 0 {
-                handed.resize(pause_bytes(rate), 0);
+                handed.resize(pause_bytes(rate, pause), 0);
             }
-            handed.extend_from_slice(&pcm);
+            handed.extend_from_slice(&levelled);
             on_part(&handed, rate)?;
         }
         Ok(rate)
@@ -522,6 +583,28 @@ const SENTENCE_ENDS: &[char] = &[
     '.', '!', '?', '\u{2026}', ';', '\u{3002}', '\u{ff01}', '\u{ff1f}',
 ];
 
+const ABBREVIATIONS: &[&str] = &[
+    "al", "av", "cap", "cca", "dep", "dr", "dra", "eng", "esc", "etc", "ex", "ext", "fig", "gen",
+    "ing", "lei", "lit", "n", "ob", "pag", "pág", "ref", "sr", "sra", "tel", "ten", "tte", "dept",
+    "est", "gov", "hon", "jr", "lb", "ms", "mr", "mrs", "no", "oz", "ph", "prof", "rep", "sen",
+    "st", "vs",
+];
+
+fn abbreviated(text: &str, index: usize) -> bool {
+    let mut word = String::new();
+    for character in text[..index].chars().rev() {
+        if !character.is_alphanumeric() {
+            break;
+        }
+        word.push(character);
+    }
+    let word: String = word.chars().rev().collect();
+    if word.chars().count() == 1 && word.chars().next().is_some_and(|c| c.is_uppercase()) {
+        return true;
+    }
+    ABBREVIATIONS.contains(&word.to_lowercase().as_str())
+}
+
 /// The text as the engine will be asked for it: one part while it fits under
 /// the per request bound, and otherwise the longest run of sentences that fits,
 /// so a chapter is read instead of refused.
@@ -561,7 +644,7 @@ fn sentence_cut(text: &str) -> Option<usize> {
         }
         if SENTENCE_ENDS.contains(&character) {
             let boundary = characters.peek().map(|(_, next)| next.is_whitespace());
-            if boundary.unwrap_or(true) {
+            if boundary.unwrap_or(true) && !(character == '.' && abbreviated(text, index)) {
                 after_end = Some(index + character.len_utf8());
             }
         }
@@ -646,8 +729,53 @@ fn stretch_pcm(pcm: &[u8], rate: u32, factor: f32) -> (Vec<u8>, u32) {
     (out, stretched)
 }
 
-fn pause_bytes(rate: u32) -> usize {
-    (rate as usize * PART_PAUSE_MS as usize / 1000) * 2
+const TARGET_RMS: f32 = 3_000.0;
+const PEAK_CEILING: f32 = 32_000.0;
+
+fn target_level(emotion: Option<f32>) -> f32 {
+    TARGET_RMS * (0.8 + 0.2 * emotion.unwrap_or(1.0).clamp(0.0, 2.0))
+}
+
+fn even_level(pcm: &mut [u8], target: f32) {
+    if pcm.len() < 2 {
+        return;
+    }
+    let mut energy = 0.0f64;
+    let mut peak = 0.0f32;
+    for pair in pcm.chunks_exact(2) {
+        let sample = f32::from(i16::from_le_bytes([pair[0], pair[1]]));
+        energy += f64::from(sample) * f64::from(sample);
+        peak = peak.max(sample.abs());
+    }
+    let rms = (energy / (pcm.len() / 2) as f64).sqrt() as f32;
+    if rms <= 1.0 || peak <= 0.0 {
+        return;
+    }
+    let gain = (target / rms).clamp(0.7, 1.4).min(PEAK_CEILING / peak);
+    if (gain - 1.0).abs() < 0.02 {
+        return;
+    }
+    for pair in pcm.chunks_exact_mut(2) {
+        let sample = f32::from(i16::from_le_bytes([pair[0], pair[1]]));
+        let scaled = (sample * gain).round().clamp(-32_768.0, 32_767.0) as i16;
+        pair.copy_from_slice(&scaled.to_le_bytes());
+    }
+}
+
+fn manner(part: &str, position: usize) -> (f32, u32) {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in part.bytes().chain(position.to_le_bytes()) {
+        hash ^= u64::from(byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    let pace = 0.96 + (hash % 9) as f32 * 0.01;
+    let breath = (part.chars().count() / 120).min(70) as u32;
+    let pause = PART_PAUSE_MS - 20 + breath + (hash >> 8) as u32 % 61;
+    (pace, pause)
+}
+
+fn pause_bytes(rate: u32, millis: u32) -> usize {
+    (rate as usize * millis as usize / 1000) * 2
 }
 
 pub fn script_for(engine: &SynthSpec) -> PathBuf {
@@ -921,7 +1049,7 @@ pub fn speak_designed(
     if design.is_empty() {
         return Err("a designed voice needs a description".to_string());
     }
-    pool_run(engine, None, speed, None, |synth, wire, stretch| {
+    pool_run(engine, None, speed, None, |synth, wire, _, _, stretch| {
         synth.speak_designed(text, design, wire, stretch)
     })
 }
@@ -958,9 +1086,15 @@ fn speak_with(
     cloned: Option<(&str, &Reference<'_>)>,
     emotion: Option<f32>,
 ) -> Result<(Vec<u8>, u32), String> {
-    pool_run(engine, cloned, speed, emotion, |synth, wire, stretch| {
-        synth.speak_all(text, voice, wire, emotion, stretch)
-    })
+    pool_run(
+        engine,
+        cloned,
+        speed,
+        emotion,
+        |synth, wire, expression, walk, stretch| {
+            synth.speak_all(text, voice, wire, expression, walk, stretch)
+        },
+    )
 }
 
 /// The same read aloud, handed over one part at a time, for a client that starts
@@ -973,9 +1107,15 @@ pub fn speak_each(
     emotion: Option<f32>,
     on_part: PartSink<'_>,
 ) -> Result<u32, String> {
-    pool_run(engine, None, speed, emotion, |synth, wire, stretch| {
-        synth.speak_each(text, voice, wire, emotion, stretch, on_part)
-    })
+    pool_run(
+        engine,
+        None,
+        speed,
+        emotion,
+        |synth, wire, expression, walk, stretch| {
+            synth.speak_each(text, voice, wire, expression, walk, stretch, on_part)
+        },
+    )
 }
 
 /// Starts the engine a voice needs, keeps it warm, and runs one reading on it.
@@ -984,7 +1124,7 @@ fn pool_run<T>(
     cloned: Option<(&str, &Reference<'_>)>,
     speed: Option<f32>,
     emotion: Option<f32>,
-    run: impl FnOnce(&Synth, Option<f32>, Option<f32>) -> Result<T, String>,
+    run: impl FnOnce(&Synth, Option<f32>, Expression, bool, Option<f32>) -> Result<T, String>,
 ) -> Result<T, String> {
     let spec = engine_spec(engine)?;
     if let Some(pace) = speed {
@@ -998,19 +1138,12 @@ fn pool_run<T>(
         if !(0.0..=2.0).contains(&level) {
             return Err("the emotion must be between 0.0 and 2.0".to_string());
         }
-        if !spec.emotion {
-            let offers: Vec<&str> = crate::registry::SYNTHESIS
-                .iter()
-                .filter(|engine| engine.emotion)
-                .map(|engine| engine.id)
-                .collect();
-            return Err(format!(
-                "the {} speech engine takes no emotion; {} does",
-                spec.id,
-                offers.join(", ")
-            ));
-        }
     }
+    let expression = match emotion {
+        None => Expression::None,
+        Some(level) if spec.emotion => Expression::Level(level),
+        Some(level) => Expression::Shape(level),
+    };
     let mut slots = engines()
         .lock()
         .map_err(|_| "the speech engines are unavailable".to_string())?;
@@ -1060,7 +1193,7 @@ fn pool_run<T>(
     let Some(synth) = slot.synth.as_ref() else {
         return Err("the speech engine did not start".to_string());
     };
-    let outcome = run(synth, wire_speed, stretch);
+    let outcome = run(synth, wire_speed, expression, spec.speed.accepts(), stretch);
     if outcome.is_err() && synth.is_dead() {
         slot.synth = None;
         slot.declared = None;
@@ -1592,6 +1725,95 @@ class ChatterboxTTS:
     }
 
     #[test]
+    fn a_quiet_part_and_a_loud_part_end_up_at_the_same_level() {
+        let quiet: Vec<u8> = (0..1_600i16)
+            .flat_map(|index| {
+                let sample: i16 = if index % 2 == 0 { 2_400 } else { -2_400 };
+                sample.to_le_bytes()
+            })
+            .collect();
+        let mut loud = quiet.clone();
+        for pair in loud.chunks_exact_mut(2) {
+            let sample = i16::from_le_bytes([pair[0], pair[1]]) * 5 / 4;
+            pair.copy_from_slice(&sample.to_le_bytes());
+        }
+        let mut first = quiet.clone();
+        even_level(&mut first, TARGET_RMS);
+        let mut second = loud.clone();
+        even_level(&mut second, TARGET_RMS);
+        assert_ne!(first, quiet);
+        assert_eq!(second, loud, "a part already at the target is left alone");
+        let mean = |pcm: &[u8]| {
+            pcm.chunks_exact(2)
+                .map(|pair| f32::from(i16::from_le_bytes([pair[0], pair[1]])).abs())
+                .sum::<f32>()
+                / (pcm.len() / 2) as f32
+        };
+        assert!((mean(&first) - mean(&second)).abs() < 40.0);
+    }
+
+    #[test]
+    fn a_silent_part_is_left_alone() {
+        let mut silence = vec![0u8; 200];
+        even_level(&mut silence, TARGET_RMS);
+        assert!(silence.iter().all(|byte| *byte == 0));
+    }
+
+    #[test]
+    fn a_lower_emotion_reads_softer_and_a_higher_one_reads_louder() {
+        let level = |emotion: Option<f32>| target_level(emotion);
+        assert!(level(Some(0.2)) < level(None));
+        assert!(level(None) < level(Some(2.0)));
+        let mean = |emotion: Option<f32>| {
+            let mut pcm: Vec<u8> = (0..1_600i16)
+                .flat_map(|index| {
+                    let sample: i16 = if index % 2 == 0 { 2_400 } else { -2_400 };
+                    sample.to_le_bytes()
+                })
+                .collect();
+            even_level(&mut pcm, level(emotion));
+            pcm.chunks_exact(2)
+                .map(|pair| f32::from(i16::from_le_bytes([pair[0], pair[1]])).abs())
+                .sum::<f32>()
+                / 800.0
+        };
+        assert!(mean(Some(0.2)) < mean(Some(1.0)));
+        assert!(mean(Some(1.0)) < mean(Some(2.0)));
+    }
+
+    #[test]
+    fn a_pause_is_bounded_deterministic_and_never_repeats() {
+        let parts = [
+            "Hoje foi um dia longo.",
+            "O comboio das oito atrasou-se outra vez.",
+            "Adeus.",
+            "Ligamos depois de jantarmos, quando o miúdo estiver a dormir.",
+        ];
+        let mut spans = Vec::new();
+        for (position, part) in parts.iter().enumerate() {
+            let (pace, millis) = manner(part, position);
+            assert_eq!((pace, millis), manner(part, position));
+            assert!((0.96..=1.04).contains(&pace), "{pace}");
+            assert!((160..=290).contains(&millis), "{millis}");
+            let span = pause_bytes(24_000, millis);
+            assert!(span > 0);
+            spans.push(span);
+        }
+        assert_ne!(spans[0], spans[1]);
+        assert_ne!(spans[1], spans[3]);
+    }
+
+    #[test]
+    fn a_cut_never_falls_after_an_abbreviation() {
+        let text = "O Sr. Silva chegou cedo de manhã. ".repeat(250);
+        assert!(text.chars().count() > MAX_TEXT);
+        let parts = parts_of(&text);
+        assert!(parts.len() > 1);
+        assert!(parts.iter().all(|part| part != "O Sr."), "{parts:?}");
+        assert!(!parts[0].ends_with("Sr."), "{parts:?}");
+    }
+
+    #[test]
     fn a_cut_never_splits_a_letter() {
         let text = "ãéíóúç ".repeat(1_200);
         let parts = parts_of(&text);
@@ -1621,10 +1843,13 @@ class ChatterboxTTS:
         .expect("the fake engine starts");
         let text = format!("{}fim.\n", text_of(1_400)).repeat(4);
         let (audio, rate) = synth
-            .speak_all(&text, "a", Some(1.0), None, None)
+            .speak_all(&text, "a", Some(1.0), Expression::None, true, None)
             .expect("the text is spoken");
         assert_eq!(rate, 16_000);
-        assert_eq!(audio.len(), 16 * 2 + pause_bytes(16_000));
+        let expected = parts_of(&text);
+        assert_eq!(expected.len(), 2);
+        let (_, pause) = manner(&expected[1], 1);
+        assert_eq!(audio.len(), 16 * 2 + pause_bytes(16_000, pause));
         let asked = fs::read_to_string(&notes).expect("the notes");
         assert_eq!(asked.lines().count(), 2, "{asked}");
         assert!(asked
@@ -1647,7 +1872,7 @@ class ChatterboxTTS:
         .expect("the fake engine starts");
         let text = format!("{}fim.\n", text_of(1_400)).repeat(4);
         let refused = synth
-            .speak_all(&text, "a", Some(1.0), None, None)
+            .speak_all(&text, "a", Some(1.0), Expression::None, true, None)
             .expect_err("a rate that changes is refused");
         assert!(refused.contains("16000"), "{refused}");
         assert!(refused.contains("22050"), "{refused}");
@@ -1665,14 +1890,10 @@ class ChatterboxTTS:
     }
 
     #[test]
-    fn an_emotion_for_an_engine_that_has_none_is_refused_by_name() {
-        let refused = speak_paced("piper", "Ola.", "voice-pt", Some(1.0), Some(1.2))
-            .expect_err("piper takes no emotion");
-        assert!(refused.contains("piper"), "{refused}");
-        assert!(refused.contains("chatterbox"), "{refused}");
-        let out_of_range = speak_paced("piper", "Ola.", "voice-pt", Some(1.0), Some(2.5))
+    fn an_emotion_outside_the_range_is_refused() {
+        let refused = speak_paced("piper", "Ola.", "voice-pt", Some(1.0), Some(2.5))
             .expect_err("the range is checked first");
-        assert!(out_of_range.contains("0.0 and 2.0"), "{out_of_range}");
+        assert!(refused.contains("0.0 and 2.0"), "{refused}");
     }
 
     #[test]
@@ -1692,13 +1913,20 @@ class ChatterboxTTS:
         )
         .expect("the fake engine starts");
         let (_, rate) = synth
-            .speak_all("Ola.", "a", Some(1.0), Some(1.2), None)
+            .speak_all("Ola.", "a", Some(1.0), Expression::Level(1.2), true, None)
             .expect("the level is sent");
         assert_eq!(rate, 16_000);
         let seen = fs::read_to_string(&notes).expect("the notes");
         assert_eq!(seen.trim(), "1.2", "{seen}");
         synth
-            .speak_all("Ola outra vez.", "a", Some(1.0), None, None)
+            .speak_all(
+                "Ola outra vez.",
+                "a",
+                Some(1.0),
+                Expression::None,
+                true,
+                None,
+            )
             .expect("a plain request");
         let seen = fs::read_to_string(&notes).expect("the notes");
         assert_eq!(seen.lines().last(), Some("null"), "{seen}");
@@ -1742,7 +1970,7 @@ class ChatterboxTTS:
             .filter(|engine| engine.speed == crate::registry::Speed::Stretched)
             .map(|engine| engine.id)
             .collect();
-        assert_eq!(stretched, vec!["chatterbox", "xtts", "voxcpm"]);
+        assert_eq!(stretched, vec!["pocket", "chatterbox", "xtts", "voxcpm"]);
         assert!(crate::registry::SYNTHESIS
             .iter()
             .all(|engine| engine.speed.accepts()));
@@ -1754,6 +1982,7 @@ class ChatterboxTTS:
             id: "silent",
             name: "Silent",
             licence: "MIT",
+            terms: "",
             commercial: true,
             devices: &["cpu"],
             sidecar: "engines/tts-piper",
@@ -1794,15 +2023,32 @@ class ChatterboxTTS:
         )
         .expect("the fake engine starts");
         synth
-            .speak_all("Ola.", "a", Some(1.4), None, None)
+            .speak_all("Ola.", "a", Some(1.4), Expression::None, true, None)
             .expect("the pace is sent");
         let seen = fs::read_to_string(&notes).expect("the notes");
-        assert_eq!(seen.trim(), "1.4", "{seen}");
+        let asked: f64 = seen.trim().parse().expect("a number");
+        assert!(
+            (1.4 * 0.96..=1.4 * 1.04).contains(&asked),
+            "the asked pace is kept to two decimals within the rhythm: {seen}"
+        );
         synth
-            .speak_all("Ola outra vez.", "a", Some(1.0), None, None)
+            .speak_all(
+                "Ola outra vez.",
+                "a",
+                Some(1.0),
+                Expression::None,
+                true,
+                None,
+            )
             .expect("a plain request");
         let seen = fs::read_to_string(&notes).expect("the notes");
-        assert_eq!(seen.lines().last(), Some("1.0"), "{seen}");
+        let asked: f64 = seen
+            .lines()
+            .last()
+            .expect("a line")
+            .parse()
+            .expect("a number");
+        assert!((0.96..=1.04).contains(&asked), "{seen}");
         assert!(synth.shutdown().is_ok());
     }
 
@@ -1842,10 +2088,20 @@ class ChatterboxTTS:
         .expect("the fake engine starts");
         let text = format!("{}fim.\n", text_of(1_400)).repeat(4);
         let (audio, rate) = synth
-            .speak_all(&text, "a", Some(1.0), Some(1.2), Some(1.4))
+            .speak_all(
+                &text,
+                "a",
+                Some(1.0),
+                Expression::Level(1.2),
+                true,
+                Some(1.4),
+            )
             .expect("the whole request is spoken");
         assert_eq!(rate, 22_400);
-        let pause = pause_bytes(22_400);
+        let expected = parts_of(&text);
+        assert_eq!(expected.len(), 2);
+        let (_, millis) = manner(&expected[1], 1);
+        let pause = pause_bytes(22_400, millis);
         assert_eq!(
             audio.len(),
             6 * 2 * 2 + pause,
@@ -1867,7 +2123,7 @@ class ChatterboxTTS:
     }
 
     #[test]
-    fn a_request_without_a_pace_leaves_it_to_the_engine() {
+    fn a_request_without_a_pace_sends_none_and_a_rhythm_walks_the_asked_one() {
         if !python_available() {
             return;
         }
@@ -1883,7 +2139,7 @@ class ChatterboxTTS:
         )
         .expect("the fake engine starts");
         synth
-            .speak_all("Ola.", "a", None, None, None)
+            .speak_all("Ola.", "a", None, Expression::None, true, None)
             .expect("the pace is left to the engine");
         let seen = fs::read_to_string(&notes).expect("the notes");
         assert_eq!(
@@ -1892,10 +2148,39 @@ class ChatterboxTTS:
             "a request that names no pace sends none: {seen}"
         );
         synth
-            .speak_all("Ola outra vez.", "a", Some(1.3), None, None)
+            .speak_all(
+                "Ola outra vez.",
+                "a",
+                Some(1.3),
+                Expression::None,
+                true,
+                None,
+            )
             .expect("the pace is sent");
         let seen = fs::read_to_string(&notes).expect("the notes");
-        assert_eq!(seen.lines().last(), Some("1.3"), "{seen}");
+        let asked: f64 = seen
+            .lines()
+            .last()
+            .expect("a line")
+            .parse()
+            .expect("a number");
+        assert!((1.3 * 0.96..=1.3 * 1.04).contains(&asked), "{seen}");
+        synth
+            .speak_all(
+                "Ola outra vez.",
+                "a",
+                Some(1.0),
+                Expression::None,
+                false,
+                None,
+            )
+            .expect("an engine that refuses a non one pace gets it exactly");
+        let seen = fs::read_to_string(&notes).expect("the notes");
+        assert_eq!(
+            seen.lines().last(),
+            Some("1.0"),
+            "the engine that refuses a non one pace is never asked for one: {seen}"
+        );
         assert!(synth.shutdown().is_ok());
     }
 
@@ -1915,13 +2200,21 @@ class ChatterboxTTS:
         let mut parts = 0;
         let mut bytes = 0;
         let rate = synth
-            .speak_each(&text, "a", Some(1.0), None, None, &mut |pcm, part_rate| {
-                assert!(!pcm.is_empty(), "a part carries audio");
-                assert_eq!(part_rate, 16_000, "every part reports one rate");
-                parts += 1;
-                bytes += pcm.len();
-                Ok(())
-            })
+            .speak_each(
+                &text,
+                "a",
+                Some(1.0),
+                Expression::None,
+                true,
+                None,
+                &mut |pcm, part_rate| {
+                    assert!(!pcm.is_empty(), "a part carries audio");
+                    assert_eq!(part_rate, 16_000, "every part reports one rate");
+                    parts += 1;
+                    bytes += pcm.len();
+                    Ok(())
+                },
+            )
             .expect("a long text streams");
         assert_eq!(parts, 2, "the text is cut into two parts");
         assert!(bytes > 0);

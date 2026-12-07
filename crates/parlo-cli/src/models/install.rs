@@ -247,8 +247,9 @@ pub(super) fn accept(units: &[&str], accepted: bool) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "the {} weights are non commercial, and their output carries the same limit; read https://coqui.ai/cpml, then install again with PARLO_ACCEPT_NONCOMMERCIAL=1",
-        engine.name
+        "the {} weights are non commercial, and their output carries the same limit; read {}, then install again with PARLO_ACCEPT_NONCOMMERCIAL=1",
+        engine.name,
+        crate::licence::licence_text(engine)
     ))
 }
 

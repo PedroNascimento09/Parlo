@@ -47,20 +47,29 @@ fn voice_of(engine: &SynthSpec) -> Option<&'static ModelSpec> {
 pub fn plan(id: &str, accepted: bool) -> Result<Plan, String> {
     let wanted = id.trim();
     let engine = registry::engine(wanted)
-        .filter(|engine| engine.cloning())
+        .filter(|engine| engine.cloning() || requirements_of(engine).is_some())
         .ok_or_else(|| {
             let names: Vec<&str> = engines().map(|engine| engine.id).collect();
             format!(
-                "there is no cloning engine {wanted}; this build clones through {}",
-                names.join(" and ")
+                "there is no engine {wanted} that this checkout can install; it can install {}",
+                names.join(", ")
             )
         })?;
-    let voice =
-        voice_of(engine).ok_or_else(|| format!("{} declares no voice that clones", engine.name))?;
+    let voice = voice_of(engine)
+        .or_else(|| {
+            engine
+                .voices
+                .iter()
+                .filter_map(|id| registry::model(id))
+                .find(|spec| matches!(spec.source, registry::Source::Voice(_)))
+        })
+        .ok_or_else(|| format!("{} declares no voice file", engine.name))?;
     if !engine.commercial && !accepted {
         return Err(format!(
-            "the {} weights are CPML: non commercial use only, and every voice cloned with them keeps that limit. Read https://coqui.ai/cpml, then run `parlo voice setup {} --accept-non-commercial`.",
-            engine.name, engine.id
+            "the {} weights are non commercial use only, and every voice cloned with them keeps that limit. Read {}, then run `parlo voice setup {} --accept-non-commercial`.",
+            engine.name,
+            crate::licence::licence_text(engine),
+            engine.id
         ));
     }
     let requirements = requirements_of(engine).ok_or_else(|| {
@@ -157,15 +166,17 @@ pub fn run(plan: &Plan) -> Result<(), String> {
         );
     }
     println!();
-    println!(
-        "{} ({}) is installed. Turn it on, then read a text in the voice of a saved profile:",
-        plan.name, plan.engine
-    );
-    println!(
-        "  parlo voice switch on {}   (or the same switch in Parlo)",
-        plan.engine
-    );
-    println!("  parlo voice say \"Hello\" --profile \"Ana\"");
+    println!("{} ({}) is installed.", plan.name, plan.engine);
+    if plan.switch.is_some() {
+        println!("Turn it on, then read a text in the voice of a saved profile:");
+        println!(
+            "  parlo voice switch on {}   (or the same switch in Parlo)",
+            plan.engine
+        );
+        println!("  parlo voice say \"Hello\" --profile \"Ana\"");
+    } else {
+        println!("It reads a text as soon as it is asked for. Nothing else to turn on.");
+    }
     if let Some(flag) = plan.switch {
         println!("the variable {flag}=1 still works for a script that prefers it.");
     }
@@ -297,6 +308,24 @@ mod tests {
             &plan.steps[1],
             Step::Weights {
                 model: "voice-xtts-multi",
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn a_reading_engine_installs_its_packages_and_its_voice() {
+        let plan = plan("kokoro", false).expect("kokoro is Apache-2.0 and needs no acceptance");
+        assert_eq!(plan.engine, "kokoro");
+        assert_eq!(plan.switch, None);
+        assert!(matches!(
+            &plan.steps[0],
+            Step::Install { args, .. } if args.iter().any(|arg| arg.ends_with("requirements.txt"))
+        ));
+        assert!(matches!(
+            &plan.steps[1],
+            Step::Weights {
+                model: "voice-kokoro-en",
                 ..
             }
         ));

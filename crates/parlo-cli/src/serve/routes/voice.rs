@@ -1010,8 +1010,9 @@ fn handle(
                 stream,
                 "400 Bad Request",
                 &error_json(&format!(
-                    "{} is non commercial: read https://coqui.ai/cpml and send accept_noncommercial with the request",
-                    cloner.engine.name
+                    "{} is non commercial: read {} and send accept_noncommercial with the request",
+                    cloner.engine.name,
+                    crate::licence::licence_text(cloner.engine)
                 )),
             )
             .map(|()| Flow::Serve);
@@ -1062,7 +1063,7 @@ fn handle(
             licence: if cloner.engine.commercial {
                 None
             } else {
-                Some(crate::clone::CPML_NOTICE)
+                Some(crate::licence::licence_text(cloner.engine))
             },
         };
         let out = folder.join("clone.wav");
