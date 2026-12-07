@@ -66,7 +66,8 @@ never appears beside them in advertising, and drops the engine if the
 project ever becomes monetised. The audio generated with such a model is
 not the model's licence's to reuse commercially: a user who wants it for
 paid work needs a separate licence from the rights holder. Model weights
-under Apache-2.0, MIT or CC-BY carry no such gate.
+under Apache-2.0, MIT or CC-BY carry no such gate. The per-model licences,
+their uses, and the fine-tuning rules live in `docs/MODEL_LICENCES.md`.
 
 Limits, stated plainly:
 
