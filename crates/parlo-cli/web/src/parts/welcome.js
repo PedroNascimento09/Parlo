@@ -217,7 +217,9 @@
     }
 
     page.innerHTML =
-      '<div class="welcome-brand" role="img" aria-label="Parlo"><span class="welcome-logo"></span></div>' +
+      '<div class="welcome-brand" role="img" aria-label="Parlo"><span class="welcome-mark" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24"><rect x="1" y="9" width="2.6" height="6" rx="1.3"/><rect x="6" y="5" width="2.6" height="14" rx="1.3"/><rect x="11" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16" y="6.5" width="2.6" height="11" rx="1.3"/><rect x="20.6" y="10" width="2.4" height="4" rx="1.2"/></svg></span>' +
+      '<span class="welcome-name" aria-hidden="true">parlo</span></div>' +
       header("Welcome", "It types with your voice, reads text aloud, and keeps everything on this computer.", '<button class="btn btn-sm" data-act="welcome-skip">Skip setup</button>') +
       '<div class="welcome-progress" aria-hidden="true">' +
       [1, 2, 3, 4, 5]
