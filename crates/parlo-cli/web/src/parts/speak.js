@@ -3,7 +3,19 @@
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
     var shortcut = settings.shortcut || "Alt+Z";
+    var handsFree = settings.hands_free || "";
     var heard = languageName(settings.from || "en");
+    var microphone = settings.microphone || "System default";
+    var typed = String(settings.insert_mode || "paste") !== "paste";
+    var history = await api("/history").catch(function () {
+      return [];
+    });
+    var lines = (history || [])
+      .filter(function (entry) {
+        return !entry.translation;
+      })
+      .slice(0, 5);
+    var days = Number(settings.history_days || 30);
 
     page.innerHTML =
       header("Dictate", "Press the shortcut in any app, speak naturally, and the words arrive where your cursor is.", '<span class="chip-tag">' + esc(shortcut) + "</span>") +
@@ -13,24 +25,61 @@
       '</span><div><p class="counter">Global shortcut</p><div class="dictate-key"><span class="kbd-big">' +
       icon("keyboard", 16) +
       esc(shortcut) +
-      '</span><span class="dim">Hold to talk · release to type</span></div></div></div>' +
-      '<div class="dictate-langs"><span class="dictate-lang"><small>Language</small><strong>' +
-      esc(heard) +
-      '</strong></span><a class="btn btn-sm" href="#/settings/dictation">Change</a></div>' +
-      '<div class="row-gap"><a class="btn btn-primary" href="#/settings/dictation">Open dictation settings</a>' +
-      '<a class="btn" href="#/library">See what you said</a></div>' +
+      '</span><span class="dim">Hold to talk · release to ' +
+      (typed ? "type" : "paste") +
+      "</span></div></div></div>" +
+      '<div class="dictate-facts">' +
+      dictateFact("Microphone", microphone) +
+      dictateFact("Language", heard) +
+      dictateFact("Arrives", typed ? "Typed at the cursor" : "Pasted at the cursor") +
+      "</div>" +
+      (handsFree
+        ? '<p class="field-hint">Hands free: press <span class="mono">' + esc(handsFree) + "</span>, speak, then press it again. The keys stay up.</p>"
+        : "") +
+      '<div class="row-gap"><a class="btn btn-primary" href="#/settings/dictation">Dictation settings</a>' +
+      '<a class="btn" href="#/library">Open the library</a></div>' +
       "</section>" +
       '<div class="dictate-steps">' +
       dictateStep("1", "Hold the keys", "Anywhere with a text cursor: mail, notes, chat, a browser form.") +
       dictateStep("2", "Speak", "Say the sentence the way you would say it out loud. No command words.") +
       dictateStep("3", "Let go", "The text appears at the cursor. Press the key again for the next sentence.") +
       "</div>" +
-      '<section class="section"><div class="section-head"><h2>Works anywhere you can type</h2></div>' +
+      '<section class="section"><div class="section-head"><h2>Recent dictations</h2><span class="counter">' +
+      lines.length +
+      " of " +
+      (history || []).length +
+      "</span></div>" +
+      (lines.length
+        ? '<div class="dictate-recent">' +
+          lines
+            .map(function (line) {
+              return (
+                '<article class="dictate-line"><p>' +
+                esc(line.text || "") +
+                "</p><span>" +
+                esc(fmtWhen(line.at)) +
+                (line.project ? " · " + esc(line.project) : "") +
+                "</span></article>"
+              );
+            })
+            .join("") +
+          "</div>"
+        : empty("Nothing dictated yet", "Press " + shortcut + " in any app and the first line lands here.")) +
+      "</section>" +
+      '<section class="section"><div class="section-head"><h2>Where it works</h2></div>' +
       '<div class="chips"><span class="chip">Mail</span><span class="chip">Notes</span><span class="chip">Slack</span><span class="chip">Docs</span><span class="chip">Browser forms</span><span class="chip">Any text field</span></div>' +
-      '<p class="field-hint" style="margin-top:var(--s-4)">Parlo listens only while the shortcut is held. Audio and text stay on this computer.</p></section>' +
+      '<p class="field-hint" style="margin-top:var(--s-4)">The Island shows the state while you speak: listening, writing, done. Parlo listens only while the shortcut is held, and the audio and the text stay on this computer. Lines are kept for ' +
+      days +
+      " days unless you star them.</p></section>" +
       '<div class="notice" style="margin-top:var(--s-5)">' +
       icon("keyboard", 16) +
-      "<span>Change the key, language, microphone and how text arrives in <a class=\"link\" href=\"#/settings/dictation\">Dictation settings</a>.</span></div>";
+      "<span>Change the key, the hands-free key, the language and how text arrives in <a class=\"link\" href=\"#/settings/dictation\">Dictation settings</a>.</span></div>";
+  }
+
+  function dictateFact(label, value) {
+    return (
+      '<span class="dictate-fact"><small>' + esc(label) + "</small><strong>" + esc(value) + "</strong></span>"
+    );
   }
 
   function dictateStep(number, title, body) {

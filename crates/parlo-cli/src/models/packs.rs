@@ -15,13 +15,13 @@ pub struct Pack {
 pub const PACKS: &[Pack] = &[
     Pack {
         id: "rapido",
-        name: "Suave",
+        name: "Light",
         purpose: "The lightest set that still dictates and reads aloud.",
         models: &["parakeet", "voice-pt", "voice-en"],
     },
     Pack {
         id: "equilibrado",
-        name: "Intermedio",
+        name: "Balanced",
         purpose: "Dictation, a second reader and both translation directions.",
         models: &[
             "parakeet",
@@ -35,7 +35,7 @@ pub const PACKS: &[Pack] = &[
     },
     Pack {
         id: "qualidade",
-        name: "Rico",
+        name: "Rich",
         purpose: "A larger reader, more voices and who spoke in a meeting.",
         models: &[
             "parakeet",
@@ -53,7 +53,7 @@ pub const PACKS: &[Pack] = &[
     },
     Pack {
         id: "maximo",
-        name: "Completo",
+        name: "Complete",
         purpose: "Every reader and translator this build carries, at its largest.",
         models: &[
             "parakeet",

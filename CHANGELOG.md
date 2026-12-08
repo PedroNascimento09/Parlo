@@ -33,6 +33,17 @@ Portuguese names for the new tags and one example that shows them.
 
 ### Changed
 
+- The mode sheet names its four modes in English — Light, Balanced, Rich and
+  Complete — and lists only the models that the chosen mode carries, with the
+  real name of each and whether it is ready, instead of six rows that said a
+  model was not in the mode.
+- The Dictate page shows the microphone, the language, how the text arrives and
+  the hands-free key beside the shortcut, then the last five dictations with
+  their time, and the place the Island takes in the flow.
+- The Meetings page opens with the count of meetings, the lines kept, the time
+  listened, the speakers and the last call, and closes with what happens after
+  a call: who spoke, the decisions and owners, and the questions the page
+  answers. The list of meetings carries the length of each one.
 - The Read page shows the chosen voice as a round portrait above a taller
   picker, and the directions as sliders: tone from Warm to Bright, pacing from
   Slow to Brisk, emotion from Soft to Strong, with character and context as two

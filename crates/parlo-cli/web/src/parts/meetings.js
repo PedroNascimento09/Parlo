@@ -1,6 +1,18 @@
+  function meetingSeconds(meeting) {
+    var segments = meeting.segments || [];
+    var last = segments[segments.length - 1];
+    return last ? Math.round((last.at_ms || 0) / 1000) : 0;
+  }
+  function meetingPoint(title, body) {
+    return '<div class="meeting-point"><strong>' + esc(title) + "</strong><span>" + esc(body) + "</span></div>";
+  }
+
   async function pageMeetings(here) {
     if (here && here.parts[1]) return pageMeeting(here);
     page.innerHTML = header("Meetings", "Record once, then read the conversation, decisions and owners here.") + skeleton(4);
+    if (!state.settings) await loadBase();
+    var settings = state.settings || {};
+    var key = settings.meeting || "Ctrl+Alt+Shift+M";
     var meetings = await api("/meetings").catch(function () {
       return [];
     });
@@ -8,24 +20,46 @@
       return (meeting.segments || []).length > 0;
     });
     var totalMeetings = meetings.length;
+    var lines = 0;
+    var seconds = 0;
+    var names = [];
+    meetings.forEach(function (meeting) {
+      lines += (meeting.segments || []).length;
+      seconds += meetingSeconds(meeting);
+      (meeting.speakers || []).forEach(function (name) {
+        if (names.indexOf(name) === -1) names.push(name);
+      });
+    });
+    var latest = meetings.slice().sort(function (a, b) {
+      return (b.started_at || 0) - (a.started_at || 0);
+    })[0];
     meetings = meetings
       .slice()
       .sort(function (a, b) {
         return (b.started_at || 0) - (a.started_at || 0);
       })
-      .slice(0, 30);
+      .slice(0, 12);
 
     page.innerHTML =
       header(
         "Meetings",
-        "The meeting pad listens while you talk. Stop it and the transcript opens here.",
+        "The pad listens from the side bar while you talk. Stop it and the transcript opens here.",
         '<button class="btn btn-sm btn-primary" data-act="meeting-pad-open">' + icon("mic", 15) + " Open meeting pad</button>" +
           (meetings.length ? '<button class="btn btn-sm btn-ghost btn-danger" data-act="meetings-clear">Clear all</button>' : "")
       ) +
       '<section class="meeting-intro"><span class="meeting-intro-mark">' + icon("waves", 20) + "</span>" +
-      '<div><strong>Start from the menu bar, or open the pad in its own window.</strong>' +
-      "<p>The pad stays on top of what you are doing. Stop there and Parlo brings you back to the saved conversation.</p></div>" +
-      '<span class="chip-tag mono">Ctrl+Alt+Shift+M</span></section>' +
+      '<div><strong>Start from the side bar, or open the pad in its own window.</strong>' +
+      "<p>The pad stays on top of the call, so Parlo is never in the way. Stop it and the saved conversation is here.</p></div>" +
+      '<span class="chip-tag mono">' + esc(key) + "</span></section>" +
+      (totalMeetings
+        ? '<div class="meeting-stats">' +
+          '<div class="meeting-stat"><strong>' + totalMeetings + '</strong><span>' + (totalMeetings === 1 ? "Meeting" : "Meetings") + "</span></div>" +
+          '<div class="meeting-stat"><strong>' + lines + '</strong><span>Lines kept</span></div>' +
+          '<div class="meeting-stat"><strong>' + fmtDuration(seconds) + '</strong><span>Listened</span></div>' +
+          '<div class="meeting-stat"><strong>' + (names.length || 1) + '</strong><span>' + (names.length === 1 ? "Speaker" : "Speakers") + "</span></div>" +
+          '<div class="meeting-stat"><strong>' + esc(latest && latest.started_at ? fmtWhen(Math.round(latest.started_at / 1000)) : "Just now") + "</strong><span>Last call</span></div>" +
+          "</div>"
+        : "") +
       '<section class="section"><div class="section-head"><h2>Recent meetings</h2>' +
       '<span class="counter">' + totalMeetings + "</span></div>" +
       (meetings.length
@@ -35,7 +69,14 @@
               var when = meeting.started_at ? Math.round(meeting.started_at / 1000) : 0;
               var people = (meeting.speakers || []).length;
               var segments = (meeting.segments || []).length;
-              var meta = (when ? fmtWhen(when) : "Just now") + " · " + segments + (segments === 1 ? " line" : " lines") + (people ? " · " + people + (people === 1 ? " speaker" : " speakers") : "");
+              var length = meetingSeconds(meeting);
+              var actions = (meeting.actions || []).length;
+              var meta =
+                (when ? fmtWhen(when) : "Just now") +
+                (length ? " · " + fmtDuration(length) : "") +
+                " · " + segments + (segments === 1 ? " line" : " lines") +
+                (people ? " · " + people + (people === 1 ? " speaker" : " speakers") : "") +
+                (actions ? " · " + actions + (actions === 1 ? " task" : " tasks") : "");
               return (
                 '<article class="meeting-card"><a class="meeting-card-main" href="#/meetings/' + esc(meeting.id) + '">' +
                 '<span class="meeting-card-icon">' + icon("people", 18) + "</span>" +
@@ -45,8 +86,17 @@
             })
             .join("") +
           "</div>"
-        : empty("No meetings yet", "Open the meeting pad above and Parlo keeps the conversation here.")) +
-      "</section>";
+        : empty("No meetings yet", "Open the pad with " + key + " and Parlo keeps the conversation here.")) +
+      "</section>" +
+      '<section class="section"><div class="section-head"><h2>After the call</h2><span class="counter">on this computer</span></div>' +
+      '<div class="meeting-after">' +
+      meetingPoint("Who spoke", "Each line keeps its speaker, so you can read the call as a conversation.") +
+      meetingPoint("Decisions and owners", "Parlo marks what was decided and who took each task, with the moment it was said.") +
+      meetingPoint("Ask it back", "Type a question and get an answer with the lines it came from, in the meeting page.") +
+      "</div>" +
+      '<p class="field-hint" style="margin-top:var(--s-4)">Audio never leaves this computer, and each meeting can be exported as notes.</p></section>' +
+      '<div class="notice" style="margin-top:var(--s-5)">' + icon("keyboard", 16) +
+      "<span>The pad and its key live in <a class=\"link\" href=\"#/settings/dictation\">Dictation settings</a>, together with the microphone.</span></div>";
   }
   function meetingSpeaker(segment) {
     return segment.spoken_by || segment.speaker || "Speaker";

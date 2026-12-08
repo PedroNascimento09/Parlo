@@ -32,33 +32,40 @@
       .join("");
   }
   var MODE_ORDER = ["recogniser", "voice", "translation", "score", "speaker", "stream"];
-  function packUnit(pack, units, kind) {
-    var ids = pack.models || [];
-    return (
-      units.filter(function (unit) {
-        return ids.indexOf(unit.id) !== -1 && unit.kind === kind;
-      })[0] || null
-    );
-  }
   function modeCapsHtml(pack, units) {
-    return MODE_ORDER.map(function (kind) {
-      var unit = packUnit(pack, units, kind);
-      var state = !unit ? "off" : unit.installed ? "ready" : "missing";
-      var name = unit ? unit.name || unit.id : "Not in this mode";
-      return (
-        '<li class="mode-cap" data-state="' +
-        state +
-        '"><span class="mode-cap-icon">' +
-        icon(KIND_ICON[kind], 15) +
-        '</span><span class="mode-cap-text"><strong>' +
-        esc(MODEL_PURPOSE[kind]) +
-        '</strong><span>' +
-        esc(name) +
-        '</span></span><span class="mode-cap-dot" aria-hidden="true"></span><span class="mode-cap-state">' +
-        (state === "ready" ? "Ready" : state === "missing" ? "Missing" : "Off") +
-        "</span></li>"
-      );
-    }).join("");
+    var ids = (pack.models || []).map(function (entry) {
+      return typeof entry === "string" ? entry : entry.id;
+    });
+    var rows = units.filter(function (unit) {
+      return ids.indexOf(unit.id) !== -1;
+    });
+    if (!rows.length) {
+      rows = (pack.models || []).filter(function (entry) {
+        return typeof entry !== "string";
+      });
+    }
+    rows.sort(function (left, right) {
+      return MODE_ORDER.indexOf(left.kind) - MODE_ORDER.indexOf(right.kind);
+    });
+    return rows
+      .map(function (unit) {
+        var kind = KIND_ICON[unit.kind] ? unit.kind : "recogniser";
+        var state = unit.installed ? "ready" : "missing";
+        return (
+          '<li class="mode-cap" data-state="' +
+          state +
+          '"><span class="mode-cap-icon">' +
+          icon(KIND_ICON[kind], 15) +
+          '</span><span class="mode-cap-text"><strong>' +
+          esc(MODEL_PURPOSE[unit.kind] || unit.name || unit.id) +
+          '</strong><span>' +
+          esc(unit.name || unit.id) +
+          '</span></span><span class="mode-cap-dot" aria-hidden="true"></span><span class="mode-cap-state">' +
+          (state === "ready" ? "Ready" : "Missing") +
+          "</span></li>"
+        );
+      })
+      .join("");
   }
   function modeSheetHtml(packs, units, id) {
     var at = 0;
