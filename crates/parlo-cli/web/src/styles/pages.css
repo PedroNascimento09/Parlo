@@ -94,15 +94,32 @@
 .welcome-progress {display: flex; gap: 4px; margin-bottom: var(--s-4);}
 .welcome-progress i {flex: 1 1 0; block-size: 3px; border-radius: var(--r-full); background: var(--surface-3);}
 .welcome-progress i[data-on="true"] {background: var(--ink);}
-.home-card {padding: var(--s-4); gap: var(--s-4);}
-.home-card .home-copy {padding: 0; gap: 4px;}
-.home-card .home-card-cta {padding: 0;}
-.home-card .glyph {display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: var(--r-md); background: color-mix(in oklab, var(--g, var(--ink-3)) 12%, var(--surface)); color: var(--g, var(--ink-2));}
-.home-card .glyph svg {inline-size: 20px; block-size: 20px;}
 .panel .kbd-big {align-self: flex-start;}
-.home-card:hover {border-color: var(--line-2);}
-.home-cards {margin-top: var(--s-4);}
-[data-section="home"] .section {margin-top: var(--s-6);}
+.home-head {display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-6); padding-block-end: var(--s-6);}
+.home-eyebrow {font-size: var(--t-caption); color: var(--ink-3);}
+.home-display {margin-top: 10px; font-size: clamp(2rem, 1.5rem + 1.4vw, 2.75rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.04em;}
+.home-meta {display: flex; align-items: center; gap: 8px; padding-block-end: 4px; font-size: var(--t-small); color: var(--ink-3);}
+.home-key {padding: 3px 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm); font-family: var(--font-mono); font-size: var(--t-caption); color: var(--ink-2);}
+.home-warm {display: none;}
+.warming .home-warm {display: inline;}
+.shelf {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3);}
+.shelf-card {position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-block-size: 204px; padding: 18px; overflow: hidden; border: 1px solid rgb(255 255 255 / 0.09); border-radius: var(--r-lg); color: #fff; isolation: isolate;}
+.shelf-card img {position: absolute; inset: 0; z-index: -2; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 600ms var(--ease-out);}
+.shelf-card::after {content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(0 0 0 / 0.8), rgb(0 0 0 / 0.28) 58%, transparent);}
+.shelf-card:hover img {transform: scale(1.03);}
+.shelf-title {font-size: 17px; font-weight: 600; letter-spacing: -0.012em;}
+.shelf-note {margin-top: 4px; font-size: 13px; color: rgb(255 255 255 / 0.76);}
+.shelf-go {position: absolute; inset-block-start: var(--s-3); inset-inline-end: var(--s-3); display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 50%; background: rgb(0 0 0 / 0.32); transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
+.shelf-card:hover .shelf-go {background: #fff; color: #000;}
+.wall {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3);}
+.wall-card {display: flex; flex-direction: column; gap: 9px;}
+.wall-media {overflow: hidden; border: 1px solid rgb(255 255 255 / 0.07); border-radius: var(--r-md); aspect-ratio: 2 / 3; background: var(--surface-2);}
+.wall-media img {display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform 600ms var(--ease-out);}
+.wall-card:hover img {transform: scale(1.03);}
+.wall-title {font-size: 13px; font-weight: 600;}
+.wall-note {margin-top: -5px; font-size: var(--t-caption); color: var(--ink-3);}
+
+[data-section="home"] .section {margin-top: var(--s-7);}
 
 .voice-groups {display: flex; flex-direction: column; gap: var(--s-6);}
 .voice-group-head {display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 6px; border-bottom: 1px solid var(--line);}
@@ -154,11 +171,3 @@
 .voice-inuse {display: inline-flex; align-items: center; gap: 4px; color: var(--tint-mint); font-size: var(--t-caption);}
 .voice-orb {display: inline-grid; place-items: center; flex: none; inline-size: var(--size, 38px); block-size: var(--size, 38px); border-radius: 50%; background: color-mix(in oklab, var(--o1) 14%, var(--surface)); color: color-mix(in oklab, var(--o1) 70%, var(--ink)); font-size: calc(var(--size, 38px) * 0.34); font-weight: 560; letter-spacing: 0; text-transform: uppercase;}
 
-.home-quick {display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s-4);}
-.quick-chip {display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border: 1px solid var(--line); border-radius: var(--r-full); background: var(--surface); font-size: var(--t-small); color: var(--ink-2); transition: border-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
-.quick-chip:hover {border-color: var(--line-2); color: var(--ink);}
-.quick-chip svg {inline-size: 14px; block-size: 14px; color: var(--ink-3);}
-.home-grid {display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--s-6); align-items: start; margin-top: var(--s-6);}
-.home-col {display: flex; flex-direction: column; gap: var(--s-6); min-inline-size: 0;}
-.home-col .section {margin-top: 0;}
-@media (max-width: 1000px) {.home-grid {grid-template-columns: minmax(0, 1fr);}}

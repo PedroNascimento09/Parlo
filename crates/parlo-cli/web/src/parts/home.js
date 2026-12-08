@@ -1,3 +1,16 @@
+  var HOME_SHELF = [
+    ["Read aloud", "Hear any text in a voice installed here.", "#/read", "/assets/app/read.webp"],
+    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "/assets/app/voices.webp"],
+    ["Translate", "The same sentence, in another language.", "#/translate", "/assets/app/translate.webp"]
+  ];
+
+  var HOME_WALL = [
+    ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "/assets/app/audiobooks.webp"],
+    ["Dialogue", "Two voices, taking turns.", "#/dialogue", "/assets/app/dialogue.webp"],
+    ["Dubbing", "A video, spoken in your language.", "#/dubbing", "/assets/app/dubbing.webp"],
+    ["Meetings", "What was said in the room, written.", "#/meetings", "/assets/app/meetings.webp"]
+  ];
+
   async function pageHome() {
     page.innerHTML = header("Home", "") + skeleton(4);
     if (!state.settings) await loadBase();
@@ -10,9 +23,6 @@
       }),
       api("/batch").catch(function () {
         return { batches: [] };
-      }),
-      api("/onboarding").catch(function () {
-        return null;
       }),
       api("/voice").catch(function () {
         return { profiles: [] };
@@ -32,54 +42,74 @@
     var todayWords = today.reduce(function (total, entry) {
       return total + words(entry.text);
     }, 0);
-    var running = batches
-      .filter(function (batch) {
-        return ["draft", "queued", "running"].indexOf(batch.state) !== -1;
-      })
-      .slice(0, 3);
-
-    var hour = new Date().getHours();
-    var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     var shortcut = (state.settings && state.settings.shortcut) || "Alt+Z";
     var voices = ((state.catalogue && state.catalogue.voices) || []).length;
-    var said = today.length
-      ? todayWords + (todayWords === 1 ? " word" : " words") + " today"
-      : "Nothing said today";
-    var status = voices + (voices === 1 ? " voice" : " voices") + " on this computer · " + said;
-
-    var tiles = [
-      ["read", "speaker", "Read", "Hear a paragraph in a voice installed here.", "#/read", "#e0663a"],
-      ["speak", "mic", "Dictate", "Hold " + shortcut + " in any app and speak.", "#/speak", "#1fb57f"],
-      ["translate", "globe", "Translate", "The same sentence, in another language.", "#/translate", "#3b7dd8"],
-      ["voices", "waves", "Voices", "Listen, pick one, or clone your own.", "#/voices", "#8b5cf6"],
-      ["library", "stack", "Library", "Every line Parlo wrote, kept here.", "#/library", "#c79a2e"],
-      ["models", "box", "Models", "What is installed and what can be.", "#/models", "#6b7280"]
-    ];
-
-    var steps = [
-      {
-        done: Boolean(answers[3] && answers[3].done),
-        label: "Install a model",
-        href: "#/welcome"
-      },
-      {
-        done: firstStepDone("read"),
-        label: "Hear a sentence",
-        href: "#/read"
-      },
-      {
-        done: ((answers[4] && answers[4].profiles) || []).length > 0 || firstStepDone("clone"),
-        label: "Save a voice",
-        href: "#/voices/cloning"
-      }
-    ].filter(function (step) {
-      return !step.done;
+    var date = new Date().toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long"
     });
 
-    var recent = history.length
-      ? '<div class="rows">' +
-        history
-          .slice(0, 4)
+    var head =
+      '<header class="home-head"><div>' +
+      '<p class="home-eyebrow">' +
+      esc(date) +
+      " · " +
+      todayWords +
+      (todayWords === 1 ? " word today" : " words today") +
+      " · " +
+      voices +
+      (voices === 1 ? " voice ready" : " voices ready") +
+      '</p><h1 class="home-display">What will you say?</h1></div>' +
+      '<div class="home-meta"><kbd class="home-key">' +
+      esc(shortcut) +
+      '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></div>' +
+      "</header>";
+
+    var shelf =
+      '<div class="shelf">' +
+      HOME_SHELF.map(function (item) {
+        return (
+          '<a class="shelf-card" href="' +
+          item[2] +
+          '"><img src="' +
+          item[3] +
+          '" alt="" width="800" height="500" loading="lazy" decoding="async">' +
+          '<span class="shelf-go">' +
+          icon("arrow", 13) +
+          '</span><span class="shelf-title">' +
+          esc(item[0]) +
+          '</span><span class="shelf-note">' +
+          esc(item[1]) +
+          "</span></a>"
+        );
+      }).join("") +
+      "</div>";
+
+    var wall =
+      '<div class="wall">' +
+      HOME_WALL.map(function (item) {
+        return (
+          '<a class="wall-card" href="' +
+          item[2] +
+          '"><span class="wall-media"><img src="' +
+          item[3] +
+          '" alt="" width="640" height="960" loading="lazy" decoding="async"></span>' +
+          '<span class="wall-title">' +
+          esc(item[0]) +
+          '</span><span class="wall-note">' +
+          esc(item[1]) +
+          "</span></a>"
+        );
+      }).join("") +
+      "</div>";
+
+    var older = history.slice(0, 5);
+    var recentSection = older.length
+      ? '<section class="section"><div class="section-head"><h2>Recent</h2><a class="section-link" href="#/library">Open Library ' +
+        icon("arrow", 14) +
+        "</a></div><div class=\"rows\">" +
+        older
           .map(function (entry) {
             return rowHtml(
               esc(entry.text),
@@ -89,9 +119,14 @@
             );
           })
           .join("") +
-        "</div>"
-      : empty("Nothing yet", "Hold " + esc(shortcut) + " in any app and say a sentence.", '<a class="btn" href="#/settings/dictation">Set up dictation</a>');
+        "</div></section>"
+      : "";
 
+    var running = batches
+      .filter(function (batch) {
+        return ["draft", "queued", "running"].indexOf(batch.state) !== -1;
+      })
+      .slice(0, 3);
     var continueSection = running.length
       ? '<section class="section"><div class="section-head"><h2>Continue</h2><a class="section-link" href="#/activity">All activity ' +
         icon("arrow", 14) +
@@ -114,64 +149,14 @@
         "</div></section>"
       : "";
 
-    var stepsPanel = steps.length
-      ? '<section class="panel"><div class="panel-head"><span class="panel-title">Finish the setup</span><span class="counter">' +
-        steps.length +
-        " left</span></div>" +
-        steps
-          .map(function (step) {
-            return (
-              '<div class="kv"><span class="kv-key">' +
-              esc(step.label) +
-              '</span><a class="section-link" href="' +
-              step.href +
-              '">Open ' +
-              icon("arrow", 13) +
-              "</a></div>"
-            );
-          })
-          .join("") +
-        "</section>"
-      : "";
-
     page.innerHTML =
-      header(greeting, status) +
-      '<div class="home-cards">' +
-      tiles
-        .map(function (tile) {
-          return (
-            '<a class="home-card" data-kind="' +
-            tile[0] +
-            '" href="' +
-            tile[4] +
-            '"><span class="glyph" style="--g:' +
-            tile[5] +
-            '">' +
-            icon(tile[1], 20) +
-            '</span><span class="home-copy"><span class="home-card-title">' +
-            esc(tile[2]) +
-            '</span><span class="home-card-body">' +
-            esc(tile[3]) +
-            "</span></span></a>"
-          );
-        })
-        .join("") +
-      "</div>" +
-      '<div class="home-grid"><div class="home-col">' +
-      '<section class="section"><div class="section-head"><h2>Recent</h2><a class="section-link" href="#/library">Open Library ' +
-      icon("arrow", 14) +
-      "</a></div>" +
-      recent +
+      head +
+      shelf +
+      '<section class="section"><div class="section-head"><h2>Long form</h2></div>' +
+      wall +
       "</section>" +
-      continueSection +
-      '</div><div class="home-col">' +
-      '<section class="panel"><div class="panel-head"><span class="panel-title">Your shortcut</span><a class="section-link" href="#/settings/dictation">Change</a></div>' +
-      '<div class="kbd-big">' +
-      esc(shortcut) +
-      "</div>" +
-      '<p class="field-hint">Hold it in any app. The words land where the cursor is.</p></section>' +
-      stepsPanel +
-      "</div></div>";
+      recentSection +
+      continueSection;
   }
 
   document.addEventListener("keydown", function (event) {
