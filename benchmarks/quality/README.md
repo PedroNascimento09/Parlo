@@ -38,6 +38,25 @@ call it MOS. It says how one group of listeners ranked these clips on this
 machine, and nothing about another language, another voice or a listener who was
 not in the room.
 
+```bash
+python benchmarks/quality/similarity.py --reference my-voice.wav \
+  --cloned clone.wav --models-dir engines/cascade/models \
+  --out docs/eval/runs/2026-12-08-clone-similarity.json
+```
+
+`similarity.py` measures how much of a speaker a clone kept: the cosine between
+CAM++ speaker embeddings of the reference recording and the clone, computed
+locally by sherpa-onnx. It needs the 28 MB speaker model (`parlo models add
+speakers`), refuses a clip shorter than one second because a second carries no
+speaker identity, and writes a run file `parlo eval --run` reads. It measures the
+speaker, not the naturalness: a similar take can still be flat, clipped or wrong.
+
+On this machine, one Piper voice against itself across two sentences in two
+languages scored 0.590, and the same voice against a different voice scored
+0.051, which is the band the number is read against: a clone far below 0.5 did
+not keep the speaker. The run is in
+`docs/eval/runs/2026-12-08-speaker-similarity-control.json`.
+
 ## Measured here
 
 Windows 11, 12 core CPU, no GPU, one warm-up run excluded, five readings each, 8 December 2026. One Portuguese sentence for the Portuguese voice, one English sentence for the English voice, both written for this project.
