@@ -451,6 +451,26 @@ That figure contains spawning the Python sidecar, loading Parakeet TDT 0.6B v3 i
 
 Not measured yet, and blank on purpose: VRAM (there is no NVIDIA GPU here), perceived latency through a live microphone, BLEU and COMET, voice similarity. The test audio is synthetic speech from Piper, which the recogniser reads worse than a real voice; `Parlo` came out as `Palo`, which is what the glossary is for.
 
+### English to Spanish, measured 7 December 2026
+
+The `translate-en_es-1_0` pack installed in `engines/cascade/models/mt/` ran the 20 row `en-es` corpus through `mt_gate.py --direction en-es --pack` on Windows 11, 4 threads. Numbers, clocks, negations and completeness 1.000, names 0.950 (threshold 0.80), reference numbers 1.000 and names 0.950. The one name miss, `en-es-008`, is `Porto` rendered as `Oporto`, which matches the reference, so the model is right and the name check reads a translated place name as a loss. Raw output: `out/mt-en-es.json` (not committed). The Spanish references are the project's own and have not been read by a native speaker.
+
+### Portuguese to Spanish, measured 7 December 2026
+
+The `translate-pt_es-1_0` pack, installed today from the Argos index with `packs.install`, ran the 20 row `pt-es` corpus through `mt_gate.py --direction pt-es --pack` on Windows 11, 4 threads. Numbers, clocks, negations and completeness 1.000, names 0.900 (threshold 0.80), reference numbers 1.000 and names 0.900. The two name misses are `João` rendered as `Juan` and `Porto` as `Oporto`, both matching the reference. Raw output: `out/mt-pt-es.json` (not committed). The Spanish references are the project's own and have not been read by a native speaker.
+
+### Spanish to Portuguese, measured 7 December 2026
+
+The `translate-es_pt-1_0` pack, installed today from the Argos index with `packs.install`, ran the 20 row `es-pt` corpus through `mt_gate.py --direction es-pt --pack` on Windows 11, 4 threads. Numbers, clocks, negations and completeness 1.000, names 0.900 (threshold 0.80), reference numbers 1.000 and names 0.900. The two name misses are `Juan` rendered as `João` and `Oporto` as `Porto`, both matching the reference. Raw output: `out/mt-es-pt.json` (not committed). The Portuguese references are the project's own and have not been read by a native speaker.
+
+### English to French, measured 7 December 2026
+
+The `translate-en_fr-1_9` pack, installed today from the Argos index with `packs.install`, ran the 20 row `en-fr` corpus through `mt_gate.py --direction en-fr --pack` on Windows 11, 4 threads. Numbers, clocks, negations, names and completeness 1.000, reference numbers and names 1.000. Raw output: `out/mt-en-fr.json` (not committed). The French references are the project's own and have not been read by a native speaker.
+
+### French to English, measured 7 December 2026
+
+The `translate-fr_en-1_9` pack, installed today from the Argos index with `packs.install`, ran the 20 row `fr-en` corpus through `mt_gate.py --direction fr-en --pack` on Windows 11, 4 threads. Numbers, clocks, negations, names and completeness 1.000, reference numbers and names 1.000. Raw output: `out/mt-fr-en.json` (not committed). The English references are the project's own and have not been read by a native speaker.
+
 ### Changing the language pair
 
 A new pair used to cost a restart: the session killed the engine process, started another one and loaded the recogniser again before it could hear the first word. `Session::switch` now asks the running engine for the pair, and rebuilds only when the engine or the recogniser changes.
@@ -900,8 +920,8 @@ The reference machine (12 core CPU, no GPU, Windows 11, Python 3.12, Parakeet TD
 |---|---|---|---|---|---|---|
 | pt (PT-PT) | Parakeet v3 | 0.113 | 849 ms | pt→en | 114 ms | 131 ms |
 | en | Parakeet v3 | not measured yet | not measured yet | en→pt | 111 ms | 128 ms |
-| es | not installed | - | - | es→en | not installed | - |
-| fr | not installed | - | - | fr→en | not installed | - |
+| es | Parakeet v3 | not measured yet | not measured yet | es→en | installed, latency not measured | - |
+| fr | Parakeet v3 | not measured yet | not measured yet | fr→en | installed, latency not measured | - |
 | de | not installed | - | - | de→en | not installed | - |
 | it | not installed | - | - | it→en | not installed | - |
 | nl | not installed | - | - | nl→en | not installed | - |
@@ -922,6 +942,43 @@ python engines/cascade/scripts/stream_bench.py --audio-dir out/voice/xx --segmen
 
 The first-class languages are en, es, fr, de, it and nl because each has a Piper voice and a recogniser path; pt is kept because it is the reference pair the gates were built on. None of the six is declared validated until a competent speaker reads the output and the corpus comes back clean.
 
+## Every translation pair the index can serve, 7 December 2026
+
+`scripts/mt_matrix.py` installed each package the Argos index carries and translated twenty sentences through it. The source sentences for the `en` directions are the twenty English rows of `benchmarks/corpus/translation.jsonl`; no native speaker wrote a reference for the directions that did not already have one, so the run checks that every number, clock, negation and name survives and that the sentence ends, and it does not check whether the sentence reads well. Conditions: Windows 11, AMD RX 6500 XT present but unused because this build has no graphics backend, four threads, `float32` for the packages that carry `bpe.model` and `int8` for the rest.
+
+| Direction | Numbers | Clock | Negation | Names | Complete | State |
+|---|---|---|---|---|---|---|
+| pt→en | 1.000 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→pt | 1.000 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| pt→es | 1.000 | 1.000 | 1.000 | 0.900 | 1.000 | passes |
+| es→pt | 0.950 | 1.000 | 1.000 | 0.900 | 1.000 | passes |
+| es→en | 0.950 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→es | 1.000 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→fr | 1.000 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→it | 0.950 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→pl | 0.950 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→sv | 0.950 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→cs | 0.950 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→da | 0.950 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→el | 0.950 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→ro | 0.950 | 1.000 | 1.000 | 0.950 | 1.000 | passes |
+| en→hu | 0.950 | 1.000 | 0.950 | 0.950 | 1.000 | passes |
+| en→tr | 0.950 | 1.000 | 0.950 | 0.950 | 1.000 | passes |
+| en→uk | 0.950 | 1.000 | 0.950 | 0.950 | 1.000 | passes |
+| en→fi | 0.900 | 1.000 | 1.000 | 0.950 | 1.000 | below the 0.950 bar on numbers |
+| en→ca | 0.900 | 1.000 | 1.000 | 0.950 | 1.000 | below the 0.950 bar on numbers |
+
+Seventeen directions pass and two do not, and the two that fail are published with the evidence: Finnish loses the number word in “the budget covers two more people” and Catalan turns `1,250.50` into `1, 2,50`. Both stay installable and experimental, and neither is advertised as supported.
+
+The four fixes this run needed were in the harness, not the models, and each one had made a working pair look broken:
+
+- The gate read the negations of the row's target language rather than of the direction being measured, so English to Italian looked for Portuguese negation words.
+- It compared `1.250,50` with `1,250.50` as strings, so every European decimal looked like a lost number.
+- Greek writes its question mark as `;`, which the completeness check read as a sentence that never ended.
+- Packages that ship `bpe.model` instead of `sentencepiece.model` were refused at install, and once installed were run in `int8`, which turned Spanish to English into a loop of `mainstre@@Tajik@@Miscell@@`. In `float32` the same package returns “The meeting is at 3.30 pm.”
+
+The run is reproducible with `python engines/cascade/scripts/mt_matrix.py --limit 20 --out out/mt-matrix.json`.
+
 ## Kokoro against the Portuguese voice
 
 Kokoro 82M is the permissive synthesiser the project keeps considering, and it now has a measurement instead of an expectation. Both files read one sentence, `Hoje está um dia bonito em Lisboa e apetece passear à beira do rio.`, on the reference machine above: CPU only, Windows 11, Python 3.12, piper-tts 1.8.0 and kokoro-onnx 0.6.1 on onnxruntime 1.31.1. The recogniser is Parakeet TDT 0.6B v3 int8 on four threads, the same build the cascade uses.
@@ -935,7 +992,50 @@ Kokoro 82M is the permissive synthesiser the project keeps considering, and it n
 
 Kokoro is the more intelligible of the two here and it is still not the voice this product can adopt. Its Portuguese is Brazilian: the model ships `pf_dora`, `pm_alex` and `pm_santa`, and its card lists `pt-BR`. It is also 5.6 times slower on the same CPU, needs a 311 MB model and 27 MB of voices against 63 MB, and `kokoro-onnx` requires `phonemizer`, which is GPL-3.0, and `espeakng-loader`, which carries espeak-ng: the licence the optional Piper adapter exists to keep out of the package. Apache-2.0 weights do not make the deployment permissive.
 
-The gap named in the roadmap is therefore unchanged. The European Portuguese voice the app offers is the only one Piper publishes, and the recogniser recovers 0.710 of the words from it against 0.929 from the Brazilian one. Closing that gap needs a European Portuguese voice under a permissive licence, measured with this harness before it is offered to anyone.
+The gap named in the roadmap was therefore unchanged at that time. The European Portuguese voice the app offers is the only one Piper publishes, and the recogniser recovers 0.710 of the words from it against 0.929 from the Brazilian one. That is why Portuguese keeps Piper as its first choice even after the run below: Kokoro's Portuguese is Brazilian, and a Portuguese product that silently switches accent is worse than one that is slightly less intelligible to a machine.
+
+## Kokoro across five languages
+
+The same harness, `parlo eval --voice V --language L`, on the same machine and the same build, after the `kokoro-onnx` package was installed in the project virtualenv and the 55 voices unpacked. Each language uses a Kokoro voice that ships for it; nothing was tuned per sentence. Conditions: Windows 11, 12 cores, 15 GB of memory, no GPU used, Parakeet TDT 0.6B v3 int8 on four threads as the ear, `parlo` 0.3.0 built from the working tree that added the voice preference (base commit d90246e plus those edits, not yet a release).
+
+| Language | Voice | Sentences | Mean WER | Slowest synthesis | Slowest recognition |
+|---|---|---|---|---|---|
+| English | `af_heart` | 6 | 0.000 | 1.33× | 1.28× |
+| Spanish | `ef_dora` | 3 | 0.026 | 1.45× | 1.30× |
+| Italian | `if_sara` | 3 | 0.033 | 1.43× | 1.77× |
+| French | `ff_siwis` | 3 | 0.163 | 1.56× | 2.64× |
+| Portuguese (Brazilian voice) | `pf_dora` | 6 | 0.064 | 1.41× | 1.94× |
+
+Times are multiples of the audio's own length, so below 1 is faster than real time; the slowest sentence is the one that matters, because a mean hides it. WER is the recogniser's word error against the sentence that was synthesised, which measures how much of the sentence survives being spoken and heard, not how natural it sounds; nobody rated these files by ear.
+
+Piper was read the same six Portuguese sentences on the same machine for comparison: mean WER 0.262 with a 0.50× to 2.28× synthesis time. Kokoro's Brazilian voice is more intelligible there, and the European voice is not Kokoro's to offer.
+
+What this changed in the product: `parlo` now chooses the best installed voice for a language instead of the default engine, in the order Kokoro, Pocket TTS, sherpa-onnx, Piper, with Portuguese taking Pocket TTS for the reason above. A build with no Kokoro weights behaves exactly as before. The gain is not speed; it is that eight languages now answer in a voice that a recogniser can read back almost perfectly, on a CPU, under Apache-2.0 weights.
+
+## Pocket TTS
+
+Pocket TTS is the Kyutai neural voice the project already carried for narration (`parlo voice say`), now wired as a reading engine so its voices stand beside Kokoro's in the catalogue. It runs on the processor without a graphics card, speaks English, Portuguese, French, German, Spanish, Italian and Dutch, and its weights download on first use; German and Dutch are two languages no other neural engine in this build reads.
+
+Measured on the same machine (Windows 11, 12 core CPU, no GPU, Python 3.12, `pocket-tts` installed into the project virtualenv), one process per language model, the voice `rafael` in Portuguese:
+
+| Voice | Sample rate | Audio | Model load | Generation | Real time factor |
+|---|---|---|---|---|---|
+| Pocket `rafael` (pt) | 24 000 Hz | 4.24 s | 1.60 s, first use only | 2.17 s | 0.51 |
+| Pocket `rafael` (pt) | 24 000 Hz | 2.72 s | already loaded | 1.44 s | 0.53 |
+
+The sentence is the same fixed one the Kokoro section uses (`Hoje está um dia bonito em Lisboa e apetece passear à beira do rio.`), and the second row is a second fixed sentence on the warm model, so the load is paid once per language in a persistent process and never per sentence. The pace is stretched by the client at the rate the audio really has, because the model takes no pace of its own.
+
+What this changed in the product: read aloud takes Pocket TTS in German and Dutch, where it is the only neural voice, and offers it second in Portuguese: on the listening sheet the maintainer heard every one of its twenty Portuguese voices read with a Brazilian accent, so `Parlo Portugal` from Piper keeps the European default and this page does not call the Pocket voice European.
+
+Digits are a second thing the ear caught on that sheet: the model read `12 euros` badly. `engines/tts-pocket/spoken.py` now expands numbers (including millions and thousands separators), hours, percentages, currency amounts in euros, dollars and pounds, and ordinals into words before the model sees them, in the seven languages the Pocket voices read: Portuguese, English, French, Spanish, Italian, German and Dutch. Other engines handle their own text (Kokoro normalizes through its phonemizer), so this is Pocket only. `parlo voice say` and the sheet both take the same expansion.
+
+The maintainer rated all twenty Portuguese voices by ear on that sheet (two sentences each, `docs/eval/runs/2026-12-07-pocket-pt-sheet.json`). Two ratings per voice is below the five-rating minimum the panel score requires, so no mean score with interval is claimed; the per-voice means below are descriptive only. Best rated: Charles (4.5), George, Jean and Michael (4.0 each). Worst: Cosette and Fantine (1.0 each). And the maintainer's verdict on all twenty is the same one this page already held: they read with a Brazilian accent, not a European one. A read-back word error rate for Pocket is also still unpublished, so the naturalness claim stays where it was: a neural voice instead of a small one, not a human.
+
+## Voice quality, in numbers a machine can read
+
+`parlo eval` now carries four acoustic numbers per sentence beside the word error rate: the loudest peak, the share of samples that clip, the share that are silence, and the movement of the energy between 256-sample frames. Together they describe the shape of an output without asking anyone to listen: a clipped, silent or flat-energy take is not a human voice whatever the word error rate says. The run prints a `voice quality` line with the worst peak, the worst clipping, the worst silence and the flattest energy movement of the corpus, and the run file carries all four per sentence for a closer look.
+
+The sheet at `out/voice-sheet/` (generated by `tools/voice_sheet.py`) is the other half: one sample per Portuguese Pocket voice beside a 1 to 5 rating, downloadable as the ratings JSON `parlo eval --run` turns into a mean score with its interval. Five ratings per voice is the minimum before that score exists; the maintainer's two-per-voice ratings of 2026-12-07 are published as a run file with their conditions, below the minimum, so this page still claims no panel score for Pocket naturalness.
 
 ## Every engine on every device
 
@@ -1069,6 +1169,8 @@ Measured on 2026-11-06 on the Windows 11 reference laptop with a debug build, th
 | cascade | cpu | **0.23 real time**, 0.64 s for the 2.5 s sentence, 1 frame |
 | cascade, echo, hibiki, cloud | gpu | no number: this machine has no gpu |
 | hibiki, cloud | cpu | not in this build |
+| qwen3, omnivoice, fish | gpu | not measured: this machine has no gpu and their weights are not installed |
+| parlo-v1 | cpu, gpu | not measured: no checkpoint is published, so there is nothing to run |
 
 Conditions: Windows 11 reference laptop, 12 cores, 15 GB of memory, no gpu, build `5b2b7ef`, debug profile, Parakeet 0.6B v3 and the European Portuguese Piper voice on disk. The echo row measures the frame path without a recogniser, so it is not a dictation speed; the cascade row is one 2.5 s sentence through the installed recogniser.
 
@@ -1185,3 +1287,25 @@ The two Portuguese takes of the same corpus with the same binary scored **0.172*
 Conditions: Windows 11, 12 threads, no graphics card (this build has no backend for the AMD RX 6500 XT), piper and parakeet on the CPU, weights warm after the first sentence, one run per language. A human voice, a cloned voice, a designed voice and a graphics card are still `not measured` here.
 
 The recogniser row below comes from `docs/eval/runs/2026-12-04-corpus-v1-synthetic.json`, made with `python tools/corpus_run.py` against two running servers. The English errors are `eight` read as `8` and `three` read as `3`, and the Portuguese ones are `parte` heard as `pates`, `Deixei` as `Deixe` and the accents of `três`, `Amanhã`, `manhã` and `pão`. The same English take scored 0.077 twice; the Portuguese one scored 0.111 on a first take and 0.222 on the committed one, because piper draws a fresh noise every time it reads the text and the recogniser hears the difference. Handing the same wav to the recogniser twice returned the same sentence both times, so the spread is the take, not the recogniser field. The other three rows say `not measured` because no run exists for them; a row changes only when a run file produced by `parlo eval` exists for it, and it then carries its conditions beside it in the same table.
+
+## Time until a sentence can be played, 8 December 2026
+
+`/v1/audio/speech` sends the whole WAV in one response, so the moment its body
+starts is the moment the file is complete and can play. Measured with
+`curl --write-out %{time_starttransfer}` against a local server on the same
+machine, five runs per voice after one warm-up, reading the sentence "Parlo
+reads this sentence on the computer it runs on." (55 characters) with
+`response_format: wav`.
+
+| Voice | Engine | Runs (s) | Median |
+|---|---|---|---|
+| `voice-kokoro-af-heart` | Kokoro 82M | 2.73, 3.02, 3.21, 3.25, 6.46 | **3.21 s** |
+| `voice-pt` | Piper pt_PT medium | 1.13, 1.17, 1.19, 1.20, 1.24 | **1.19 s** |
+| `voice-br` | Piper pt_BR medium | 1.26, 1.37, 1.77, 2.26, 7.11 | **1.77 s** |
+
+Conditions: Windows 11, 12 logical CPUs, this build compiled with no graphics
+backend, so both engines ran on the CPU, weights warm, server and client on the
+same machine. Each number is the whole file, not a first streaming chunk: there
+is no streaming path for this endpoint, so a longer sentence waits longer. The
+two slow runs (6.46 s and 7.11 s) happened while the same machine was busy with
+other work, which is why the median of five is reported instead of the mean.
