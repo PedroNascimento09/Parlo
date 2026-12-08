@@ -1,0 +1,382 @@
+use super::*;
+
+pub(crate) fn streamed(
+    stream: &mut dyn Stream,
+    session: &Session,
+    voice: &str,
+    text: &str,
+    speed: Option<f32>,
+    emotion: Option<f32>,
+    format: &str,
+) -> Result<Flow, String> {
+    let content_type = if format.starts_with("pcm") {
+        "audio/pcm"
+    } else {
+        "audio/wav"
+    };
+    let segments = crate::directive::parse(text, speed, emotion);
+    let mut opened = false;
+    let mut outcome: Result<u32, String> = Err("there is nothing to speak".to_string());
+    let mut streamed_rate = 0u32;
+    let mut pending_pause_ms = 0u32;
+    for segment in &segments {
+        if segment.pause_ms > 0 {
+            pending_pause_ms += segment.pause_ms;
+            continue;
+        }
+        if segment.text.trim().is_empty() {
+            continue;
+        }
+        if opened && pending_pause_ms > 0 && streamed_rate > 0 {
+            let silence =
+                vec![0u8; (streamed_rate as usize * pending_pause_ms as usize / 1000) * 2];
+            if let Err(error) = crate::serve::http::stream_chunk(stream, &silence) {
+                outcome = Err(error);
+                break;
+            }
+            pending_pause_ms = 0;
+        }
+        for piece in crate::synth::sentences_for_stream(&segment.text) {
+            outcome = speak_piece(
+                session,
+                stream,
+                voice,
+                &piece,
+                segment.speed,
+                segment.emotion,
+                content_type,
+                &mut opened,
+                &mut streamed_rate,
+            );
+            if outcome.is_err() {
+                break;
+            }
+        }
+    }
+    match outcome {
+        Ok(_) if opened => {
+            crate::serve::http::stream_end(stream)?;
+            Ok(Flow::Serve)
+        }
+        _ if opened => {
+            let _ = crate::serve::http::stream_end(stream);
+            Ok(Flow::Serve)
+        }
+        _ => respond_json(
+            stream,
+            "500 Internal Server Error",
+            "{\"detail\":{\"status\":\"error\",\"message\":\"the voice produced no audio\"}}",
+        )
+        .map(|()| Flow::Serve),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn speak_piece(
+    session: &Session,
+    stream: &mut dyn Stream,
+    voice: &str,
+    text: &str,
+    speed: Option<f32>,
+    emotion: Option<f32>,
+    content_type: &str,
+    opened: &mut bool,
+    streamed_rate: &mut u32,
+) -> Result<u32, String> {
+    session.speak_each_with_voice(voice, text, speed, emotion, &mut |pcm, rate| {
+        if !*opened {
+            crate::serve::http::stream_audio_head(stream, content_type)?;
+            if content_type == "audio/wav" {
+                crate::serve::http::stream_wav_head(stream, rate)?;
+            }
+            *opened = true;
+        }
+        *streamed_rate = rate;
+        crate::serve::http::stream_chunk(stream, pcm)
+    })
+}
+
+pub(crate) fn refuse(
+    stream: &mut dyn Stream,
+    status: &str,
+    param: &str,
+    message: &str,
+) -> Result<Flow, String> {
+    respond_json(
+        stream,
+        status,
+        &serde_json::json!({
+            "detail": { "status": "invalid", "message": message, "param": param }
+        })
+        .to_string(),
+    )
+    .map(|()| Flow::Serve)
+}
+
+pub(crate) fn audio(
+    stream: &mut dyn Stream,
+    format: &str,
+    pcm16: &[u8],
+    rate: u32,
+    effects: Option<&str>,
+) -> Result<Flow, String> {
+    if format.starts_with("pcm") {
+        return respond(stream, "200 OK", "audio/pcm", pcm16).map(|()| Flow::Serve);
+    }
+    let wav = match encode_wav(pcm16, rate) {
+        Ok(wav) => wav,
+        Err(error) => {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &serde_json::json!({ "detail": { "status": "error", "message": error } })
+                    .to_string(),
+            )
+            .map(|()| Flow::Serve)
+        }
+    };
+    let wav = match effects {
+        Some(name) => match crate::effects::apply(&wav, name) {
+            Ok(wav) => wav,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &serde_json::json!({ "detail": { "status": "error", "message": error } })
+                        .to_string(),
+                )
+                .map(|()| Flow::Serve)
+            }
+        },
+        None => wav,
+    };
+    if format.starts_with("wav") {
+        return respond(stream, "200 OK", "audio/wav", &wav).map(|()| Flow::Serve);
+    }
+    match crate::serve::routes::audio_api::encode_mp3(&wav) {
+        Ok(audio) => respond(stream, "200 OK", "audio/mpeg", &audio).map(|()| Flow::Serve),
+        Err(error) => respond_json(
+            stream,
+            "500 Internal Server Error",
+            &serde_json::json!({ "detail": { "status": "error", "message": error } }).to_string(),
+        )
+        .map(|()| Flow::Serve),
+    }
+}
+
+pub(crate) fn encode_wav(pcm16: &[u8], rate: u32) -> Result<Vec<u8>, String> {
+    let format = parlo_core::AudioFormat::mono(rate).map_err(|error| error.to_string())?;
+    let samples = pcm16
+        .chunks_exact(2)
+        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32_768.0)
+        .collect();
+    Ok(parlo_core::wav::write_pcm16(&parlo_core::Wav {
+        format,
+        samples,
+    }))
+}
+
+pub(crate) fn request_of(body: &[u8]) -> Result<serde_json::Value, String> {
+    serde_json::from_slice(body).map_err(|error| format!("the request is not valid json: {error}"))
+}
+
+pub(crate) fn speech(
+    ask: Ask<'_>,
+    stream: &mut dyn Stream,
+    headers: &[(String, String)],
+    token: &str,
+    body: &[u8],
+    session: &Session,
+) -> Result<Flow, String> {
+    if !authorised(headers, token) {
+        return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+            .map(|()| Flow::Serve);
+    }
+    let voice_id = ask
+        .path
+        .trim_start_matches("/v1/text-to-speech/")
+        .trim_end_matches("/stream")
+        .trim_matches('/')
+        .to_string();
+    let request = match request_of(body) {
+        Ok(request) => request,
+        Err(error) => return refuse(stream, "400 Bad Request", "text", &error),
+    };
+    let text = match request.get("text").and_then(|value| value.as_str()) {
+        Some(text) if !text.trim().is_empty() => text.trim().to_string(),
+        _ => return refuse(stream, "400 Bad Request", "text", "text must not be empty"),
+    };
+    if !crate::voice::known(&voice_id) {
+        return refuse(
+            stream,
+            "400 Bad Request",
+            "voice_id",
+            &format!(
+                "there is no voice named {voice_id}; ask for one of {}",
+                voices_here()
+            ),
+        );
+    }
+    let format = format_of(ask.query, &request);
+    if !FORMATS.contains(&format.as_str()) {
+        return refuse(
+            stream,
+            "400 Bad Request",
+            "output_format",
+            &format!(
+                "there is no {format} writer here; ask for one of {}",
+                FORMATS.join(", ")
+            ),
+        );
+    }
+    let (speed, emotion) = match voice_settings(&request) {
+        Ok(settings) => settings,
+        Err(error) => return refuse(stream, "400 Bad Request", error.param, &error.message),
+    };
+    if ask.path.ends_with("/stream") {
+        return streamed(stream, session, &voice_id, &text, speed, emotion, &format);
+    }
+    let (pcm16, rate) = match session.speak_directives(&voice_id, &text, speed, emotion) {
+        Ok(speech) => speech,
+        Err(error) => {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &serde_json::json!({ "detail": { "status": "error", "message": error } })
+                    .to_string(),
+            )
+            .map(|()| Flow::Serve)
+        }
+    };
+    let effects = request
+        .get("audio_effects")
+        .and_then(|value| value.as_str())
+        .or_else(|| request.get("effects").and_then(|value| value.as_str()));
+    if let Some(name) = effects {
+        if crate::effects::filter(name).is_none() {
+            return refuse(
+                stream,
+                "400 Bad Request",
+                "audio_effects",
+                &format!(
+                    "there is no {name} effect; ask for one of {}",
+                    crate::effects::names().join(", ")
+                ),
+            );
+        }
+    }
+    audio(stream, &format, &pcm16, rate, effects)
+}
+
+pub(crate) fn dialogue(
+    ask: Ask<'_>,
+    stream: &mut dyn Stream,
+    headers: &[(String, String)],
+    token: &str,
+    body: &[u8],
+    session: &Session,
+) -> Result<Flow, String> {
+    if !authorised(headers, token) {
+        return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+            .map(|()| Flow::Serve);
+    }
+    let request = match request_of(body) {
+        Ok(request) => request,
+        Err(error) => return refuse(stream, "400 Bad Request", "inputs", &error),
+    };
+    let inputs = match request.get("inputs").and_then(|value| value.as_array()) {
+        Some(inputs) if !inputs.is_empty() => inputs.clone(),
+        _ => {
+            return refuse(
+                stream,
+                "400 Bad Request",
+                "inputs",
+                "inputs must not be empty",
+            )
+        }
+    };
+    let mut turns: Vec<(String, String)> = Vec::new();
+    for (position, input) in inputs.iter().enumerate() {
+        let text = match input.get("text").and_then(|value| value.as_str()) {
+            Some(text) if !text.trim().is_empty() => text.trim().to_string(),
+            _ => {
+                return refuse(
+                    stream,
+                    "400 Bad Request",
+                    "inputs",
+                    &format!("turn {} has no text", position + 1),
+                )
+            }
+        };
+        let voice = match input.get("voice_id").and_then(|value| value.as_str()) {
+            Some(voice) if !voice.trim().is_empty() => voice.trim().to_string(),
+            _ => {
+                return refuse(
+                    stream,
+                    "400 Bad Request",
+                    "inputs",
+                    &format!("turn {} names no voice_id", position + 1),
+                )
+            }
+        };
+        if !crate::voice::known(&voice) {
+            return refuse(
+                stream,
+                "400 Bad Request",
+                "voice_id",
+                &format!(
+                    "turn {} names {voice}; ask for one of {}",
+                    position + 1,
+                    voices_here()
+                ),
+            );
+        }
+        turns.push((voice, text));
+    }
+    let format = format_of(ask.query, &request);
+    if !FORMATS.contains(&format.as_str()) {
+        return refuse(
+            stream,
+            "400 Bad Request",
+            "output_format",
+            &format!(
+                "there is no {format} writer here; ask for one of {}",
+                FORMATS.join(", ")
+            ),
+        );
+    }
+    let (speed, emotion) = match voice_settings(&request) {
+        Ok(settings) => settings,
+        Err(error) => return refuse(stream, "400 Bad Request", error.param, &error.message),
+    };
+    let (pcm16, rate) = match session.speak_dialogue(&turns, speed, emotion) {
+        Ok(speech) => speech,
+        Err(error) => {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &serde_json::json!({ "detail": { "status": "error", "message": error } })
+                    .to_string(),
+            )
+            .map(|()| Flow::Serve)
+        }
+    };
+    let effects = request
+        .get("audio_effects")
+        .and_then(|value| value.as_str())
+        .or_else(|| request.get("effects").and_then(|value| value.as_str()));
+    if let Some(name) = effects {
+        if crate::effects::filter(name).is_none() {
+            return refuse(
+                stream,
+                "400 Bad Request",
+                "audio_effects",
+                &format!(
+                    "there is no {name} effect; ask for one of {}",
+                    crate::effects::names().join(", ")
+                ),
+            );
+        }
+    }
+    audio(stream, &format, &pcm16, rate, effects)
+}
