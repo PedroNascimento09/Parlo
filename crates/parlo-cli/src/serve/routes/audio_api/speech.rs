@@ -159,6 +159,51 @@ pub(crate) fn speech(
         )
         .map(|()| Flow::Serve);
     }
+    let plan = match request
+        .direction
+        .as_ref()
+        .map(crate::direction::Direction::plan)
+        .transpose()
+    {
+        Ok(plan) => plan,
+        Err(error) => {
+            return fail(
+                stream,
+                "400 Bad Request",
+                &error,
+                "invalid_request_error",
+                Some("direction"),
+            )
+            .map(|()| Flow::Serve)
+        }
+    };
+    if plan.is_some() && request.stream == Some(true) {
+        return fail(
+            stream,
+            "400 Bad Request",
+            "a direction shapes the whole read, so ask without stream",
+            "invalid_request_error",
+            Some("direction"),
+        )
+        .map(|()| Flow::Serve);
+    }
+    if plan.is_some() && !matches!(asked, Some(voice) if !is_client_voice(voice)) {
+        return fail(
+            stream,
+            "400 Bad Request",
+            "a direction needs a voice this build offers, because it changes how that voice reads",
+            "invalid_request_error",
+            Some("direction"),
+        )
+        .map(|()| Flow::Serve);
+    }
+    let pace = match plan {
+        Some(plan) => Some(((request.speed.unwrap_or(1.0) * plan.speed) * 100.0).round() / 100.0),
+        None => request.speed,
+    };
+    let emotion = request
+        .emotion
+        .or_else(|| plan.and_then(|plan| plan.emotion));
     if request.stream == Some(true) && matches!(format.as_str(), "wav" | "pcm") {
         let voice = match asked {
             Some(voice) if !is_client_voice(voice) => voice,
@@ -180,7 +225,7 @@ pub(crate) fn speech(
         };
         let mut opened = false;
         let mut wrote = 0usize;
-        let segments = crate::directive::parse(input, pace, request.emotion);
+        let segments = crate::directive::parse(input, pace, emotion);
         let mut outcome: Result<u32, String> = Err("there is nothing to speak".to_string());
         let mut streamed_rate = 0u32;
         let mut pending_pause_ms = 0u32;
@@ -302,7 +347,7 @@ pub(crate) fn speech(
     let speech = match (description, asked) {
         (Some(words), _) => session.speak_designed(words, input, pace),
         (None, Some(voice)) if !is_client_voice(voice) => {
-            session.speak_directives(voice, input, pace, request.emotion)
+            session.speak_directives(voice, input, pace, emotion)
         }
         (None, _) => match spoken_language(&request) {
             Some(language) => session.speak_in(input, language),
@@ -321,6 +366,10 @@ pub(crate) fn speech(
             )
             .map(|()| Flow::Serve)
         }
+    };
+    let (pcm16, rate) = match plan {
+        Some(plan) => crate::direction::shape(pcm16, rate, plan),
+        None => (pcm16, rate),
     };
     if pcm16.is_empty() {
         return fail(

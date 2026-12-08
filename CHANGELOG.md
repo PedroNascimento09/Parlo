@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `POST /v1/audio/speech` takes `direction`, five optional words — tone,
+  pacing, emotion, character and context — that every voice in the build
+  carries out: the pace and the level reach the engine as before, and the
+  pauses between sentences plus a 320 Hz shelf are applied to the whole read,
+  so a voice trained for none of these still reads slower, softer or brighter.
 - `parlo dub --clean-voice`, and a switch on the dubbing page, run DeepFilterNet
   over the source before it is recognised, so noise and music do not reach the
   recogniser. The written stems keep the audio as recorded, and a machine without

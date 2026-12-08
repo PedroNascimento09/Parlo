@@ -97,6 +97,32 @@ long text is cut into, and the 180 ms between those parts is not stretched with
 the speech. A voice whose engine has no pace of its own is resampled by the
 client, which reports the rate the audio really has.
 
+`direction` changes how a voice reads, in five words, and every voice in this
+build takes one because the client carries it out on the audio:
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"input":"Bom dia","voice":"voice-kokoro-bf-emma","response_format":"wav",
+       "direction":{"tone":"warm","pacing":"slow","emotion":"soft",
+                    "character":"storyteller","context":"audiobook"}}' \
+  http://127.0.0.1:8787/v1/audio/speech -o speech.wav
+```
+
+| Word | Choices | What it changes |
+|---|---|---|
+| `tone` | `neutral`, `warm`, `bright`, `serious`, `playful` | A shelf on the audio at a 320 Hz split, moving the high part by up to 6 dB, and a small change in level |
+| `pacing` | `slow`, `steady`, `brisk` | The pace, 0.9, 1.0 or 1.1 of it, and the silence between sentences |
+| `emotion` | `soft`, `steady`, `strong` | The level of expression: 0.35, the engine's own, or 1.6 |
+| `character` | `narrator`, `announcer`, `storyteller`, `teacher`, `friend` | The length of the pauses and a small change in pace and tone |
+| `context` | `audiobook`, `announcement`, `tutorial`, `conversation`, `phone` | The same two, chosen for where the audio is heard |
+
+Every word is optional. A word this page does not list answers `400` and names
+the choices. `direction` needs a voice this build offers, and it answers `400`
+with `stream`, because the pauses are shaped after the whole read is made. The
+words change the reading, not the speaker: no model here was trained on them,
+so a `playful` tone on a flat voice is brighter and louder, never another
+person.
+
 A `stream: true` in the body and a `wav` or `pcm` format answer with
 `Transfer-Encoding: chunked` instead of a length: the wave header goes out as
 soon as the first part of the text is read, and every later part follows as its

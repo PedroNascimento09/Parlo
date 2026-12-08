@@ -72,6 +72,18 @@ paid work needs a separate licence from the rights holder. Model weights
 under Apache-2.0, MIT or CC-BY carry no such gate. The per-model licences,
 their uses, and the fine-tuning rules live in `docs/MODEL_LICENSES.md`.
 
+A direction from the client — tone, pacing, emotion, character and context —
+is the same delivery, resolved into one plan before the engine is asked: a
+pace, a level of expression, a length for the pauses and a shelf on the wave.
+The pace and the level travel the paths above. The pauses and the shelf are
+carried out on the whole wave after the last part arrives, so every engine
+takes them and none of them changes the speaker. The shelf splits the wave at
+320 Hz and moves the high part by up to 6 dB. A run of samples below 48, which
+is about -56 dBFS, and longer than 50 ms is a pause, and it takes the factor the
+words ask for, between 0.7 and 1.4. The words are a fixed list in
+`crates/parlo-cli/src/direction.rs`; a word outside it is refused and never
+ignored.
+
 Limits, stated plainly:
 
 - No neural European Portuguese voice exists in this build besides the

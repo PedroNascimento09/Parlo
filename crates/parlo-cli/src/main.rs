@@ -35,6 +35,7 @@ mod devices;
 mod diagnostics;
 mod diarize;
 mod dictate;
+mod direction;
 mod directive;
 mod doctor;
 #[cfg(test)]

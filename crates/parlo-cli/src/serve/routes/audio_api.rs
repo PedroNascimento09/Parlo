@@ -44,6 +44,9 @@ struct SpeechRequest {
     stream: Option<bool>,
     #[serde(default)]
     effects: Option<String>,
+    /// How the voice reads: tone, pacing, emotion, character and context.
+    #[serde(default)]
+    direction: Option<crate::direction::Direction>,
     /// The client field for a voice built from words, which is design.
     #[serde(default)]
     instructions: Option<String>,
