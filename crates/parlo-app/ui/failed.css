@@ -1,0 +1,93 @@
+.failed {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #101010;
+  background: #fafaf7;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+h1 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+p {
+  margin: 0;
+  color: #54544e;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+button {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #d1d1c9;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #101010;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button.primary {
+  border-color: #101010;
+  background: #101010;
+  color: #ffffff;
+}
+
+button:focus-visible {
+  outline: 2px solid #101010;
+  outline-offset: 2px;
+}
+
+.note {
+  font-size: 12px;
+  color: #66665f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .failed {
+    color: #f2f2ee;
+    background: #131312;
+  }
+  p {
+    color: #b9b9b2;
+  }
+  button {
+    border-color: #33332f;
+    background: #1b1b1a;
+    color: #f2f2ee;
+  }
+  button.primary {
+    border-color: #f2f2ee;
+    background: #f2f2ee;
+    color: #101010;
+  }
+  .note {
+    color: #8c8c85;
+  }
+}

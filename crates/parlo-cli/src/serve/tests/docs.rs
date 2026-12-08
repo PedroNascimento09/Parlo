@@ -34,7 +34,7 @@ fn every_public_endpoint_has_an_example_in_the_api_doc() {
     let mut paths: Vec<String> = Vec::new();
     for source in [
         include_str!("../mod.rs"),
-        include_str!("../routes/openai.rs"),
+        include_str!("../routes/audio_api.rs"),
         include_str!("../routes/models.rs"),
     ] {
         let mut rest = source;

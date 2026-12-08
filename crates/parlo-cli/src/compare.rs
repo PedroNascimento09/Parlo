@@ -161,12 +161,12 @@ mod tests {
         assert_eq!(rate, 16_000);
         assert_eq!(readings.len(), 2);
         assert_eq!(readings[0].voice, "voice-pt");
-        assert_eq!(readings[0].label, "Portuguese voice");
+        assert_eq!(readings[0].label, "Parlo Portugal");
         assert_eq!(readings[0].language, "pt");
         assert_eq!(readings[0].start_ms, 0);
         assert_eq!(readings[0].duration_ms, 10);
         assert_eq!(readings[1].voice, "voice-en");
-        assert_eq!(readings[1].label, "English voice");
+        assert_eq!(readings[1].label, "Parlo English");
         assert_eq!(readings[1].language, "en");
         assert_eq!(readings[1].start_ms, 10);
         assert_eq!(readings[1].duration_ms, 20);

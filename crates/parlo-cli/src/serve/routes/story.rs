@@ -94,7 +94,7 @@ fn handle(
         };
     }
     let rest = &path["/stories/".len()..];
-    if method == "POST" && rest.ends_with("/render") {
+    if method == "POST" && rest.ends_with("/render") && !rest.contains("/lines/") {
         let id = rest.trim_end_matches("/render");
         return match story::start(id) {
             Ok(story) => {
@@ -123,6 +123,87 @@ fn handle(
             Err(error) => failure(stream, "400 Bad Request", &error),
         };
     }
+    if method == "POST" {
+        if let Some(id) = rest.strip_suffix("/chapters/reorder") {
+            let request: serde_json::Value = match serde_json::from_slice(body) {
+                Ok(value) => value,
+                Err(error) => {
+                    return failure(
+                        stream,
+                        "400 Bad Request",
+                        &format!("the chapter order is not valid JSON: {error}"),
+                    )
+                }
+            };
+            let Some(order) = request.get("order").and_then(|value| value.as_array()) else {
+                return failure(
+                    stream,
+                    "400 Bad Request",
+                    "send the chapter order as a list",
+                );
+            };
+            let Some(order) = order
+                .iter()
+                .map(|value| value.as_u64())
+                .collect::<Option<Vec<u64>>>()
+            else {
+                return failure(
+                    stream,
+                    "400 Bad Request",
+                    "a chapter order is a list of numbers",
+                );
+            };
+            let order: Vec<usize> = order.into_iter().map(|index| index as usize).collect();
+            return match story::reorder_chapters(id, &order) {
+                Ok(story) => {
+                    let body = serde_json::to_string(&story).unwrap_or_else(|_| "{}".to_string());
+                    respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
+                }
+                Err(error) => failure(stream, "400 Bad Request", &error),
+            };
+        }
+        if let Some((id, line)) = rest.split_once("/lines/") {
+            if let Some(line) = line.strip_suffix("/render") {
+                return match story::render_line(id, line) {
+                    Ok(render) => {
+                        let body = serde_json::json!({
+                            "seconds": render.seconds,
+                            "lines": render.lines,
+                        })
+                        .to_string();
+                        respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
+                    }
+                    Err(error) => failure(stream, "400 Bad Request", &error),
+                };
+            }
+            if let Some(line) = line.strip_suffix("/take") {
+                let request: serde_json::Value = match serde_json::from_slice(body) {
+                    Ok(value) => value,
+                    Err(_) => serde_json::Value::Null,
+                };
+                let Some(index) = request.get("index").and_then(|value| value.as_u64()) else {
+                    return failure(stream, "400 Bad Request", "a take is a number");
+                };
+                return match story::pick_take(id, line, index as usize) {
+                    Ok(()) => respond_json(stream, "200 OK", "{\"ok\":true}").map(|()| Flow::Serve),
+                    Err(error) => failure(stream, "400 Bad Request", &error),
+                };
+            }
+        }
+    }
+    if method == "DELETE" {
+        if let Some((id, line)) = rest.split_once("/lines/") {
+            if let Some((line, take)) = line.split_once("/take/") {
+                let Ok(index) = take.parse::<usize>() else {
+                    return failure(stream, "400 Bad Request", "a take is a number");
+                };
+                return match story::drop_take(id, line, index) {
+                    Ok(()) => respond_json(stream, "200 OK", "{\"ok\":true}").map(|()| Flow::Serve),
+                    Err(error) => failure(stream, "400 Bad Request", &error),
+                };
+            }
+        }
+    }
     if method == "GET" {
         if let Some(id) = rest.strip_suffix("/epub") {
             return match story::epub(id) {
@@ -137,6 +218,15 @@ fn handle(
             };
         }
         if let Some((id, line)) = rest.split_once("/lines/") {
+            if let Some((line, take)) = line.split_once("/takes/") {
+                let Ok(index) = take.parse::<usize>() else {
+                    return failure(stream, "400 Bad Request", "a take is a number");
+                };
+                return match story::take_audio(id, line, index) {
+                    Ok((path, name)) => respond_file(stream, &path, &name).map(|()| Flow::Serve),
+                    Err(error) => failure(stream, "404 Not Found", &error),
+                };
+            }
             return match story::line_audio(id, line) {
                 Ok((path, name)) => respond_file(stream, &path, &name).map(|()| Flow::Serve),
                 Err(error) => failure(stream, "404 Not Found", &error),

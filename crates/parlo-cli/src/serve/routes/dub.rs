@@ -110,6 +110,110 @@ fn handle(
         };
     }
 
+    if method == "GET" && path.starts_with("/dub/project/") && path.ends_with("/steps") {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let id = path
+            .trim_start_matches("/dub/project/")
+            .trim_end_matches("/steps")
+            .trim_end_matches('/');
+        let directory = match dub_jobs::directory(id) {
+            Ok(directory) => directory,
+            Err(error) => {
+                return respond_json(stream, "404 Not Found", &error_json(&error))
+                    .map(|()| Flow::Serve);
+            }
+        };
+        let job = match dub_jobs::read(&directory) {
+            Ok(job) => job,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "404 Not Found",
+                    &error_json(&format!("the render has no steps yet: {error}")),
+                )
+                .map(|()| Flow::Serve);
+            }
+        };
+        let labels = [
+            ("preparing", "Preparing the audio"),
+            ("transcribing", "Transcribing the cues"),
+            ("translating", "Translating the cues"),
+            ("synthesizing", "Reading each cue"),
+            ("mixing", "Mixing the track"),
+            ("packaging", "Writing the files"),
+        ];
+        let current = labels
+            .iter()
+            .position(|(key, _)| job.stage.contains(key))
+            .unwrap_or(0);
+        let rows: Vec<serde_json::Value> = labels
+            .iter()
+            .enumerate()
+            .map(|(index, (key, label))| {
+                serde_json::json!({
+                    "key": key,
+                    "label": label,
+                    "done": index < current || job.state == dub_jobs::DONE,
+                    "current": index == current && job.state != dub_jobs::DONE,
+                })
+            })
+            .collect();
+        let body = serde_json::json!({
+            "id": id,
+            "state": job.state,
+            "stage": job.stage,
+            "progress": job.progress,
+            "error": job.error,
+            "steps": rows,
+        })
+        .to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path.starts_with("/dub/project/") && path.ends_with("/segments") {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let id = path
+            .trim_start_matches("/dub/project/")
+            .trim_end_matches("/segments")
+            .trim_end_matches('/');
+        let store = match ProjectStore::open_default() {
+            Ok(store) => store,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &error_json(&format!("cannot open the project store: {error}")),
+                )
+                .map(|()| Flow::Serve);
+            }
+        };
+        return match store.load_dub_project(id) {
+            Ok(Some(project)) => {
+                let body = serde_json::json!({
+                    "id": project.id,
+                    "cast": project.cast,
+                    "segments": project.segments,
+                })
+                .to_string();
+                respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
+            }
+            Ok(None) => respond_json(stream, "404 Not Found", &error_json("project not found"))
+                .map(|()| Flow::Serve),
+            Err(error) => respond_json(
+                stream,
+                "500 Internal Server Error",
+                &error_json(&format!("cannot load the project: {error}")),
+            )
+            .map(|()| Flow::Serve),
+        };
+    }
+
     if method == "GET" && path.starts_with("/dub/project/") {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
@@ -449,6 +553,94 @@ fn handle(
                 }
             };
         }
+        if let Some((project_id, chosen)) = id.split_once("/segments/") {
+            let Ok(index) = chosen.parse::<usize>() else {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &error_json("a segment is a number"),
+                )
+                .map(|()| Flow::Serve);
+            };
+            let mut store = match ProjectStore::open_default() {
+                Ok(store) => store,
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "500 Internal Server Error",
+                        &error_json(&format!("cannot open the project store: {error}")),
+                    )
+                    .map(|()| Flow::Serve);
+                }
+            };
+            let mut project = match store.load_dub_project(project_id) {
+                Ok(Some(project)) => project,
+                Ok(None) => {
+                    return respond_json(stream, "404 Not Found", &error_json("project not found"))
+                        .map(|()| Flow::Serve);
+                }
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "500 Internal Server Error",
+                        &error_json(&format!("cannot load the project: {error}")),
+                    )
+                    .map(|()| Flow::Serve);
+                }
+            };
+            let edit: crate::serve::dub_project::SegmentEdit = match serde_json::from_slice(body) {
+                Ok(edit) => edit,
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "400 Bad Request",
+                        &error_json(&format!("the segment edit is not valid JSON: {error}")),
+                    )
+                    .map(|()| Flow::Serve);
+                }
+            };
+            let mut edits: Vec<crate::serve::dub_project::SegmentEdit> = project
+                .segments
+                .iter()
+                .map(|segment| crate::serve::dub_project::SegmentEdit {
+                    id: segment.id.clone(),
+                    start_ms: segment.start_ms,
+                    end_ms: segment.end_ms,
+                    speaker: segment.speaker.clone(),
+                    voice_id: segment.voice_id.clone(),
+                    pace: None,
+                    source_text: segment.source_text.clone(),
+                })
+                .collect();
+            if index >= edits.len() {
+                return respond_json(stream, "404 Not Found", &error_json("segment not found"))
+                    .map(|()| Flow::Serve);
+            }
+            edits[index] = edit;
+            let cast = project.cast.clone();
+            if let Err(error) = apply_project_edits(&mut project, &edits, &cast) {
+                return respond_json(stream, "400 Bad Request", &error_json(&error))
+                    .map(|()| Flow::Serve);
+            }
+            if let Err(error) = store.save_dub_project(&mut project) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &error_json(&format!("cannot save the project: {error}")),
+                )
+                .map(|()| Flow::Serve);
+            }
+            return match project_json(&project) {
+                Ok(answer) => respond_json(stream, "200 OK", &answer).map(|()| Flow::Serve),
+                Err(error) => respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &error_json(&format!("cannot encode the project: {error}")),
+                )
+                .map(|()| Flow::Serve),
+            };
+        }
+
         let edit: ProjectEdit = match serde_json::from_slice(body) {
             Ok(edit) => edit,
             Err(error) => {

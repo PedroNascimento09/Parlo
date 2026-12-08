@@ -450,6 +450,7 @@ mod tests {
         id: "piper",
         name: "Piper",
         licence: "GPL-3.0-or-later runtime, MIT voices",
+        terms: "",
         commercial: true,
         devices: &["cpu"],
         sidecar: "engines/tts-piper",
@@ -459,6 +460,7 @@ mod tests {
         emotion: false,
         design: false,
         speed: crate::registry::Speed::Native,
+        tune: None,
         default: true,
     };
 
@@ -467,6 +469,7 @@ mod tests {
             id: "sherpa",
             name: "Sherpa",
             licence: "Apache-2.0",
+            terms: "",
             commercial: true,
             devices: &["cuda", "cpu"],
             sidecar: "engines/tts-sherpa",
@@ -476,6 +479,7 @@ mod tests {
             emotion: false,
             design: false,
             speed: crate::registry::Speed::Native,
+            tune: None,
             default: false,
         }
     }

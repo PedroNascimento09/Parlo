@@ -63,6 +63,39 @@ pub(crate) fn route(
         let payload = serde_json::json!({ "engines": engines });
         return Some(respond_json(stream, "200 OK", &payload.to_string()).map(|()| Flow::Serve));
     }
+    if method == "GET" && path == "/models/space" {
+        let installed = models::status();
+        let mut families: std::collections::BTreeMap<&str, (u64, u64, usize)> =
+            std::collections::BTreeMap::new();
+        for model in &installed {
+            let entry = families.entry(model.feature).or_insert((0, 0, 0));
+            entry.0 += model.bytes;
+            entry.2 += 1;
+            if model.installed {
+                entry.1 += model.bytes;
+            }
+        }
+        let rows: Vec<serde_json::Value> = families
+            .into_iter()
+            .map(|(feature, (bytes, used, count))| {
+                serde_json::json!({
+                    "feature": feature,
+                    "models": count,
+                    "bytes": bytes,
+                    "installed_bytes": used,
+                })
+            })
+            .collect();
+        let body = serde_json::json!({
+            "free_bytes": models::free_space(),
+            "installed_bytes": installed.iter().filter(|model| model.installed).map(|model| model.bytes).sum::<u64>(),
+            "folder": models::models_root().display().to_string(),
+            "families": rows,
+        })
+        .to_string();
+        return Some(respond_json(stream, "200 OK", &body).map(|()| Flow::Serve));
+    }
+
     if method == "GET" && path == "/models/packs" {
         let payload = serde_json::json!({ "packs": models::packs::list() });
         return Some(respond_json(stream, "200 OK", &payload.to_string()).map(|()| Flow::Serve));
@@ -239,11 +272,7 @@ fn handle_action(
                 .map(|()| Flow::Serve);
         }
         let id = &path["/models/download/".len()..];
-        if ![
-            "parakeet", "whisper", "voice-pt", "voice-en", "mt-pt-en", "mt-en-pt",
-        ]
-        .contains(&id)
-        {
+        if crate::registry::model(id).is_none() {
             return respond_json(stream, "404 Not Found", "{\"error\":\"unknown model\"}")
                 .map(|()| Flow::Serve);
         }
@@ -288,10 +317,10 @@ fn handle_action(
             )
             .map(|()| Flow::Serve);
         }
-        let known = [
-            "parakeet", "whisper", "voice-pt", "voice-en", "mt-pt-en", "mt-en-pt",
-        ];
-        if let Some(unknown) = units.iter().find(|unit| !known.contains(&unit.as_str())) {
+        if let Some(unknown) = units
+            .iter()
+            .find(|unit| crate::registry::model(unit).is_none())
+        {
             return respond_json(
                 stream,
                 "404 Not Found",

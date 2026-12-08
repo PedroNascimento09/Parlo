@@ -18,7 +18,11 @@ pub(crate) fn route(
     if path == "/media/separate" {
         return Some(separate(stream, headers, token, body));
     }
-    if path != "/media/trim" && path != "/media/convert" && path != "/media/normalise" {
+    if path != "/media/trim"
+        && path != "/media/convert"
+        && path != "/media/normalise"
+        && path != "/media/denoise"
+    {
         return None;
     }
     Some(handle(method, path, stream, headers, token, body))
@@ -159,6 +163,7 @@ fn handle(
                 media::FORMATS.join(", ")
             )),
         },
+        "/media/denoise" => media::denoise(&input, output.as_deref()),
         _ => media::normalise(&input, output.as_deref()),
     };
     match done {

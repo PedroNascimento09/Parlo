@@ -23,8 +23,8 @@ pub struct Request {
     pub cloning: Option<String>,
     pub reference: Option<PathBuf>,
     /// The licence the rendered audio carries, when the engine asks recipients
-    /// of an output to receive the terms or their address. CPML does.
-    pub licence: Option<&'static str>,
+    /// of an output to receive the terms or their address.
+    pub licence: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -54,6 +54,14 @@ pub struct Summary {
 
 pub trait Engine {
     fn name(&self) -> &'static str;
+
+    /// The licence the output carries when the weights ask recipients of an
+    /// output to receive the terms. It is written into the wave, so a file that
+    /// leaves this computer still says what it may be used for.
+    fn licence(&self) -> Option<String> {
+        None
+    }
+
     fn render(&self, request: &Request, out: &Path) -> Result<Rendered, String>;
 }
 
@@ -77,6 +85,7 @@ impl Engine for Pocket {
         fs::write(&text_file, &request.text)
             .map_err(|error| format!("cannot write {}: {error}", text_file.display()))?;
         let mut command = Command::new(&python);
+        crate::config::apply_huggingface(&mut command);
         command
             .arg(&script)
             .arg("--text-file")
@@ -158,7 +167,8 @@ pub fn narrate(engine: &dyn Engine, request: &Request, out: &Path) -> Result<Sum
     }
     let part = part_path(out);
     let rendered = engine.render(request, &part)?;
-    let summary = match mark(&part, engine.name(), request, &rendered) {
+    let licence = request.licence.clone().or_else(|| engine.licence());
+    let summary = match mark(&part, engine, &licence, request, &rendered) {
         Ok(summary) => summary,
         Err(error) => {
             let _ = fs::remove_file(&part);
@@ -174,7 +184,8 @@ pub fn narrate(engine: &dyn Engine, request: &Request, out: &Path) -> Result<Sum
 
 fn mark(
     path: &Path,
-    engine: &str,
+    engine: &dyn Engine,
+    licence: &Option<String>,
     request: &Request,
     rendered: &Rendered,
 ) -> Result<Summary, String> {
@@ -191,7 +202,10 @@ fn mark(
         ));
     }
     let (seconds, peak, speech) = check_audio(&wave, rate)?;
-    let marked = with_info(&wave, &provenance(engine, request, rendered));
+    let marked = with_info(
+        &wave,
+        &provenance(engine.name(), request, rendered, licence),
+    );
     let reread = wav::read_pcm16(&marked)
         .map_err(|error| format!("the marker left a wave no reader can open: {error}"))?;
     let (marked_seconds, _, _) = check_audio(&reread, rate)?;
@@ -213,6 +227,7 @@ pub fn provenance(
     engine: &str,
     request: &Request,
     rendered: &Rendered,
+    licence: &Option<String>,
 ) -> Vec<(&'static str, String)> {
     let mut comment = format!(
         "synthetic narration; engine={engine}; voice={}; language={}",
@@ -222,7 +237,7 @@ pub fn provenance(
         let cloning = request.cloning.as_deref().unwrap_or("skipped");
         comment.push_str(&format!("; profile={profile}; cloning={cloning}"));
     }
-    if let Some(licence) = request.licence {
+    if let Some(licence) = licence {
         comment.push_str(&format!("; licence={licence}"));
     }
     let written = std::time::SystemTime::now()
@@ -380,6 +395,7 @@ mod tests {
         samples: Vec<f32>,
         rate: u32,
         fail: Option<String>,
+        licence: Option<String>,
         seen: RefCell<Option<Request>>,
     }
 
@@ -389,14 +405,24 @@ mod tests {
                 samples,
                 rate: 24_000,
                 fail: None,
+                licence: None,
                 seen: RefCell::new(None),
             }
+        }
+
+        fn gated(mut self, text: &str) -> Self {
+            self.licence = Some(text.to_string());
+            self
         }
     }
 
     impl Engine for Fake {
         fn name(&self) -> &'static str {
             "Fake"
+        }
+
+        fn licence(&self) -> Option<String> {
+            self.licence.clone()
         }
 
         fn render(&self, request: &Request, out: &Path) -> Result<Rendered, String> {
@@ -587,7 +613,7 @@ mod tests {
         let engine = Fake::new(tone(2.0));
         let mut wanted = request();
         wanted.profile = Some("Ana".to_string());
-        wanted.licence = Some("CPML 1.0.0, non commercial, https://coqui.ai/cpml");
+        wanted.licence = Some("CPML 1.0.0, non commercial, https://coqui.ai/cpml".to_string());
         let summary = narrate(&engine, &wanted, &out).unwrap();
         let bytes = fs::read(&out).unwrap();
         let listed = chunks(&bytes);
@@ -615,6 +641,31 @@ mod tests {
         assert!(summary.seconds > 1.9);
         let reread = parlo_core::wav::read_pcm16(&bytes).unwrap();
         assert_eq!(reread.samples.len(), 48_000);
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_gated_weight_writes_its_licence_into_the_file_by_itself() {
+        let folder = scratch("gated");
+        let out = folder.join("out.wav");
+        let terms = "CC-BY-NC-4.0, https://example.invalid/terms";
+        let engine = Fake::new(tone(2.0)).gated(terms);
+        narrate(&engine, &request(), &out).unwrap();
+        let text = String::from_utf8_lossy(&fs::read(&out).unwrap()).to_string();
+        assert!(
+            text.contains(&format!("licence={terms}")),
+            "the wave does not say what its weights allow: {text}"
+        );
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_commercial_weight_leaves_no_licence_in_the_file() {
+        let folder = scratch("plain");
+        let out = folder.join("out.wav");
+        narrate(&Fake::new(tone(2.0)), &request(), &out).unwrap();
+        let text = String::from_utf8_lossy(&fs::read(&out).unwrap()).to_string();
+        assert!(!text.contains("licence="), "{text}");
         fs::remove_dir_all(&folder).unwrap();
     }
 

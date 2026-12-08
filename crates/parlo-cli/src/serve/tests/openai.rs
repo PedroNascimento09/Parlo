@@ -148,7 +148,7 @@ fn openai_speech_translation_and_models_answer_with_their_shapes() {
         );
     }
 
-    let level_body = br#"{"model":"tts-1","voice":"voice-pt","input":"Ola","response_format":"wav","emotion":1.2}"#;
+    let level_body = br#"{"model":"tts-1","voice":"voice-br","input":"Ola","response_format":"wav","emotion":1.2}"#;
     let level_head = format!(
         "POST /v1/audio/speech HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer t0ken\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n",
         level_body.len()
@@ -158,8 +158,8 @@ fn openai_speech_translation_and_models_answer_with_their_shapes() {
     let level = ask_raw(port, &level_request);
     let level_text = String::from_utf8_lossy(&level);
     assert!(
-        level_text.contains("takes no emotion") && level_text.contains("chatterbox"),
-        "a level the engine does not take is refused by name: {level_text}"
+        level_text.starts_with("HTTP/1.1 200 OK"),
+        "a level is carried by the shape of the reading when the engine has no emotion of its own: {level_text}"
     );
 
     for body in [

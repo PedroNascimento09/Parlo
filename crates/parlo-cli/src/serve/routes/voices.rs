@@ -190,6 +190,20 @@ fn handle(
             Ok(cleared) => ok(stream, &serde_json::json!({ "cleared": cleared })),
             Err(error) => bad(stream, "500 Internal Server Error", &error),
         },
+        ("GET", _) if path.starts_with("/voices/audio/") && path.ends_with("/peaks") => {
+            let id = path
+                .trim_start_matches("/voices/audio/")
+                .trim_end_matches("/peaks")
+                .trim_end_matches('/');
+            match voices::peaks_of(id, 120) {
+                Some(peaks) => ok(stream, &serde_json::json!({ "peaks": peaks })),
+                None => bad(
+                    stream,
+                    "404 Not Found",
+                    &format!("no readable wave is kept under {}", json_string(id)),
+                ),
+            }
+        }
         ("GET", _) if path.starts_with("/voices/audio/") => {
             let id = &path["/voices/audio/".len()..];
             match voices::audio_of(id) {

@@ -30,6 +30,7 @@ fn legacy_folder() -> PathBuf {
         favourite: false,
         seconds: 1.5,
         latency_ms: 0,
+        project: String::new(),
     };
     let second = Entry {
         id: String::new(),

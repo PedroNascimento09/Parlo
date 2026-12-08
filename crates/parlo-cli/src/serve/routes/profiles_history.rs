@@ -26,7 +26,7 @@ pub(crate) fn route(
         || (method == "GET"
             && matches!(
                 path,
-                "/hardware" | "/catalog" | "/history" | "/history/export" | "/locale"
+                "/hardware" | "/catalog" | "/history" | "/history/export"
             ))
         || (method == "POST" && path == "/history/clear")
         || (method == "GET" && path == "/history/captures")
@@ -217,10 +217,17 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
                 .map(|()| Flow::Serve);
         }
         let asked = parameter(query, "q");
-        let body = if asked.is_empty() {
+        let project = parameter(query, "project");
+        let body = if !asked.is_empty() {
+            if project.is_empty() {
+                crate::history::search_json(&asked, 50)
+            } else {
+                crate::history::search_project_json(&asked, 50, &project)
+            }
+        } else if project.is_empty() {
             crate::history::as_json(20)
         } else {
-            crate::history::search_json(&asked, 50)
+            crate::history::project_json(20, &project)
         };
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }

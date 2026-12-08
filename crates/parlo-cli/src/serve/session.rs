@@ -12,6 +12,15 @@ use super::json_string;
 
 type PartSink<'a> = &'a mut dyn FnMut(&[u8], u32) -> Result<(), String>;
 
+fn scale_volume(pcm: &mut [u8], decibels: f32) {
+    let gain = 10.0_f32.powf(decibels / 20.0);
+    for pair in pcm.chunks_exact_mut(2) {
+        let sample = i16::from_le_bytes([pair[0], pair[1]]);
+        let scaled = (sample as f32 * gain).clamp(i16::MIN as f32, i16::MAX as f32) as i16;
+        pair.copy_from_slice(&scaled.to_le_bytes());
+    }
+}
+
 pub(super) struct Chosen {
     pub(super) engine: String,
     pub(super) stt: String,
@@ -433,9 +442,11 @@ impl Session {
 
     pub(super) fn clean_text(&self, text: &str, clean: Option<&str>) -> Result<String, String> {
         let _working = self.working();
-        self.pipeline()
+        let cleaned = self
+            .pipeline()
             .clean_text(text, clean)
-            .map_err(|error| error.to_string())
+            .map_err(|error| error.to_string())?;
+        Ok(crate::transcript_hook::apply(&cleaned))
     }
 
     pub(super) fn dictate(&self, pcm16: &[u8]) -> Result<String, String> {
@@ -477,10 +488,17 @@ impl Session {
 
     pub(super) fn speak_in(&self, text: &str, language: &str) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
+        let text = spoken_text(text, language);
         let chosen = self.chosen();
         if chosen.engine == "cascade" {
             let engine = crate::voice::default_engine()
                 .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
+            if let Some(best) = crate::voice::best_for_language(language) {
+                let id = best.engine.id;
+                let model = best.model.id;
+                drop(chosen);
+                return crate::synth::speak_as(id, &text, model, 1.0);
+            }
             let choice = crate::voice::for_language(engine.id, language)?;
             if !crate::voice::path(&choice).is_file() {
                 return Err(format!(
@@ -489,14 +507,14 @@ impl Session {
                 ));
             }
             drop(chosen);
-            return crate::synth::speak_as(engine.id, text, choice.model.id, 1.0);
+            return crate::synth::speak_as(engine.id, &text, choice.model.id, 1.0);
         }
         let shared = chosen.to == language;
         if shared {
             drop(chosen);
             return self
                 .pipeline()
-                .speak_in(text, Some(language))
+                .speak_in(&text, Some(language))
                 .map_err(|error| error.to_string());
         }
         let engine = chosen.engine.clone();
@@ -521,7 +539,7 @@ impl Session {
         }
         let mut pipeline = started?;
         pipeline
-            .speak_in(text, Some(language))
+            .speak_in(&text, Some(language))
             .map_err(|error| error.to_string())
     }
 
@@ -543,18 +561,109 @@ impl Session {
         emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
+        let text = crate::pronounce_store::apply(text);
         if let Some(profile) = crate::voice::profile_named(voice)? {
-            return self.speak_profile(&profile, text);
+            return self.speak_profile(&profile, &text);
         }
         let engine = crate::voice::engine_for(voice)
             .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;
-        crate::synth::speak_paced(engine.id, text, choice.model.id, speed, emotion)
+        crate::synth::speak_paced(engine.id, &text, choice.model.id, speed, emotion)
     }
 
     /// The text read in a voice built from a description, through the engine
     /// this build ships for exactly that.
+    pub(super) fn speak_directives(
+        &self,
+        voice: &str,
+        text: &str,
+        speed: Option<f32>,
+        emotion: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let segments = crate::directive::parse(text, speed, emotion);
+        if segments.is_empty() {
+            return Err("there is nothing to speak".to_string());
+        }
+        self.speak_segments(voice, &segments, 120)
+    }
+
+    pub(super) fn speak_dialogue(
+        &self,
+        turns: &[(String, String)],
+        speed: Option<f32>,
+        emotion: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let mut audio: Vec<u8> = Vec::new();
+        let mut rate = 0;
+        for (position, (voice, text)) in turns.iter().enumerate() {
+            let segments = crate::directive::parse(text, speed, emotion);
+            if segments.is_empty() {
+                return Err(format!("turn {} has nothing to speak", position + 1));
+            }
+            let (part, part_rate) = self.speak_segments(voice, &segments, 120)?;
+            if rate == 0 {
+                rate = part_rate;
+            } else if part_rate != rate {
+                return Err(format!(
+                    "the voices were read at different sample rates, {rate} and {part_rate}"
+                ));
+            }
+            if position > 0 {
+                audio.resize(audio.len() + (rate as usize * 220 / 1000) * 2, 0);
+            }
+            audio.extend_from_slice(&part);
+        }
+        if audio.is_empty() {
+            return Err("there is nothing to speak".to_string());
+        }
+        Ok((audio, rate))
+    }
+
+    fn speak_segments(
+        &self,
+        voice: &str,
+        segments: &[crate::directive::Segment],
+        gap_ms: usize,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let mut audio: Vec<u8> = Vec::new();
+        let mut rate = 0;
+        let mut pending_ms = 0usize;
+        for segment in segments {
+            if segment.pause_ms > 0 {
+                pending_ms += segment.pause_ms as usize;
+                continue;
+            }
+            if segment.text.trim().is_empty() {
+                continue;
+            }
+            let (mut pcm, part_rate) = self.speak_with_voice_reading(
+                voice,
+                &segment.text,
+                segment.speed,
+                segment.emotion,
+            )?;
+            if let Some(volume_db) = segment.volume_db {
+                scale_volume(&mut pcm, volume_db);
+            }
+            if rate == 0 {
+                rate = part_rate;
+            } else if part_rate != rate {
+                return Err(format!(
+                    "the voice changed its sample rate from {rate} to {part_rate} inside one request"
+                ));
+            }
+            let silence = pending_ms + if audio.is_empty() { 0 } else { gap_ms };
+            audio.resize(audio.len() + (rate as usize * silence / 1000) * 2, 0);
+            pending_ms = 0;
+            audio.extend_from_slice(&pcm);
+        }
+        if audio.is_empty() {
+            return Err("there is nothing to speak".to_string());
+        }
+        Ok((audio, rate))
+    }
+
     pub(super) fn speak_designed(
         &self,
         description: &str,
@@ -562,11 +671,12 @@ impl Session {
         speed: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
+        let text = crate::pronounce_store::apply(text);
         let engine = crate::voice::design_engine().ok_or_else(|| {
             "voice design needs an engine this build can run: voxcpm or cosyvoice, both Apache-2.0, switched on with PARLO_TTS_DESIGN"
                 .to_string()
         })?;
-        crate::synth::speak_designed(engine.id, text, description, speed)
+        crate::synth::speak_designed(engine.id, &text, description, speed)
     }
 
     /// The same read aloud, part by part, for a client that wants to start
@@ -587,7 +697,8 @@ impl Session {
             .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;
-        crate::synth::speak_each(engine.id, text, choice.model.id, speed, emotion, on_part)
+        let text = crate::pronounce_store::apply(text);
+        crate::synth::speak_each(engine.id, &text, choice.model.id, speed, emotion, on_part)
     }
 
     fn speak_profile(
@@ -595,6 +706,7 @@ impl Session {
         profile: &parlo_core::voice::Profile,
         text: &str,
     ) -> Result<(Vec<u8>, u32), String> {
+        let text = crate::pronounce_store::apply(text);
         let cloner = crate::voice::cloner(&profile.language)?;
         let store = parlo_core::voice::Store::new(crate::config::data_root().join("voices"));
         let sample = store
@@ -621,7 +733,7 @@ impl Session {
         }
         let outcome = crate::synth::speak_cloned(
             cloner.engine.id,
-            text,
+            &text,
             &crate::clone::voice_id(&profile.id),
             1.0,
             &reference,
@@ -776,5 +888,71 @@ impl Session {
             stored.features.translation,
             stored.auto_language
         )
+    }
+}
+
+pub(crate) fn spoken_text(text: &str, language: &str) -> String {
+    let text = crate::pronounce_store::apply(text);
+    let answer = crate::textnorm::normalise(&text, language);
+    match answer {
+        Ok(answer) => answer.text,
+        Err(_) => text,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{scale_volume, spoken_text};
+
+    #[test]
+    fn the_speech_path_reads_numbers_and_dates_in_the_voice_language() {
+        assert_eq!(
+            spoken_text("Custa 12,50 € em 12/03/2026", "pt-PT"),
+            "Custa doze euros e cinquenta cêntimos em doze de março de dois mil e vinte e seis"
+        );
+        assert_eq!(
+            spoken_text("12.03.2026", "de-DE"),
+            "zwölf März zweitausendsechsundzwanzig"
+        );
+    }
+
+    #[test]
+    fn a_language_without_a_table_keeps_the_sentence_and_a_bad_tag_is_not_fatal() {
+        assert_eq!(spoken_text("1.234,56 km/h", "it-IT"), "1.234,56 km/h");
+        assert_eq!(spoken_text("12/03/2026", "xx-YY"), "12/03/2026");
+    }
+
+    fn samples(wave: &[i16]) -> Vec<u8> {
+        wave.iter()
+            .flat_map(|sample| sample.to_le_bytes())
+            .collect()
+    }
+
+    fn back(bytes: &[u8]) -> Vec<i16> {
+        bytes
+            .chunks_exact(2)
+            .map(|pair| i16::from_le_bytes([pair[0], pair[1]]))
+            .collect()
+    }
+
+    #[test]
+    fn volume_scaling_lifts_quieter_samples_and_lowers_louder_ones() {
+        let mut quiet = samples(&[1000, -1000]);
+        scale_volume(&mut quiet, 6.0);
+        let lifted = back(&quiet);
+        assert!(lifted[0] > 1000, "{lifted:?}");
+        assert_eq!(lifted[1], -lifted[0]);
+        let mut loud = samples(&[10000]);
+        scale_volume(&mut loud, -6.0);
+        let lowered = back(&loud);
+        assert!(lowered[0] < 10000, "{lowered:?}");
+    }
+
+    #[test]
+    fn volume_scaling_never_clips() {
+        let mut pcm = samples(&[30000, -30000]);
+        scale_volume(&mut pcm, 12.0);
+        let out = back(&pcm);
+        assert_eq!(out, [32767, -32768]);
     }
 }

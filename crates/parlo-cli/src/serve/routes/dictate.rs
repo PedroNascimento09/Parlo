@@ -626,6 +626,7 @@ fn handle(
         let mut entry =
             crate::history::Entry::now(&text, &translation, &source, &written, &app, mode);
         entry.seconds = f64::from(seconds);
+        entry.project = crate::project::active();
         if let Err(error) = crate::history::append(&entry) {
             println!("could not store the dictation: {error}");
         }

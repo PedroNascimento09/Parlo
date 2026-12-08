@@ -34,7 +34,9 @@ pub enum Step {
 }
 
 pub fn engines() -> impl Iterator<Item = &'static SynthSpec> {
-    registry::SYNTHESIS.iter().filter(|engine| engine.cloning())
+    registry::SYNTHESIS
+        .iter()
+        .filter(|engine| engine.cloning() && engine.tune.is_none())
 }
 
 fn voice_of(engine: &SynthSpec) -> Option<&'static ModelSpec> {
@@ -48,20 +50,30 @@ fn voice_of(engine: &SynthSpec) -> Option<&'static ModelSpec> {
 pub fn plan(id: &str, accepted: bool) -> Result<Plan, String> {
     let wanted = id.trim();
     let engine = registry::engine(wanted)
-        .filter(|engine| engine.cloning())
+        .filter(|engine| engine.cloning() || requirements_of(engine).is_some())
         .ok_or_else(|| {
             let names: Vec<&str> = engines().map(|engine| engine.id).collect();
             format!(
-                "there is no cloning engine {wanted}; this build clones through {}",
-                names.join(" and ")
+                "there is no engine {wanted} that this checkout can install; it can install {}",
+                names.join(", ")
             )
         })?;
-    let voice =
-        voice_of(engine).ok_or_else(|| format!("{} declares no voice that clones", engine.name))?;
+    let voice = voice_of(engine)
+        .or_else(|| {
+            engine
+                .voices
+                .iter()
+                .filter_map(|id| registry::model(id))
+                .find(|spec| matches!(spec.source, registry::Source::Voice(_)))
+        })
+        .ok_or_else(|| format!("{} declares no voice file", engine.name))?;
     if !engine.commercial && !accepted {
         return Err(format!(
-            "the {} weights are CPML: non commercial use only, and every voice cloned with them keeps that limit. Read https://coqui.ai/cpml, then run `parlo voice setup {} --accept-non-commercial`.",
-            engine.name, engine.id
+            "the {} weights are non commercial use only, and every voice cloned with them keeps that limit.\n\n{}\n\nRead {}, then run `parlo voice setup {} --accept-non-commercial`.",
+            engine.name,
+            crate::licence::notice(engine).unwrap_or(""),
+            crate::licence::licence_text(engine),
+            engine.id
         ));
     }
     let requirements = requirements_of(engine).ok_or_else(|| {
@@ -152,28 +164,34 @@ pub fn run(plan: &Plan) -> Result<(), String> {
         .ok_or_else(|| format!("{} is not a speech engine in this build", plan.engine))?;
     if let Some(receipt) = crate::licence::accept(engine)? {
         println!();
+        if let Some(text) = crate::licence::notice(engine) {
+            println!("{text}");
+            println!();
+        }
         println!(
             "the licence was accepted and the receipt kept in the settings, pinned to the terms you saw (accepted at {}).",
             receipt.accepted_at
         );
     }
     println!();
-    println!(
-        "{} ({}) is installed. Turn it on, then read a text in the voice of a saved profile:",
-        plan.name, plan.engine
-    );
-    println!(
-        "  parlo voice switch on {}   (or the same switch in Parlo)",
-        plan.engine
-    );
-    println!("  parlo voice say \"Hello\" --profile \"Ana\"");
+    println!("{} ({}) is installed.", plan.name, plan.engine);
+    if plan.switch.is_some() {
+        println!("Turn it on, then read a text in the voice of a saved profile:");
+        println!(
+            "  parlo voice switch on {}   (or the same switch in Parlo)",
+            plan.engine
+        );
+        println!("  parlo voice say \"Hello\" --profile \"Ana\"");
+    } else {
+        println!("It reads a text as soon as it is asked for. Nothing else to turn on.");
+    }
     if let Some(flag) = plan.switch {
         println!("the variable {flag}=1 still works for a script that prefers it.");
     }
     if !plan.commercial {
         println!();
         println!(
-            "A voice cloned with {} is non commercial, and so is anything published from it. The reference recording stays on this computer.",
+            "A voice cloned with {} keeps the licence of its weights, and so does anything published from it. The reference recording stays on this computer.",
             plan.name
         );
     }
@@ -256,12 +274,16 @@ mod tests {
     fn the_engines_that_clone_are_the_ones_a_setup_can_install() {
         let mut ids: Vec<&str> = engines().map(|engine| engine.id).collect();
         ids.sort_unstable();
-        assert_eq!(ids, ["chatterbox", "xtts"]);
+        assert_eq!(ids, ["chatterbox", "fish", "omnivoice", "qwen3", "xtts"]);
     }
 
     #[test]
     fn a_non_commercial_engine_waits_for_the_acceptance_and_names_the_licence() {
         let refused = plan("xtts", false).unwrap_err();
+        assert!(refused.contains("responsible"), "{refused}");
+        let fish = plan("fish", false).unwrap_err();
+        assert!(fish.contains("narrower than non commercial"), "{fish}");
+        assert!(fish.contains("responsible"), "{fish}");
         assert!(refused.contains("non commercial"), "{refused}");
         assert!(refused.contains("coqui.ai/cpml"), "{refused}");
         assert!(refused.contains("--accept-non-commercial"), "{refused}");
@@ -298,6 +320,24 @@ mod tests {
             &plan.steps[1],
             Step::Weights {
                 model: "voice-xtts-multi",
+                ..
+            }
+        ));
+    }
+
+    #[test]
+    fn a_reading_engine_installs_its_packages_and_its_voice() {
+        let plan = plan("kokoro", false).expect("kokoro is Apache-2.0 and needs no acceptance");
+        assert_eq!(plan.engine, "kokoro");
+        assert_eq!(plan.switch, None);
+        assert!(matches!(
+            &plan.steps[0],
+            Step::Install { args, .. } if args.iter().any(|arg| arg.ends_with("requirements.txt"))
+        ));
+        assert!(matches!(
+            &plan.steps[1],
+            Step::Weights {
+                model: "voice-kokoro-en",
                 ..
             }
         ));

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! Trimming, converting and levelling one file, with ffmpeg doing the sample
-//! work. These are the three verbs a studio asks for first, and each one refuses
-//! by name instead of failing inside the encoder.
+//! Trimming, converting, levelling and cleaning one file, with ffmpeg doing the
+//! sample work. These are the verbs a studio asks for first, and each one
+//! refuses by name instead of failing inside the encoder.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -150,6 +150,34 @@ pub fn normalise(input: &Path, output: Option<&Path>) -> Result<PathBuf, String>
     ];
     run(&args)?;
     finish(&out, "normalise", input)
+}
+
+/// The voice with the background noise taken out, as one file. This is the
+/// voice isolator lite: ffmpeg's adaptive noise reduction, which estimates
+/// the noise from the recording itself and keeps speech. It is a filter, not
+/// a model, and it says so in every answer.
+pub fn denoise(input: &Path, output: Option<&Path>) -> Result<PathBuf, String> {
+    checked_input(input)?;
+    let out = match output {
+        Some(path) => path.to_path_buf(),
+        None => output_for(input, "denoised", "wav"),
+    };
+    let (writer, _) = codec("wav")?;
+    let args: Vec<String> = vec![
+        "-nostdin".into(),
+        "-y".into(),
+        "-v".into(),
+        "error".into(),
+        "-i".into(),
+        input.to_string_lossy().to_string(),
+        "-af".into(),
+        "afftdn=nr=12".into(),
+        "-c:a".into(),
+        writer.into(),
+        out.to_string_lossy().to_string(),
+    ];
+    run(&args)?;
+    finish(&out, "denoise", input)
 }
 
 /// The voice and the background of one recording, as two files.
@@ -337,6 +365,15 @@ print(json.dumps({"vocals": args.vocals, "background": args.background, "note": 
         assert_eq!(done.note, "split");
         assert!(done.vocals.ends_with("song-vocals.wav"));
         assert!(done.background.ends_with("song-background.wav"));
+        fs::remove_dir_all(&directory).ok();
+    }
+
+    #[test]
+    fn a_recording_that_is_not_there_is_refused_before_the_filter() {
+        let directory = scratch("no-denoise");
+        let refused = denoise(&directory.join("missing.wav"), None).unwrap_err();
+        assert!(refused.contains("missing.wav"), "{refused}");
+        assert!(!directory.join("missing-denoised.wav").exists());
         fs::remove_dir_all(&directory).ok();
     }
 

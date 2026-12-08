@@ -108,6 +108,15 @@ fn handle(
             };
         }
         if let Some((id, item)) = rest.split_once("/items/") {
+            if let Some(item) = item.strip_suffix("/srt") {
+                if id.is_empty() || item.is_empty() || item.contains('/') {
+                    return missing(stream);
+                }
+                return match batch::subtitles(id, item) {
+                    Ok((path, name)) => respond_file(stream, &path, &name).map(|()| Flow::Serve),
+                    Err(error) => failure(stream, "404 Not Found", &error),
+                };
+            }
             return match batch::download(id, item) {
                 Ok((path, name)) => respond_file(stream, &path, &name).map(|()| Flow::Serve),
                 Err(error) => failure(stream, "404 Not Found", &error),

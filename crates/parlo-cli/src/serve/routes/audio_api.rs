@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: AGPL-3.0-only
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -17,12 +16,12 @@ const OPENAI_AUDIO_MODELS: [&str; 3] = ["whisper-1", "whisper", "parakeet"];
 /// into parts the engine can hold, so the route only has to refuse the absurd.
 const MAX_INPUT: usize = 32_000;
 
-const OPENAI_VOICES: [&str; 11] = [
+const CLIENT_VOICES: [&str; 11] = [
     "alloy", "ash", "ballad", "coral", "echo", "fable", "onyx", "nova", "sage", "shimmer", "verse",
 ];
 
-fn is_openai_voice(voice: &str) -> bool {
-    OPENAI_VOICES.contains(&voice.trim().to_ascii_lowercase().as_str())
+fn is_client_voice(voice: &str) -> bool {
+    CLIENT_VOICES.contains(&voice.trim().to_ascii_lowercase().as_str())
 }
 
 fn offered() -> String {
@@ -50,7 +49,9 @@ struct SpeechRequest {
     emotion: Option<f32>,
     #[serde(default)]
     stream: Option<bool>,
-    /// The OpenAI field for a voice built from words, which is design.
+    #[serde(default)]
+    effects: Option<String>,
+    /// The client field for a voice built from words, which is design.
     #[serde(default)]
     instructions: Option<String>,
 }
@@ -253,20 +254,39 @@ pub(crate) fn speech(
         )
         .map(|()| Flow::Serve);
     }
+    if let Some(name) = request
+        .effects
+        .as_deref()
+        .filter(|name| !name.trim().is_empty())
+    {
+        if crate::effects::filter(name).is_none() {
+            return fail(
+                stream,
+                "400 Bad Request",
+                &format!(
+                    "there is no {name} effect; ask for one of {}",
+                    crate::effects::names().join(", ")
+                ),
+                "invalid_request_error",
+                Some("effects"),
+            )
+            .map(|()| Flow::Serve);
+        }
+    }
     let asked = request
         .voice
         .as_deref()
         .map(str::trim)
         .filter(|voice| !voice.is_empty());
     if let Some(voice) = asked {
-        if !is_openai_voice(voice) && !crate::voice::known(voice) {
+        if !is_client_voice(voice) && !crate::voice::known(voice) {
             return fail(
                 stream,
                 "400 Bad Request",
                 &format!(
                     "there is no voice named {voice}; ask for a voice this build offers ({}), a saved profile, or one of {} for the configured voice",
                     offered(),
-                    OPENAI_VOICES.join(", ")
+                    CLIENT_VOICES.join(", ")
                 ),
                 "invalid_request_error",
                 Some("voice"),
@@ -274,11 +294,11 @@ pub(crate) fn speech(
             .map(|()| Flow::Serve);
         }
     }
-    if request.emotion.is_some() && !matches!(asked, Some(voice) if !is_openai_voice(voice)) {
+    if request.emotion.is_some() && !matches!(asked, Some(voice) if !is_client_voice(voice)) {
         return fail(
             stream,
             "400 Bad Request",
-            "emotion needs a voice this build offers, because only some engines take a level",
+            "emotion needs a voice this build offers, so the level has a voice and an engine to act on",
             "invalid_request_error",
             Some("emotion"),
         )
@@ -286,7 +306,7 @@ pub(crate) fn speech(
     }
     let pace = request.speed;
     let asks_for_a_pace = pace.is_some_and(|level| (level - 1.0).abs() > 0.01);
-    if asks_for_a_pace && !matches!(asked, Some(voice) if !is_openai_voice(voice)) {
+    if asks_for_a_pace && !matches!(asked, Some(voice) if !is_client_voice(voice)) {
         return fail(
             stream,
             "400 Bad Request",
@@ -298,7 +318,7 @@ pub(crate) fn speech(
     }
     if request.stream == Some(true) && matches!(format.as_str(), "wav" | "pcm") {
         let voice = match asked {
-            Some(voice) if !is_openai_voice(voice) => voice,
+            Some(voice) if !is_client_voice(voice) => voice,
             _ => {
                 return fail(
                     stream,
@@ -317,18 +337,53 @@ pub(crate) fn speech(
         };
         let mut opened = false;
         let mut wrote = 0usize;
-        let outcome =
-            session.speak_each_with_voice(voice, input, pace, request.emotion, &mut |pcm, rate| {
-                if !opened {
-                    crate::serve::http::stream_audio_head(stream, content_type)?;
-                    if format == "wav" {
-                        crate::serve::http::stream_wav_head(stream, rate)?;
-                    }
-                    opened = true;
+        let segments = crate::directive::parse(input, pace, request.emotion);
+        let mut outcome: Result<u32, String> = Err("there is nothing to speak".to_string());
+        let mut streamed_rate = 0u32;
+        let mut pending_pause_ms = 0u32;
+        for segment in &segments {
+            if segment.pause_ms > 0 {
+                pending_pause_ms += segment.pause_ms;
+                continue;
+            }
+            if segment.text.trim().is_empty() {
+                continue;
+            }
+            if opened && pending_pause_ms > 0 && streamed_rate > 0 {
+                let silence =
+                    vec![0u8; (streamed_rate as usize * pending_pause_ms as usize / 1000) * 2];
+                wrote += silence.len();
+                if let Err(error) = crate::serve::http::stream_chunk(stream, &silence) {
+                    outcome = Err(error);
+                    break;
                 }
-                wrote += pcm.len();
-                crate::serve::http::stream_chunk(stream, pcm)
-            });
+                pending_pause_ms = 0;
+            }
+            let takes_emotion = crate::voice::engine_for(voice)
+                .map(|engine| engine.emotion)
+                .unwrap_or(true);
+            outcome = session.speak_each_with_voice(
+                voice,
+                &segment.text,
+                segment.speed,
+                segment.emotion.filter(|_| takes_emotion),
+                &mut |pcm, rate| {
+                    if !opened {
+                        crate::serve::http::stream_audio_head(stream, content_type)?;
+                        if format == "wav" {
+                            crate::serve::http::stream_wav_head(stream, rate)?;
+                        }
+                        opened = true;
+                    }
+                    streamed_rate = rate;
+                    wrote += pcm.len();
+                    crate::serve::http::stream_chunk(stream, pcm)
+                },
+            );
+            if outcome.is_err() {
+                break;
+            }
+        }
         return match outcome {
             Ok(_) => {
                 if !opened {
@@ -403,8 +458,8 @@ pub(crate) fn speech(
     }
     let speech = match (description, asked) {
         (Some(words), _) => session.speak_designed(words, input, pace),
-        (None, Some(voice)) if !is_openai_voice(voice) => {
-            session.speak_with_voice_reading(voice, input, pace, request.emotion)
+        (None, Some(voice)) if !is_client_voice(voice) => {
+            session.speak_directives(voice, input, pace, request.emotion)
         }
         (None, _) => match spoken_language(&request) {
             Some(language) => session.speak_in(input, language),
@@ -458,6 +513,22 @@ pub(crate) fn speech(
         format: audio_format,
         samples,
     });
+    let wav = match request.effects.as_deref() {
+        Some(name) if !name.trim().is_empty() => match crate::effects::apply(&wav, name) {
+            Ok(wav) => wav,
+            Err(error) => {
+                return fail(
+                    stream,
+                    "500 Internal Server Error",
+                    &error,
+                    "server_error",
+                    None,
+                )
+                .map(|()| Flow::Serve)
+            }
+        },
+        _ => wav,
+    };
     if format == "mp3" {
         return match encode_mp3(&wav) {
             Ok(audio) => respond(stream, "200 OK", "audio/mpeg", &audio).map(|()| Flow::Serve),

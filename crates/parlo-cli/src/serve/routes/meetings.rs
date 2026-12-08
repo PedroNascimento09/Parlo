@@ -11,7 +11,7 @@ pub(crate) fn route(
     headers: &[(String, String)],
     token: &str,
 ) -> Option<Result<Flow, String>> {
-    if method != "GET" || (path != "/meetings" && !is_markdown(path)) {
+    if method != "GET" || (path != "/meetings" && !path.starts_with("/meetings/")) {
         return None;
     }
     if !authorised(headers, token) {
@@ -29,6 +29,18 @@ pub(crate) fn route(
             respond_json(stream, "200 OK", &serde_json::json!(meetings).to_string())
                 .map(|()| Flow::Serve),
         );
+    }
+    if let Some(id) = path.strip_prefix("/meetings/") {
+        if !id.is_empty() && !id.contains('/') && !is_markdown(path) {
+            return Some(match crate::meeting::load(id) {
+                Ok(meeting) => respond_json(stream, "200 OK", &meeting_json(meeting).to_string())
+                    .map(|()| Flow::Serve),
+                Err(error) => {
+                    let body = serde_json::json!({ "error": error }).to_string();
+                    respond_json(stream, "404 Not Found", &body).map(|()| Flow::Serve)
+                }
+            });
+        }
     }
     Some(markdown(stream, path))
 }

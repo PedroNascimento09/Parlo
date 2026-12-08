@@ -344,6 +344,29 @@ pub fn download(id: &str, item_id: &str) -> Result<(PathBuf, String), String> {
     Ok((path, name.to_string()))
 }
 
+/// The subtitles the pipeline wrote for a finished render. They live beside
+/// the dubbed file and carry the same name with an `.srt` extension.
+pub fn subtitles(id: &str, item_id: &str) -> Result<(PathBuf, String), String> {
+    let batch = read(id)?;
+    let item = batch
+        .items
+        .iter()
+        .find(|item| item.id == item_id)
+        .ok_or_else(|| "this render is not in the batch".to_string())?;
+    if item.state != DONE {
+        return Err("this render is not finished".to_string());
+    }
+    let name = item
+        .srt
+        .as_deref()
+        .ok_or_else(|| "this render has no subtitles".to_string())?;
+    let path = relative(&directory(id)?, name)?;
+    if !path.is_file() {
+        return Err("the subtitles are missing".to_string());
+    }
+    Ok((path, name.to_string()))
+}
+
 fn run(id: &str) {
     let mut batch = match read(id) {
         Ok(batch) => batch,

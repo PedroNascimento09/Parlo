@@ -68,9 +68,7 @@ fn locate(relative: &Path, exe: Option<&Path>) -> Option<PathBuf> {
         dir.join("parlo_cascade").is_dir() && dir.join("scripts").join("setup_models.py").is_file()
     };
     if usable(relative) {
-        return Some(fs::canonicalize(relative).unwrap_or_else(|_| {
-            std::path::absolute(relative).unwrap_or_else(|_| relative.to_path_buf())
-        }));
+        return Some(std::path::absolute(relative).unwrap_or_else(|_| relative.to_path_buf()));
     }
     for ancestor in exe?.ancestors().skip(1) {
         let candidate = ancestor.join(relative);
@@ -165,29 +163,37 @@ pub fn status() -> Vec<Model> {
     crate::registry::MODELS
         .iter()
         .map(|spec| {
-            let (installed, bytes) = match spec.source {
-                crate::registry::Source::Parakeet => size(&root.join("parakeet"), PARAKEET_FILES),
-                crate::registry::Source::Whisper(size) => {
-                    match whisper_cache().and_then(|cache| whisper_installed(&cache, size)) {
-                        Some(bytes) => (true, bytes),
-                        None => (false, 0),
+            let private =
+                crate::registry::engine_of(spec.id).is_some_and(|engine| engine.tune.is_some());
+            let (installed, bytes) = if private {
+                (false, 0)
+            } else {
+                match spec.source {
+                    crate::registry::Source::Parakeet => {
+                        size(&root.join("parakeet"), PARAKEET_FILES)
                     }
+                    crate::registry::Source::Whisper(size) => {
+                        match whisper_cache().and_then(|cache| whisper_installed(&cache, size)) {
+                            Some(bytes) => (true, bytes),
+                            None => (false, 0),
+                        }
+                    }
+                    crate::registry::Source::Stream(name) => {
+                        stream_size(&root.join("stream").join(name))
+                    }
+                    crate::registry::Source::Voice(file) => voice_size(&root, file),
+                    crate::registry::Source::Preset(file, _) => {
+                        let (installed, _) = voice_size(&root, file);
+                        (installed, 0)
+                    }
+                    crate::registry::Source::Translation(source, target) => {
+                        translation_size(&root, source, target)
+                    }
+                    crate::registry::Source::Speaker(file) => size(&root, &[file]),
+                    // A built in voice is code in this binary: it needs no file, so
+                    // it is installed on every machine that has the build.
+                    crate::registry::Source::Builtin => (true, 0),
                 }
-                crate::registry::Source::Stream(name) => {
-                    stream_size(&root.join("stream").join(name))
-                }
-                crate::registry::Source::Voice(file) => voice_size(&root, file),
-                crate::registry::Source::Preset(file, _) => {
-                    let (installed, _) = voice_size(&root, file);
-                    (installed, 0)
-                }
-                crate::registry::Source::Translation(source, target) => {
-                    translation_size(&root, source, target)
-                }
-                crate::registry::Source::Speaker(file) => size(&root, &[file]),
-                // A built in voice is code in this binary: it needs no file, so
-                // it is installed on every machine that has the build.
-                crate::registry::Source::Builtin => (true, 0),
             };
             Model {
                 id: spec.id,
@@ -340,6 +346,7 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "voice-de" => "the German voice for read aloud",
         "voice-fr" => "the French voice for read aloud",
         "voice-chatterbox-en" => "the expressive English voice, off until its switch is on",
+        "voice-parlo-v1" => "the Parlo v1 voice, whose checkpoint is private",
         "voice-xtts-multi" => "the many language voice for cloning, off until its switch is on",
         "voice-es" => "the Spanish voice for read aloud",
         "voice-it" => "the Italian voice for read aloud",
@@ -363,7 +370,7 @@ fn quality_for(model: &Model) -> &'static str {
             "numbers and negations 1.000, clocks and names 0.980 on this project's gate corpus"
         }
         "voice-kokoro-en" => {
-            "0.47 of real time for a 2.67 s English sentence here, Windows 11, 12 cores, no GPU"
+            "word error 0.000 in English and 0.026 in Spanish, 1.3 times real time at the slowest sentence here, Windows 11, 12 cores, no GPU"
         }
         "voice-sherpa-pt" | "voice-sherpa-en" => {
             "0.29 real time in Portuguese and 0.22 in English here, Windows 11, two threads, no GPU"
@@ -501,6 +508,15 @@ pub fn as_json(models: &[Model], lifecycle: &Lifecycle, pair: &str, working: boo
                 "licence": crate::registry::model(model.id).map(|spec| spec.licence).unwrap_or_default(),
                 "reason": reason_for(model, &described),
                 "engine": crate::registry::engine_of(model.id).map(|engine| engine.id),
+                "tune": crate::registry::engine_of(model.id)
+                    .and_then(|engine| engine.tune)
+                    .map(|tune| {
+                        serde_json::json!({
+                            "base": tune.base,
+                            "version": tune.version,
+                            "licence": tune.licence,
+                        })
+                    }),
                 "quality": quality_for(model),
                 "previous": has_previous(model.id),
             })

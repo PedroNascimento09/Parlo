@@ -512,7 +512,7 @@ fn an_agent_uses_mcp_over_http() {
             .as_array()
             .unwrap()
             .len(),
-        15
+        16
     );
 
     stop.store(false, Ordering::Relaxed);

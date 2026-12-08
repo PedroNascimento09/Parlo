@@ -18,9 +18,9 @@ mod island;
 mod presence;
 
 const READY_TIMEOUT: Duration = Duration::from_secs(240);
-const ISLAND_WIDTH: f64 = 640.0;
-const ISLAND_HEIGHT: f64 = 132.0;
-const ISLAND_MARGIN: f64 = 64.0;
+const ISLAND_WIDTH: f64 = 256.0;
+const ISLAND_HEIGHT: f64 = 60.0;
+const ISLAND_MARGIN: f64 = 24.0;
 const MEETING_WIDTH: f64 = 400.0;
 const MEETING_MARGIN: f64 = 24.0;
 
@@ -51,6 +51,11 @@ fn main() {
             std::thread::spawn(move || serve(handle, window));
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![
+            retry_engine,
+            open_meeting_pad,
+            read_meeting
+        ])
         .build(tauri::generate_context!())
         .expect("cannot build the window");
 
@@ -350,7 +355,7 @@ fn place(window: &WebviewWindow) {
     let _ = window.set_size(base);
     let size = window.outer_size().unwrap_or(base);
     let margin = (ISLAND_MARGIN * scale) as i32;
-    let x = origin.x + (screen.width as i32 - size.width as i32) / 2;
+    let x = origin.x + screen.width as i32 - size.width as i32 - margin;
     let y = origin.y + screen.height as i32 - size.height as i32 - margin;
     let _ = window.set_position(PhysicalPosition::new(x.max(origin.x), y.max(origin.y)));
 }
@@ -451,7 +456,63 @@ fn replies(port: u16) -> bool {
     }
 }
 
+#[tauri::command]
+fn open_meeting_pad(app: tauri::AppHandle) {
+    meeting_toggle(&app);
+}
+
+#[tauri::command]
+fn read_meeting(app: tauri::AppHandle, id: String) {
+    let safe: String = id
+        .chars()
+        .filter(|character| {
+            character.is_ascii_alphanumeric() || *character == '-' || *character == '_'
+        })
+        .collect();
+    if safe.is_empty() {
+        return;
+    }
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.eval(format!("location.hash = '#/meetings/{safe}'"));
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+    if let Some(pad) = app.get_webview_window("meeting") {
+        let _ = pad.hide();
+    }
+}
+
+#[tauri::command]
+fn retry_engine(app: tauri::AppHandle) {
+    let Some(window) = app.get_webview_window("main") else {
+        return;
+    };
+    let _ = window.set_min_size(Some(tauri::Size::Logical(tauri::LogicalSize::new(
+        900.0, 620.0,
+    ))));
+    let _ = window.set_size(tauri::Size::Logical(tauri::LogicalSize::new(1180.0, 820.0)));
+    let _ = window.center();
+    let handle = app.clone();
+    std::thread::spawn(move || serve(handle, window));
+}
+
 fn fail(window: &WebviewWindow) {
+    let _ = window.set_min_size(Some(tauri::Size::Logical(tauri::LogicalSize::new(
+        420.0, 260.0,
+    ))));
+    let _ = window.set_size(tauri::Size::Logical(tauri::LogicalSize::new(420.0, 260.0)));
+    let _ = window.center();
+    let local = if cfg!(windows) {
+        "http://tauri.localhost/failed.html"
+    } else {
+        "tauri://localhost/failed.html"
+    };
+    if let Ok(url) = Url::parse(local) {
+        if window.navigate(url).is_ok() {
+            return;
+        }
+    }
     let Ok(mut url) = window.url() else {
         return;
     };

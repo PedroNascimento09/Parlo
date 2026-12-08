@@ -1,6 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 pub use parlo_core::settings::{data_root, load, path, save};
 
+/// Hands the Hugging Face token from the settings to an engine that may have to
+/// fetch gated weights, and leaves a run without a token untouched.
+pub fn apply_huggingface(command: &mut std::process::Command) {
+    let config = load();
+    let token = config.hf_token.trim();
+    if token.is_empty() {
+        return;
+    }
+    command
+        .env("HF_TOKEN", token)
+        .env("HUGGING_FACE_HUB_TOKEN", token);
+}
+
 #[cfg(test)]
 pub use parlo_core::settings::Config;
 
@@ -213,6 +226,7 @@ mod tests {
             remote_url: String::new(),
             remote_token: String::new(),
             remote_ca: String::new(),
+            hf_token: String::new(),
             locale: "en".to_string(),
             device: Some(2),
             compute: "auto".to_string(),

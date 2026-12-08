@@ -2,7 +2,7 @@
 use parlo_core::settings;
 #[cfg(windows)]
 use parlo_core::shortcut::Shortcut;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Manager, Url};
 
 pub const ISLAND: &str = "island";
 
@@ -10,6 +10,31 @@ pub fn show(handle: &AppHandle) {
     let Some(window) = handle.get_webview_window(ISLAND) else {
         return;
     };
+    let loaded = window
+        .url()
+        .map(|url| url.path() == "/island")
+        .unwrap_or(false);
+    if !loaded {
+        let address = handle
+            .try_state::<crate::Address>()
+            .and_then(|address| address.0.lock().ok().and_then(|slot| slot.clone()));
+        let Some((port, token)) = address else {
+            crate::note("the dictation island is waiting for the engine, so it stayed hidden");
+            return;
+        };
+        match Url::parse(&format!("http://127.0.0.1:{port}/island?t={token}")) {
+            Ok(url) => {
+                if let Err(error) = window.navigate(url) {
+                    crate::note(&format!("cannot open the dictation island: {error}"));
+                    return;
+                }
+            }
+            Err(error) => {
+                crate::note(&format!("cannot build the island address: {error}"));
+                return;
+            }
+        }
+    }
     if !window.is_visible().unwrap_or(false) {
         crate::place(&window);
         let _ = window.eval("window.parloResizeRecovery && window.parloResizeRecovery()");

@@ -359,3 +359,35 @@ fn an_empty_search_returns_the_recent_lines() {
     assert_eq!(search_at(&path, "", 10).len(), 1);
     tidy(&path);
 }
+
+#[test]
+fn a_project_keeps_only_its_own_dictations() {
+    let path = scratch("project");
+    let mut first = Entry::now("bom dia", "", "pt", "en", "Notepad", "dictate");
+    first.project = "Book".to_string();
+    append_to(&path, &first).unwrap();
+    let mut second = Entry::now("até logo", "", "pt", "en", "Notepad", "dictate");
+    second.project = "Podcast".to_string();
+    append_to(&path, &second).unwrap();
+    append_to(
+        &path,
+        &Entry::now("sem projecto", "", "pt", "en", "Notepad", "dictate"),
+    )
+    .unwrap();
+
+    let book: serde_json::Value =
+        serde_json::from_str(&project_json_at(&path, 10, "Book")).unwrap();
+    assert_eq!(book.as_array().unwrap().len(), 1);
+    assert_eq!(book[0]["text"], "bom dia");
+    assert_eq!(book[0]["project"], "Book");
+
+    let none: serde_json::Value =
+        serde_json::from_str(&project_json_at(&path, 10, "Missing")).unwrap();
+    assert!(none.as_array().unwrap().is_empty());
+
+    let search: serde_json::Value =
+        serde_json::from_str(&search_project_json_at(&path, "logo", 10, "Podcast")).unwrap();
+    assert_eq!(search.as_array().unwrap().len(), 1);
+    assert_eq!(search[0]["text"], "até logo");
+    tidy(&path);
+}

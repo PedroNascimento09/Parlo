@@ -184,6 +184,14 @@ const CORPUS: &[(&str, &[&str])] = &[
             "Ich möchte zwei Karten für das Konzert am Samstagabend.",
         ],
     ),
+    (
+        "it",
+        &[
+            "Buongiorno, questa frase serve a misurare la voce che la legge.",
+            "Il treno parte alle sette e mezza dalla stazione est.",
+            "Vorrei due biglietti per il concerto di sabato sera.",
+        ],
+    ),
 ];
 
 fn corpus(language: &str) -> Result<&'static [&'static str], String> {
@@ -273,6 +281,70 @@ fn engine_of(voice: &str) -> Result<&'static crate::registry::SynthSpec, String>
     ))
 }
 
+/// What the sentence's own audio says, before a recogniser hears it: how loud
+/// it gets, how much of it clips, how much is silence, and how much the energy
+/// moves between frames. A voice with clipped samples, long silences, or an
+/// energy that never moves is not yet a human being, whatever the word error
+/// rate says, and these four numbers say that without asking anyone to listen.
+#[derive(Debug, Clone, PartialEq)]
+struct Quality {
+    peak: f64,
+    clipped: f64,
+    silence: f64,
+    energy_std: f64,
+}
+
+fn quality(pcm: &[u8]) -> Quality {
+    let samples: Vec<f32> = pcm
+        .chunks_exact(2)
+        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32_768.0)
+        .collect();
+    if samples.is_empty() {
+        return Quality {
+            peak: 0.0,
+            clipped: 0.0,
+            silence: 1.0,
+            energy_std: 0.0,
+        };
+    }
+    let peak = samples
+        .iter()
+        .map(|sample| sample.abs())
+        .fold(0.0_f32, f32::max) as f64;
+    let count = samples.len() as f64;
+    let clipped = samples
+        .iter()
+        .filter(|sample| sample.abs() >= 0.999)
+        .count() as f64
+        / count;
+    let silence = samples.iter().filter(|sample| sample.abs() < 0.01).count() as f64 / count;
+    const FRAME: usize = 256;
+    let frames: Vec<f64> = samples
+        .chunks(FRAME)
+        .map(|frame| {
+            let sum: f32 = frame.iter().map(|sample| sample * sample).sum();
+            (sum / frame.len() as f32).sqrt() as f64
+        })
+        .collect();
+    let energy_std = if frames.is_empty() {
+        0.0
+    } else {
+        let mean = frames.iter().sum::<f64>() / frames.len() as f64;
+        let variance = frames
+            .iter()
+            .map(|frame| (frame - mean).powi(2))
+            .sum::<f64>()
+            / frames.len() as f64;
+        variance.sqrt()
+    };
+    Quality {
+        peak,
+        clipped,
+        silence,
+        energy_std,
+    }
+}
+
 /// One sentence met a machine twice: the synthesizer wrote it, the recogniser
 /// read it back, and the difference between what was asked and what was heard
 /// is the number a user can feel.
@@ -282,6 +354,7 @@ struct Sample {
     synth_s: f64,
     stt_s: f64,
     audio_s: f64,
+    quality: Quality,
 }
 
 fn listen(
@@ -354,12 +427,14 @@ fn live(
         println!("  {:>2}. {} Hz, {audio_s:.2} s", index + 1, rate);
         println!("      said  {sentence}");
         println!("      heard {heard}");
+        let measured = quality(&pcm);
         samples.push(Sample {
             reference: (*sentence).to_string(),
             hypothesis: heard,
             synth_s,
             stt_s,
             audio_s,
+            quality: measured,
         });
     }
 
@@ -405,6 +480,10 @@ fn run_json(
                 "synthesis_rtf": sample.synth_s / speech,
                 "recognition_s": sample.stt_s,
                 "recognition_rtf": sample.stt_s / speech,
+                "peak": sample.quality.peak,
+                "clipped_share": sample.quality.clipped,
+                "silence_share": sample.quality.silence,
+                "energy_std": sample.quality.energy_std,
             })
         })
         .collect();
@@ -558,10 +637,18 @@ fn report(run: &serde_json::Value) -> String {
         ));
         let mut worst_synth: f64 = 0.0;
         let mut worst_ear: f64 = 0.0;
+        let mut worst_peak: f64 = 0.0;
+        let mut worst_clipped: f64 = 0.0;
+        let mut worst_silence: f64 = 0.0;
+        let mut flat_energy: f64 = f64::INFINITY;
         for (index, entry) in entries.iter().enumerate() {
             let wer = entry["wer"].as_f64();
             let synthesis = entry["synthesis_rtf"].as_f64().unwrap_or(0.0);
             let recognition = entry["recognition_rtf"].as_f64().unwrap_or(0.0);
+            worst_peak = worst_peak.max(entry["peak"].as_f64().unwrap_or(0.0));
+            worst_clipped = worst_clipped.max(entry["clipped_share"].as_f64().unwrap_or(0.0));
+            worst_silence = worst_silence.max(entry["silence_share"].as_f64().unwrap_or(0.0));
+            flat_energy = flat_energy.min(entry["energy_std"].as_f64().unwrap_or(0.0));
             worst_synth = worst_synth.max(synthesis);
             worst_ear = worst_ear.max(recognition);
             out.push_str(&format!(
@@ -581,6 +668,9 @@ fn report(run: &serde_json::Value) -> String {
                 "  mean WER {mean:.3}; slowest sentence {worst_synth:.2}x to speak, {worst_ear:.2}x to hear (both are times real audio)\n"
             ));
         }
+        out.push_str(&format!(
+            "  voice quality worst peak {worst_peak:.3}, clipped {worst_clipped:.3}, silence {worst_silence:.3}; flattest energy movement {flat_energy:.4}\n"
+        ));
     }
     out
 }
@@ -639,6 +729,12 @@ mod tests {
 
     #[test]
     fn a_measured_run_keeps_every_number_the_report_prints() {
+        let flat = Quality {
+            peak: 0.5,
+            clipped: 0.0,
+            silence: 0.1,
+            energy_std: 0.02,
+        };
         let samples = vec![
             Sample {
                 reference: "Bom dia, esta frase serve".to_string(),
@@ -646,6 +742,7 @@ mod tests {
                 synth_s: 0.42,
                 stt_s: 0.21,
                 audio_s: 3.0,
+                quality: flat.clone(),
             },
             Sample {
                 reference: "O comboio parte as sete".to_string(),
@@ -653,6 +750,12 @@ mod tests {
                 synth_s: 0.6,
                 stt_s: 0.3,
                 audio_s: 3.0,
+                quality: Quality {
+                    peak: 0.9,
+                    clipped: 0.01,
+                    silence: 0.2,
+                    energy_std: 0.05,
+                },
             },
         ];
         let run = run_json("piper", "voice-br", "pt-br", "parakeet", &samples);
@@ -663,8 +766,47 @@ mod tests {
             "the times real audio of the slowest sentence: {printed}"
         );
         assert_eq!(run["measurements"].as_array().unwrap().len(), 2);
+        assert!(
+            printed.contains("voice quality worst peak 0.900"),
+            "{printed}"
+        );
+        assert!(printed.contains("clipped 0.010"), "{printed}");
+        assert!(
+            printed.contains("flattest energy movement 0.0200"),
+            "{printed}"
+        );
         let mean = run["mean_wer"].as_f64().unwrap();
         assert!((mean - 0.2).abs() < 1e-9, "mean {mean}");
+    }
+
+    fn pcm_of(samples: &[f32]) -> Vec<u8> {
+        samples
+            .iter()
+            .flat_map(|sample| {
+                let value = (sample * 32_768.0).clamp(-32_768.0, 32_767.0) as i16;
+                value.to_le_bytes()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn quality_reads_peak_silence_clipping_and_energy() {
+        assert_eq!(quality(&[]).silence, 1.0);
+        let quiet = pcm_of(&[0.0; 1_024]);
+        assert_eq!(quality(&quiet).silence, 1.0);
+        assert_eq!(quality(&quiet).peak, 0.0);
+        let loud = pcm_of(&[1.0; 1_024]);
+        assert_eq!(quality(&loud).clipped, 1.0);
+        assert!(quality(&loud).peak > 0.99);
+        let wave: Vec<f32> = (0..4_096)
+            .map(|index| {
+                let loud = if index < 2_048 { 0.5 } else { 0.05 };
+                (index as f32 * 0.05).sin() * loud
+            })
+            .collect();
+        let measured = quality(&pcm_of(&wave));
+        assert!(measured.energy_std > 0.01, "{measured:?}");
+        assert!(measured.silence < 0.5, "{measured:?}");
     }
 
     #[test]

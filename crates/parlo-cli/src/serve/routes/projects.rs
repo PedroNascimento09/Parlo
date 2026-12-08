@@ -67,10 +67,22 @@ fn handle(
             Ok(names) => respond_json(
                 stream,
                 "200 OK",
-                &serde_json::json!({ "projects": names }).to_string(),
+                &serde_json::json!({ "projects": names, "active": project::active() }).to_string(),
             )
             .map(|()| Flow::Serve),
             Err(error) => failure(stream, "500 Internal Server Error", &error),
+        };
+    }
+    if method == "POST" && path == "/projects/active" {
+        let name = text("name").unwrap_or_default();
+        return match project::set_active(&name) {
+            Ok(active) => respond_json(
+                stream,
+                "200 OK",
+                &serde_json::json!({ "active": active }).to_string(),
+            )
+            .map(|()| Flow::Serve),
+            Err(error) => failure(stream, "400 Bad Request", &error),
         };
     }
     if method == "POST" && path == "/projects" {

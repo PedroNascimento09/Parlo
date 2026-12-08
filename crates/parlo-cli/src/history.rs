@@ -36,6 +36,8 @@ pub struct Entry {
     pub seconds: f64,
     #[serde(default)]
     pub latency_ms: u64,
+    #[serde(default)]
+    pub project: String,
 }
 
 impl Entry {
@@ -55,6 +57,7 @@ impl Entry {
             favourite: false,
             seconds: 0.0,
             latency_ms: 0,
+            project: String::new(),
         }
     }
 }
@@ -329,11 +332,21 @@ pub fn search(query: &str, limit: usize) -> Vec<Entry> {
 }
 
 pub fn search_json(query: &str, limit: usize) -> String {
-    let entries: Vec<serde_json::Value> = search(query, limit)
-        .iter()
-        .filter_map(|entry| serde_json::from_str(&entry_json(entry)).ok())
-        .collect();
-    serde_json::json!(entries).to_string()
+    entries_json(&search(query, limit))
+}
+
+pub fn search_project_json(query: &str, limit: usize, project: &str) -> String {
+    search_project_json_at(&path(), query, limit, project)
+}
+
+fn search_project_json_at(path: &Path, query: &str, limit: usize, project: &str) -> String {
+    let wanted = fold(query);
+    let hits = if wanted.is_empty() {
+        recent_at(path, limit)
+    } else {
+        search_at(path, &wanted, limit)
+    };
+    entries_json(&in_project(hits, project))
 }
 
 pub fn restyle(id: &str, style: &str) -> Result<Entry, String> {
@@ -391,16 +404,37 @@ pub fn entry_json(entry: &Entry) -> String {
         "favourite": entry.favourite,
         "seconds": entry.seconds,
         "latency_ms": entry.latency_ms,
+        "project": entry.project,
     })
     .to_string()
 }
 
 pub fn as_json(limit: usize) -> String {
-    let entries: Vec<serde_json::Value> = recent(limit)
+    entries_json(&recent(limit))
+}
+
+fn entries_json(entries: &[Entry]) -> String {
+    let values: Vec<serde_json::Value> = entries
         .iter()
         .filter_map(|entry| serde_json::from_str(&entry_json(entry)).ok())
         .collect();
-    serde_json::json!(entries).to_string()
+    serde_json::json!(values).to_string()
+}
+
+pub fn project_json(limit: usize, project: &str) -> String {
+    project_json_at(&path(), limit, project)
+}
+
+fn project_json_at(path: &Path, limit: usize, project: &str) -> String {
+    entries_json(&in_project(recent_at(path, limit), project))
+}
+
+fn in_project(entries: Vec<Entry>, project: &str) -> Vec<Entry> {
+    let wanted = project.trim();
+    entries
+        .into_iter()
+        .filter(|entry| entry.project == wanted)
+        .collect()
 }
 
 fn new_id() -> String {

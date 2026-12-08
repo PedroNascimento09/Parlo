@@ -57,6 +57,10 @@ pub struct Config {
     pub remote_url: String,
     pub remote_token: String,
     pub remote_ca: String,
+    /// A Hugging Face read token, handed to the engines so gated weights can
+    /// download; empty means the engines run without a token.
+    #[serde(default)]
+    pub hf_token: String,
     pub locale: String,
     pub device: Option<usize>,
     pub compute: String,
@@ -275,6 +279,7 @@ impl Default for Config {
             remote_url: String::new(),
             remote_token: String::new(),
             remote_ca: String::new(),
+            hf_token: String::new(),
             locale: "en".to_string(),
             device: None,
             compute: "auto".to_string(),

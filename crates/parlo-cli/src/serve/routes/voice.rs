@@ -550,6 +550,9 @@ fn handle(
                     "id": engine.id,
                     "name": engine.name,
                     "licence": engine.licence,
+                    "terms": engine.terms,
+                    "licence_text": crate::licence::licence_text(engine),
+                    "notice": crate::licence::notice(engine),
                     "commercial": engine.commercial,
                     "on": crate::registry::enabled(engine),
                 })
@@ -745,6 +748,9 @@ fn handle(
                     "id": engine.id,
                     "name": engine.name,
                     "licence": engine.licence,
+                    "terms": engine.terms,
+                    "licence_text": crate::licence::licence_text(engine),
+                    "notice": crate::licence::notice(engine),
                     "commercial": engine.commercial,
                     "languages": engine.languages(),
                     "installed": ready,
@@ -788,6 +794,7 @@ fn handle(
                     "engine": engine.id,
                     "accepted": receipt.is_some(),
                     "accepted_at": receipt.map(|receipt| receipt.accepted_at),
+                    "notice": crate::licence::notice(engine),
                 })
                 .to_string();
                 respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
@@ -1011,8 +1018,9 @@ fn handle(
                 stream,
                 "400 Bad Request",
                 &error_json(&format!(
-                    "{} is non commercial: read https://coqui.ai/cpml and send accept_noncommercial with the request",
-                    cloner.engine.name
+                    "{} is non commercial: read {} and send accept_noncommercial with the request",
+                    cloner.engine.name,
+                    crate::licence::licence_text(cloner.engine)
                 )),
             )
             .map(|()| Flow::Serve);
@@ -1063,7 +1071,7 @@ fn handle(
             licence: if cloner.engine.commercial {
                 None
             } else {
-                Some(crate::clone::CPML_NOTICE)
+                Some(crate::licence::licence_text(cloner.engine))
             },
         };
         let out = folder.join("clone.wav");

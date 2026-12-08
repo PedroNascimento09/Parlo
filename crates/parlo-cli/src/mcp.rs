@@ -190,6 +190,17 @@ pub fn tools() -> Value {
             "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
         },
         {
+            "name": "list_voices",
+            "description": "Every voice this computer offers, with its engine, language and whether it is installed. The HTTP route /v1/voices/{voice_id}/preview reads a sample sentence in any of them.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "language": { "type": "string", "description": "Two-letter language code to filter by, such as pt or en." },
+                },
+                "additionalProperties": false,
+            },
+        },
+        {
             "name": "meeting_decisions",
             "description": "The decisions found in one meeting, with the speaker, the time and the decision each one replaces.",
             "inputSchema": {
@@ -240,6 +251,7 @@ fn call(params: &Value) -> Value {
             Ok(text) => text,
             Err(error) => return failure(&error),
         },
+        "list_voices" => list_voices(&arguments),
         "meeting_decisions" => match render_meeting(&arguments, name, decisions_json) {
             Ok(text) => text,
             Err(error) => return failure(&error),
@@ -372,6 +384,45 @@ fn list_models() -> String {
         })
         .collect();
     json!(models).to_string()
+}
+
+fn list_voices(arguments: &Value) -> String {
+    let language = arguments
+        .get("language")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_ascii_lowercase();
+    let installed: std::collections::HashMap<&str, bool> = crate::models::status()
+        .into_iter()
+        .map(|model| (model.id, model.installed))
+        .collect();
+    let mut voices: Vec<Value> = Vec::new();
+    for engine in crate::registry::SYNTHESIS {
+        for id in engine.voices {
+            let Some(spec) = crate::registry::model(id) else {
+                continue;
+            };
+            if !language.is_empty()
+                && !spec
+                    .languages
+                    .iter()
+                    .any(|code| code.starts_with(&language))
+            {
+                continue;
+            }
+            voices.push(json!({
+                "id": id,
+                "name": spec.name,
+                "engine": engine.id,
+                "languages": spec.languages,
+                "licence": spec.licence,
+                "installed": installed.get(id).copied().unwrap_or(false),
+                "preview": format!("/v1/voices/{id}/preview"),
+            }));
+        }
+    }
+    json!(voices).to_string()
 }
 
 fn list_engines() -> String {
@@ -522,7 +573,7 @@ mod tests {
             .iter()
             .filter_map(|tool| tool["name"].as_str())
             .collect();
-        assert_eq!(tools.len(), 15);
+        assert_eq!(tools.len(), 16);
         for name in [
             "list_meetings",
             "ask_meetings",
@@ -539,6 +590,7 @@ mod tests {
             "bind_voice",
             "agent_voice",
             "list_voice_packs",
+            "list_voices",
         ] {
             assert!(names.contains(&name), "{name} is missing");
         }
@@ -559,6 +611,7 @@ mod tests {
             ("capabilities", json!({})),
             ("search_dictations", json!({ "query": "test" })),
             ("favourite_dictations", json!({ "limit": 5 })),
+            ("list_voices", json!({ "language": "pt" })),
         ];
         for (name, arguments) in calls {
             let reply = call_tool(name, arguments);
@@ -693,6 +746,6 @@ mod tests {
         let initialized: Value = serde_json::from_str(lines[0]).unwrap();
         assert_eq!(initialized["result"]["serverInfo"]["name"], "parlo");
         let listed: Value = serde_json::from_str(lines[1]).unwrap();
-        assert_eq!(listed["result"]["tools"].as_array().unwrap().len(), 15);
+        assert_eq!(listed["result"]["tools"].as_array().unwrap().len(), 16);
     }
 }

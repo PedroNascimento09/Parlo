@@ -53,6 +53,41 @@ pub fn default_folder() -> PathBuf {
     parlo_core::settings::data_root().join("projects")
 }
 
+/// The project new dictations are filed under, kept beside the settings.
+pub fn active_file() -> PathBuf {
+    parlo_core::settings::data_root().join("active_project")
+}
+
+pub fn active() -> String {
+    fs::read_to_string(active_file())
+        .map(|name| name.trim().to_string())
+        .unwrap_or_default()
+}
+
+pub fn set_active(name: &str) -> Result<String, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        match fs::remove_file(active_file()) {
+            Ok(()) => return Ok(String::new()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(String::new()),
+            Err(error) => {
+                return Err(format!("cannot clear the active project: {error}"));
+            }
+        }
+    }
+    let path = file_in(&folder(), name)?;
+    if !path.is_file() {
+        return Err(format!("there is no project named {name}"));
+    }
+    if let Some(parent) = active_file().parent() {
+        fs::create_dir_all(parent)
+            .map_err(|error| format!("cannot make {}: {error}", parent.display()))?;
+    }
+    fs::write(active_file(), name)
+        .map_err(|error| format!("cannot remember the active project: {error}"))?;
+    Ok(name.to_string())
+}
+
 pub fn folder() -> PathBuf {
     if let Ok(value) = std::env::var("PARLO_PROJECTS") {
         let trimmed = value.trim();

@@ -271,6 +271,47 @@ pub fn design_engine() -> Option<&'static crate::registry::SynthSpec> {
         .find(|engine| engine.design && crate::registry::enabled(engine))
 }
 
+const PREFERENCE: &[&str] = &["kokoro", "pocket", "sherpa", "piper"];
+
+pub fn best_for_language(language: &str) -> Option<Choice<'static>> {
+    let code = language.trim().split('-').next().unwrap_or("");
+    if code.is_empty() {
+        return None;
+    }
+    let status = crate::models::status();
+    for engine in preference(code) {
+        let Some(spec) = registry::engine(engine) else {
+            continue;
+        };
+        if !registry::enabled(spec) {
+            continue;
+        }
+        let Ok(choice) = for_language_in(registry::SYNTHESIS, spec.id, code) else {
+            continue;
+        };
+        let installed = status
+            .iter()
+            .any(|model| model.id == choice.model.id && model.installed);
+        // A built in voice is the build itself: there is no file on disk to
+        // find. It still needs the package that runs it, and the adapter says
+        // so when that package is missing rather than speaking silently.
+        let resident = matches!(choice.model.source, Source::Builtin) || path(&choice).is_file();
+        if installed && resident {
+            return Some(choice);
+        }
+    }
+    None
+}
+
+const EUROPEAN_PORTUGUESE_FIRST: &[&str] = &["piper", "pocket", "sherpa", "kokoro"];
+
+fn preference(language: &str) -> &'static [&'static str] {
+    if language == "pt" {
+        return EUROPEAN_PORTUGUESE_FIRST;
+    }
+    PREFERENCE
+}
+
 pub fn for_language(engine: &str, language: &str) -> Result<Choice<'static>, String> {
     switched_on(engine)?;
     for_language_in(registry::SYNTHESIS, engine, language)
@@ -366,6 +407,25 @@ fn offered(engine: &SynthSpec) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::{best_for_language, preference};
+
+    #[test]
+    fn the_voice_preference_puts_kokoro_first_and_the_european_voice_for_portuguese() {
+        assert_eq!(preference("en").first(), Some(&"kokoro"));
+        assert_eq!(preference("es").first(), Some(&"kokoro"));
+        assert_eq!(preference("pt").first(), Some(&"piper"));
+        assert_eq!(preference("pt")[1], "pocket");
+        assert_eq!(preference("de").first(), Some(&"kokoro"));
+        assert_eq!(preference("de")[1], "pocket");
+        assert_eq!(preference("nl")[1], "pocket");
+    }
+
+    #[test]
+    fn a_language_no_engine_speaks_has_no_best_voice() {
+        assert!(best_for_language("").is_none());
+        assert!(best_for_language("xx").is_none());
+    }
+
     use super::*;
 
     const FAKE: &[SynthSpec] = &[
@@ -373,6 +433,7 @@ mod tests {
             id: "one",
             name: "One",
             licence: "MIT",
+            terms: "",
             commercial: true,
             devices: &["cpu"],
             sidecar: "engines/tts-piper",
@@ -382,12 +443,14 @@ mod tests {
             emotion: false,
             design: false,
             speed: registry::Speed::Native,
+            tune: None,
             default: true,
         },
         SynthSpec {
             id: "two",
             name: "Two",
             licence: "MIT",
+            terms: "",
             commercial: true,
             devices: &["cpu"],
             sidecar: "engines/tts-piper",
@@ -397,6 +460,7 @@ mod tests {
             emotion: false,
             design: false,
             speed: registry::Speed::Native,
+            tune: None,
             default: false,
         },
     ];
@@ -525,6 +589,7 @@ mod tests {
             id,
             name: id,
             licence: "MIT",
+            terms: "",
             commercial,
             devices: &["cpu"],
             sidecar: "engines/tts-piper",
@@ -534,6 +599,7 @@ mod tests {
             emotion: false,
             design: false,
             speed: registry::Speed::Native,
+            tune: None,
             default: false,
         };
         let engines = [
@@ -558,9 +624,9 @@ mod tests {
 
     #[test]
     fn a_language_no_cloning_engine_reads_lists_what_cloning_reads() {
-        let refused = cloner_in(registry::SYNTHESIS, "sv").unwrap_err();
+        let refused = cloner_in(registry::SYNTHESIS, "cy").unwrap_err();
         assert!(refused.contains("no cloning engine"), "{refused}");
-        assert!(refused.contains("sv"), "{refused}");
+        assert!(refused.contains("cy"), "{refused}");
         assert!(
             refused.contains("pt") && refused.contains("en"),
             "{refused}"
@@ -683,6 +749,6 @@ mod tests {
     fn the_window_follows_the_engine_that_clones_the_language() {
         assert_eq!(window_for("en"), ("chatterbox", registry::RefWindow::Head));
         assert_eq!(window_for("pt-BR"), ("xtts", registry::RefWindow::Best));
-        assert_eq!(window_for("sv"), ("", registry::RefWindow::Best));
+        assert_eq!(window_for("cy"), ("", registry::RefWindow::Best));
     }
 }

@@ -18,10 +18,6 @@ pub struct Voice {
     pub speed: f32,
 }
 
-/// CPML asks that anyone who receives an output also receives the terms or
-/// their address, so the wave carries this and the sidecar repeats it.
-pub const CPML_NOTICE: &str = "CPML 1.0.0, non commercial, https://coqui.ai/cpml";
-
 pub fn voice_id(id: &str) -> String {
     format!("clone-{}", id.trim().to_lowercase())
 }
@@ -44,11 +40,11 @@ impl Voice {
         }
     }
 
-    pub fn licence(&self) -> Option<&'static str> {
+    pub fn licence(&self) -> Option<String> {
         if self.commercial {
             None
         } else {
-            Some(CPML_NOTICE)
+            crate::registry::engine(self.engine).map(crate::licence::licence_text)
         }
     }
 
@@ -69,6 +65,10 @@ impl Voice {
 impl narration::Engine for Voice {
     fn name(&self) -> &'static str {
         self.engine_name
+    }
+
+    fn licence(&self) -> Option<String> {
+        Voice::licence(self)
     }
 
     fn render(&self, request: &Request, out: &Path) -> Result<Rendered, String> {

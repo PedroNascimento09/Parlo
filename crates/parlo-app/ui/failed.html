@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parlo</title>
+    <link rel="stylesheet" href="failed.css" />
+  </head>
+  <body>
+    <main class="failed">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 8.5v7M9 5.5v13M13 7.5v9M17 10v4" />
+      </svg>
+      <h1>Parlo's engine is not answering.</h1>
+      <p>
+        The window is open, but the part that listens and writes did not start.
+        Nothing was recorded and nothing left this computer.
+      </p>
+      <div class="row">
+        <button id="retry" type="button" class="primary">Try again</button>
+        <button id="copy" type="button">Copy details</button>
+      </div>
+      <p class="note" id="note">The log is in this computer's temporary folder: parlo-app.log and parlo-engine.log.</p>
+    </main>
+    <script src="failed.js"></script>
+  </body>
+</html>

@@ -14,13 +14,28 @@ use parlo_core::settings::{Acceptance, Config};
 use crate::registry::{self, SynthSpec};
 
 /// The text a receipt pins. For a non commercial engine it carries the address
-/// the terms ask recipients of an output to receive.
+/// the terms it was logged under.
 pub fn licence_text(engine: &SynthSpec) -> String {
-    if engine.commercial {
-        engine.licence.to_string()
+    if !engine.commercial && !engine.terms.is_empty() {
+        format!("{}; {}", engine.licence, engine.terms)
     } else {
-        format!("{}; https://coqui.ai/cpml", engine.licence)
+        engine.licence.to_string()
     }
+}
+
+/// What the screen says before the terms are accepted. It names the user's own
+/// responsibility, and where the terms are narrower than non commercial it says
+/// that instead of folding every gate into one sentence.
+pub fn notice(engine: &SynthSpec) -> Option<&'static str> {
+    if engine.commercial {
+        return None;
+    }
+    Some(match engine.id {
+        "omnivoice" => "OmniVoice is CC-BY-NC-4.0: it may not be used for commercial purposes, and neither may the audio it generates. Accepting these terms lets you use it for your own non commercial work; it does not make commercial use allowed. You are responsible for how you use it, not the maintainer.",
+        "parlo-v1" => "Parlo v1 is a fine-tune of OmniVoice, so it inherits CC-BY-NC-4.0: neither the weights nor the audio they generate may be used for commercial purposes. The checkpoint is not published; the recipe is. Accepting these terms does not make a commercial use allowed, and you are responsible for how you use it, not the maintainer.",
+        "fish" => "Fish S2-Pro ships under a research licence, which is narrower than non commercial. Accepting it does not turn a commercial use into a research use, and it does not authorise professional or commercial use of the model or of the audio it generates. You are responsible for how you use it, not the maintainer.",
+        _ => "These weights are non commercial: neither the model nor the audio it generates may be used for commercial purposes. Accepting the terms does not change that, and you are responsible for how you use it, not the maintainer.",
+    })
 }
 
 pub fn accepted_in(config: &Config, engine: &SynthSpec) -> bool {
@@ -85,7 +100,7 @@ pub fn set_in(config: &mut Config, engine: &SynthSpec, on: bool) -> Result<(), S
         return Err(format!(
             "{} is non commercial, so its licence has to be accepted before it is switched on: read {} and run `parlo voice setup {} --accept-non-commercial`",
             engine.name,
-            "https://coqui.ai/cpml",
+            licence_text(engine),
             engine.id
         ));
     }
@@ -155,6 +170,10 @@ pub fn command(args: &[String]) -> Result<(), String> {
             let Some(spec) = registry::engine(engine.trim()) else {
                 return Err(format!("there is no {engine} speech engine in this build"));
             };
+            if let Some(text) = notice(spec) {
+                println!("{text}");
+                println!();
+            }
             match accept(spec)? {
                 Some(receipt) => {
                     println!("accepted {} for {} at {}.", licence_text(spec), spec.id, receipt.accepted_at);
@@ -245,6 +264,45 @@ mod tests {
         let config = Config::default();
         assert!(accepted_in(&config, engine("chatterbox")));
         assert!(accept(engine("chatterbox")).expect("no receipt").is_none());
+    }
+
+    #[test]
+    fn the_notice_names_the_users_own_responsibility_and_the_narrower_licence() {
+        let omnivoice = notice(engine("omnivoice")).expect("a gated engine has a notice");
+        assert!(omnivoice.contains("CC-BY-NC-4.0"), "{omnivoice}");
+        assert!(!omnivoice.contains("safe"), "{omnivoice}");
+        assert!(!omnivoice.contains("risk"), "{omnivoice}");
+        let fish = notice(engine("fish")).expect("a gated engine has a notice");
+        assert!(fish.contains("narrower than non commercial"), "{fish}");
+        assert!(fish.contains("research"), "{fish}");
+        assert!(!fish.contains("safe"), "{fish}");
+        for id in ["omnivoice", "parlo-v1", "fish", "xtts"] {
+            let text = notice(engine(id)).expect("a notice");
+            assert!(
+                text.contains("responsible") || text.contains("responsibility"),
+                "{id} does not say whose responsibility it is: {text}"
+            );
+        }
+        assert!(
+            notice(engine("qwen3")).is_none(),
+            "a commercial engine asks nothing"
+        );
+    }
+
+    #[test]
+    fn every_gated_engine_pins_its_own_terms() {
+        let omnivoice = licence_text(engine("omnivoice"));
+        assert!(
+            omnivoice.contains("https://huggingface.co/k2-fsa/OmniVoice"),
+            "{omnivoice}"
+        );
+        let fish = licence_text(engine("fish"));
+        assert!(
+            fish.contains("https://huggingface.co/fishaudio/s2-pro"),
+            "{fish}"
+        );
+        assert_ne!(omnivoice, fish);
+        assert!(licence_text(engine("qwen3")).contains("Apache-2.0"));
     }
 
     #[test]
