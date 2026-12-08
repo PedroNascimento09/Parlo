@@ -34,6 +34,22 @@ The single source of truth is [`catalog/models.json`](../catalog/models.json). T
 | Qwen3-ASR 0.6B | asr | Apache-2.0 | Verified, experimental in Parlo | Notices only |
 | Hibiki-Zero | tts | CC BY-NC-SA 4.0 | Verified, non commercial | Required, and never the default |
 
+## Commercial, non-commercial and research-only
+
+The catalogue records the licence of each artefact, and the registry goes further: it marks the engines that are non-commercial, because one of those is never a default and never installed without an acceptance.
+
+Two narrow licences deserve separate words. CC-BY-NC-4.0 leaves any use open while it is not primarily intended for commercial advantage or monetary compensation. The Fish Audio Research License is narrower: a use acceptable under CC-BY-NC can still sit outside it. The gate text and the receipt keep the difference instead of folding both into "non commercial", so the OmniVoice and the Fish words are not interchangeable.
+
+OmniVoice also carries a chain. Its tokenizer and a Meta Llama component arrive under their own terms, which makes the stack three licences deep, and the Llama licence adds its monthly active user threshold and attribution in derivatives on top of the non-commercial limit.
+
+While any non-commercial or research-only engine is part of the build, the project stays non-commercial: no paid support, no sponsorship sold against it, no advertising, and no release offered for money. Monetising means removing those engines from the build first and stopping the download of their weights. A person who needs the generated audio for paid work needs a licence from the rights holder; accepting the gate moves the responsibility for the use to them and does not make the use allowed.
+
+## Fine-tuning
+
+A fine-tune follows the licence of the weights it was trained from. Apache-2.0, MIT and CC-BY weights keep their terms, with attribution added for CC-BY. A fine-tune of a non-commercial or research-only model inherits the narrower terms, and the Llama components inside OmniVoice keep their conditions on top of that.
+
+The dataset decides more than the model does. Piper's voice cards name a dataset licence per voice, so a voice is only called commercial after that chain has been walked.
+
 ## The optional stem separator
 
 | Artefact | Kind | Licence | State | Attribution |
