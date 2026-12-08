@@ -210,25 +210,21 @@
 
   function voiceTabs(active) {
     var tabs = [
-      ["", "Installed"],
-      ["cloning", "Cloning"],
-      ["design", "Design"],
-      ["workbench", "Workbench"],
-      ["tools", "Tools"]
+      ["", "Installed", "box"],
+      ["cloning", "Cloning", "mic"],
+      ["design", "Design", "edit"],
+      ["workbench", "Workbench", "sliders"],
+      ["tools", "Tools", "star"]
     ];
     return (
-      '<nav class="tabs" aria-label="Voices">' +
+      '<nav class="tabs" id="voice-tabs" aria-label="Voices">' +
       tabs
         .map(function (tab) {
           var href = "#/voices" + (tab[0] ? "/" + tab[0] : "");
           return (
             '<a class="tab" href="' +
             href +
-            '"' +
-            (active === tab[0] ? ' aria-current="page"' : "") +
-            ">" +
-            esc(tab[1]) +
-            "</a>"
+            '" title="' + esc(tab[1]) + '" aria-selected="' + String(active === tab[0]) + '"><span class="tab-icon">' + icon(tab[2], 16) + "</span><span>" + esc(tab[1]) + "</span></a>"
           );
         })
         .join("") +

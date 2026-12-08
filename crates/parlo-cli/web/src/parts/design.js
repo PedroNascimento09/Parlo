@@ -1,6 +1,6 @@
 
   async function pageVoiceDesign() {
-    page.innerHTML = backTo("Voices", "#/voices") + header("Design", "Describe the voice you want and hear it say a line.") + skeleton(3);
+    page.innerHTML = header("Design", "Describe the voice you want and hear it say a line.") + skeleton(3);
     var design = await api("/voice/design").catch(function () {
       return { presets: [], engines: [], fallback: null };
     });
@@ -10,7 +10,6 @@
     });
 
     page.innerHTML =
-      backTo("Voices", "#/voices") +
       header("Design", "Describe the voice you want and hear it say a line.") +
       voiceTabs("design") +
       '<div class="panel" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">The brief</span></div>' +

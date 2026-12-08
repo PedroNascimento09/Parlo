@@ -25,7 +25,7 @@
 
   async function pageVoiceCloning() {
     page.innerHTML =
-      backTo("Voices", "#/voices") + header("Cloning", "A voice made from a few seconds of the person it belongs to.") + skeleton(4);
+      header("Cloning", "A voice made from a few seconds of the person it belongs to.") + skeleton(4);
     var answers = await Promise.all([
       api("/voice").catch(function () { return { profiles: [] }; }),
       api("/voices/engines").catch(function () { return { engines: [] }; }),
@@ -73,7 +73,6 @@
     }
 
     page.innerHTML =
-      backTo("Voices", "#/voices") +
       header("Cloning", "A voice made from a few seconds of the person it belongs to.", '<span class="counter">' + profiles.length + (profiles.length === 1 ? " voice" : " voices") + "</span>") +
       voiceTabs("cloning") +
       (draft.step > 1 ? '<div class="notice" style="margin-bottom:var(--s-4)"><span>Continue where you left off (step ' + draft.step + ' of 4).</span><button class="btn btn-sm" data-act="clone-reset" style="margin-inline-start:auto">Start over</button></div>' : "") +

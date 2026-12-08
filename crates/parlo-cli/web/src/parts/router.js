@@ -82,6 +82,9 @@ async function route() {
   if (here.id === "voices" && here.parts[1] && VOICE_PAGES[here.parts[1]]) {
     draw = VOICE_PAGES[here.parts[1]];
   }
+  page.classList.remove("page-enter");
+  void page.offsetWidth;
+  page.classList.add("page-enter");
   if (draw) {
     try {
       await draw(here);
@@ -98,7 +101,7 @@ async function route() {
 }
 
 function wrapSettingsBody() {
-  var tabs = page.querySelector(":scope > #settings-tabs");
+  var tabs = page.querySelector(":scope > :is(#settings-tabs, #voice-tabs)");
   if (!tabs || page.querySelector(":scope > .settings-body")) return;
   var body = document.createElement("div");
   body.className = "settings-body";

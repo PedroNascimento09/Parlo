@@ -1,5 +1,5 @@
   async function pageVoiceWorkbench() {
-    page.innerHTML = backTo("Voices", "#/voices") + header("Workbench", "Four voices, one sentence, and the numbers beside them.") + skeleton(3);
+    page.innerHTML = header("Workbench", "Four voices, one sentence, and the numbers beside them.") + skeleton(3);
     if (!state.catalogue) await loadBase();
     var voices = (state.catalogue && state.catalogue.voices) || [];
     var answers = await Promise.all([
@@ -17,7 +17,6 @@
     var labels = ["A", "B", "C", "D"];
 
     page.innerHTML =
-      backTo("Voices", "#/voices") +
       header(
         "Workbench",
         "Four voices, one sentence, and the numbers beside them.",
