@@ -49,12 +49,9 @@
     return block;
   }
 
-  function empty(title, line, action, scene) {
+  function empty(title, line, action) {
     return (
       '<div class="empty">' +
-      '<span class="empty-art">' +
-      spectrum(scene || "library", 56) +
-      "</span>" +
       '<p class="empty-title">' +
       esc(title) +
       "</p>" +

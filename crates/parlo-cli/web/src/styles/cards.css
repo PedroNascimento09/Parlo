@@ -75,6 +75,7 @@
 .home-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
   gap: var(--s-3);
   margin-top: var(--s-5);
 }
@@ -97,25 +98,14 @@
 
 .spectrum {
   --size: 40px;
-  position: relative;
+  --flat: #6d7f8f;
   display: inline-block;
   flex: 0 0 auto;
   inline-size: var(--size);
   block-size: var(--size);
-  border-radius: 30%;
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-
-.spectrum.flat {
-  --flat: #6d7f8f;
   border-radius: 50%;
   background: color-mix(in oklab, var(--flat) 22%, var(--surface));
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--flat) 30%, transparent);
-}
-
-.spectrum.flat::after {
-  display: none;
 }
 
 .home-copy {
