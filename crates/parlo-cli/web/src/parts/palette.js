@@ -214,6 +214,40 @@
     if (items[at]) items[at].scrollIntoView({ block: "nearest" });
   }
 
+  function paletteRecentKeys() {
+    try {
+      var stored = JSON.parse(localStorage.getItem("parlo.palette.recent") || "[]");
+      return Array.isArray(stored) ? stored : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function paletteRemember(item) {
+    if (!item || !item.href) return;
+    var keys = paletteRecentKeys().filter(function (key) {
+      return key !== item.href;
+    });
+    keys.unshift(item.href);
+    try {
+      localStorage.setItem("parlo.palette.recent", JSON.stringify(keys.slice(0, 4)));
+    } catch (error) {
+      return;
+    }
+  }
+
+  function paletteRecents(actions, places) {
+    var known = {};
+    actions.concat(places).forEach(function (item) {
+      if (item.href) known[item.href] = item;
+    });
+    return paletteRecentKeys()
+      .map(function (href) {
+        return known[href];
+      })
+      .filter(Boolean);
+  }
+
   function paletteMatches(item, wanted) {
     if (!wanted) return true;
     return (item.label + " " + (item.hint || "") + " " + (item.words || "")).toLowerCase().indexOf(wanted) !== -1;
@@ -229,7 +263,9 @@
     var places = NAV.concat(palettePlaces()).filter(function (item) {
       return paletteMatches(item, wanted);
     });
+    var recents = wanted ? [] : paletteRecents(actions, places);
     var sections = [
+      { label: "Recent", items: recents },
       { label: "Actions", items: actions },
       { label: "Go to", items: places }
     ].filter(function (section) {
@@ -291,6 +327,7 @@
       node.addEventListener("click", function () {
         var item = all[Number(node.dataset.index)];
         if (!item) return;
+        paletteRemember(item);
         if (item.run) {
           item.run();
           return;
