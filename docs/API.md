@@ -194,13 +194,19 @@ different voice.
 
 Audio tags sit inside `text` in square brackets and direct the words that
 follow them: `[whispering]`, `[shouting]`, `[excited]`, `[sad]`, `[calm]`,
-`[angry]`, `[laughing]`, `[slow]`, `[fast]`, `[pause]` and `[sigh]`, in 17
-language groups: English, Portuguese, Spanish, French, German, Italian,
+`[angry]`, `[laughing]`, `[slow]`, `[fast]`, `[pause]`, `[long pause]`,
+`[short pause]`, `[sigh]`, `[very slow]`, `[warm]`, `[bright]`, `[serious]`,
+`[playful]`, `[surprised]`, `[tender]`, `[confident]`, `[dramatic]`, `[tired]`
+and `[friendly]`, in 17 language groups: English, Portuguese, Spanish, French, German, Italian,
 Dutch, Swedish, Danish, Finnish, Polish, Czech, Turkish, Greek, Russian,
 Ukrainian, Romanian, Hungarian and Catalan (`[sussurrando]`, `[chuchotant]`,
 `[fluesternd]`, `[urlando]`, `[fluisterend]`, `[ψιθυριστά]`, `[шёпотом]` and so
-on). A tag is never spoken: it changes the pace, the level of expression or the
-volume of the words after it, and `[pause]` or `[sigh]` insert silence. Volume
+on). The new words also answer to their Portuguese names (`[pausa longa]`,
+`[pausa curta]`, `[muito devagar]`, `[calorosa]`, `[brilhante]`, `[séria]`,
+`[brincalhona]`, `[surpreendida]`, `[meiga]`, `[confiante]`, `[dramática]`,
+`[cansada]`, `[amigável]`). A tag is never spoken: it changes the pace, the
+level of expression, the volume or the colour of the words after it, and
+`[pause]`, `[long pause]`, `[short pause]` or `[sigh]` insert silence. Volume
 tags are `[louder]` (+6 dB), `[quieter]` (−6 dB), `[normal]` (back to the
 base level), `[mais alto]` and `[mais baixo]`; `[whispering]` also drops the
 volume by 10 dB and `[shouting]` raises it by 5 dB, so the delivery works on

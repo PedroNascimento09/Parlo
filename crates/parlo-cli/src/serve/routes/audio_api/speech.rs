@@ -264,8 +264,17 @@ pub(crate) fn speech(
                         opened = true;
                     }
                     streamed_rate = rate;
-                    wrote += pcm.len();
-                    crate::serve::http::stream_chunk(stream, pcm)
+                    let mut shaped;
+                    let audio = match segment.brightness {
+                        Some(amount) => {
+                            shaped = pcm.to_vec();
+                            crate::direction::shade(&mut shaped, rate, amount);
+                            shaped.as_slice()
+                        }
+                        None => pcm,
+                    };
+                    wrote += audio.len();
+                    crate::serve::http::stream_chunk(stream, audio)
                 },
             );
             if outcome.is_err() {

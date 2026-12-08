@@ -168,6 +168,9 @@ impl Session {
             if let Some(volume_db) = segment.volume_db {
                 scale_volume(&mut pcm, volume_db);
             }
+            if let Some(amount) = segment.brightness {
+                crate::direction::shade(&mut pcm, part_rate, amount);
+            }
             if rate == 0 {
                 rate = part_rate;
             } else if part_rate != rate {

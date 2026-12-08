@@ -82,7 +82,9 @@ takes them and none of them changes the speaker. The shelf splits the wave at
 is about -56 dBFS, and longer than 50 ms is a pause, and it takes the factor the
 words ask for, between 0.7 and 1.4. The words are a fixed list in
 `crates/parlo-cli/src/direction.rs`; a word outside it is refused and never
-ignored.
+ignored. A tag inside the text carries the same plan for the words after it:
+`[warm]`, `[bright]`, `[serious]` and `[playful]` set the shelf on that
+segment, and every engine takes it, streaming included.
 
 Limits, stated plainly:
 

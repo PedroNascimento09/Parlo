@@ -3,12 +3,39 @@ pub struct Segment {
     pub speed: Option<f32>,
     pub emotion: Option<f32>,
     pub volume_db: Option<f32>,
+    pub brightness: Option<f32>,
     pub pause_ms: u32,
 }
 
 const KNOWN: &[&str] = &[
     "a poc a poc",
     "acelerando",
+    "brilhante",
+    "brincalhona",
+    "cansada",
+    "calorosa",
+    "confiante",
+    "dramática",
+    "long pause",
+    "muito devagar",
+    "pausa curta",
+    "pausa longa",
+    "playful",
+    "serious",
+    "short pause",
+    "surpreendida",
+    "surprised",
+    "séria",
+    "tender",
+    "tired",
+    "very slow",
+    "warm",
+    "bright",
+    "confident",
+    "dramatic",
+    "friendly",
+    "meiga",
+    "amigável",
     "alegre",
     "alegria",
     "angry",
@@ -227,6 +254,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
     let mut speed = base_speed.unwrap_or(1.0).clamp(0.5, 2.0);
     let mut emotion = base_emotion;
     let mut volume_db = 0.0f32;
+    let mut brightness: Option<f32> = None;
     fn flush(
         words: &mut String,
         segments: &mut Vec<Segment>,
@@ -234,6 +262,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
         speed: f32,
         emotion: Option<f32>,
         volume_db: f32,
+        brightness: Option<f32>,
     ) {
         let text = words.trim().to_string();
         words.clear();
@@ -248,6 +277,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
             speed: pace,
             emotion,
             volume_db: (volume_db.abs() > 0.01).then_some(volume_db),
+            brightness,
             pause_ms: 0,
         });
     }
@@ -266,6 +296,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         speed,
                         emotion,
                         volume_db,
+                        brightness,
                     );
                     match tag.as_str() {
                         "whispering" | "whisper" | "sussurrando" | "sussurro" | "susurrando"
@@ -376,7 +407,24 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             speed: None,
                             emotion: None,
                             volume_db: None,
+                            brightness: None,
                             pause_ms: 400,
+                        }),
+                        "long pause" | "pausa longa" => segments.push(Segment {
+                            text: String::new(),
+                            speed: None,
+                            emotion: None,
+                            volume_db: None,
+                            brightness: None,
+                            pause_ms: 900,
+                        }),
+                        "short pause" | "pausa curta" => segments.push(Segment {
+                            text: String::new(),
+                            speed: None,
+                            emotion: None,
+                            volume_db: None,
+                            brightness: None,
+                            pause_ms: 200,
                         }),
                         "sigh"
                         | "suspiro"
@@ -399,8 +447,62 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             speed: None,
                             emotion: None,
                             volume_db: None,
+                            brightness: None,
                             pause_ms: 300,
                         }),
+                        "very slow" | "muito devagar" => {
+                            speed = (speed * 0.7).clamp(0.5, 2.0);
+                            brightness = Some(-0.1);
+                        }
+                        "warm" | "calorosa" => {
+                            brightness = Some(-0.35);
+                            emotion = Some(emotion.unwrap_or(0.9));
+                        }
+                        "bright" | "brilhante" => {
+                            brightness = Some(0.35);
+                            emotion = Some(emotion.unwrap_or(1.1));
+                        }
+                        "serious" | "séria" => {
+                            speed = (speed * 0.95).clamp(0.5, 2.0);
+                            brightness = Some(-0.15);
+                            emotion = Some(0.6);
+                        }
+                        "playful" | "brincalhona" => {
+                            speed = (speed * 1.05).clamp(0.5, 2.0);
+                            brightness = Some(0.2);
+                            emotion = Some(1.4);
+                        }
+                        "surprised" | "surpreendida" => {
+                            speed = (speed * 1.1).clamp(0.5, 2.0);
+                            brightness = Some(0.15);
+                            emotion = Some(1.5);
+                        }
+                        "tender" | "meiga" => {
+                            speed = (speed * 0.9).clamp(0.5, 2.0);
+                            brightness = Some(-0.3);
+                            emotion = Some(0.4);
+                            volume_db = -3.0;
+                        }
+                        "confident" | "confiante" => {
+                            speed = (speed * 0.95).clamp(0.5, 2.0);
+                            brightness = Some(0.1);
+                            emotion = Some(1.1);
+                        }
+                        "dramatic" | "dramática" => {
+                            speed = (speed * 0.85).clamp(0.5, 2.0);
+                            brightness = Some(-0.1);
+                            emotion = Some(1.4);
+                        }
+                        "tired" | "cansada" => {
+                            speed = (speed * 0.85).clamp(0.5, 2.0);
+                            brightness = Some(-0.2);
+                            emotion = Some(0.2);
+                            volume_db = -4.0;
+                        }
+                        "friendly" | "amigável" => {
+                            brightness = Some(0.1);
+                            emotion = Some(1.1);
+                        }
                         _ => {}
                     }
                     index += close + 1;
@@ -427,6 +529,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
         speed,
         emotion,
         volume_db,
+        brightness,
     );
     segments
 }
@@ -505,6 +608,24 @@ mod tests {
         let segments = parse("[whispering] Baixo. [shouting] Alto.", None, None);
         assert_eq!(segments[0].volume_db, Some(-10.0));
         assert_eq!(segments[1].volume_db, Some(5.0));
+    }
+
+    #[test]
+    fn tone_tags_carry_a_colour_and_a_level() {
+        let segments = parse("[warm] Bom dia. [playful] Olá.", None, None);
+        assert_eq!(segments.len(), 2);
+        assert_eq!(segments[0].brightness, Some(-0.35));
+        assert_eq!(segments[0].emotion, Some(0.9));
+        assert_eq!(segments[1].brightness, Some(0.2));
+        assert_eq!(segments[1].emotion, Some(1.4));
+    }
+
+    #[test]
+    fn pause_variants_have_their_own_length() {
+        let segments = parse("[short pause] Um. [long pause] Dois.", None, None);
+        assert_eq!(segments.len(), 4);
+        assert_eq!(segments[0].pause_ms, 200);
+        assert_eq!(segments[2].pause_ms, 900);
     }
 
     #[test]

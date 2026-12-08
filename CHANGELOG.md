@@ -11,6 +11,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   carries out: the pace and the level reach the engine as before, and the
   pauses between sentences plus a 320 Hz shelf are applied to the whole read,
   so a voice trained for none of these still reads slower, softer or brighter.
+- The Read page carries the five directions beside the voice and groups its
+tags: pauses (`[pause]`, `[long pause]`, `[short pause]`, `[sigh]`), volume,
+delivery (`[whispering]`, `[shouting]`, `[excited]`, `[calm]`, `[sad]`,
+`[angry]`, `[laughing]`), pace (`[very slow]`, `[slow]`, `[fast]`) and tone
+(`[warm]`, `[bright]`, `[serious]`, `[playful]`, `[surprised]`, `[tender]`,
+`[confident]`, `[dramatic]`, `[tired]`), with Portuguese names for the new
+tags and one example that shows them.
 - `parlo dub --clean-voice`, and a switch on the dubbing page, run DeepFilterNet
   over the source before it is recognised, so noise and music do not reach the
   recogniser. The written stems keep the audio as recorded, and a machine without

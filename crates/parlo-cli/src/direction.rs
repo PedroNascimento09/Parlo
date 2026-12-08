@@ -172,7 +172,7 @@ pub fn shape(pcm: Vec<u8>, rate: u32, plan: Plan) -> (Vec<u8>, u32) {
     (pace_pauses(&pcm, rate, plan.pause), rate)
 }
 
-fn shade(pcm: &mut [u8], rate: u32, amount: f32) {
+pub fn shade(pcm: &mut [u8], rate: u32, amount: f32) {
     if amount.abs() < 0.01 || rate == 0 || pcm.len() < 4 {
         return;
     }

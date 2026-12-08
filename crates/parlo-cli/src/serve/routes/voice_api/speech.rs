@@ -44,6 +44,7 @@ pub(crate) fn streamed(
                 &piece,
                 segment.speed,
                 segment.emotion,
+                segment.brightness,
                 content_type,
                 &mut opened,
                 &mut streamed_rate,
@@ -79,6 +80,7 @@ pub(crate) fn speak_piece(
     text: &str,
     speed: Option<f32>,
     emotion: Option<f32>,
+    brightness: Option<f32>,
     content_type: &str,
     opened: &mut bool,
     streamed_rate: &mut u32,
@@ -92,7 +94,16 @@ pub(crate) fn speak_piece(
             *opened = true;
         }
         *streamed_rate = rate;
-        crate::serve::http::stream_chunk(stream, pcm)
+        let mut shaped;
+        let audio = match brightness {
+            Some(amount) => {
+                shaped = pcm.to_vec();
+                crate::direction::shade(&mut shaped, rate, amount);
+                shaped.as_slice()
+            }
+            None => pcm,
+        };
+        crate::serve::http::stream_chunk(stream, audio)
     })
 }
 
