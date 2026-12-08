@@ -33,6 +33,11 @@ tags and one example that shows them.
 
 ### Changed
 
+- The Read page shows the chosen voice as a round portrait above a taller
+  picker, and the directions as sliders: tone from Warm to Bright, pacing from
+  Slow to Brisk, emotion from Soft to Strong, with character and context as two
+  choices beside each other. The tags sit in five labelled groups under the
+  text, and the old pace menu is gone because the pacing slider is the pace.
 - The window wears paper and ink: the rail keeps its labels, a bottom bar
   carries five destinations on a phone, and the home opens on a greeting, a lead
   card in ink with two beside it, then six tool cards with a tinted icon. Each

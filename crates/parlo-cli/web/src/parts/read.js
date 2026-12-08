@@ -1,29 +1,54 @@
-  var READ_TAG_GROUPS = [
-    ["Pauses", [["Pause", "[pause]"], ["Long pause", "[long pause]"], ["Short pause", "[short pause]"], ["Sigh", "[sigh]"]]],
-    ["Volume", [["Louder", "[louder]"], ["Quieter", "[quieter]"], ["Normal", "[normal]"]]],
-    ["Delivery", [["Whispering", "[whispering]"], ["Shouting", "[shouting]"], ["Excited", "[excited]"], ["Calm", "[calm]"], ["Sad", "[sad]"], ["Angry", "[angry]"], ["Laughing", "[laughing]"]]],
-    ["Pace", [["Very slow", "[very slow]"], ["Slow", "[slow]"], ["Fast", "[fast]"]]],
-    ["Tone", [["Warm", "[warm]"], ["Bright", "[bright]"], ["Serious", "[serious]"], ["Playful", "[playful]"], ["Surprised", "[surprised]"], ["Tender", "[tender]"], ["Confident", "[confident]"], ["Dramatic", "[dramatic]"], ["Tired", "[tired]"]]]
+  var READ_DIALS = [
+    ["tone", "Tone", "Warm", "Bright", ["warm", "neutral", "bright"]],
+    ["pacing", "Pacing", "Slow", "Brisk", ["slow", "steady", "brisk"]],
+    ["emotion", "Emotion", "Soft", "Strong", ["soft", "steady", "strong"]]
   ];
 
-  var READ_DIRECTION = [
-    ["tone", "Tone", ["neutral", "warm", "bright", "serious", "playful"]],
-    ["pacing", "Pacing", ["slow", "steady", "brisk"]],
-    ["emotion", "Emotion", ["soft", "steady", "strong"]],
+  var READ_CHOICES = [
     ["character", "Character", ["narrator", "announcer", "storyteller", "teacher", "friend"]],
     ["context", "Context", ["audiobook", "announcement", "tutorial", "conversation", "phone"]]
   ];
-
-  var READ_EXAMPLE =
-    "Bom dia. [short pause] Esta é a voz que lê para si, neste computador. [warm] Sem rede, sem conta, sem limites. [long pause] [excited] E sem pressa.";
 
   function readDirection() {
     return state.readDirection || {};
   }
 
-  function readDirectionFields() {
+  function readDials() {
     var chosen = readDirection();
-    return READ_DIRECTION.map(function (axis) {
+    return READ_DIALS.map(function (dial) {
+      var found = dial[4].indexOf(chosen[dial[0]]);
+      var step = found === -1 ? 1 : found;
+      var fill = step * 50;
+      return (
+        '<div class="read-dial"><div class="read-dial-head"><span class="field-label">' +
+        esc(dial[1]) +
+        '</span><span class="read-dial-value" id="read-' +
+        dial[0] +
+        '-value">' +
+        esc(dial[4][step]) +
+        "</span></div>" +
+        '<input class="mode-range" type="range" min="0" max="100" step="50" value="' +
+        fill +
+        '" id="read-' +
+        dial[0] +
+        '" data-read-axis="' +
+        dial[0] +
+        '" style="--fill:' +
+        fill +
+        '%" aria-label="' +
+        esc(dial[1] + ", " + dial[2] + " to " + dial[3]) +
+        '" /><div class="read-dial-ends"><span>' +
+        esc(dial[2]) +
+        "</span><span>" +
+        esc(dial[3]) +
+        "</span></div></div>"
+      );
+    }).join("");
+  }
+
+  function readCategoricalFields() {
+    var chosen = readDirection();
+    return READ_CHOICES.map(function (axis) {
       return (
         '<label class="field"><span class="field-label">' +
         esc(axis[1]) +
@@ -56,28 +81,6 @@
         return chosen[axis];
       })
       .join(" · ");
-  }
-
-  function readTags() {
-    return (
-      '<div class="read-tags">' +
-      READ_TAG_GROUPS.map(function (group) {
-        return (
-          '<div class="read-tag-group"><span class="field-label">' +
-          esc(group[0]) +
-          '</span><div class="chips">' +
-          group[1]
-            .map(function (tag) {
-              return '<button class="chip" data-act="read-tag" data-tag="' + esc(tag[1]) + '">' + esc(tag[0]) + "</button>";
-            })
-            .join("") +
-          "</div></div>"
-        );
-      }).join("") +
-      '<div class="read-tag-group"><span class="field-label">Example</span><div class="chips">' +
-      '<button class="chip" data-act="read-example">Try an example</button></div></div>' +
-      "</div>"
-    );
   }
 
   function readVoices() {
@@ -158,8 +161,6 @@
     var voices = readVoices();
     var voice = readVoice();
     var text = state.readText || "";
-    var speed = state.readSpeed || 1;
-    var effect = state.readEffect || "";
 
     page.innerHTML =
       header(
@@ -179,22 +180,19 @@
       readTags() +
       '<p class="field-hint">A tag is never spoken. It changes the words after it, and the engine keeps its own voice.</p>' +
       "</div>" +
-      '<div class="panel read-side" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">Voice</span><span class="counter">' +
+      '<div class="panel read-side" style="gap:var(--s-4)"><div class="panel-head"><span class="panel-title">Voice</span><span class="counter">' +
       voices.length +
       " installed</span></div>" +
-      '<label class="field read-voice-field"><span class="field-label">Reads with</span><select class="select" id="read-voice"' + (voices.length ? "" : " disabled") + ">" +
+      (voice ? '<div class="read-portrait">' + voiceOrb(voice.id, 104) + "</div>" : "") +
+      '<label class="field read-voice-field"><span class="field-label">Reads with</span><select class="select read-voice-select" id="read-voice"' + (voices.length ? "" : " disabled") + ">" +
       (voices.length ? readVoiceOptions(voices, voice) : "<option>No voice installed</option>") +
       "</select></label>" +
-      '<div class="read-direction"><span class="field-label">How it reads</span>' +
-      readDirectionFields() +
+      '<div class="read-dials">' +
+      readDials() +
       "</div>" +
-      '<label class="field"><span class="field-label">Pace</span><select class="select" id="read-speed">' +
-      [0.8, 0.9, 1, 1.1, 1.2, 1.4]
-        .map(function (value) {
-          return '<option value="' + value + '"' + (Math.abs(speed - value) < 0.01 ? " selected" : "") + ">" + value + "×</option>";
-        })
-        .join("") +
-      "</select></label>" +
+      '<div class="read-choices">' +
+      readCategoricalFields() +
+      "</div>" +
       '<button class="btn btn-primary btn-lg read-go" id="read-play" data-act="read-play"' + (voice ? "" : " disabled") + ">" +
       icon("play", 16) +
       "Read it</button>" +
@@ -225,9 +223,23 @@
     });
     document.getElementById("read-voice").addEventListener("change", function (event) {
       state.readVoice = event.target.value;
+      var portrait = document.querySelector(".read-portrait");
+      if (portrait) portrait.innerHTML = voiceOrb(event.target.value, 104);
     });
-    document.getElementById("read-speed").addEventListener("change", function (event) {
-      state.readSpeed = Number(event.target.value) || 1;
+    Array.prototype.slice.call(document.querySelectorAll("[data-read-axis]")).forEach(function (node) {
+      node.addEventListener("input", function (event) {
+        var axis = event.target.dataset.readAxis;
+        var dial = READ_DIALS.filter(function (item) {
+          return item[0] === axis;
+        })[0];
+        var step = Math.round(Number(event.target.value) / 50);
+        var chosen = Object.assign({}, readDirection());
+        chosen[axis] = dial[4][step];
+        state.readDirection = chosen;
+        event.target.style.setProperty("--fill", step * 50 + "%");
+        var label = document.getElementById("read-" + axis + "-value");
+        if (label) label.textContent = chosen[axis];
+      });
     });
     Array.prototype.slice.call(document.querySelectorAll("[data-read-direction]")).forEach(function (node) {
       node.addEventListener("change", function (event) {
@@ -277,8 +289,6 @@
     if (status) status.textContent = "Making the voice with " + voice.name + "…";
     try {
       var body = { input: text, voice: voice.id, response_format: "wav" };
-      var speed = state.readSpeed || 1;
-      if (Math.abs(speed - 1) > 0.01) body.speed = speed;
       var direction = readDirection();
       if (Object.keys(direction).length) body.direction = direction;
       var blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
@@ -289,11 +299,9 @@
       var meta = document.getElementById("read-result-meta");
       if (result) result.hidden = false;
       if (meta)
-        meta.textContent =
-          [voice.name]
-            .concat(Math.abs(speed - 1) > 0.01 ? [speed + "×"] : [])
-            .concat(readDirectionLabel() ? [readDirectionLabel()] : [])
-            .join(" · ");
+        meta.textContent = [voice.name]
+          .concat(readDirectionLabel() ? [readDirectionLabel()] : [])
+          .join(" · ");
       if (holder) renderStudioPlayer(holder, blob, 0, "parlo-read.wav");
       else await playBlob(blob, null);
       toast("Reading " + voice.name + ".");
@@ -317,8 +325,6 @@
       var blob = state.readBlob;
       if (!blob) {
         var body = { input: text, voice: voice.id, response_format: "wav" };
-        var speed = state.readSpeed || 1;
-        if (Math.abs(speed - 1) > 0.01) body.speed = speed;
         var direction = readDirection();
         if (Object.keys(direction).length) body.direction = direction;
         blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
