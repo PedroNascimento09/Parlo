@@ -1,31 +1,42 @@
   var HOME_FEATURES = [
-    ["Read aloud", "Hear any text in a voice installed here.", "#/read", "#e0663a", "read", "speaker"],
-    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "#8b5cf6", "clone", "mic"],
-    ["Translate", "The same sentence, in another language.", "#/translate", "#3b7dd8", "translate", "globe"]
+    ["Read aloud", "Hear any text in a voice installed here.", "#/read", "#c98a6b", "read", "speaker"],
+    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "#9c84c8", "clone", "mic"],
+    ["Translate", "The same sentence, in another language.", "#/translate", "#8ca9d1", "translate", "globe"]
+  ];
+
+  var HOME_ACTIONS = [
+    ["New dictation", "#/speak", "mic"],
+    ["Paste text", "#/read", "edit"],
+    ["Transcribe audio", "#/transcribe", "audio-file"],
+    ["Browse library", "#/library", "stack"]
   ];
 
   var HOME_TOOLS = [
-    ["Dubbing", "A video, spoken in your language.", "#/dubbing", "#1fb57f", "film"],
-    ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "#c79a2e", "book"],
-    ["Dialogue", "Two voices, taking turns.", "#/dialogue", "#d2517c", "swap"],
-    ["Meetings", "What was said in the room, written.", "#/meetings", "#3b7dd8", "people"],
-    ["Transcribe", "A recording, written down.", "#/transcribe", "#e0663a", "edit"],
-    ["Library", "Everything you have made here.", "#/library", "#8b5cf6", "stack"]
+    ["Dubbing", "A video, spoken in your language.", "#/dubbing", "#83a78d", "film"],
+    ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "#c9a86a", "book"],
+    ["Dialogue", "Two voices, taking turns.", "#/dialogue", "#c08a9b", "swap"],
+    ["Meetings", "What was said in the room, written.", "#/meetings", "#8ca9d1", "people"],
+    ["Transcribe", "A recording, written down.", "#/transcribe", "#c98a6b", "edit"],
+    ["Library", "Everything you have made here.", "#/library", "#9c84c8", "stack"]
   ];
 
   var FIGURES = {
     read:
-      '<rect class="tint" x="14" y="14" width="46" height="64" rx="3"/>' +
-      '<path d="M24 30h26M24 40h26M24 50h15"/>' +
-      '<path d="M68 38c5 4 5 10 0 14"/><path d="M75 30c9 8 9 22 0 30"/>',
+      '<circle class="soft" cx="48" cy="48" r="40"/>' +
+      '<rect class="fill" x="30" y="34" width="5" height="28" rx="2.5"/>' +
+      '<rect class="fill" x="41" y="24" width="5" height="48" rx="2.5"/>' +
+      '<rect class="fill" x="52" y="30" width="5" height="36" rx="2.5"/>' +
+      '<rect class="fill" x="63" y="40" width="5" height="16" rx="2.5"/>',
     clone:
-      '<circle class="tint" cx="38" cy="48" r="21"/>' +
-      '<circle cx="38" cy="48" r="21"/><circle cx="60" cy="48" r="21"/>',
+      '<circle class="soft" cx="38" cy="48" r="26"/>' +
+      '<circle class="fill" cx="38" cy="48" r="17"/>' +
+      '<circle cx="60" cy="48" r="17"/>' +
+      '<circle class="soft" cx="60" cy="48" r="26"/>',
     translate:
-      '<rect x="10" y="18" width="46" height="30" rx="8"/>' +
-      '<path d="M20 28h10M20 36h17"/>' +
-      '<rect class="tint" x="40" y="42" width="46" height="32" rx="8"/>' +
-      '<rect x="40" y="42" width="46" height="32" rx="8"/>'
+      '<rect class="fill" x="12" y="16" width="44" height="30" rx="9"/>' +
+      '<rect x="40" y="44" width="44" height="32" rx="9"/>' +
+      '<path d="M22 27h10M22 35h17"/>' +
+      '<path d="M52 56h9M52 64h14"/>'
   };
 
   function figure(name) {
@@ -67,13 +78,26 @@
       '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></div>' +
       "</div></header>";
 
+    var actions =
+      '<div class="home-actions">' +
+      HOME_ACTIONS.map(function (item) {
+        return (
+          '<a class="action" href="' +
+          item[1] +
+          '"><span class="action-icon">' +
+          icon(item[2], 16) +
+          "</span><span>" +
+          esc(item[0]) +
+          "</span></a>"
+        );
+      }).join("") +
+      "</div>";
+
     var features =
       '<p class="home-label">Start here</p><div class="home-first">' +
-      HOME_FEATURES.map(function (item, index) {
+      HOME_FEATURES.map(function (item) {
         return (
-          '<a class="feature' +
-          (index === 0 ? " feature-hero" : "") +
-          '" href="' +
+          '<a class="feature" href="' +
           item[2] +
           '" style="--g:' +
           item[3] +
@@ -158,7 +182,12 @@
         "</div></section>"
       : "";
 
-    page.innerHTML = welcome + features + tools + recentSection + continueSection;
+    var emptySection =
+      !older.length && !running.length
+        ? '<section class="section"><div class="home-empty"><span class="home-empty-title">Nothing here yet</span><span class="home-empty-note">Read a sentence aloud, or dictate one, and it will appear here.</span></div></section>'
+        : "";
+
+    page.innerHTML = welcome + actions + features + tools + recentSection + continueSection + emptySection;
   }
 
   document.addEventListener("keydown", function (event) {

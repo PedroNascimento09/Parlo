@@ -1,19 +1,19 @@
 :root {
-  --bg: #f6f1e6;
-  --rail: #f1ebde;
-  --surface: #fefbf3;
-  --surface-2: color-mix(in srgb, #000000 4%, #f6f1e6);
-  --surface-3: color-mix(in srgb, #000000 8%, #f6f1e6);
-  --ink: #1a1711;
-  --ink-2: #524d44;
-  --ink-3: #6f685b;
-  --line: #e6e0d5;
-  --line-2: #d8d0c2;
+  --bg: #f7f5f0;
+  --rail: #f1eee7;
+  --surface: #ffffff;
+  --surface-2: #fbf9f5;
+  --surface-3: #f1eee7;
+  --ink: #25241f;
+  --ink-2: #65615a;
+  --ink-3: #6e6a5f;
+  --line: #ebe8e1;
+  --line-2: #ddd8cc;
   --live: var(--listen);
   --warn: var(--ink);
   --danger: #b42318;
   --close: var(--ink);
-  --accent: #1a1711;
+  --accent: #25241f;
   --listen: #1fb57f; --listen-soft: color-mix(in oklab, var(--listen) 10%, var(--bg));
   --speak: #c2603a; --speak-soft: color-mix(in oklab, var(--speak) 10%, var(--bg));
   --veil: color-mix(in srgb, #000000 4%, transparent);
@@ -107,21 +107,21 @@ html[data-font="inter"] {--font-text: "Inter", "Segoe UI", system-ui, -apple-sys
 html[data-font="serif"] {--font-text: Georgia, "Times New Roman", serif; --font-display: Georgia, "Times New Roman", serif;}
 
 [data-theme="dark"] {
-  --bg: #131210;
-  --rail: #100f0d;
-  --surface: #1b1916;
-  --surface-2: color-mix(in srgb, #ffffff 5%, #131210);
-  --surface-3: color-mix(in srgb, #ffffff 9%, #131210);
-  --ink: #f4efe3;
+  --bg: #161411;
+  --rail: #12100e;
+  --surface: #201d19;
+  --surface-2: #26221c;
+  --surface-3: #2e2a24;
+  --ink: #f2eee4;
   --ink-2: #a9a296;
   --ink-3: #8a8376;
-  --line: #2b2823;
-  --line-2: #3a362f;
+  --line: #2c2823;
+  --line-2: #3b362e;
   --live: var(--listen);
   --warn: var(--ink);
   --danger: #ff6f61;
   --close: var(--ink);
-  --accent: #f4efe3;
+  --accent: #f2eee4;
   --listen: #35d39a; --listen-soft: color-mix(in oklab, var(--listen) 12%, var(--bg));
   --speak: #e8835a; --speak-soft: color-mix(in oklab, var(--speak) 12%, var(--bg));
   --veil: color-mix(in srgb, #ffffff 4%, transparent);
