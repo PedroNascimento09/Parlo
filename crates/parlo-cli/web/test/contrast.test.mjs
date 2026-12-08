@@ -47,5 +47,7 @@ for (const [theme, selector] of [
       const measured = ratio(colour(tokens, name), background);
       assert.ok(measured >= 4.5, `--${name} on --bg is ${measured.toFixed(2)}:1, under 4.5:1`);
     }
+    const primary = ratio(colour(tokens, "ink"), background);
+    assert.ok(primary >= 7, `--ink on --bg is ${primary.toFixed(2)}:1, under 7:1`);
   });
 }
