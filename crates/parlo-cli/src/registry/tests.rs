@@ -30,7 +30,7 @@ fn every_language_parlo_translates_to_has_a_voice() {
 fn every_voice_can_be_downloaded() {
     let catalogue = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../engines/cascade/scripts/setup_models.py"),
+            .join("../../engines/cascade/scripts/setup_data.py"),
     )
     .expect("the model setup script");
     for spec in MODELS.iter().filter(|spec| spec.kind == "voice") {
