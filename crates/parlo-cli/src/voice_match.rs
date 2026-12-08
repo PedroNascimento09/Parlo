@@ -13,6 +13,9 @@ const RATE: u32 = 16_000;
 const MIN_SECONDS: f64 = 1.0;
 
 pub fn score(reference: &[u8], cloned: &[u8]) -> Option<f64> {
+    if !speaker_model() {
+        return None;
+    }
     let left = speech(reference)?;
     let right = speech(cloned)?;
     let mut engine = crate::build_engine("cascade").ok()?;
@@ -20,6 +23,15 @@ pub fn score(reference: &[u8], cloned: &[u8]) -> Option<f64> {
     let _ = engine.finish();
     let (from_reference, from_clone) = measured?;
     crate::evaluation::cosine(&from_reference, &from_clone).ok()
+}
+
+fn speaker_model() -> bool {
+    let name = "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx";
+    crate::models::models_root().join(name).is_file()
+        || crate::models::cascade_dir()
+            .join("models")
+            .join(name)
+            .is_file()
 }
 
 fn speech(bytes: &[u8]) -> Option<Vec<u8>> {
