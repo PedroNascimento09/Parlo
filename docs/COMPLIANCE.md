@@ -23,14 +23,14 @@ Status legend: **verified** means the evidence exists in the repository; **pendi
 
 | Item | Requirement | Evidence | Status |
 |---|---|---|---|
-| Consent screens before creation | Explanation of cloning, storage, purpose, deletion | plan section 5.1 | verified as design, pending as code |
-| Consent before profile creation | Explicit declaration with purpose and scope | plan section 5.2 to 5.4 | pending: not implemented |
-| Declared origin | Own voice or authorised third-party voice, recorded per profile | plan section 5.2 | pending: not implemented |
+| Consent screens before creation | Explanation of cloning, storage, purpose, deletion | `docs/CLONING.md`, the Cloning tab | verified: the tab explains the sample, the storage and the deletion before a voice is added |
+| Consent before profile creation | Explicit declaration with purpose and scope | `crates/parlo-cli/src/voice.rs`, `POST /voice/consent` | verified: a third-party profile is refused without the permission, and the spoken permission stays beside the sample |
+| Declared origin | Own voice or authorised third-party voice, recorded per profile | `crates/parlo-cli/src/voice.rs` (`consent.origin`) | verified |
 | Contextual notices | Seven defined moments, no needless repetition | plan section 5.5 | pending: not implemented |
-| Revocation | Future use revoked and profile deleted with derived data | plan section 5.7 | pending: not implemented |
-| Consent record | Local, dated, tied to profile and notice version | plan section 5.2 | pending: not implemented |
-| Third-party voices | Authorisation required, deception forbidden | `ACCEPTABLE_USE.md`, plan section 25 | verified as policy, pending as UI |
-| Deletion | Sample, embeddings, prompts and caches removed together | plan section 5.4 | pending: not implemented |
+| Revocation | Future use revoked and profile deleted with derived data | `POST /voice/revoke`, `POST /voice/delete` | verified: a revoked profile is refused by name |
+| Consent record | Local, dated, tied to profile and notice version | `voice.rs`, `POST /voice/consent`, `POST /voice/consent/play` | verified: the date and the clip stay with the profile |
+| Third-party voices | Authorisation required, deception forbidden | `ACCEPTABLE_USE.md`, `docs/CLONING.md` | verified as policy and as a server refusal |
+| Deletion | Sample, embeddings, prompts and caches removed together | `POST /voice/delete`, `parlo voice forget` | verified: the profile and its recording go together |
 | Bundled voices | No third-party voice profiles shipped | repository contains none | verified |
 | Example audio in docs | Only synthetic or author's own | repository contains none | verified |
 
@@ -41,7 +41,7 @@ Status legend: **verified** means the evidence exists in the repository; **pendi
 | Local by default | No audio, transcript or profile leaves the device | `docs/PRIVACY.md` | verified |
 | Telemetry | None, with no opt-in path that collects by default | code and docs | verified |
 | Network calls | Only the release and catalogue check, carrying no content or identifiers | plan sections 37 and 46 | verified for updates, pending for catalogue client |
-| Retention | User-controlled, deletable per artefact | plan section 37 | pending: not implemented |
+| Retention | User-controlled, deletable per artefact | `GET/POST /retention`, Settings > Data | verified |
 | Voice representations | Treated as personal data; biometric qualification depends on purpose | plan section 38 | interpretation |
 | Training | No use of user audio for training | docs and code | verified |
 
@@ -51,11 +51,11 @@ Transparency duties apply from 2 August 2026. The project documents them and doe
 
 | Item | Who it applies to | What Parlo does | Status |
 |---|---|---|---|
-| Inform that output is synthetic | Provider | Interface labels synthesised speech | pending: no synthesis path shipped yet |
-| Machine-readable marking | Provider of generative systems | Metadata plan per export format | pending: format work not done |
+| Inform that output is synthetic | Provider | The interface labels a generated take, and the WAV carries the sentence in its metadata | verified for WAV; the compressed exports are not written yet |
+| Machine-readable marking | Provider of generative systems | `crates/parlo-cli/src/narration.rs` writes `synthetic narration; engine=…; voice=…; language=…` | verified for WAV, pending for MP3 and other containers |
 | Deepfake disclosure | Deployer who publishes the content | Warning and reminder at export | interpretation: exact form for each medium |
-| Watermarking | Provider, where technically available | Only when the engine offers it, verified, never simulated | pending: engine survey |
-| Provenance metadata | Provider of generative systems | Engine, version and date written into exported files | pending: format work |
+| Watermarking | Provider, where technically available | Only when the engine offers it, verified, never simulated | pending: Chatterbox ships a watermarker, and Parlo does not call it yet |
+| Provenance metadata | Provider of generative systems | Engine, voice, language and date written into the WAV | verified for WAV, pending for the compressed exports |
 | Limitations disclosure | Provider | Documented per mode and language | verified |
 
 ## 5. Distribution
