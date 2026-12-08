@@ -43,6 +43,11 @@ Weights and voices keep their own licences, which never follow the licence of th
 | Piper voices | MIT, as declared by `rhasspy/piper-voices` | Verified |
 | OPUS-MT packages (`translate-pt_en-1_9`, `translate-en_pt-1_9`) | CC-BY-4.0, as the package declares | Verified, attribution required |
 | Qwen3-ASR 0.6B | Apache-2.0 | Verified, experimental |
+| Qwen3-TTS 0.6B Base and CustomVoice presets | Apache-2.0 | Verified |
+| VoxCPM2 and CosyVoice 2 Instruct | Apache-2.0 | Documented |
+| OmniVoice | Apache-2.0 code, CC-BY-NC weights | Documented, non commercial, never the default |
+| Parlo v1 | CC-BY-NC-4.0, inherited from OmniVoice | Private fine-tune, not distributed |
+| Fish S2-Pro | Fish Audio Research and Non-Commercial License | Documented, research only, never the default |
 | Hibiki-Zero | CC BY-NC-SA 4.0 | Verified, non commercial, never the default |
 
 Details per artefact and the rules the code follows: [MODEL_LICENSES.md](MODEL_LICENSES.md).

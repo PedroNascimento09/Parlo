@@ -33,20 +33,31 @@ The single source of truth is [`catalog/models.json`](../catalog/models.json). T
 | OPUS-MT `translate-pt_en-1_9` and `translate-en_pt-1_9` | mt | CC-BY-4.0, as the package declares | Verified | Required: Jörg Tiedemann and Santhosh Thottingal, OPUS-MT, CC BY 4.0 |
 | Qwen3-ASR 0.6B | asr | Apache-2.0 | Verified, experimental in Parlo | Notices only |
 | Hibiki-Zero | tts | CC BY-NC-SA 4.0 | Verified, non commercial | Required, and never the default |
+| Parlo v1 | voice | CC-BY-NC-4.0, inherited from `k2-fsa/OmniVoice` | Private checkpoint, not distributed | Required: fine-tune of k2-fsa/OmniVoice, CC-BY-NC-4.0, changes made by Parlo |
+| OmniVoice | tts | Apache-2.0 code, CC-BY-NC weights | Documented, non commercial | Required: OmniVoice by k2-fsa; the audio tokenizer keeps its own licence |
+| Qwen3-TTS 0.6B Base and the CustomVoice presets | voice | Apache-2.0 | Verified | Notices only |
+| Fish S2-Pro | voice | Fish Audio Research and Non-Commercial License | Documented, research only | Required: Fish S2-Pro by Fish Audio, no commercial rights granted |
+| VoxCPM2 and CosyVoice 2 Instruct | tts | Apache-2.0 | Documented | Notices only |
 
 ## Commercial, non-commercial and research-only
 
 The catalogue records the licence of each artefact, and the registry goes further: it marks the engines that are non-commercial, because one of those is never a default and never installed without an acceptance.
 
-Two narrow licences deserve separate words. CC-BY-NC-4.0 leaves any use open while it is not primarily intended for commercial advantage or monetary compensation. The Fish Audio Research License is narrower: a use acceptable under CC-BY-NC can still sit outside it. The gate text and the receipt keep the difference instead of folding both into "non commercial", so the OmniVoice and the Fish words are not interchangeable.
+Three tiers deserve separate words, because folding them into "non commercial" hides what each one allows.
 
-OmniVoice also carries a chain. Its tokenizer and a Meta Llama component arrive under their own terms, which makes the stack three licences deep, and the Llama licence adds its monthly active user threshold and attribution in derivatives on top of the non-commercial limit.
+- **Apache-2.0 and MIT** keep every use open, commercial included, and ask for the notices. Qwen3-TTS, VoxCPM2 and CosyVoice 2 are here: the audio they generate may be sold, and the voice inside it is still a separate question.
+- **CC-BY-NC** leaves any use open while it is not primarily intended for commercial advantage or monetary compensation, and asks for attribution. OmniVoice is here.
+- **The Fish Audio Research and Non-Commercial License** is narrower than CC-BY-NC. It is non-exclusive, non-transferable, non-sublicensable, revocable and royalty-free, it covers research and other non-commercial use, and any commercial use needs a separate written agreement with Fish Audio. A use a person reads as acceptable under CC-BY-NC can still sit outside it, so the OmniVoice and the Fish words are not interchangeable and the gate shows them as they are.
+
+OmniVoice carries a chain behind its one weight file. The code is Apache-2.0, the pre-trained model is CC-BY-NC because of its training data, the base language model is Qwen3-0.6B under Apache-2.0, and the audio tokenizer ships its own `LICENSE` inside the repository, the Boson Higgs Audio 2 Community License, which carries Meta Llama 3 terms on top. The card states CC-BY-NC without a version; the catalogue records 4.0 because that is the version the licence field names, and a use that depends on the difference reads the pinned card first. The stack is therefore three licences deep, and the narrowest of them decides what the output may be used for.
 
 While any non-commercial or research-only engine is part of the build, the project stays non-commercial: no paid support, no sponsorship sold against it, no advertising, and no release offered for money. Monetising means removing those engines from the build first and stopping the download of their weights. A person who needs the generated audio for paid work needs a licence from the rights holder; accepting the gate moves the responsibility for the use to them and does not make the use allowed.
 
 ## Fine-tuning
 
-A fine-tune follows the licence of the weights it was trained from. Apache-2.0, MIT and CC-BY weights keep their terms, with attribution added for CC-BY. A fine-tune of a non-commercial or research-only model inherits the narrower terms, and the Llama components inside OmniVoice keep their conditions on top of that.
+A fine-tune follows the licence of the weights it was trained from. Apache-2.0, MIT and CC-BY weights keep their terms, with attribution added for CC-BY. A fine-tune of a non-commercial or research-only model inherits the narrower terms, and the tokenizer licence inside OmniVoice keeps its conditions on top of that.
+
+Parlo v1 is that case. It is a fine-tune of OmniVoice, so it inherits CC-BY-NC-4.0: the weights and the audio they generate stay non-commercial, and the attribution is "fine-tune of k2-fsa/OmniVoice, CC-BY-NC-4.0, changes made by Parlo". CC-BY-NC-4.0 has no share-alike clause, so publishing the weights is not required and Parlo keeps the checkpoint private while publishing the recipe in [`FINETUNE.md`](FINETUNE.md). Training clips must carry a compatible licence and a listed source; `engines/finetune/prepare.py` refuses a clip without both. The engine ships behind `PARLO_TTS_PARLO_V1=1` with no voice, so it is never selected by accident, and the project stays non-commercial while it is in the build.
 
 The dataset decides more than the model does. Piper's voice cards name a dataset licence per voice, so a voice is only called commercial after that chain has been walked.
 
@@ -74,6 +85,17 @@ Parlo does not ship the separator, does not list it in [`catalog/models.json`](.
 - The three voice rows added on 3 December 2026 (sherpa, Kokoro and
   Chatterbox) are `documented`, not `verified`: the catalogue says so, and
   each upstream card is read before one of them becomes a shipped default.
+- OmniVoice is `documented`: the code, the weights and the tokenizer are three
+  different terms, and the weight card states CC-BY-NC without a version. The
+  catalogue records 4.0; a redistribution of a derived checkpoint reads the
+  pinned card and `audio_tokenizer/LICENSE` first.
+- Fish S2-Pro is `documented`: the research licence is pinned by URL and can be
+  revised upstream, so it is read again before each release that offers the
+  engine.
+- Qwen3-TTS and the CustomVoice presets are `verified` as Apache-2.0 weights.
+  VoxCPM2 and CosyVoice 2 are `documented` until their cards are read against
+  the catalogue; both are Apache-2.0 on weights and runtime according to the
+  publishers.
 
 - CPML adds a notices duty to the non commercial limit: anyone who receives
   an output has to receive the terms or their address. A wave cloned with
