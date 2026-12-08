@@ -8,8 +8,8 @@
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.55;
-  color: #1d1710;
-  background: #f6f1e8;
+  color: #23221c;
+  background: #f6f4ef;
   min-height: 100vh;
   box-sizing: border-box;
 }
@@ -17,7 +17,7 @@
 svg {
   width: 96px;
   height: 34px;
-  fill: #b0441f;
+  fill: #4f6b52;
 }
 
 h1 {
@@ -30,7 +30,7 @@ h1 {
 
 p {
   margin: 0;
-  color: #5c5342;
+  color: #5d5a4e;
 }
 
 .row {
@@ -42,53 +42,53 @@ p {
 button {
   height: 36px;
   padding: 0 14px;
-  border: 1px solid #cdbf9f;
+  border: 1px solid #cdcab9;
   border-radius: 8px;
-  background: #fffdf8;
-  color: #1d1710;
+  background: #fcfbf8;
+  color: #23221c;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
 
 button.primary {
-  border-color: #b0441f;
-  background: #b0441f;
-  color: #fff7ea;
+  border-color: #4f6b52;
+  background: #4f6b52;
+  color: #f4f7f0;
 }
 
 button:focus-visible {
-  outline: 2px solid #b0441f;
+  outline: 2px solid #4f6b52;
   outline-offset: 2px;
 }
 
 .note {
   font-size: 12px;
-  color: #6f6450;
+  color: #74705f;
 }
 
 @media (prefers-color-scheme: dark) {
   .failed {
-    color: #f3ead9;
-    background: #171310;
+    color: #ecefe6;
+    background: #161815;
   }
   svg {
-    fill: #ea8a57;
+    fill: #a9c4a4;
   }
   p {
-    color: #c4b9a3;
+    color: #b9beb0;
   }
   button {
-    border-color: #4a3d29;
-    background: #241c14;
-    color: #f3ead9;
+    border-color: #454c42;
+    background: #1f221e;
+    color: #ecefe6;
   }
   button.primary {
-    border-color: #ea8a57;
-    background: #ea8a57;
-    color: #1d1710;
+    border-color: #a9c4a4;
+    background: #a9c4a4;
+    color: #23221c;
   }
   .note {
-    color: #a99d85;
+    color: #9aa08f;
   }
 }
