@@ -171,6 +171,24 @@ class StemsTest(unittest.TestCase):
         self.assertTrue(self.target.is_file())
 
 
+class CleanerTest(unittest.TestCase):
+    def test_without_the_cleaner_the_voice_is_read_as_recorded(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            with mock.patch.object(separation, "cleaner_available", return_value=False):
+                target, note = separation.isolate(
+                    FFMPEG or "ffmpeg", root / "a.wav", root / "out.wav", root, 1.0
+                )
+        self.assertIsNone(target)
+        self.assertIn("not installed", note)
+        self.assertIn("read as recorded", note)
+
+    def test_the_cleaner_is_not_found_without_its_binary(self):
+        with mock.patch.object(separation.shutil, "which", return_value=None):
+            with mock.patch.object(separation.sys, "executable", "/nonexistent/python"):
+                self.assertIsNone(separation.cleaner_binary())
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -581,6 +581,7 @@ def parser() -> argparse.ArgumentParser:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--srt", type=Path)
     parser.add_argument("--keep-background", action="store_true")
+    parser.add_argument("--clean-voice", action="store_true")
     parser.add_argument("--duck-floor", type=float, default=DUCKING_FLOOR)
     parser.add_argument("--cues", type=Path)
     parser.add_argument("--timing", default="natural")
@@ -657,6 +658,17 @@ def main() -> int:
         samples = read_wav(extracted)
         if samples.size == 0:
             raise SystemExit("the file has no audio to dub")
+        original = samples
+        voice_note = "The voice was read as recorded."
+        if args.clean_voice:
+            cleaned, voice_note = separation.isolate(
+                ffmpeg, args.source, work / "clean.wav", work, len(samples) / SAMPLE_RATE
+            )
+            if cleaned is not None:
+                heard = read_wav(cleaned)
+                if heard.size < samples.size:
+                    heard = np.pad(heard, (0, samples.size - heard.size))
+                samples = heard[: samples.size]
         lines_dir = args.lines_dir or work / "lines"
         lines_dir.mkdir(parents=True, exist_ok=True)
         track_path = args.track or work / "dub.wav"
@@ -749,7 +761,7 @@ def main() -> int:
         mux(ffmpeg, args.source, track_path, out, video)
         write_srt(srt, lines)
         write_wav(work / "voice.wav", voice)
-        write_wav(work / "original.wav", samples)
+        write_wav(work / "original.wav", original)
         write_wav(work / "mix.wav", track)
         written = exports.export_all(
             ffmpeg,
@@ -784,6 +796,7 @@ def main() -> int:
     print(f"  lines        {len(active)}")
     print(f"  exports      {len(written)}")
     print(f"  separation   {separation_mode}")
+    print(f"  voice        {voice_note}")
     failed = sum(1 for line in lines if line.failed)
     if failed:
         print(f"  failed       {failed} (retry them from the app)")

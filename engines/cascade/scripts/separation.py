@@ -3,6 +3,7 @@ import argparse
 import importlib.util
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -16,6 +17,7 @@ SAMPLE_RATE = 16_000
 SEPARATOR_RATE = 44_100
 MIN_SIDE_RMS = 0.004
 MODEL = "htdemucs"
+CLEANER = "DeepFilterNet3"
 TIMEOUT_FLOOR = 120
 TIMEOUT_PER_SECOND = 6
 TIMEOUT_CEILING = 1800
@@ -45,6 +47,21 @@ def center_side(stereo: np.ndarray) -> np.ndarray:
 
 def separator_available() -> bool:
     return importlib.util.find_spec("demucs") is not None
+
+
+def cleaner_available() -> bool:
+    if importlib.util.find_spec("df") is None:
+        return False
+    return cleaner_binary() is not None
+
+
+def cleaner_binary() -> str | None:
+    found = shutil.which("deepFilter")
+    if found:
+        return found
+    name = "deepFilter.exe" if os.name == "nt" else "deepFilter"
+    candidate = Path(sys.executable).with_name(name)
+    return str(candidate) if candidate.is_file() else None
 
 
 def timeout_for(seconds: float) -> int:
@@ -186,31 +203,73 @@ def split_stems(
     return True, f"The {MODEL} separator split the recording into voice and background."
 
 
+def isolate(
+    ffmpeg: str, source: Path, target: Path, work: Path, seconds: float
+) -> tuple[Path | None, str]:
+    """The voice on its own, with the music and the noise it sat in removed."""
+    binary = cleaner_binary()
+    if not cleaner_available() or binary is None:
+        return None, "DeepFilterNet is not installed, so the voice was read as recorded."
+    plain = work / "clean-source.wav"
+    failure = decode(ffmpeg, source, plain, 1, 48_000)
+    if failure:
+        return None, f"{failure}, so the voice was read as recorded."
+    limit = timeout_for(seconds)
+    try:
+        result = subprocess.run(
+            [binary, str(plain), "-o", str(work)],
+            capture_output=True,
+            text=True,
+            timeout=limit,
+        )
+    except subprocess.TimeoutExpired:
+        return None, f"DeepFilterNet took longer than {limit} s, so the voice was read as recorded."
+    except OSError as error:
+        return None, f"DeepFilterNet could not start: {error}, so the voice was read as recorded."
+    cleaned = work / f"{plain.stem}_{CLEANER}.wav"
+    if result.returncode != 0 or not cleaned.is_file():
+        detail = result.stderr.strip().splitlines()
+        reason = detail[-1][:DETAIL_LIMIT] if detail else f"status {result.returncode}"
+        return None, f"DeepFilterNet failed: {reason}, so the voice was read as recorded."
+    failure = decode(ffmpeg, cleaned, target, 1, SAMPLE_RATE)
+    if failure:
+        return None, f"{failure}, so the voice was read as recorded."
+    return target, f"{CLEANER} cleaned the voice before it was read."
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Split a recording into its voice and its background"
     )
     parser.add_argument("source", type=Path)
-    parser.add_argument("--vocals", type=Path, required=True)
-    parser.add_argument("--background", type=Path, required=True)
+    parser.add_argument("--vocals", type=Path)
+    parser.add_argument("--background", type=Path)
+    parser.add_argument("--clean", type=Path)
     parser.add_argument("--work", type=Path)
     parser.add_argument("--seconds", type=float, default=0.0)
     args = parser.parse_args()
 
     if not args.source.is_file():
         raise SystemExit(f"{args.source} does not exist")
-    if not separator_available():
-        raise SystemExit(
-            f"the {MODEL} separator is not installed; add the separation models with the setup"
-        )
     ffmpeg = shutil.which("ffmpeg")
     if ffmpeg is None:
         raise SystemExit("ffmpeg is not on the path")
-    args.vocals.parent.mkdir(parents=True, exist_ok=True)
-    args.background.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="parlo-stems-") as scratch:
         work = args.work or Path(scratch)
         work.mkdir(parents=True, exist_ok=True)
+        if args.clean is not None:
+            args.clean.parent.mkdir(parents=True, exist_ok=True)
+            cleaned, note = isolate(ffmpeg, args.source, args.clean, work, args.seconds)
+            print(json.dumps({"clean": str(args.clean), "note": note}))
+            return 0 if cleaned is not None else 1
+        if args.vocals is None or args.background is None:
+            raise SystemExit("splitting a recording needs --vocals and --background")
+        if not separator_available():
+            raise SystemExit(
+                f"the {MODEL} separator is not installed; add the separation models with the setup"
+            )
+        args.vocals.parent.mkdir(parents=True, exist_ok=True)
+        args.background.parent.mkdir(parents=True, exist_ok=True)
         ok, note = split_stems(
             ffmpeg, args.source, args.vocals, args.background, work, args.seconds
         )
