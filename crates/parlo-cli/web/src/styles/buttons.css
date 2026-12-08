@@ -1,4 +1,3 @@
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -95,8 +94,3 @@
   color: var(--ink);
   text-decoration-color: var(--ink-3);
 }
-
-/* pill primary buttons */
-button.primary, .btn-primary { border-radius: var(--r-full); padding: 10px 20px; background: var(--accent); color: var(--bg); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
-button.primary:hover, .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px -8px color-mix(in oklab, var(--accent) 45%, transparent); }
-button.primary:active, .btn-primary:active { transform: scale(0.98); }

@@ -97,40 +97,25 @@
 
 .spectrum {
   --size: 40px;
-  --h: 210;
+  position: relative;
   display: inline-block;
   flex: 0 0 auto;
   inline-size: var(--size);
   block-size: var(--size);
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 40%),
-    radial-gradient(circle at 72% 82%, hsl(var(--h) 55% 26% / 0.5), transparent 58%),
-    conic-gradient(
-      from 210deg,
-      hsl(var(--h) 56% 56%),
-      hsl(calc(var(--h) + 38) 60% 74%),
-      hsl(var(--h) 50% 42%),
-      hsl(var(--h) 56% 56%)
-    );
-  box-shadow:
-    inset 0 0 0 1px hsl(var(--h) 40% 24% / 0.14),
-    inset -3px -5px 10px hsl(var(--h) 45% 18% / 0.28),
-    0 1px 2px rgba(20, 18, 16, 0.1);
+  border-radius: 30%;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .spectrum.flat {
   --flat: #6d7f8f;
-  background:
-    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.62), transparent 42%),
-    radial-gradient(circle at 72% 82%, rgba(0, 0, 0, 0.28), transparent 62%),
-    conic-gradient(
-      from 200deg,
-      var(--flat),
-      color-mix(in oklab, var(--flat) 55%, white),
-      color-mix(in oklab, var(--flat) 70%, black),
-      var(--flat)
-    );
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--flat) 22%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--flat) 30%, transparent);
+}
+
+.spectrum.flat::after {
+  display: none;
 }
 
 .home-copy {
@@ -191,6 +176,3 @@
   }
 
 }
-/* elevated cards */
-.card, .panel, .surface { border-radius: var(--r-xl); transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
-.card:hover, .panel:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop); }

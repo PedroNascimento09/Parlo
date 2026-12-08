@@ -19,37 +19,26 @@
   }
 
 
-  var VOICE_ORBS = [
-    ["#6f5bf0", "#b6a4ff"],
-    ["#f0674f", "#ffb39f"],
-    ["#0d9e83", "#7de2c4"],
-    ["#df9a12", "#ffd27d"],
-    ["#dd4f96", "#f8a9d3"],
-    ["#2c83d5", "#8ec8f8"],
-    ["#8b5cf6", "#d4bcff"],
-    ["#0d8f96", "#84e0e5"],
-    ["#d2613a", "#f5b69d"],
-    ["#9a4a92", "#e5a8dc"],
-    ["#3f7d5c", "#9fd8b6"],
-    ["#5b5bd6", "#a9a9f5"]
-  ];
+  var VOICE_ORBS = ["#e0663a", "#1fb57f", "#3b7dd8", "#8b5cf6", "#c79a2e", "#d2517c"];
 
   function voiceOrb(id, size) {
     var text = String(id || "voice");
     var hash = 2166136261;
+    var initials = "";
     for (var index = 0; index < text.length; index += 1) {
       hash ^= text.charCodeAt(index);
       hash = Math.imul(hash, 16777619) >>> 0;
     }
-    var pair = VOICE_ORBS[hash % VOICE_ORBS.length];
-    var pixels = size || 44;
+    text.split(/[^a-z0-9]+/i).forEach(function (part) {
+      if (initials.length < 2 && part) initials += part.charAt(0);
+    });
     return (
       '<span class="voice-orb" aria-hidden="true" style="--o1:' +
-      pair[0] +
-      ";--o2:" +
-      pair[1] +
+      VOICE_ORBS[hash % VOICE_ORBS.length] +
       ";--size:" +
-      pixels +
-      'px"></span>'
+      (size || 44) +
+      'px">' +
+      esc(initials) +
+      "</span>"
     );
   }
