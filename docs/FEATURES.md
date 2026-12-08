@@ -13,7 +13,9 @@ a hand edit, so the generator is its own check.
 | Dictation | parakeet, whisper, whisper-tiny, whisper-small, whisper-medium, whisper-large-v2, whisper-large-v3, whisper-large-v3-turbo, whisper-distil-large-v3, sherpa-stream-en, sherpa-stream-zh-en |
 | Expressive read aloud | voice-chatterbox-en |
 | Meetings | speakers |
-| Read aloud | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-kokoro-af-alloy, voice-kokoro-af-aoede, voice-kokoro-af-bella, voice-kokoro-af-heart, voice-kokoro-af-jessica, voice-kokoro-af-kore, voice-kokoro-af-nicole, voice-kokoro-af-nova, voice-kokoro-af-river, voice-kokoro-af-sarah, voice-kokoro-af-sky, voice-kokoro-am-adam, voice-kokoro-am-echo, voice-kokoro-am-eric, voice-kokoro-am-fenrir, voice-kokoro-am-liam, voice-kokoro-am-michael, voice-kokoro-am-onyx, voice-kokoro-am-puck, voice-kokoro-am-santa, voice-kokoro-bf-alice, voice-kokoro-bf-emma, voice-kokoro-bf-isabella, voice-kokoro-bf-lily, voice-kokoro-bm-daniel, voice-kokoro-bm-fable, voice-kokoro-bm-george, voice-kokoro-bm-lewis, voice-kokoro-ef-dora, voice-kokoro-em-alex, voice-kokoro-em-santa, voice-kokoro-en, voice-kokoro-ff-siwis, voice-kokoro-hf-alpha, voice-kokoro-hf-beta, voice-kokoro-hm-omega, voice-kokoro-hm-psi, voice-kokoro-if-sara, voice-kokoro-im-nicola, voice-kokoro-jf-alpha, voice-kokoro-jf-gongitsune, voice-kokoro-jf-nezumi, voice-kokoro-jf-tebukuro, voice-kokoro-jm-kumo, voice-kokoro-pf-dora, voice-kokoro-pm-alex, voice-kokoro-pm-santa, voice-kokoro-zf-xiaobei, voice-kokoro-zf-xiaoni, voice-kokoro-zf-xiaoxiao, voice-kokoro-zf-xiaoyi, voice-kokoro-zm-yunjian, voice-kokoro-zm-yunxi, voice-kokoro-zm-yunxia, voice-kokoro-zm-yunyang, voice-native-en, voice-native-pt, voice-nl, voice-pl, voice-pt, voice-ro, voice-ru, voice-sherpa-en, voice-sherpa-pt, voice-sv, voice-tr, voice-uk, voice-xtts-multi, voice-espeak-ng-pt, voice-espeak-en, voice-flite-en, voice-festival-en, voice-pico-es, voice-mimic3-en, voice-mimic-en, voice-rhvoice-ru, voice-ekho-zh, voice-balcon-en, voice-sapi-pt, voice-say-en, voice-coqui-en, voice-kokoro-cli-en, voice-mbrola-pt |
+| Voice cloning | voice-fish, voice-omnivoice, voice-qwen3-base |
+| Fine-tuned voice | voice-parlo-v1 |
+| Read aloud | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-kokoro-af-alloy, voice-kokoro-af-aoede, voice-kokoro-af-bella, voice-kokoro-af-heart, voice-kokoro-af-jessica, voice-kokoro-af-kore, voice-kokoro-af-nicole, voice-kokoro-af-nova, voice-kokoro-af-river, voice-kokoro-af-sarah, voice-kokoro-af-sky, voice-kokoro-am-adam, voice-kokoro-am-echo, voice-kokoro-am-eric, voice-kokoro-am-fenrir, voice-kokoro-am-liam, voice-kokoro-am-michael, voice-kokoro-am-onyx, voice-kokoro-am-puck, voice-kokoro-am-santa, voice-kokoro-bf-alice, voice-kokoro-bf-emma, voice-kokoro-bf-isabella, voice-kokoro-bf-lily, voice-kokoro-bm-daniel, voice-kokoro-bm-fable, voice-kokoro-bm-george, voice-kokoro-bm-lewis, voice-kokoro-ef-dora, voice-kokoro-em-alex, voice-kokoro-em-santa, voice-kokoro-en, voice-kokoro-ff-siwis, voice-kokoro-hf-alpha, voice-kokoro-hf-beta, voice-kokoro-hm-omega, voice-kokoro-hm-psi, voice-kokoro-if-sara, voice-kokoro-im-nicola, voice-kokoro-jf-alpha, voice-kokoro-jf-gongitsune, voice-kokoro-jf-nezumi, voice-kokoro-jf-tebukuro, voice-kokoro-jm-kumo, voice-kokoro-pf-dora, voice-kokoro-pm-alex, voice-kokoro-pm-santa, voice-kokoro-zf-xiaobei, voice-kokoro-zf-xiaoni, voice-kokoro-zf-xiaoxiao, voice-kokoro-zf-xiaoyi, voice-kokoro-zm-yunjian, voice-kokoro-zm-yunxi, voice-kokoro-zm-yunxia, voice-kokoro-zm-yunyang, voice-native-en, voice-native-pt, voice-nl, voice-pl, voice-pocket-alba, voice-pocket-anna, voice-pocket-azelma, voice-pocket-bill-boerst, voice-pocket-caro-davy, voice-pocket-charles, voice-pocket-cosette, voice-pocket-daan, voice-pocket-eponine, voice-pocket-estelle, voice-pocket-eve, voice-pocket-fantine, voice-pocket-george, voice-pocket-giovanni, voice-pocket-javert, voice-pocket-jean, voice-pocket-juergen, voice-pocket-lola, voice-pocket-marius, voice-pocket-mary, voice-pocket-michael, voice-pocket-paul, voice-pocket-peter-yearsley, voice-pocket-rafael, voice-pocket-stuart-bell, voice-pocket-vera, voice-pt, voice-ro, voice-ru, voice-sherpa-en, voice-sherpa-pt, voice-sv, voice-tr, voice-uk, voice-xtts-multi, voice-espeak-ng-pt, voice-espeak-en, voice-flite-en, voice-festival-en, voice-pico-es, voice-mimic3-en, voice-mimic-en, voice-rhvoice-ru, voice-ekho-zh, voice-balcon-en, voice-sapi-pt, voice-say-en, voice-coqui-en, voice-kokoro-cli-en, voice-mbrola-pt, voice-qwen3-aiden, voice-qwen3-dylan, voice-qwen3-eric, voice-qwen3-ono-anna, voice-qwen3-ryan, voice-qwen3-serena, voice-qwen3-sohee, voice-qwen3-uncle-fu, voice-qwen3-vivian |
 | Translation | mt-ca-en, mt-cs-en, mt-da-en, mt-de-en, mt-el-en, mt-en-ca, mt-en-cs, mt-en-da, mt-en-el, mt-en-es, mt-en-fi, mt-en-fr, mt-en-hu, mt-en-it, mt-en-pl, mt-en-pt, mt-en-ro, mt-en-sv, mt-en-tr, mt-en-uk, mt-es-en, mt-es-pt, mt-fi-en, mt-fr-de, mt-fr-pt, mt-hu-en, mt-it-en, mt-nl-en, mt-pl-en, mt-pt-en, mt-pt-es, mt-pt-fr, mt-pt-it, mt-pt-nl, mt-pt-ru, mt-ro-en, mt-ru-en, mt-sv-en, mt-tr-en, mt-uk-en |
 
 ## Live
@@ -62,6 +64,7 @@ Every page names what it could not do instead of showing an empty box, and the q
 | piper | GPL-3.0-or-later runtime, MIT voices | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-nl, voice-pl, voice-pt, voice-ro, voice-ru, voice-sv, voice-tr, voice-uk |
 | sherpa | Apache-2.0 runtime, MIT voices, GPL espeak-ng phonemes | voice-sherpa-en, voice-sherpa-pt |
 | kokoro | Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes | voice-kokoro-af-alloy, voice-kokoro-af-aoede, voice-kokoro-af-bella, voice-kokoro-af-heart, voice-kokoro-af-jessica, voice-kokoro-af-kore, voice-kokoro-af-nicole, voice-kokoro-af-nova, voice-kokoro-af-river, voice-kokoro-af-sarah, voice-kokoro-af-sky, voice-kokoro-am-adam, voice-kokoro-am-echo, voice-kokoro-am-eric, voice-kokoro-am-fenrir, voice-kokoro-am-liam, voice-kokoro-am-michael, voice-kokoro-am-onyx, voice-kokoro-am-puck, voice-kokoro-am-santa, voice-kokoro-bf-alice, voice-kokoro-bf-emma, voice-kokoro-bf-isabella, voice-kokoro-bf-lily, voice-kokoro-bm-daniel, voice-kokoro-bm-fable, voice-kokoro-bm-george, voice-kokoro-bm-lewis, voice-kokoro-ef-dora, voice-kokoro-em-alex, voice-kokoro-em-santa, voice-kokoro-en, voice-kokoro-ff-siwis, voice-kokoro-hf-alpha, voice-kokoro-hf-beta, voice-kokoro-hm-omega, voice-kokoro-hm-psi, voice-kokoro-if-sara, voice-kokoro-im-nicola, voice-kokoro-jf-alpha, voice-kokoro-jf-gongitsune, voice-kokoro-jf-nezumi, voice-kokoro-jf-tebukuro, voice-kokoro-jm-kumo, voice-kokoro-pf-dora, voice-kokoro-pm-alex, voice-kokoro-pm-santa, voice-kokoro-zf-xiaobei, voice-kokoro-zf-xiaoni, voice-kokoro-zf-xiaoxiao, voice-kokoro-zf-xiaoyi, voice-kokoro-zm-yunjian, voice-kokoro-zm-yunxi, voice-kokoro-zm-yunxia, voice-kokoro-zm-yunyang |
+| pocket | MIT package, Apache-2.0 backend, CC-BY-4.0 weights | voice-pocket-alba, voice-pocket-anna, voice-pocket-azelma, voice-pocket-bill-boerst, voice-pocket-caro-davy, voice-pocket-charles, voice-pocket-cosette, voice-pocket-daan, voice-pocket-eponine, voice-pocket-estelle, voice-pocket-eve, voice-pocket-fantine, voice-pocket-george, voice-pocket-giovanni, voice-pocket-javert, voice-pocket-jean, voice-pocket-juergen, voice-pocket-lola, voice-pocket-marius, voice-pocket-mary, voice-pocket-michael, voice-pocket-paul, voice-pocket-peter-yearsley, voice-pocket-rafael, voice-pocket-stuart-bell, voice-pocket-vera |
 | chatterbox | MIT weights and runtime, BSD-3 torch and librosa beside them | voice-chatterbox-en |
 | xtts | CPML weights and output, non commercial, MPL-2.0 runtime | voice-xtts-multi |
 | voxcpm | Apache-2.0 weights and runtime |  |
@@ -82,6 +85,10 @@ Every page names what it could not do instead of showing an empty box, and the q
 | coqui | MPL-2.0 runtime, weights by model | voice-coqui-en |
 | kokoro-cli | Apache-2.0 | voice-kokoro-cli-en |
 | mbrola | Non commercial MBROLA voices | voice-mbrola-pt |
+| qwen3 | Apache-2.0 weights and runtime | voice-qwen3-aiden, voice-qwen3-base, voice-qwen3-dylan, voice-qwen3-eric, voice-qwen3-ono-anna, voice-qwen3-ryan, voice-qwen3-serena, voice-qwen3-sohee, voice-qwen3-uncle-fu, voice-qwen3-vivian |
+| omnivoice | CC-BY-NC-4.0 weights, non commercial | voice-omnivoice |
+| parlo-v1 | CC-BY-NC-4.0 tune of k2-fsa/OmniVoice, non commercial | voice-parlo-v1 |
+| fish | Fish S2-Pro research licence, non commercial | voice-fish |
 
 ## Pipelines
 
@@ -114,6 +121,19 @@ Every page names what it could not do instead of showing an empty box, and the q
 | voice-br | MIT |
 | voice-ca | MIT |
 | voice-chatterbox-en | MIT |
+| voice-qwen3-base | Apache-2.0 |
+| voice-qwen3-vivian | Apache-2.0 |
+| voice-qwen3-serena | Apache-2.0 |
+| voice-qwen3-dylan | Apache-2.0 |
+| voice-qwen3-eric | Apache-2.0 |
+| voice-qwen3-ryan | Apache-2.0 |
+| voice-qwen3-aiden | Apache-2.0 |
+| voice-qwen3-ono-anna | Apache-2.0 |
+| voice-qwen3-sohee | Apache-2.0 |
+| voice-qwen3-uncle-fu | Apache-2.0 |
+| voice-omnivoice | CC-BY-NC-4.0 |
+| voice-parlo-v1 | CC-BY-NC-4.0, fine-tune of k2-fsa/OmniVoice |
+| voice-fish | Fish S2-Pro research licence |
 | voice-cs | MIT |
 | voice-da | MIT |
 | voice-de | MIT |
@@ -183,6 +203,32 @@ Every page names what it could not do instead of showing an empty box, and the q
 | voice-native-pt | AGPL-3.0-only, Parlo's own code, no model weights |
 | voice-nl | MIT |
 | voice-pl | MIT |
+| voice-pocket-alba | CC-BY-4.0 |
+| voice-pocket-anna | CC-BY-4.0 |
+| voice-pocket-azelma | CC-BY-4.0 |
+| voice-pocket-bill-boerst | CC-BY-4.0 |
+| voice-pocket-caro-davy | CC-BY-4.0 |
+| voice-pocket-charles | CC-BY-4.0 |
+| voice-pocket-cosette | CC-BY-4.0 |
+| voice-pocket-daan | CC-BY-4.0 |
+| voice-pocket-eponine | CC-BY-4.0 |
+| voice-pocket-estelle | CC-BY-4.0 |
+| voice-pocket-eve | CC-BY-4.0 |
+| voice-pocket-fantine | CC-BY-4.0 |
+| voice-pocket-george | CC-BY-4.0 |
+| voice-pocket-giovanni | CC-BY-4.0 |
+| voice-pocket-javert | CC-BY-4.0 |
+| voice-pocket-jean | CC-BY-4.0 |
+| voice-pocket-juergen | CC-BY-4.0 |
+| voice-pocket-lola | CC-BY-4.0 |
+| voice-pocket-marius | CC-BY-4.0 |
+| voice-pocket-mary | CC-BY-4.0 |
+| voice-pocket-michael | CC-BY-4.0 |
+| voice-pocket-paul | CC-BY-4.0 |
+| voice-pocket-peter-yearsley | CC-BY-4.0 |
+| voice-pocket-rafael | CC-BY-4.0 |
+| voice-pocket-stuart-bell | CC-BY-4.0 |
+| voice-pocket-vera | CC-BY-4.0 |
 | voice-pt | MIT |
 | voice-ro | MIT |
 | voice-ru | MIT |

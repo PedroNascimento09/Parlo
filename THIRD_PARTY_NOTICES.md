@@ -590,9 +590,68 @@ from the original source and each one keeps its own licence.
 
 | Artifact | Kind | Licence | Status | Source |
 |---|---|---|---|---|
+| sherpa-voice-pt | voice | MIT | documented | https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models |
+| sherpa-voice-en | voice | MIT | documented | https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models |
+| kokoro-voice-en | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-heart | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-alloy | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-aoede | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-bella | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-jessica | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-kore | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-nicole | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-nova | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-river | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-sarah | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-af-sky | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-am-adam | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-am-echo | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-am-eric | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-am-fenrir | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-am-liam | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-am-michael | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-am-onyx | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-am-puck | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-am-santa | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-bf-alice | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-bf-emma | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-bf-isabella | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-bf-lily | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-bm-daniel | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-bm-fable | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-bm-george | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-bm-lewis | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-ef-dora | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-em-alex | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-em-santa | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-ff-siwis | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-hf-alpha | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-hf-beta | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-hm-omega | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-hm-psi | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-if-sara | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-im-nicola | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-jf-alpha | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-jf-gongitsune | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-jf-nezumi | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-jf-tebukuro | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-jm-kumo | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-pf-dora | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-pm-alex | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-pm-santa | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-zf-xiaobei | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-zf-xiaoni | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-zf-xiaoxiao | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-zf-xiaoyi | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-zm-yunjian | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-zm-yunxi | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-zm-yunxia | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| kokoro-voice-zm-yunyang | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
+| chatterbox-voice-en | voice | MIT | documented | https://huggingface.co/ResembleAI/chatterbox |
 | speaker-separation | speaker | Apache-2.0 | verified | https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models |
 | whisper-base | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-base |
 | piper-voice-pt-pt-tugao | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_PT/tug%C3%A3o/medium |
+| piper-voice-pt-br-faber | voice | MIT | documented | https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium |
 | piper-voice-pt-br-faber | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium |
 | piper-voice-en-us-lessac | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium |
 | parakeet-tdt-0.6b-v3 | asr | CC-BY-4.0 | verified | https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 |
@@ -683,3 +742,68 @@ from the original source and each one keeps its own licence.
 | opus-mt-it-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
 | opus-mt-nl-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
 | opus-mt-ru-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
+| xtts-voice-multi | voice | CPML, non commercial weights and output; MPL-2.0 runtime | documented | https://huggingface.co/coqui/XTTS-v2 |
+| voice-qwen3-base | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base |
+| voice-qwen3-vivian | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-serena | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-dylan | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-eric | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-ryan | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-aiden | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-ono-anna | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-sohee | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-uncle-fu | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-omnivoice | voice | CC-BY-NC-4.0 | verified | https://huggingface.co/k2-fsa/OmniVoice |
+| voice-fish | voice | Fish S2-Pro research licence | verified | https://huggingface.co/fishaudio/s2-pro |
+| voice-native-pt | voice | AGPL-3.0-only, Parlo's own code, no model weights | built in | built into this build, no download |
+| voice-native-en | voice | AGPL-3.0-only, Parlo's own code, no model weights | built in | built into this build, no download |
+| pocket-voice-rafael | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-alba | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-estelle | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-giovanni | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-lola | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-juergen | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-daan | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-anna | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-azelma | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-bill-boerst | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-caro-davy | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-charles | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-cosette | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-eponine | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-eve | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-fantine | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-george | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-javert | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-jean | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-marius | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-mary | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-michael | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-paul | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-peter-yearsley | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-stuart-bell | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-vera | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
+| whisper-tiny-weights | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-tiny |
+| whisper-small-weights | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-small |
+| whisper-medium-weights | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-medium |
+| whisper-large-v3-weights | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-large-v3 |
+| whisper-large-v2-weights | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-large-v2 |
+| whisper-large-v3-turbo-weights | asr | MIT | verified | https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo |
+| whisper-distil-large-v3-weights | asr | MIT | verified | https://huggingface.co/Systran/faster-distil-whisper-large-v3 |
+| sherpa-stream-en | asr | Apache-2.0 | documented | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26 |
+| sherpa-stream-zh-en | asr | Apache-2.0 | documented | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20 |
+| voice-espeak-ng-pt | voice | GPL-3.0-or-later | built in | built into this build, no download |
+| voice-espeak-en | voice | GPL-3.0-or-later | built in | built into this build, no download |
+| voice-flite-en | voice | MIT-like (CMU) | built in | built into this build, no download |
+| voice-festival-en | voice | MIT-like (CMU) | built in | built into this build, no download |
+| voice-pico-es | voice | Apache-2.0 | built in | built into this build, no download |
+| voice-mimic3-en | voice | MPL-2.0 | built in | built into this build, no download |
+| voice-mimic-en | voice | GPL-3.0-or-later | built in | built into this build, no download |
+| voice-rhvoice-ru | voice | LGPL-2.1-or-later | built in | built into this build, no download |
+| voice-ekho-zh | voice | GPL-2.0-or-later | built in | built into this build, no download |
+| voice-balcon-en | voice | Proprietary, free to use | built in | built into this build, no download |
+| voice-sapi-pt | voice | Proprietary system voice | built in | built into this build, no download |
+| voice-say-en | voice | Proprietary system voice | built in | built into this build, no download |
+| voice-coqui-en | voice | MPL-2.0 runtime, weights by model | built in | built into this build, no download |
+| voice-kokoro-cli-en | voice | Apache-2.0 | built in | built into this build, no download |
+| voice-mbrola-pt | voice | Non commercial MBROLA voices | built in | built into this build, no download |

@@ -62,7 +62,7 @@ Targets:
 
 These are real and should be fixed before a 1.0 release:
 
-- The resampler is linear interpolation. It is transparent enough for speech at 16 kHz but aliases above 8 kHz; a band-limited resampler belongs in the shipping path. Tracked in [ROADMAP.md](../ROADMAP.md).
+- The resampler is linear interpolation. It is transparent enough for speech at 16 kHz but aliases above 8 kHz; a band-limited resampler belongs in the shipping path. A band-limited resampler is not scheduled.
 - Frames are accumulated in a `Vec` and drained per frame. This is predictable and allocation-light for 20 ms frames, but a lock-free audio thread will replace it when capture is wired up.
 - The engine latency is a declaration, not a measurement.
 - Only mono PCM16 WAV is accepted by the CLI today.

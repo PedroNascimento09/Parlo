@@ -66,6 +66,37 @@ jobs:
           grep -q "first session" doctor.txt
           cargo run --release -p parlo-cli -- demo
 
+  interface:
+    name: Interface bundle
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/parlo-cli/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crates/parlo-cli/web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Parse every script
+        run: for file in src/parts/*.js; do node --check "$file"; done
+
+      - name: Build the bundles and check the budgets
+        run: node build.mjs
+
+      - name: Run the interface tests
+        run: npm test
+
+      - name: The committed bundles match the sources
+        working-directory: .
+        run: git diff --exit-code crates/parlo-cli/web/dist
+
   cascade:
     name: Cascade helpers
     runs-on: ubuntu-latest

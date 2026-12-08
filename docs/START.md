@@ -59,6 +59,6 @@ The same engine answers the shortcut: `Ctrl+Alt+D` opens a small island over wha
 - [Benchmarks](BENCHMARKS.md) has every number this page does not claim, with the machine and the conditions beside it.
 - [Privacy](PRIVACY.md) shows how to check, command by command, that no audio and no telemetry leaves the machine.
 - [Troubleshooting](TROUBLESHOOTING.md) covers the microphone Windows blocks, a missing engine and a model that will not download.
-- [App guide](APP.md) walks the five panels of the window, and [Interface](UX.md) explains the design decisions behind them.
+- [App guide](APP.md) walks the five panels of the window.
 
 If a step here does not work on your machine, that is a bug worth reporting: [open an issue](https://github.com/PedroNascimento09/Parlo/issues) with the output of `parlo doctor`.

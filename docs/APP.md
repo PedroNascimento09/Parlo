@@ -69,9 +69,23 @@ The three pages name the recogniser in use under their controls, and every state
 The rail carries a **Voices** section (`Alt+0`) with four pages, filed under Create, that read the speech engine catalogue and ask it to speak:
 
 - **Engines** lists every engine the build can read with, from `GET /voices/engines`: name, id, licence, the languages its voices read and the voices themselves, with the engine that is chosen marked and a filter over the four. **Use this engine** posts to `/voices/engines/select`, which writes the choice to the data folder, so the next session and the syntheses that follow read with it.
-- **Voices** lists the voices of the chosen engine from `GET /voices/catalogue` and the presets kept beside them: a name, a voice and a pace, created with `POST /voices/presets` and removed with `POST /voices/presets/delete`. A preset is a line in the data folder, not a copy of a model.
+- **Voices** lists every installed voice the build can read with, from `GET /voices/catalogue`, grouped by language and drawn as rows instead of cards: a colour orb, the name, a descriptor anyone can read aloud (`Female · British English · Kokoro 82M`), a play button for the preview and **Use**, which becomes **In use** for the voice that will actually be read. The descriptor is derived from the voice id and the catalogue, never invented: Kokoro ids carry the accent and the speaker's gender, the Piper ids name their Portuguese variety, and anything unknown falls back to the language. Licence codes are not repeated on every row; each engine's licence lives in Engines and Settings ▸ Licences, together with the acceptance receipt. The page still marks the catalogue's `best` answer per language, so the voice in use is the one the server picks, not the first in a list. Presets kept beside the voices are created with `POST /voices/presets` and removed with `POST /voices/presets/delete`; a preset is a line in the data folder, not a copy of a model.
 - **Synthesise** posts the text, the voice and the pace to `/voices/say`, which runs the engine, writes the WAV into the data folder and answers with its path, its duration and its size; the page plays the file back through `/voices/audio/<id>` and says which engine answered or, when the engine refuses, the sentence it gave.
 - **History** reads `GET /voices/history`: the text, the engine, the voice, the duration, the moment and the path of every WAV still kept, newest first. **Clear the history** takes a second click and removes the lines and the files.
+
+Each voice carries a plain colour orb and nothing else, so the list is read by
+colour before the name: no glyph, no initials, a soft gradient with a single
+highlight. Colour is never the only signal: the grouping, the written accent and
+engine in the descriptor, and the **Best for …** badge carry the meaning. The
+recommended voice is listed first inside its language and the voice in use is
+marked.
+
+**Hear it** asks `/v1/voices/<id>/preview`, which speaks one sentence in the
+voice's own language: a Chinese voice reads Chinese, not an English line in a
+Chinese accent. The first render of each voice is written to `previews/` in the
+data folder and every later request answers from that file, so the second click is
+immediate; the page also prefetches a card when the pointer or the keyboard focus
+reaches it. On a round play button the busy state is a spinning icon only; the word **Hearing…** appears only where the button has room for it.
 
 Each page loads when it is opened and not before, every state line says what is loading, what came back or what failed, and an engine that is not installed answers with the exact command the adapter would have run.
 
@@ -99,7 +113,9 @@ The downloads and jobs pages watch the server every three seconds while they are
 
 ## Languages and the recogniser
 
-The settings row offers the two languages whose models ship, Portuguese and English, in either direction, and eleven recognisers: **Parakeet**, the default, which measured faster and more accurate on this project's test audio; eight **Whisper** sizes, from tiny to large v3 turbo and the distilled large, for a machine that cannot spare the 640 MB or one that wants the most accurate ear; and two **streaming zipformers**, English and Chinese–English, which decode as the audio arrives so the words appear before the phrase ends. Portuguese has no streaming weights upstream, so streaming covers English only and Portuguese stays on Parakeet. The list of languages is deliberately short: offering a pair without its Argos package and its voice would be a button that fails when pressed.
+The settings row offers the translation pairs whose models ship, Portuguese and English, in either direction, and eleven recognisers: **Parakeet**, the default, which measured faster and more accurate on this project's test audio; eight **Whisper** sizes, from tiny to large v3 turbo and the distilled large, for a machine that cannot spare the 640 MB or one that wants the most accurate ear; and two **streaming zipformers**, English and Chinese–English, which decode as the audio arrives so the words appear before the phrase ends. Portuguese has no streaming weights upstream, so streaming covers English only and Portuguese stays on Parakeet. The list of pairs is deliberately short: offering a pair without its Argos package and its voice would be a button that fails when pressed.
+
+That limit is about translation. Reading aloud and the voice catalogue are not tied to it: every language an installed voice covers is available in Read and in Voices, which on the reference machine is eight (English, Portuguese, Spanish, French, Italian, Japanese, Chinese and Hindi) through Kokoro 82M, plus the European and Brazilian Portuguese Piper voices.
 
 Applying a change unloads the models and loads the new ones, which takes about twenty seconds on the reference machine, and the page says so while it happens rather than looking frozen. Everything else on the screen keeps working through the wait.
 
@@ -135,11 +151,38 @@ A correction is applied when the words after «quer dizer», «afinal», «não,
 
 The cleanup runs on text alone, after recognition and before anything is inserted: no model, no network, microseconds. It only knows the markers it was taught, in both supported languages, so a correction said without a marker ("two tickets… three tickets") is left alone.
 
+After cleanup, one last step belongs to the user: an executable at `hooks/transcription` in Parlo's data folder rewrites the text in the final moment before it is pasted. It receives the cleaned text on its standard input and its standard output is what gets pasted, with one trailing newline removed; empty output pastes nothing, and a hook that is missing, fails or runs longer than thirty seconds leaves the original text standing. It is the place for things Parlo should not guess at, like script conversion for a language's own orthography or a personal formatting rule.
+
 ## Dub a file
 
 The dub panel is for recordings, not for a call: drop a video or an audio file on the page, choose the target language, and press the dubbing control. The request goes to the local server on `127.0.0.1`, which runs the same offline pipeline as `parlo dub`, so the file never leaves the machine. It takes minutes on a long file, the panel keeps counting while it works, and the finished media and its `.srt` download from the page when it ends.
 
 `ffmpeg` and `ffprobe` must be on `PATH`, and the models must be installed; the panel says so instead of failing halfway. What file mode can and cannot do, with measured numbers: [DUB.md](DUB.md).
+
+## Read text aloud
+
+**Read** (`#/read`) is the short path from text to sound: paste a paragraph, a
+page or a script, pick an installed voice, and press **Read it**. The voice list
+is grouped by language, puts the current language first, and marks the voice the
+engine recommends for that language; **Pace** changes the speed, and **Download**
+saves the WAV. Ctrl and Enter reads without reaching for the mouse.
+
+Tags in square brackets direct the voice and are never spoken: `[pause]`,
+`[louder]`, `[quieter]`, `[whispering]`, `[excited]`, `[slow]`. Each engine
+degrades the tag it cannot express instead of failing, so the same script reads
+on Piper, Kokoro and Chatterbox. Everything is rendered and played on this
+machine: the text and the audio never leave it.
+
+## The command palette
+
+Ctrl and K opens the palette from anywhere. It lists what can be done, not just
+where to go: **Read what I copied** speaks the clipboard with the current voice,
+**Open Read with what I copied** carries that text into Read, and **Start a
+dictation** and **Dub a file** open their pages. Navigation follows, with the
+deep pages (Cloning, Workbench, Clips, Settings) that really exist. Arrows move,
+Enter runs, Esc closes, and the input keeps its caret. When the browser refuses
+to read the clipboard, the palette asks for Ctrl and V and takes the text from
+that paste; an empty clipboard says so instead of failing quietly.
 
 ## Updates
 
@@ -160,6 +203,14 @@ The check prints the version it found. The update verifies the downloaded archiv
 
 ## First run
 
+The welcome screen starts with a voice, not a form: **Hear Parlo now** offers
+one sample sentence per language (the language of the computer, the one Parlo
+is configured for, and English), read by the best voice already installed. The
+button says **Reading…** while the engine wakes, the line under it names the
+voice that is speaking, and a missing voice or a failed render is a sentence
+with a link to Models instead of a dead button. **Skip setup** stays in the
+header, so the audition never gates the setup.
+
 A released archive starts with no models. The page opens on a four-step guide: your name, the language pair, the microphone, and one sentence you say and watch appear. Every step can be skipped, and the guide does not return once it finishes. Then the record card says the microphone is ready, and the Models panel lists what is missing with one **Download models** button: about 800 MB into the user data folder, once, after which the machine can be offline for good. Nothing needs to be installed, and the uploads never happen.
 
 If dubbing is what you came for, `ffmpeg` must also be on `PATH`; the dub panel says so in a sentence instead of failing halfway through a file.
@@ -171,10 +222,26 @@ The page talks to two places only: the local server on `127.0.0.1`, and the GitH
 ## Limitations
 
 - Windows is the only platform validated end to end so far, the window included; macOS and Linux are compiled and tested by CI, but `parlo-app` has not been run there.
-- Portuguese and English only.
+- Translation and dubbing pairs are Portuguese and English. Reading aloud covers the languages your installed voices cover.
 - Machine translation quality, not human quality.
 - The first translation arrives a few seconds after you start speaking, and live mode keeps that wait for every window.
 - Live translation exists in the page, but a call app still sees the system microphone: routing the translated voice into Zoom, Meet or Teams needs the virtual cable today, and the Live › Virtual microphone page names the cable it finds and the command that uses it.
+
+## Home
+
+Home opens with a time-of-day greeting, the search box, and three illustrated
+creation cards (read aloud, dictate anywhere, clone a voice), followed by quick
+links to the tools and a two-column area: recent activity on the left, and on the
+right the voice currently in use with its play button, plus the checklist below.
+
+### First steps on Home
+
+Home carries a **First steps** checklist until the three things that make the
+product real have happened: the setup is finished or skipped, a sentence has
+been read in Read, and a voice of your own has a sample saved. Each line marks
+itself from the real state (the onboarding answer, a local receipt written when
+a read succeeds, the voice profiles), so it survives a reload and cannot be
+ticked by hand. The panel disappears when all three are done.
 
 ## The first run
 

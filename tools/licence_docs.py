@@ -112,7 +112,7 @@ def index_document(components: list[Component], catalog: dict) -> str:
         "",
         "## 1. Original Parlo code",
         "",
-        "**Apache License 2.0**, from [`LICENSE`](LICENSE). Releases up to v0.1.7 were MIT and stay",
+        "**GNU Affero General Public License v3.0 only**, from [`LICENSE`](LICENSE). Releases up to v0.1.7 were MIT and stay",
         "MIT: their text is kept in [`licenses/MIT-Parlo-0.1.x.txt`](licenses/MIT-Parlo-0.1.x.txt).",
         "",
         *HEADER,
@@ -122,13 +122,13 @@ def index_document(components: list[Component], catalog: dict) -> str:
             row(
                 name,
                 location,
-                "Apache-2.0",
+                "AGPL-3.0-only",
                 "None",
                 "Parlo contributors",
                 "Required",
                 "Confirmed",
-                obligation("Apache-2.0"),
-                "[Apache-2.0](licenses/Apache-2.0.txt)",
+                obligation("AGPL-3.0-only"),
+                "[AGPL-3.0-only](LICENSE)",
             )
         )
     lines += [

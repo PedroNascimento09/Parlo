@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Parlo is early and the roadmap is public. Check `ROADMAP.md` before proposing a large feature.
+        Parlo is early. Search the existing issues before proposing a large feature.
         The strongest requests describe a real situation that does not work today.
   - type: textarea
     id: problem

@@ -19,29 +19,7 @@ Parlo is dictation for your own computer. Hold one key, speak, let go, and the s
 It also translates what you say, shows captions, keeps a meeting and dubs a file. Those are extra keys on the same offline engine, not the reason to install it. Typing into other applications has not been validated end to end on Windows yet; macOS and Linux build from the same source.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="780" alt="The Parlo window on Home: the dictation card, the engine and microphone it found, and the last sentence it wrote">
-</p>
-
-<p align="center">
-  <sub><b>Home.</b> The engine, the microphone and the last sentence it wrote, with the rail one keystroke away. Ink, paper and one highlighter yellow; nothing in the window is rounded.</sub>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/settings-dark.png" width="780" alt="Settings in the dark theme: the seven tabs, the writing style, the microphone and the recogniser">
-</p>
-
-<p align="center">
-  <sub><b>Settings</b>, dark theme. Nine tabs, and the options a first session does not need stay folded away. Light and dark share the same paper, ink and highlighter, so the window does not change character at night.</sub>
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/island.png" width="140" alt="The dictation bar while it listens: a small ink chip with the yellow Parlo bars">
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <img src="docs/screenshots/captions.png" width="400" alt="The caption window over a call, with the last sentence in large type">
-</p>
-
-<p align="center">
-  <sub>While you dictate the bar shrinks to the bars themselves, so the screen stays yours. Each bar is a band of the microphone, so they move with your voice and not with a timer. The caption window is the same ink shell, sized for a call or a video. Portuguese and English are the shipped pair; the other packs are listed in <a href="docs/LANGUAGES.md">languages</a>.</sub>
+  <img src="docs/screenshots/home.png" width="520" alt="Parlo home, with Read it aloud, Dictate anywhere and Clone a voice">
 </p>
 
 ## Install
@@ -80,7 +58,7 @@ When the first sentence is written, turn on **Start at login** in the tray or ru
 |---|---|
 | Dictate | `Ctrl+Alt+D` opens the bar. Speak, and when you let go the sentence is typed into the window you were in, at the cursor, while that window is still in front. If the window moved, Parlo puts the sentence on the clipboard instead and says so. Use Review dictation in the tray menu to focus and review the full result, then press Ctrl+Enter to copy it. Copy dictation in the tray copies it directly. `Ctrl+Alt+Shift+D` keeps listening without holding a key. |
 | Read while you speak | Live text shows your speech and the translation in two columns, in windows of about 2.5 seconds. `Ctrl+Alt+C` puts the same stream in a thin caption bar over a call or a video. |
-| Keep a meeting | Press `Ctrl+Alt+Shift+M` in any program and a thin pad opens on the right edge of the screen: one **Start meeting** button, then every line lands under it with a time and a speaker while you keep working. Hide the pad with the same key and the transcript keeps growing; press Start again to end it, and **Read the meeting** opens it in Parlo. There the meeting is one page — what was agreed, who spoke, the whole conversation — with a chat to ask it anything and an answer that points at the line it came from. |
+| Keep a meeting | Press `Ctrl+Alt+Shift+M` in any program and a thin pad opens on the right edge of the screen: one **Start meeting** button, then every line lands under it with a time and a speaker while you keep working. Hide the pad with the same key and the transcript keeps growing; **Stop** ends it and opens the meeting in Parlo. There the meeting is one page — what was agreed, who spoke, the whole conversation — with a chat to ask it anything and an answer that points at the line it came from. |
 | Dub a file | Drop a video or audio file and get the same content in the other language, with subtitles synced to the original. The original background can stay under the new voice. |
 | Hear the sentence | The translated sentence is read aloud in a local voice for the language it was translated into, in the same window. |
 | Teach it names | A local vocabulary fixes the names the recogniser keeps missing, one word at a time, before any model reads the sentence. The history keeps what was said, what was written and the program it landed in, and one click puts a line back on the clipboard. |
@@ -97,7 +75,7 @@ The window is for setup and review. Daily use happens through the shortcut, the 
 - **Voice** is its own section: your voices, compare, packs and pronunciation, each a page of its own.
 - **Insights** counts the words you dictated, the minutes spoken and where the text landed.
 - **Library** opens on the dictation history, then the studio tools, each with its own tab: **Dub** a file (dubbing), **Batch** and **Stories**.
-- **Settings** has nine tabs: You, Languages, Dictation, Vocabulary, Models, Microphone, Writing, Shortcuts and Advanced. **Voice** records a 10 to 30 second sample, seals it with your Windows account if you ask, plays it back, exports it marked as synthetic, or deletes it with the profile; **Insights** counts words, minutes and programs, and the last four weeks, from what stays on this computer.
+- **Settings** has ten tabs: General, Appearance, Sound, Dictation, Data, System, Advanced, Licences, Updates and About. **Voice** records a 10 to 30 second sample, seals it with your Windows account if you ask, plays it back, exports it marked as synthetic, or deletes it with the profile; **Insights** counts words, minutes and programs, and the last four weeks, from what stays on this computer.
 
 The tray lists the three modes above a separator and the sections below it, and a left click opens the bar. First-run setup is four steps: your name, the language pair, the microphone, and one sentence you say and watch appear. One **Skip the guide** leaves all four at once, and setup does not return once finished; the writing style and the shortcut wait in Settings.
 
@@ -152,10 +130,10 @@ Local mode makes no network call. Audio is not written to disk unless you pass a
 - Beta. The build is unsigned, there is no signed `.msi`, `.dmg` or `.deb`, and SmartScreen may warn once.
 - The current dictation flow has not been validated end to end on Windows. macOS and Linux are compiled and tested by CI, but the window has not been opened there.
 - The dictation shortcut exists on Windows only. Insertion types into the window captured when the dictation started, only while that window is still in front; otherwise the text goes to the clipboard. Parlo's undo sends one backspace per character of the last dictation into the window you were writing in, while it is still in front; it cannot see the cursor, so if you typed or moved in that window after dictating, check the field after undoing.
-- Portuguese and English are the only pairs that install. The language list names others, and Parlo blocks them until their weights, licence and measured quality exist.
+- Eighteen directions install and clear the gate, and 34 of the 40 pairs the app offers download from the index. Numbers, clocks, negations, names and completeness are measured on 20 sentences per direction, on Windows 11 with four threads, and `docs/LANGUAGES.md` says which directions have a hand written reference and which were measured against their source only. Two measured directions, English to Finnish and English to Catalan, fall below the bar and are reported as such rather than shipped quietly. The language list names the pairs that stay blocked, and Parlo says why.
 - Dictation has been tested with the author's recordings, not with a panel of other speakers.
 - Meetings and captions read the microphone, not another app's audio, so routing the translation into a call still needs a virtual cable.
-- Read-aloud uses a neutral voice for each shipped language that no listener panel has judged, and no voice is cloned from a sample yet.
+- Read-aloud picks the best installed voice for the language: Kokoro 82M first, then Pocket TTS, then sherpa-onnx, then Piper, with Portuguese keeping Piper first because Kokoro's and Pocket TTS's Portuguese voices are both Brazilian. Read-back word error with Kokoro is 0.000 in English, 0.026 in Spanish, 0.033 in Italian, 0.163 in French and 0.064 in Brazilian Portuguese on this project's fixed sentences, at 1.3 to 1.6 times real time on a CPU (`docs/BENCHMARKS.md`). No listener panel has judged any of these voices, and no voice is cloned from a sample yet.
 
 ## Check the download
 
@@ -179,6 +157,7 @@ Neither check replaces code signing, which this build does not have yet. [Window
 - [App guide](docs/APP.md) covers the window, the bar, live mode and dubbing.
 - [Architecture](docs/ARCHITECTURE.md) and [engines](docs/ENGINES.md) describe how the pieces fit.
 - [Models](docs/MODEL_MANAGER.md), [model policy](docs/MODEL_POLICY.md) and [languages](docs/LANGUAGES.md) cover what runs, what it costs and what ships.
+- [Voices](docs/VOICES.md) maps every Parlo voice name to the speaker inside its pack and the licence behind it.
 - [Cloning](docs/CLONING.md) is the one page on reading a text in your own voice, the two engines and what their licences allow.
 - [Benchmarks](docs/BENCHMARKS.md), [dubbing](docs/DUB.md) and [privacy](docs/PRIVACY.md) carry the numbers and the checks.
 - [Install](docs/INSTALL.md) has the archive, the Windows script without an installer, and building from source.

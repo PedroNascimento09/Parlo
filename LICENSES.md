@@ -11,18 +11,18 @@ when the committed copy differs, so it cannot drift away from the dependencies.
 
 ## 1. Original Parlo code
 
-**Apache License 2.0**, from [`LICENSE`](LICENSE). Releases up to v0.1.7 were MIT and stay
+**GNU Affero General Public License v3.0 only**, from [`LICENSE`](LICENSE). Releases up to v0.1.7 were MIT and stay
 MIT: their text is kept in [`licenses/MIT-Parlo-0.1.x.txt`](licenses/MIT-Parlo-0.1.x.txt).
 
 | Component | Location | Code licence | Weights, voices or data | Holder | Required | Confirmed | Obligations | Licence text |
 |---|---|---|---|---|---|---|---|---|
-| `parlo-core` | `crates/parlo-core` | Apache-2.0 | None | Parlo contributors | Required | Confirmed | Keep this notice and state what changed | [Apache-2.0](licenses/Apache-2.0.txt) |
-| `parlo-cli` | `crates/parlo-cli` | Apache-2.0 | None | Parlo contributors | Required | Confirmed | Keep this notice and state what changed | [Apache-2.0](licenses/Apache-2.0.txt) |
-| `parlo-app` | `crates/parlo-app` | Apache-2.0 | None | Parlo contributors | Required | Confirmed | Keep this notice and state what changed | [Apache-2.0](licenses/Apache-2.0.txt) |
-| Interface page | `crates/parlo-cli/web` | Apache-2.0 | None | Parlo contributors | Required | Confirmed | Keep this notice and state what changed | [Apache-2.0](licenses/Apache-2.0.txt) |
-| Cascade engine | `engines/cascade` | Apache-2.0 | None | Parlo contributors | Required | Confirmed | Keep this notice and state what changed | [Apache-2.0](licenses/Apache-2.0.txt) |
-| Licence gate and generators | `tools` | Apache-2.0 | None | Parlo contributors | Required | Confirmed | Keep this notice and state what changed | [Apache-2.0](licenses/Apache-2.0.txt) |
-| Reference scripts | `scripts` | Apache-2.0 | None | Parlo contributors | Required | Confirmed | Keep this notice and state what changed | [Apache-2.0](licenses/Apache-2.0.txt) |
+| `parlo-core` | `crates/parlo-core` | AGPL-3.0-only | None | Parlo contributors | Required | Confirmed | Offer the source, including to network users | [AGPL-3.0-only](LICENSE) |
+| `parlo-cli` | `crates/parlo-cli` | AGPL-3.0-only | None | Parlo contributors | Required | Confirmed | Offer the source, including to network users | [AGPL-3.0-only](LICENSE) |
+| `parlo-app` | `crates/parlo-app` | AGPL-3.0-only | None | Parlo contributors | Required | Confirmed | Offer the source, including to network users | [AGPL-3.0-only](LICENSE) |
+| Interface page | `crates/parlo-cli/web` | AGPL-3.0-only | None | Parlo contributors | Required | Confirmed | Offer the source, including to network users | [AGPL-3.0-only](LICENSE) |
+| Cascade engine | `engines/cascade` | AGPL-3.0-only | None | Parlo contributors | Required | Confirmed | Offer the source, including to network users | [AGPL-3.0-only](LICENSE) |
+| Licence gate and generators | `tools` | AGPL-3.0-only | None | Parlo contributors | Required | Confirmed | Offer the source, including to network users | [AGPL-3.0-only](LICENSE) |
+| Reference scripts | `scripts` | AGPL-3.0-only | None | Parlo contributors | Required | Confirmed | Offer the source, including to network users | [AGPL-3.0-only](LICENSE) |
 
 ## 2. Adapters and integrations
 
@@ -783,8 +783,46 @@ of the synthesizer that reads it. No dataset is redistributed by Parlo.
 | piper-voice-uk_UA-tetiana-high | Downloaded, never shipped | See the runtime dependencies | MIT | Voice from rhasspy/piper-voices, repository declared MIT | External | Confirmed | See the licence text | https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/tetiana/high |
 | piper-voice-ca_ES-upc_ona-medium | Downloaded, never shipped | See the runtime dependencies | MIT | Voice from rhasspy/piper-voices, repository declared MIT | External | Confirmed | See the licence text | https://huggingface.co/rhasspy/piper-voices/resolve/main/ca/ca_ES/upc_ona/medium |
 | xtts-voice-multi | Downloaded, never shipped | See the runtime dependencies | CPML, non commercial weights and output; MPL-2.0 runtime | XTTS-v2 by Coqui, Coqui Public Model License: non commercial weights, and the output carries the same limit | External | Not verified | See the licence text | https://huggingface.co/coqui/XTTS-v2 |
+| voice-qwen3-base | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS 0.6B Base, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base |
+| voice-qwen3-vivian | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Vivian, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-serena | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Serena, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-dylan | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Dylan, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-eric | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Eric, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-ryan | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Ryan, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-aiden | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Aiden, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-ono-anna | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Ono Anna, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-sohee | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Sohee, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-qwen3-uncle-fu | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Uncle Fu, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
+| voice-omnivoice | Downloaded, never shipped | See the runtime dependencies | CC-BY-NC-4.0 | OmniVoice, non commercial weights that are never shipped with Parlo | External | Confirmed | See the licence text | https://huggingface.co/k2-fsa/OmniVoice |
+| voice-fish | Downloaded, never shipped | See the runtime dependencies | Fish S2-Pro research licence | Fish S2-Pro, research weights that are never shipped with Parlo | External | Confirmed | See the licence text | https://huggingface.co/fishaudio/s2-pro |
 | voice-native-pt | Downloaded, never shipped | See the runtime dependencies | AGPL-3.0-only, Parlo's own code, no model weights | Written for Parlo; the code is the voice | External | Not verified | See the licence text | built into this build, no download |
 | voice-native-en | Downloaded, never shipped | See the runtime dependencies | AGPL-3.0-only, Parlo's own code, no model weights | Written for Parlo; the code is the voice | External | Not verified | See the licence text | built into this build, no download |
+| pocket-voice-rafael | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-alba | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-estelle | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-giovanni | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-lola | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-juergen | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-daan | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-anna | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-azelma | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-bill-boerst | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-caro-davy | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-charles | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-cosette | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-eponine | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-eve | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-fantine | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-george | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-javert | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-jean | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-marius | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-mary | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-michael | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-paul | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-peter-yearsley | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-stuart-bell | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
+| pocket-voice-vera | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
 | voice-espeak-ng-pt | Downloaded, never shipped | See the runtime dependencies | GPL-3.0-or-later | eSpeak NG; the voice name is the argument the adapter passes | External | Not verified | Offer the corresponding source under the GPL | built into this build, no download |
 | voice-espeak-en | Downloaded, never shipped | See the runtime dependencies | GPL-3.0-or-later | eSpeak; the voice name is the argument the adapter passes | External | Not verified | Offer the corresponding source under the GPL | built into this build, no download |
 | voice-flite-en | Downloaded, never shipped | See the runtime dependencies | MIT-like (CMU) | CMU Flite; the voice name is the argument the adapter passes | External | Not verified | See the licence text | built into this build, no download |

@@ -84,7 +84,7 @@ The two lines worth reading in a failure are the `error:` line the CLI prints, w
 
 ## `parlo doctor` says "engine: echo (no model installed)"
 
-Expected. The prototype ships with the echo engine so latency and framing can be tested without downloading weights. Model integration is tracked in [ROADMAP.md](../ROADMAP.md).
+Expected. The prototype ships with the echo engine so latency and framing can be tested without downloading weights. Model integration arrives with the Models page.
 
 ## `error: input must be mono pcm16 audio`
 
