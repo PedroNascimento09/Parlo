@@ -98,9 +98,28 @@ pace the engine is set to rather than at a forced 1.0. A profile is read by the 
 ## Client shaped speech
 
 `GET /v1/voices` lists the voices this build offers as `voice_id` with
-`category: "premade"` and a `labels` block naming the engine, the language and
-whether the voice is installed. `?search=` filters that list by voice id, name
-or language, `GET /v1/voices/{voice_id}` answers one row, and
+`category: "premade"` and a `labels` block naming the engine, the language, the
+licence and whether the voice is installed. Where the catalogue states it, the
+block also carries `accent`, `gender` and `variant`, and `metadata_sources` says
+where each one came from:
+
+| Label | Source |
+|---|---|
+| `accent` | The Kokoro speaker id: `a_` is American, `b_` is British |
+| `gender` | The Kokoro speaker id: `_f_` is female, `_m_` is male |
+| `variant` | The voice file name: `pt_BR-faber` becomes `pt-BR` |
+
+No age, use case or description is published, because the catalogue does not
+state one for any voice and this page does not invent it. A voice with nothing
+derivable carries none of the three labels and still appears in the list.
+
+`?search=` filters that list by voice id, name or language. `?gender=female` or
+`?gender=male` keeps only the voices whose id states it, `?accent=american` or
+`?accent=british` does the same for the accent, and `?variant=pt-BR` keeps the
+voices whose file names that region; the value is case insensitive. Filters
+combine with AND, a voice that carries none of the requested labels is left out
+of a filtered answer, and a value no voice carries answers `400` with
+`detail.param` naming the filter. `GET /v1/voices/{voice_id}` answers one row, and
 `GET /v1/voices/{voice_id}/preview` answers a short sentence read in that
 voice as a wave, in the voice's own language. `GET /v1/models`
 answers one `parlo_tts` model, so a client written for another speech service

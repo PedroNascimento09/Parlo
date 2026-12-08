@@ -100,6 +100,7 @@ mod translate;
 mod update;
 mod vad;
 mod voice;
+mod voice_meta;
 mod voicefile;
 mod voices;
 mod watch;

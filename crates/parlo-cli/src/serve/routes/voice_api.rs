@@ -51,17 +51,48 @@ fn voice_rows() -> Vec<serde_json::Value> {
             let Some(spec) = crate::registry::model(id) else {
                 continue;
             };
-            rows.push(serde_json::json!({
+            let meta = crate::voice_meta::of(id, spec);
+            let mut labels = serde_json::Map::new();
+            labels.insert("source".to_string(), "parlo".into());
+            labels.insert("engine".to_string(), engine.id.into());
+            labels.insert(
+                "language".to_string(),
+                spec.languages.first().copied().unwrap_or("").into(),
+            );
+            labels.insert(
+                "installed".to_string(),
+                installed.get(id).copied().unwrap_or(false).into(),
+            );
+            labels.insert("licence".to_string(), spec.licence.into());
+            let mut sources = serde_json::Map::new();
+            if let Some(accent) = meta.accent {
+                labels.insert("accent".to_string(), accent.into());
+                sources.insert(
+                    "accent".to_string(),
+                    "kokoro speaker id: a_ American, b_ British".into(),
+                );
+            }
+            if let Some(gender) = meta.gender {
+                labels.insert("gender".to_string(), gender.into());
+                sources.insert(
+                    "gender".to_string(),
+                    "kokoro speaker id: _f_ female, _m_ male".into(),
+                );
+            }
+            if let Some(variant) = meta.variant {
+                labels.insert("variant".to_string(), variant.into());
+                sources.insert("variant".to_string(), "catalogue language tag".into());
+            }
+            let mut row = serde_json::json!({
                 "voice_id": id,
                 "name": spec.name,
                 "category": "premade",
-                "labels": {
-                    "source": "parlo",
-                    "engine": engine.id,
-                    "language": spec.languages.first().copied().unwrap_or(""),
-                    "installed": installed.get(id).copied().unwrap_or(false),
-                },
-            }));
+                "labels": serde_json::Value::Object(labels),
+            });
+            if !sources.is_empty() {
+                row["metadata_sources"] = serde_json::Value::Object(sources);
+            }
+            rows.push(row);
         }
     }
     rows.sort_by(|left, right| left["voice_id"].as_str().cmp(&right["voice_id"].as_str()));
@@ -92,6 +123,23 @@ fn query_value(query: &str, key: &str) -> Option<String> {
         .map(|(_, value)| value.replace('+', " ").replace("%20", " ").to_string())
 }
 
+fn carries(row: &serde_json::Value, key: &str, wanted: &str) -> bool {
+    row["labels"][key]
+        .as_str()
+        .map(|value| value.eq_ignore_ascii_case(wanted))
+        .unwrap_or(false)
+}
+
+fn variants(rows: &[serde_json::Value]) -> Vec<String> {
+    let mut tags: Vec<String> = rows
+        .iter()
+        .filter_map(|row| row["labels"]["variant"].as_str().map(|tag| tag.to_string()))
+        .collect();
+    tags.sort_unstable();
+    tags.dedup();
+    tags
+}
+
 fn voices_page(
     ask: Ask<'_>,
     stream: &mut dyn Stream,
@@ -101,6 +149,41 @@ fn voices_page(
     _session: &Session,
 ) -> Result<Flow, String> {
     let mut rows = voice_rows();
+    let tags = variants(&rows);
+    for (key, allowed) in [
+        ("gender", &["female", "male"][..]),
+        ("accent", &["american", "british"][..]),
+    ] {
+        if let Some(wanted) = query_value(ask.query, key) {
+            let wanted = wanted.trim().to_ascii_lowercase();
+            if !allowed.contains(&wanted.as_str()) {
+                return refuse(
+                    stream,
+                    "400 Bad Request",
+                    key,
+                    &format!(
+                        "there is no {key} named {wanted}; ask for one of {}",
+                        allowed.join(", ")
+                    ),
+                );
+            }
+            rows.retain(|row| carries(row, key, &wanted));
+        }
+    }
+    if let Some(wanted) = query_value(ask.query, "variant") {
+        if !tags.iter().any(|tag| tag.eq_ignore_ascii_case(&wanted)) {
+            return refuse(
+                stream,
+                "400 Bad Request",
+                "variant",
+                &format!(
+                    "there is no variant named {wanted}; ask for one of {}",
+                    tags.join(", ")
+                ),
+            );
+        }
+        rows.retain(|row| carries(row, "variant", &wanted));
+    }
     if let Some(search) = query_value(ask.query, "search") {
         let needle = search.trim().to_ascii_lowercase();
         if !needle.is_empty() {

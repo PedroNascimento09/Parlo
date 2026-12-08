@@ -199,6 +199,88 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
 }
 
 #[test]
+fn the_voice_list_filters_by_the_metadata_it_carries() {
+    let (port, stop) = start_server();
+    let all = body_json(&send(port, "GET", "/v1/voices", ""));
+    let rows = all["voices"].as_array().unwrap();
+    assert!(
+        rows.len() > 100,
+        "the catalogue lists {} voices",
+        rows.len()
+    );
+    let ids = |list: &[serde_json::Value]| -> Vec<String> {
+        list.iter()
+            .map(|row| row["voice_id"].as_str().unwrap().to_string())
+            .collect()
+    };
+    assert!(ids(rows).iter().any(|id| id == "voice-coqui-en"));
+
+    let women = body_json(&send(port, "GET", "/v1/voices?gender=female", ""));
+    let women = women["voices"].as_array().unwrap();
+    assert!(!women.is_empty(), "no female voice came back");
+    assert!(women.len() < rows.len());
+    assert!(women.iter().all(|row| row["labels"]["gender"] == "female"));
+    assert!(women
+        .iter()
+        .all(|row| row["metadata_sources"]["gender"].is_string()));
+    assert!(!ids(women).iter().any(|id| id == "voice-coqui-en"));
+
+    let men = body_json(&send(port, "GET", "/v1/voices?gender=male", ""));
+    let men = men["voices"].as_array().unwrap();
+    assert_eq!(women.len() + men.len(), rows.len() - no_gender(rows));
+
+    let british = body_json(&send(port, "GET", "/v1/voices?accent=British", ""));
+    let british = british["voices"].as_array().unwrap();
+    assert!(!british.is_empty(), "no British voice came back");
+    assert!(british
+        .iter()
+        .all(|row| row["labels"]["accent"] == "british"));
+    assert!(british.iter().all(|row| row["labels"]["language"] == "en"));
+
+    let men_british = body_json(&send(
+        port,
+        "GET",
+        "/v1/voices?accent=british&gender=male",
+        "",
+    ));
+    let men_british = men_british["voices"].as_array().unwrap();
+    assert!(!men_british.is_empty());
+    assert!(men_british.len() < british.len());
+    assert!(men_british
+        .iter()
+        .all(|row| row["labels"]["gender"] == "male"));
+    assert!(men_british
+        .iter()
+        .all(|row| row["labels"]["accent"] == "british"));
+
+    let brazil = body_json(&send(port, "GET", "/v1/voices?variant=pt-BR", ""));
+    let brazil = brazil["voices"].as_array().unwrap();
+    assert!(ids(brazil).iter().any(|id| id == "voice-br"));
+    assert!(!ids(brazil).iter().any(|id| id == "voice-pt"));
+    assert!(brazil.iter().all(|row| row["labels"]["variant"] == "pt-BR"));
+
+    let none = body_json(&send(
+        port,
+        "GET",
+        "/v1/voices?accent=british&variant=pt-BR",
+        "",
+    ));
+    assert_eq!(none["voices"].as_array().unwrap().len(), 0);
+
+    let refused = send(port, "GET", "/v1/voices?gender=neutral", "");
+    assert!(status(&refused).contains("400"), "{refused}");
+    assert!(refused.contains("\"param\":\"gender\""), "{refused}");
+
+    stop.store(false, Ordering::SeqCst);
+}
+
+fn no_gender(rows: &[serde_json::Value]) -> usize {
+    rows.iter()
+        .filter(|row| row["labels"]["gender"].as_str().is_none())
+        .count()
+}
+
+#[test]
 fn speech_settings_are_checked_before_a_voice_reads() {
     let (port, stop) = start_server();
     let voice = crate::registry::SYNTHESIS

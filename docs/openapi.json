@@ -60,10 +60,23 @@
           "labels": {
             "type": "object",
             "properties": {
+              "source": { "type": "string" },
               "engine": { "type": "string" },
               "language": { "type": "string" },
               "installed": { "type": "boolean" },
-              "licence": { "type": "string" }
+              "licence": { "type": "string" },
+              "accent": { "type": "string", "enum": ["american", "british"] },
+              "gender": { "type": "string", "enum": ["female", "male"] },
+              "variant": { "type": "string", "example": "pt-BR" }
+            }
+          },
+          "metadata_sources": {
+            "type": "object",
+            "description": "Where each derived label comes from. Only the labels a voice carries appear here.",
+            "properties": {
+              "accent": { "type": "string" },
+              "gender": { "type": "string" },
+              "variant": { "type": "string" }
             }
           }
         },
@@ -288,6 +301,24 @@
             "in": "query",
             "schema": { "type": "string" },
             "description": "Filter by voice id, name or language"
+          },
+          {
+            "name": "gender",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["female", "male"] },
+            "description": "Only the voices whose id states that gender. A voice without one is left out."
+          },
+          {
+            "name": "accent",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["american", "british"] },
+            "description": "Only the voices whose id states that accent. A voice without one is left out."
+          },
+          {
+            "name": "variant",
+            "in": "query",
+            "schema": { "type": "string", "example": "pt-BR" },
+            "description": "Only the voices whose model file names that region. Case does not matter. A tag no voice carries answers 400."
           }
         ],
         "responses": {
@@ -304,6 +335,14 @@
                     }
                   }
                 }
+              }
+            }
+          },
+          "400": {
+            "description": "A gender, accent or variant no voice carries",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
               }
             }
           }
