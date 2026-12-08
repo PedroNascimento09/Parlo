@@ -13,15 +13,46 @@
     ["Library", "Everything you have made here.", "#/library", "stack"]
   ];
 
-  var WAVE = [10, 18, 30, 44, 62, 80, 58, 36, 22, 34, 52, 74, 92, 66, 40, 26, 38, 60, 84, 96, 70, 44, 28, 18, 30, 48, 64, 42, 24, 14];
+  var WAVE_WIDTH = 420;
+  var WAVE_HEIGHT = 120;
+  var WAVE_POINTS = 260;
+
+  function waveHeight(at) {
+    var words = Math.pow(Math.abs(Math.sin(at * Math.PI * 2.7 + 0.55)), 0.62);
+    var syllables = 0.6 + 0.4 * Math.abs(Math.sin(at * Math.PI * 9.1 + 1.1));
+    var grain = 0.9 + 0.1 * Math.sin(at * 143.7) * Math.sin(at * 57.3 + 0.9);
+    var edge = Math.min(1, at / 0.05, (1 - at) / 0.05);
+    return Math.max(0.012, words * syllables * grain * Math.max(0, edge));
+  }
 
   function wave() {
-    var bars = WAVE.map(function (height, index) {
-      var x = 4 + index * 11;
-      var y = 60 - height / 2;
-      return '<rect x="' + x + '" y="' + y + '" width="4" height="' + height + '" rx="2"/>';
-    }).join("");
-    return '<svg class="home-wave" viewBox="0 0 340 120" aria-hidden="true">' + bars + "</svg>";
+    var middle = WAVE_HEIGHT / 2;
+    var top = [];
+    var bottom = [];
+    for (var index = 0; index <= WAVE_POINTS; index += 1) {
+      var at = index / WAVE_POINTS;
+      var reach = waveHeight(at) * middle * 0.88;
+      var x = at * WAVE_WIDTH;
+      top.push(x.toFixed(1) + " " + (middle - reach).toFixed(1));
+      bottom.push(x.toFixed(1) + " " + (middle + reach).toFixed(1));
+    }
+    return (
+      '<svg class="home-wave" viewBox="0 0 ' +
+      WAVE_WIDTH +
+      " " +
+      WAVE_HEIGHT +
+      '" preserveAspectRatio="none" aria-hidden="true"><path d="M' +
+      top.join(" L") +
+      " L" +
+      bottom.reverse().join(" L") +
+      ' Z"/><line x1="0" y1="' +
+      middle +
+      '" x2="' +
+      WAVE_WIDTH +
+      '" y2="' +
+      middle +
+      '"/></svg>'
+    );
   }
 
   async function pageHome() {

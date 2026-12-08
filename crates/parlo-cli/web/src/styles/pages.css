@@ -116,8 +116,16 @@
 .home-hero-meta {display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block-start: var(--s-4); font-size: var(--t-caption); color: #9fb29d;}
 .home-hero .home-key {border-color: #4a5d4e; background: #26332a; color: #eef2e8; box-shadow: none;}
 .home-hero-art {display: flex; flex-direction: column; gap: var(--s-3); min-inline-size: 0;}
-.home-wave {inline-size: 100%; block-size: auto; max-block-size: 112px; fill: #b9d2b2;}
-.home-wave rect {stroke: none;}
+.home-wave {inline-size: 100%; max-inline-size: 380px; block-size: 120px; max-block-size: 120px; margin-inline: auto; fill: #b9d2b2; fill-opacity: 0.82; stroke: none;}
+.home-wave path {stroke: none;}
+.home-wave line {stroke: #2e4034; stroke-width: 1; opacity: 0.6;}
+[data-theme="dark"] .home-wave line {stroke: #26332a;}
+
+[data-section="home"] .page {position: relative; isolation: isolate;}
+[data-section="home"] .page::before {content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; z-index: 0; block-size: 1360px; pointer-events: none; background-repeat: no-repeat; background-position: top center; background-size: 1360px 1360px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1360' height='1360' viewBox='0 0 1360 1360'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M690 118C880 58 1050 150 1180 96S1330 40 1400 62' stroke='%238fae8a' stroke-width='1'/%3E%3Cpath d='M700 158C900 96 1060 190 1200 132S1340 82 1400 104' stroke='%23c2a878' stroke-width='1' opacity='.75'/%3E%3Cpath d='M712 198C910 136 1075 232 1215 172S1345 126 1400 146' stroke='%23c79a9a' stroke-width='1' opacity='.6'/%3E%3Ccircle cx='1180' cy='150' r='96' stroke='%238fa0a8' stroke-width='1' opacity='.35'/%3E%3Cpath d='M-20 1010C180 940 340 1080 560 1022S900 900 1120 968' stroke='%238fae8a' stroke-width='1' opacity='.5'/%3E%3Cpath d='M-20 1064C200 992 360 1130 580 1074S910 960 1120 1024' stroke='%23c2a878' stroke-width='1' opacity='.45'/%3E%3Cpath d='M-20 1118C220 1044 380 1184 600 1128S920 1020 1120 1082' stroke='%23c79a9a' stroke-width='1' opacity='.38'/%3E%3Cpath d='M660 1240C860 1170 1010 1300 1220 1240' stroke='%238fa0a8' stroke-width='1' opacity='.4'/%3E%3C/g%3E%3C/svg%3E");}
+[data-section="home"] .page > * {position: relative; z-index: 1;}
+[data-theme="dark"] [data-section="home"] .page::before {opacity: 0.5;}
+@media (max-width: 899px) {[data-section="home"] .page::before {display: none;}}
 [data-theme="dark"] .home-hero {background: #26332a; border: 1px solid #3a4a3c;}
 
 .home-label {margin-block: var(--s-8) var(--s-3); font-size: var(--t-caption); font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3);}
