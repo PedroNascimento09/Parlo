@@ -22,6 +22,7 @@ class Line:
     translated: str
     id: str | None = None
     voice: str | None = None
+    speaker: str | None = None
     slot_end: float | None = None
     file: str | None = None
     issues: tuple[str, ...] = ()
@@ -72,6 +73,7 @@ def line_document(line: Line) -> dict:
         "translated": line.translated,
         "id": line.id,
         "voice": line.voice,
+        "speaker": line.speaker,
         "slot_end": round(line.slot_end, 2) if line.slot_end is not None else None,
         "file": line.file,
         "issues": list(line.issues),
@@ -96,6 +98,7 @@ def line_from_document(item: dict) -> Line:
         translated=str(item.get("translated", "")),
         id=identifier,
         voice=item.get("voice"),
+        speaker=item.get("speaker"),
         slot_end=item.get("slot_end"),
         file=item.get("file"),
         failed=bool(item.get("failed")),

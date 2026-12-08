@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import json
 import math
+import os
 import sys
 import tempfile
 
@@ -11,6 +12,8 @@ import exports
 import separation
 import timing
 from dub_media import extract_audio, has_video, load_cues, require
+import dub_clone
+import dub_speakers
 from dub_voice import cue_pieces, select_voice, warm_voice
 from dub_render import DUCKING_FLOOR, ducking, inspect, rebuild, write_report
 from dub_audio import (
@@ -107,6 +110,8 @@ def build(
     ffmpeg: str | None = None,
     workdir: Path | None = None,
     lines_dir: Path | None = None,
+    speaker_voices: list[str] | None = None,
+    clone_speakers: bool = False,
 ) -> tuple[np.ndarray, list[Line]]:
     timing.check_mode(mode)
     timing.check_limits(fastest, slowest)
@@ -117,6 +122,20 @@ def build(
         pieces = [(piece, None) for piece in segments]
     else:
         pieces = cue_pieces(cues, len(samples))
+
+    speaker_names: list[str] | None = None
+    speaker_choices: list[str | None] | None = None
+    studio = None
+    references: dict[str, Path] | None = None
+    if speaker_voices or clone_speakers:
+        speaker_names, speaker_choices = dub_speakers.plan(
+            dub_speakers.embedder(), samples, pieces, [] if clone_speakers else speaker_voices
+        )
+    if clone_speakers:
+        studio = dub_clone.Studio()
+        references = dub_clone.references(
+            samples, pieces, speaker_names, Path(tempfile.mkdtemp(prefix="parlo-speakers-"))
+        )
 
     warming = warm_voice(engine)
     track = np.zeros(len(samples), dtype=np.float32)
@@ -134,6 +153,12 @@ def build(
             else len(samples) / SAMPLE_RATE
         )
         identifier = cue.id if cue is not None else f"auto-{number}"
+        if speaker_choices:
+            voice = speaker_choices[number - 1]
+        synth = None
+        if studio is not None and references is not None:
+            reference = references[speaker_names[number - 1]]
+            synth = lambda text, pace, held=reference: studio.read(text, held)
         try:
             line, audio = render_line(
                 engine,
@@ -150,6 +175,8 @@ def build(
                 ffmpeg,
                 workdir,
                 lines_dir,
+                voice=voice,
+                synth=synth,
             )
         except Exception as error:
             progress(f"[{number}/{len(pieces)}] failed: {error}")
@@ -162,6 +189,7 @@ def build(
                         translated=translated,
                         id=identifier,
                         voice=voice,
+                        speaker=None if speaker_names is None else speaker_names[number - 1],
                         slot_end=piece.end / SAMPLE_RATE,
                         failure=str(error),
                         failed=True,
@@ -174,6 +202,12 @@ def build(
         if end > piece.start:
             track[piece.start : end] += audio[: end - piece.start]
         line = inspect(line, media)
+        if speaker_names:
+            line = replace(
+                line,
+                speaker=speaker_names[number - 1],
+                voice=speaker_choices[number - 1],
+            )
         lines.append(line)
         progress(
             f"[{number}/{len(pieces)}] {line.start:7.1f}s  {line.translated}"
@@ -230,10 +264,13 @@ def render_line(
     workdir: Path | None,
     lines_dir: Path | None,
     spoken: str | None = None,
+    voice: str | None = None,
+    synth=None,
 ) -> tuple[Line, np.ndarray]:
-    voice = cue.voice if cue is not None else None
-    engine_voice = getattr(engine, "voice_path", None)
-    select_voice(engine, voice, Path(engine_voice) if engine_voice else None)
+    voice = voice or (cue.voice if cue is not None else None)
+    if synth is None:
+        engine_voice = getattr(engine, "voice_path", None)
+        select_voice(engine, voice, Path(engine_voice) if engine_voice else None)
     if spoken is None:
         if not source:
             source = engine._transcribe(samples[piece.start : piece.end])
@@ -245,7 +282,8 @@ def render_line(
         translated = spoken
     if not translated:
         raise ValueError("nothing was translated")
-    audio = speak(engine, translated, cue.pace if cue is not None else 1.0)
+    pace = cue.pace if cue is not None else 1.0
+    audio = synth(translated, pace) if synth else speak(engine, translated, pace)
     dropped = 0
     if mode == "concise":
         words = translated.split()
@@ -253,7 +291,7 @@ def render_line(
             words.pop()
             dropped += 1
             translated = " ".join(words)
-            audio = speak(engine, translated, cue.pace if cue is not None else 1.0)
+            audio = synth(translated, pace) if synth else speak(engine, translated, pace)
     start = piece.start / SAMPLE_RATE
     placed = timing.plan(
         mode,
@@ -556,6 +594,8 @@ def parser() -> argparse.ArgumentParser:
     parser.add_argument("--retry")
     parser.add_argument("--skip")
     parser.add_argument("--work", type=Path)
+    parser.add_argument("--speaker-voices")
+    parser.add_argument("--clone-speakers", action="store_true")
     parser.add_argument("--render-lines", type=Path)
     return parser
 
@@ -590,6 +630,8 @@ def main() -> int:
         raise SystemExit("the duck floor must be between 0 and 1")
 
     cues = load_cues(args.cues) if args.cues else None
+    chosen = args.speaker_voices or os.environ.get("PARLO_DUB_SPEAKER_VOICES", "")
+    speaker_voices = [part.strip() for part in chosen.split(",") if part.strip()] or None
 
     ffmpeg = require("ffmpeg")
     ffprobe = require("ffprobe")
@@ -685,6 +727,8 @@ def main() -> int:
                 ffmpeg=ffmpeg,
                 workdir=work,
                 lines_dir=lines_dir,
+                speaker_voices=speaker_voices,
+                clone_speakers=args.clone_speakers,
             )
         if not lines:
             raise SystemExit("nothing was translated")

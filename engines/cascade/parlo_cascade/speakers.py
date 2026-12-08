@@ -47,4 +47,4 @@ class Embedder:
         stream.input_finished()
         if not self.extractor.is_ready(stream):
             raise ValueError("that window carries too little speech to tell who spoke")
-        return [float(value) for value in self.extractor.compute_embedding(stream)]
+        return [float(value) for value in self.extractor.compute(stream)]
