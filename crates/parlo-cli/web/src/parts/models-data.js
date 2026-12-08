@@ -181,6 +181,22 @@
         route();
       });
   }
+  function licenceKind(licence) {
+    var text = String(licence || "").toLowerCase();
+    var text2 = text;
+    if (!text || text === "local") return "unknown";
+    if (/(non.?commercial|\bnc\b|cc-by-nc|research only|research licence)/.test(text2)) return "no";
+    if (/(apache|mit|bsd|cc-by-4\.0|cc0|public domain)/.test(text2)) return "yes";
+    return "unknown";
+  }
+
+  function licenceTag(licence) {
+    var kind = licenceKind(licence);
+    if (kind === "yes") return '<span class="licence-tag licence-yes">' + icon("check", 13) + "Commercial OK</span>";
+    if (kind === "no") return '<span class="licence-tag licence-no">' + icon("close", 13) + "Non-commercial</span>";
+    return '<span class="licence-tag licence-unknown">' + icon("alert", 13) + "Check the terms</span>";
+  }
+
   function shortLicence(licence) {
     return String(licence || "local").split(/[,;]/)[0].trim();
   }

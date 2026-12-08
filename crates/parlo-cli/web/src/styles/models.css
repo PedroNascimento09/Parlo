@@ -57,16 +57,29 @@
 .mode-sheet-size {font-size: var(--t-caption); color: var(--ink-3); font-variant-numeric: tabular-nums;}
 
 
-.type-grid {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2);}
-.type-card {display: grid; grid-template-columns: 34px minmax(0, 1fr) 16px; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); transition: border-color var(--dur-fast) var(--ease-soft);}
-.type-card:hover {border-color: var(--line-2);}
-.type-ico {display: grid; place-items: center; inline-size: 34px; block-size: 34px; border-radius: 9px; background: var(--surface-2); color: var(--ink-2);}
-.type-copy {display: grid; gap: 2px; min-inline-size: 0;}
-.type-copy strong {font-size: var(--t-body); font-weight: 600;}
+.type-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4);}
+.type-card {display: grid; grid-template-columns: 52px minmax(0, 1fr) 18px; align-items: center; gap: var(--s-4); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); transition: border-color var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast) var(--ease-out); min-block-size: 110px;}
+.type-card:hover {border-color: var(--accent); box-shadow: var(--shadow-pop);}
+.type-ico {display: grid; place-items: center; inline-size: 52px; block-size: 52px; border-radius: 14px; background: var(--surface-2); color: var(--accent);}
+.type-ico svg {inline-size: 26px; block-size: 26px;}
+.type-copy {display: grid; gap: 4px; min-inline-size: 0;}
+.type-copy strong {font-family: var(--font-display); font-size: 21px; font-weight: 600; letter-spacing: -0.01em;}
 .type-copy span {font-size: var(--t-small); color: var(--ink-3);}
-.type-card > svg {inline-size: 16px; block-size: 16px; color: var(--ink-3);}
-@media (max-width: 1000px) {.type-grid {grid-template-columns: repeat(2, minmax(0, 1fr));}}
+.type-card > svg {inline-size: 18px; block-size: 18px; color: var(--ink-3);}
 @media (max-width: 620px) {.type-grid {grid-template-columns: minmax(0, 1fr);}}
+
+.licence-tag {flex: none; align-self: center; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: var(--t-caption); font-weight: 600; white-space: nowrap;}
+.licence-tag svg {inline-size: 13px; block-size: 13px;}
+.licence-yes {border: 1px solid color-mix(in oklab, var(--accent) 42%, transparent); color: var(--accent); background: color-mix(in oklab, var(--accent) 10%, transparent);}
+.licence-no {border: 1px solid color-mix(in oklab, var(--danger) 45%, transparent); color: var(--danger); background: color-mix(in oklab, var(--danger) 9%, transparent);}
+.licence-unknown {border: 1px solid var(--line-2); color: var(--ink-3); background: var(--surface-2);}
+
+.licence-rules {display: flex; flex-direction: column; gap: var(--s-2); margin-block-start: var(--s-3);}
+.licence-rule {display: flex; gap: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);}
+.licence-rule-text {min-inline-size: 0; flex: 1;}
+.licence-rule-text strong {display: block; font-size: var(--t-body-2);}
+.licence-rule-text span {display: block; margin-block-start: 2px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.5;}
+.licence-rule-status {flex: none; align-self: flex-start;}
 
 .model-summary {
   display: flex;

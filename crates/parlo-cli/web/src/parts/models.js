@@ -17,8 +17,7 @@
       (unit.installed ? '<span class="chip-tag">On disk</span>' : "") +
       '</div><p class="model-card-meta"><span>' +
       (unit.bytes ? fmtBytes(unit.bytes) : "Size known when it lands") +
-      "</span><span>" + esc(shortLicence(unit.licence)) + "</span>" +
-      (/non.commercial/i.test(unit.licence || "") ? '<span class="chip-tag">Non-commercial</span>' : "") +
+      "</span>" + licenceTag(unit.licence) +
       '</p><div class="model-card-foot">' + modelActionHtml(unit) + "</div></article>"
     );
   }
@@ -75,9 +74,8 @@
       '<div class="model-row" data-search="' + esc(((unit.name || "") + " " + (unit.id || "") + " " + engineLabel(unit)).toLowerCase()) + '">' +
       '<span class="model-ico">' + icon(KIND_ICON[unit.kind], 17) + "</span>" +
       '<div class="model-row-text"><p><strong>' + esc(unit.name || unit.id) + "</strong>" +
-      (state ? '<span class="chip-tag">' + state + "</span>" : "") + "</p><span>" +
-      (unit.bytes ? fmtBytes(unit.bytes) : "Size known when it lands") + " · " + esc(shortLicence(unit.licence)) +
-      (/non.commercial/i.test(unit.licence || "") ? " · Non-commercial" : "") + "</span>" +
+      (state ? '<span class="chip-tag">' + state + "</span>" : "") + licenceTag(unit.licence) + "</p><span>" +
+      (unit.bytes ? fmtBytes(unit.bytes) : "Size known when it lands") + " · " + esc(shortLicence(unit.licence)) + "</span>" +
       (unit.reason && !unit.installed ? '<span class="model-row-note">' + esc(unit.reason) + "</span>" : "") +
       "</div>" + modelActionHtml(unit) + "</div>"
     );
@@ -243,8 +241,13 @@
       esc(title) +
       " comes under " +
       esc(licenceName) +
-      ". Personal and research use only, no selling the audio.</p>" +
-      '<label class="switch"><input type="checkbox" id="lic-dlg-box" /><span class="switch-track"></span>I have the rights this licence asks for.</label>' +
+      ". Read the rules before you download. Parlo keeps a note that you agreed, with the time.</p>" +
+      '<div class="licence-rules">' +
+      '<div class="licence-rule"><div class="licence-rule-text"><strong>Commercial work</strong><span>Paid or professional work with the model or with the audio it creates.</span></div><span class="licence-rule-status licence-tag licence-no">' + icon("close", 13) + "Not allowed</span></div>" +
+      '<div class="licence-rule"><div class="licence-rule-text"><strong>Sharing the model files</strong><span>Giving copies of the model to other people.</span></div><span class="licence-rule-status licence-tag licence-unknown">' + icon("alert", 13) + "Check the licence</span></div>" +
+      '<div class="licence-rule"><div class="licence-rule-text"><strong>Voice consent</strong><span>Cloning needs the written consent of the person the voice belongs to.</span></div><span class="licence-rule-status licence-tag licence-unknown">' + icon("check", 13) + "Your responsibility</span></div>" +
+      "</div>" +
+      '<label class="switch"><input type="checkbox" id="lic-dlg-box" /><span class="switch-track"></span>I have read these rules and I accept this licence.</label>' +
       '<div class="row-gap" style="justify-content:space-between"><button class="btn" id="lic-dlg-no">Not now</button>' +
       '<button class="btn btn-primary" id="lic-dlg-yes" disabled>I agree, download it</button></div></div>';
     document.body.appendChild(scrim);
