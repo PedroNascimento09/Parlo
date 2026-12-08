@@ -11,13 +11,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   carries out: the pace and the level reach the engine as before, and the
   pauses between sentences plus a 320 Hz shelf are applied to the whole read,
   so a voice trained for none of these still reads slower, softer or brighter.
-- The Read page carries the five directions beside the voice and groups its
-tags: pauses (`[pause]`, `[long pause]`, `[short pause]`, `[sigh]`), volume,
-delivery (`[whispering]`, `[shouting]`, `[excited]`, `[calm]`, `[sad]`,
-`[angry]`, `[laughing]`), pace (`[very slow]`, `[slow]`, `[fast]`) and tone
-(`[warm]`, `[bright]`, `[serious]`, `[playful]`, `[surprised]`, `[tender]`,
-`[confident]`, `[dramatic]`, `[tired]`), with Portuguese names for the new
-tags and one example that shows them.
+- The Read page carries the five directions beside the voice and one tag
+menu that groups its tags: pauses (`[pause]`, `[long pause]`, `[short pause]`,
+`[sigh]`), volume, delivery (`[whispering]`, `[shouting]`, `[excited]`,
+`[calm]`, `[sad]`, `[angry]`, `[laughing]`), pace (`[very slow]`, `[slow]`,
+`[fast]`) and tone (`[warm]`, `[bright]`, `[serious]`, `[playful]`,
+`[surprised]`, `[tender]`, `[confident]`, `[dramatic]`, `[tired]`), with
+Portuguese names for the new tags and one example that shows them.
 - `parlo dub --clean-voice`, and a switch on the dubbing page, run DeepFilterNet
   over the source before it is recognised, so noise and music do not reach the
   recogniser. The written stems keep the audio as recorded, and a machine without
@@ -36,8 +36,9 @@ tags and one example that shows them.
 - The Read page shows the chosen voice as a round portrait above a taller
   picker, and the directions as sliders: tone from Warm to Bright, pacing from
   Slow to Brisk, emotion from Soft to Strong, with character and context as two
-  choices beside each other. The tags sit in five labelled groups under the
-  text, and the old pace menu is gone because the pacing slider is the pace.
+  choices beside each other, each with a small question mark that explains what
+  it changes in a popup. The tags loaded from one menu under the text, and the
+  old pace menu is gone because the pacing slider is the pace.
 - The window wears paper and ink: the rail keeps its labels, a bottom bar
   carries five destinations on a phone, and the home opens on a greeting, a lead
   card in ink with two beside it, then six tool cards with a tinted icon. Each

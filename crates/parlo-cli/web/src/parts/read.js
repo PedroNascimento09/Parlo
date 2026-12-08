@@ -5,9 +5,28 @@
   ];
 
   var READ_CHOICES = [
-    ["character", "Character", ["narrator", "announcer", "storyteller", "teacher", "friend"]],
-    ["context", "Context", ["audiobook", "announcement", "tutorial", "conversation", "phone"]]
+    ["character", "Character", ["narrator", "announcer", "storyteller", "teacher", "friend", "presenter", "guide", "interviewer"]],
+    ["context", "Context", ["audiobook", "announcement", "tutorial", "conversation", "phone", "podcast", "meditation", "theatre"]]
   ];
+
+  var READ_HELP = {
+    character:
+      "A character sets how the pauses and the pace land. A narrator keeps them even, a storyteller lets them breathe, a teacher gives each point time.",
+    context:
+      "A context sets the pace and the pauses for where the audio is heard. An audiobook breathes more, an announcement is tighter, a phone call is thinner."
+  };
+
+  function readHelp(anchor) {
+    var topic = anchor.dataset.help;
+    popover(
+      anchor,
+      '<p class="pop-label">' +
+        (topic === "character" ? "Character" : "Context") +
+        '</p><p class="read-help-text">' +
+        esc(READ_HELP[topic] || "") +
+        " It never changes the voice: the voice is the one above.</p>"
+    );
+  }
 
   function readDirection() {
     return state.readDirection || {};
@@ -50,10 +69,17 @@
     var chosen = readDirection();
     return READ_CHOICES.map(function (axis) {
       return (
-        '<label class="field"><span class="field-label">' +
+        '<div class="read-choice"><div class="read-choice-head"><span class="field-label">' +
         esc(axis[1]) +
-        '</span><select class="select" data-read-direction="' +
+        '</span><button class="read-help" type="button" data-act="read-help" data-popover data-help="' +
         axis[0] +
+        '" aria-label="What ' +
+        esc(axis[1].toLowerCase()) +
+        ' changes">?</button></div>' +
+        '<select class="select" data-read-direction="' +
+        axis[0] +
+        '" aria-label="' +
+        esc(axis[1]) +
         '"><option value="">The voice\'s own</option>' +
         axis[2]
           .map(function (value) {
@@ -69,7 +95,7 @@
             );
           })
           .join("") +
-        "</select></label>"
+        "</select></div>"
       );
     }).join("");
   }
@@ -178,7 +204,7 @@
       esc(text) +
       "</textarea>" +
       readTags() +
-      '<p class="field-hint">A tag is never spoken. It changes the words after it, and the engine keeps its own voice.</p>' +
+      '<p class="field-hint">A tag is never spoken. It lands where the cursor is and changes the words after it.</p>' +
       "</div>" +
       '<div class="panel read-side" style="gap:var(--s-4)"><div class="panel-head"><span class="panel-title">Voice</span><span class="counter">' +
       voices.length +
@@ -225,6 +251,11 @@
       state.readVoice = event.target.value;
       var portrait = document.querySelector(".read-portrait");
       if (portrait) portrait.innerHTML = voiceOrb(event.target.value, 104);
+    });
+    document.getElementById("read-tag").addEventListener("change", function (event) {
+      if (!event.target.value) return;
+      readInsert(event.target.value);
+      event.target.value = "";
     });
     Array.prototype.slice.call(document.querySelectorAll("[data-read-axis]")).forEach(function (node) {
       node.addEventListener("input", function (event) {
@@ -349,7 +380,7 @@
     var node = event.target.closest("[data-act]");
     if (!node) return;
     var act = node.dataset.act;
-    if (act === "read-tag") readInsert(node.dataset.tag);
+    if (act === "read-help") readHelp(node);
     else if (act === "read-example") {
       state.readText = READ_EXAMPLE;
       pageRead();

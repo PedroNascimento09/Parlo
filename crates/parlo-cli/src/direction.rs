@@ -5,13 +5,25 @@ use serde::Deserialize;
 pub const TONES: &[&str] = &["neutral", "warm", "bright", "serious", "playful"];
 pub const PACINGS: &[&str] = &["slow", "steady", "brisk"];
 pub const EMOTIONS: &[&str] = &["soft", "steady", "strong"];
-pub const CHARACTERS: &[&str] = &["narrator", "announcer", "storyteller", "teacher", "friend"];
+pub const CHARACTERS: &[&str] = &[
+    "narrator",
+    "announcer",
+    "storyteller",
+    "teacher",
+    "friend",
+    "presenter",
+    "guide",
+    "interviewer",
+];
 pub const CONTEXTS: &[&str] = &[
     "audiobook",
     "announcement",
     "tutorial",
     "conversation",
     "phone",
+    "podcast",
+    "meditation",
+    "theatre",
 ];
 
 /// How a voice reads, in words a person recognises. Every voice in this build
@@ -109,6 +121,20 @@ impl Direction {
                 pause *= 0.95;
                 brightness -= 0.15;
             }
+            Some("podcast") => {
+                pause *= 0.95;
+                brightness += 0.05;
+            }
+            Some("meditation") => {
+                speed -= 0.08;
+                pause *= 1.4;
+                brightness -= 0.15;
+            }
+            Some("theatre") => {
+                speed -= 0.04;
+                pause *= 1.2;
+                brightness += 0.1;
+            }
             _ => {}
         }
         match character.as_deref() {
@@ -129,6 +155,19 @@ impl Direction {
             }
             Some("friend") => {
                 pause *= 0.95;
+                brightness += 0.05;
+            }
+            Some("presenter") => {
+                pause *= 0.95;
+                speed += 0.02;
+                brightness += 0.08;
+            }
+            Some("guide") => {
+                pause *= 1.1;
+                speed -= 0.02;
+            }
+            Some("interviewer") => {
+                pause *= 1.05;
                 brightness += 0.05;
             }
             _ => {}
@@ -291,6 +330,22 @@ mod tests {
         let plan = direction.plan().unwrap();
         assert_eq!(plan.emotion, Some(0.35));
         assert!(plan.speed < 1.0);
+    }
+
+    #[test]
+    fn every_word_the_page_offers_has_a_plan() {
+        let axes: [(fn(&str) -> Direction, &[&str]); 5] = [
+            (|word| Direction { tone: Some(word.into()), ..Direction::default() }, TONES),
+            (|word| Direction { pacing: Some(word.into()), ..Direction::default() }, PACINGS),
+            (|word| Direction { emotion: Some(word.into()), ..Direction::default() }, EMOTIONS),
+            (|word| Direction { character: Some(word.into()), ..Direction::default() }, CHARACTERS),
+            (|word| Direction { context: Some(word.into()), ..Direction::default() }, CONTEXTS),
+        ];
+        for (direction, words) in axes {
+            for word in words {
+                assert!(direction(word).plan().is_ok(), "{word}");
+            }
+        }
     }
 
     #[test]

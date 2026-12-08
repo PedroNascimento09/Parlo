@@ -113,8 +113,8 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 | `tone` | `neutral`, `warm`, `bright`, `serious`, `playful` | A shelf on the audio at a 320 Hz split, moving the high part by up to 6 dB, and a small change in level |
 | `pacing` | `slow`, `steady`, `brisk` | The pace, 0.9, 1.0 or 1.1 of it, and the silence between sentences |
 | `emotion` | `soft`, `steady`, `strong` | The level of expression: 0.35, the engine's own, or 1.6 |
-| `character` | `narrator`, `announcer`, `storyteller`, `teacher`, `friend` | The length of the pauses and a small change in pace and tone |
-| `context` | `audiobook`, `announcement`, `tutorial`, `conversation`, `phone` | The same two, chosen for where the audio is heard |
+| `character` | `narrator`, `announcer`, `storyteller`, `teacher`, `friend`, `presenter`, `guide`, `interviewer` | The length of the pauses and a small change in pace and tone |
+| `context` | `audiobook`, `announcement`, `tutorial`, `conversation`, `phone`, `podcast`, `meditation`, `theatre` | The same two, chosen for where the audio is heard |
 
 Every word is optional. A word this page does not list answers `400` and names
 the choices. `direction` needs a voice this build offers, and it answers `400`
