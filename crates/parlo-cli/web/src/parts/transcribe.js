@@ -24,11 +24,11 @@
 
     page.innerHTML =
       header("Transcribe", "Drop an audio or video file and read what it says. Nothing is uploaded anywhere.") +
+      '<div class="dropzone dropzone-lg" data-drop="transcribe" data-over="false">' +
+      icon("upload", 26) +
+      "<span>Drop an audio or video file here</span>" +
+      '<span class="dim" style="font-size:var(--t-caption)">wav, mp3, m4a, mp4, mkv, webm — read on this computer, never uploaded</span></div>' +
       '<div class="split"><div class="stack">' +
-      '<div class="dropzone" data-drop="transcribe" data-over="false" style="block-size:120px;cursor:pointer">' +
-      icon("upload", 20) +
-      "<span>Drop a file here, or choose one</span>" +
-      '<span class="dim" style="font-size:var(--t-caption)">wav, mp3, m4a, mp4, mkv, webm</span></div>' +
       '<div id="transcript-out">' +
       (state.transcripts.length
         ? ""

@@ -39,6 +39,7 @@ var PAGES = {
   read: pageRead,
   transcribe: pageTranscribe,
   voices: pageVoices,
+  clone: pageVoiceCloning,
   activity: pageActivity,
   models: pageModelsV2,
   settings: pageSettingsV2
@@ -51,6 +52,7 @@ var TITLES = {
   read: "Read",
   transcribe: "Transcribe",
   voices: "Voices",
+  clone: "Cloning",
   activity: "Activity",
   models: "Models",
   settings: "Settings",

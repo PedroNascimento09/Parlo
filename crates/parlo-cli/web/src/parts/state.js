@@ -43,6 +43,7 @@
     { id: "meetings", label: "Meetings", icon: "people", href: "#/meetings", group: "Workspace", tint: "s" },
     { id: "library", label: "Library", icon: "stack", href: "#/library", group: "Workspace", tint: "a", primary: true },
     { id: "voices", label: "Voices", icon: "waves", href: "#/voices", group: "Workspace", tint: "v" },
+    { id: "clone", label: "Cloning", icon: "mic", href: "#/clone", group: "Workspace", tint: "v" },
     { id: "transcribe", label: "Transcribe", icon: "audio-file", href: "#/transcribe", group: "Tools", tint: "m" },
     { id: "translate", label: "Translate", icon: "globe", href: "#/translate", group: "Tools", tint: "s" },
     { id: "dubbing", label: "Dubbing", icon: "film", href: "#/dubbing", group: "Tools", tint: "c" },

@@ -51,6 +51,12 @@
 .queue-copy {flex: 1; min-inline-size: 0;}
 .queue-copy .row-meta {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .queue-actions {display: flex; align-items: center; gap: var(--s-1);}
+.translate-text {
+  min-block-size: 190px;
+  font-size: calc(var(--t-h2) * 1.1);
+  line-height: 1.5;
+}
+
 .translate-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4);}
 .seg-row {display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-2); border-block-end: 1px solid var(--line);}
 @media (max-width: 1199px) {.book-grid, .translate-grid, .seg-row {grid-template-columns: minmax(0, 1fr);}}

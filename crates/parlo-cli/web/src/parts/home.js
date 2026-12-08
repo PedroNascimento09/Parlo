@@ -1,6 +1,6 @@
   var HOME_FEATURES = [
     ["Read aloud", "Hear any text in a voice installed here.", "#/read", "speaker"],
-    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "mic"],
+    ["Clone your voice", "A minute of speech, then it is yours.", "#/clone", "mic"],
     ["Translate", "The same sentence, in another language.", "#/translate", "globe"]
   ];
 

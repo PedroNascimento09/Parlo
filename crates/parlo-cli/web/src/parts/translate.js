@@ -22,13 +22,13 @@
       '<div class="translate-grid">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Source (' + esc(from.toUpperCase()) + ')</span>' +
       '<button class="btn btn-sm" data-act="live-talk">' + icon("mic", 14) + "Hold to speak</button></div>" +
-      '<div id="live-src" style="min-block-size:120px;font-size:var(--t-body);color:var(--ink-2)">Hold to speak or drop an audio file below.</div></div>' +
+      '<div id="live-src" class="translate-text" style="color:var(--ink-2)">Hold to speak or drop an audio file below.</div></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Translation (' + esc(to.toUpperCase()) + ')</span>' +
       '<button class="btn btn-sm" id="tr-copy-btn" data-act="copy" data-copy="">Copy</button></div>' +
-      '<div id="live-dst" style="min-block-size:120px;font-size:var(--t-body)"></div></div>' +
+      '<div id="live-dst" class="translate-text"></div></div>' +
       "</div>" +
       '<div class="split" style="margin-top:var(--s-6)"><div class="stack">' +
-      '<div class="dropzone" data-drop="translate" data-over="false" style="block-size:120px;cursor:pointer">' +
+      '<div class="dropzone dropzone-lg" data-drop="translate" data-over="false">' +
       icon("globe", 20) +
       "<span>Drop an audio file, or choose one</span>" +
       '<span class="dim" style="font-size:var(--t-caption)">wav, mp3, m4a — translates locally</span></div>' +

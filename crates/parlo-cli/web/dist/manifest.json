@@ -1,15 +1,15 @@
 {
-  "hash": "298ed52d",
+  "hash": "68f8472c",
   "js": {
-    "bytes": 280453,
-    "gzip": 75771
+    "bytes": 280554,
+    "gzip": 75819
   },
   "window": {
     "bytes": 18334,
     "gzip": 6466
   },
   "css": {
-    "bytes": 86769,
-    "gzip": 15414
+    "bytes": 86992,
+    "gzip": 15470
   }
 }

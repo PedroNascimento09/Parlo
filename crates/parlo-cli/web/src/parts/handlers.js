@@ -211,7 +211,6 @@
   function voiceTabs(active) {
     var tabs = [
       ["", "Installed", "box"],
-      ["cloning", "Cloning", "mic"],
       ["design", "Design", "edit"],
       ["workbench", "Workbench", "sliders"],
       ["tools", "Tools", "star"]

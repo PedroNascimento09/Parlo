@@ -72,6 +72,17 @@
   background: var(--surface-3);
 }
 
+.dropzone-lg {
+  block-size: 190px;
+  cursor: pointer;
+  font-size: var(--t-body);
+}
+
+.dropzone-lg > span:first-of-type {
+  font-weight: 550;
+  color: var(--ink-2);
+}
+
 .spectrum {
   --size: 40px;
   --flat: #6d7f8f;

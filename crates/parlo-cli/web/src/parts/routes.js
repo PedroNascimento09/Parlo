@@ -1,6 +1,5 @@
 
   var VOICE_PAGES = {
-    cloning: pageVoiceCloning,
     design: pageVoiceDesign,
     workbench: pageVoiceWorkbench,
     tools: pageVoiceTools

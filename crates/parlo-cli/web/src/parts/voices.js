@@ -134,7 +134,7 @@
       icon("star", 13) +
       "Favourites" +
       (favourites.length ? " " + favourites.length : "") +
-      '</button><a class="btn btn-sm" href="#/voices/cloning">' +
+      '</button><a class="btn btn-sm" href="#/clone">' +
       icon("plus", 14) +
       "Clone a voice</a></div></div>" +
       (spoken.length > 1
