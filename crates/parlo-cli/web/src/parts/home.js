@@ -68,10 +68,12 @@
       "</div></header>";
 
     var features =
-      '<div class="home-first">' +
-      HOME_FEATURES.map(function (item) {
+      '<p class="home-label">Create</p><div class="home-first">' +
+      HOME_FEATURES.map(function (item, index) {
         return (
-          '<a class="feature" href="' +
+          '<a class="feature' +
+          (index === 0 ? " feature-hero" : "") +
+          '" href="' +
           item[2] +
           '" style="--g:' +
           item[3] +
@@ -91,7 +93,7 @@
       "</div>";
 
     var tools =
-      '<div class="home-second">' +
+      '<p class="home-label">More tools</p><div class="home-second">' +
       HOME_TOOLS.map(function (item) {
         return (
           '<a class="tile" href="' +
