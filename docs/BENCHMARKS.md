@@ -13,7 +13,17 @@ On the same machine, piper `voice-pt` for the configured target language, one fr
 | `POST /v1/audio/speech` | 6.658 s | 0.250 s |
 | Later requests of the same process | 0.128 s (one run) | 0.128 to 0.18 s |
 
-Before, the Piper voice was read from disk inside the first voice request: 5.6 s of loading that only the first caller paid. Now the server loads that voice at startup, before it writes `address.json` and prints its URL; `/health` answers during the load and reports `"ready": false` until it is done, then `true`. Readiness moved from about 1.6 s to 8.1 to 9.7 s on this machine, and the speech-recognition warm-up still runs afterwards in the background. A voice that is not the configured default is loaded when it is first asked for, as before: four concurrent requests for different voices all answered, and one for a voice that is not installed answered with the list of installed ones.
+Before, the Piper voice was read from disk inside the first voice request: 5.6 s of loading that only the first caller paid. Now the server loads that voice at startup, before it writes `address.json` and prints its URL; `/health` answers during the load and reports `"ready": false` until it is done, then `true`. The speech-recognition warm-up still runs afterwards in the background. A voice that is not the configured default is loaded when it is first asked for, as before: four concurrent requests for different voices all answered, and one for a voice that is not installed answered with the list of installed ones.
+
+Readiness itself is 6.9 to 8.8 s on this machine, and the app shows a "Getting the voice ready" line and holds speech requests until `/health` says `ready`, so a click in the first seconds reports that state instead of a silent wait. Full record in [eval/runs/2026-12-08-voice-load.json](eval/runs/2026-12-08-voice-load.json).
+
+### What the load costs, 8 December 2026
+
+The load is a 1.2 s Python start, a 5.1 s ONNX session and a 0.2 s sentence, and the voice thread now starts before the server session is built, so the 4 s of recogniser and pipeline setup runs beside it instead of before it: readiness fell from 8.1 to 9.7 s to 6.9 to 8.8 s.
+
+The 5.1 s is not a knob this project left unturned. On the same model, `onnxruntime.InferenceSession` took 5.141, 5.080, 5.056 and 5.088 s on four runs, and stayed between 5.07 and 5.79 s with the graph optimiser off, basic and extended, with one, four and twelve intra-op threads, with the CPU memory arena and the memory pattern off, with sequential execution, when built from a bytes object instead of a path, with the model bytes and initializer entries, with thread spinning off, and after pre-touching 96 MB of memory. A pre-converted `.ort` model, which skips graph optimisation at load, measured 4.60 to 4.63 s. A 1.2 MB model loads in 0.03 s and this one carries 59 MB of weights, and the runtime's own verbose log puts 4.4 s of it between graph partitioning and saving the initializers.
+
+What the remaining seconds mean in practice: a voice request made during the load waits for it and answers with audio (5.1 s measured), rather than failing; the voice that was warmed answers in 0.25 s while three voices that were not each pay their own 5.1 s in turn; and a voice that is not installed answers 500 naming the ones that are.
 
 ## Speech latency, 8 December 2026
 

@@ -1,0 +1,70 @@
+{
+  "what": "Where the 5 to 6 seconds of loading a Piper voice go, which session options change it, and how far readiness falls when the load starts in parallel with the rest of startup",
+  "when": "2026-12-08",
+  "machine": "Windows 11, 12 logical cores, 15 GB, no GPU used by this build, CPU inference, onnxruntime 1.31.1, Python 3.12.10",
+  "engine": "piper, voices pt_PT voice-pt and pt_BR-faber-medium (63,201,294 bytes each, 401 initializers, 2,755 nodes)",
+  "how": "phases timed in one Python process with .venv/Scripts/python.exe and onnxruntime.InferenceSession; startup phases timed by timestamping each line the server prints from a fresh process; requests timed end to end with Python http.client against the debug binary",
+  "model_load_phases": {
+    "read_the_model_bytes": 0.02,
+    "first_phonemize_espeak_init": 0.06,
+    "onnx_session_default": [5.141, 5.08, 5.056, 5.088, 5.164, 5.196],
+    "synthesis_after_load": [0.117, 0.121, 0.129, 0.157, 0.166],
+    "reading": "The whole cost is the ONNX session: 5.1 s of the 5.6 s that PiperVoice.load takes. Reading the file is 0.02 s, the first phonemisation that starts espeak is 0.06 s, and a sentence then costs 0.12 to 0.17 s."
+  },
+  "session_options_tried": {
+    "graph_optimization_basic": 5.579,
+    "graph_optimization_extended": 5.176,
+    "graph_optimization_disabled": [5.68, 5.789],
+    "intra_op_threads_1": 5.127,
+    "intra_op_threads_4": 5.071,
+    "cpu_mem_arena_off": 5.151,
+    "mem_pattern_off": 5.13,
+    "both_off": 5.203,
+    "sequential_execution": 5.073,
+    "session_from_a_bytes_object": 5.12,
+    "bytes_directly_config_entry": 5.233,
+    "bytes_for_initializers_config_entry": 5.096,
+    "no_thread_spinning": 5.08,
+    "no_thread_spinning_one_thread": 5.104,
+    "pretouched_96_mb_before_the_session": 5.177,
+    "preconverted_ort_format_fixed": [4.631, 4.599, 4.605],
+    "ort_format_bytes_directly": [4.672, 4.6],
+    "tiny_model_1_2_mb_for_scale": [0.029, 0.009],
+    "reading": "Nothing moves: the session costs 5.1 s whether it optimises the graph or not, with one thread or twelve, with the arena and the memory pattern on or off, from a path or from bytes, spinning or not. The ORT format model that skips optimisation is 0.5 s cheaper at 4.6 s. A 1.2 MB model loads in 0.03 s, so the cost follows the 59 MB of weights, and the verbose log puts the 4.4 s inside it between graph partitioning and saving the initializers."
+  },
+  "startup_trace": {
+    "hardware_report_ready": 1.264,
+    "recogniser_configured": 5.22,
+    "voice_warm_done": 6.888,
+    "listening_on": 6.891,
+    "reading": "The voice thread starts before the session is opened: 1.2 s to start Python and import piper, 5.1 s for the ONNX session, 0.2 s for the sentence it reads. The rest of startup, 4 s of it in the recogniser and the pipeline, runs beside that load, so readiness is the load and not the sum of both."
+  },
+  "readiness": {
+    "before_this_change": [9.693, 8.074, 8.172],
+    "after_this_change": [8.832, 7.156, 7.136, 7.464, 7.346, 7.276, 7.07],
+    "health_answered": [2.108, 2.071, 2.081, 3.936],
+    "reading": "Readiness falls from 8.1 to 9.7 s to 6.9 to 8.8 s on this machine. What is left is the 5.1 s the ONNX session costs plus the 1.2 s of starting the Python engine; both are paid once per process and neither is in this project's code path to remove."
+  },
+  "first_request_of_a_fresh_server": {
+    "full_text_to_speech": [0.211, 0.186, 0.207],
+    "stream_first_audio": [0.08, 0.169],
+    "stream_total": [0.203, 0.221, 0.426],
+    "openai_speech": [0.258, 0.317],
+    "later_requests": [0.128, 0.146, 0.16, 0.187, 0.185],
+    "reading": "The first request after ready stays in the warm band of 0.08 to 0.32 s, and later ones in 0.13 to 0.19 s."
+  },
+  "request_during_the_load": {
+    "text_to_speech_before_ready": {"status": 200, "seconds": 5.088, "bytes": 10412},
+    "reading": "A voice request that arrives while the voice is still loading waits for the same load and answers with audio; it does not fail or hang past the load. The app now holds its speech requests until /health reports ready and shows a preparation line meanwhile, so this wait is visible instead of silent."
+  },
+  "concurrent_requests_after_ready": {
+    "voice-pt": {"status": 200, "seconds": 0.248, "bytes": 11180},
+    "voice-br": {"status": 200, "seconds": 6.602, "bytes": 11564},
+    "voice-en": {"status": 200, "seconds": 12.419, "bytes": 12716},
+    "voice-es": {"status": 200, "seconds": 16.684, "bytes": 20780},
+    "voice-de": {"status": 500, "seconds": 6.46, "message": "part 1 of 1: the speech engine has no voice named voice-de; installed voices: voice-br, voice-en, voice-es, voice-pt"},
+    "openai_speech": {"status": 200, "seconds": 16.772, "bytes": 20396},
+    "reading": "Six requests at once: the voice that was warmed answers in 0.25 s, the three voices that were not each pay their own 5.1 s load and queue behind the engine lock in turn, and the voice that is not installed answers 500 with the list of the ones that are. All four installed voices and the OpenAI route returned audio."
+  },
+  "limits": "One machine, one build, one text per route. The 5.1 s is onnxruntime 1.31.1 on this processor; a machine with a faster initialiser copy would show a smaller number, and the 1.2 s of Python start belongs to the sidecar engine, not to the server. The concurrency numbers are queueing order, not a throughput measurement."
+}

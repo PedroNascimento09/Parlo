@@ -21,10 +21,19 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The server starts loading the speech voice before it builds the rest of the
+  session, so readiness is the load and not the load plus the setup: 6.9 to 8.8 s
+  instead of 8.1 to 9.7 s on the reference machine. The load itself is 5.1 s of
+  `onnxruntime.InferenceSession` that no session option, thread count or model
+  format this project tried moves, measured in
+  `docs/eval/runs/2026-12-08-voice-load.json`.
+- The app polls `/health` and shows "Getting the voice ready" while the speech
+  voice loads, holding the sentence it was asked for until `ready` is true, so a
+  click in the first seconds reports that state instead of waiting silently.
 - The server loads the speech voice for the configured target language before
   it writes `address.json` and prints its URL, so the first voice request after
   readiness costs 0.17 s instead of 6.4 s; `/health` answers during the load and
-  carries `ready` for it. Readiness moves from about 1.6 s to 8.1 to 9.7 s on the
+  carries `ready` for it. Readiness moved from about 1.6 s to 8.1 to 9.7 s on the
   reference machine, measured in `docs/eval/runs/2026-12-08-voice-warm.json`.
 - Every speech request used to ask the machine for its hardware to decide the
   engine memory budget, which cost 1.09 s on the reference machine however short
