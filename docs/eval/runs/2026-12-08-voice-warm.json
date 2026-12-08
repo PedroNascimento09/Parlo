@@ -1,0 +1,29 @@
+{
+  "what": "The first voice request of a freshly started server, before and after the server loads its speech voice at startup",
+  "when": "2026-12-08",
+  "machine": "Windows 11, 12 logical cores, 15 GB, no GPU used by this build, CPU inference",
+  "engine": "piper, voice pt_PT voice-pt for the configured target language; the same texts in every run",
+  "how": "one process per row, started from the same binary, waited on GET /health, then the single request was timed end to end with Python http.client; the harness is the same in both columns",
+  "before": {
+    "health_answered": [3.378, 1.539, 1.547],
+    "first_full_text_to_speech": [6.44],
+    "first_stream_first_audio": [6.457],
+    "first_stream_total": [6.64],
+    "first_openai_speech": [6.658],
+    "second_request": 0.128,
+    "reading": "The Piper voice was read from disk inside the first request, so that request paid 5.6 s of loading and every later one did not"
+  },
+  "after": {
+    "health_answered": [3.41, 1.55, 2.071],
+    "voice_ready": [9.693, 8.074, 8.172],
+    "first_full_text_to_speech": [0.165],
+    "first_stream_first_audio": [0.074],
+    "first_stream_total": [0.203],
+    "first_openai_speech": [0.25],
+    "reading": "The voice is loaded before the server writes its address and prints the URL, so the first request after readiness is a warm one"
+  },
+  "hot_request": {"full": [0.128, 0.146, 0.161, 0.18], "stream_first_audio": [0.06, 0.063, 0.071, 0.079], "stream_total": [0.146, 0.19, 0.203]},
+  "startup_cost": "health answers at 1.5 to 3.4 s in both columns; readiness moved from about 1.6 s to 8.1 to 9.7 s because the piper load now happens before it",
+  "concurrency": "four requests at once for voice-pt, voice-br, voice-en and the OpenAI speech route all answered 200 with audio; voice-de, which is not installed, answered 500 with 'the speech engine has no voice named voice-de; installed voices: voice-br, voice-en, voice-es, voice-pt'. Requests for a voice that is not loaded yet queue behind that model load, as before.",
+  "limits": "One machine, one installed Piper voice, one text per endpoint. The second and later requests of a process were already fast before this change and stay fast."
+}

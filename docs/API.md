@@ -12,6 +12,16 @@ A TypeScript client generated from `docs/openapi.json` lives in
 `sdk/typescript/parlo.ts`. `py -3 tools/openapi_sdk.py --check` fails when the
 client and the spec drift apart.
 
+## GET /health
+
+Answers from the moment the port is open, and carries `ready` for the speech voice:
+
+```json
+{"status":"ok","ready":true,"uptime_s":6,"engine":"cascade","stt":"parakeet","from":"en","to":"pt"}
+```
+
+At startup the server loads the speech voice for the configured target language before it writes `address.json` and prints its URL, so the first voice request after that point costs the same as any later one instead of reading the model from disk. Until then `ready` is `false`; a voice request made earlier still works and queues behind the load. The speech-recognition and cleanup warm-up runs after this, in the background.
+
 ## GET /v1/models
 
 ```bash

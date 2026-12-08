@@ -2,6 +2,19 @@
 
 Published numbers are the difference between a project people trust and a demo people stop believing. Parlo publishes what it measures and nothing else.
 
+## Voice readiness, 8 December 2026
+
+On the same machine, piper `voice-pt` for the configured target language, one fresh process per row, `GET /health` polled by the harness and the single request timed with Python `http.client`. Full record in [eval/runs/2026-12-08-voice-warm.json](eval/runs/2026-12-08-voice-warm.json).
+
+| First request of a fresh process | Before | After |
+|---|---|---|
+| `POST /v1/text-to-speech/voice-pt` | 6.440 s | 0.165 s |
+| `POST /v1/text-to-speech/voice-pt/stream`, first audio | 6.457 s | 0.074 s |
+| `POST /v1/audio/speech` | 6.658 s | 0.250 s |
+| Later requests of the same process | 0.128 s (one run) | 0.128 to 0.18 s |
+
+Before, the Piper voice was read from disk inside the first voice request: 5.6 s of loading that only the first caller paid. Now the server loads that voice at startup, before it writes `address.json` and prints its URL; `/health` answers during the load and reports `"ready": false` until it is done, then `true`. Readiness moved from about 1.6 s to 8.1 to 9.7 s on this machine, and the speech-recognition warm-up still runs afterwards in the background. A voice that is not the configured default is loaded when it is first asked for, as before: four concurrent requests for different voices all answered, and one for a voice that is not installed answered with the list of installed ones.
+
 ## Speech latency, 8 December 2026
 
 On Windows 11 with 12 logical cores and no GPU in use, piper `pt_BR-faber-medium`, measured with curl against `parlo serve` and with the first request of the process excluded. The engine was already started; the model was not reloaded between runs. Full record in [eval/runs/2026-12-08-tts-latency.json](eval/runs/2026-12-08-tts-latency.json).

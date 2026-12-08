@@ -21,6 +21,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The server loads the speech voice for the configured target language before
+  it writes `address.json` and prints its URL, so the first voice request after
+  readiness costs 0.17 s instead of 6.4 s; `/health` answers during the load and
+  carries `ready` for it. Readiness moves from about 1.6 s to 8.1 to 9.7 s on the
+  reference machine, measured in `docs/eval/runs/2026-12-08-voice-warm.json`.
 - Every speech request used to ask the machine for its hardware to decide the
   engine memory budget, which cost 1.09 s on the reference machine however short
   the text. The report is now reused for 30 s: a warm request answers in 0.16 s
