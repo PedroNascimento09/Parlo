@@ -92,6 +92,7 @@
 
   async function apiBlob(path, options) {
     var settings = options || {};
+    if (typeof voiceWarm === "function" && (path.indexOf("/v1/audio/speech") === 0 || path.indexOf("/v1/text-to-") === 0)) await voiceWarm();
     var headers = { "x-parlo-token": token };
     if (typeof settings.body === "string") headers["content-type"] = "application/json";
     var response = await fetch(path, { method: settings.method || "GET", headers: headers, body: settings.body });
