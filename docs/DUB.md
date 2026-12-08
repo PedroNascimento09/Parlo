@@ -96,9 +96,44 @@ No timing quality metric exists yet: the line starts where the sentence started,
 - The separator is bounded at 1800 s. Above that, or whenever it fails, the run falls back and says why instead of stopping the dub.
 - A video page can redirect yt-dlp to a media address on another host. Parlo checks the page address before the download and does not re-check every redirect after it.
 - Everything runs on the CPU. A long file takes minutes, and the terminal prints one line per segment while it works.
-- Machine translation quality, not human quality, and the voice is a neutral one, not the speaker's.
+- Machine translation quality, not human quality. Without the clone engine the voice is a neutral one, not the speaker's; with Chatterbox switched on, each detected speaker is read in a clone of their own audio.
 - Portuguese and English only.
 - The result is written as AAC in an MP4 container; other containers follow what ffmpeg derives from the output extension.
+
+## Speakers
+
+With the speaker model installed and the Chatterbox engine switched on, a dub
+to English separates the voices before it reads: every segment is measured with
+`sherpa-onnx` and the campplus 16 kHz embedding, segments whose embeddings agree
+at 0.55 cosine or more join the same speaker, and a segment too short to measure
+keeps the speaker heard before it. The map is built once, in order of first
+speech, and never changes during the render, so a speaker who returns later
+keeps the same voice.
+
+Each speaker is cloned from their own audio: up to ten seconds of their
+segments are written to a reference file, and Chatterbox reads every translated
+line with that reference. The report gains `speaker` per line (`S1`, `S2`, ...)
+and the app shows it beside the line.
+
+Measured on 8 December 2026, on the fixture in
+`engines/cascade/tests/fixtures/two-speakers.wav` (two Kokoro voices, four turns,
+13.5 s, CPU only, weights warm):
+
+- the map stayed `S1, S2, S1, S2` across the render;
+- dubbed lines from the same speaker measured 0.676 and 0.731 cosine, the
+  highest pair across speakers 0.467;
+- each dubbed line sat closer to its own source speaker than to the other, from
+  0.546 against 0.201 to 0.605 against 0.335;
+- the whole run took about two minutes, and one 2.7 s line took 28.6 s to clone
+  on the CPU.
+
+The numbers and the command are in
+[`docs/eval/runs/2026-12-08-dub-two-speakers.json`](eval/runs/2026-12-08-dub-two-speakers.json).
+
+Limits: English only, because Chatterbox reads English; two speakers who talk
+over each other are measured as one segment and get one voice; the clone costs
+about ten seconds of CPU per second of audio; and the speaker model is a
+download of its own, so the map appears only when it is installed.
 
 ## Troubleshooting
 

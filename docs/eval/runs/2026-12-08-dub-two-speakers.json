@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-08",
+  "machine": "Windows, CPU only, no GPU, model weights warm",
+  "fixture": {
+    "path": "engines/cascade/tests/fixtures/two-speakers.wav",
+    "sha256": "4ce7c8eae682ba38eb5180ccc596210fae6b13a6a0ecc4820a4d783ec3f3aa02",
+    "seconds": 13.5,
+    "speakers": 2,
+    "built_with": "Kokoro pf_dora and pm_alex, four turns, 1.2 s of silence between them"
+  },
+  "command": "python scripts/dub.py tests/fixtures/two-speakers.wav --from pt --to en --clone-speakers",
+  "environment": {
+    "PARLO_TTS_EXPRESSIVE": "1",
+    "speaker_model": "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
+    "clone_engine": "Chatterbox 0.1.7, MIT weights, CPU"
+  },
+  "lines": [
+    {"id": "auto-1", "speaker": "S1", "start": 0.04, "translated": "Good morning, the train leaves at 7 a.m."},
+    {"id": "auto-2", "speaker": "S2", "start": 3.78, "translated": "I'll take the tickets and the map of town."},
+    {"id": "auto-3", "speaker": "S1", "start": 7.54, "translated": "We should get out before the streets in Sherem."},
+    {"id": "auto-4", "speaker": "S2", "start": 11.2, "translated": "I'll be waiting by the north entrance."}
+  ],
+  "map": {
+    "S1": "clone of the first source speaker, lines 1 and 3",
+    "S2": "clone of the second source speaker, lines 2 and 4"
+  },
+  "embedding_similarity_of_the_dubbed_lines": {
+    "within_S1": 0.676,
+    "within_S2": 0.731,
+    "cross": {"1-2": 0.307, "1-4": 0.467, "2-3": 0.26, "3-4": 0.435}
+  },
+  "clone_identity": {
+    "note": "cosine of each dubbed line against the two source speakers; the higher number is its own speaker",
+    "auto-1": {"source_S1": 0.605, "source_S2": 0.335},
+    "auto-2": {"source_S1": 0.274, "source_S2": 0.515},
+    "auto-3": {"source_S1": 0.546, "source_S2": 0.201},
+    "auto-4": {"source_S1": 0.397, "source_S2": 0.561}
+  },
+  "stock_voice_control": {
+    "note": "same fixture and map without cloning, each speaker reading with its own Piper voice",
+    "voices": {"S1": "en_US-lessac-medium.onnx", "S2": "en_US-amy-medium.onnx"},
+    "within_S1": 0.8,
+    "within_S2": 0.742,
+    "cross_highest": 0.205
+  },
+  "cli_confirmation": {
+    "command": "parlo dub engines/cascade/tests/fixtures/two-speakers.wav --from pt --to en",
+    "note": "the same fixture through the product command, lines cut from the dubbed wav by their SRT times",
+    "within_S1": 0.787,
+    "within_S2": 0.804,
+    "cross_highest": 0.509,
+    "map": "S1, S2, S1, S2"
+  },
+  "cost": {
+    "clone_synthesis": "28.6 s of CPU for 2.7 s of audio, single line, Chatterbox",
+    "whole_fixture_run": "about two minutes including transcription and translation"
+  },
+  "stdout": [
+    "[1/4]     0.0s  Good morning, the train leaves at 7 a.m.",
+    "[2/4]     3.8s  I'll take the tickets and the map of town.",
+    "[3/4]     7.5s  We should get out before the streets in Sherem.",
+    "[4/4]    11.2s  I'll be waiting by the north entrance.",
+    "wrote two-speakers.clone.wav",
+    "wrote two-speakers.clone.srt",
+    "  lines        4"
+  ]
+}

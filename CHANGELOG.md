@@ -4,6 +4,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- A dub to English separates the speakers with the campplus speaker model and reads
+  each one in a clone of their own audio, when the Chatterbox engine is switched on
+  and both models are installed. The map is fixed before the render starts, and the
+  report and the app carry the speaker of every line.
+
 ### Changed
 
 - The player changes speed (1x, 1.25x, 1.5x, 0.75x), takes Space and the arrow keys
