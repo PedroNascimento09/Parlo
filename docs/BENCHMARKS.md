@@ -40,6 +40,27 @@ Before, every request paid about one second whatever the text: `release_for` ask
 
 The stream changed with it: a whole paragraph was one piece, so the first audio arrived with the last, while now a stream asks for one sentence at a time. Concatenation of the pieces and the 120 ms gap inside one text are unchanged, so the audio of a stream and of a single request differ only at sentence boundaries.
 
+## Expressive engines, one sentence each, 8 December 2026
+
+The question here is whether a more expressive voice can replace the fast ones on a processor. Measured on the reference machine, Windows 11 with 12 cores and 15 GB and no GPU in use, one process per engine, one warm-up run excluded, with `benchmarks/quality/ttfb.py`. Raw readings in [ttfb-piper-pt.json](benchmarks/ttfb-piper-pt.json) and [ttfb-kokoro-en.json](benchmarks/ttfb-kokoro-en.json); the Chatterbox attempt ended before it could write one.
+
+| Engine | Voice | Audio per request | First audio p50 | p95 | Real time factor |
+|---|---|---|---|---|---|
+| Piper | `pt_PT-tugão-medium`, Portuguese | 2.88 s | 124.2 ms | 132.9 ms | 0.042 |
+| Kokoro 82M | `af_heart`, English | 3.61 s | 1 528.2 ms | 1 564.3 ms | 0.424 |
+| Chatterbox | built-in English voice | not measured | not measured | not measured | not measured |
+
+Piper returns a sentence in about a twenty-fourth of the audio it made, Kokoro in about 0.42 of it. The second number is the one a person hears as a pause before the first word.
+
+Chatterbox did not run here today. Its 3.2 GB of weights and torch load, and the adapter then refused the line with `cannot load voice-chatterbox-en: the paging file is too small (os error 1455)`, which is the machine running out of memory, not the engine answering. An earlier clone from a synthetic 2.9 s reference did return 0.68 s of audio in 34.1 s, at about fifty times real time; a 44 character sentence asked for a clone did not produce audio within seven minutes before the same memory wall. The 3 December row in this page, 23.9 s of work for 2.48 s of audio, was measured with the same weights on the same machine and is the better figure when the engine has room.
+
+Two more candidates could not be measured, and the reason is worth writing down:
+
+- **Qwen3-TTS 0.6B CustomVoice**, Apache-2.0, ten languages including Portuguese. The package installs, the 1.7 GB of weights load, and the first `speak` ends with `'sox' is not recognized as an internal or external command`, because the package shells out to SoX, which this machine does not have. Nothing about the voice was measured.
+- **CosyVoice 2 Instruct** and **VoxCPM2**, both Apache-2.0 and both with an adapter and a registry entry here. Neither package nor weights is installed on this machine, so neither has a row.
+
+A clone needs a number before it is offered as a voice, and the number is the speaker embedding cosine. The harness is `benchmarks/quality/similarity.py`, and the control run on this machine puts the same Piper voice against itself across two sentences in two languages at **0.590**, and the same voice against a different voice at **0.051**. A clone far below 0.5 kept the timbre of the reference poorly, whatever it sounds like. The control run is [eval/runs/2026-12-08-speaker-similarity-control.json](eval/runs/2026-12-08-speaker-similarity-control.json).
+
 ## Recent recogniser-only check
 
 On Windows 11 with 12 logical CPUs, Parakeet int8 and four threads, the fixed 5.00 s Portuguese speech clip was decoded three times after one warm-up using `bench_dictate.py --runs 3 --threads 4 --clip speech --no-compare --json`. Cold model load took 4906.5 ms, the first write 523.4 ms, and the three later totals were 576.0, 530.5 and 556.0 ms (median 556.0 ms). This measures the recogniser script, not microphone capture, the app window or clipboard delivery. There was no same-session control, so it does not establish a speedup.

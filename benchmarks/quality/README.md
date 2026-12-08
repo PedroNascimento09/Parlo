@@ -63,10 +63,10 @@ Windows 11, 12 core CPU, no GPU, one warm-up run excluded, five readings each, 8
 
 | Voice | First audio, p50 | p95 | Audio per request | Real time factor |
 |---|---|---|---|---|
-| Piper, `pt_PT-tugão-medium` | 171.4 ms | 175.3 ms | 3.25 to 3.40 s | 0.05 |
-| Kokoro 82M, `af_heart` | 1762.6 ms | 1772.3 ms | 3.61 s | 0.48 |
+| Piper, `pt_PT-tugão-medium` | 124.2 ms | 132.9 ms | 2.88 s | 0.042 |
+| Kokoro 82M, `af_heart` | 1528.2 ms | 1564.3 ms | 3.61 s | 0.424 |
 
-The gap is the engine, not the machine. Piper returns a whole sentence in about a twentieth of the audio it made; Kokoro takes about half of it.
+The gap is the engine, not the machine. Piper returns a whole sentence in about a twenty-fourth of the audio it made; Kokoro takes about 0.42 of it.
 
 The same three-sentence paragraph, asked for as one block and as one request per sentence, which is what a streaming client does:
 

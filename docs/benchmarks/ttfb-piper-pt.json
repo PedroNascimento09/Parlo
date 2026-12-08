@@ -4,53 +4,54 @@
   "voice": "voice-pt",
   "file": "pt_PT-tug\u00e3o-medium.onnx",
   "language": "pt",
-  "text": "O comboio para Lisboa parte da plataforma tr\u00eas \u00e0s oito e meia da manh\u00e3.",
+  "text": "The train to Lisbon leaves from platform three at half past eight.",
   "warmup": 1,
+  "split": false,
   "readings": [
     {
-      "first_audio_ms": 172.4,
-      "audio_ms": 3401.7,
+      "first_audio_ms": 132.9,
+      "audio_ms": 2879.3,
       "sample_rate": 22050,
-      "bytes": 150016,
-      "realtime_factor": 0.0507
+      "bytes": 126976,
+      "realtime_factor": 0.0462
     },
     {
-      "first_audio_ms": 165.8,
-      "audio_ms": 3250.8,
+      "first_audio_ms": 124.2,
+      "audio_ms": 2902.5,
       "sample_rate": 22050,
-      "bytes": 143360,
-      "realtime_factor": 0.051
+      "bytes": 128000,
+      "realtime_factor": 0.0428
     },
     {
-      "first_audio_ms": 171.4,
-      "audio_ms": 3320.5,
+      "first_audio_ms": 126.7,
+      "audio_ms": 2937.3,
       "sample_rate": 22050,
-      "bytes": 146432,
-      "realtime_factor": 0.0516
+      "bytes": 129536,
+      "realtime_factor": 0.0431
     },
     {
-      "first_audio_ms": 175.3,
-      "audio_ms": 3366.9,
+      "first_audio_ms": 122.9,
+      "audio_ms": 2902.5,
       "sample_rate": 22050,
-      "bytes": 148480,
-      "realtime_factor": 0.0521
+      "bytes": 128000,
+      "realtime_factor": 0.0424
     },
     {
-      "first_audio_ms": 168.8,
-      "audio_ms": 3332.1,
+      "first_audio_ms": 121.2,
+      "audio_ms": 2925.7,
       "sample_rate": 22050,
-      "bytes": 146944,
-      "realtime_factor": 0.0507
+      "bytes": 129024,
+      "realtime_factor": 0.0414
     }
   ],
   "summary": {
     "runs": 5,
-    "mean_ms": 170.7,
-    "p50_ms": 171.4,
-    "p95_ms": 175.3,
-    "min_ms": 165.8,
-    "max_ms": 175.3
+    "mean_ms": 125.6,
+    "p50_ms": 124.2,
+    "p95_ms": 132.9,
+    "min_ms": 121.2,
+    "max_ms": 132.9
   },
   "hardware": "Windows-11-10.0.26300-SP0",
-  "measured_at": "2026-12-08T12:44:37+00:00"
+  "measured_at": "2026-12-08T20:05:52+00:00"
 }
