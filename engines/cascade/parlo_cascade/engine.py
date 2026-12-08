@@ -561,14 +561,17 @@ class CascadeEngine:
         return Translation(bytes(audio), " ".join(translated), elapsed)
 
     def transcribe(self, pcm16: bytes) -> str:
+        return self.transcribe_timed(pcm16)[0]
+
+    def transcribe_timed(self, pcm16: bytes) -> tuple[str, list[dict]]:
         if not self._ready:
             raise EngineUnavailable(
                 "install the cascade requirements: pip install -r engines/cascade/requirements.txt"
             )
         samples = pcm16_to_float(pcm16)
         if len(samples) == 0:
-            return ""
-        return self._transcribe(samples)
+            return "", []
+        return self._transcribe_timed(samples)
 
     def clean_text(self, text: str, mode: str | None = None) -> str:
         spoken = text.strip()
@@ -751,19 +754,29 @@ class CascadeEngine:
         return self._gate
 
     def _transcribe(self, samples) -> str:
+        return self._transcribe_timed(samples)[0]
+
+    def _transcribe_timed(self, samples) -> tuple[str, list[dict]]:
         import numpy as np
+
+        from .words import from_whisper, merge
 
         samples = np.asarray(samples, dtype="float32")
         samples = self._voice_gate().trim(samples)
         if rms(samples) < SILENCE_RMS:
-            return ""
+            return "", []
         model = self._load_stt()
         self._touch("recognition")
         if self.stt == "parakeet":
             stream = model.create_stream()
             stream.accept_waveform(SAMPLE_RATE, samples)
             model.decode_stream(stream)
-            text = stream.result.text.strip()
+            result = stream.result
+            text = result.text.strip()
+            tokens = list(getattr(result, "tokens", []) or [])
+            starts = list(getattr(result, "timestamps", []) or [])
+            durations = getattr(result, "durations", None)
+            words = merge(tokens, starts, list(durations) if durations else None)
         else:
             segments, _ = model.transcribe(
                 np.asarray(samples, dtype="float32"),
@@ -771,9 +784,12 @@ class CascadeEngine:
                 vad_filter=False,
                 beam_size=1,
                 condition_on_previous_text=False,
+                word_timestamps=True,
             )
+            segments = list(segments)
             text = " ".join(segment.text.strip() for segment in segments).strip()
-        return apply_glossary(text, self.glossary)
+            words = from_whisper(segments)
+        return apply_glossary(text, self.glossary), words
 
     def _translate(self, text: str) -> str:
         self._touch("translation")

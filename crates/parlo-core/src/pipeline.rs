@@ -133,6 +133,13 @@ impl Pipeline {
         self.engine.dictate(pcm16)
     }
 
+    pub fn dictate_timed(
+        &mut self,
+        pcm16: &[u8],
+    ) -> Result<(String, Vec<crate::engine::TranscriptWord>), EngineError> {
+        self.engine.dictate_timed(pcm16)
+    }
+
     pub fn write(
         &mut self,
         pcm16: &[u8],

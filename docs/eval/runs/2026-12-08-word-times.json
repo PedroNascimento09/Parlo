@@ -1,0 +1,21 @@
+{
+  "what": "POST /v1/audio/transcriptions with response_format=verbose_json answers the start and end of every word",
+  "when": "2026-12-08",
+  "server": "target/debug/parlo.exe serve --port 8789 --token verify-meta",
+  "engine": "parakeet (sherpa-onnx, int8 transducer, cpu, four threads) inside engines/cascade",
+  "input": "C:/Users/pedro/AppData/Local/Temp/two-short.wav, 16 kHz mono PCM cut of engines/cascade/tests/fixtures/two-speakers.wav, 2.4 s of speech",
+  "request": "curl -H 'x-parlo-token: …' -F file=@two-short.wav -F model=parakeet -F response_format=verbose_json http://127.0.0.1:8789/v1/audio/transcriptions",
+  "text": "Eu levo os bilhetes e o mapa da cidade.",
+  "words": [
+    {"word": "Eu", "start": 0.0, "end": 0.24},
+    {"word": "levo", "start": 0.24, "end": 0.56},
+    {"word": "os", "start": 0.56, "end": 0.72},
+    {"word": "bilhetes", "start": 0.72, "end": 1.28},
+    {"word": "e", "start": 1.28, "end": 1.44},
+    {"word": "o", "start": 1.44, "end": 1.52},
+    {"word": "mapa", "start": 1.52, "end": 1.84},
+    {"word": "da", "start": 1.84, "end": 2.0},
+    {"word": "cidade.", "start": 2.0, "end": 2.56}
+  ],
+  "notes": "The times come from the recogniser tokens, before the glossary and the cleanup rewrite the sentence, so a substituted word keeps the time of what was said. Whisper is asked for word timestamps too; this run measured parakeet only."
+}

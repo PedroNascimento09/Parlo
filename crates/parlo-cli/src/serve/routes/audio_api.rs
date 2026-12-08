@@ -109,8 +109,8 @@ pub(crate) fn transcriptions(
         Ok(prepared) => prepared,
         Err(()) => return Ok(Flow::Serve),
     };
-    let text = match session.dictate(&pcm16) {
-        Ok(text) => text.trim().to_string(),
+    let (text, words) = match session.dictate_timed(&pcm16) {
+        Ok((text, words)) => (text.trim().to_string(), words),
         Err(error) => {
             return fail(
                 stream,
@@ -123,7 +123,15 @@ pub(crate) fn transcriptions(
         }
     };
     let language = session.chosen().from.clone();
-    answer(stream, &text, seconds, &language, &format, "transcribe")
+    answer(
+        stream,
+        &text,
+        seconds,
+        &language,
+        &format,
+        "transcribe",
+        &words,
+    )
 }
 
 pub(crate) fn translations(
@@ -161,7 +169,7 @@ pub(crate) fn translations(
         }
     };
     let language = session.chosen().from.clone();
-    answer(stream, &text, seconds, &language, &format, "translate")
+    answer(stream, &text, seconds, &language, &format, "translate", &[])
 }
 
 pub(crate) fn speech(
@@ -695,6 +703,7 @@ fn answer(
     language: &str,
     format: &str,
     task: &str,
+    words: &[parlo_core::engine::TranscriptWord],
 ) -> Result<Flow, String> {
     match format {
         "text" => respond(
@@ -730,6 +739,7 @@ fn answer(
                 .map(|()| Flow::Serve)
         }
         "verbose_json" => {
+            let words = words_json(words);
             let body = serde_json::json!({
                 "task": task,
                 "language": language,
@@ -742,7 +752,7 @@ fn answer(
                     "end": seconds,
                     "text": text,
                 }],
-                "words": [],
+                "words": words,
             })
             .to_string();
             respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
@@ -754,6 +764,19 @@ fn answer(
         )
         .map(|()| Flow::Serve),
     }
+}
+
+fn words_json(words: &[parlo_core::engine::TranscriptWord]) -> Vec<serde_json::Value> {
+    words
+        .iter()
+        .map(|word| {
+            serde_json::json!({
+                "word": word.word.clone(),
+                "start": word.start,
+                "end": word.end,
+            })
+        })
+        .collect()
 }
 
 fn field<'a>(parts: &'a [Part], name: &str) -> Option<&'a str> {
@@ -792,4 +815,29 @@ fn fail(
     })
     .to_string();
     respond_json(stream, status, &body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use parlo_core::engine::TranscriptWord;
+
+    #[test]
+    fn every_word_carries_its_own_span() {
+        let words = words_json(&[
+            TranscriptWord {
+                word: "Bom".to_string(),
+                start: 0.0,
+                end: 0.24,
+            },
+            TranscriptWord {
+                word: "dia".to_string(),
+                start: 0.24,
+                end: 0.56,
+            },
+        ]);
+        assert_eq!(words.len(), 2);
+        assert_eq!(words[0]["word"], "Bom");
+        assert!((words[1]["end"].as_f64().unwrap() - 0.56).abs() < 1e-6);
+    }
 }

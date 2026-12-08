@@ -38,6 +38,8 @@ curl -s -H "Authorization: Bearer $TOKEN" -F model=parakeet -F file=@sample.wav 
 
 `response_format` accepts `json`, `text`, `verbose_json`, `srt` and `vtt`. A model outside `whisper-1`, `whisper` and `parakeet` is refused with `400` and an `invalid_request_error` naming `model`, which is the `refused: 400` line the client prints.
 
+`verbose_json` carries `words`, one object per word with `word`, `start` and `end` in seconds, taken from the recogniser's own token times. A word that the glossary or the cleanup rewrote keeps the time of what was said. The measured example and its conditions are in [eval/runs/2026-12-08-word-times.json](eval/runs/2026-12-08-word-times.json).
+
 ## POST /v1/audio/translations
 
 The same multipart shape; the answer is the translation of what was said.

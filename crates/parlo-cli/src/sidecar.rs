@@ -62,6 +62,13 @@ struct SpeechRequest<'a> {
     text: &'a str,
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct Word {
+    pub word: String,
+    pub start: f32,
+    pub end: f32,
+}
+
 #[derive(Deserialize)]
 struct WireUnit {
     unit: String,
@@ -99,6 +106,8 @@ struct Response {
     units: Vec<serde_json::Value>,
     #[serde(default)]
     embedding: Vec<f32>,
+    #[serde(default)]
+    words: Vec<Word>,
 }
 
 #[derive(Deserialize)]
@@ -322,6 +331,10 @@ impl SidecarEngine {
     }
 
     pub fn dictate(&mut self, pcm16: &[u8]) -> Result<String, EngineError> {
+        self.dictate_timed(pcm16).map(|(text, _)| text)
+    }
+
+    pub fn dictate_timed(&mut self, pcm16: &[u8]) -> Result<(String, Vec<Word>), EngineError> {
         self.seq += 1;
         let response = self.request(&Request {
             op: "dictate",
@@ -337,7 +350,7 @@ impl SidecarEngine {
                     .unwrap_or_else(|| "sidecar reported an error".to_string()),
             ));
         }
-        Ok(response.text.unwrap_or_default())
+        Ok((response.text.unwrap_or_default(), response.words))
     }
 
     pub fn write(
@@ -607,6 +620,23 @@ impl Engine for SidecarEngine {
 
     fn dictate(&mut self, pcm16: &[u8]) -> Result<String, EngineError> {
         SidecarEngine::dictate(self, pcm16)
+    }
+
+    fn dictate_timed(
+        &mut self,
+        pcm16: &[u8],
+    ) -> Result<(String, Vec<parlo_core::engine::TranscriptWord>), EngineError> {
+        SidecarEngine::dictate_timed(self, pcm16).map(|(text, words)| {
+            let words = words
+                .into_iter()
+                .map(|word| parlo_core::engine::TranscriptWord {
+                    word: word.word,
+                    start: word.start,
+                    end: word.end,
+                })
+                .collect();
+            (text, words)
+        })
     }
 
     fn write(

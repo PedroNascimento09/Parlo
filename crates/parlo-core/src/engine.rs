@@ -59,6 +59,13 @@ pub struct UnitState {
     pub policy_origin: String,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub struct TranscriptWord {
+    pub word: String,
+    pub start: f32,
+    pub end: f32,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StreamPiece {
     pub state: String,
@@ -98,6 +105,13 @@ pub trait Engine: Send {
         Err(EngineError::Rejected(
             "this engine cannot dictate on its own".to_string(),
         ))
+    }
+
+    fn dictate_timed(
+        &mut self,
+        pcm16: &[u8],
+    ) -> Result<(String, Vec<TranscriptWord>), EngineError> {
+        self.dictate(pcm16).map(|text| (text, Vec::new()))
     }
 
     fn write(

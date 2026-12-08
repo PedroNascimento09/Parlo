@@ -205,10 +205,14 @@ def dictate(request: dict, engine) -> dict:
     if error is not None:
         return error
     try:
-        text = engine.transcribe(pcm16)
+        timed = getattr(engine, "transcribe_timed", None)
+        if callable(timed):
+            text, words = timed(pcm16)
+        else:
+            text, words = engine.transcribe(pcm16), []
     except EngineUnavailable as failure:
         return {"op": "error", "seq": seq, "error": str(failure)}
-    return {"op": "dictated", "seq": seq, "text": text}
+    return {"op": "dictated", "seq": seq, "text": text, "words": words}
 
 
 def write(request: dict, engine) -> dict:

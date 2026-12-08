@@ -450,14 +450,21 @@ impl Session {
     }
 
     pub(super) fn dictate(&self, pcm16: &[u8]) -> Result<String, String> {
+        self.dictate_timed(pcm16).map(|(text, _)| text)
+    }
+
+    pub(super) fn dictate_timed(
+        &self,
+        pcm16: &[u8],
+    ) -> Result<(String, Vec<parlo_core::engine::TranscriptWord>), String> {
         if let Ok(text) = std::env::var("PARLO_SELFTEST_TRANSCRIPT") {
             if !text.trim().is_empty() {
-                return Ok(text);
+                return Ok((text, Vec::new()));
             }
         }
         let _working = self.working();
         self.pipeline()
-            .dictate(pcm16)
+            .dictate_timed(pcm16)
             .map_err(|error| error.to_string())
     }
 

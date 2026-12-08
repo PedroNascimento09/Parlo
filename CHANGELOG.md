@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `POST /v1/audio/transcriptions` with `response_format=verbose_json` answers the
+  start and end of every word, taken from the recogniser's own token times; the
+  measured run is in `docs/eval/runs/2026-12-08-word-times.json`.
 - A dub to English separates the speakers with the campplus speaker model and reads
   each one in a clone of their own audio, when the Chatterbox engine is switched on
   and both models are installed. The map is fixed before the render starts, and the
