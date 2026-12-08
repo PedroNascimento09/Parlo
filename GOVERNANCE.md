@@ -26,7 +26,7 @@ Silence is not consent. A proposal that gets no review in fourteen days is not a
 
 ## Licence and contributions
 
-The project uses the DCO: every commit states that the author has the right to submit it. No copyright assignment is asked for. Contributions are accepted under the licence the repository carries at the moment of the merge, and the Apache-2.0 transition applies to the code as a whole once the holders confirm it.
+The project uses the DCO: every commit states that the author has the right to submit it. No copyright assignment is asked for. Contributions are accepted under the licence the repository carries at the moment of the merge, which is AGPL-3.0-only, and the same terms apply to the code as a whole.
 
 Third-party code is never accepted without a traceable origin and a licence that is compatible with the component it lands in. `python tools/licenses.py check` enforces the result.
 

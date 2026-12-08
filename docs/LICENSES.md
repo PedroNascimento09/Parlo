@@ -6,14 +6,14 @@ The index every user, company and contributor should read first is [LICENSES.md]
 
 | Piece | Licence | Where it is |
 |---|---|---|
-| Parlo code: `parlo-core`, `parlo-cli`, `parlo-app`, the page, the cascade engine, the scripts, the tests | **Apache-2.0** | [`LICENSE`](../LICENSE), `crates/`, `engines/cascade`, `engines/hibiki` |
+| Parlo code: `parlo-core`, `parlo-cli`, `parlo-app`, the page, the Python adapters, the scripts, the tests | **AGPL-3.0-only** | [`LICENSE`](../LICENSE), `crates/`, `engines/cascade`, `engines/hibiki` |
 | Releases up to v0.1.7 | **MIT**, unchanged and not retroactive | [`licenses/MIT-Parlo-0.1.x.txt`](../licenses/MIT-Parlo-0.1.x.txt) |
 | Piper speech synthesiser | **GPL-3.0-or-later** | [engines/tts-piper](../engines/tts-piper), installed and licensed separately, never in a release archive |
 | Model weights and voices | Their own licences, one per artefact | [`catalog/models.json`](../catalog/models.json), downloaded by the user, never shipped |
 
-## Why Apache-2.0
+## Why AGPL-3.0-only
 
-Apache-2.0 keeps everything MIT allowed, adds an express patent grant and an explicit statement about contributions, and stays compatible with closed products. The copyright holders of this repository confirmed that every commit in the history belongs to them, so the whole original code was relicensed in one step. Earlier releases keep the MIT text they were published with.
+Parlo runs as a local application and can also answer over the network. The AGPL closes the gap a permissive licence leaves there: a modified Parlo offered as a service has to offer its source to the people using that service, so the same rules reach everyone who builds on it. It also settles the provenance of the parts of the interface that came from a copyleft project, which a permissive licence could not absorb. Apache-2.0, MIT, BSD, ISC and GPL-3.0 dependencies still combine with it; GPL-2.0-only and proprietary dependencies do not. References in the tables below that name another project's licence describe that project, not Parlo. Earlier releases keep the text they were published with.
 
 ## Why the core is permissive and the voice is not shipped
 

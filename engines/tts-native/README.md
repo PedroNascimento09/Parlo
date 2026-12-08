@@ -50,5 +50,5 @@ not have one of its own.
 
 ## Licence
 
-Apache-2.0, the same as Parlo, from the repository's [`LICENSE`](../../LICENSE).
+AGPL-3.0-only, the same as Parlo, from the repository's [`LICENSE`](../../LICENSE).
 There are no weights to license and nothing to accept: the voice is this code.

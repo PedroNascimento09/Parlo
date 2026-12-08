@@ -8,7 +8,7 @@ Status legend: **verified** means the evidence exists in the repository; **pendi
 
 | Item | Requirement | Evidence | Status |
 |---|---|---|---|
-| Original code | Apache-2.0 text and notice | `LICENSE`, `NOTICE` | verified |
+| Original code | AGPL-3.0-only text | `LICENSE`, `NOTICE` | verified |
 | Releases up to v0.1.7 | MIT text preserved, no retroactive change | `licenses/MIT-Parlo-0.1.x.txt` | verified |
 | Third-party components | Notices and attribution | `THIRD_PARTY_NOTICES.md` | verified |
 | Dependency inventory | Machine-readable SBOM per release | CycloneDX artefact in `release.yml` | verified |

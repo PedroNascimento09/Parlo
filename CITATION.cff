@@ -5,7 +5,7 @@ abstract: "Offline speech transcription, dictation and Portuguese to English tra
 authors:
   - name: "Parlo contributors"
 repository-code: "https://github.com/PedroNascimento09/Parlo"
-license: Apache-2.0
+license: AGPL-3.0-only
 version: 0.3.0
 date-released: 2026-11-02
 type: software

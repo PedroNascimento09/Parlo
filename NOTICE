@@ -1,8 +1,12 @@
 Parlo
 Copyright 2026 Parlo contributors
 
-Licensed under the Apache License, Version 2.0. Releases up to v0.1.7 were
-licensed under the MIT licence, whose text is kept in licenses/MIT-Parlo-0.1.x.txt.
+Licensed under the GNU Affero General Public License, version 3 only
+(AGPL-3.0-only). Releases up to v0.1.7 were licensed under the MIT licence,
+whose text is kept in licenses/MIT-Parlo-0.1.x.txt, and later releases were
+Apache-2.0; both texts stay in the release archives they were published with.
+Running a modified Parlo as a network service counts as distribution under
+this licence, and the source has to be offered to the users of that service.
 
 This product includes software developed by third parties, listed with their
 licences in THIRD_PARTY_NOTICES.md.
