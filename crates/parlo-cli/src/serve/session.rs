@@ -111,17 +111,7 @@ impl Session {
 
     fn do_warm_speech(&self) {
         let language = self.chosen().to.clone();
-        let Some(choice) = crate::voice::best_for_language(&language) else {
-            println!("  warm       no speech voice is installed for {language}, so the first sentence loads one");
-            return;
-        };
-        match crate::synth::speak_paced(choice.engine.id, "Parlo.", choice.model.id, None, None) {
-            Ok(_) => println!(
-                "  warm       {} reads {language} through {}, so the first sentence starts at once",
-                choice.engine.id, choice.model.id
-            ),
-            Err(error) => println!("  warm       {} stays cold: {error}", choice.engine.id),
-        }
+        warm_speech_for(&language);
     }
 
     fn do_warm(&self) {
@@ -928,7 +918,21 @@ impl Session {
     }
 }
 
-pub(crate) fn spoken_text(text: &str, language: &str) -> String {
+pub(super) fn warm_speech_for(language: &str) {
+    let Some(choice) = crate::voice::best_for_language(language) else {
+        println!("  warm       no speech voice is installed for {language}, so the first sentence loads one");
+        return;
+    };
+    match crate::synth::speak_paced(choice.engine.id, "Parlo.", choice.model.id, None, None) {
+        Ok(_) => println!(
+            "  warm       {} reads {language} through {}, so the first sentence starts at once",
+            choice.engine.id, choice.model.id
+        ),
+        Err(error) => println!("  warm       {} stays cold: {error}", choice.engine.id),
+    }
+}
+
+pub(super) fn spoken_text(text: &str, language: &str) -> String {
     let text = crate::pronounce_store::apply(text);
     let answer = crate::textnorm::normalise(&text, language);
     match answer {

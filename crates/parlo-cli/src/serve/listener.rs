@@ -50,15 +50,11 @@ fn warm_dictation(session: &Arc<Session>) -> std::thread::JoinHandle<()> {
     })
 }
 
-fn warm_speech(session: &Arc<Session>) -> std::thread::JoinHandle<()> {
-    let session = Arc::clone(session);
-    std::thread::spawn(move || {
-        session.warm_speech();
-    })
+fn early_speech(language: String) -> std::thread::JoinHandle<()> {
+    std::thread::spawn(move || super::session::warm_speech_for(&language))
 }
 
-fn warm(session: &Arc<Session>) {
-    let speech = warm_speech(session);
+fn warm(session: &Arc<Session>, speech: std::thread::JoinHandle<()>) {
     let _ = speech.join();
     session.mark_ready();
     warm_dictation(session);
@@ -75,6 +71,7 @@ pub fn start(
     if std::env::var("PARLO_APP_GUARD").is_ok() {
         exit_with_parent();
     }
+    let speech = early_speech(to.clone());
     let session = Arc::new(Session::open(engine, stt, from, to)?);
     let listener = TcpListener::bind(("127.0.0.1", port))
         .map_err(|error| format!("cannot bind 127.0.0.1:{port}: {error}"))?;
@@ -112,7 +109,7 @@ pub fn start(
         }
         None => None,
     };
-    warm(&session);
+    warm(&session, speech);
     write_address(port, &token);
     println!("listening on {address}");
     if std::env::var_os("PARLO_APP_GUARD").is_none() {
@@ -148,6 +145,7 @@ pub fn start_tls(
     if std::env::var("PARLO_APP_GUARD").is_ok() {
         exit_with_parent();
     }
+    let speech = early_speech(to.clone());
     let session = Arc::new(Session::open(engine, stt, from, to)?);
     let listener = TcpListener::bind(("0.0.0.0", port))
         .map_err(|error| format!("cannot bind 0.0.0.0:{port}: {error}"))?;
@@ -157,7 +155,7 @@ pub fn start_tls(
     let shared = token.clone();
     let listening = Arc::clone(&session);
     std::thread::spawn(move || listen_tls(listener, shared, port, listening, accepting, config));
-    warm(&session);
+    warm(&session, speech);
     println!("listening on https://0.0.0.0:{port}, plain HTTP is refused");
     println!("  token      {token}");
     Ok(Server {
