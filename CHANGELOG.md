@@ -22,11 +22,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Changed
 
 - The window wears paper and ink: the rail keeps its labels, a bottom bar
-  carries five destinations on a phone, and the home is drawn rather than
-  photographed. A framed sound mark sits beside the greeting, and six stations
-  open reading, translation, dubbing, audiobooks, dialogue and meetings, each
-  with a single-line drawing in its own colour. No image asset ships with the
-  app, so the interface has no gradients, no glass and no stock photography.
+  carries five destinations on a phone, and the home opens on a greeting, three
+  large cards with a line drawing each and six tool cards with a tinted icon.
+  Light is paper `#F6F1E6` with cards at `#FEFBF3`, dark is graphite `#131210`
+  with cards at `#1B1916`, and a 3 to 6 percent grain sits over both. The
+  wordmark is inlined in the stylesheet, so the shell asks for no image at all.
 - The server starts loading the speech voice before it builds the rest of the
   session, so readiness is the load and not the load plus the setup: 6.9 to 8.8 s
   instead of 8.1 to 9.7 s on the reference machine. The load itself is 5.1 s of
