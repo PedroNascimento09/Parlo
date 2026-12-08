@@ -7,16 +7,16 @@
 .brand-main:hover {opacity: 0.78;}
 .brand-logo {display: block; flex: none; inline-size: 88px; block-size: 41px; background: var(--ink); -webkit-mask: var(--wordmark) center / contain no-repeat; mask: var(--wordmark) center / contain no-repeat;}
 [data-theme="dark"] .brand-logo {background: var(--ink);}
-.rail-create {display: flex; align-items: center; justify-content: center; gap: 7px; block-size: 34px; margin-bottom: 12px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-size: var(--t-small); font-weight: 550; letter-spacing: -0.005em; transition: background-color var(--dur-fast) var(--ease-soft);}
-.rail-create:hover {background: var(--surface-2);}
+.rail-create {display: flex; align-items: center; justify-content: center; gap: 8px; block-size: 40px; margin-bottom: 14px; border-radius: 9px; background: var(--ink); color: var(--bg); font-size: var(--t-small); font-weight: 560; letter-spacing: -0.005em; box-shadow: 0 1px 2px rgb(0 0 0 / 0.18); transition: background-color var(--dur-fast) var(--ease-soft);}
+.rail-create:hover {background: color-mix(in srgb, var(--ink) 86%, var(--bg));}
 .rail-create svg {inline-size: 15px; block-size: 15px;}
 .nav {flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: var(--s-2); scrollbar-gutter: stable;}
 .group {display: flex; flex-direction: column; gap: 1px;}
-.group-label {display: flex; align-items: center; inline-size: 100%; block-size: 26px; padding: 0 var(--s-2); margin-top: var(--s-3); border-radius: var(--r-sm); font-size: var(--t-caption); font-weight: 500; color: var(--ink-3); text-align: start;}
+.group-label {display: flex; align-items: center; inline-size: 100%; block-size: 24px; padding: 0 var(--s-2); margin-top: var(--s-4); border-radius: var(--r-sm); font-size: 10.5px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); text-align: start;}
 .group-label:hover {color: var(--ink-2);}
 .group[data-collapsed="true"] .item:not([aria-current="page"]) {display: none;}
 .group-separator {block-size: 1px; margin: var(--s-2) 6px; background: var(--line);}
-.item {position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 10px; block-size: 30px; padding: 0 8px; border-radius: 6px; color: var(--ink-2); font-size: var(--t-body-2); text-align: start; transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
+.item {position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 10px; block-size: 32px; padding: 0 8px; border-radius: 7px; color: var(--ink-2); font-size: var(--t-body-2); text-align: start; transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
 .nav-ico {display: grid; place-items: center; inline-size: 20px; block-size: 20px; background: none; color: var(--ink-3);}
 .item svg {inline-size: 16px; block-size: 16px; color: inherit; transition: color var(--dur-fast) var(--ease-soft);}
 .item:hover {background: var(--surface-2); color: var(--ink);}

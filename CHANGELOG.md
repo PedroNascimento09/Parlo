@@ -24,7 +24,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The window wears paper and ink: the rail keeps its labels, a bottom bar
   carries five destinations on a phone, and the home opens on a greeting, a lead
   card in ink with two beside it, then six tool cards with a tinted icon. Each
-  large card carries one line drawing, and the shortcut is drawn as a keycap.
+  large card carries one line drawing, and the shortcut is drawn as a keycap. The
+  rail groups its links under Workspace, Tools and Preferences, and New dictation
+  is its filled action.
   Light is paper `#F6F1E6` with cards at `#FEFBF3`, dark is graphite `#131210`
   with cards at `#1B1916`, and a 3 to 6 percent grain sits over both. The
   wordmark is inlined in the stylesheet, so the shell asks for no image at all.

@@ -19,7 +19,7 @@
 .page {
   min-width: 0;
   overflow-y: auto;
-  padding: 36px 40px 96px;
+  padding: clamp(32px, 4vw, 48px) clamp(32px, 4.5vw, 64px) 96px;
   scroll-behavior: smooth;
 }
 

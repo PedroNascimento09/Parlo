@@ -61,14 +61,14 @@
       '<header class="home-welcome"><div>' +
       '<h1 class="home-display">' +
       greeting +
-      '</h1><p class="home-lead">Text in, voice out. Every word and every voice stays on this computer.</p>' +
+      '</h1><p class="home-lead">Your voice workspace. What would you like to create today?</p>' +
       '<div class="home-meta"><kbd class="home-key">' +
       esc(shortcut) +
       '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></div>' +
       "</div></header>";
 
     var features =
-      '<p class="home-label">Create</p><div class="home-first">' +
+      '<p class="home-label">Start here</p><div class="home-first">' +
       HOME_FEATURES.map(function (item, index) {
         return (
           '<a class="feature' +
@@ -93,7 +93,7 @@
       "</div>";
 
     var tools =
-      '<p class="home-label">More tools</p><div class="home-second">' +
+      '<p class="home-label">Explore tools</p><div class="home-second">' +
       HOME_TOOLS.map(function (item) {
         return (
           '<a class="tile" href="' +

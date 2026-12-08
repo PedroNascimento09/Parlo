@@ -5,10 +5,10 @@
   --surface-2: color-mix(in srgb, #000000 4%, #f6f1e6);
   --surface-3: color-mix(in srgb, #000000 8%, #f6f1e6);
   --ink: #1a1711;
-  --ink-2: #4d473d;
+  --ink-2: #524d44;
   --ink-3: #6f685b;
-  --line: color-mix(in srgb, #000000 9%, transparent);
-  --line-2: color-mix(in srgb, #000000 16%, transparent);
+  --line: #e6e0d5;
+  --line-2: #d8d0c2;
   --live: var(--listen);
   --warn: var(--ink);
   --danger: #b42318;
@@ -94,7 +94,7 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
 
-  --sidebar: calc(248px * var(--ui));
+  --sidebar: calc(232px * var(--ui));
   --rail-line: calc(64px * var(--ui));
   --content: calc(1020px * var(--ui));
   --prose: calc(660px * var(--ui));
@@ -113,10 +113,10 @@ html[data-font="serif"] {--font-text: Georgia, "Times New Roman", serif; --font-
   --surface-2: color-mix(in srgb, #ffffff 5%, #131210);
   --surface-3: color-mix(in srgb, #ffffff 9%, #131210);
   --ink: #f4efe3;
-  --ink-2: #b7b0a2;
+  --ink-2: #a9a296;
   --ink-3: #8a8376;
-  --line: color-mix(in srgb, #ffffff 9%, transparent);
-  --line-2: color-mix(in srgb, #ffffff 18%, transparent);
+  --line: #2b2823;
+  --line-2: #3a362f;
   --live: var(--listen);
   --warn: var(--ink);
   --danger: #ff6f61;
