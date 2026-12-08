@@ -143,6 +143,8 @@ fn terms(text: &str) -> BTreeSet<&'static str> {
         ("bsd-3-clause", "bsd-3-clause"),
         ("bsd-3", "bsd-3-clause"),
         ("cc by-nc-sa 4.0", "cc by-nc-sa 4.0"),
+        ("cc-by-nc-4.0", "cc-by-nc-4.0"),
+        ("cc by-nc 4.0", "cc-by-nc-4.0"),
         ("cc-by-4.0", "cc-by-4.0"),
         ("cc by 4.0", "cc-by-4.0"),
         ("lgpl", "lgpl"),

@@ -28,6 +28,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- A dub whose source is an MP3 writes its own MP3 again: the mux asked for AAC
+  inside an MP3 container and ffmpeg refused, so the encoder now follows the
+  container (`libmp3lame` for mp3, PCM for wav, AAC elsewhere). A line that lands
+  exactly on the 40 ms tolerance is accepted rather than refused, because the fit
+  loop and the check after it now round the drift the same way.
+- The licence drift check reads `CC-BY-NC-4.0` on the OmniVoice row as the terms
+  of the weights it is, so `docs/LICENSES.md` can name the engine code Apache-2.0
+  and its weights non commercial without the check calling either one a lie.
 - Packages that ship `bpe.model` instead of `sentencepiece.model` install now, and
   the ones that carry it — Spanish to English, English to Polish, Czech, Danish
   and Hungarian — read correctly. `bpe.model` is a subword model, so the engine

@@ -224,7 +224,7 @@ pub fn fit(line: &str, source: &Path, slot: f64, target: &Path) -> Result<Fit, S
         current = next.to_path_buf();
         pass += 1;
     }
-    if (measured - slot) * 1000.0 > TOLERANCE_MS as f64 {
+    if ((measured - slot) * 1000.0).round() as i64 > TOLERANCE_MS {
         // Longer than its slot but already as fast as a person reads: the only
         // honest move left is to say so, with the numbers.
         let kept = target.with_extension("kept.wav");

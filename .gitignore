@@ -1,6 +1,10 @@
 target/
 dist/
+!crates/parlo-cli/web/dist/
+!crates/parlo-cli/web/dist/**
 node_modules/
+design-review/
+shot-*.png
 
 __pycache__/
 *.py[cod]

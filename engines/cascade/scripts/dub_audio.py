@@ -105,12 +105,21 @@ def write_wav(path: Path, samples: np.ndarray) -> None:
         wav.writeframes(float_to_pcm16(samples))
 
 
+def audio_codec(target: Path) -> list[str]:
+    suffix = target.suffix.lower()
+    if suffix == ".mp3":
+        return ["-c:a", "libmp3lame", "-b:a", "192k"]
+    if suffix == ".wav":
+        return ["-c:a", "pcm_s16le"]
+    return ["-c:a", "aac", "-b:a", "192k"]
+
+
 def mux(ffmpeg: str, source: Path, track: Path, target: Path, video: bool) -> None:
     command = [ffmpeg, "-nostdin", "-y", "-v", "error", "-i", str(source), "-i", str(track)]
     if video:
         command += ["-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k"]
     else:
-        command += ["-map", "1:a:0", "-c:a", "aac", "-b:a", "192k"]
+        command += ["-map", "1:a:0"] + audio_codec(target)
     command += ["-shortest", str(target)]
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode != 0:
