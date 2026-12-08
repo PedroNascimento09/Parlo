@@ -52,6 +52,11 @@
       warm.waiting.push(resolve);
       warmBanner(true);
       warmPoll();
+      setTimeout(function () {
+        if (warm.ready) return;
+        warmBanner(false);
+        resolve();
+      }, 60000);
     });
   }
 
