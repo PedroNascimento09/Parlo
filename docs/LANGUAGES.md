@@ -2,20 +2,30 @@
 
 ## Today
 
-Portuguese to English and English to Portuguese run end to end through the cascade: Parakeet hears, an OPUS-MT package translates, and Piper reads the result. Every other pair is listed and blocked, as the table below says.
+Eighteen directions run end to end through the cascade and clear the structural gate. Parakeet hears, an OPUS-MT package translates, and a voice reads the result. Seven of them additionally have twenty sentences each with a hand written reference; the rest were measured against their source sentence, which tests numbers, clocks, negations, names and completeness, not whether the sentence reads well. Every other pair is listed and blocked, as the table says.
 
 | Source | Target | State |
 |---|---|---|
-| Portuguese | English | Ships, measured |
-| English | Portuguese | Ships, measured |
-| Polish, Swedish, Czech, Danish, Finnish, Greek, Romanian, Hungarian, Turkish, Ukrainian, Catalan | English and back | Downloadable from the Argos index, experimental, quality not measured yet |
-| Italian, Dutch, Russian | English | Downloadable from the Argos index, experimental, quality not measured yet |
-| Portuguese | German | Measured directly, no published weights, cannot be installed |
-| Portuguese | Spanish, French, Italian, Dutch, Russian | Registered, no download manifest, cannot be installed |
-| English | Spanish, French, Italian | Registered, no download manifest, cannot be installed |
-| German, French, Spanish | English | Registered, no download manifest, cannot be installed |
+| Portuguese | English | Ships, measured on 20 sentences with a reference: numbers, clocks, negations and completeness 1.000, names 0.950 |
+| English | Portuguese | Ships, measured on 20 sentences with a reference: numbers, clocks, negations and completeness 1.000, names 0.950 |
+| English | Spanish | Ships, measured 7 December 2026 on 20 sentences with a reference: numbers, clocks, negations and completeness 1.000, names 0.950 |
+| Portuguese | Spanish | Ships, measured 7 December 2026 on 20 sentences with a reference: numbers, clocks, negations and completeness 1.000, names 0.900 |
+| Spanish | Portuguese | Ships, measured 7 December 2026 on 20 sentences with a reference: numbers, clocks, negations and completeness 1.000, names 0.900 |
+| English | French | Ships, measured 7 December 2026 on 20 sentences with a reference: every check 1.000 |
+| French | English | Ships, measured 7 December 2026 on 20 sentences with a reference: every check 1.000 |
+| Spanish | English | Ships, measured 7 December 2026 on 20 English sentences against their Spanish source: numbers and names 0.950, the rest 1.000 |
+| English | Italian, Polish, Swedish, Czech, Danish, Greek, Romanian, Hungarian, Turkish, Ukrainian | Ship, measured 7 December 2026 on 20 sentences against the English source: numbers and names 0.950, the rest between 0.950 and 1.000 |
+| English | Finnish | Installs, measured 7 December 2026, below the bar: numbers 0.900, which is two sentences of twenty losing a number word |
+| English | Catalan | Installs, measured 7 December 2026, below the bar: numbers 0.900, one sentence with mangled digits and one with a dropped name |
+| German | English | Installs, not measured: the corpus has no German sentence yet |
+| Portuguese | French, Italian, Dutch, Russian | Registered, no download manifest, cannot be installed |
+| French | German | Registered, no download manifest, cannot be installed |
 
 The app offers 40 translation pairs. Pairs that download from the Argos index are marked experimental until their quality is measured on this machine; they are never called supported before that.
+
+## How a pair is measured
+
+`scripts/mt_matrix.py` walks every pair the index can serve, installs the package, translates twenty sentences and runs the same checks as `mt_gate.py`. `scripts/mt_gate.py --direction <pair> --pack` measures one pair with a hand written reference. Both write their scores to `out/`, and both refuse to guess: a pair with no package, no sentences in the source language, or no negation word list exits without a number rather than reporting one.
 
 ## Why a cascade
 
@@ -23,26 +33,8 @@ The default engine is the universal cascade, not a single end-to-end model, so d
 
 ## Into English only, on a GPU
 
-Hibiki-Zero translates **into English only**, needs an NVIDIA GPU with 8 to 12 GB of VRAM, and its weights are CC BY-NC-SA 4.0, which is non-commercial. It is never the default and never the only way to use Parlo.
+Anything else uses the cascade above. The `nllb` engine runs many languages on a GPU and is the path an experimental pair takes; it needs a graphics backend this build does not have, so it is not installed by default.
 
-## Working out the spoken language
+## Voices
 
-Parakeet writes down every language it knows without saying which one it heard, so Parlo guesses from the first ten seconds of a recording: it transcribes them and scores the function words (`the`, `das`, `em`, `que`) and the letters that belong to one language (`ã`, `ñ`, `ß`) against the preferred list. The guess is made once per dictation, and the rest of the recording is read in it.
-
-The preferred list is `languages` in the config, in priority order, and an empty list follows the pair in use. `auto_language` turns the guess on; both are saved from Settings, Languages, or with `parlo config --languages pt,en --auto-language on`. A request may override the saved choice with `x-parlo-language: auto` for one guess or `x-parlo-language: en` for a language. An explicit language always wins over the guess, and a dictation already in the language the user wants written is not translated.
-
-The guess reads words, not audio: a very short sentence without a function word falls back to the configured language, and the languages it can tell apart are English, Portuguese, Spanish, French, German, Italian and Dutch. It only chooses from the preferred list, so listing `pt, en` never answers Spanish.
-
-## Adding a language
-
-1. Confirm the engine supports the direction, not just the language.
-2. Add the pair to the engine and to the registry, with a download manifest.
-3. Check the licence and record it in `catalog/models.json`.
-4. Measure quality on a fixed sample set and publish it in [BENCHMARKS.md](BENCHMARKS.md).
-5. Only then call the pair supported.
-
-A language is supported when a test proves it, never because a model card mentions it.
-
-## Interface languages
-
-`crates/parlo-cli/web/locales/` carries the interface strings, one file per language plus `meta.json` and a test fails when a locale leaves a key out or empty. Interface language and audio language are independent.
+Reading aloud covers every language an installed voice covers. Nine Kokoro voices and the Piper voices cover English, Portuguese, Spanish, French, Italian, Dutch, Japanese, Hindi and Chinese. The rest of the languages translate but are spoken through the voice closest to them, and the app says which voice it used.

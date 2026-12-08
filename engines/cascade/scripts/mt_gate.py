@@ -11,7 +11,14 @@ DIRECTIONS = {
     "pt-en": ("pt-PT", "en"),
     "en-pt": ("en", "pt-PT"),
     "pt-de": ("pt-PT", "de"),
+    "en-es": ("en", "es"),
+    "es-en": ("es", "en"),
+    "pt-es": ("pt-PT", "es"),
+    "es-pt": ("es", "pt-PT"),
+    "en-fr": ("en", "fr"),
+    "fr-en": ("fr", "en"),
 }
+QUESTION_BY_SEMICOLON = {"el"}
 THRESHOLDS = {
     "numbers": 0.95,
     "clock": 0.95,
@@ -37,6 +44,15 @@ WORD_NUMBERS = {
     "doze": 12, "treze": 13, "catorze": 14, "quatorze": 14, "quinze": 15,
     "dezasseis": 16, "dezassete": 17, "dezessete": 17, "dezoito": 18,
     "dezanove": 19, "dezenove": 19,    "vinte": 20,
+    "un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6,
+    "sept": 7, "huit": 8, "neuf": 9, "dix": 10, "onze": 11, "douze": 12,
+    "treize": 13, "quatorze": 14, "quinze": 15, "seize": 16, "dix-sept": 17,
+    "dix-huit": 18, "dix-neuf": 19, "vingt": 20, "trente": 30, "quarante": 40,
+    "cinquante": 50,
+    "uno": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7,
+    "ocho": 8, "nueve": 9, "diez": 10, "once": 11, "doce": 12, "trece": 13,
+    "catorce": 14, "quince": 15, "dieciséis": 16, "diecisiete": 17, "dieciocho": 18,
+    "diecinueve": 19, "veinte": 20, "treinta": 30, "cuarenta": 40, "cincuenta": 50,
     "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8,
     "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12, "zwanzig": 20, "dreißig": 30,
 }
@@ -50,6 +66,71 @@ NEGATION = {
         r"|ohne|weder|noch)\b",
         re.I,
     ),
+    "es": re.compile(
+        r"\b(no|ni|nunca|ningún|ninguna|ningunos|ningunas|nada|nadie|sin|tampoco)\b",
+        re.I,
+    ),
+    "fr": re.compile(
+        r"\b(non|pas|plus|jamais|aucun|aucune|rien|personne|ni|sans|guère)\b",
+        re.I,
+    ),
+    "it": re.compile(
+        r"\b(non|mai|niente|nessun|nessuna|nessuno|senza|né|neanche|nemmeno)\b",
+        re.I,
+    ),
+    "sv": re.compile(
+        r"\b(inte|ej|aldrig|ingen|inget|inga|utan|varken)\b",
+        re.I,
+    ),
+    "fi": re.compile(
+        r"\b(ei|en|et|emme|ette|eivät|koskaan|mitään|mita|ilman|kukaan)\b",
+        re.I,
+    ),
+    "el": re.compile(
+        r"\b(δεν|μη|μην|όχι|οχι|ποτέ|ποτε|τίποτα|τιποτα|κανένας|κανεις|χωρίς|χωρις)\b",
+        re.I,
+    ),
+    "ro": re.compile(
+        r"\b(nu|nici|niciodată|niciodata|nimic|nimeni|fără|fara)\b",
+        re.I,
+    ),
+    "tr": re.compile(
+        r"\b(değil|degil|yok|hiç|hic|asla|hiçbir|hicbir|olmadan)\b"
+        r"|\w+(?:me|ma|maz|mez|madı|medi|mıyor|miyor)\b",
+        re.I,
+    ),
+    "uk": re.compile(
+        r"\b(не|ні|ніколи|нічого|ніхто|без)\b",
+        re.I,
+    ),
+    "ca": re.compile(
+        r"\b(no|ni|mai|res|ningú|ningu|sense|tampoc)\b",
+        re.I,
+    ),
+    "pl": re.compile(
+        r"\b(nie|nigdy|nic|nikt|bez|żaden|zaden|wcale)\b",
+        re.I,
+    ),
+    "cs": re.compile(
+        r"\bne\w*|\b(nikdy|nic|nikdo|bez|žádný|zadny|vůbec|vubec)\b",
+        re.I,
+    ),
+    "da": re.compile(
+        r"\b(ikke|aldrig|ingen|intet|uden|hverken)\b",
+        re.I,
+    ),
+    "hu": re.compile(
+        r"\b(nem|soha|semmi|senki|nélkül|nelkul|egyetlen)\b",
+        re.I,
+    ),
+    "nl": re.compile(
+        r"\b(niet|nooit|niets|niemand|geen|zonder|evenmin)\b",
+        re.I,
+    ),
+    "ru": re.compile(
+        r"\b(не|нет|никогда|ничего|никто|без)\b",
+        re.I,
+    ),
 }
 NOT_NAMES = {
     "segunda", "terça", "terca", "quarta", "quinta", "sexta", "sábado", "sabado", "domingo",
@@ -59,27 +140,31 @@ NOT_NAMES = {
     "setembro", "outubro", "novembro", "dezembro", "monday", "tuesday", "wednesday",
     "thursday", "friday", "saturday", "sunday", "january", "february", "march", "april",
     "may", "june", "july", "august", "september", "october", "november", "december",
+    "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+    "septiembre", "octubre", "noviembre", "diciembre", "lunes", "martes",
+    "miércoles", "jueves", "viernes", "sábado", "domingo",
+    "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+    "septembre", "octobre", "novembre", "décembre", "lundi", "mardi",
+    "mercredi", "jeudi", "vendredi", "samedi", "dimanche",
     "i", "eu", "the", "o", "a", "os", "as", "um", "uma",
 }
+
+
+def canonical_number(raw: str) -> str:
+    digits = raw.replace(" ", "").replace("\u00a0", "")
+    last = max(digits.rfind(","), digits.rfind("."))
+    if last == -1:
+        return digits
+    tail = digits[last + 1 :]
+    if 1 <= len(tail) <= 2:
+        return f"{re.sub(r'[.,]', '', digits[:last])}.{tail}"
+    return re.sub(r"[.,]", "", digits)
 
 
 def values(text: str) -> set[str]:
     found = set()
     for raw in NUMBER.findall(text):
-        digits = raw.replace(" ", "")
-        if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", digits):
-            digits = digits.replace(".", "")
-        elif re.fullmatch(r"\d{1,3}(?:,\d{3})+", digits):
-            digits = digits.replace(",", "")
-        elif "," in digits and "." in digits:
-            separator = "," if digits.rfind(",") > digits.rfind(".") else "."
-            thousands = "." if separator == "," else ","
-            digits = digits.replace(thousands, "").replace(separator, ".")
-        elif "," in digits:
-            head, _, tail = digits.rpartition(",")
-            digits = digits.replace(",", "") if len(tail) == 3 and head else digits.replace(",", ".")
-        elif digits.count(".") > 1:
-            digits = digits.replace(".", "")
+        digits = canonical_number(raw)
         try:
             found.add(f"{float(digits):.4f}")
         except ValueError:
@@ -153,17 +238,20 @@ def check(row: dict, output: str) -> dict:
     source = row["text"]
     reference = row["reference"]
     source_language = "pt" if row["source"].startswith("pt") else row["source"]
-    target_language = (
-        row["target"] if row["target"] in NEGATION else ("en" if source_language == "pt" else "pt")
-    )
+    target_language = row["target"]
     source_numbers = values(TIME.sub(" ", source))
     source_names = names(source)
+    if source_language not in NEGATION or target_language not in NEGATION:
+        raise SystemExit(
+            f"no negation words for {source_language}->{target_language}; add them before measuring"
+        )
     return {
         "numbers": source_numbers <= values(TIME.sub(" ", output)),
         "negation": not NEGATION[source_language].search(source)
         or bool(NEGATION[target_language].search(output)),
         "names": source_names <= names(output, source_names),
-        "complete": bool(output.strip()) and output.strip()[-1] in ".!?",
+        "complete": bool(output.strip())
+        and output.strip()[-1] in (".!?;" if target_language in QUESTION_BY_SEMICOLON else ".!?"),
         "clock": clock_ok(source, output),
         "reference_numbers": source_numbers <= values(TIME.sub(" ", reference)),
         "reference_names": source_names <= names(reference, source_names),

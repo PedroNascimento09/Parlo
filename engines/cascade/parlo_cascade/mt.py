@@ -1,15 +1,22 @@
 # SPDX-License-Identifier: AGPL-3.0-only
+import json
 import os
 import re
 from pathlib import Path
 
 from . import packs
+from .bpe import decode as bpe_decode
 
 LANGUAGE_TOKEN = re.compile(r"\s*>>[A-Za-z_]{2,8}<<\s*$")
 TRAILING_SEPARATOR = re.compile(r"\s+[,.;:]+$")
 SOURCE_CLOCK = re.compile(r"\b(1[3-9]|2[0-3])\s?[h:.]\s?([0-5]\d)?\b")
 TARGET_CLOCK = re.compile(r"\b(\d{1,2})\s?([:.])\s?([0-5]\d)\b")
 MARKED_CLOCK = re.compile(r"\b\d{1,2}\s?[:.]\s?[0-5]\d\s?(?:am|pm)\b|\b\d{1,2}\s?(?:am|pm)\b", re.I)
+MORNING_AFTER_CLOCK = re.compile(r"(\b\d{1,2}\s?[:.]\s?[0-5]\d\s?pm)\s+in the morning\b", re.I)
+TWENTY_FOUR_HOUR_PART = re.compile(
+    r"\b(1[3-9]|2[0-3])\s?[:.]\s?([0-5]\d)\s+in the (?:morning|afternoon|evening)\b",
+    re.I,
+)
 
 
 class MissingModel(RuntimeError):
@@ -31,7 +38,8 @@ def restore_meridiem(source, translation):
                 continue
             result = f"{result[:match.end()]} pm{result[match.end():]}"
             break
-    return result
+    result = MORNING_AFTER_CLOCK.sub(r"\1", result)
+    return TWENTY_FOUR_HOUR_PART.sub(r"\1:\2", result)
 
 
 def description_has_afternoon_clock(text):
@@ -93,7 +101,7 @@ def find_vocabulary(folder):
         if (base / "source.spm").is_file() and (base / "target.spm").is_file():
             return base / "source.spm", base / "target.spm"
     for base in (folder, folder.parent):
-        for name in ("sentencepiece.model", "sentencepiece.bpe.model"):
+        for name in ("sentencepiece.model", "sentencepiece.bpe.model", "bpe.model"):
             single = base / name
             if single.is_file():
                 return single, single
@@ -106,6 +114,13 @@ def find_weights(folder):
         if (candidate / "model.bin").is_file():
             return candidate
     raise MissingModel(f"no ctranslate2 model in {folder}")
+
+
+def native_path(path):
+    text = str(path)
+    while text.startswith("\\\\?\\"):
+        text = text[4:]
+    return text
 
 
 class MarianTranslator:
@@ -133,12 +148,25 @@ class MarianTranslator:
         self.beam = beam
         self.repetition_penalty = repetition_penalty
         self.no_repeat_ngram_size = no_repeat_ngram_size
-        self.source_piece = spm.SentencePieceProcessor(model_file=str(source))
-        self.target_piece = spm.SentencePieceProcessor(model_file=str(target))
+        self.source_piece = None
+        self.target_piece = None
+        self.source_bpe = None
+        self.target_bpe = None
+        if Path(source).name == "bpe.model":
+            from . import bpe
+
+            vocabulary = bpe.vocabulary_beside(weights)
+            words = json.loads(vocabulary.read_text(encoding="utf-8")) if vocabulary else ()
+            self.source_bpe = bpe.Bpe.load(source)
+            self.source_bpe.vocabulary = set(words)
+            self.target_bpe = self.source_bpe
+        else:
+            self.source_piece = spm.SentencePieceProcessor(model_file=native_path(source))
+            self.target_piece = spm.SentencePieceProcessor(model_file=native_path(target))
         self.translator = ctranslate2.Translator(
-            str(weights),
+            native_path(weights),
             device="cpu",
-            compute_type="int8",
+            compute_type="float32" if self.source_bpe is not None else "int8",
             intra_threads=threads or (os.cpu_count() or 1),
         )
 
@@ -148,7 +176,10 @@ class MarianTranslator:
         prepared = text.strip()
         if self.prefix:
             prepared = f"{prepared} {self.prefix}"
-        pieces = self.source_piece.encode(prepared, out_type=str)
+        if self.source_bpe is not None:
+            pieces = self.source_bpe.encode(prepared)
+        else:
+            pieces = self.source_piece.encode(prepared, out_type=str)
         if self.source_token:
             pieces = [self.source_token] + pieces
         options = {"beam_size": self.beam, "max_batch_size": 1}
@@ -162,7 +193,10 @@ class MarianTranslator:
         hypothesis = result.hypotheses[0]
         if self.target_token and hypothesis and hypothesis[0] == self.target_token:
             hypothesis = hypothesis[1:]
-        translated = strip_language_token(self.target_piece.decode(hypothesis))
+        if self.target_bpe is not None:
+            translated = strip_language_token(bpe_decode(hypothesis))
+        else:
+            translated = strip_language_token(self.target_piece.decode(hypothesis))
         if self.language == "en":
             translated = restore_meridiem(text, translated)
         return translated

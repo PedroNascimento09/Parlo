@@ -15,7 +15,8 @@ INDEX_URL = "https://raw.githubusercontent.com/argosopentech/argospm-index/main/
 USER_AGENT = "parlo (+https://github.com/PedroNascimento09/parlo)"
 CHUNK = 1024 * 1024
 MAX_BYTES = 512 * 1024 * 1024
-REQUIRED_FILES = ("model/model.bin", "sentencepiece.model")
+REQUIRED_FILES = ("model/model.bin",)
+VOCABULARY_FILES = ("sentencepiece.model", "sentencepiece.bpe.model", "bpe.model")
 
 
 class PackError(RuntimeError):
@@ -97,6 +98,8 @@ def extract(archive, destination):
             with bundle.open(member) as source, target.open("wb") as sink:
                 shutil.copyfileobj(source, sink)
     missing = [name for name in REQUIRED_FILES if not (destination / name).is_file()]
+    if not any((destination / name).is_file() for name in VOCABULARY_FILES):
+        missing.append(" or ".join(VOCABULARY_FILES))
     if missing:
         raise PackError(f"the archive does not carry {missing}")
 

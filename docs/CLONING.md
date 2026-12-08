@@ -31,6 +31,7 @@ you kept. Only record your own voice, or a voice whose speaker agreed in writing
 parlo voice setup                  # list the engines, their licence, their size and their switch
 parlo voice setup chatterbox       # the Python packages, then the weights, then the switch to use
 parlo voice setup xtts --accept-non-commercial
+parlo voice setup kokoro           # the same two steps for a reading engine, nothing to switch on
 ```
 
 Each command installs the Python packages into the interpreter Parlo runs with

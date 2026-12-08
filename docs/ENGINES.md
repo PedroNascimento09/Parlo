@@ -132,9 +132,9 @@ retried without translation.
 Measured here on a three second English recording: `The 8 o'clock train leaves
 from platform 3.` and `O comboio das 8 horas parte da plataforma 3.` in 574 ms
 with `translation: on, en to pt`, and the same words with an empty translation
-when the box is off or the packs folder is empty. `docs/plan/notes/translation.md`
-holds the comparison with Handy (Whisper's English-only translate task) and
-VoiceStudio (NLLB-200 in torch for dubbing) and the reasons the pairs stayed.
+when the box is off or the packs folder is empty. The comparison with Handy
+(Whisper's English-only translate task) and VoiceStudio (NLLB-200 in torch for
+dubbing) is why the pairs stayed.
 
 ## Speech synthesis engines
 
@@ -145,7 +145,12 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `piper` | GPL-3.0-or-later runtime, MIT voices | [`engines/tts-piper`](../engines/tts-piper) |
 | `sherpa` | Apache-2.0 runtime, MIT voices, GPL espeak-ng phonemes | [`engines/tts-sherpa`](../engines/tts-sherpa) |
 | `kokoro` | Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes | [`engines/tts-kokoro`](../engines/tts-kokoro) |
+| `pocket` | MIT package, Apache-2.0 backend, CC-BY-4.0 weights | [`engines/tts-pocket`](../engines/tts-pocket) |
 | `chatterbox` | MIT weights and runtime, BSD-3 torch and librosa beside them | [`engines/tts-chatterbox`](../engines/tts-chatterbox) |
+| `qwen3` | Apache-2.0 weights and runtime | [`engines/tts-qwen`](../engines/tts-qwen) |
+| `omnivoice` | CC-BY-NC-4.0 weights, non commercial | [`engines/tts-omnivoice`](../engines/tts-omnivoice) |
+| `parlo-v1` | CC-BY-NC-4.0 tune of k2-fsa/OmniVoice, non commercial | [`engines/tts-parlo-v1`](../engines/tts-parlo-v1) |
+| `fish` | Fish S2-Pro research licence, non commercial | [`engines/tts-fish`](../engines/tts-fish) |
 | `xtts` | CPML weights and output, non commercial, MPL-2.0 runtime | [`engines/tts-xtts`](../engines/tts-xtts) |
 | `voxcpm` | Apache-2.0 weights and runtime | [`engines/tts-voxcpm`](../engines/tts-voxcpm) |
 | `cosyvoice` | Apache-2.0 weights and runtime | [`engines/tts-cosyvoice`](../engines/tts-cosyvoice) |
@@ -181,6 +186,46 @@ are Apache-2.0 on weights and runtime, so a designed voice may be sold;
 both declare no voice of their own, because the words are the voice. They
 are switched on with `PARLO_TTS_DESIGN=1`, the way the expressive and
 multilingual engines keep behind their own switches.
+
+Three more engines read text with a reference recording held in a voice profile.
+`qwen3` (Qwen3-TTS 0.6B) also carries nine preset speakers, so it can read
+aloud without a profile, and its smallest checkpoint clones a reference with
+no words required. `omnivoice` (OmniVoice) reads the language from the text
+itself, so its profile decides nothing but the voice. `fish` (Fish S2-Pro) reads at 44.1 kHz from the same reference; a voice profile
+carries no transcript yet, so what the model makes of the reference alone is
+untested here.
+What is written here comes from the model cards and from the code. None of
+the three has been measured on this machine, so no speed, no quality and no
+language result is claimed for them; `docs/BENCHMARKS.md` records them as not
+measured. All three need a GPU to be usable, so none of them is the default,
+and each
+one is switched on with `PARLO_TTS_QWEN=1`, `PARLO_TTS_OMNIVOICE=1` or
+`PARLO_TTS_FISH=1`; the two whose weights may not be sold refuse to switch on
+until their terms are accepted, and the receipt pins the terms of that engine.
+
+
+### Parlo v1
+
+`parlo-v1` is a fine-tune of OmniVoice, kept behind `PARLO_TTS_PARLO_V1=1`. The
+checkpoint is private, because CC-BY-NC-4.0 has no share-alike clause and the
+recipe is enough to reproduce it ([FINETUNE.md](FINETUNE.md)), so the engine
+declares no voice and nothing selects it by accident. OmniVoice covers 600+
+languages; Parlo adds none. The tune is for the same speaker across languages,
+prosody that does not collapse, and natural pauses.
+
+Measured: the text normaliser that runs before it, by unit tests per locale.
+Not measured: voice identity across languages, prosody in low-resource
+languages, pause naturalness, round-trip WER and preference against the base or
+a commercial reference. `docs/BENCHMARKS.md` records the engine as not measured,
+and the app shows it as `Alpha`.
+
+Text normalisation is Rust, not the model: `crates/parlo-cli/src/textnorm.rs`
+resolves numbers, dates, money, units, times and abbreviations with an explicit
+locale, has tables for `pt-PT`, `pt-BR`, `en-US`, `en-GB`, `es-ES`, `fr-FR` and
+`de-DE`, falls back to a
+neutral pass for a language it has no table for, and refuses a locale it does
+not know instead of guessing. Not measured: whether the words it produces
+improve the output of any engine.
 
 The voices each engine declares, and the licence of every voice model, are in the checked inventory [FEATURES.md](FEATURES.md), which is compared with the code and with this page on every build.
 
@@ -235,7 +280,13 @@ Two policies are enforced by tests:
 
 Speech synthesis is the one optional piece with a different licence. Piper is GPL-3.0-or-later and lives in [`engines/tts-piper`](../engines/tts-piper), outside the engine program: it is not in [`parlo-engine.spec`](../engines/cascade/parlo-engine.spec), not in `requirements.txt` and not in any release archive, and the user installs it with its own command. The engine talks to it over JSON lines on a pipe and reports synthesis as unavailable when the adapter is absent. A process boundary is not by itself a legal conclusion, which is why [docs/LICENSES.md](LICENSES.md) states the arrangement and no more than that.
 
-The consequence is the reason the project still wants a permissive synthesiser with a European Portuguese voice, and Kokoro 82M (Apache-2.0 weights) was measured for it: on the reference CPU it reads the test sentence at 0.390 real time factor against 0.070 for `pt_PT-tugão`, and Parakeet recovers 0.929 of its words against 0.710, but its Portuguese is Brazilian and `kokoro-onnx` needs GPL-3.0 `phonemizer` and espeak-ng, so it does not make the distribution more permissive. Since 3 December 2026 it ships anyway, as an English engine beside Piper and sherpa-onnx, with that licence written on its card and with the European Portuguese voice as the default.
+The consequence is the reason the project still wants a permissive synthesiser with a European Portuguese voice, and Kokoro 82M (Apache-2.0 weights) was measured for it: on the reference CPU it reads the test sentence at 0.390 real time factor against 0.070 for `pt_PT-tugão`, and Parakeet recovers 0.929 of its words against 0.710, but its Portuguese is Brazilian and `kokoro-onnx` needs GPL-3.0 `phonemizer` and espeak-ng, so it does not make the distribution more permissive.
+
+Kokoro ships anyway, and since the voice preference landed it is the voice the product picks first in the seven languages it reads with an American, British, Spanish, French, Hindi, Italian, Japanese or Chinese accent; Portuguese keeps the European Piper voice first and takes Pocket TTS second, because Pocket TTS reads Portuguese with a Brazilian accent; German and Dutch take Pocket TTS, because Kokoro does not read them and the small Piper voice is what was there before. The measurement that supports that choice is in [BENCHMARKS.md](BENCHMARKS.md): word error 0.000 in English, 0.026 in Spanish, 0.033 in Italian, 0.163 in French and 0.064 in Brazilian Portuguese at 1.3 to 1.6 times real time. The GPL phonemes are written on its card, in [LICENSES.md](LICENSES.md) and in the release notes, and the engine is installed by the user, never bundled.
+
+The voices are shown under Parlo names — `Parlo Ava`, `Parlo Inês`, `Parlo Mei`, `Parlo Rafael` — while the engine, the speaker inside the pack and the licence stay beside each one, in the app and in [VOICES.md](VOICES.md). Apache-2.0 allows a product to present the weights under its own label; it does not allow the product to claim it trained them, and this page does not.
+
+Pocket TTS is the neural engine for German and Dutch, the two languages no other neural engine here reads, and its European Portuguese voice is the one read aloud prefers, measured faster than real time on a processor in [BENCHMARKS.md](BENCHMARKS.md). It keeps one process per machine and speaks the same protocol as the others, with the pace stretched by the client because the model has no pace of its own. Its weights download on first use, and `parlo voice setup pocket` installs the package beside them.
 
 For the fourth engine, the expressive one, the choice fell on Chatterbox: MIT for the weights and for its code, twenty three languages upstream though this build exposes the English voice, and one number for emotion. It is also the only engine here that a processor cannot keep up with, at 9.6 times real time for one sentence, so it stays behind `PARLO_TTS_EXPRESSIVE` instead of sitting in the same list as the others. Chatterbox's own README says Resemble archived it in August 2026; a model that will not move again is a fair trade for an optional voice that nothing else depends on. The table is in [BENCHMARKS.md](BENCHMARKS.md). It is a decision about measured quality, not a date. The component by component table is in [LICENSES.md](LICENSES.md), and `parlo engines` prints the same policy from the registry.
 

@@ -79,9 +79,9 @@ engine with a native pace; an engine the client stretches does not read
 is at that rate and a WAV written from it carries the truth; the pause between
 the parts of a long text stays 180 ms whatever the pace, and every part carries
 the same factor. An engine that is sent a factor it cannot read answers
-`bad_speed` on that request and keeps serving. `emotion` is optional: a number from 0.0 to 2.0, two decimals, for
-the engines whose `hello` advertises `emotion`, and the client refuses to send
-it to any other engine instead of letting it be ignored. The engine answers on
+`bad_speed` on that request and keeps serving. `emotion` is optional: a number from 0.0 to 2.0, two decimals, sent only to
+the engines whose `hello` advertises `emotion`; the client shapes the level of
+the reading by itself for every other engine, so nothing is sent to them. The engine answers on
 the same id with base64 PCM:
 
 ```json

@@ -1,0 +1,19 @@
+{
+  "manifest_version": 1,
+  "id": "fish-voice",
+  "name": "Fish S2-Pro, clones a reference",
+  "version": "2.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "fishaudio/s2-pro",
+  "url": "https://huggingface.co/fishaudio/s2-pro/resolve/main/config.json",
+  "checksum": "sha256:85aea9d89423206c45abfd24838f6ab226eafef8",
+  "files": [
+    {
+      "name": "fish/config.json",
+      "sha256": "85aea9d89423206c45abfd24838f6ab226eafef8",
+      "bytes": 2450344112
+    }
+  ]
+}

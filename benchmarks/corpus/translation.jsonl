@@ -118,3 +118,103 @@
 {"id": "pt-de-018", "source": "pt-PT", "target": "de", "text": "A equipa tem 8 pessoas e o escritório do Porto tem 5.", "reference": "Das Team hat 8 Personen und das Büro in Porto hat 5.", "tags": ["numbers", "names"]}
 {"id": "pt-de-019", "source": "pt-PT", "target": "de", "text": "Nunca recebemos reclamações como esta.", "reference": "Wir haben noch nie solche Beschwerden erhalten.", "tags": ["negation"]}
 {"id": "pt-de-020", "source": "pt-PT", "target": "de", "text": "O pagamento foi feito a 15 de outubro, não a 20.", "reference": "Die Zahlung erfolgte am 15. Oktober, nicht am 20.", "tags": ["numbers", "negation", "date"]}
+{"id": "en-es-001", "source": "en", "target": "es", "text": "The meeting is at 3.30 pm on Thursday.", "reference": "La reunión es a las 15.30 del jueves.", "tags": ["time"]}
+{"id": "en-es-002", "source": "en", "target": "es", "text": "I have not received the September report.", "reference": "No he recibido el informe de septiembre.", "tags": ["negation", "date"]}
+{"id": "en-es-003", "source": "en", "target": "es", "text": "John and Mary will arrive late.", "reference": "John y Mary llegarán tarde.", "tags": ["names"]}
+{"id": "en-es-004", "source": "en", "target": "es", "text": "It costs 249.90 euros, VAT included.", "reference": "Cuesta 249,90 euros, con el IVA incluido.", "tags": ["numbers", "money"]}
+{"id": "en-es-005", "source": "en", "target": "es", "text": "We do not have the budget for that.", "reference": "No tenemos el presupuesto para eso.", "tags": ["negation"]}
+{"id": "en-es-006", "source": "en", "target": "es", "text": "The invoice is due on 23 March.", "reference": "La factura vence el 23 de marzo.", "tags": ["numbers", "date"]}
+{"id": "en-es-007", "source": "en", "target": "es", "text": "Please confirm the order by Friday.", "reference": "Por favor, confirme el pedido antes del viernes.", "tags": ["future"]}
+{"id": "en-es-008", "source": "en", "target": "es", "text": "The office in Porto has 5 rooms.", "reference": "La oficina de Oporto tiene 5 salas.", "tags": ["numbers", "names"]}
+{"id": "en-es-009", "source": "en", "target": "es", "text": "The delivery takes two weeks.", "reference": "La entrega tarda dos semanas.", "tags": ["numbers"]}
+{"id": "en-es-010", "source": "en", "target": "es", "text": "We cannot start before 8.30 in the morning.", "reference": "No podemos empezar antes de las 8.30 de la mañana.", "tags": ["negation", "time"]}
+{"id": "en-es-011", "source": "en", "target": "es", "text": "The contract was signed on 12 January.", "reference": "El contrato se firmó el 12 de enero.", "tags": ["numbers", "date"]}
+{"id": "en-es-012", "source": "en", "target": "es", "text": "There is no parking near the building.", "reference": "No hay aparcamiento cerca del edificio.", "tags": ["negation"]}
+{"id": "en-es-013", "source": "en", "target": "es", "text": "Anna sent me 3 files this morning.", "reference": "Anna me envió 3 archivos esta mañana.", "tags": ["names", "numbers"]}
+{"id": "en-es-014", "source": "en", "target": "es", "text": "The price went up by 10 percent.", "reference": "El precio subió un 10 por ciento.", "tags": ["numbers"]}
+{"id": "en-es-015", "source": "en", "target": "es", "text": "We will never finish this today.", "reference": "Nunca terminaremos esto hoy.", "tags": ["negation"]}
+{"id": "en-es-016", "source": "en", "target": "es", "text": "The call is scheduled for 4 pm.", "reference": "La llamada está programada para las 16.00.", "tags": ["time", "numbers"]}
+{"id": "en-es-017", "source": "en", "target": "es", "text": "Nothing is missing from the list.", "reference": "No falta nada de la lista.", "tags": ["negation"]}
+{"id": "en-es-018", "source": "en", "target": "es", "text": "The deadline is day 23 of March.", "reference": "La fecha límite es el día 23 de marzo.", "tags": ["numbers", "date"]}
+{"id": "en-es-019", "source": "en", "target": "es", "text": "We have been waiting for two hours.", "reference": "Llevamos dos horas esperando.", "tags": ["numbers"]}
+{"id": "en-es-020", "source": "en", "target": "es", "text": "The new manager starts on Monday.", "reference": "El nuevo gerente empieza el lunes.", "tags": ["future"]}
+{"id": "pt-es-001", "source": "pt-PT", "target": "es", "text": "Marquei a reunião para as 15h30 de quinta-feira.", "reference": "Reservé la reunión para las 15.30 del jueves.", "tags": ["time"]}
+{"id": "pt-es-002", "source": "pt-PT", "target": "es", "text": "Não recebi o relatório de setembro.", "reference": "No he recibido el informe de septiembre.", "tags": ["negation", "date"]}
+{"id": "pt-es-003", "source": "pt-PT", "target": "es", "text": "O João e a Maria vão chegar atrasados.", "reference": "Juan y María llegarán tarde.", "tags": ["names"]}
+{"id": "pt-es-004", "source": "pt-PT", "target": "es", "text": "Custa 249,90 euros, com IVA incluído.", "reference": "Cuesta 249,90 euros, con el IVA incluido.", "tags": ["numbers", "money"]}
+{"id": "pt-es-005", "source": "pt-PT", "target": "es", "text": "Não temos orçamento para isso.", "reference": "No tenemos presupuesto para eso.", "tags": ["negation"]}
+{"id": "pt-es-006", "source": "pt-PT", "target": "es", "text": "A fatura vence a 23 de março.", "reference": "La factura vence el 23 de marzo.", "tags": ["numbers", "date"]}
+{"id": "pt-es-007", "source": "pt-PT", "target": "es", "text": "Por favor confirme o pedido até sexta-feira.", "reference": "Por favor, confirme el pedido antes del viernes.", "tags": ["future"]}
+{"id": "pt-es-008", "source": "pt-PT", "target": "es", "text": "O escritório do Porto tem 5 salas.", "reference": "La oficina de Oporto tiene 5 salas.", "tags": ["numbers", "names"]}
+{"id": "pt-es-009", "source": "pt-PT", "target": "es", "text": "A entrega demora duas semanas.", "reference": "La entrega tarda dos semanas.", "tags": ["numbers"]}
+{"id": "pt-es-010", "source": "pt-PT", "target": "es", "text": "Não podemos começar antes das 8h30 da manhã.", "reference": "No podemos empezar antes de las 8.30 de la mañana.", "tags": ["negation", "time"]}
+{"id": "pt-es-011", "source": "pt-PT", "target": "es", "text": "O contrato foi assinado a 12 de janeiro.", "reference": "El contrato se firmó el 12 de enero.", "tags": ["numbers", "date"]}
+{"id": "pt-es-012", "source": "pt-PT", "target": "es", "text": "Não há estacionamento perto do edifício.", "reference": "No hay aparcamiento cerca del edificio.", "tags": ["negation"]}
+{"id": "pt-es-013", "source": "pt-PT", "target": "es", "text": "A Ana enviou-me 3 ficheiros esta manhã.", "reference": "Ana me envió 3 archivos esta mañana.", "tags": ["names", "numbers"]}
+{"id": "pt-es-014", "source": "pt-PT", "target": "es", "text": "O preço subiu 10 por cento.", "reference": "El precio subió un 10 por ciento.", "tags": ["numbers"]}
+{"id": "pt-es-015", "source": "pt-PT", "target": "es", "text": "Nunca vamos terminar isto hoje.", "reference": "Nunca terminaremos esto hoy.", "tags": ["negation"]}
+{"id": "pt-es-016", "source": "pt-PT", "target": "es", "text": "A chamada está marcada para as 16h.", "reference": "La llamada está programada para las 16.00.", "tags": ["time", "numbers"]}
+{"id": "pt-es-017", "source": "pt-PT", "target": "es", "text": "Não falta nada da lista.", "reference": "No falta nada de la lista.", "tags": ["negation"]}
+{"id": "pt-es-018", "source": "pt-PT", "target": "es", "text": "O prazo é dia 23 de março.", "reference": "La fecha límite es el día 23 de marzo.", "tags": ["numbers", "date"]}
+{"id": "pt-es-019", "source": "pt-PT", "target": "es", "text": "Estamos à espera há duas horas.", "reference": "Llevamos dos horas esperando.", "tags": ["numbers"]}
+{"id": "pt-es-020", "source": "pt-PT", "target": "es", "text": "O novo gerente começa na segunda-feira.", "reference": "El nuevo gerente empieza el lunes.", "tags": ["future"]}
+{"id": "es-pt-001", "source": "es", "target": "pt-PT", "text": "La reunión es a las 15.30 del jueves.", "reference": "A reunião é às 15h30 de quinta-feira.", "tags": ["time"]}
+{"id": "es-pt-002", "source": "es", "target": "pt-PT", "text": "No he recibido el informe de septiembre.", "reference": "Não recebi o relatório de setembro.", "tags": ["negation", "date"]}
+{"id": "es-pt-003", "source": "es", "target": "pt-PT", "text": "Juan y María llegarán tarde.", "reference": "João e Maria vão chegar atrasados.", "tags": ["names"]}
+{"id": "es-pt-004", "source": "es", "target": "pt-PT", "text": "Cuesta 249,90 euros, con el IVA incluido.", "reference": "Custa 249,90 euros, com IVA incluído.", "tags": ["numbers", "money"]}
+{"id": "es-pt-005", "source": "es", "target": "pt-PT", "text": "No tenemos presupuesto para eso.", "reference": "Não temos orçamento para isso.", "tags": ["negation"]}
+{"id": "es-pt-006", "source": "es", "target": "pt-PT", "text": "La factura vence el 23 de marzo.", "reference": "A fatura vence a 23 de março.", "tags": ["numbers", "date"]}
+{"id": "es-pt-007", "source": "es", "target": "pt-PT", "text": "Por favor, confirme el pedido antes del viernes.", "reference": "Por favor confirme o pedido até sexta-feira.", "tags": ["future"]}
+{"id": "es-pt-008", "source": "es", "target": "pt-PT", "text": "La oficina de Oporto tiene 5 salas.", "reference": "O escritório do Porto tem 5 salas.", "tags": ["numbers", "names"]}
+{"id": "es-pt-009", "source": "es", "target": "pt-PT", "text": "La entrega tarda dos semanas.", "reference": "A entrega demora duas semanas.", "tags": ["numbers"]}
+{"id": "es-pt-010", "source": "es", "target": "pt-PT", "text": "No podemos empezar antes de las 8.30 de la mañana.", "reference": "Não podemos começar antes das 8h30 da manhã.", "tags": ["negation", "time"]}
+{"id": "es-pt-011", "source": "es", "target": "pt-PT", "text": "El contrato se firmó el 12 de enero.", "reference": "O contrato foi assinado a 12 de janeiro.", "tags": ["numbers", "date"]}
+{"id": "es-pt-012", "source": "es", "target": "pt-PT", "text": "No hay aparcamiento cerca del edificio.", "reference": "Não há estacionamento perto do edifício.", "tags": ["negation"]}
+{"id": "es-pt-013", "source": "es", "target": "pt-PT", "text": "Ana me envió 3 archivos esta mañana.", "reference": "A Ana enviou-me 3 ficheiros esta manhã.", "tags": ["names", "numbers"]}
+{"id": "es-pt-014", "source": "es", "target": "pt-PT", "text": "El precio subió un 10 por ciento.", "reference": "O preço subiu 10 por cento.", "tags": ["numbers"]}
+{"id": "es-pt-015", "source": "es", "target": "pt-PT", "text": "Nunca terminaremos esto hoy.", "reference": "Nunca vamos terminar isto hoje.", "tags": ["negation"]}
+{"id": "es-pt-016", "source": "es", "target": "pt-PT", "text": "La llamada está programada para las 16.00.", "reference": "A chamada está marcada para as 16h.", "tags": ["time", "numbers"]}
+{"id": "es-pt-017", "source": "es", "target": "pt-PT", "text": "No falta nada de la lista.", "reference": "Não falta nada da lista.", "tags": ["negation"]}
+{"id": "es-pt-018", "source": "es", "target": "pt-PT", "text": "La fecha límite es el día 23 de marzo.", "reference": "O prazo é dia 23 de março.", "tags": ["numbers", "date"]}
+{"id": "es-pt-019", "source": "es", "target": "pt-PT", "text": "Llevamos dos horas esperando.", "reference": "Estamos à espera há duas horas.", "tags": ["numbers"]}
+{"id": "es-pt-020", "source": "es", "target": "pt-PT", "text": "El nuevo gerente empieza el lunes.", "reference": "O novo gerente começa na segunda-feira.", "tags": ["future"]}
+{"id": "en-fr-001", "source": "en", "target": "fr", "text": "The meeting is at 3.30 pm on Thursday.", "reference": "La réunion est à 15.30 le jeudi.", "tags": ["time"]}
+{"id": "en-fr-002", "source": "en", "target": "fr", "text": "I have not received the September report.", "reference": "Je n'ai pas reçu le rapport de septembre.", "tags": ["negation", "date"]}
+{"id": "en-fr-003", "source": "en", "target": "fr", "text": "John and Mary will arrive late.", "reference": "John et Mary arriveront en retard.", "tags": ["names"]}
+{"id": "en-fr-004", "source": "en", "target": "fr", "text": "It costs 249.90 euros, VAT included.", "reference": "Cela coûte 249,90 euros, TVA incluse.", "tags": ["numbers", "money"]}
+{"id": "en-fr-005", "source": "en", "target": "fr", "text": "We do not have the budget for that.", "reference": "Nous n'avons pas le budget pour cela.", "tags": ["negation"]}
+{"id": "en-fr-006", "source": "en", "target": "fr", "text": "The invoice is due on 23 March.", "reference": "La facture est due le 23 mars.", "tags": ["numbers", "date"]}
+{"id": "en-fr-007", "source": "en", "target": "fr", "text": "Please confirm the order by Friday.", "reference": "Veuillez confirmer la commande avant vendredi.", "tags": ["future"]}
+{"id": "en-fr-008", "source": "en", "target": "fr", "text": "The office in Porto has 5 rooms.", "reference": "Le bureau à Porto a 5 pièces.", "tags": ["numbers", "names"]}
+{"id": "en-fr-009", "source": "en", "target": "fr", "text": "The delivery takes two weeks.", "reference": "La livraison prend deux semaines.", "tags": ["numbers"]}
+{"id": "en-fr-010", "source": "en", "target": "fr", "text": "We cannot start before 8.30 in the morning.", "reference": "Nous ne pouvons pas commencer avant 8.30 du matin.", "tags": ["negation", "time"]}
+{"id": "en-fr-011", "source": "en", "target": "fr", "text": "The contract was signed on 12 January.", "reference": "Le contrat a été signé le 12 janvier.", "tags": ["numbers", "date"]}
+{"id": "en-fr-012", "source": "en", "target": "fr", "text": "There is no parking near the building.", "reference": "Il n'y a pas de parking près du bâtiment.", "tags": ["negation"]}
+{"id": "en-fr-013", "source": "en", "target": "fr", "text": "Anna sent me 3 files this morning.", "reference": "Anna m'a envoyé 3 fichiers ce matin.", "tags": ["names", "numbers"]}
+{"id": "en-fr-014", "source": "en", "target": "fr", "text": "The price went up by 10 percent.", "reference": "Le prix a augmenté de 10 pour cent.", "tags": ["numbers"]}
+{"id": "en-fr-015", "source": "en", "target": "fr", "text": "We will never finish this today.", "reference": "Nous ne finirons jamais cela aujourd'hui.", "tags": ["negation"]}
+{"id": "en-fr-016", "source": "en", "target": "fr", "text": "The call is scheduled for 4 pm.", "reference": "L'appel est programmé à 16.00.", "tags": ["time", "numbers"]}
+{"id": "en-fr-017", "source": "en", "target": "fr", "text": "Nothing is missing from the list.", "reference": "Rien ne manque sur la liste.", "tags": ["negation"]}
+{"id": "en-fr-018", "source": "en", "target": "fr", "text": "The deadline is day 23 of March.", "reference": "La date limite est le 23 mars.", "tags": ["numbers", "date"]}
+{"id": "en-fr-019", "source": "en", "target": "fr", "text": "We have been waiting for two hours.", "reference": "Nous attendons depuis deux heures.", "tags": ["numbers"]}
+{"id": "en-fr-020", "source": "en", "target": "fr", "text": "The new manager starts on Monday.", "reference": "Le nouveau directeur commence lundi.", "tags": ["future"]}
+{"id": "fr-en-001", "source": "fr", "target": "en", "text": "La réunion est à 15.30 le jeudi.", "reference": "The meeting is at 3.30 pm on Thursday.", "tags": ["time"]}
+{"id": "fr-en-002", "source": "fr", "target": "en", "text": "Je n'ai pas reçu le rapport de septembre.", "reference": "I have not received the September report.", "tags": ["negation", "date"]}
+{"id": "fr-en-003", "source": "fr", "target": "en", "text": "John et Mary arriveront en retard.", "reference": "John and Mary will arrive late.", "tags": ["names"]}
+{"id": "fr-en-004", "source": "fr", "target": "en", "text": "Cela coûte 249,90 euros, TVA incluse.", "reference": "It costs 249.90 euros, VAT included.", "tags": ["numbers", "money"]}
+{"id": "fr-en-005", "source": "fr", "target": "en", "text": "Nous n'avons pas le budget pour cela.", "reference": "We do not have the budget for that.", "tags": ["negation"]}
+{"id": "fr-en-006", "source": "fr", "target": "en", "text": "La facture est due le 23 mars.", "reference": "The invoice is due on 23 March.", "tags": ["numbers", "date"]}
+{"id": "fr-en-007", "source": "fr", "target": "en", "text": "Veuillez confirmer la commande avant vendredi.", "reference": "Please confirm the order by Friday.", "tags": ["future"]}
+{"id": "fr-en-008", "source": "fr", "target": "en", "text": "Le bureau à Porto a 5 pièces.", "reference": "The office in Porto has 5 rooms.", "tags": ["numbers", "names"]}
+{"id": "fr-en-009", "source": "fr", "target": "en", "text": "La livraison prend deux semaines.", "reference": "The delivery takes two weeks.", "tags": ["numbers"]}
+{"id": "fr-en-010", "source": "fr", "target": "en", "text": "Nous ne pouvons pas commencer avant 8.30 du matin.", "reference": "We cannot start before 8.30 in the morning.", "tags": ["negation", "time"]}
+{"id": "fr-en-011", "source": "fr", "target": "en", "text": "Le contrat a été signé le 12 janvier.", "reference": "The contract was signed on 12 January.", "tags": ["numbers", "date"]}
+{"id": "fr-en-012", "source": "fr", "target": "en", "text": "Il n'y a pas de parking près du bâtiment.", "reference": "There is no parking near the building.", "tags": ["negation"]}
+{"id": "fr-en-013", "source": "fr", "target": "en", "text": "Anna m'a envoyé 3 fichiers ce matin.", "reference": "Anna sent me 3 files this morning.", "tags": ["names", "numbers"]}
+{"id": "fr-en-014", "source": "fr", "target": "en", "text": "Le prix a augmenté de 10 pour cent.", "reference": "The price went up by 10 percent.", "tags": ["numbers"]}
+{"id": "fr-en-015", "source": "fr", "target": "en", "text": "Nous ne finirons jamais cela aujourd'hui.", "reference": "We will never finish this today.", "tags": ["negation"]}
+{"id": "fr-en-016", "source": "fr", "target": "en", "text": "L'appel est programmé à 16.00.", "reference": "The call is scheduled for 4 pm.", "tags": ["time", "numbers"]}
+{"id": "fr-en-017", "source": "fr", "target": "en", "text": "Rien ne manque sur la liste.", "reference": "Nothing is missing from the list.", "tags": ["negation"]}
+{"id": "fr-en-018", "source": "fr", "target": "en", "text": "La date limite est le 23 mars.", "reference": "The deadline is day 23 of March.", "tags": ["numbers", "date"]}
+{"id": "fr-en-019", "source": "fr", "target": "en", "text": "Nous attendons depuis deux heures.", "reference": "We have been waiting for two hours.", "tags": ["numbers"]}
+{"id": "fr-en-020", "source": "fr", "target": "en", "text": "Le nouveau directeur commence lundi.", "reference": "The new manager starts on Monday.", "tags": ["future"]}

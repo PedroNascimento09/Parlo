@@ -4068,6 +4068,19 @@
       "unit": "voice-xtts-multi",
       "category": "voice"
     },
+    {"id": "voice-qwen3-base", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base", "attribution": "Qwen3-TTS 0.6B Base, Apache-2.0", "name": "Qwen3-TTS 0.6B Base", "purpose": "Clones a voice from a short reference recording", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-base", "category": "voice"},
+    {"id": "voice-qwen3-vivian", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "attribution": "Qwen3-TTS CustomVoice preset Vivian, Apache-2.0", "name": "Qwen3-TTS Vivian", "purpose": "Reads text aloud with a preset speaker", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-vivian", "category": "voice"},
+    {"id": "voice-qwen3-serena", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "attribution": "Qwen3-TTS CustomVoice preset Serena, Apache-2.0", "name": "Qwen3-TTS Serena", "purpose": "Reads text aloud with a preset speaker", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-serena", "category": "voice"},
+    {"id": "voice-qwen3-dylan", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "attribution": "Qwen3-TTS CustomVoice preset Dylan, Apache-2.0", "name": "Qwen3-TTS Dylan", "purpose": "Reads text aloud with a preset speaker", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-dylan", "category": "voice"},
+    {"id": "voice-qwen3-eric", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "attribution": "Qwen3-TTS CustomVoice preset Eric, Apache-2.0", "name": "Qwen3-TTS Eric", "purpose": "Reads text aloud with a preset speaker", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-eric", "category": "voice"},
+    {"id": "voice-qwen3-ryan", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "attribution": "Qwen3-TTS CustomVoice preset Ryan, Apache-2.0", "name": "Qwen3-TTS Ryan", "purpose": "Reads text aloud with a preset speaker", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-ryan", "category": "voice"},
+    {"id": "voice-qwen3-aiden", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "attribution": "Qwen3-TTS CustomVoice preset Aiden, Apache-2.0", "name": "Qwen3-TTS Aiden", "purpose": "Reads text aloud with a preset speaker", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-aiden", "category": "voice"},
+    {"id": "voice-qwen3-ono-anna", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "attribution": "Qwen3-TTS CustomVoice preset Ono Anna, Apache-2.0", "name": "Qwen3-TTS Ono Anna", "purpose": "Reads text aloud with a preset speaker", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-ono-anna", "category": "voice"},
+    {"id": "voice-qwen3-sohee", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "attribution": "Qwen3-TTS CustomVoice preset Sohee, Apache-2.0", "name": "Qwen3-TTS Sohee", "purpose": "Reads text aloud with a preset speaker", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-sohee", "category": "voice"},
+    {"id": "voice-qwen3-uncle-fu", "kind": "voice", "version": "0.6.0", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "attribution": "Qwen3-TTS CustomVoice preset Uncle Fu, Apache-2.0", "name": "Qwen3-TTS Uncle Fu", "purpose": "Reads text aloud with a preset speaker", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru"], "size_mb": 0, "unit": "voice-qwen3-uncle-fu", "category": "voice"},
+    {"id": "voice-omnivoice", "kind": "voice", "version": "1.0.0", "license": "CC-BY-NC-4.0", "status": "verified", "source": "https://huggingface.co/k2-fsa/OmniVoice", "attribution": "OmniVoice, non commercial weights that are never shipped with Parlo", "name": "OmniVoice, clones a reference", "purpose": "Clones a voice from a short reference recording", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru", "ar", "hi", "nl", "pl", "tr", "vi", "th", "id", "cs", "sv", "fi", "hu", "ro", "el", "uk", "da"], "size_mb": 0, "unit": "voice-omnivoice", "category": "voice"},
+    {"id": "voice-parlo-v1", "kind": "voice", "version": "v1", "license": "CC-BY-NC-4.0, fine-tune of k2-fsa/OmniVoice", "status": "private checkpoint", "source": "not published, recipe in docs/FINETUNE.md", "attribution": "fine-tune of k2-fsa/OmniVoice, CC-BY-NC-4.0, changes made by Parlo", "name": "Parlo v1, the same voice in every language", "purpose": "Keeps the speaker the same across the languages OmniVoice already speaks", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru", "ar", "hi", "nl", "pl", "tr", "vi", "th", "id", "cs", "sv", "fi", "hu", "ro", "el", "uk", "da"], "size_mb": 0, "unit": "voice-parlo-v1", "category": "voice"},
+    {"id": "voice-fish", "kind": "voice", "version": "2.0.0", "license": "Fish S2-Pro research licence", "status": "verified", "source": "https://huggingface.co/fishaudio/s2-pro", "attribution": "Fish S2-Pro, research weights that are never shipped with Parlo", "name": "Fish S2-Pro, clones a reference", "purpose": "Clones a voice from a short reference recording", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru", "ar", "hi", "nl", "pl", "tr", "vi", "th", "id", "cs", "sv", "fi", "hu", "ro", "el", "uk", "da"], "size_mb": 0, "unit": "voice-fish", "category": "voice"},
     {
       "id": "voice-native-pt",
       "kind": "voice",
@@ -4100,6 +4113,448 @@
       ],
       "size_mb": 0,
       "unit": "voice-native-en",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-rafael",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Rafael)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-rafael",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-alba",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS English voice (Alba)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-alba",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-estelle",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS French voice (Estelle)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "fr"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-estelle",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-giovanni",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Italian voice (Giovanni)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "it"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-giovanni",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-lola",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Spanish voice (Lola)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "es"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-lola",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-juergen",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS German voice (Juergen)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "de"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-juergen",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-daan",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Dutch voice (Daan)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "nl"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-daan",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-anna",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Anna)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-anna",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-azelma",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Azelma)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-azelma",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-bill-boerst",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Bill)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-bill-boerst",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-caro-davy",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Caro)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-caro-davy",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-charles",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Charles)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-charles",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-cosette",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Cosette)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-cosette",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-eponine",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Eponine)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-eponine",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-eve",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Eve)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-eve",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-fantine",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Fantine)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-fantine",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-george",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (George)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-george",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-javert",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Javert)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-javert",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-jean",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Jean)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-jean",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-marius",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Marius)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-marius",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-mary",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Mary)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-mary",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-michael",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Michael)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-michael",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-paul",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Paul)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-paul",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-peter-yearsley",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Peter)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-peter-yearsley",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-stuart-bell",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Stuart)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-stuart-bell",
+      "category": "voice"
+    },
+    {
+      "id": "pocket-voice-vera",
+      "kind": "voice",
+      "version": "1.0",
+      "license": "CC-BY-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/kyutai/pocket-tts",
+      "attribution": "Pocket TTS weights, CC-BY-4.0, Kyutai",
+      "name": "Pocket TTS Portuguese voice (Vera)",
+      "purpose": "Read text aloud",
+      "languages": [
+        "pt"
+      ],
+      "size_mb": 0,
+      "unit": "voice-pocket-vera",
       "category": "voice"
     },
     {

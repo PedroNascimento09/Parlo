@@ -267,6 +267,16 @@ CHATTERBOX_FILES = (
 )
 
 
+QWEN_REPOS = (
+    ("Qwen/Qwen3-TTS-12Hz-0.6B-Base", "qwen3/base"),
+    ("Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice", "qwen3/custom"),
+)
+OMNIVOICE_REPO = "k2-fsa/OmniVoice"
+OMNIVOICE_TERMS = "https://huggingface.co/k2-fsa/OmniVoice"
+FISH_REPO = "fishaudio/s2-pro"
+FISH_TERMS = "https://huggingface.co/fishaudio/s2-pro"
+
+
 def metadata(repo: str, path: str) -> tuple[str | None, int]:
     directory = path.rsplit("/", 1)[0] if "/" in path else ""
     url = f"{API}/{repo}/tree/main/{directory}" if directory else f"{API}/{repo}/tree/main"
@@ -539,6 +549,60 @@ def install_kokoro() -> None:
         download(f"{KOKORO_BASE}/{name}", MODELS / name, digest, size)
 
 
+def repo_files(repo: str) -> list:
+    url = f"{API}/{repo}/tree/main?recursive=true"
+    with urllib.request.urlopen(url, timeout=30) as response:
+        entries = json.load(response)
+    files = []
+    for entry in entries:
+        if entry.get("type") != "file":
+            continue
+        lfs = entry.get("lfs") or {}
+        files.append(
+            (
+                entry["path"],
+                lfs.get("oid"),
+                int(lfs.get("size") or entry.get("size") or 0),
+            )
+        )
+    return files
+
+
+def install_repo(repo: str, target: Path) -> None:
+    for path, digest, size in repo_files(repo):
+        download(
+            mirrored(f"https://huggingface.co/{repo}/resolve/main/{path}"),
+            target / path,
+            digest,
+            size or None,
+        )
+
+
+def gated(name: str, terms: str, accept: bool) -> None:
+    if accept:
+        return
+    raise SystemExit(
+        f"the {name} weights may not be used commercially and are never shipped with Parlo. "
+        f"Accepting does not make commercial use allowed, and the responsibility for the use is yours. "
+        f"Read {terms} and run again with --accept-non-commercial."
+    )
+
+
+def install_qwen() -> None:
+    for repo, folder in QWEN_REPOS:
+        install_repo(repo, MODELS / folder)
+
+
+def install_omnivoice(accept: bool) -> None:
+    gated("OmniVoice", OMNIVOICE_TERMS, accept)
+    install_repo(OMNIVOICE_REPO, MODELS / "omnivoice")
+
+
+def install_fish(accept: bool) -> None:
+    gated("Fish S2-Pro", FISH_TERMS, accept)
+    install_repo(FISH_REPO, MODELS / "fish")
+
+
 def install_chatterbox() -> None:
     for name, digest, size in CHATTERBOX_FILES:
         digest, size = known(name, digest, size)
@@ -626,6 +690,7 @@ def warm_translation(source: str, target: str) -> None:
 UNITS = (
     "parakeet",
     "voice-pt",
+    "voice-br",
     "voice-en",
     "voice-de",
     "voice-fr",
@@ -647,6 +712,18 @@ UNITS = (
     "voice-kokoro-en",
     "voice-chatterbox-en",
     "voice-xtts-multi",
+    "voice-qwen3-base",
+    "voice-qwen3-vivian",
+    "voice-qwen3-serena",
+    "voice-qwen3-dylan",
+    "voice-qwen3-eric",
+    "voice-qwen3-ryan",
+    "voice-qwen3-aiden",
+    "voice-qwen3-ono-anna",
+    "voice-qwen3-sohee",
+    "voice-qwen3-uncle-fu",
+    "voice-omnivoice",
+    "voice-fish",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-pt-en",
@@ -718,7 +795,7 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--accept-non-commercial",
         action="store_true",
-        help="accept the CPML non commercial terms before the xtts weights arrive",
+        help="accept the non commercial terms before weights that carry them arrive",
     )
     args = parser.parse_args(argv)
 
@@ -733,6 +810,8 @@ def main(argv=None) -> int:
     else:
         if "voice-pt" in only:
             voices.append("pt_PT-tugão-medium")
+        if "voice-br" in only:
+            voices.append("pt_BR-faber-medium")
         if "voice-en" in only:
             voices.append("en_US-lessac-medium")
         if "voice-de" in only:
@@ -794,6 +873,15 @@ def main(argv=None) -> int:
 
     if only and "voice-xtts-multi" in only:
         install_xtts(args.accept_non_commercial)
+
+    if only and any(unit.startswith("voice-qwen3-") for unit in only):
+        install_qwen()
+
+    if only and "voice-omnivoice" in only:
+        install_omnivoice(args.accept_non_commercial)
+
+    if only and "voice-fish" in only:
+        install_fish(args.accept_non_commercial)
 
     if only:
         install_sherpa([unit for unit in SHERPA_BUNDLES if unit in only])

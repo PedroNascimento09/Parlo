@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "omnivoice-voice",
+  "name": "OmniVoice, clones a reference",
+  "version": "1.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "k2-fsa/OmniVoice",
+  "url": "https://huggingface.co/k2-fsa/OmniVoice/resolve/main/config.json",
+  "files": [
+    {
+      "name": "omnivoice/config.json",
+      "bytes": 245
+    }
+  ]
+}

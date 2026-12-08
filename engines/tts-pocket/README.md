@@ -9,6 +9,11 @@ The bridge is `say.py`: one process, one request, one JSON line back. The Rust
 side owns the file handling and the measurement, in
 `crates/parlo-cli/src/narration.rs`.
 
+The reading side is `serve.py`: the persistent JSON lines sidecar the speech
+pool starts for read aloud, one process per machine with one model per
+language loaded on first use, so the load is paid once and not per sentence.
+It declines a pace other than 1.0 by name, because the model has none.
+
 ```bash
 python -m pip install -r engines/tts-pocket/requirements.txt
 parlo voice say "Hoje está um dia bonito em Lisboa." --language pt

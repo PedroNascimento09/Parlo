@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-import json
+import importlib.util
 import os
 import tempfile
 import unittest
@@ -8,13 +8,20 @@ from pathlib import Path
 from parlo_cascade import mt, packs
 from parlo_cascade.engine import CascadeEngine
 
-TABLE = Path(__file__).resolve().parents[3] / "crates" / "parlo-cli" / "web" / "languages.json"
+ROOT = Path(__file__).resolve().parents[1]
+SETUP = ROOT / "scripts" / "setup_models.py"
+
+
+def offered_pairs():
+    spec = importlib.util.spec_from_file_location("setup_models", SETUP)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [(source, target) for _, source, target in module.PAIR_UNITS]
 
 
 class WritePathTest(unittest.TestCase):
     def setUp(self):
-        self.table = json.loads(TABLE.read_text(encoding="utf-8"))
-        self.pairs = [tuple(pair) for pair in self.table["pairs"]]
+        self.pairs = offered_pairs()
         self.root = Path(tempfile.mkdtemp())
         os.environ["PARLO_MT_PACKS_DIR"] = str(self.root)
         for source, target in self.pairs:
