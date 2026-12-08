@@ -7,32 +7,30 @@
   padding: 32px 24px;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
-  line-height: 1.5;
-  color: #101010;
-  background: #fafaf7;
+  line-height: 1.55;
+  color: #1d1710;
+  background: #f6f1e8;
   min-height: 100vh;
   box-sizing: border-box;
 }
 
 svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
+  width: 96px;
+  height: 34px;
+  fill: #b0441f;
 }
 
 h1 {
   margin: 4px 0 0;
-  font-size: 20px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
 p {
   margin: 0;
-  color: #54544e;
+  color: #5c5342;
 }
 
 .row {
@@ -42,52 +40,55 @@ p {
 }
 
 button {
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid #d1d1c9;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #101010;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #cdbf9f;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: #1d1710;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
 
 button.primary {
-  border-color: #101010;
-  background: #101010;
-  color: #ffffff;
+  border-color: #b0441f;
+  background: #b0441f;
+  color: #fff7ea;
 }
 
 button:focus-visible {
-  outline: 2px solid #101010;
+  outline: 2px solid #b0441f;
   outline-offset: 2px;
 }
 
 .note {
   font-size: 12px;
-  color: #66665f;
+  color: #6f6450;
 }
 
 @media (prefers-color-scheme: dark) {
   .failed {
-    color: #f2f2ee;
-    background: #131312;
+    color: #f3ead9;
+    background: #171310;
+  }
+  svg {
+    fill: #ea8a57;
   }
   p {
-    color: #b9b9b2;
+    color: #c4b9a3;
   }
   button {
-    border-color: #33332f;
-    background: #1b1b1a;
-    color: #f2f2ee;
+    border-color: #4a3d29;
+    background: #241c14;
+    color: #f3ead9;
   }
   button.primary {
-    border-color: #f2f2ee;
-    background: #f2f2ee;
-    color: #101010;
+    border-color: #ea8a57;
+    background: #ea8a57;
+    color: #1d1710;
   }
   .note {
-    color: #8c8c85;
+    color: #a99d85;
   }
 }
