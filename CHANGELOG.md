@@ -6,12 +6,225 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The player changes speed (1x, 1.25x, 1.5x, 0.75x), takes Space and the arrow keys
+  once it has focus, and keeps its button label honest when a clip ends. The command
+  palette lists the last four places it opened.
+- The interface test holds primary ink to 7:1 and every other text colour to 4.5:1 in
+  both palettes, and `docs/QA_SWEEP.md` names the checks that exist instead of a
+  sweep file that does not.
 - The project is AGPL-3.0-only. `LICENSE` carries the official text unmodified, every
   Rust and Python file starts with `SPDX-License-Identifier: AGPL-3.0-only`, and the
   installer, the winget manifest, the AUR recipe, the Homebrew formula and the
   citation name the same licence. A modified Parlo offered as a network service now
   has to offer its source to the people using that service. Earlier releases keep the
   text they were published with, and model weights keep their own terms.
+
+### Fixed
+
+- Packages that ship `bpe.model` instead of `sentencepiece.model` install now, and
+  the ones that carry it — Spanish to English, English to Polish, Czech, Danish
+  and Hungarian — read correctly. `bpe.model` is a subword model, so the engine
+  has a BPE reader with Moses style pre-tokenisation, `@@` continuation markers
+  and a detokeniser that keeps `1,250.50`, `don't` and `15:30` in one piece. Those
+  packages also come out as noise under `int8` quantisation, so they run in
+  `float32`: the same package returns `mainstre@@Tajik@@Miscell@@` in int8 and
+  “The meeting is at 3.30 pm.” in float32.
+- Spanish to English no longer says “in the morning” over a 24 hour clock, and no
+  longer answers with an HTML entity for an apostrophe.
+- The translation gate measured the wrong language in three places: it looked for
+  the negation words of the row's target rather than of the direction under test,
+  it compared European and American decimals as strings, and it read the Greek
+  question mark as a missing full stop. Each one reported a working pair as
+  broken; `docs/BENCHMARKS.md` records the scores before and after.
+- The write-language test read a table from the interface folder that no longer
+  exists, so four Python tests failed on a clean tree. It now reads the pair list
+  the engine itself offers, which is the source those tests describe.
+- Thirteen unreachable match patterns in the speech directive parser failed
+  `clippy -D warnings` and stopped the release build. The tag list is one
+  deduplicated constant now, with the same 208 accepted words.
+
+### Added
+
+- `scripts/mt_matrix.py` measures every pair the package index can serve, and
+  `docs/LANGUAGES.md` now carries the result: eighteen directions pass the
+  structural gate, two are published below it with the sentence that fails, and
+  the six pairs with no published weights say so instead of hiding behind an
+  “experimental” label.
+- Five more translation pairs install and are measured: English to Spanish,
+  Portuguese to Spanish, Spanish to Portuguese, English to French and French to
+  English. Each one was run through `mt_gate.py` over twenty sentences of its own
+  corpus and cleared with numbers, clocks, negations and completeness at 1.000 and
+  names between 0.900 and 1.000, on Windows 11 with four threads. The references
+  are the project's own and no native speaker has read them, which
+  `docs/BENCHMARKS.md` states next to each table.
+- `POST /models/download` and `POST /models/download/<id>` accept any model the
+  registry carries instead of six hard coded ids, so every voice and every
+  translation pair the app lists can be downloaded from the window. `voice-br`,
+  the Brazilian voice, also reaches the installer: it was missing from the
+  choices, so asking for it failed before any byte moved.
+- The README carries a screenshot of the window again, taken from the running
+  build rather than drawn.
+
+- Voices are a list again, sorted into language groups: a plain colour orb, the
+  name, a readable descriptor (`Female · British English · Kokoro 82M`), a play
+  button and **Use**. The descriptor is derived from the voice id and the
+  catalogue, so it says what the voice is instead of repeating `CC-BY-4.0` on
+  every row; licences and their acceptance receipts stay in Engines and Licences.
+- The rail's icons sit in small tinted tiles, one colour per section, and the
+  collapsed rail keeps the brand mark, the voice orb and the expand toggle
+  visible at narrow widths too. The voice block in the rail now shows the same
+  colour orb as the Voices page.
+- Hearing a voice no longer spills text out of its round play button: the busy
+  state is a spinning icon there, and popovers are clamped to the viewport.
+- Previews no longer pay the synthesis price twice: the first render of a voice
+  is written to `previews/` in the data folder and every later request answers from the file.
+  On this machine a Kokoro Chinese preview took 3.6 s the first time and 0.065 s
+  from the cache, same bytes; the Voices page also prefetches a card when the
+  pointer or the keyboard focus reaches it, and the button says **Hearing…**
+  while it waits instead of looking dead.
+- Home is rebuilt around three illustrated cards (Read, Dictate, Clone) with flat
+  vector scenes in tinted panels instead of the metallic spheres, the duplicate
+  format grid is gone, and the palette gained violet, coral, mint, amber, sky and
+  rose tokens for both themes. Section blocks no longer carry 120 px of padding
+  each, which is what left the page looking half empty.
+- Home is reorganised like a creation hub: a time-of-day greeting, taller
+  illustration panels, quick links to the tools, recent activity on the left,
+  and the voice in use with its play button next to the first-steps checklist
+  on the right.
+- Copy that still described the product as Portuguese and English is gone from
+  the model packs and the app guide: translation and dubbing are the two
+  Portuguese and English pairs, while reading aloud covers every language an
+  installed voice covers, eight on the reference machine.
+
+- Pocket TTS is a reading engine now, not only a narration one: twenty six
+  neural voices speak Portuguese, English, French, Italian, Spanish, German
+  and Dutch at 24 kHz on the processor — `Parlo Rafael` in Portuguese,
+  `Parlo Alba` in English, `Parlo Estelle` in French, `Parlo Giovanni` in
+  Italian, `Parlo Lola` in Spanish, `Parlo Juergen` in German, `Parlo Daan` in
+  Dutch, and a further nineteen speakers in Portuguese, each checked to
+  generate audio here. Read aloud takes them in German and Dutch, where no
+  other neural engine here reads, and offers them second in Portuguese, because
+  the model reads Portuguese with a Brazilian accent and Piper keeps the
+  European voice first. Measured warm on this machine, the Portuguese voice
+  reads 4.24 s of audio in 2.17 s (real time factor 0.51) with a one time
+  1.60 s model load; the data and its conditions are in `docs/BENCHMARKS.md`.
+  The weights download on first use under CC-BY-4.0.
+- Numbers, hours and percentages are words before a Pocket voice reads them:
+  `12 euros` is `doze euros` and `8:30` is `oito e meia`, in Portuguese and
+  English, because the model read the digits badly. The expansion lives in
+  `engines/tts-pocket/spoken.py` and both the engine and the listening sheet
+  use it; the other five languages still receive the digits as written.
+- `parlo eval` now measures the shape of a voice, not only its words: peak,
+  clipped share, silence share and how much the energy moves between frames,
+  per sentence and as a `voice quality` summary, and `tools/voice_sheet.py`
+  writes a listening sheet for the twenty Portuguese Pocket voices whose
+  1 to 5 ratings feed the same report, so naturalness has a way to be
+  measured instead of guessed.
+- The welcome screen plays the product before asking anything: **Hear Parlo now**
+  reads one sample sentence per language (the computer's language, the
+  configured one, and English) with the best voice already installed, so a new
+  install hears a voice without a model download. The button reports
+  **Reading…**, names the voice that speaks, and turns a missing engine into a
+  sentence with a link to Models; **Skip setup** is untouched.
+- Home shows a **First steps** checklist until setup is done, a sentence has
+  been read, and a voice of your own has a sample. Each line reads real state
+  (the onboarding answer, a local receipt from a finished read, the voice
+  profiles), survives a reload, and the panel disappears at three of three.
+- Ctrl and K is now a command palette and not a list of links: **Read what I
+  copied** speaks the clipboard, **Open Read with what I copied** carries it to
+  Read, and Dictate and Dubbing open from it. Arrows, Enter and Esc work, the
+  input keeps its caret and reports the active row to screen readers, an empty
+  clipboard says so, and a refused clipboard asks for Ctrl and V instead of
+  failing silently.
+- A Read page (`#/read`): paste anything, pick an installed voice, set the pace,
+  insert a tag (`[pause]`, `[louder]`, `[whispering]`), and read it or download
+  the WAV. The voice list is grouped by language with this language first and
+  the engine's recommended voice marked, and Ctrl and Enter starts the reading.
+  It is the front door the product was missing: until now text to speech was
+  reachable only through a sample, a book or a translation.
+- The Voices page filters by language and by engine, sorts the recommended voice
+  for each language first with a **Best** badge, and keeps the caret in the
+  search field while the list redraws.
+- Every voice now carries a Parlo name in the app and the API: the fifty four
+  Kokoro speakers are `Parlo Ava`, `Parlo Bella`, `Parlo Inês`, `Parlo Mei`,
+  and the Piper voices are `Parlo Portugal`, `Parlo English`, `Parlo Español`
+  and so on, with the British and Brazilian accents stated in the name. The
+  engine, the speaker inside the pack and the licence stay beside each voice,
+  and `docs/VOICES.md` maps every Parlo name to its speaker, because a name the
+  product chooses is not a claim that the product trained the voice. The old
+  ids and the speakers (`af_bella`, `voice-kokoro-af-bella`) still resolve, so
+  nothing a client already sends breaks.
+- Read-aloud now chooses the best installed voice for the language instead of
+  the default engine: Kokoro 82M first, then sherpa-onnx, then Piper, and
+  Portuguese keeps Piper first because Kokoro's Portuguese voices are
+  Brazilian. Measured on this machine with the project's fixed sentences:
+  word error 0.000 in English, 0.026 in Spanish, 0.033 in Italian, 0.163 in
+  French and 0.064 in Brazilian Portuguese, at 1.3 to 1.6 times real time on
+  a CPU, against Piper's 0.262 in Portuguese on the same sentences. A build
+  without the Kokoro weights behaves exactly as before.
+- `parlo voice setup` now installs any engine that ships a requirements file,
+  not only the two cloning engines, so `parlo voice setup kokoro` fetches the
+  `kokoro-onnx` packages and the 310 MB model in one command and says there is
+  nothing to switch on afterwards. Before this, a fresh machine that installed
+  the Kokoro weights still answered "kokoro-onnx is not installed" with no way
+  forward in the app.
+- The voice catalogue the app reads now lists every installed voice from every
+  reading engine, with the engine that reads it beside each one, instead of
+  only the chosen engine's voices, and answers `best` per language. The Voices
+  page and the "in use" mark follow that answer, so the card shown as in use
+  is the voice the server actually picks.
+- The speech engines a sidecar runs now use the project's virtualenv when it
+  exists, instead of whatever `python` is on the path. Before this, an engine
+  installed in the repository virtualenv was reported as missing.
+- Speech takes direction inside the text. Square bracket tags next to the words
+  they change (`[whispering]`, `[excited]`, `[sad]`, `[calm]`, `[shouting]`,
+  `[angry]`, `[laughing]`, `[slow]`, `[fast]`, `[pause]`, `[sigh]`, and the
+  Portuguese forms) set the pace or the level of expression of the words that
+  follow and are never spoken; a bracket that names no known tag stays as
+  text. The same tags work on the client shaped speech routes, streamed or
+  buffered, and `voice_settings.style_exaggeration` carries the level.
+- A dialogue answers in one file. `POST /v1/text-to-dialogue` takes a list of
+  turns, each with its own text and voice, reads every turn in order with its
+  own tags applied, and answers one audio file. A turn with no text or no
+  voice, or a voice this build does not offer, answers `400` naming the turn.
+- A Python client for the API lives in `clients/python/`: one file, standard
+  library only, with speak, dialogue, preview, transcribe and denoise, and
+  seven tests against a fake local server. It is the same API, in a language
+  the scripters already speak.
+- Square-bracket volume tags now reach the audio on every voice: `[louder]`,
+  `[quieter]`, `[normal]` and `[mais alto]`/`[mais baixo]`, and `[whispering]`
+  and `[shouting]` carry their own volume too. The gain is applied to the
+  samples themselves, clamped so it can never clip.
+- Recordings can be cleaned before they are searched, translated or dubbed:
+  `POST /media/denoise` takes the background noise out with an adaptive
+  filter, the voice isolator lite, and it says in the answer that it is a
+  filter rather than a model. What two voice tools do well was read in the
+  project's own words (`docs/plan/notes/handy-voicestudio.md`); nothing was
+  copied from either.
+- Dictation can be rewritten in the last moment before it is pasted: an
+  executable at `hooks/transcription` in the data folder receives the cleaned
+  text on its input, its output is what gets pasted, and one that is missing,
+  fails or runs too long leaves the original text standing.
+- The tags and the previews now speak the world's languages, not two. The
+  square bracket directions read in 17 language groups (English, Portuguese,
+  Spanish, French, German, Italian, Dutch, Swedish, Danish, Finnish, Polish,
+  Czech, Turkish, Greek, Russian, Ukrainian, Romanian, Hungarian and
+  Catalan), and every installed voice previews in its own language.
+- A voice can be heard before it is chosen, streamed, and placed somewhere.
+  `GET /v1/voices/{voice_id}/preview` reads a short sentence in that voice,
+  `POST /v1/text-to-speech/{voice_id}/stream` answers chunked, and `effects`
+  (or `audio_effects`) applies one of `phone`, `radio`, `hall` or `distance`
+  with ffmpeg before the answer is written; an unknown effect answers `400`
+  with the options. A tag that asks for expression on a voice whose engine
+  takes none keeps its pace and drops the expression instead of failing.
+- The voice list answers questions. `GET /v1/voices` now names the engine, the
+  language and whether the voice is installed for every voice, `?search=`
+  filters by id, name or language, and `GET /v1/voices/{voice_id}` answers
+  one voice.   `voice_settings.stability` and `voice_settings.similarity` are
+  accepted for client compatibility and documented as not changing the audio,
+  because no local engine here has a counterpart for them. The MCP server
+  gained `list_voices`, which names every voice with its engine, language and
+  installed state, so an agent chooses a voice the same way a client does.
 
 ### Changed
 
