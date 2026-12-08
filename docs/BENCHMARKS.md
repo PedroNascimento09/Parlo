@@ -959,6 +959,31 @@ The cascade row is measured by `engines/cascade/scripts/benchmark.py` on a commi
 
 <!-- bench:end -->
 
+## What others published
+
+No cell in this section came from this machine. Each row carries the set, the conditions and the name of whoever ran it, and the numbers stay theirs. A row exists only where the author or an independent team published a value with a set attached; a model whose card states no quality number has no row here.
+
+| Model | Measured | Value | Conditions | Who ran it |
+|---|---|---|---|---|
+| Parakeet TDT 0.6B v3 | WER, LibriSpeech test-clean | 1.93% | greedy transducer, no external language model, punctuation and capitalisation stripped before scoring | NVIDIA, model card, 2025 |
+| Parakeet TDT 0.6B v3 | WER, LibriSpeech test-other | 3.59% | the same run | NVIDIA, model card |
+| Parakeet TDT 0.6B v3 | WER, FLEURS, average of 24 languages | 11.97% | the same decoding; the comparison chart leaves Latvian out because two models beside it do not support it | NVIDIA, model card |
+| Parakeet TDT 0.6B v3 | WER, FLEURS, Portuguese | 4.76% | the same run; the card notes the training audio is European Portuguese | NVIDIA, model card |
+| Parakeet TDT 0.6B v3 | WER, FLEURS, English | 4.85% | the same run | NVIDIA, model card |
+| Parakeet TDT 0.6B v3 | WER, Open ASR Leaderboard average | 6.34% | the leaderboard's English sets, scored by the leaderboard | NVIDIA, model card |
+| Kokoro-82M, voice af_heart | UTMOS | 4.52, interval ±0.003 | 200 held-out WikiText-103 sentences, fp32 ONNX, Apple M4 Pro | Paradee authors, independent, arXiv:2610.06817, October 2026 |
+| Kokoro-82M, voice af_heart | Whisper WER, Whisper base as the reader | 5.7% | the same 200 sentences | the same paper |
+| Kokoro-82M, voice af_heart | Speed, PyTorch, one CPU thread | 7.6 times real time | the same machine | the same paper |
+| Piper, en_US-lessac-medium | UTMOS | 4.36, interval ±0.02 | the same 200 sentences and machine, one harness for both voices | the same paper |
+| Piper, en_US-lessac-medium | Whisper WER | 8.8% | the same run | the same paper |
+| Piper, en_US-lessac-medium | Speed, PyTorch, one CPU thread | 15.4 times real time | the same run | the same paper |
+| Chatterbox, 0.5B | Speaker similarity, WER, UTMOS | 0.707, 1.99%, 4.29 | LibriSpeech-PC test-clean, zero-shot cloning from a reference clip | Chatterbox-Flash authors, arXiv:2605.30748 Table 1, May 2026 |
+| Chatterbox, 0.5B | Speaker similarity, WER, UTMOS | 0.685, 2.20%, 4.10 | Seed-TTS test-en | the same paper |
+
+Reading: the Kokoro and Piper rows share one harness, so they can be held against each other. On 200 English sentences Kokoro transcribes back more accurately (5.7% against 8.8%) and Piper runs about twice as fast, with UTMOS 0.16 apart. Their Kokoro runs PyTorch on a single thread of an Apple M4 Pro; the Kokoro row measured here runs onnxruntime across twelve cores, which is why the speed there and the speed above disagree. Rows from different papers never compare, whatever the metric is called, and none of these numbers says what a voice costs on another machine.
+
+What no one published for these voices is a listening result in Portuguese. That gap is why the Portuguese rows on this page were produced here, sentence by sentence, instead of borrowed.
+
 ## What gets measured
 
 | Metric | Method |
