@@ -3,10 +3,13 @@
 Synthesis in Parlo is a client that speaks JSON lines to a persistent
 engine process (`speak` one part, `bye` at the end), streams 16-bit PCM
 back, and joins the parts with silence. Text is cut into parts at sentence
-ends (`parts_of` in `crates/parlo-cli/src/synth.rs`) and each part is at
-most `MAX_TEXT` characters. The silence between parts is drawn from the
+ends (`parts_of` in `crates/parlo-cli/src/synth.rs`) and each part is at most `MAX_TEXT` characters. The silence between parts is drawn from the
 part itself, never random, so the same text always reads with the same
-pauses. A pace the caller asked for moves the same way, 0.96 to 1.04 of
+pauses. The character the part ends on sets how long that silence is: a
+question hangs longest, then an exclamation, then a full stop, a colon, a
+comma, and a part that was cut mid-sentence gets almost none, because the
+sentence has not ended. The part's own text adds a deterministic nudge on top,
+and a longer part adds a little breath. A pace the caller asked for moves the same way, 0.96 to 1.04 of
 it, chosen from the part and its position, so consecutive sentences do not
 share one speed. A read that names no pace sends none, so the engine keeps
 its own base, and a stretched engine keeps one pace for the whole request

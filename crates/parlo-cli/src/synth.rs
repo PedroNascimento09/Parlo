@@ -868,8 +868,21 @@ fn manner(part: &str, position: usize) -> (f32, u32) {
     }
     let pace = 0.96 + (hash % 9) as f32 * 0.01;
     let breath = (part.chars().count() / 120).min(70) as u32;
-    let pause = PART_PAUSE_MS - 20 + breath + (hash >> 8) as u32 % 61;
+    let pause = pause_for(part) + breath + (hash >> 8) as u32 % 61;
     (pace, pause)
+}
+
+/// How long the silence after a part is, before the breath and the nudge the
+/// part's own text adds.
+fn pause_for(part: &str) -> u32 {
+    match part.trim_end().chars().last() {
+        Some('.') => PART_PAUSE_MS - 20,
+        Some('!') => PART_PAUSE_MS,
+        Some('?') => PART_PAUSE_MS + 20,
+        Some(':') => PART_PAUSE_MS - 70,
+        Some(',') | Some(';') | Some('—') | Some('–') => 70,
+        _ => 40,
+    }
 }
 
 fn pause_bytes(rate: u32, millis: u32) -> usize {
@@ -1959,6 +1972,22 @@ class ChatterboxTTS:
         }
         assert_ne!(spans[0], spans[1]);
         assert_ne!(spans[1], spans[3]);
+    }
+
+    #[test]
+    fn the_punctuation_ends_the_pause_and_not_the_other_way_round() {
+        assert!(pause_for("Vens?") > pause_for("Vens!"));
+        assert!(pause_for("Vens!") > pause_for("Vens."));
+        assert!(pause_for("Vens.") > pause_for("Vens:"));
+        assert!(pause_for("Vens:") > pause_for("Vens,"));
+        assert!(pause_for("Vens,") > pause_for("e depois vens"));
+    }
+
+    #[test]
+    fn a_part_cut_mid_sentence_is_not_read_as_the_end_of_one() {
+        let continues = pause_for("e o comboio das oito atrasou-se outra vez");
+        let ends = pause_for("e o comboio das oito atrasou-se outra vez.");
+        assert!(continues < ends, "{continues} against {ends}");
     }
 
     #[test]
