@@ -49,6 +49,7 @@
     );
   }
   function modePanelHtml(pack, byId) {
+    var name = pack.name || MODE_NAMES[pack.id] || pack.id;
     var rows = (pack.models || [])
       .map(function (id) {
         return byId[id];
@@ -60,7 +61,13 @@
       '</h2><p class="field-hint">' + esc(MODE_NOTE[pack.id] || pack.purpose || "") + "</p></div>" +
       '<button class="btn btn-primary" data-act="mode-choose" data-id="' + esc(pack.id) + '"' + (missing ? "" : " disabled") + ">" +
       (missing ? "Install " + missing + " · " + fmtBytes(pack.bytes || 0) : "Everything is here") + "</button></div>" +
-      '<div class="model-grid">' + rows.map(modelCard).join("") + "</div></div>"
+      '<div class="model-grid">' + rows.map(modelCard).join("") + "</div>" +
+      '<div class="mode-more"><p class="field-hint">Parlo recommends only these models in ' + esc(name) + ". For the other jobs, open a type below and add its models one by one, with their licences shown.</p>" +
+      '<div class="row-gap">' +
+      MODEL_KINDS.map(function (kind) {
+        return '<a class="chip" href="#/models/' + kind + '">' + icon(KIND_ICON[kind], 13) + " " + esc(MODEL_PURPOSE[kind]) + "</a>";
+      }).join("") +
+      "</div></div></div>"
     );
   }
   function kindUnits(units, kind) {

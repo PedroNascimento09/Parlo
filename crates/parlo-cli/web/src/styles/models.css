@@ -53,6 +53,7 @@
 .mode-cap[data-state="ready"] .mode-cap-icon {color: var(--accent);}
 .mode-cap[data-state="missing"] .mode-cap-state {color: var(--danger);}
 .mode-cap[data-state="off"] {opacity: 0.55;}
+.mode-more {display: grid; gap: var(--s-3); margin-block-start: var(--s-4); padding-block-start: var(--s-4); border-block-start: 1px solid var(--line);}
 .mode-sheet-foot {display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);}
 .mode-sheet-size {font-size: var(--t-caption); color: var(--ink-3); font-variant-numeric: tabular-nums;}
 
