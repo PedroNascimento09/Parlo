@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use std::sync::OnceLock;

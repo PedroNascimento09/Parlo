@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! What a produced file is, written beside it so nobody has to trust the name.
 //!
 //! The record names the operation, the source, the bytes and the hash, and it is

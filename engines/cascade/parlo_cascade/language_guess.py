@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 import re
 
 from .corrections import CLARIFICATION_MARKERS, FILLERS, REPLACEMENT_MARKERS

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 #[cfg(windows)]
 #[test]
 fn the_release_app_shows_the_island_and_lands_the_text() {

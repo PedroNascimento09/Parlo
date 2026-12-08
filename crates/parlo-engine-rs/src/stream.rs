@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 const SAMPLE_RATE: u64 = 16_000;
 const DECODE_EVERY_MS: u64 = 400;
 const MIN_AUDIO_MS: u64 = 600;

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
 """Draw the Parlo microphone shield icon used in docs and the README.
 
 The icon is a plain, line-based badge: a small mic inside a rounded shield. It is

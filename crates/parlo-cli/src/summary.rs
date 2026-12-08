@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::time::Duration;

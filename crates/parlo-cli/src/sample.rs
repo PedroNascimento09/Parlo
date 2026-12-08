@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 const FRAME_SECONDS: f64 = 0.02;
 const SILENT_PEAK: f32 = 0.002;
 const MIN_RMS: f32 = 0.01;

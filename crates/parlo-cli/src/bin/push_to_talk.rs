@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 #[cfg(not(windows))]
 fn main() {
     println!("the push to talk probe needs windows");

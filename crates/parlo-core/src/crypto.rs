@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::fmt;
 
 const MAGIC: &[u8] = b"PARLOVOICE1";

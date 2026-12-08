@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 /// Guesses the language of a transcript from the words it holds.
 ///
 /// Parakeet transcribes every language it knows without naming the one it

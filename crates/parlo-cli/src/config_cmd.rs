@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use crate::{config, remote, set_direction, update};
 
 pub(crate) fn command(args: &[String]) -> Result<(), String> {

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::process::Command;
 
 fn parlo(arguments: &[&str]) -> std::process::Output {

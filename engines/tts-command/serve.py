@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """One adapter for speech engines that ship as a command, not as a Python package.
 
 The engine id arrives in PARLO_TTS_ENGINE. Each id names a program, the arguments

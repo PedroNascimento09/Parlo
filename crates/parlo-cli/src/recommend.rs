@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use crate::registry::{self, Source};
 
 pub const PRESENTED: [&str; 21] = [

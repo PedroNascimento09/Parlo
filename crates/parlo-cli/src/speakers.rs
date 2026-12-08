@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use crate::meeting::Segment;
 
 const DEFAULT_THRESHOLD: f32 = 0.72;

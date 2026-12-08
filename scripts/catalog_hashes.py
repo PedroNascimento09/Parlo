@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Rebuild `catalog/hashes.json` from the manifests that pin a file.
 
 The pinned digests are the only upstream truth a build carries: a download is

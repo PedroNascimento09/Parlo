@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use crate::serve::http::Stream;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;

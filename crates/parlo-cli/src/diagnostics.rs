@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;

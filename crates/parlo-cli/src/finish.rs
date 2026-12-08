@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 pub fn compose(text: &str, trailing_space: bool, submit: bool) -> (String, bool) {
     let trimmed = text.trim_end();
     if trimmed.is_empty() {

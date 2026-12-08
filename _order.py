@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 p = "crates/parlo-cli/web/index.html"
 s = open(p, encoding="utf-8").read()
 

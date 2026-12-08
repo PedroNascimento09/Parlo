@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::time::Duration;
 
 const CACHE_FOR: Duration = Duration::from_millis(500);

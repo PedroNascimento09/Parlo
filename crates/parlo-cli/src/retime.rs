@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! The retiming stage of a dub: every line's audio is fitted to the slot the
 //! timeline gives it, and the picture is cut to the end of that timeline, so a
 //! finished dub lasts what its timeline says instead of drifting later with every

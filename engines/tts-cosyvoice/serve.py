@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """CosyVoice as a Parlo speech engine: a voice built from a sentence.
 
 CosyVoice-300M-Instruct reads an instruction in words — a role, an emotion, a

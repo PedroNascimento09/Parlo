@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """The VoxCPM2 adapter, proved against a stand-in for the model.
 
 No weights are installed here, so the model is a stub that records what it was

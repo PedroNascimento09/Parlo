@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use parlo_core::wav::{read_pcm16, write_pcm16};
 use parlo_core::{AudioFormat, Wav};
 use std::io::{Read, Write};

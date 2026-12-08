@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::fmt;
 
 pub const DEFAULT: &str = "Ctrl+Alt+D";

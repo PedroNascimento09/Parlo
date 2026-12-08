@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 const MAX_PARTS: usize = 16;
 const MAX_HEADER: usize = 8 * 1024;
 const MAX_FIELD: usize = 1024 * 1024;

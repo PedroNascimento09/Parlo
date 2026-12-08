@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::ops::Range;
 
 pub const MIN_SECONDS: u32 = 5;

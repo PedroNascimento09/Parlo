@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::cell::Cell;
 use std::fs::{self, OpenOptions};
 use std::io::Write;

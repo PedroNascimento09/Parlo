@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 mod discovery;
 
 use std::io::{BufRead, BufReader, Write};

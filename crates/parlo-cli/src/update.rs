@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::cmp::Ordering;
 use std::fs;
 use std::io::{BufRead, BufReader};

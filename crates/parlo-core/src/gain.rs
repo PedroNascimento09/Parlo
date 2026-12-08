@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 const TARGET_PEAK: f32 = 0.89;
 const MAX_BOOST_DB: f32 = 24.0;
 const AGC_TARGET_PEAK: f32 = 0.5;

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build the Parlo book preview images for the README and docs.
 
 This is the small helper that turns a short script into a couple of captioned stills

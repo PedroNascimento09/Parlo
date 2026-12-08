@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """VoxCPM2 as a Parlo speech engine: one voice, built from words.
 
 VoxCPM2 designs a voice from a natural-language description placed in

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 fn separate_route(body: &str, token: &str) -> String {
     let headers = vec![("x-parlo-token".to_string(), token.to_string())];
     let mut stream = std::io::Cursor::new(Vec::new());

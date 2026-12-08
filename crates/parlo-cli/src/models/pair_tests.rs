@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use super::*;
 
 fn write_export(folder: &Path, skip: Option<&str>) {

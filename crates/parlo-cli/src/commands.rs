@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 const ENGLISH: &[(&str, &str)] = &[
     ("new line", "\n"),
     ("new paragraph", "\n\n"),

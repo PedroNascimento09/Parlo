@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::path::PathBuf;
 
 const WAV: &str = "docs/benchmarks/d10-speech.wav";

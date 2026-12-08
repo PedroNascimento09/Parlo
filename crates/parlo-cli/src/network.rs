@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 const CALLS: [&str; 5] = [
     "fetch(",
     "new WebSocket(",

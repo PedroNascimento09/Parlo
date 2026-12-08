@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use parlo_core::pronounce::{entries, lookup, respell, respell_in};
 
 #[test]

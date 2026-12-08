@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::sync::{Arc, Mutex};
 
 use parlo_core::audio::{AudioFormat, Frame};

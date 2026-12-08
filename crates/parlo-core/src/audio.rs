@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::error::Error;
 use std::fmt;
 use std::num::{NonZeroU16, NonZeroU32};

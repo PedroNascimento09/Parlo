@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """The CosyVoice adapter, proved against a stand-in for the model.
 
 CosyVoice-300M-Instruct builds a voice from an instruction in words. The stub

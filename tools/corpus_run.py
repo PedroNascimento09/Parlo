@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Reads the fixed corpus aloud, transcribes it and writes a run file for `parlo eval`.
 
 Two servers are needed, one per direction, because a session speaks one language

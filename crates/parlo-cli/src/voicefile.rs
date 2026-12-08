@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use parlo_core::voice::{Profile, Store};
 
 pub const FORMAT: &str = "parlo-voice-profile";

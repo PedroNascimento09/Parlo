@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 from .compat import admit, rank
 from .hardware import profile
 from .manifest import (

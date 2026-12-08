@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::path::{Path, PathBuf};
 
 pub fn python_for(script_dir: &Path) -> String {

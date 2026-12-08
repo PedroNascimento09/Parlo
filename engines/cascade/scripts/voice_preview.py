@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build a neutral voice preview panel image for the README and docs.
 
 It is not a real voice capture and not a real waveform from a user. It is a small

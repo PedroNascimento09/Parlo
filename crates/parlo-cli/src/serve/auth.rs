@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 pub fn new_token() -> Result<String, String> {
     let mut bytes = [0u8; 24];
     rustls::crypto::aws_lc_rs::default_provider()

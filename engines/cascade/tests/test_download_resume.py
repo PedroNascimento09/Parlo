@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """The weights download keeps what it has and picks up from there.
 
 The tests run a small server on this computer, so the bytes never cross the

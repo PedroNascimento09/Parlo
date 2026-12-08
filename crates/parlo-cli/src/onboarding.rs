@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! The first run: which features a person wants, and the only models those
 //! features need. The state file is the answer to "did they finish", so the app
 //! can resume at the step they left instead of guessing from installed files.

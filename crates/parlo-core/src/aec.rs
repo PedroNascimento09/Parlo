@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::time::{Duration, Instant};
 
 const SAMPLE_RATE: usize = 16_000;

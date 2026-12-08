@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 const CATALOG: &str = include_str!("../../../catalog/models.json");
 
 pub fn artifacts() -> Vec<serde_json::Value> {

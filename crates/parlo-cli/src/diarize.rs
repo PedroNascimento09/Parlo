@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use serde::Serialize;
 
 const THRESHOLD: f32 = 0.72;

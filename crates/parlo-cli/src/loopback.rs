@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 #[cfg(windows)]
 use parlo_core::AudioFormat;
 

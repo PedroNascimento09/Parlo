@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use parlo_core::settings;
 #[cfg(windows)]
 use parlo_core::shortcut::Shortcut;

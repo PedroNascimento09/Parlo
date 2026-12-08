@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 pub const MODES: [&str; 3] = ["silero", "energy", "off"];
 
 pub fn check(value: &str) -> Result<String, String> {

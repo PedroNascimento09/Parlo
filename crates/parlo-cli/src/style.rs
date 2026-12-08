@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 pub const STYLES: [&str; 3] = ["formal", "casual", "excited"];
 
 pub fn is_known(style: &str) -> bool {

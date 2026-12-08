@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use crate::devices::{self, memory_label, Accelerator, Family, Report};
 
 pub const BACKENDS: [&str; 4] = ["cuda", "directml", "vulkan", "cpu"];

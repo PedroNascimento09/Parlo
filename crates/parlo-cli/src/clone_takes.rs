@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! The clips a cloning engine made, kept on this computer so the Cloning tab can
 //! list them again after a reload.
 //!

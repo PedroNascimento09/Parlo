@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
 """Build the Parlo logo and the short trailer frames used in the README.
 
 Run from the repository root with the environment the cascade scripts expect:

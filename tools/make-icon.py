@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 import struct
 import sys
 from io import BytesIO

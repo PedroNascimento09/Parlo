@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::path::{Path, PathBuf};
 
 use ct2rs::sys::{ComputeType, Config, Device, TranslationOptions, Translator as Ct2};

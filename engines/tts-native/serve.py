@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Parlo Native: a voice this project owns, built from rules and resonance.
 
 No model weights, no download, no graphics card and no third-party licence in

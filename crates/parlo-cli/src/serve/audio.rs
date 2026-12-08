@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use parlo_core::resample::Resampler;
 use parlo_core::wav::read_pcm16;
 
