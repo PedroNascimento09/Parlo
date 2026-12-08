@@ -647,8 +647,8 @@ pub fn parts_for_stream(text: &str) -> Vec<String> {
     let mut parts = Vec::new();
     let mut rest = text.trim();
     if rest.chars().count() > STREAM_TEXT {
-        if let Some(cut) = sentence_cut_within(rest, STREAM_TEXT)
-            .or_else(|| word_cut_within(rest, STREAM_TEXT))
+        if let Some(cut) =
+            sentence_cut_within(rest, STREAM_TEXT).or_else(|| word_cut_within(rest, STREAM_TEXT))
         {
             let head = rest[..cut].trim();
             if !head.is_empty() {
@@ -2338,7 +2338,10 @@ class ChatterboxTTS:
             )
             .expect("a long text streams");
         assert_eq!(parts, 3, "the first sentence, then the rest in two blocks");
-        assert!(first > 0 && first < bytes / 2, "the first part is the short one");
+        assert!(
+            first > 0 && first < bytes / 2,
+            "the first part is the short one"
+        );
         assert!(bytes > 0);
         assert_eq!(rate, 16_000);
         assert!(synth.shutdown().is_ok());

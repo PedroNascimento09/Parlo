@@ -28,7 +28,10 @@ fn the_document_names_itself_as_openapi_three_one() {
     let spec = document();
     assert_eq!(spec["openapi"], "3.1.0");
     assert!(spec["info"]["title"].is_string());
-    assert!(spec["servers"][0]["url"].as_str().unwrap().starts_with("http://127.0.0.1"));
+    assert!(spec["servers"][0]["url"]
+        .as_str()
+        .unwrap()
+        .starts_with("http://127.0.0.1"));
 }
 
 #[test]
@@ -70,7 +73,9 @@ fn every_operation_carries_a_summary_and_a_success_response() {
     for (path, item) in spec["paths"].as_object().expect("paths") {
         for (method, operation) in item.as_object().expect("methods") {
             assert!(
-                operation["summary"].as_str().is_some_and(|text| !text.is_empty()),
+                operation["summary"]
+                    .as_str()
+                    .is_some_and(|text| !text.is_empty()),
                 "{method} {path} has no summary"
             );
             let responses = operation["responses"].as_object().expect("responses");
