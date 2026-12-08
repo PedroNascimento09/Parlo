@@ -1,16 +1,29 @@
-  var DIALOGUE_EXAMPLE = "Ana: Good morning. Did you sleep well?\nBruno: Barely. The storm kept the whole street awake.\nAna: Then let us keep this short.";
+  var DIALOGUE_EXAMPLE =
+    "#Ana - Good morning. Did you sleep well?\n#Bruno - Barely. The storm kept the whole street awake.\n#Ana - Then let us keep this short.";
+  var DIALOGUE_TURN = /^#\s*([^-]+?)\s+-\s+(.+)$/;
 
-  function dialogueTurns(script) {
-    return String(script || "")
+  function parseDialogue(script) {
+    var turns = [];
+    var errors = [];
+    String(script || "")
       .split("\n")
-      .map(function (line) {
-        var at = line.indexOf(":");
-        if (at < 0) return null;
-        var name = line.slice(0, at).trim();
-        var text = line.slice(at + 1).trim();
-        return name && text ? { name: name, text: text } : null;
-      })
-      .filter(Boolean);
+      .forEach(function (line, index) {
+        var raw = line.trim();
+        if (!raw) return;
+        var match = raw.match(DIALOGUE_TURN);
+        if (match) {
+          turns.push({ name: match[1].trim(), text: match[2].trim() });
+          return;
+        }
+        var reason =
+          raw.charAt(0) !== "#"
+            ? "Start the line with #, the name, a dash, then what they say."
+            : raw.indexOf(" - ") === -1
+              ? "Add a dash between the name and the words: #Name - words."
+              : "Write the name right after #, then a dash.";
+        errors.push({ line: index + 1, text: raw, reason: reason });
+      });
+    return { turns: turns, errors: errors };
   }
 
   function dialogueNames(turns) {
@@ -33,6 +46,75 @@
     );
   }
 
+  function dialogueErrors(errors) {
+    if (!errors.length) return "";
+    return (
+      '<div class="notice" data-tone="warn">' +
+      icon("alert", 16) +
+      "<span><strong>" +
+      errors.length +
+      (errors.length === 1 ? " line needs" : " lines need") +
+      " a fix.</strong><ul>" +
+      errors
+        .map(function (error) {
+          return "<li>Line " + error.line + ": " + esc(error.reason) + "</li>";
+        })
+        .join("") +
+      "</ul></span></div>"
+    );
+  }
+
+  function dialogueSpeaker(name, voices) {
+    var voice = dialogueVoice(name);
+    return (
+      '<button class="btn btn-sm" data-act="dialogue-speaker" data-name="' +
+      esc(name) +
+      '">' +
+      icon("mic", 13) +
+      " #" +
+      esc(name) +
+      ' <span class="dim">' +
+      esc(voice ? voice.name : "No voice") +
+      "</span></button>"
+    );
+  }
+
+  function dialogueDrawer(names) {
+    if (!state.dialogueOpen || names.indexOf(state.dialogueOpen) === -1) return "";
+    var name = state.dialogueOpen;
+    var voices = readVoices();
+    return (
+      '<aside class="dialogue-drawer" id="dialogue-drawer" aria-label="Voice for ' +
+      esc(name) +
+      '"><div class="dialogue-drawer-head"><strong>Voice for #' +
+      esc(name) +
+      '</strong><button class="icon-button" data-act="dialogue-drawer-close" aria-label="Close the voice picker">' +
+      icon("close", 14) +
+      "</button></div>" +
+      voices
+        .map(function (voice) {
+          var chosen = dialogueVoice(name);
+          return (
+            '<button class="dialogue-voice" data-act="dialogue-voice" data-name="' +
+            esc(name) +
+            '" data-voice="' +
+            esc(voice.id) +
+            '" aria-pressed="' +
+            String(Boolean(chosen && chosen.id === voice.id)) +
+            '">' +
+            voiceOrb(voice.id, 30) +
+            '<span><span class="voice-name">' +
+            esc(voice.name) +
+            '</span><span class="voice-desc">' +
+            esc(voiceDescriptor(voice)) +
+            "</span></span></button>"
+          );
+        })
+        .join("") +
+      "</aside>"
+    );
+  }
+
   function pageDialogue() {
     if (!state.catalogue) {
       page.innerHTML = header("Dialogue", "A script with a voice for each speaker, read in one take.") + skeleton(3);
@@ -41,8 +123,10 @@
     }
     var voices = readVoices();
     var script = state.dialogueScript || DIALOGUE_EXAMPLE;
-    var turns = dialogueTurns(script);
+    var parsed = parseDialogue(script);
+    var turns = parsed.turns;
     var names = dialogueNames(turns);
+    var ready = voices.length > 0 && turns.length > 0 && !parsed.errors.length;
 
     page.innerHTML =
       header("Dialogue", "A script with a voice for each speaker, read in one take.") +
@@ -51,48 +135,45 @@
         : '<div class="notice" data-tone="warn">' +
           icon("alert", 16) +
           '<span>Dialogue needs a voice on this computer. <a class="link" href="#/models/voice">Install one in Models</a>, then come back.</span></div>') +
+      '<div class="read-layout">' +
       '<div class="panel" style="gap:var(--s-3)">' +
       '<div class="panel-head"><span class="panel-title">Script</span><span class="counter">' +
       turns.length +
       (turns.length === 1 ? " turn" : " turns") +
       "</span></div>" +
       '<label class="visually-hidden" for="dialogue-script">Dialogue script</label>' +
-      '<textarea class="textarea" id="dialogue-script" rows="10" placeholder="One turn per line, written as Name: what they say.">' +
+      '<textarea class="textarea" id="dialogue-script" rows="10" placeholder="#Ana - Hello there.\n#Bruno - Hello back.">' +
       esc(script) +
       "</textarea>" +
-      '<p class="field-hint">One line per turn, written as Name: what they say. Every name keeps the voice you give it below.</p>' +
+      '<p class="field-hint">Every turn starts with <code>#</code>, the speaker, a dash, then the words: <code>#Ana - Hello.</code> A name without <code>#</code> or without the dash is reported below.</p>' +
+      dialogueErrors(parsed.errors) +
       "</div>" +
+      '<div class="panel read-side" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">Speakers</span><span class="counter">' +
+      names.length +
+      "</span></div>" +
       (names.length
-        ? '<div class="panel" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">Speakers</span><span class="counter">' +
-          names.length +
-          "</span></div>" +
+        ? '<div class="row-gap">' +
           names
             .map(function (name) {
-              var voice = dialogueVoice(name);
-              return (
-                '<label class="field"><span class="field-label">' +
-                esc(name) +
-                '</span><select class="select" data-dialogue-name="' +
-                esc(name) +
-                '">' +
-                readVoiceOptions(voices, voice) +
-                "</select></label>"
-              );
+              return dialogueSpeaker(name, voices);
             })
             .join("") +
           "</div>"
-        : "") +
-      '<div class="row-gap"><button class="btn btn-primary" id="dialogue-play" data-act="dialogue-play"' +
-      (voices.length && names.length ? "" : " disabled") +
+        : '<p class="field-hint">The speakers appear here once the script has a turn.</p>') +
+      '<button class="btn btn-primary read-go" id="dialogue-play" data-act="dialogue-play"' +
+      (ready ? "" : " disabled") +
       ">" +
       icon("play", 16) +
-      " Read the dialogue</button></div>" +
+      " Read the dialogue</button>" +
+      '<p class="field-hint">Pick a speaker to give that person a voice. Every #name keeps it.</p>' +
       '<div class="read-progress" id="dialogue-progress" hidden aria-live="polite"><span class="field-hint" id="dialogue-status">Making the voices…</span><span class="read-progress-bar"></span></div>' +
+      "</div></div>" +
       '<section class="panel read-result" id="dialogue-result" hidden><div class="panel-head"><span class="panel-title">Result</span><span class="counter" id="dialogue-meta"></span></div>' +
       '<div id="dialogue-player"></div>' +
       '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="dialogue-download">' +
       icon("download", 13) +
-      " Download</button></div></section>";
+      " Download</button></div></section>" +
+      dialogueDrawer(names);
 
     var field = document.getElementById("dialogue-script");
     field.addEventListener("input", function () {
@@ -105,22 +186,17 @@
         again.setSelectionRange(caret, caret);
       });
     });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-dialogue-name]"), function (select) {
-      select.addEventListener("change", function () {
-        state.dialogueVoices = state.dialogueVoices || {};
-        state.dialogueVoices[select.dataset.dialogueName] = select.value;
-      });
-    });
   }
 
   async function dialoguePlay() {
-    var turns = dialogueTurns(state.dialogueScript || DIALOGUE_EXAMPLE);
-    if (!turns.length) return toast("Write at least one Name: line first.", "warn");
+    var parsed = parseDialogue(state.dialogueScript || DIALOGUE_EXAMPLE);
+    if (parsed.errors.length) return toast("Fix the script lines first.", "warn");
+    if (!parsed.turns.length) return toast("Write at least one #Name - line first.", "warn");
     var inputs = [];
-    for (var i = 0; i < turns.length; i++) {
-      var voice = dialogueVoice(turns[i].name);
+    for (var i = 0; i < parsed.turns.length; i++) {
+      var voice = dialogueVoice(parsed.turns[i].name);
       if (!voice) return toast("Install a voice in Models first.", "warn");
-      inputs.push({ text: turns[i].text, voice_id: voice.id });
+      inputs.push({ text: parsed.turns[i].text, voice_id: voice.id });
     }
     var button = document.getElementById("dialogue-play");
     var progress = document.getElementById("dialogue-progress");
@@ -141,7 +217,12 @@
       toast("Dialogue ready.");
     } catch (error) {
       if (progress) progress.hidden = true;
-      failed(error);
+      var message = String((error && error.message) || error || "");
+      if (message.indexOf("sample rates") !== -1) {
+        toast("Those voices use different sample rates. Give every speaker a voice from the same engine.", "warn");
+      } else {
+        failed(error);
+      }
     } finally {
       if (button) button.disabled = false;
     }
@@ -166,6 +247,30 @@
     if (!node) return;
     if (node.dataset.act === "dialogue-play") dialoguePlay();
     else if (node.dataset.act === "dialogue-download") dialogueDownload();
+    else if (node.dataset.act === "dialogue-speaker") {
+      state.dialogueOpen = node.dataset.name || "";
+      Promise.resolve(pageDialogue()).then(function () {
+        var first = document.querySelector(".dialogue-voice");
+        if (first) first.focus();
+      });
+    } else if (node.dataset.act === "dialogue-drawer-close") {
+      state.dialogueOpen = "";
+      pageDialogue();
+    } else if (node.dataset.act === "dialogue-voice") {
+      state.dialogueVoices = state.dialogueVoices || {};
+      state.dialogueVoices[node.dataset.name] = node.dataset.voice;
+      Promise.resolve(pageDialogue()).then(function () {
+        var next = document.querySelector('.dialogue-voice[data-voice="' + node.dataset.voice + '"]');
+        if (next) next.focus();
+      });
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && state.dialogueOpen) {
+      state.dialogueOpen = "";
+      if (document.querySelector(".dialogue-drawer")) pageDialogue();
+    }
   });
 
   PAGES.dialogue = pageDialogue;

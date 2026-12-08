@@ -62,7 +62,7 @@
     } catch (error) {
       void error;
     }
-    var failure = new Error(errorText(payload && payload.error, response.statusText || fallback));
+    var failure = new Error(errorText(payload && (payload.error || payload.detail), response.statusText || fallback));
     failure.status = response.status;
     if (payload && payload.licence_required) failure.licence = payload.licence || true;
     return failure;
