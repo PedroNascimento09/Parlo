@@ -1,0 +1,58 @@
+# Quality measurements
+
+Two harnesses answer the two questions a speech product is judged on and this
+repository could not answer with a number: how fast the first audio arrives,
+and whether a person likes the voice more than another one.
+
+```bash
+python benchmarks/quality/ttfb.py --engine-dir engines/tts-piper \
+  --voice voice-pt --file "pt_PT-tugão-medium.onnx" --language pt \
+  --runs 5 --out docs/benchmarks/ttfb-piper-pt.json
+```
+
+`ttfb.py` starts the real adapter, performs the `hello` handshake, sends one
+sentence, and measures the time until the first audio reply. `--warmup` runs are
+paid and not reported, because the first sentence after a cold start loads the
+model and describes the machine, not the engine. The run writes the readings,
+the p50 and p95, the real time factor and the hardware beside the numbers, so a
+reading is never separated from the conditions it was taken under.
+
+The measured thing is the engine answering one sentence inside the process. It
+is not the time a person waits in the window, which also contains capture,
+chunking and playback.
+
+```bash
+python benchmarks/quality/panel.py rate --sheet out/panel/sheet.json --rater Ana
+python benchmarks/quality/panel.py report --ratings out/panel
+```
+
+`panel.py` collects a 1 to 5 rating per clip and reports a mean with a 95 percent
+interval. A system with fewer than five ratings is not reported at all, because
+an interval over three scores is arithmetic pretending to be evidence. A sheet
+names every clip, the system that made it and its path; a duplicate id, a missing
+file or a rating outside 1 to 5 stops the run instead of entering a number the
+report would trust.
+
+This is a MOS proxy from a small panel, not ITU-T P.800 MOS, and no release may
+call it MOS. It says how one group of listeners ranked these clips on this
+machine, and nothing about another language, another voice or a listener who was
+not in the room.
+
+## Measured here
+
+Windows 11, 12 core CPU, no GPU, one warm-up run excluded, five readings each, 8 December 2026. One Portuguese sentence for the Portuguese voice, one English sentence for the English voice, both written for this project.
+
+| Voice | First audio, p50 | p95 | Audio per request | Real time factor |
+|---|---|---|---|---|
+| Piper, `pt_PT-tugão-medium` | 171.4 ms | 175.3 ms | 3.25 to 3.40 s | 0.05 |
+| Kokoro 82M, `af_heart` | 1762.6 ms | 1772.3 ms | 3.61 s | 0.48 |
+
+The gap is the engine, not the machine. Piper returns a whole sentence in about a twentieth of the audio it made; Kokoro takes about half of it. A first audio of 1.7 s is longer than a conversation can hide, which is why the fast path in the app is Piper and why a streaming synthesiser matters more here than a faster processor.
+
+Raw readings: `docs/benchmarks/ttfb-piper-pt.json` and `docs/benchmarks/ttfb-kokoro-en.json`.
+
+Both harnesses are offline and need no network and no account.
+
+```bash
+python -m unittest discover -s benchmarks/quality
+```

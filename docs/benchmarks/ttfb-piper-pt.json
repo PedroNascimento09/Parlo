@@ -1,0 +1,56 @@
+{
+  "engine": "piper",
+  "engine_dir": "C:\\Users\\pedro\\Desktop\\Parlo\\engines\\tts-piper",
+  "voice": "voice-pt",
+  "file": "pt_PT-tug\u00e3o-medium.onnx",
+  "language": "pt",
+  "text": "O comboio para Lisboa parte da plataforma tr\u00eas \u00e0s oito e meia da manh\u00e3.",
+  "warmup": 1,
+  "readings": [
+    {
+      "first_audio_ms": 172.4,
+      "audio_ms": 3401.7,
+      "sample_rate": 22050,
+      "bytes": 150016,
+      "realtime_factor": 0.0507
+    },
+    {
+      "first_audio_ms": 165.8,
+      "audio_ms": 3250.8,
+      "sample_rate": 22050,
+      "bytes": 143360,
+      "realtime_factor": 0.051
+    },
+    {
+      "first_audio_ms": 171.4,
+      "audio_ms": 3320.5,
+      "sample_rate": 22050,
+      "bytes": 146432,
+      "realtime_factor": 0.0516
+    },
+    {
+      "first_audio_ms": 175.3,
+      "audio_ms": 3366.9,
+      "sample_rate": 22050,
+      "bytes": 148480,
+      "realtime_factor": 0.0521
+    },
+    {
+      "first_audio_ms": 168.8,
+      "audio_ms": 3332.1,
+      "sample_rate": 22050,
+      "bytes": 146944,
+      "realtime_factor": 0.0507
+    }
+  ],
+  "summary": {
+    "runs": 5,
+    "mean_ms": 170.7,
+    "p50_ms": 171.4,
+    "p95_ms": 175.3,
+    "min_ms": 165.8,
+    "max_ms": 175.3
+  },
+  "hardware": "Windows-11-10.0.26300-SP0",
+  "measured_at": "2026-12-08T12:44:37+00:00"
+}

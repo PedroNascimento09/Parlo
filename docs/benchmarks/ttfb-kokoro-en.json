@@ -1,0 +1,56 @@
+{
+  "engine": "kokoro",
+  "engine_dir": "C:\\Users\\pedro\\Desktop\\Parlo\\engines\\tts-kokoro",
+  "voice": "voice-kokoro-en",
+  "file": "kokoro-v1.0.onnx",
+  "language": "en",
+  "text": "The train to Lisbon leaves from platform three at half past eight.",
+  "warmup": 1,
+  "readings": [
+    {
+      "first_audio_ms": 1729.8,
+      "audio_ms": 3605.3,
+      "sample_rate": 24000,
+      "bytes": 173056,
+      "realtime_factor": 0.4798
+    },
+    {
+      "first_audio_ms": 1766.5,
+      "audio_ms": 3605.3,
+      "sample_rate": 24000,
+      "bytes": 173056,
+      "realtime_factor": 0.49
+    },
+    {
+      "first_audio_ms": 1762.6,
+      "audio_ms": 3605.3,
+      "sample_rate": 24000,
+      "bytes": 173056,
+      "realtime_factor": 0.4889
+    },
+    {
+      "first_audio_ms": 1739.6,
+      "audio_ms": 3605.3,
+      "sample_rate": 24000,
+      "bytes": 173056,
+      "realtime_factor": 0.4825
+    },
+    {
+      "first_audio_ms": 1772.3,
+      "audio_ms": 3605.3,
+      "sample_rate": 24000,
+      "bytes": 173056,
+      "realtime_factor": 0.4916
+    }
+  ],
+  "summary": {
+    "runs": 5,
+    "mean_ms": 1754.2,
+    "p50_ms": 1762.6,
+    "p95_ms": 1772.3,
+    "min_ms": 1729.8,
+    "max_ms": 1772.3
+  },
+  "hardware": "Windows-11-10.0.26300-SP0",
+  "measured_at": "2026-12-08T12:45:06+00:00"
+}
