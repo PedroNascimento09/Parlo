@@ -470,15 +470,22 @@ fn streamed(
             }
             pending_pause_ms = 0;
         }
-        outcome = session_speak_each(
-            session,
-            stream,
-            voice,
-            segment,
-            content_type,
-            &mut opened,
-            &mut streamed_rate,
-        );
+        for piece in crate::synth::sentences_for_stream(&segment.text) {
+            outcome = speak_piece(
+                session,
+                stream,
+                voice,
+                &piece,
+                segment.speed,
+                segment.emotion,
+                content_type,
+                &mut opened,
+                &mut streamed_rate,
+            );
+            if outcome.is_err() {
+                break;
+            }
+        }
     }
     match outcome {
         Ok(_) if opened => {
@@ -498,32 +505,29 @@ fn streamed(
     }
 }
 
-fn session_speak_each(
+#[allow(clippy::too_many_arguments)]
+fn speak_piece(
     session: &Session,
     stream: &mut dyn Stream,
     voice: &str,
-    segment: &crate::directive::Segment,
+    text: &str,
+    speed: Option<f32>,
+    emotion: Option<f32>,
     content_type: &str,
     opened: &mut bool,
     streamed_rate: &mut u32,
 ) -> Result<u32, String> {
-    session.speak_each_with_voice(
-        voice,
-        &segment.text,
-        segment.speed,
-        segment.emotion,
-        &mut |pcm, rate| {
-            if !*opened {
-                crate::serve::http::stream_audio_head(stream, content_type)?;
-                if content_type == "audio/wav" {
-                    crate::serve::http::stream_wav_head(stream, rate)?;
-                }
-                *opened = true;
+    session.speak_each_with_voice(voice, text, speed, emotion, &mut |pcm, rate| {
+        if !*opened {
+            crate::serve::http::stream_audio_head(stream, content_type)?;
+            if content_type == "audio/wav" {
+                crate::serve::http::stream_wav_head(stream, rate)?;
             }
-            *streamed_rate = rate;
-            crate::serve::http::stream_chunk(stream, pcm)
-        },
-    )
+            *opened = true;
+        }
+        *streamed_rate = rate;
+        crate::serve::http::stream_chunk(stream, pcm)
+    })
 }
 
 fn refuse(

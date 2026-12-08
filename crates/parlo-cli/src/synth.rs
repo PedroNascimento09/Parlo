@@ -664,6 +664,30 @@ pub fn parts_for_stream(text: &str) -> Vec<String> {
     parts
 }
 
+/// The text as a stream speaks it: one piece per sentence, so the first sound
+/// starts after the first sentence instead of after the last one.
+pub fn sentences_for_stream(text: &str) -> Vec<String> {
+    let mut parts = Vec::new();
+    let mut rest = text.trim();
+    while !rest.is_empty() {
+        let cut = first_sentence_end(rest, STREAM_TEXT).or_else(|| {
+            (rest.chars().count() > STREAM_TEXT)
+                .then(|| word_cut_within(rest, STREAM_TEXT))
+                .flatten()
+        });
+        let Some(cut) = cut else {
+            parts.push(rest.to_string());
+            break;
+        };
+        let head = rest[..cut].trim();
+        if !head.is_empty() {
+            parts.push(head.to_string());
+        }
+        rest = rest[cut..].trim_start();
+    }
+    parts
+}
+
 pub fn parts_of_within(text: &str, bound: usize) -> Vec<String> {
     let mut parts = Vec::new();
     let mut rest = text.trim();
@@ -689,6 +713,24 @@ pub fn parts_of_within(text: &str, bound: usize) -> Vec<String> {
 
 /// The byte after the last sentence that ends inside the bound, and the byte the
 /// split falls on when the text carries no sentence end at all.
+fn first_sentence_end(text: &str, bound: usize) -> Option<usize> {
+    let mut count = 0;
+    let mut characters = text.char_indices().peekable();
+    while let Some((index, character)) = characters.next() {
+        count += 1;
+        if count > bound {
+            break;
+        }
+        if SENTENCE_ENDS.contains(&character) {
+            let boundary = characters.peek().map(|(_, next)| next.is_whitespace());
+            if boundary.unwrap_or(true) && !(character == '.' && abbreviated(text, index)) {
+                return Some(index + character.len_utf8());
+            }
+        }
+    }
+    None
+}
+
 fn sentence_cut_within(text: &str, bound: usize) -> Option<usize> {
     let mut count = 0;
     let mut after_end = None;
@@ -1728,6 +1770,18 @@ class ChatterboxTTS:
         let parts = parts_for_stream("Uma frase. Outra.");
         assert_eq!(parts, vec!["Uma frase. Outra.".to_string()]);
         assert!(parts_for_stream("   ").is_empty());
+    }
+
+    #[test]
+    fn a_stream_speaks_one_sentence_at_a_time() {
+        let parts = sentences_for_stream("Bom dia. Está tudo bem? Até logo.");
+        assert_eq!(parts, ["Bom dia.", "Está tudo bem?", "Até logo."]);
+    }
+
+    #[test]
+    fn a_stream_keeps_an_abbreviation_inside_its_sentence() {
+        let parts = sentences_for_stream("O Dr. Silva chegou. Ficou pouco tempo.");
+        assert_eq!(parts, ["O Dr. Silva chegou.", "Ficou pouco tempo."]);
     }
 
     #[test]
