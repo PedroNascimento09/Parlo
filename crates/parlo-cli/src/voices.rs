@@ -237,6 +237,8 @@ pub fn catalogue() -> Value {
                 "languages": model.languages,
                 "licence": model.licence,
                 "engine": spec.id,
+                "tier": crate::registry::tier(spec),
+                "size_mb": model.bytes / 1_000_000,
                 // A built in voice is the build itself, so it is installed on
                 // every machine the build runs on.
                 "installed": matches!(model.source, crate::registry::Source::Builtin)

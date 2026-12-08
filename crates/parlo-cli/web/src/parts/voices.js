@@ -20,7 +20,7 @@
       void error;
     }
   }
-  function engineLabel(engine) {
+  function voiceEngineLabel(engine) {
     var names = { kokoro: "Kokoro 82M", piper: "Piper", "piper-gpl": "Piper", sherpa: "Sherpa", chatterbox: "Chatterbox" };
     var id = String(engine || "");
     return names[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Local");

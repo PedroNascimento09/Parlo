@@ -67,7 +67,9 @@
               "licence": { "type": "string" },
               "accent": { "type": "string", "enum": ["american", "british"] },
               "gender": { "type": "string", "enum": ["female", "male"] },
-              "variant": { "type": "string", "example": "pt-BR" }
+              "variant": { "type": "string", "example": "pt-BR" },
+              "tier": { "type": "string", "enum": ["read", "expressive", "clone"] },
+              "size_mb": { "type": "integer" }
             }
           },
           "metadata_sources": {

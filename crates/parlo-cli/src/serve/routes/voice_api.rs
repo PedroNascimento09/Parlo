@@ -64,6 +64,8 @@ fn voice_rows() -> Vec<serde_json::Value> {
                 installed.get(id).copied().unwrap_or(false).into(),
             );
             labels.insert("licence".to_string(), spec.licence.into());
+            labels.insert("tier".to_string(), crate::registry::tier(engine).into());
+            labels.insert("size_mb".to_string(), (spec.bytes / 1_000_000).into());
             let mut sources = serde_json::Map::new();
             if let Some(accent) = meta.accent {
                 labels.insert("accent".to_string(), accent.into());

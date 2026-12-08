@@ -296,6 +296,17 @@ fn the_catalogue_carries_the_derived_voice_metadata() {
         .find(|voice| voice["id"] == "voice-br")
         .expect("the Brazilian Piper voice is in the catalogue");
     assert_eq!(brazil["variant"], "pt-BR");
+    assert_eq!(brazil["tier"], "read");
+    assert_eq!(brazil["size_mb"], 63);
+    let plain_voice = body_json(&send(port, "GET", "/v1/voices", ""));
+    let plain_voice = plain_voice["voices"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|voice| voice["voice_id"] == "voice-pt")
+        .expect("the European Piper voice is listed");
+    assert_eq!(plain_voice["labels"]["tier"], "read");
+    assert_eq!(plain_voice["labels"]["size_mb"], 63);
     let plain = voices
         .iter()
         .find(|voice| voice["id"] == "voice-sapi-pt")

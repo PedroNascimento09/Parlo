@@ -5,15 +5,21 @@
   function accentLabel(accent) {
     return { american: "American English", british: "British English" }[accent] || capitalise(accent);
   }
+  function tierLabel(tier) {
+    return { expressive: "Emotion tags", clone: "Clones a voice" }[tier] || "";
+  }
   function voiceDescriptor(voice) {
     var language = (voice.languages || [])[0] || "";
-    return [languageName(language) || language, engineLabel(voice.engine)].filter(Boolean).join(" · ");
+    var size = voice.size_mb ? voice.size_mb + " MB" : "";
+    return [languageName(language) || language, voiceEngineLabel(voice.engine), size].filter(Boolean).join(" · ");
   }
   function voiceTags(voice) {
     var tags = [];
     if (voice.accent) tags.push(accentLabel(voice.accent));
     if (voice.variant) tags.push(voice.variant);
     if (voice.gender) tags.push(capitalise(voice.gender));
+    var tier = tierLabel(voice.tier);
+    if (tier) tags.push(tier);
     if (!tags.length) return "";
     return (
       '<div class="voice-tags">' +

@@ -109,6 +109,12 @@ where each one came from:
 | `gender` | The Kokoro speaker id: `_f_` is female, `_m_` is male |
 | `variant` | The voice file name: `pt_BR-faber` becomes `pt-BR` |
 
+Every row also carries `tier` and `size_mb`. The tier is `read` for an engine
+with a fixed voice, `expressive` when the engine declares emotion tags, and
+`clone` when it builds a voice from a recording; the size is the model on disk
+in megabytes. Both come from the registry, not from a judgement about how the
+voice sounds.
+
 No age, use case or description is published, because the catalogue does not
 state one for any voice and this page does not invent it. A voice with nothing
 derivable carries none of the three labels and still appears in the list.
