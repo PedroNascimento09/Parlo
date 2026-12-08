@@ -1,15 +1,36 @@
-  var HOME_SHELF = [
-    ["Read aloud", "Hear any text in a voice installed here.", "#/read", "/assets/app/read.webp"],
-    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "/assets/app/voices.webp"],
-    ["Translate", "The same sentence, in another language.", "#/translate", "/assets/app/translate.webp"]
+  var HOME_FEATURES = [
+    ["Read aloud", "Hear any text in a voice installed here.", "#/read", "#e0663a", "read", "speaker"],
+    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "#8b5cf6", "clone", "mic"],
+    ["Translate", "The same sentence, in another language.", "#/translate", "#3b7dd8", "translate", "globe"]
   ];
 
-  var HOME_WALL = [
-    ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "/assets/app/audiobooks.webp"],
-    ["Dialogue", "Two voices, taking turns.", "#/dialogue", "/assets/app/dialogue.webp"],
-    ["Dubbing", "A video, spoken in your language.", "#/dubbing", "/assets/app/dubbing.webp"],
-    ["Meetings", "What was said in the room, written.", "#/meetings", "/assets/app/meetings.webp"]
+  var HOME_TOOLS = [
+    ["Dubbing", "A video, spoken in your language.", "#/dubbing", "#1fb57f", "film"],
+    ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "#c79a2e", "book"],
+    ["Dialogue", "Two voices, taking turns.", "#/dialogue", "#d2517c", "swap"],
+    ["Meetings", "What was said in the room, written.", "#/meetings", "#3b7dd8", "people"],
+    ["Transcribe", "A recording, written down.", "#/transcribe", "#e0663a", "edit"],
+    ["Library", "Everything you have made here.", "#/library", "#8b5cf6", "stack"]
   ];
+
+  var FIGURES = {
+    read:
+      '<rect class="tint" x="14" y="14" width="46" height="64" rx="3"/>' +
+      '<path d="M24 30h26M24 40h26M24 50h15"/>' +
+      '<path d="M68 38c5 4 5 10 0 14"/><path d="M75 30c9 8 9 22 0 30"/>',
+    clone:
+      '<circle class="tint" cx="38" cy="48" r="21"/>' +
+      '<circle cx="38" cy="48" r="21"/><circle cx="60" cy="48" r="21"/>',
+    translate:
+      '<rect x="10" y="18" width="46" height="30" rx="8"/>' +
+      '<path d="M20 28h10M20 36h17"/>' +
+      '<rect class="tint" x="40" y="42" width="46" height="32" rx="8"/>' +
+      '<rect x="40" y="42" width="46" height="32" rx="8"/>'
+  };
+
+  function figure(name) {
+    return '<svg class="draw" viewBox="0 0 96 96" aria-hidden="true">' + FIGURES[name] + "</svg>";
+  }
 
   async function pageHome() {
     page.innerHTML = header("Home", "") + skeleton(4);
@@ -23,9 +44,6 @@
       }),
       api("/batch").catch(function () {
         return { batches: [] };
-      }),
-      api("/voice").catch(function () {
-        return { profiles: [] };
       })
     ]);
     var history = answers[0] || [];
@@ -35,70 +53,59 @@
     state.clips = clips;
     state.batches = batches;
 
-    var start = dayOf(new Date());
-    var today = history.filter(function (entry) {
-      return entry.at && new Date(entry.at * 1000).getTime() >= start;
-    });
-    var todayWords = today.reduce(function (total, entry) {
-      return total + words(entry.text);
-    }, 0);
     var shortcut = (state.settings && state.settings.shortcut) || "Alt+Z";
-    var voices = ((state.catalogue && state.catalogue.voices) || []).length;
-    var date = new Date().toLocaleDateString("en-GB", {
-      weekday: "long",
-      day: "numeric",
-      month: "long"
-    });
+    var hour = new Date().getHours();
+    var greeting = hour < 12 ? "Good morning." : hour < 18 ? "Good afternoon." : "Good evening.";
 
-    var head =
-      '<header class="home-head"><div>' +
-      '<p class="home-eyebrow">' +
-      esc(date) +
-      " · " +
-      todayWords +
-      (todayWords === 1 ? " word today" : " words today") +
-      " · " +
-      voices +
-      (voices === 1 ? " voice ready" : " voices ready") +
-      '</p><h1 class="home-display">What will you say?</h1></div>' +
+    var welcome =
+      '<header class="home-welcome"><div>' +
+      '<h1 class="home-display">' +
+      greeting +
+      '</h1><p class="home-lead">Text in, voice out. Every word and every voice stays on this computer.</p>' +
       '<div class="home-meta"><kbd class="home-key">' +
       esc(shortcut) +
       '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></div>' +
-      "</header>";
+      "</div></header>";
 
-    var shelf =
-      '<div class="shelf">' +
-      HOME_SHELF.map(function (item) {
+    var features =
+      '<div class="home-first">' +
+      HOME_FEATURES.map(function (item) {
         return (
-          '<a class="shelf-card" href="' +
+          '<a class="feature" href="' +
           item[2] +
-          '"><img src="' +
+          '" style="--g:' +
           item[3] +
-          '" alt="" width="800" height="500" loading="lazy" decoding="async">' +
-          '<span class="shelf-go">' +
-          icon("arrow", 13) +
-          '</span><span class="shelf-title">' +
+          '"><span class="feature-icon">' +
+          icon(item[5], 20) +
+          '</span><span class="feature-art">' +
+          figure(item[4]) +
+          '</span><span class="feature-title">' +
           esc(item[0]) +
-          '</span><span class="shelf-note">' +
+          '</span><span class="feature-note">' +
           esc(item[1]) +
+          '</span><span class="feature-go">' +
+          icon("arrow", 16) +
           "</span></a>"
         );
       }).join("") +
       "</div>";
 
-    var wall =
-      '<div class="wall">' +
-      HOME_WALL.map(function (item) {
+    var tools =
+      '<div class="home-second">' +
+      HOME_TOOLS.map(function (item) {
         return (
-          '<a class="wall-card" href="' +
+          '<a class="tile" href="' +
           item[2] +
-          '"><span class="wall-media"><img src="' +
+          '" style="--g:' +
           item[3] +
-          '" alt="" width="640" height="960" loading="lazy" decoding="async"></span>' +
-          '<span class="wall-title">' +
+          '"><span class="tile-icon">' +
+          icon(item[4], 17) +
+          '</span><span class="tile-title">' +
           esc(item[0]) +
-          '</span><span class="wall-note">' +
+          '</span><span class="tile-note">' +
           esc(item[1]) +
+          '</span><span class="tile-go">' +
+          icon("arrow", 15) +
           "</span></a>"
         );
       }).join("") +
@@ -149,14 +156,7 @@
         "</div></section>"
       : "";
 
-    page.innerHTML =
-      head +
-      shelf +
-      '<section class="section"><div class="section-head"><h2>Long form</h2></div>' +
-      wall +
-      "</section>" +
-      recentSection +
-      continueSection;
+    page.innerHTML = welcome + features + tools + recentSection + continueSection;
   }
 
   document.addEventListener("keydown", function (event) {
