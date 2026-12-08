@@ -163,6 +163,7 @@
   "paths": {
     "/v1/models": {
       "get": {
+        "operationId": "listModels",
         "summary": "List the models this build carries",
         "description": "Every card carries its licence and its languages, and a model that is not on disk is listed with installed false.",
         "responses": {
@@ -189,6 +190,7 @@
     },
     "/v1/audio/transcriptions": {
       "post": {
+        "operationId": "createTranscription",
         "summary": "Write down a recording",
         "requestBody": {
           "required": true,
@@ -232,6 +234,7 @@
     },
     "/v1/audio/translations": {
       "post": {
+        "operationId": "createTranslation",
         "summary": "Write down a recording and translate it",
         "requestBody": {
           "required": true,
@@ -262,6 +265,7 @@
     },
     "/v1/audio/speech": {
       "post": {
+        "operationId": "createSpeech",
         "summary": "Read a text aloud",
         "requestBody": {
           "required": true,
@@ -296,6 +300,7 @@
     },
     "/v1/voices": {
       "get": {
+        "operationId": "listVoices",
         "summary": "List the voices this build offers",
         "parameters": [
           {
@@ -353,6 +358,7 @@
     },
     "/v1/voices/{voice_id}": {
       "get": {
+        "operationId": "getVoice",
         "summary": "One voice",
         "parameters": [
           {
@@ -377,6 +383,7 @@
     },
     "/v1/text-to-speech/{voice_id}": {
       "post": {
+        "operationId": "createVoiceSpeech",
         "summary": "Read a text in one voice, in the shape another speech service answers",
         "parameters": [
           {
@@ -446,6 +453,7 @@
     },
     "/v1/text-to-dialogue": {
       "post": {
+        "operationId": "createDialogue",
         "summary": "Read a dialogue, every turn in its own voice",
         "requestBody": {
           "required": true,
@@ -486,6 +494,7 @@
     },
     "/v1/jobs/": {
       "get": {
+        "operationId": "listJobs",
         "summary": "List the queued work",
         "responses": {
           "200": {
@@ -510,6 +519,7 @@
     },
     "/v1/jobs/{job_id}": {
       "get": {
+        "operationId": "getJob",
         "summary": "One job",
         "parameters": [
           {
@@ -534,6 +544,7 @@
     },
     "/v1/jobs/{job_id}/cancel": {
       "post": {
+        "operationId": "cancelJob",
         "summary": "Stop a job that has not finished",
         "parameters": [
           {
@@ -550,6 +561,7 @@
     },
     "/dub/{dubbing_id}": {
       "get": {
+        "operationId": "getDubbing",
         "summary": "One dubbing run, its lines and their quality",
         "parameters": [
           {

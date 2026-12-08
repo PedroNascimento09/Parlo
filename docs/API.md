@@ -8,6 +8,10 @@ python examples/openai_client.py --port 8787 --token <the token parlo serve prin
 
 The client prints one line per endpoint: `models`, `transcribe`, `translate`, `speech` and `refused`.
 
+A TypeScript client generated from `docs/openapi.json` lives in
+`sdk/typescript/parlo.ts`. `py -3 tools/openapi_sdk.py --check` fails when the
+client and the spec drift apart.
+
 ## GET /v1/models
 
 ```bash
