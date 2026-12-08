@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The project is AGPL-3.0-only. `LICENSE` carries the official text unmodified, every
+  Rust and Python file starts with `SPDX-License-Identifier: AGPL-3.0-only`, and the
+  installer, the winget manifest, the AUR recipe, the Homebrew formula and the
+  citation name the same licence. A modified Parlo offered as a network service now
+  has to offer its source to the people using that service. Earlier releases keep the
+  text they were published with, and model weights keep their own terms.
+
+### Changed
+
 - The app wears a neutral interface with one accent. The system font stack replaces every serif page heading (serif survives only in the Home greeting and empty-state headlines), the six pastel illustration colours are gone with their drawings and their route, and the warm off-white canvas, hairline dividers and 8px controls carry every page. The accent is now a single signal orange used for the brand dot and live states, never for a primary button; a primary action is ink on ink.
 - One sidebar instead of two. The brand, the menu search and the section list live in the rail, and a section that has pages under it grows one quieter contextual column beside it; before, both columns were painted on top of each other and the Settings title collided with the page under it.
 - Home is a feed, not a brochure. The greeting in serif, one line under it, four compact entry tiles, the recent dictations as rows with a Library link, and the readiness column with the microphone check; the illustrated "what would you like to do" cards, the "Explore Parlo" pill row and the second copy of the privacy promise are gone.
