@@ -358,7 +358,18 @@ fn router_source() -> String {
         .collect();
     files.sort();
     for file in files {
-        source.push_str(&std::fs::read_to_string(file).unwrap());
+        if file.is_dir() {
+            let mut inner: Vec<_> = std::fs::read_dir(file)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .collect();
+            inner.sort();
+            for nested in inner {
+                source.push_str(&std::fs::read_to_string(nested).unwrap());
+            }
+        } else {
+            source.push_str(&std::fs::read_to_string(file).unwrap());
+        }
     }
     source
 }
