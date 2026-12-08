@@ -38,6 +38,7 @@
       "<span>Drop video or audio files, or choose some</span>" +
       '<span class="dim" style="font-size:var(--t-caption)">mp4, mkv, mov, wav, mp3, m4a · several at once is fine</span></div>' +
       '<label class="switch"><input type="checkbox" id="dub-keep" checked /><span class="switch-track"></span>Keep the background sound</label>' +
+      '<label class="switch"><input type="checkbox" id="dub-clean" /><span class="switch-track"></span>Clean the voice before reading it</label>' +
       '<div id="dub-status" hidden></div>' +
       '<div class="row-gap"><button class="btn btn-sm" data-act="dub-import">Import subtitles (.srt or .vtt)</button></div>' +
       '<p class="field-hint">Parlo transcribes, translates and records the new voice locally. The installed voices for the pair are chosen for you.</p></div>' +
@@ -104,6 +105,7 @@
     var from = (document.getElementById("dub-from") || {}).value || "en";
     var to = (document.getElementById("dub-to") || {}).value || "pt";
     var keep = document.getElementById("dub-keep");
+    var clean = document.getElementById("dub-clean");
     state.dubQueue = state.dubQueue || [];
     Array.prototype.forEach.call(files, function (file) {
       state.dubQueue.push({
@@ -113,6 +115,7 @@
         from: from,
         to: to,
         keep: !!(keep && keep.checked),
+        clean: !!(clean && clean.checked),
         status: "waiting",
         project: "",
         error: ""
@@ -136,6 +139,7 @@
     pageDubbing();
     var headers = { "x-parlo-from": from, "x-parlo-to": to, "x-parlo-timing": "natural" };
     if (next.keep) headers["x-parlo-background"] = "1";
+    if (next.clean) headers["x-parlo-clean-voice"] = "1";
     try {
       var job = await api("/dub", { method: "POST", body: next.file, filename: next.name, headers: headers });
       state.dubLatest = job;

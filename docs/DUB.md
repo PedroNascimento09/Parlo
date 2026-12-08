@@ -25,6 +25,7 @@ On Windows use `.venv/Scripts/python`. The other direction is `--to pt --from en
 | `--out` | the input name with the target language appended | Where the dubbed file goes |
 | `--srt` | the output name with `.srt` | Where the subtitles go |
 | `--keep-background` | off | Keep the original music and effects. A stem separator removes the original voice when it is installed; without one the stereo centre is cut, and ducking is the last fallback |
+| `--clean-voice` | off | Run DeepFilterNet over the source before it is recognised, so noise and music do not reach the recogniser. The written stems keep the audio as recorded |
 | `--json` | off | Write every line with its times, source text and translation |
 
 The input can be a video (`mp4`, `mkv`, `mov`, `webm`, `avi`, `m4v`) or an audio file. A file without a video stream produces audio only. The link box in the app accepts a public video page and downloads it with yt-dlp; a direct media link skips that step. Private, age-gated and members-only videos are refused, and Parlo does not read cookies.
@@ -51,6 +52,8 @@ Watched folders sit above the queue. Point one at a folder, choose the source an
 The recognition backend is the same one the live path uses: Parakeet by default, Whisper with `PARLO_CASCADE_STT=whisper` and `PARLO_CASCADE_MODEL`. See [../engines/cascade/README.md](../engines/cascade/README.md).
 
 Optional: a stem separator for `--keep-background`. `pip install demucs` in the same environment adds `htdemucs`, a 4-stem model, and the next dub uses it; without it the dub still finishes. The first separation downloads 83.9 MB of weights into the Hugging Face cache. The code is MIT, but the maintainer states the weights are not covered by that licence and are provided for scientific purposes only, so Parlo ships neither the code nor the weights and never fetches them on its own.
+
+Optional: a voice cleaner for `--clean-voice`. `pip install deepfilternet` puts `deepFilter` beside the Python that runs the cascade, and the first clean render fetches the DeepFilterNet3 weights. Without it the flag reports that the voice was read as recorded and the render carries on. The cleaner is for reading the voice, not for keeping the music: on one mixed file it kept the speech band within 5% and cut the tone-to-speech ratio from 0.1264 to 0.0749, while Demucs cut the tone harder and took half of the speech band with it ([eval/runs/2026-12-08-deepfilter.json](eval/runs/2026-12-08-deepfilter.json)).
 
 ## How it works
 

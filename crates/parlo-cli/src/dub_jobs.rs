@@ -35,6 +35,8 @@ pub struct Job {
     pub fastest: f64,
     pub slowest: f64,
     pub keep_background: bool,
+    #[serde(default)]
+    pub clean_voice: bool,
     /// How far the background drops under a line. A run saved before this
     /// existed reads as `None`, which is the old fixed floor.
     #[serde(default)]
@@ -179,6 +181,7 @@ mod tests {
             fastest: 1.25,
             slowest: 0.9,
             keep_background: false,
+            clean_voice: false,
             duck_floor: Some(0.2),
             separation: "off".to_string(),
             separation_note: None,

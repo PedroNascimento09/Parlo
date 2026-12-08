@@ -476,6 +476,7 @@ fn a_line_with_three_readings(directory: &std::path::Path) -> crate::serve::dub_
         slowest: 0.9,
         project_id: None,
         keep_background: true,
+        clean_voice: false,
         duck_floor: Some(0.2),
         separation: "off".to_string(),
         separation_note: None,

@@ -69,6 +69,14 @@ The dataset decides more than the model does. Piper's voice cards name a dataset
 
 Parlo does not ship the separator, does not list it in [`catalog/models.json`](../catalog/models.json) and never fetches it. The user installs `demucs` in the cascade environment, and the 83.9 MB of weights arrive on the first `--keep-background` render into the Hugging Face cache. The separator is never a default: a machine without it dubs exactly as before, with the centre cut or with ducking.
 
+## The optional voice cleaner
+
+| Artefact | Kind | Licence | State | Attribution |
+|---|---|---|---|---|
+| DeepFilterNet3 | voice enhancement | Code and, as its README states, the model weights are MIT OR Apache-2.0; the `models/` folder carries no separate licence file | Verified, commercial use allowed by the stated terms | Not redistributed: the user installs `deepfilternet` and it fetches its own weights |
+
+The cleaner is never a default. `parlo dub --clean-voice` and the app switch it on for one render, the clean copy is used to read the voice, and the written stems keep the audio as recorded. Measured on one mixed file against Demucs: [eval/runs/2026-12-08-deepfilter.json](eval/runs/2026-12-08-deepfilter.json).
+
 ## Rules the code follows
 
 1. No weights, voices or language packages are inside a release archive.

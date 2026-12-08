@@ -2,23 +2,16 @@
 
 What the plan still asks for, why it is not done, and what would unblock it.
 
-## Word timestamps from a transcript
+## Word timestamps for the Rust engine build
 
-`parlo transcribe` answers one string per segment. Both recognisers behind it
-(`parakeet` through sherpa-onnx, `whisper` through faster-whisper) are asked for
-text only, and the engine interface returns `str`. Word timings need a
-recogniser that returns tokens with their start and end, a change in the engine
-protocol and in the answer of the API, and a measured run per installed model
-before any number is written down. Until that exists, transcripts carry no
-per-word times.
-
-## Voice isolation with DeepFilterNet
-
-`--keep-background` removes the original voice with Demucs when it is installed,
-and says so when it is not. DeepFilterNet would isolate the voice instead of the
-music, but its weights are not on this machine, so nothing about its quality,
-speed or licence could be measured here. The model would have to be installed
-first, and then compared against Demucs on the same file.
+The Python cascade adapter used by this build answers `verbose_json` with the
+start and end of every word, measured in
+[eval/runs/2026-12-08-word-times.json](eval/runs/2026-12-08-word-times.json).
+The separate `parlo-engine-rs` crate is excluded from this workspace and does
+not build on this machine: `ct2rs` fails in CMake under MinGW before any of our
+code compiles, so its `dictate` still answers text only and the client falls
+back to an empty word list. It needs a machine where that crate builds before
+the same tokens are exposed there.
 
 ## Code signing
 

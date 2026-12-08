@@ -257,6 +257,7 @@ fn dub_command(args: &[String]) -> Result<(), String> {
     let mut out = None;
     let mut srt = None;
     let mut keep_background = false;
+    let mut clean_voice = false;
     let mut duck_floor: Option<f64> = None;
     let mut source = None;
     let mut index = 0;
@@ -281,6 +282,10 @@ fn dub_command(args: &[String]) -> Result<(), String> {
                 keep_background = true;
                 continue;
             }
+            "--clean-voice" => {
+                clean_voice = true;
+                continue;
+            }
             "--duck-floor" => {
                 let value = args
                     .get(index)
@@ -303,7 +308,7 @@ fn dub_command(args: &[String]) -> Result<(), String> {
 
     let source = source.ok_or(
         "usage: parlo dub <video|audio> [--from pt] [--to en] [--out PATH] [--srt PATH] \
-         [--keep-background] [--duck-floor 0.35]",
+         [--keep-background] [--clean-voice] [--duck-floor 0.35]",
     )?;
     let (from, to) = (from.to_ascii_lowercase(), to.to_ascii_lowercase());
     set_direction(&from, &to)?;
@@ -323,6 +328,7 @@ fn dub_command(args: &[String]) -> Result<(), String> {
         retry: None,
         skip: None,
         keep_background,
+        clean_voice,
         duck_floor,
         timing: "natural",
         fastest: 1.25,

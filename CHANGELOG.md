@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `parlo dub --clean-voice`, and a switch on the dubbing page, run DeepFilterNet
+  over the source before it is recognised, so noise and music do not reach the
+  recogniser. The written stems keep the audio as recorded, and a machine without
+  the cleaner reads the voice as it always did. Measured against Demucs on one
+  mixed file in `docs/eval/runs/2026-12-08-deepfilter.json`.
 - `POST /v1/audio/transcriptions` with `response_format=verbose_json` answers the
   start and end of every word, taken from the recogniser's own token times; the
   measured run is in `docs/eval/runs/2026-12-08-word-times.json`.

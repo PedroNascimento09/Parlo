@@ -1,0 +1,24 @@
+{
+  "what": "DeepFilterNet3 and Demucs on the same mixed recording, tone against speech and what each keeps",
+  "when": "2026-12-08",
+  "input": "two-short.wav (16 kHz mono, 6.6 s, 2.4 s of Portuguese speech) mixed with a 220 Hz tone at a quarter of its level",
+  "tools": "DeepFilterNet 0.5.6 (DeepFilterNet3 weights, 48 kHz model, CPU), Demucs 4.0.1 (htdemucs, two stems, CPU), ffmpeg 7",
+  "conditions": {
+    "deepfilter": "deepFilter mixed.wav -o dfout, 0.39 s for 6.6 s of audio, real time factor 0.059",
+    "demucs": "python -m demucs --two-stems vocals -n htdemucs, one run on the same file"
+  },
+  "band_energy": {
+    "mixed": {"rms": 0.081, "tone_220_228_hz": 2881964.45, "speech_300_3400_hz": 22805996.4, "tone_over_speech": 0.1264},
+    "deepfilter": {"rms": 0.0777, "tone_220_228_hz": 1618392.54, "speech_300_3400_hz": 21609246.19, "tone_over_speech": 0.0749},
+    "demucs": {"rms": 0.055, "tone_220_228_hz": 131034.63, "speech_300_3400_hz": 11432235.0, "tone_over_speech": 0.0115},
+    "untouched": {"rms": 0.0783, "tone_220_228_hz": 423451.54, "speech_300_3400_hz": 22805952.17, "tone_over_speech": 0.0186}
+  },
+  "transcript": {
+    "mixed": "Bom dia, o comboio parte às 7 da manhã.",
+    "deepfilter": "Eu levo os bilhetes e o mapa da cidade.",
+    "demucs": "Eu levo os bilhetes e o mapa da cidade."
+  },
+  "reading": "Demucs removes the tone harder and takes half of the speech band with it; DeepFilterNet keeps the speech band within 5% of the mixed file and lowers the tone-to-speech ratio from 0.1264 to 0.0749. Both leave a transcript parakeet reads correctly, so the choice is about how much of the voice survives: DeepFilterNet for reading the voice, Demucs for keeping the music under a dub.",
+  "command": "parlo dub mixed.wav --from pt --to en --out clean.en.wav --clean-voice printed 'voice  DeepFilterNet3 cleaned the voice before it was read.' and wrote 2 lines",
+  "ui_job": "e30ecf073e11a5a6ce111884f324f26827823fd61c388757: dropped on #/dubbing with the Clean the voice switch on, the server printed the same line and wrote mixed.en.wav with 2 lines"
+}

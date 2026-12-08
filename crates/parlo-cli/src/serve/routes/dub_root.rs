@@ -248,6 +248,7 @@ fn handle_root(
     let report = directory.join(format!("{id}-report.json"));
     let work = directory.join("work");
     let keep_background = header(headers, "x-parlo-background").is_some();
+    let clean_voice = header(headers, "x-parlo-clean-voice").is_some();
     let mut job = dub_jobs::Job {
         id: id.clone(),
         project_id: project_id.clone(),
@@ -278,6 +279,7 @@ fn handle_root(
         fastest,
         slowest,
         keep_background,
+        clean_voice,
         duck_floor,
         separation: "off".to_string(),
         separation_note: None,
@@ -312,6 +314,7 @@ fn handle_root(
         retry: None,
         skip: None,
         keep_background,
+        clean_voice,
         duck_floor,
         timing: &timing,
         fastest,
@@ -377,6 +380,7 @@ fn handle_root(
                 slowest,
                 project_id,
                 keep_background,
+                clean_voice,
                 duck_floor,
                 separation: result.separation.clone(),
                 separation_note: result.separation_note.clone(),

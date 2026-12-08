@@ -484,6 +484,7 @@ fn render(batch: &Batch, index: usize) -> Result<Rendered, String> {
         retry: None,
         skip: None,
         keep_background: batch.keep_background,
+        clean_voice: false,
         duck_floor: None,
         timing: &batch.timing,
         fastest: batch.fastest,

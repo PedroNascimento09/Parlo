@@ -36,6 +36,7 @@ pub(super) struct DubFile {
     pub(super) slowest: f64,
     pub(super) project_id: Option<String>,
     pub(super) keep_background: bool,
+    pub(super) clean_voice: bool,
     pub(super) duck_floor: Option<f64>,
     pub(super) separation: String,
     pub(super) separation_note: Option<String>,

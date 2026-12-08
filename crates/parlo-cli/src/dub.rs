@@ -102,6 +102,7 @@ pub struct Request<'a> {
     pub retry: Option<String>,
     pub skip: Option<String>,
     pub keep_background: bool,
+    pub clean_voice: bool,
     pub duck_floor: Option<f64>,
     pub timing: &'a str,
     pub fastest: f64,
@@ -425,6 +426,9 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     }
     if request.keep_background {
         command.arg("--keep-background");
+    }
+    if request.clean_voice {
+        command.arg("--clean-voice");
     }
     if let Some(floor) = request.duck_floor {
         command.arg("--duck-floor").arg(floor_argument(floor)?);
