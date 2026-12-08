@@ -32,13 +32,22 @@
     });
     audio.addEventListener("ended", function () {
       if (player.audio !== audio) return;
-      if (player.button) player.button.innerHTML = icon("play", 16);
+      if (player.button) {
+        player.button.innerHTML = icon("play", 16);
+        player.button.setAttribute("aria-label", "Play");
+      }
       if (player.bar) player.bar.style.width = "0%";
       if (player.onEnd) player.onEnd();
     });
-    if (player.button) player.button.innerHTML = icon("pause", 16);
+    if (player.button) {
+      player.button.innerHTML = icon("pause", 16);
+      player.button.setAttribute("aria-label", "Pause");
+    }
     await audio.play().catch(function () {
-      if (player.button) player.button.innerHTML = icon("play", 16);
+      if (player.button) {
+        player.button.innerHTML = icon("play", 16);
+        player.button.setAttribute("aria-label", "Play");
+      }
       toast("The sound could not play.", "warn");
     });
   }

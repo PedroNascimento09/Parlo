@@ -122,15 +122,19 @@
     var url = URL.createObjectURL(blob);
     var peaks = seedPeaks(downloadName || String(seconds || 1), 120);
     container.innerHTML =
-      '<div class="panel studio-player" style="flex-direction:row;align-items:center;gap:var(--s-3)">' +
+      '<div class="panel studio-player" id="player-shell" tabindex="0" role="group" aria-label="Audio player" style="flex-direction:row;align-items:center;gap:var(--s-3)">' +
       '<button class="icon-button" id="player-toggle" aria-label="Play">' + icon("play", 16) + "</button>" +
       '<canvas class="wave-canvas" id="player-wave" style="flex:1;block-size:32px;cursor:pointer"></canvas>' +
       '<span class="mono dim" id="player-clock" style="min-inline-size:44px;text-align:end">' + esc(fmtDuration(seconds)) + "</span>" +
+      '<button class="btn btn-sm" id="player-speed" aria-label="Playback speed">1×</button>' +
       (downloadName ? '<a class="btn btn-sm" href="' + url + '" download="' + esc(downloadName) + '">' + icon("download", 14) + "WAV</a>" : "") +
       "</div>";
+    var shell = document.getElementById("player-shell");
     var canvas = document.getElementById("player-wave");
     var toggle = document.getElementById("player-toggle");
     var clock = document.getElementById("player-clock");
+    var speed = document.getElementById("player-speed");
+    var rates = [1, 1.25, 1.5, 0.75];
     drawStaticWave(canvas, 0, peaks);
     var view = {
       button: toggle,
@@ -138,15 +142,36 @@
       onTime: function (t, d) { drawStaticWave(canvas, t / (d || 1), peaks); },
       onEnd: function () { drawStaticWave(canvas, 0, peaks); }
     };
-    toggle.addEventListener("click", function () {
+    var togglePlay = function () {
       if (player.audio && !player.audio.paused) {
         player.audio.pause();
         toggle.innerHTML = icon("play", 16);
+        toggle.setAttribute("aria-label", "Play");
       } else if (player.audio && player.audio.paused) {
         player.audio.play();
         toggle.innerHTML = icon("pause", 16);
+        toggle.setAttribute("aria-label", "Pause");
       } else {
         playBlob(blob, view);
+      }
+    };
+    toggle.addEventListener("click", togglePlay);
+    speed.addEventListener("click", function () {
+      var now = rates[(rates.indexOf(Number(speed.textContent.replace("×", ""))) + 1) % rates.length];
+      speed.textContent = now + "×";
+      speed.setAttribute("aria-label", "Playback speed, " + now + " times");
+      if (player.audio) player.audio.playbackRate = now;
+    });
+    shell.addEventListener("keydown", function (event) {
+      if (event.target !== shell) return;
+      if (event.key === " ") {
+        event.preventDefault();
+        togglePlay();
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        if (!player.audio || !player.audio.duration) return;
+        event.preventDefault();
+        var step = event.key === "ArrowLeft" ? -5 : 5;
+        player.audio.currentTime = Math.max(0, Math.min(player.audio.duration, player.audio.currentTime + step));
       }
     });
     canvas.addEventListener("click", function (event) {
