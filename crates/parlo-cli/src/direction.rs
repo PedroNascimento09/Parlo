@@ -335,11 +335,41 @@ mod tests {
     #[test]
     fn every_word_the_page_offers_has_a_plan() {
         let axes: [(fn(&str) -> Direction, &[&str]); 5] = [
-            (|word| Direction { tone: Some(word.into()), ..Direction::default() }, TONES),
-            (|word| Direction { pacing: Some(word.into()), ..Direction::default() }, PACINGS),
-            (|word| Direction { emotion: Some(word.into()), ..Direction::default() }, EMOTIONS),
-            (|word| Direction { character: Some(word.into()), ..Direction::default() }, CHARACTERS),
-            (|word| Direction { context: Some(word.into()), ..Direction::default() }, CONTEXTS),
+            (
+                |word| Direction {
+                    tone: Some(word.into()),
+                    ..Direction::default()
+                },
+                TONES,
+            ),
+            (
+                |word| Direction {
+                    pacing: Some(word.into()),
+                    ..Direction::default()
+                },
+                PACINGS,
+            ),
+            (
+                |word| Direction {
+                    emotion: Some(word.into()),
+                    ..Direction::default()
+                },
+                EMOTIONS,
+            ),
+            (
+                |word| Direction {
+                    character: Some(word.into()),
+                    ..Direction::default()
+                },
+                CHARACTERS,
+            ),
+            (
+                |word| Direction {
+                    context: Some(word.into()),
+                    ..Direction::default()
+                },
+                CONTEXTS,
+            ),
         ];
         for (direction, words) in axes {
             for word in words {
