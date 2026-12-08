@@ -7,6 +7,7 @@ import json
 import math
 import os
 import platform
+import re
 import subprocess
 import sys
 import threading
@@ -139,10 +140,25 @@ def percentile(values: list, fraction: float) -> float:
     return ordered[rank - 1]
 
 
-def measure(engine: Engine, text: str, voice: str, runs: int, warmup: int) -> list:
+def sentences(text: str) -> list:
+    return [part for part in re.split(r"(?<=[.!?])\s+", text.strip()) if part]
+
+
+def measure(
+    engine: Engine, text: str, voice: str, runs: int, warmup: int, split: bool = False
+) -> list:
+    parts = sentences(text) if split else [text]
     readings = []
+    request = 0
     for index in range(warmup + runs):
-        elapsed, rate, audio = engine.speak(index + 1, text, voice, None)
+        first = None
+        rate = 0
+        audio = b""
+        for part in parts:
+            request += 1
+            elapsed, rate, audio = engine.speak(request, part, voice, None)
+            if first is None:
+                first = elapsed
         if index < warmup:
             continue
         if rate <= 0:
@@ -150,11 +166,11 @@ def measure(engine: Engine, text: str, voice: str, runs: int, warmup: int) -> li
         audio_ms = len(audio) / 2 / rate * 1000
         readings.append(
             {
-                "first_audio_ms": round(elapsed, 1),
+                "first_audio_ms": round(first, 1),
                 "audio_ms": round(audio_ms, 1),
                 "sample_rate": rate,
                 "bytes": len(audio),
-                "realtime_factor": round(elapsed / audio_ms, 4),
+                "realtime_factor": round(first / audio_ms, 4),
             }
         )
     return readings
@@ -178,7 +194,9 @@ def build(args) -> dict:
     spec = voice_spec(args.voice, args.file, args.language, args.speaker)
     engine = start(engine_dir, args.python, models_dir, spec, args.timeout)
     try:
-        readings = measure(engine, args.text, args.voice, args.runs, args.warmup)
+        readings = measure(
+            engine, args.text, args.voice, args.runs, args.warmup, args.split
+        )
         engine_name = engine.hello.get("engine")
     finally:
         engine.close()
@@ -190,6 +208,7 @@ def build(args) -> dict:
         "language": args.language,
         "text": args.text,
         "warmup": args.warmup,
+        "split": args.split,
         "readings": readings,
         "summary": summarise(readings),
         "hardware": platform.platform(),
@@ -212,6 +231,11 @@ def parse(argv: list) -> argparse.Namespace:
     parser.add_argument("--warmup", type=int, default=1)
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
     parser.add_argument("--python", default=sys.executable)
+    parser.add_argument(
+        "--split",
+        action="store_true",
+        help="send one request per sentence, the way the streaming client does",
+    )
     parser.add_argument("--out", default="", help="write the reading as JSON to this path")
     args = parser.parse_args(argv)
     if args.runs < 1:

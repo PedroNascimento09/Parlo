@@ -1,0 +1,57 @@
+{
+  "engine": "piper",
+  "engine_dir": "C:\\Users\\pedro\\Desktop\\Parlo\\engines\\tts-piper",
+  "voice": "voice-pt",
+  "file": "pt_PT-tug\u00e3o-medium.onnx",
+  "language": "pt",
+  "text": "O comboio para Lisboa parte da plataforma tr\u00eas \u00e0s oito e meia da manh\u00e3. A viagem demora cerca de tr\u00eas horas. Chegamos antes do meio-dia.",
+  "warmup": 1,
+  "split": false,
+  "readings": [
+    {
+      "first_audio_ms": 546.1,
+      "audio_ms": 6606.1,
+      "sample_rate": 22050,
+      "bytes": 291328,
+      "realtime_factor": 0.0827
+    },
+    {
+      "first_audio_ms": 542.4,
+      "audio_ms": 6757.0,
+      "sample_rate": 22050,
+      "bytes": 297984,
+      "realtime_factor": 0.0803
+    },
+    {
+      "first_audio_ms": 503.5,
+      "audio_ms": 6838.3,
+      "sample_rate": 22050,
+      "bytes": 301568,
+      "realtime_factor": 0.0736
+    },
+    {
+      "first_audio_ms": 519.8,
+      "audio_ms": 6745.4,
+      "sample_rate": 22050,
+      "bytes": 297472,
+      "realtime_factor": 0.0771
+    },
+    {
+      "first_audio_ms": 621.2,
+      "audio_ms": 6733.8,
+      "sample_rate": 22050,
+      "bytes": 296960,
+      "realtime_factor": 0.0922
+    }
+  ],
+  "summary": {
+    "runs": 5,
+    "mean_ms": 546.6,
+    "p50_ms": 542.4,
+    "p95_ms": 621.2,
+    "min_ms": 503.5,
+    "max_ms": 621.2
+  },
+  "hardware": "Windows-11-10.0.26300-SP0",
+  "measured_at": "2026-12-08T12:52:14+00:00"
+}

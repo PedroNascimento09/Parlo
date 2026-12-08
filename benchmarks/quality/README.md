@@ -47,7 +47,18 @@ Windows 11, 12 core CPU, no GPU, one warm-up run excluded, five readings each, 8
 | Piper, `pt_PT-tugão-medium` | 171.4 ms | 175.3 ms | 3.25 to 3.40 s | 0.05 |
 | Kokoro 82M, `af_heart` | 1762.6 ms | 1772.3 ms | 3.61 s | 0.48 |
 
-The gap is the engine, not the machine. Piper returns a whole sentence in about a twentieth of the audio it made; Kokoro takes about half of it. A first audio of 1.7 s is longer than a conversation can hide, which is why the fast path in the app is Piper and why a streaming synthesiser matters more here than a faster processor.
+The gap is the engine, not the machine. Piper returns a whole sentence in about a twentieth of the audio it made; Kokoro takes about half of it.
+
+The same three-sentence paragraph, asked for as one block and as one request per sentence, which is what a streaming client does:
+
+| Voice | One block | One sentence at a time | Sooner |
+|---|---|---|---|
+| Piper, `pt_PT-tugão-medium` | 542.4 ms | 411.4 ms | 24 % |
+| Kokoro 82M, `af_heart` | 4710.4 ms | 1794.0 ms | 62 % |
+
+A block makes the engine read every sentence before the first one is heard, so the wait grows with the length of the text. The streaming path asks for the first sentence alone, and the wait stops depending on how much follows. `--split` reproduces it.
+
+A process that has just started pays the model load inside the first request: 5.97 s for Piper and 4.38 s for Kokoro here, measured with `--warmup 0`. That is the first read aloud after the app opens, and it is not fixed by any of the numbers above.
 
 Raw readings: `docs/benchmarks/ttfb-piper-pt.json` and `docs/benchmarks/ttfb-kokoro-en.json`.
 

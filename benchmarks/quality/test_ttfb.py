@@ -106,6 +106,16 @@ class TtfbTest(unittest.TestCase):
             self.start(WRONG_PROTOCOL)
         self.assertIn("protocol", str(caught.exception))
 
+    def test_a_split_reading_sends_one_request_per_sentence(self):
+        self.assertEqual(ttfb.sentences("One. Two! Three?"), ["One.", "Two!", "Three?"])
+        engine = self.start()
+        try:
+            readings = ttfb.measure(engine, "One. Two.", "voice-test", 1, 0, split=True)
+        finally:
+            engine.close()
+        self.assertEqual(len(readings), 1)
+        self.assertEqual(readings[0]["audio_ms"], 100.0)
+
     def test_percentile_uses_the_nearest_rank(self):
         self.assertEqual(ttfb.percentile([4, 1, 3, 2], 0.5), 2)
         self.assertEqual(ttfb.percentile([4, 1, 3, 2], 0.95), 4)
