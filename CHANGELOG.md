@@ -21,6 +21,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The window wears paper and ink: the rail keeps its labels, the home page opens
+  on six creation tiles, the shortcut and the setup steps sit beside the recent
+  lines, and a bottom bar carries five destinations on a phone. Colour stayed in
+  the icons and the voice marks, so the interface itself has no gradients, no
+  glass and no drawn ornament left.
 - The server starts loading the speech voice before it builds the rest of the
   session, so readiness is the load and not the load plus the setup: 6.9 to 8.8 s
   instead of 8.1 to 9.7 s on the reference machine. The load itself is 5.1 s of
