@@ -19,6 +19,7 @@ export const jsParts = [
   "library",
   "speak",
   "read",
+  "dialogue",
   "transcribe",
   "voices",
   "voice-cards",

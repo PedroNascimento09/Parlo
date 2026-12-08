@@ -46,6 +46,7 @@
     { id: "transcribe", label: "Transcribe", icon: "audio-file", href: "#/transcribe", group: "Tools", tint: "m" },
     { id: "translate", label: "Translate", icon: "globe", href: "#/translate", group: "Tools", tint: "s" },
     { id: "dubbing", label: "Dubbing", icon: "film", href: "#/dubbing", group: "Tools", tint: "c" },
+    { id: "dialogue", label: "Dialogue", icon: "people", href: "#/dialogue", group: "Tools", tint: "r" },
     { id: "audiobooks", label: "Audiobooks", icon: "book", href: "#/audiobooks", group: "Tools", tint: "a" },
     { id: "activity", label: "Activity", icon: "clock", href: "#/activity", group: "", tint: "m" },
     { id: "models", label: "Models", icon: "box", href: "#/models", group: "", tint: "s" },
