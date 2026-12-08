@@ -33,6 +33,12 @@ Portuguese names for the new tags and one example that shows them.
 
 ### Changed
 
+- The Dubbing page sets a card beside the form that says what the new file
+  carries, names the installed voices for the target language, keeps the chosen
+  pair while files queue, and counts the projects, the dubbed lines and the
+  languages. The Audiobooks page puts the file import beside the new book,
+  counts the books, chapters, lines and lines read, and shows each book as a
+  shelf card with its initials, author and chapter count.
 - The mode sheet names its four modes in English — Light, Balanced, Rich and
   Complete — and lists only the models that the chosen mode carries, with the
   real name of each and whether it is ready, instead of six rows that said a

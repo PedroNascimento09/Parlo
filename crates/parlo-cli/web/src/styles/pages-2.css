@@ -53,6 +53,26 @@
 .meeting-point {display: flex; flex-direction: column; gap: 5px; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
 .meeting-point strong {font-size: var(--t-body-2); font-weight: 600;}
 .meeting-point span {color: var(--ink-2); font-size: var(--t-small); line-height: 1.55;}
+.dub-hero, .book-hero {display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--s-3); align-items: start; margin-bottom: var(--s-5);}
+.dub-form, .dub-side {gap: var(--s-3);}
+.book-aside {display: grid; gap: var(--s-3); align-content: start;}
+.dub-points {display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none;}
+.dub-points li {display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: var(--s-2); align-items: start; color: var(--ink-2); font-size: var(--t-small); line-height: 1.5;}
+.dub-points li > svg {margin-block-start: 1px; color: var(--ink-3);}
+.dub-voices {font-size: var(--t-body-2); font-weight: 550;}
+.stat-strip {display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: var(--s-2); margin-bottom: var(--s-5);}
+.stat-tile {display: grid; gap: 2px; padding: 10px var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
+.stat-tile strong {font-family: var(--font-display); font-size: var(--t-h2); font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.stat-tile span {font-size: var(--t-caption); color: var(--ink-3);}
+.shelf {display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: var(--s-3);}
+.shelf-card {display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; transition: border-color var(--dur-fast) var(--ease-soft);}
+.shelf-card:hover {border-color: var(--line-2);}
+.shelf-cover {display: grid; place-items: center; block-size: 96px; border-block-end: 1px solid var(--line); background: var(--surface-2);}
+.shelf-cover strong {font-family: var(--font-display); font-size: 26px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-2);}
+.shelf-body {display: grid; gap: 3px; padding: var(--s-3) var(--s-4) var(--s-2);}
+.shelf-body h3 {font-size: var(--t-body-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.shelf-body p {font-size: var(--t-caption); color: var(--ink-3);}
+.shelf-actions {display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-block-start: auto; padding: var(--s-2) var(--s-4) var(--s-4);}
 .meeting-intro .chip-tag {margin-inline-start: auto; white-space: nowrap;}
 .meeting-ask-row {display: flex; gap: var(--s-2); margin-top: var(--s-2);}
 .meeting-ask-row .input {flex: 1 1 auto; min-inline-size: 0;}

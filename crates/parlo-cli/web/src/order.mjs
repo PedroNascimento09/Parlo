@@ -28,6 +28,7 @@ export const jsParts = [
   "activity",
   "actions",
   "dubbing",
+  "dubbing-project",
   "audiobooks",
   "story-page",
   "story-actions",
