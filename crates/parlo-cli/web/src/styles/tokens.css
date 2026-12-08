@@ -1,19 +1,19 @@
 :root {
-  --bg: #f7f5f0;
-  --rail: #f1eee7;
+  --bg: #fafafa;
+  --rail: #f4f4f2;
   --surface: #ffffff;
-  --surface-2: #fbf9f5;
-  --surface-3: #f1eee7;
-  --ink: #25241f;
-  --ink-2: #65615a;
+  --surface-2: #f7f7f5;
+  --surface-3: #eeeeec;
+  --ink: #1a1a18;
+  --ink-2: #55524c;
   --ink-3: #6e6a5f;
-  --line: #ebe8e1;
-  --line-2: #ddd8cc;
+  --line: #eceae4;
+  --line-2: #ddd9d0;
   --live: var(--listen);
   --warn: var(--ink);
   --danger: #b42318;
   --close: var(--ink);
-  --accent: #25241f;
+  --accent: #1a1a18;
   --listen: #1fb57f; --listen-soft: color-mix(in oklab, var(--listen) 10%, var(--bg));
   --speak: #c2603a; --speak-soft: color-mix(in oklab, var(--speak) 10%, var(--bg));
   --veil: color-mix(in srgb, #000000 4%, transparent);

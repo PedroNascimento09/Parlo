@@ -1,7 +1,7 @@
   var HOME_FEATURES = [
-    ["Read aloud", "Hear any text in a voice installed here.", "#/read", "#c98a6b", "read", "speaker"],
-    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "#9c84c8", "clone", "mic"],
-    ["Translate", "The same sentence, in another language.", "#/translate", "#8ca9d1", "translate", "globe"]
+    ["Read aloud", "Hear any text in a voice installed here.", "#/read", "#1a1a18", "read", "speaker"],
+    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "#7c5cd6", "clone", "mic"],
+    ["Translate", "The same sentence, in another language.", "#/translate", "#1a1a18", "translate", "globe"]
   ];
 
   var HOME_ACTIONS = [
@@ -12,12 +12,12 @@
   ];
 
   var HOME_TOOLS = [
-    ["Dubbing", "A video, spoken in your language.", "#/dubbing", "#83a78d", "film"],
-    ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "#c9a86a", "book"],
-    ["Dialogue", "Two voices, taking turns.", "#/dialogue", "#c08a9b", "swap"],
-    ["Meetings", "What was said in the room, written.", "#/meetings", "#8ca9d1", "people"],
-    ["Transcribe", "A recording, written down.", "#/transcribe", "#c98a6b", "edit"],
-    ["Library", "Everything you have made here.", "#/library", "#9c84c8", "stack"]
+    ["Dubbing", "A video, spoken in your language.", "#/dubbing", "#55524c", "film"],
+    ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "#55524c", "book"],
+    ["Dialogue", "Two voices, taking turns.", "#/dialogue", "#55524c", "swap"],
+    ["Meetings", "What was said in the room, written.", "#/meetings", "#55524c", "people"],
+    ["Transcribe", "A recording, written down.", "#/transcribe", "#55524c", "edit"],
+    ["Library", "Everything you have made here.", "#/library", "#55524c", "stack"]
   ];
 
   var FIGURES = {
