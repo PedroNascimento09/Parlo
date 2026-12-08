@@ -13,9 +13,10 @@
     ["Library", "Everything you have made here.", "#/library", "stack"]
   ];
 
-  var WAVE_WIDTH = 420;
   var WAVE_HEIGHT = 120;
-  var WAVE_POINTS = 260;
+  var WAVE_BARS = 54;
+  var WAVE_BAR = 4;
+  var WAVE_GAP = 3.2;
 
   function waveHeight(at) {
     var words = Math.pow(Math.abs(Math.sin(at * Math.PI * 2.7 + 0.55)), 0.62);
@@ -27,31 +28,38 @@
 
   function wave() {
     var middle = WAVE_HEIGHT / 2;
-    var top = [];
-    var bottom = [];
-    for (var index = 0; index <= WAVE_POINTS; index += 1) {
-      var at = index / WAVE_POINTS;
-      var reach = waveHeight(at) * middle * 0.88;
-      var x = at * WAVE_WIDTH;
-      top.push(x.toFixed(1) + " " + (middle - reach).toFixed(1));
-      bottom.push(x.toFixed(1) + " " + (middle + reach).toFixed(1));
+    var width = WAVE_BARS * (WAVE_BAR + WAVE_GAP) - WAVE_GAP;
+    var bars = "";
+    for (var index = 0; index < WAVE_BARS; index += 1) {
+      var at = (index + 0.5) / WAVE_BARS;
+      var jitter = 0.78 + 0.22 * Math.abs(Math.sin(index * 12.9898 + 4.1) * Math.sin(index * 4.7 + 1.3));
+      var reach = Math.max(4, Math.pow(waveHeight(at) * jitter, 1.12) * middle * 1.68);
+      bars +=
+        '<rect x="' +
+        (index * (WAVE_BAR + WAVE_GAP)).toFixed(1) +
+        '" y="' +
+        (middle - reach).toFixed(1) +
+        '" width="' +
+        WAVE_BAR +
+        '" height="' +
+        (reach * 2).toFixed(1) +
+        '" rx="' +
+        WAVE_BAR / 2 +
+        '"/>';
     }
     return (
       '<svg class="home-wave" viewBox="0 0 ' +
-      WAVE_WIDTH +
+      width +
       " " +
       WAVE_HEIGHT +
-      '" preserveAspectRatio="none" aria-hidden="true"><path d="M' +
-      top.join(" L") +
-      " L" +
-      bottom.reverse().join(" L") +
-      ' Z"/><line x1="0" y1="' +
-      middle +
-      '" x2="' +
-      WAVE_WIDTH +
-      '" y2="' +
-      middle +
-      '"/></svg>'
+      '" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>' +
+      '<linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#d8e7d1"/>' +
+      '<stop offset="0.55" stop-color="#bcd4b5"/>' +
+      '<stop offset="1" stop-color="#9dbc98"/>' +
+      "</linearGradient></defs>" +
+      bars +
+      "</svg>"
     );
   }
 
