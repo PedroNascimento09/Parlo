@@ -2,6 +2,21 @@
 
 Published numbers are the difference between a project people trust and a demo people stop believing. Parlo publishes what it measures and nothing else.
 
+## Speech latency, 8 December 2026
+
+On Windows 11 with 12 logical cores and no GPU in use, piper `pt_BR-faber-medium`, measured with curl against `parlo serve` and with the first request of the process excluded. The engine was already started; the model was not reloaded between runs. Full record in [eval/runs/2026-12-08-tts-latency.json](eval/runs/2026-12-08-tts-latency.json).
+
+| Request | Before | After |
+|---|---|---|
+| `POST /v1/text-to-speech/voice-br`, "Bom dia." | 1.329, 1.349, 1.489 s | 0.161, 0.166, 0.200 s |
+| `POST /v1/audio/speech`, "Bom dia, tudo bem?" | 1.347, 1.318 s | 0.213, 0.222 s |
+| First audio of a 190 character stream | 1.561 to 1.620 s | 0.079 to 0.174 s |
+| Whole 190 character stream | 1.561 to 1.621 s | 0.814 to 1.230 s |
+
+Before, every request paid about one second whatever the text: `release_for` asked the machine for its hardware to decide the engine memory budget, and that report cost 1.09 s on this machine (a `nvidia-smi` attempt, a `rocm-smi` attempt and the platform card query). The report now comes from a snapshot that is reused for 30 s. The first request of a process still costs 7.1 to 7.2 s because the piper voice is read from disk then; `PiperVoice.load` alone measured 5.65 s in Python.
+
+The stream changed with it: a whole paragraph was one piece, so the first audio arrived with the last, while now a stream asks for one sentence at a time. Concatenation of the pieces and the 120 ms gap inside one text are unchanged, so the audio of a stream and of a single request differ only at sentence boundaries.
+
 ## Recent recogniser-only check
 
 On Windows 11 with 12 logical CPUs, Parakeet int8 and four threads, the fixed 5.00 s Portuguese speech clip was decoded three times after one warm-up using `bench_dictate.py --runs 3 --threads 4 --clip speech --no-compare --json`. Cold model load took 4906.5 ms, the first write 523.4 ms, and the three later totals were 576.0, 530.5 and 556.0 ms (median 556.0 ms). This measures the recogniser script, not microphone capture, the app window or clipboard delivery. There was no same-session control, so it does not establish a speedup.

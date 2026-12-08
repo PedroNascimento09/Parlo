@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use std::path::Path;
 use std::process::Command;
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 use crate::registry::SynthSpec;
 
@@ -119,7 +121,32 @@ fn run(command: &str, args: &[&str]) -> Option<String> {
     Some(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
+const CACHE_SECONDS: u64 = 30;
+
+static CACHED: OnceLock<Mutex<Option<(Instant, Report)>>> = OnceLock::new();
+
+fn within_window(at: Instant, now: Instant) -> bool {
+    now.duration_since(at) < Duration::from_secs(CACHE_SECONDS)
+}
+
 pub fn detect() -> Report {
+    let cache = CACHED.get_or_init(|| Mutex::new(None));
+    let now = Instant::now();
+    if let Ok(guard) = cache.lock() {
+        if let Some((at, report)) = guard.as_ref() {
+            if within_window(*at, now) {
+                return report.clone();
+            }
+        }
+    }
+    let report = detect_now();
+    if let Ok(mut guard) = cache.lock() {
+        *guard = Some((now, report.clone()));
+    }
+    report
+}
+
+fn detect_now() -> Report {
     let mut accelerators = parse_nvidia(
         &run(
             "nvidia-smi",
@@ -657,6 +684,16 @@ mod tests {
         assert_eq!(device.family, Family::Cpu);
         assert!(device.reason.contains("cuda"), "{}", device.reason);
         assert!(device.reason.contains("has none"), "{}", device.reason);
+    }
+
+    #[test]
+    fn the_detection_is_reused_inside_its_window_and_redone_after_it() {
+        let at = Instant::now();
+        assert!(within_window(at, at + Duration::from_secs(1)));
+        assert!(!within_window(
+            at,
+            at + Duration::from_secs(CACHE_SECONDS + 1)
+        ));
     }
 
     #[test]

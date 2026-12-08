@@ -21,6 +21,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- Every speech request used to ask the machine for its hardware to decide the
+  engine memory budget, which cost 1.09 s on the reference machine however short
+  the text. The report is now reused for 30 s: a warm request answers in 0.16 s
+  instead of 1.3 s, measured in `docs/eval/runs/2026-12-08-tts-latency.json`.
 - The player changes speed (1x, 1.25x, 1.5x, 0.75x), takes Space and the arrow keys
   once it has focus, and keeps its button label honest when a clip ends. The command
   palette lists the last four places it opened.
