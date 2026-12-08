@@ -363,15 +363,19 @@
                   "text": { "type": "string" },
                   "model_id": { "type": "string" },
                   "output_format": { "type": "string" },
+                  "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
                   "voice_settings": {
                     "type": "object",
                     "properties": {
                       "speed": { "type": "number", "minimum": 0.5, "maximum": 2.0 },
                       "style_exaggeration": { "type": "number", "minimum": 0.0, "maximum": 2.0 },
+                      "style": { "type": "number", "minimum": 0.0, "maximum": 2.0 },
                       "stability": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
-                      "similarity": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+                      "similarity": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                      "similarity_boost": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+                      "use_speaker_boost": { "type": "boolean" }
                     },
-                    "description": "stability and similarity are accepted for client compatibility and do not change the audio, because no local engine here has a counterpart for them."
+                    "description": "speed and style reach the engine. stability, similarity and use_speaker_boost are accepted for client compatibility and do not change the audio, because no local engine here has a counterpart for them. seed is accepted in the 32 bit range and is not applied."
                   }
                 },
                 "required": ["text"]

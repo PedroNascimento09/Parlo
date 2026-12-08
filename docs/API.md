@@ -62,13 +62,15 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   http://127.0.0.1:8787/v1/audio/speech -o speech.wav
 ```
 
-It takes a voice the build offers, under its id, the stem of its file or the name the app shows, or a saved profile under `clone-<id>`, its id or its name. Kokoro 82M offers its whole catalogue that way: fifty four speakers over the eight languages it reads, so `af_bella`, `voice-kokoro-af-bella` and the name the app shows are one voice, and a speaker that does not exist is refused like any other name.
+It takes a voice the build offers, under its id, the stem of its file or the name the app shows, or a saved profile under `clone-<id>`, its id or its name. Kokoro 82M offers its whole catalogue that way: fifty four speakers over the eight languages it reads, so `af_bella`, `voice-kokoro-af-bella` and the name the app shows, `Parlo Bella`, are one voice, and a speaker that does not exist is refused like any other name. [VOICES.md](VOICES.md) is the table of Parlo names against the speakers inside each pack.
 
-The request carries `emotion` beside `voice`: an optional number from 0.0 to 2.0,
-sent only to an engine that declares it, which today is Chatterbox, and refused
-by name for any other engine instead of being ignored. Without a voice that names
-such an engine the route answers `400` with `param: "emotion"`, and so does a
-level outside the range.
+The request carries `emotion` beside `voice`: an optional number from 0.0 to 2.0.
+An engine that declares it, which today is Chatterbox, receives it as part of the
+request. Any other engine receives it as delivery: the client settles each part
+toward a louder level for a high number and a softer one for a low number, which
+is a change in level, not emotion in the model. Without a voice that names an
+engine the route answers `400` with `param: "emotion"`, and so does a level
+outside the range.
 
 `speed` is the pace, from 0.5 to 2.0: refused outside that range with `400` and
 `param: "speed"`, and like `emotion` it needs a voice this build offers, because
@@ -93,26 +95,78 @@ audio with a pause, so a chapter is read in one call. An `input` above the bound
 is a `400` naming `input`, and an `input` without `speed` reads at the
 pace the engine is set to rather than at a forced 1.0. A profile is read by the cloning engine that takes its language, from the reference kept on this machine, and a revoked profile is refused by name. The eleven voice names the OpenAI API defines (`alloy`, `ash`, `ballad`, `coral`, `echo`, `fable`, `onyx`, `nova`, `sage`, `shimmer`, `verse`) are accepted and mean the voice the app is set to, because none of them exists here. A name nothing answers to is refused with `400` and `param: "voice"`, naming what the app can speak. Without `voice`, the configured voice reads.
 
-## ElevenLabs shaped speech
+## Client shaped speech
 
 `GET /v1/voices` lists the voices this build offers as `voice_id` with
-`category: "premade"`, and `GET /v1/models` answers one `parlo_tts` model, so a
-client written for ElevenLabs can list before it speaks.
+`category: "premade"` and a `labels` block naming the engine, the language and
+whether the voice is installed. `?search=` filters that list by voice id, name
+or language, `GET /v1/voices/{voice_id}` answers one row, and
+`GET /v1/voices/{voice_id}/preview` answers a short sentence read in that
+voice as a wave, in the voice's own language. `GET /v1/models`
+answers one `parlo_tts` model, so a client written for another speech service
+can list before it speaks.
 
 `POST /v1/text-to-speech/{voice_id}` takes `{"text": "...", "output_format":
-"mp3_44100_128"}` and answers audio. `output_format` is the query parameter the
-ElevenLabs clients send, and it is also read from the body; the writers here are
+"mp3_44100_128"}` and answers audio. `output_format` is the query parameter such
+clients send, and it is also read from the body; the writers here are
 `mp3_44100_128`, `mp3_44100_192`, `wav_16000` and `pcm_16000`. `voice_settings.speed`
-is the pace, 0.5 to 2.0, and it is refused outside that range. A `voice_id` that
-names nothing here answers `400` with `detail.param: "voice_id"` and the list of
-voices, instead of reading in a different voice.
+is the pace, 0.5 to 2.0, and it is refused outside that range.
+`voice_settings.style_exaggeration`, or `voice_settings.style` under the name a
+client of another service sends, is the level of expression, 0.0 to 2.0, and
+only an engine that declares one takes it; the others refuse it by name.
+`voice_settings.stability`, `voice_settings.similarity` and
+`voice_settings.similarity_boost` are accepted in the range 0.0 to 1.0, and
+`voice_settings.use_speaker_boost` as a boolean, for client compatibility. They
+do not change the audio: no local engine here has a counterpart for them, and
+the docs say so instead of pretending. A top level `seed` is accepted as an
+integer from 0 to 4294967295 and is not applied, because the engines here do not
+sample from one; a value of the wrong type or outside the range answers `400`
+with `detail.param: "seed"`. A `voice_id` that names nothing here answers `400`
+with `detail.param: "voice_id"` and the list of voices, instead of reading in a
+different voice.
+
+Audio tags sit inside `text` in square brackets and direct the words that
+follow them: `[whispering]`, `[shouting]`, `[excited]`, `[sad]`, `[calm]`,
+`[angry]`, `[laughing]`, `[slow]`, `[fast]`, `[pause]` and `[sigh]`, in 17
+language groups: English, Portuguese, Spanish, French, German, Italian,
+Dutch, Swedish, Danish, Finnish, Polish, Czech, Turkish, Greek, Russian,
+Ukrainian, Romanian, Hungarian and Catalan (`[sussurrando]`, `[chuchotant]`,
+`[fluesternd]`, `[urlando]`, `[fluisterend]`, `[ψιθυριστά]`, `[шёпотом]` and so
+on). A tag is never spoken: it changes the pace, the level of expression or the
+volume of the words after it, and `[pause]` or `[sigh]` insert silence. Volume
+tags are `[louder]` (+6 dB), `[quieter]` (−6 dB), `[normal]` (back to the
+base level), `[mais alto]` and `[mais baixo]`; `[whispering]` also drops the
+volume by 10 dB and `[shouting]` raises it by 5 dB, so the delivery works on
+engines that take no expression at all. A bracket that names no known tag
+stays as text.
+
+`POST /v1/text-to-dialogue` takes `{"inputs": [{"text": "...", "voice_id":
+"..."}, ...], "output_format": "..."}` and answers one audio file with every
+turn read in its own voice, in order, with the tags of each turn applied. A
+turn with no text or no voice, or a voice this build does not offer, answers
+`400` naming the turn.
+
+`POST /v1/text-to-speech/{voice_id}/stream` answers chunked instead of one
+file: the wave header goes out with the first part and every later part follows,
+so a client can start playing before the last sentence is made, the same shape
+`/v1/audio/speech` with `stream: true` already answered.
+
+`effects` (or `audio_effects`) names a post-processing preset applied with
+ffmpeg before the answer is written: `phone`, `radio`, `hall` or `distance`.
+An unknown name answers `400` with the options. A tag that asks for
+expression on a voice whose engine takes none keeps its pace and moves the
+level of the reading; an explicit `emotion` or `style_exaggeration` on such a
+voice does the same.
 
 ## Media
 
 `POST /media/trim` takes `{"input", "start_ms", "end_ms", "output"?}`,
 `POST /media/normalise` takes `{"input", "output"?}` and levels to -16 LUFS with
-a -1.5 dB ceiling, and `POST /media/convert` takes `{"input", "format", "output"?}`
-where the format is `wav`, `flac`, `mp3` or `ogg`. The answer names the written
+a -1.5 dB ceiling, `POST /media/denoise` takes `{"input", "output"?}` and takes the
+background noise out with an adaptive filter that estimates it from the
+recording itself — the voice isolator lite, a filter rather than a model —
+and `POST /media/convert` takes `{"input", "format", "output"?}` where the format
+is `wav`, `flac`, `mp3` or `ogg`. The answer names the written
 file, its bytes and its provenance record. A missing input, an end before the
 start and a format with no writer are each a `400` that says which.
 

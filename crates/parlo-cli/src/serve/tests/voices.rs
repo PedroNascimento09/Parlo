@@ -197,3 +197,57 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
     std::env::remove_var("PARLO_VOICES_TEST_DIR");
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn speech_settings_are_checked_before_a_voice_reads() {
+    let (port, stop) = start_server();
+    let voice = crate::registry::SYNTHESIS
+        .iter()
+        .flat_map(|engine| engine.voices.iter())
+        .copied()
+        .find(|id| crate::voice::known(id))
+        .expect("the registry names a voice this build offers");
+    let path = format!("/v1/text-to-speech/{voice}");
+
+    for (body, param) in [
+        (
+            r#"{"text":"hello","voice_settings":{"stability":2}}"#,
+            "voice_settings",
+        ),
+        (
+            r#"{"text":"hello","voice_settings":{"similarity_boost":-0.2}}"#,
+            "voice_settings",
+        ),
+        (
+            r#"{"text":"hello","voice_settings":{"style":3}}"#,
+            "voice_settings",
+        ),
+        (
+            r#"{"text":"hello","voice_settings":{"use_speaker_boost":"on"}}"#,
+            "voice_settings",
+        ),
+        (r#"{"text":"hello","seed":-1}"#, "seed"),
+        (r#"{"text":"hello","seed":1.5}"#, "seed"),
+        (r#"{"text":"hello","seed":4294967296}"#, "seed"),
+    ] {
+        let answer = send(port, "POST", &path, body);
+        assert!(status(&answer).contains("400"), "{body} answered {answer}");
+        assert!(
+            answer.contains(&format!("\"param\":\"{param}\"")),
+            "{body} named the wrong parameter: {answer}"
+        );
+    }
+
+    let body = r#"{"text":"hello","voice_settings":{"stability":0.4,"similarity_boost":0.7,"style":0.2,"speed":1.1,"use_speaker_boost":true},"seed":7}"#;
+    let request = format!(
+        "POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nx-parlo-token: t0ken\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    );
+    let accepted = String::from_utf8_lossy(&ask_raw(port, request.as_bytes())).to_string();
+    assert!(
+        !accepted.starts_with("HTTP/1.1 400"),
+        "the client's settings are inside their ranges: {accepted}"
+    );
+
+    stop.store(false, Ordering::SeqCst);
+}
