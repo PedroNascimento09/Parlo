@@ -6,7 +6,7 @@
     return { american: "American English", british: "British English" }[accent] || capitalise(accent);
   }
   function tierLabel(tier) {
-    return { expressive: "Emotion tags", clone: "Clones a voice" }[tier] || "";
+    return { read: "Reads text", expressive: "Emotion tags", clone: "Clones a voice" }[tier] || "";
   }
   function voiceDescriptor(voice) {
     var language = (voice.languages || [])[0] || "";
