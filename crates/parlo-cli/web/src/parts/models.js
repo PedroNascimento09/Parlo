@@ -8,7 +8,7 @@
   };
   var MODEL_KINDS = ["recogniser", "voice", "translation", "speaker", "stream", "score"];
   var MODES = ["rapido", "equilibrado", "qualidade", "maximo"];
-  var MODE_NAMES = { rapido: "Quick", equilibrado: "Balanced", qualidade: "Quality", maximo: "Maximum" };
+  var MODE_NAMES = { rapido: "Suave", equilibrado: "Intermedio", qualidade: "Rico", maximo: "Completo" };
   function modelCard(unit) {
     return (
       '<article class="model-card"><div class="model-card-head"><span class="model-ico">' + icon(KIND_ICON[unit.kind], 18) +

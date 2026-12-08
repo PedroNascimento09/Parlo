@@ -1,17 +1,20 @@
   var SETTINGS_MAP = [
-    ["Getting set up", "Setup", "#/settings/setup", "Modes and installed models"],
-    ["Getting set up", "Models", "#/models", "Every model, one by one"],
-    ["Getting set up", "Dictation", "#/settings/dictation", "Keys, language and style"],
-    ["Getting set up", "Voices", "#/voices", "Favourites and previews"],
-    ["This computer", "Data", "#/settings/data", "Lines kept and retention"],
-    ["This computer", "System", "#/settings/system", "Start with Windows"],
-    ["This computer", "Advanced", "#/settings/advanced", "Intelligence and API tokens"],
-    ["Parlo itself", "Appearance", "#/settings/appearance", "Theme, text size, typeface, density, motion"],
-    ["Parlo itself", "Sound", "#/settings/sound", "Chimes and levels"],
-    ["Parlo itself", "Keyboard", "#/settings/keys", "Every key it listens for"],
-    ["Parlo itself", "Licences", "#/settings/licences", "What each engine asks"],
-    ["Parlo itself", "Updates", "#/settings/updates", "Signed package"],
-    ["Parlo itself", "About", "#/settings/about", "Version, engines and disk"]
+    ["Look", "Look", "#/settings/appearance", "Theme, text size, typeface, density, motion"],
+    ["Look", "Mic", "#/settings/mic", "Device and level test"],
+    ["Speak", "Dictate", "#/settings/dictation", "Keys, language and insert"],
+    ["Speak", "Style", "#/settings/style", "How Parlo writes, profiles, snippets"],
+    ["Speak", "Voice", "#/settings/voice", "Best voice per language"],
+    ["Speak", "Sound", "#/settings/sound", "Chimes and levels"],
+    ["Set up", "Models", "#/models", "Every model, one by one"],
+    ["Set up", "Mode", "#/settings/setup", "Modes and installed models"],
+    ["Set up", "Intelligence", "#/settings/intelligence", "Optional layer and its key"],
+    ["This app", "About", "#/settings/about", "Version, engines and disk"],
+    ["This app", "On start", "#/settings/system", "Start with Windows"],
+    ["This app", "Keep", "#/settings/data", "Lines kept and retention"],
+    ["This app", "Keys", "#/settings/keys", "Every key it listens for"],
+    ["This app", "API", "#/settings/advanced", "Tokens and request log"],
+    ["Rules", "Terms", "#/settings/licences", "What each engine asks"],
+    ["Rules", "Updates", "#/settings/updates", "Signed package"]
   ];
 
   function settingsMapRow(row, diagnostics) {
@@ -80,7 +83,7 @@
   }
 
   async function pageSettingsV2() {
-    page.innerHTML = header("Settings", "Shortcut, microphone, sound. Everything else runs on defaults.") + skeleton(4);
+    page.innerHTML = header("Settings", "Five groups, sixteen places. Start with the map at the bottom.") + skeleton(4);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
     var choice = document.documentElement.dataset.themeChoice || "system";
@@ -93,21 +96,15 @@
       })
       .join("");
     page.innerHTML =
-      header("Settings", "Shortcut, microphone, sound. Everything else runs on defaults.", '<span class="counter">Parlo ' + esc(VERSION) + "</span>") +
+      header("Settings", "Five groups, sixteen places. Start with the map at the bottom.", '<span class="counter">Parlo ' + esc(VERSION) + "</span>") +
       settingsTabs("") +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">The key</span>' +
       '<a class="section-link" href="#/settings/keys" style="font-size:var(--t-small)">All keys</a></div>' +
       '<p class="field-hint">Click the key, then press the combination you want.</p>' +
       '<div class="row-gap"><button id="key-shortcut" data-key="shortcut" aria-label="Change the dictation key"></button></div></div>' +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Microphone</span>' +
-      '<button class="btn btn-sm" id="mic-test-btn" data-act="mic-test">' + icon("mic", 14) + "Test level</button></div>" +
-      '<label class="field"><span class="field-label">Device name</span>' +
-      '<input class="input" id="mic-input" value="' + esc(settings.microphone || "") + '" placeholder="Windows default" autocomplete="off" /></label>' +
-      '<canvas class="wave-canvas" id="mic-level-wave" style="inline-size:100%;block-size:20px" hidden></canvas>' +
-      '<p class="field-hint">Blank uses whatever Windows calls the default.</p>' +
-      '<div class="row-gap"><button class="btn btn-sm" data-act="save-mic">Save</button></div></div>' +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Appearance</span></div><div class="row-gap">' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Appearance</span></div>' +
+      '<div class="row-gap">' +
       themes +
       "</div>" +
       '<p class="field-hint">The theme is kept on this computer and never changes a measurement.</p></div>' +

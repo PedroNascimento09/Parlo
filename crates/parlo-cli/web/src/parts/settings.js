@@ -1,14 +1,19 @@
   function settingsTabs(active) {
     var items = [
-      ["", "General", "sliders"],
-      ["setup", "Setup", "box"],
-      ["dictation", "Dictation", "mic"],
-      ["appearance", "Appearance", "star"],
+      ["", "Over", "sliders"],
+      ["appearance", "Look", "star"],
+      ["mic", "Mic", "mic"],
+      ["dictation", "Dictate", "keyboard"],
+      ["style", "Style", "edit"],
+      ["voice", "Voice", "speaker"],
       ["sound", "Sound", "waves"],
-      ["data", "Data", "folder"],
-      ["system", "System", "box"],
-      ["advanced", "Advanced", "keyboard"],
-      ["licences", "Licences", "book"],
+      ["setup", "Models", "box"],
+      ["about", "This app", "circle"],
+      ["system", "On start", "refresh"],
+      ["data", "Keep", "folder"],
+      ["keys", "Keys", "keyboard"],
+      ["advanced", "API", "sliders"],
+      ["licences", "Terms", "book"],
       ["updates", "Updates", "download"],
       ["about", "About", "circle"]
     ];
@@ -65,17 +70,6 @@
     var words = await api("/vocabulary").catch(function () {
       return null;
     });
-    var profiles = await api("/profiles").catch(function () {
-      return {};
-    });
-    var styleAnswer = await api("/style").catch(function () {
-      return null;
-    });
-    var snippetAnswer = await api("/snippets").catch(function () {
-      return { snippets: {} };
-    });
-    state.snippets = (snippetAnswer && snippetAnswer.snippets) || {};
-    if (styleAnswer && typeof styleAnswer.style === "string") settings.style = styleAnswer.style;
 
     page.innerHTML =
       backTo("Settings") +
@@ -120,7 +114,6 @@
       '<label class="switch"><input type="checkbox" id="set-sounds"' + (settings.sounds ? " checked" : "") + ' /><span class="switch-track"></span>Chime when it starts and stops</label>' +
       '<div class="kv"><span class="kv-key">Engine</span><span class="kv-value">' + esc((settings.stt || "") + " · " + (settings.engine || "")) + "</span></div>" +
       "</div>" +
-      dictationExtrasHtml(settings, profiles || {}, state.snippets) +
       wordsPanel(words) +
       "</div>";
 
@@ -136,7 +129,6 @@
     bindToggle("set-space", "trailing_space");
     bindToggle("set-submit", "submit");
     bindToggle("set-sounds", "sounds");
-    bindDictationExtras(settings);
   }
   async function pageSettingsData() {
     page.innerHTML = header("Data", "What is kept, for how long, and where it lives.") + skeleton(4);

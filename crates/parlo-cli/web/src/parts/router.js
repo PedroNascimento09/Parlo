@@ -103,7 +103,7 @@ function wrapSettingsBody() {
   var body = document.createElement("div");
   body.className = "settings-body";
   Array.prototype.slice.call(page.children).forEach(function (node) {
-    if (node === tabs || node.classList.contains("page-head") || node.classList.contains("section-link")) return;
+    if (node === tabs || node.classList.contains("page-head") || node.classList.contains("section-link") || node.classList.contains("settings-map")) return;
     body.appendChild(node);
   });
   if (body.children.length) page.appendChild(body);
