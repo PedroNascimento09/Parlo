@@ -40,19 +40,16 @@
   --font-display: "Inter Tight", "Inter", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
 
-  --t-1: calc(1.75rem * var(--ui));
-  --t-2: calc(0.9375rem * var(--ui));
-  --t-3: calc(0.8125rem * var(--ui));
-  --t-display: var(--t-1);
-  --t-h1: var(--t-1);
-  --t-h2: var(--t-2);
-  --t-h3: var(--t-2);
-  --t-title: var(--t-2);
-  --t-body: var(--t-2);
-  --t-body-2: var(--t-2);
-  --t-small: var(--t-3);
-  --t-caption: var(--t-3);
-  --t-mono: var(--t-3);
+  --t-display: calc(clamp(2.25rem, 1.6rem + 2vw, 3rem) * var(--ui));
+  --t-h1: calc(clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem) * var(--ui));
+  --t-h2: calc(1.25rem * var(--ui));
+  --t-h3: calc(1.0625rem * var(--ui));
+  --t-title: calc(0.9375rem * var(--ui));
+  --t-body: calc(0.9375rem * var(--ui));
+  --t-body-2: calc(0.875rem * var(--ui));
+  --t-small: calc(0.8125rem * var(--ui));
+  --t-caption: calc(0.75rem * var(--ui));
+  --t-mono: calc(0.8125rem * var(--ui));
 
   --s-1: calc(4px * var(--ui));
   --s-2: calc(8px * var(--ui));
@@ -197,6 +194,28 @@ h3,
   font-family: var(--font-display);
   letter-spacing: -0.02em;
   font-weight: 600;
+}
+
+h1,
+.page-title {
+  font-size: var(--t-h1);
+  line-height: 1.15;
+}
+
+h2,
+.section-head h2 {
+  font-size: var(--t-h2);
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: var(--t-h3);
+  line-height: 1.35;
+}
+
+.panel-title {
+  font-size: var(--t-title);
+  line-height: 1.4;
 }
 
 time,
