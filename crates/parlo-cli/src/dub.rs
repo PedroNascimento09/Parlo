@@ -20,6 +20,8 @@ pub struct Line {
     #[serde(default)]
     pub voice: Option<String>,
     #[serde(default)]
+    pub speaker: Option<String>,
+    #[serde(default)]
     pub engine: Option<String>,
     #[serde(default)]
     pub slot_end: Option<f64>,
@@ -362,6 +364,7 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     let fastest = request.fastest.to_string();
     let slowest = request.slowest.to_string();
     let mut command = Command::new(&python);
+    crate::config::apply_huggingface(&mut command);
     command
         .arg(&script)
         .arg(&source)
@@ -410,6 +413,15 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     }
     if let Some(skip) = &request.skip {
         command.arg("--skip").arg(skip);
+    }
+    let models = crate::models::cascade_dir().join("models");
+    let weights = models.join("chatterbox").join("conds.pt").is_file();
+    let embedder = models
+        .join("3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx")
+        .is_file();
+    let switched = crate::registry::engine("chatterbox").is_some_and(crate::registry::enabled);
+    if clones_speakers(request.to, switched, weights, embedder) {
+        command.arg("--clone-speakers");
     }
     if request.keep_background {
         command.arg("--keep-background");
@@ -483,6 +495,10 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     dub.seconds = retimed.seconds;
     dub.retime = Some(retimed);
     Ok(dub)
+}
+
+fn clones_speakers(to: &str, switched: bool, weights: bool, embedder: bool) -> bool {
+    to == "en" && switched && weights && embedder
 }
 
 pub(crate) fn record_voices(lines: &mut [Line], engine: &str) -> Result<Vec<String>, String> {
@@ -676,6 +692,15 @@ mod tests {
             .unwrap_err()
             .contains("slowest"));
         assert!(check_timing("smart-fit", f64::NAN, 0.9).is_err());
+    }
+
+    #[test]
+    fn clones_only_when_the_engine_and_both_models_are_there() {
+        assert!(clones_speakers("en", true, true, true));
+        assert!(!clones_speakers("pt", true, true, true));
+        assert!(!clones_speakers("en", false, true, true));
+        assert!(!clones_speakers("en", true, false, true));
+        assert!(!clones_speakers("en", true, true, false));
     }
 
     fn line(voice: Option<&str>) -> Line {

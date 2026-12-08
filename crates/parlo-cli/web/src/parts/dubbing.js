@@ -206,6 +206,7 @@
                 '<div class="row"><div class="row-main"><p class="row-title">' +
                 esc(line.translated || line.source || "") +
                 '</p><p class="row-meta">' +
+                (line.speaker ? esc(line.speaker) + " · " : "") +
                 esc(line.source || "") +
                 (line.failure ? " · " + esc(line.failure) : "") +
                 "</p></div><div class=\"row-when\">" +
