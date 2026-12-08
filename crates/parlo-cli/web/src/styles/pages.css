@@ -59,7 +59,7 @@
 
 .translate-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4);}
 .seg-row {display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--s-3); align-items: start; padding: var(--s-3) var(--s-2); border-block-end: 1px solid var(--line);}
-@media (max-width: 1199px) {.book-grid, .translate-grid, .seg-row {grid-template-columns: minmax(0, 1fr);}}
+@media (max-width: 1199px) {.book-grid, .translate-grid, .seg-row, .dub-hero, .book-hero {grid-template-columns: minmax(0, 1fr);}}
 .dictate-hero {gap: var(--s-4);}
 .dictate-lead {display: flex; align-items: center; gap: var(--s-4);}
 .dictate-mic {display: grid; place-items: center; flex: none; inline-size: 56px; block-size: 56px; border-radius: var(--r-full); color: var(--ink); background: var(--surface-2);}
@@ -235,6 +235,13 @@
 .dialogue-drawer-head {display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);}
 .dialogue-voice {display: flex; align-items: center; gap: 10px; inline-size: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); text-align: start;}
 .dialogue-voice[aria-pressed="true"] {border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent);}
+.dialogue-speakers {display: grid; gap: var(--s-2);}
+.dialogue-speaker {display: flex; align-items: center; gap: var(--s-3); inline-size: 100%; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); text-align: start; transition: border-color var(--dur-fast) var(--ease-soft);}
+.dialogue-speaker:hover {border-color: var(--accent);}
+.dialogue-speaker-orb {flex: none; inline-size: 28px; block-size: 28px; border-radius: var(--r-full); border: 1px dashed var(--line-2);}
+.dialogue-speaker-text {display: flex; flex-direction: column; min-inline-size: 0; flex: 1;}
+.dialogue-speaker-name {font-size: var(--t-body-2); font-weight: 600;}
+.dialogue-speaker-voice {font-size: var(--t-caption); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .voice-copy {flex: 1 1 auto; min-inline-size: 0;}
 .voice-name {display: flex; align-items: center; gap: 8px; font-size: var(--t-body-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .voice-desc {margin-top: 2px; color: var(--ink-3); font-size: var(--t-caption);}

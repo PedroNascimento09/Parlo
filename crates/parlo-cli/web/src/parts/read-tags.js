@@ -7,7 +7,7 @@
   ];
 
   var READ_EXAMPLE =
-    "Bom dia. [short pause] Esta é a voz que lê para si, neste computador. [warm] Sem rede, sem conta, sem limites. [long pause] [excited] E sem pressa.";
+    "Good morning. [short pause] This is the voice that reads to you, on this computer. [warm] No network, no account, no limits. [long pause] [excited] And no rush.";
 
   function readTags() {
     var groups = READ_TAG_GROUPS.map(function (group) {

@@ -64,18 +64,58 @@
     );
   }
 
-  function dialogueSpeaker(name, voices) {
-    var voice = dialogueVoice(name);
+  function dialogueSpeed() {
+    var value = Number(state.dlgSpeed);
+    return value > 0 ? value : 1;
+  }
+
+  function dialogueStyle() {
+    var value = Number(state.dlgStyle);
+    return value >= 0 ? value : 1;
+  }
+
+  function dialogueSettings() {
+    return { voice_settings: { speed: dialogueSpeed(), style_exaggeration: dialogueStyle() } };
+  }
+
+  function dialogueSpeedLabel(value) {
+    return value === 1 ? "Normal" : value < 1 ? "Slower" : "Faster";
+  }
+
+  function dialogueStyleLabel(value) {
+    return value === 1 ? "Steady" : value < 1 ? "Gentle" : "Strong";
+  }
+
+  function dialogueDials() {
+    var speed = dialogueSpeed();
+    var style = dialogueStyle();
+    var speedFill = Math.round(((speed - 0.5) / 1.5) * 100);
+    var styleFill = Math.round((style / 2) * 100);
     return (
-      '<button class="btn btn-sm" data-act="dialogue-speaker" data-name="' +
+      '<div class="read-dials">' +
+      '<div class="read-dial"><div class="read-dial-head"><span class="field-label">Speed</span>' +
+      '<span class="read-dial-value" id="dlg-speed-value">' + esc(dialogueSpeedLabel(speed)) + "</span></div>" +
+      '<input class="mode-range" type="range" min="0.5" max="2" step="0.05" value="' + speed + '" id="dlg-speed" style="--fill:' + speedFill + '%" aria-label="Speed" />' +
+      '<div class="read-dial-ends"><span>Slow</span><span>Fast</span></div></div>' +
+      '<div class="read-dial"><div class="read-dial-head"><span class="field-label">Voice style</span>' +
+      '<span class="read-dial-value" id="dlg-style-value">' + esc(dialogueStyleLabel(style)) + "</span></div>" +
+      '<input class="mode-range" type="range" min="0" max="2" step="0.05" value="' + style + '" id="dlg-style" style="--fill:' + styleFill + '%" aria-label="Voice style" />' +
+      '<div class="read-dial-ends"><span>Gentle</span><span>Strong</span></div></div>' +
+      "</div>"
+    );
+  }
+
+  function dialogueSpeaker(name, voices, turns) {
+    var voice = dialogueVoice(name);
+    var count = turns.filter(function (turn) { return turn.name === name; }).length;
+    return (
+      '<button class="dialogue-speaker" data-act="dialogue-speaker" data-name="' +
       esc(name) +
-      '">' +
-      icon("mic", 13) +
-      " #" +
-      esc(name) +
-      ' <span class="dim">' +
-      esc(voice ? voice.name : "No voice") +
-      "</span></button>"
+      '" title="Pick a voice for #' + esc(name) + '">' +
+      (voice ? voiceOrb(voice.id, 28) : '<span class="dialogue-speaker-orb"></span>') +
+      '<span class="dialogue-speaker-text"><span class="dialogue-speaker-name">#' + esc(name) + "</span>" +
+      '<span class="dialogue-speaker-voice">' + esc(voice ? voice.name : "No voice") + "</span></span>" +
+      '<span class="counter">' + count + (count === 1 ? " turn" : " turns") + "</span></button>"
     );
   }
 
@@ -140,42 +180,85 @@
       '<div class="panel-head"><span class="panel-title">Script</span><span class="counter">' +
       turns.length +
       (turns.length === 1 ? " turn" : " turns") +
-      "</span></div>" +
+      " · " +
+      script.length +
+      " characters</span></div>" +
       '<label class="visually-hidden" for="dialogue-script">Dialogue script</label>' +
       '<textarea class="textarea" id="dialogue-script" rows="10" placeholder="#Ana - Hello there.\n#Bruno - Hello back.">' +
       esc(script) +
       "</textarea>" +
       '<p class="field-hint">Every turn starts with <code>#</code>, the speaker, a dash, then the words: <code>#Ana - Hello.</code> A name without <code>#</code> or without the dash is reported below.</p>' +
+      '<div class="row-gap"><button class="btn btn-sm" data-act="dialogue-example">Try an example</button>' +
+      '<button class="btn btn-sm" data-act="dialogue-clear">Clear</button></div>' +
       dialogueErrors(parsed.errors) +
       "</div>" +
       '<div class="panel read-side" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">Speakers</span><span class="counter">' +
       names.length +
       "</span></div>" +
       (names.length
-        ? '<div class="row-gap">' +
+        ? '<div class="dialogue-speakers">' +
           names
             .map(function (name) {
-              return dialogueSpeaker(name, voices);
+              return dialogueSpeaker(name, voices, turns);
             })
             .join("") +
           "</div>"
         : '<p class="field-hint">The speakers appear here once the script has a turn.</p>') +
+      (names.length && voices.length
+        ? '<label class="field read-voice-field"><span class="field-label">Voice for everyone</span><select class="select read-voice-select" id="dialogue-all-voice">' +
+          readVoiceOptions(voices, null) +
+          "</select></label>"
+        : "") +
+      dialogueDials() +
       '<button class="btn btn-primary read-go" id="dialogue-play" data-act="dialogue-play"' +
       (ready ? "" : " disabled") +
       ">" +
       icon("play", 16) +
       " Read the dialogue</button>" +
-      '<p class="field-hint">Pick a speaker to give that person a voice. Every #name keeps it.</p>' +
+      '<p class="field-hint">Pick a speaker to give that person a voice. Every #name keeps it. Speed and voice style apply to every turn.</p>' +
       '<div class="read-progress" id="dialogue-progress" hidden aria-live="polite"><span class="field-hint" id="dialogue-status">Making the voices…</span><span class="read-progress-bar"></span></div>' +
       "</div></div>" +
       '<section class="panel read-result" id="dialogue-result" hidden><div class="panel-head"><span class="panel-title">Result</span><span class="counter" id="dialogue-meta"></span></div>' +
       '<div id="dialogue-player"></div>' +
       '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="dialogue-download">' +
       icon("download", 13) +
-      " Download</button></div></section>" +
+      ' Download</button><button class="btn btn-sm" data-act="dialogue-play">' +
+      icon("play", 13) +
+      " Read again</button></div></section>" +
       dialogueDrawer(names);
 
     var field = document.getElementById("dialogue-script");
+    var allVoice = document.getElementById("dialogue-all-voice");
+    if (allVoice) {
+      allVoice.addEventListener("change", function (event) {
+        var applied = {};
+        names.forEach(function (name) {
+          applied[name] = event.target.value;
+        });
+        state.dialogueVoices = applied;
+        pageDialogue();
+      });
+    }
+    var speed = document.getElementById("dlg-speed");
+    if (speed) {
+      speed.addEventListener("input", function (event) {
+        var value = Number(event.target.value);
+        state.dlgSpeed = value;
+        event.target.style.setProperty("--fill", Math.round(((value - 0.5) / 1.5) * 100) + "%");
+        var label = document.getElementById("dlg-speed-value");
+        if (label) label.textContent = dialogueSpeedLabel(value);
+      });
+    }
+    var style = document.getElementById("dlg-style");
+    if (style) {
+      style.addEventListener("input", function (event) {
+        var value = Number(event.target.value);
+        state.dlgStyle = value;
+        event.target.style.setProperty("--fill", Math.round((value / 2) * 100) + "%");
+        var label = document.getElementById("dlg-style-value");
+        if (label) label.textContent = dialogueStyleLabel(value);
+      });
+    }
     field.addEventListener("input", function () {
       state.dialogueScript = field.value;
       var caret = field.selectionStart;
@@ -206,13 +289,13 @@
     if (progress) progress.hidden = false;
     if (status) status.textContent = "Making " + inputs.length + " turns…";
     try {
-      var blob = await apiBlob("/v1/text-to-dialogue", { method: "POST", body: JSON.stringify({ inputs: inputs }) });
+      var blob = await apiBlob("/v1/text-to-dialogue", { method: "POST", body: JSON.stringify(Object.assign({ inputs: inputs }, dialogueSettings())) });
       state.dialogueBlob = blob;
       if (progress) progress.hidden = true;
       var result = document.getElementById("dialogue-result");
       var meta = document.getElementById("dialogue-meta");
       if (result) result.hidden = false;
-      if (meta) meta.textContent = inputs.length + (inputs.length === 1 ? " turn" : " turns");
+      if (meta) meta.textContent = inputs.length + (inputs.length === 1 ? " turn" : " turns") + " · " + dialogueSpeedLabel(dialogueSpeed()) + " · " + dialogueStyleLabel(dialogueStyle());
       if (holder) renderStudioPlayer(holder, blob, 0, "parlo-dialogue.wav");
       toast("Dialogue ready.");
     } catch (error) {
@@ -246,6 +329,13 @@
     var node = event.target.closest("[data-act]");
     if (!node) return;
     if (node.dataset.act === "dialogue-play") dialoguePlay();
+    else if (node.dataset.act === "dialogue-example") {
+      state.dialogueScript = DIALOGUE_EXAMPLE;
+      pageDialogue();
+    } else if (node.dataset.act === "dialogue-clear") {
+      state.dialogueScript = "";
+      pageDialogue();
+    }
     else if (node.dataset.act === "dialogue-download") dialogueDownload();
     else if (node.dataset.act === "dialogue-speaker") {
       state.dialogueOpen = node.dataset.name || "";
