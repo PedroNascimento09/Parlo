@@ -3,9 +3,9 @@
 .rail {display: flex; flex-direction: column; min-height: 0; padding: 12px 10px 8px; border-inline-end: 1px solid var(--line); background: var(--bg); overflow: hidden; z-index: var(--z-sidebar);}
 .rail-sheet-button, .rail-sheet, .rail-sheet-veil {display: none;}
 .brand {display: flex; align-items: center; padding: 0 2px 12px;}
-.brand-main {display: flex; align-items: center; flex: 1 1 auto; min-inline-size: 0; block-size: 30px; padding: 0; border-radius: var(--r-sm); color: var(--ink); text-align: start;}
+.brand-main {display: flex; align-items: center; flex: 1 1 auto; min-inline-size: 0; block-size: 44px; padding: 0; border-radius: var(--r-sm); color: var(--ink); text-align: start;}
 .brand-main:hover {opacity: 0.78;}
-.brand-logo {display: block; flex: none; inline-size: 52px; block-size: 24px; background: var(--ink); -webkit-mask: url("/assets/parlo-wordmark.png") center / contain no-repeat; mask: url("/assets/parlo-wordmark.png") center / contain no-repeat;}
+.brand-logo {display: block; flex: none; inline-size: 88px; block-size: 41px; background: var(--ink); -webkit-mask: url("/assets/parlo-wordmark.png") center / contain no-repeat; mask: url("/assets/parlo-wordmark.png") center / contain no-repeat;}
 [data-theme="dark"] .brand-logo {background: var(--ink);}
 .rail-create {display: flex; align-items: center; justify-content: center; gap: 7px; block-size: 34px; margin-bottom: 12px; border-radius: var(--r-md); background: var(--ink); color: var(--bg); font-size: var(--t-small); font-weight: 550; letter-spacing: -0.005em; transition: background-color var(--dur-fast) var(--ease-soft);}
 .rail-create:hover {background: color-mix(in oklab, var(--ink) 86%, white);}
