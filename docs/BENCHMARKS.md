@@ -10,6 +10,16 @@ On Windows 11 with 12 logical CPUs, Parakeet int8 and four threads, the fixed 5.
 
 Reference machine: 12 core desktop CPU, no GPU, Windows 11, Python 3.12. Engine: Parakeet TDT 0.6B v3 int8 via sherpa-onnx, the OPUS-MT Portuguese to English package, Piper medium. Test audio: 4.95 s of Portuguese synthetic speech.
 
+### How to read these numbers
+
+A cell in this file holds a number with its conditions beside it, or it says `stated by the model`, or it says `not measured`. Nothing else is written in a cell.
+
+A number is only comparable to another with the same command, the same clip and the same thread count. Where that fails, the file says so rather than ranking the two.
+
+`stated by the model` is a property the model card claims, such as its output sample rate. The author asserts it and this machine has not checked it.
+
+`not measured` is the absence of a run here. It describes this machine and not the model, so a famous model and an obscure one get the same blank. A score published by someone else enters this file with its source, its date and the conditions it ran under, quoted as theirs; a figure without those does not enter at all.
+
 ### Dictation hot path, audio end to text
 
 `parlo bench dictate` decodes a fixed 5.00 s clip five times on four threads and prints the median of each stage. The default clip is speech: 1.10 s of silence, 2.81 s of recorded Portuguese from `engines/cascade/tests/fixtures/timing/source.wav`, and 1.09 s of silence. It decodes to words ("Bom dia, uma prova dos modos de tempo do Dói."), so post-processing cleans a real sentence and is measured instead of skipped.
