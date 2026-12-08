@@ -55,6 +55,8 @@
 .app[data-rail="line"] .rail-create {inline-size: 34px; block-size: 34px; margin-inline: auto; padding: 0;}
 .app[data-rail="line"] .rail-create span {display: none;}
 .app[data-rail="line"] .group-label, .app[data-rail="line"] .group-separator {display: none;}
+.app[data-rail="line"] .nav {scrollbar-gutter: auto; scrollbar-width: none;}
+.app[data-rail="line"] .nav::-webkit-scrollbar {display: none;}
 .app[data-rail="line"] .item {grid-template-columns: 1fr; justify-items: center; inline-size: 34px; margin-inline: auto; padding: 0;}
 .app[data-rail="line"] .item > span:not(.nav-ico) {display: none;}
 .app[data-rail="line"] .voice-block {grid-template-columns: 1fr; justify-items: center; padding: 0;}

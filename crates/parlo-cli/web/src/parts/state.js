@@ -1,5 +1,5 @@
 
-  var VERSION = (document.querySelector('meta[name="parlo-version"]') || {}).content || "";
+  var VERSION = ((document.querySelector('meta[name="parlo-version"]') || {}).content || "").replace(/^__.*__$/, "dev");
   var page = document.getElementById("page");
   var rail = document.getElementById("rail");
   var toasts = document.getElementById("toasts");
