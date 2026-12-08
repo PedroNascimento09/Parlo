@@ -1,0 +1,254 @@
+  function storyRail() {
+    try {
+      return JSON.parse(localStorage.getItem("parlo.storyRail") || "{}") || {};
+    } catch (error) {
+      return {};
+    }
+  }
+
+  function storyRailOpen(key, fallback) {
+    var all = storyRail();
+    return typeof all[key] === "boolean" ? all[key] : fallback;
+  }
+
+  function storyRailSet(key, open) {
+    var all = storyRail();
+    all[key] = open;
+    try {
+      localStorage.setItem("parlo.storyRail", JSON.stringify(all));
+    } catch (error) {}
+  }
+
+  function storyRailGroup(key, title, summary, body, open) {
+    return (
+      '<section class="rail-group" data-open="' + String(open) + '">' +
+      '<button class="rail-group-head" data-act="story-group" data-group="' + key + '" aria-expanded="' + String(open) + '">' +
+      '<span class="rail-group-title">' + esc(title) + "</span>" +
+      '<span class="rail-group-note">' + esc(summary) + "</span>" +
+      '<span class="rail-group-mark">' + icon("chevron", 14) + "</span></button>" +
+      '<div class="rail-group-body">' + body + "</div></section>"
+    );
+  }
+
+  function storyDraft(story) {
+    return {
+      title: story.title,
+      author: story.author || null,
+      year: story.year || null,
+      series: story.series || null,
+      comment: story.comment || null,
+      language: story.language,
+      characters: story.characters || [],
+      chapters: story.chapters || []
+    };
+  }
+
+  async function saveStory(story) {
+    var saved = await api("/stories/" + encodeURIComponent(story.id), {
+      method: "PUT",
+      body: JSON.stringify(storyDraft(story))
+    });
+    state.storyCurrent = saved;
+    return saved;
+  }
+
+  function castVoicesHtml(voices, character) {
+    var none = !voices.some(function (voice) {
+      return voice.installed;
+    });
+    if (none) return '<p class="field-hint">No voice is installed yet.</p>';
+    return (
+      '<select class="select cast-voice" data-char="' + esc(character.id) + '" aria-label="Voice for ' + esc(character.name) + '">' +
+      voices
+        .map(function (voice) {
+          var value = voice.engine + "|" + voice.id;
+          var chosen = character.engine === voice.engine && character.voice === voice.id ? " selected" : "";
+          return '<option value="' + esc(value) + '"' + chosen + (voice.installed ? "" : " disabled") + ">" +
+            esc(voice.label || voice.id) + (voice.installed ? "" : " (not installed)") + "</option>";
+        })
+        .join("") +
+      "</select>"
+    );
+  }
+
+  async function pageStory(here) {
+    var id = here.parts[1];
+    page.innerHTML = backTo("Audiobooks", "#/audiobooks") + header("Book", "") + skeleton(4);
+    var answers = await Promise.all([
+      api("/stories/" + encodeURIComponent(id)).catch(function () {
+        return null;
+      }),
+      api("/stories/voices").catch(function () {
+        return { voices: [] };
+      })
+    ]);
+    var story = answers[0];
+    if (!story) return pageError(new Error("That book is not here."));
+    var castVoices = answers[1].voices || [];
+    state.storyCurrent = story;
+    var chapters = story.chapters || [];
+    var chIdx = Math.min(state.storyChapter || 0, Math.max(0, chapters.length - 1));
+    state.storyChapter = chIdx;
+    var chapter = chapters[chIdx] || { title: "Chapter 1", lines: [] };
+    var chLines = chapter.lines || [];
+    var lineIdx = Math.min(state.storyLine || 0, Math.max(0, chLines.length - 1));
+    state.storyLine = lineIdx;
+    var activeLine = chLines[lineIdx] || null;
+    var locked = !!(activeLine && state.storyLocks && state.storyLocks[id + ":" + chIdx + ":" + lineIdx]);
+    var inspTab = state.storyTab === "takes" ? "takes" : "settings";
+    var showVoices = !!state.storyShowVoices;
+    var done = story.state === "done";
+    var meta = [story.author, story.language, chapters.length + (chapters.length === 1 ? " chapter" : " chapters")].filter(Boolean).join(" · ");
+    var characters = story.characters || [];
+
+    var detailsBody =
+      '<label class="field"><span class="field-label">Title</span><input class="input" id="story-title" value="' + esc(story.title) + '" autocomplete="off" /></label>' +
+      '<div class="row-gap"><label class="field" style="flex:1;min-inline-size:120px"><span class="field-label">Author</span><input class="input" id="story-author" value="' + esc(story.author || "") + '" autocomplete="off" /></label>' +
+      '<label class="field" style="inline-size:88px"><span class="field-label">Year</span><input class="input" id="story-year" type="number" min="1" max="9999" value="' + esc(story.year || "") + '" /></label></div>' +
+      '<div class="row-gap"><label class="field" style="flex:1;min-inline-size:120px"><span class="field-label">Series</span><input class="input" id="story-series" value="' + esc(story.series || "") + '" autocomplete="off" /></label>' +
+      '<label class="field" style="flex:1;min-inline-size:100px"><span class="field-label">Language</span><select class="select" id="story-language">' + languageOptions(story.language) + "</select></label></div>" +
+      '<button class="btn btn-sm btn-primary" data-act="story-details-save">Save details</button>';
+
+    var castBody = characters.length
+      ? characters
+          .map(function (character) {
+            return (
+              '<div class="rail-field"><span class="field-label">' + esc(character.name) + "</span>" +
+              castVoicesHtml(castVoices, character) + "</div>"
+            );
+          })
+          .join("") +
+        '<button class="btn btn-sm btn-primary" data-act="story-cast-save">Save cast</button>'
+      : '<p class="field-hint">This book has no characters.</p>';
+
+    var paragraphBody =
+      '<div class="tabs" style="margin-bottom:0">' +
+      '<button class="tab" data-act="story-insp-tab" data-tab="settings" aria-selected="' + String(inspTab === "settings") + '">Settings</button>' +
+      '<button class="tab" data-act="story-insp-tab" data-tab="takes" aria-selected="' + String(inspTab === "takes") + '">Takes</button></div>' +
+      (activeLine
+        ? inspTab === "takes"
+          ? '<p class="field-hint">' + (activeLine.out ? "Current take ready (" + fmtDuration(activeLine.seconds || 0) + ")." : "No take rendered yet.") + "</p>" +
+            (activeLine.out
+              ? '<button class="btn btn-sm" data-act="story-line-play" data-id="' + esc(id) + '" data-line="' + esc(activeLine.id || String(lineIdx)) + '">' + icon("play", 14) + "Play current take</button>"
+              : '<button class="btn btn-sm btn-primary" data-act="story-render" data-id="' + esc(id) + '">Generate</button>') +
+            '<button class="btn btn-sm" data-act="story-render-line" data-id="' + esc(id) + '" data-line="' + esc(activeLine.id || String(lineIdx)) + '">Read this line again</button>' +
+            ((activeLine.takes || []).length
+              ? '<div class="pop-sep"></div><div class="rows">' +
+                activeLine.takes
+                  .map(function (take, takeIdx) {
+                    var lineId = activeLine.id || String(lineIdx);
+                    return (
+                      '<div class="kv"><span class="kv-key">Take ' + (takeIdx + 1) + " · " + fmtDuration(take.seconds || 0) + "</span>" +
+                      '<span class="kv-value">' +
+                      '<button class="btn btn-sm" data-act="story-take-play" data-id="' + esc(id) + '" data-line="' + esc(lineId) + '" data-take="' + takeIdx + '">Play</button>' +
+                      '<button class="btn btn-sm" data-act="story-take-use" data-id="' + esc(id) + '" data-line="' + esc(lineId) + '" data-take="' + takeIdx + '">Use</button>' +
+                      '<button class="btn btn-sm" data-act="story-take-drop" data-id="' + esc(id) + '" data-line="' + esc(lineId) + '" data-take="' + takeIdx + '">Drop</button>' +
+                      "</span></div>"
+                    );
+                  })
+                  .join("") +
+                "</div>"
+              : '<p class="field-hint">Read the line again and the earlier take stays here.</p>')
+          : '<div class="kv"><span class="kv-key">Speaker</span><span class="kv-value">' + esc(activeLine.speaker || "narrator") + "</span></div>" +
+            '<textarea class="textarea" id="para-edit" rows="4"' + (locked ? " disabled" : "") + ">" + esc(activeLine.text) + "</textarea>" +
+            '<div class="row-gap" style="justify-content:space-between">' +
+            '<button class="btn btn-sm" data-act="story-lock-line">' + icon("lock", 14) + (locked ? "Unlock" : "Lock") + "</button>" +
+            '<button class="btn btn-sm btn-primary" id="para-save-btn" data-act="story-save-line"' + (locked ? " disabled" : "") + ">Save text</button></div>" +
+            '<p class="field-hint">Tip: select text in the box or press Ctrl+Alt+A for voices.</p>'
+        : '<p class="field-hint">Select a paragraph.</p>');
+
+    page.innerHTML =
+      backTo("Audiobooks", "#/audiobooks") +
+      header(
+        story.title,
+        esc(meta),
+        (done
+          ? '<button class="btn btn-primary" data-act="story-listen" data-id="' + esc(id) + '">' + icon("play", 16) + "Listen</button>" +
+            '<button class="btn" data-act="story-epub" data-id="' + esc(id) + '">EPUB</button>' +
+            '<a class="btn" href="/stories/' + esc(id) + '/audiobook" download>.m4b</a>'
+          : '<button class="btn btn-primary" data-act="story-render" data-id="' + esc(id) + '">Read it</button>') +
+          '<button class="btn" data-act="story-toggle-voices" aria-pressed="' + String(showVoices) + '">Voices</button>'
+      ) +
+      '<div class="book-grid">' +
+      '<aside class="panel" style="gap:var(--s-2)"><div class="panel-head"><span class="panel-title">Chapters</span><button class="icon-button" data-act="story-add-chapter" title="Add chapter" aria-label="Add chapter">' + icon("plus", 16) + "</button></div>" +
+      chapters.map(function (ch, idx) {
+        return (
+          '<button class="pop-item" data-act="story-select-chapter" data-idx="' + idx + '" draggable="true" data-drag-chapter="' + idx + '" style="' +
+          (idx === chIdx ? "background:var(--surface-2);font-weight:600" : "") + '">' +
+          '<span>' + (idx + 1) + ". " + esc(ch.title || "Chapter " + (idx + 1)) + '</span><span class="mono dim">' + (ch.lines || []).length + "</span></button>"
+        );
+      }).join("") +
+      "</aside>" +
+      '<div class="panel" style="padding:0;gap:0;overflow:hidden">' +
+      (chLines.length
+        ? chLines.map(function (line, idx) {
+            var lineId = line.id || String(idx);
+            var isLocked = !!(state.storyLocks && state.storyLocks[id + ":" + chIdx + ":" + idx]);
+            var rowState = line.out ? "done" : line.state === "failed" ? "failed" : "draft";
+            return (
+              '<div class="para-row" data-act="story-select-line" data-idx="' + idx + '" data-state="' + rowState + '" data-selected="' + String(idx === lineIdx) + '">' +
+              '<div class="row-gap" style="justify-content:space-between">' +
+              '<span class="mono dim" style="font-size:var(--t-caption)">' + (idx + 1) + (showVoices ? " · " + esc(line.speaker || "narrator") : "") + (line.seconds ? " · " + esc(fmtDuration(line.seconds)) : "") + "</span>" +
+              '<div class="row-gap">' +
+              (isLocked ? icon("lock", 14) : "") +
+              (line.out ? '<button class="btn btn-sm" data-act="story-line-play" data-id="' + esc(id) + '" data-line="' + esc(lineId) + '">' + icon("play", 14) + "Play</button>" : "") +
+              "</div></div>" +
+              '<p style="font-size:var(--t-body);line-height:1.6">' + esc(line.text) + "</p></div>"
+            );
+          }).join("")
+        : empty("No paragraphs", "Add text to this chapter.")) +
+      "</div>" +
+      '<aside class="panel story-rail">' +
+      storyRailGroup("details", "Details", story.author || story.language, detailsBody, storyRailOpen("details", false)) +
+      storyRailGroup("cast", "Cast", characters.length + (characters.length === 1 ? " voice" : " voices"), castBody, storyRailOpen("cast", false)) +
+      storyRailGroup("paragraph", "Paragraph", activeLine ? "Line " + (lineIdx + 1) : "None", paragraphBody, storyRailOpen("paragraph", true)) +
+      "</aside></div>";
+
+    Array.prototype.forEach.call(page.querySelectorAll("[data-drag-chapter]"), function (button) {
+      button.addEventListener("dragstart", function (event) {
+        event.dataTransfer.setData("text/plain", button.dataset.dragChapter);
+        event.dataTransfer.effectAllowed = "move";
+      });
+      button.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+      });
+      button.addEventListener("drop", async function (event) {
+        event.preventDefault();
+        var from = Number(event.dataTransfer.getData("text/plain"));
+        var to = Number(button.dataset.dragChapter);
+        if (!Number.isInteger(from) || from === to) return;
+        var order = chapters.map(function (_, index) {
+          return index;
+        });
+        order.splice(to, 0, order.splice(from, 1)[0]);
+        try {
+          await api("/stories/" + encodeURIComponent(id) + "/chapters/reorder", {
+            method: "POST",
+            body: JSON.stringify({ order: order })
+          });
+          state.storyChapter = to;
+          pageStory(currentRoute());
+        } catch (error) {
+          failed(error);
+        }
+      });
+    });
+    var paraEdit = document.getElementById("para-edit");
+    if (paraEdit) {
+      paraEdit.addEventListener("select", function () {
+        var btn = document.getElementById("para-save-btn");
+        if (btn) btn.textContent = paraEdit.selectionStart !== paraEdit.selectionEnd ? "Save selection" : "Save text";
+      });
+    }
+    if (story.state === "rendering" || story.state === "queued") refreshed("audiobooks", 3000);
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (currentRoute().id !== "audiobooks" || !currentRoute().parts[1]) return;
+    if ((event.ctrlKey || event.metaKey) && event.altKey && event.key.toLowerCase() === "a") {
+      event.preventDefault();
+      state.storyShowVoices = !state.storyShowVoices;
+      pageStory(currentRoute());
+    }
+  });

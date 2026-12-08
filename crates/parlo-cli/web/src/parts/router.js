@@ -1,0 +1,166 @@
+
+function currentRoute() {
+  var raw = location.hash.replace(/^#\/?/, "");
+  var parts = raw.split("/").filter(Boolean);
+  var id = parts[0] || "home";
+  if (id === "dub") id = "dubbing";
+  return { id: id, parts: parts };
+}
+
+var PREFETCH = {
+  home: ["/history", "/voices/history", "/batch", "/onboarding"],
+  library: ["/history", "/voices/history", "/projects"],
+  voices: ["/voice", "/voice/packs", "/voice/engines"],
+  models: ["/models", "/models/packs"],
+  read: ["/voices/catalogue"],
+  meetings: ["/meetings"],
+  settings: ["/api/diagnostics", "/settings"]
+};
+var prefetched = {};
+
+function prefetchRoute(href) {
+  var id = String(href || "").replace(/^#\/?/, "").split("/")[0] || "home";
+  if (prefetched[id]) return;
+  prefetched[id] = true;
+  (PREFETCH[id] || []).forEach(function (path) {
+    api(path).catch(function () {});
+  });
+}
+
+document.addEventListener("pointerover", function (event) {
+  var link = event.target.closest('a[href^="#/"]');
+  if (link) prefetchRoute(link.getAttribute("href"));
+});
+
+var PAGES = {
+  home: pageHome,
+  library: pageLibrary,
+  speak: pageSpeak,
+  read: pageRead,
+  transcribe: pageTranscribe,
+  voices: pageVoices,
+  activity: pageActivity,
+  models: pageModelsV2,
+  settings: pageSettingsV2
+};
+
+var TITLES = {
+  home: "Home",
+  library: "Library",
+  speak: "Dictate",
+  read: "Read",
+  transcribe: "Transcribe",
+  voices: "Voices",
+  activity: "Activity",
+  models: "Models",
+  settings: "Settings",
+  audiobooks: "Audiobooks",
+  dubbing: "Dubbing",
+  translate: "Translate",
+  meetings: "Meetings"
+};
+
+async function route() {
+  var here = currentRoute();
+  document.documentElement.dataset.section = here.id;
+  setActive(here.id);
+  var section =
+    (here.id === "settings" || here.id === "voices") && here.parts[1]
+      ? here.parts[1].charAt(0).toUpperCase() + here.parts[1].slice(1)
+      : "";
+  if (here.id === "settings" && here.parts[1] === "keys") section = "Shortcuts";
+  if (here.id === "models" && here.parts[1]) {
+    section = MODEL_PURPOSE[here.parts[1]] || (here.parts[1] === "storage" ? "Storage" : section);
+  }
+  document.title = (section || TITLES[here.id] || "Parlo") + " · Parlo";
+  closePopovers();
+  page.scrollTop = 0;
+  var draw = PAGES[here.id];
+  if (here.id === "settings" && here.parts[1] && SETTINGS_PAGES[here.parts[1]]) {
+    draw = SETTINGS_PAGES[here.parts[1]];
+  }
+  if (here.id === "voices" && here.parts[1] && VOICE_PAGES[here.parts[1]]) {
+    draw = VOICE_PAGES[here.parts[1]];
+  }
+  if (draw) {
+    try {
+      await draw(here);
+      wrapSettingsBody();
+      page.scrollTop = 0;
+    } catch (error) {
+      pageError(error);
+    }
+  } else {
+    document.title = "Page not found · Parlo";
+    pageNotFound(here);
+  }
+  titleTruncated();
+}
+
+function wrapSettingsBody() {
+  var tabs = page.querySelector(":scope > #settings-tabs");
+  if (!tabs || page.querySelector(":scope > .settings-body")) return;
+  var body = document.createElement("div");
+  body.className = "settings-body";
+  Array.prototype.slice.call(page.children).forEach(function (node) {
+    if (node === tabs || node.classList.contains("page-head") || node.classList.contains("section-link")) return;
+    body.appendChild(node);
+  });
+  if (body.children.length) page.appendChild(body);
+}
+
+function pageNotFound(here) {
+  var links = [["#/", "Home"], ["#/models", "Models"], ["#/voices", "Voices"], ["#/transcribe", "Transcribe"], ["#/settings", "Settings"]];
+  page.innerHTML =
+    header("Page not found", "Nothing is broken: this address does not match a page in Parlo.") +
+    '<section class="section"><div class="section-head"><h2>Try one of these</h2><span class="counter mono">' +
+    esc(here.id || "?") +
+    "</span></div>" +
+    '<div class="row-gap">' +
+    links.map(function (pair) {
+      return '<a class="quick-chip" href="' + pair[0] + '">' + pair[1] + "</a>";
+    }).join("") +
+    '</div><p class="field-hint">If a link brought you here, that page moved. Your text, voices and meetings are untouched.</p></section>' +
+    '<div class="row-gap"><a class="btn btn-primary" href="#/">Go home</a></div>';
+}
+
+function titleTruncated() {
+  Array.prototype.forEach.call(page.querySelectorAll(".row-title"), function (node) {
+    if (node.scrollWidth > node.clientWidth + 1) node.title = node.textContent.trim();
+    else node.removeAttribute("title");
+  });
+}
+
+function pageError(error) {
+  var message = (error && error.message) || "That did not work.";
+  var code = (error && (error.code || error.status)) || "PAGE";
+  page.innerHTML =
+    header("Something went wrong", "The server answered, but not with what this page needs.") +
+    '<div class="notice" data-tone="warn">' +
+    icon("alert", 16) +
+    "<span>" +
+    esc(message) +
+    '</span><span class="chip-tag mono">' + esc(String(code)) + "</span></div>" +
+    '<div class="row-gap" style="margin-top:var(--s-4)"><button class="btn btn-primary" data-act="reload">Try again</button>' +
+    '<button class="btn" data-act="copy" data-copy="' + esc(message + " | " + location.hash) + '">Copy the details</button>' +
+    '<a class="btn" href="#/settings/about">About this copy</a></div>' +
+    '<p class="field-hint" style="margin-top:var(--s-3)">Your text, voices and meetings are untouched. Only this page failed to load.</p>';
+}
+
+function header(title, description, actions) {
+  return (
+    '<header class="page-head">' +
+    '<button class="drawer-button" data-act="drawer" aria-label="Open the menu" aria-expanded="false" aria-controls="rail">' +
+    icon("menu", 18) +
+    "</button>" +
+    "<div><h1>" +
+    esc(title) +
+    "</h1>" +
+    (description ? '<p class="page-desc">' + esc(description) + "</p>" : "") +
+    "</div>" +
+    '<div class="page-actions">' +
+    (actions || "") +
+    "</div>" +
+    "</header>"
+  );
+}

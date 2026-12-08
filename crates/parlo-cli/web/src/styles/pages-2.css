@@ -1,0 +1,60 @@
+.meeting-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3);}
+.meeting-card {display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; transition: border-color var(--dur-fast) var(--ease-soft);}
+.meeting-card:hover {border-color: var(--line-2);}
+.meeting-card-main {display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; align-items: center; gap: var(--s-3); padding: var(--s-4);}
+.meeting-card-icon {display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 9px; color: var(--ink-2); background: var(--surface-2);}
+.meeting-card-copy {display: flex; flex-direction: column; gap: 2px; min-inline-size: 0;}
+.meeting-card-copy strong {font-size: var(--t-body-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.meeting-card-copy span {font-size: var(--t-caption); color: var(--ink-3);}
+.meeting-card-arrow {color: var(--ink-3);}
+.meeting-card-actions {display: flex; gap: 6px; padding: 0 var(--s-4) var(--s-4); opacity: 0.7;}
+.meeting-card:hover .meeting-card-actions {opacity: 1;}
+.meeting-detail-grid {display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(290px, 0.6fr); gap: var(--s-4); align-items: start;}
+.meeting-chat-panel {overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
+.meeting-chat-head {display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-block-end: 1px solid var(--line);}
+.meeting-chat-head div {display: flex; flex-direction: column; gap: 2px;}
+.meeting-chat-head strong {font-size: var(--t-body-2); font-weight: 600;}
+.meeting-chat-head span {font-size: var(--t-caption); color: var(--ink-3);}
+.meeting-chat {display: flex; flex-direction: column; gap: var(--s-3); max-block-size: 62vh; overflow-y: auto; padding: var(--s-4); background: var(--surface);}
+.chat-row {display: flex; align-items: flex-end; gap: var(--s-2); max-inline-size: 100%;}
+.chat-row[data-side="right"] {flex-direction: row-reverse;}
+.chat-avatar {display: grid; place-items: center; flex: none; inline-size: 26px; block-size: 26px; border-radius: 50%; color: var(--surface); font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em; background: var(--slate);}
+.chat-row[data-tone="1"] .chat-avatar {background: var(--clay);}
+.chat-row[data-tone="2"] .chat-avatar {background: var(--moss);}
+.chat-row[data-tone="3"] .chat-avatar {background: var(--indigo);}
+.chat-row[data-tone="4"] .chat-avatar {background: var(--plum);}
+.chat-bubble {position: relative; max-inline-size: min(78%, 580px); padding: 9px 12px 7px; border: 1px solid var(--line); border-radius: 12px 12px 12px 3px; background: var(--surface-2);}
+.chat-row[data-side="right"] .chat-bubble {border-radius: 12px 12px 3px 12px;}
+.chat-meta {display: flex; align-items: baseline; gap: 9px; margin-bottom: 2px;}
+.chat-meta strong {font-size: var(--t-caption); font-weight: 600; color: var(--ink);}
+.chat-meta time {font-family: var(--font-mono); font-size: 10px; color: var(--ink-3);}
+.chat-bubble p {font-size: var(--t-body-2); line-height: 1.55; white-space: pre-wrap;}
+.chat-copy {position: absolute; inset-block-start: 4px; inset-inline-end: 4px; display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 5px; color: var(--ink-3); opacity: 0; transition: opacity var(--dur-fast) var(--ease-soft);}
+.chat-bubble:hover .chat-copy {opacity: 1;}
+.chat-copy:hover {background: var(--surface-3); color: var(--ink);}
+.meeting-side {display: flex; flex-direction: column; gap: var(--s-4);}
+.meeting-notes summary {cursor: pointer; font-size: var(--t-body-2); font-weight: 550; margin-bottom: var(--s-2);}
+.meeting-notes pre {max-block-size: 280px; overflow: auto; white-space: pre-wrap; font-size: var(--t-body-2); color: var(--ink-2); margin-bottom: var(--s-3);}
+.activity-hero {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); margin-bottom: var(--s-5);}
+.activity-stat {display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
+.activity-stat-icon {display: grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: 8px; color: var(--ink-2); background: var(--surface-2);}
+.activity-stat strong {font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;}
+.activity-stat span {font-size: var(--t-caption); color: var(--ink-3);}
+.activity-lead {display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; margin-inline-end: var(--s-2); border-radius: 7px; color: var(--ink-2); background: var(--surface-2); vertical-align: -7px;}
+.meeting-intro {display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-bottom: var(--s-5); padding: 10px var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
+.meeting-intro-mark {display: grid; place-items: center; flex: none; inline-size: 32px; block-size: 32px; border-radius: 8px; color: var(--ink-2); background: var(--surface-2);}
+.meeting-intro strong {font-size: var(--t-body-2);}
+.meeting-intro p {margin-top: 2px; color: var(--ink-2); font-size: var(--t-body-2);}
+.meeting-intro .chip-tag {margin-inline-start: auto; white-space: nowrap;}
+.meeting-ask-row {display: flex; gap: var(--s-2); margin-top: var(--s-2);}
+.meeting-ask-row .input {flex: 1 1 auto; min-inline-size: 0;}
+.meeting-answer {margin-top: var(--s-2); font-size: var(--t-body-2); line-height: 1.55; color: var(--ink-2);}
+.meeting-answer p {margin: 0;}
+.meeting-answer[data-state="loading"] p {color: var(--ink-3);}
+.meeting-answer[data-state="error"] p {color: var(--warn);}
+.meeting-citations {display: grid; gap: 6px; margin-top: var(--s-2);}
+.meeting-cite {display: grid; gap: 2px; padding: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2);}
+.meeting-cite strong {color: var(--ink); font-size: var(--t-caption);}
+.meeting-cite span {font-size: var(--t-caption); color: var(--ink-2);}
+@media (max-width: 1000px) {.meeting-detail-grid {grid-template-columns: minmax(0, 1fr);} .meeting-chat {max-block-size: 52vh;} .meeting-grid {grid-template-columns: minmax(0, 1fr);} .activity-hero {grid-template-columns: repeat(2, minmax(0, 1fr));}}
+@media (max-width: 700px) {.meeting-chat {padding: var(--s-3);} .chat-bubble {max-inline-size: 86%;} .meeting-chat-head {padding: var(--s-3);}}

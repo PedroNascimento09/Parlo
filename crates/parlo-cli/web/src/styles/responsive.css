@@ -1,0 +1,393 @@
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.app[data-rail="line"] {
+  grid-template-columns: var(--rail-line) minmax(0, 1fr);
+}
+
+.app[data-rail="line"] .brand {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.app[data-rail="line"] .group-label,
+.app[data-rail="line"] .item span:not(.nav-ico),
+.app[data-rail="line"] .search-trigger span,
+.app[data-rail="line"] .search-trigger .kbd,
+.app[data-rail="line"] .voice-text,
+.app[data-rail="line"] .voice-block .icon-button,
+.app[data-rail="line"] .machine-text,
+.app[data-rail="line"] .rail-line span,
+.app[data-rail="line"] .rail-foot .rail-block {
+  display: none;
+}
+
+.app[data-rail="line"] .item {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  padding: 0;
+}
+
+.app[data-rail="line"] .search-trigger {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  padding: 0;
+}
+
+@media (max-width: 1199px) {
+  .grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dictate-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
+  .app {
+    grid-template-columns: var(--rail-line) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .rail {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-1);
+    block-size: auto;
+    padding: var(--s-2) 0;
+    border-inline-end: 1px solid var(--line);
+    border-block-end: 0;
+  }
+
+  .brand {
+    flex: none;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+  }
+
+  .brand-logo {
+    inline-size: 44px;
+    block-size: 18px;
+  }
+
+  .group-label,
+  .search-trigger span,
+  .search-trigger .kbd,
+  .machine {
+    display: none;
+  }
+
+  .voice-block {display: grid; grid-template-columns: 1fr; justify-items: center; inline-size: 44px; block-size: 44px; padding: 0;}
+  .voice-block .voice-text, .voice-block .icon-button {display: none;}
+  .rail-line {display: flex; justify-content: center; min-block-size: 44px;}
+  .rail-line span {display: none;}
+
+  .nav {
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-1);
+    inline-size: 100%;
+    min-inline-size: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-bottom: var(--s-2);
+    scrollbar-gutter: auto;
+    scrollbar-width: none;
+  }
+
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .group {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    inline-size: 100%;
+  }
+
+  .group-separator {
+    flex: none;
+    inline-size: 24px;
+    block-size: 1px;
+    margin: var(--s-1) 0;
+  }
+
+  .item {
+    flex: none;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+  }
+
+  .item > span:not(.nav-ico) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .app[data-rail="line"] .mode-block {
+    inline-size: 44px;
+    block-size: 44px;
+    margin-inline: auto;
+  }
+
+  .mode-block .nav-ico {
+    inline-size: 30px;
+    block-size: 30px;
+  }
+
+  .rail-foot {
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 100%;
+    gap: var(--s-1);
+    padding-top: var(--s-2);
+  }
+
+  .search-trigger {
+    inline-size: 44px;
+    block-size: 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .page {
+    min-block-size: 0;
+    padding: var(--s-6) var(--s-5) var(--s-10);
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-2);
+    block-size: auto;
+  }
+
+  .toolbar-end {
+    min-inline-size: 0;
+  }
+
+  .toolbar .search {
+    inline-size: 100%;
+  }
+
+  .btn,
+  .input,
+  .select,
+  .btn-sm,
+  .chip,
+  .tab,
+  .kv {
+    block-size: 44px;
+  }
+
+  .icon-button,
+  .row-actions .icon-button {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .row-actions {
+    opacity: 1;
+  }
+
+  .rail-sheet {
+    display: block;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--z-sheet);
+    inline-size: min(320px, calc(100vw - 56px));
+    max-block-size: 100dvh;
+    overflow-y: auto;
+    padding: var(--s-3) var(--s-4) var(--s-5);
+    background: var(--surface);
+    border-inline-end: 1px solid var(--line);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .rail-sheet[hidden] {
+    display: none;
+  }
+
+  .rail-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    block-size: 44px;
+  }
+
+  .rail-sheet-title {
+    font-size: var(--t-caption);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .rail-sheet-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-block: var(--s-2);
+    border-top: 1px solid var(--line);
+  }
+
+  .rail-sheet-label {
+    display: flex;
+    align-items: center;
+    block-size: 28px;
+    padding: 0 var(--s-2);
+    font-size: var(--t-caption);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .sheet-item {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--s-3);
+    block-size: 44px;
+    padding: 0 var(--s-2);
+    border-radius: var(--r-md);
+    color: var(--ink-2);
+  }
+
+  .sheet-item svg {
+    inline-size: 20px;
+    block-size: 20px;
+    color: var(--ink-3);
+  }
+
+  .sheet-item[data-current="true"] {
+    background: var(--surface-2);
+    color: var(--ink);
+    font-weight: 550;
+  }
+
+  .sheet-item[data-current="true"] svg {
+    color: var(--ink);
+  }
+
+  .rail-sheet-veil {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-sheet) - 1);
+    background: rgb(0 0 0 / 0.32);
+  }
+
+  .app[data-sheet="sections"] .rail-sheet-veil {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+@media (max-width: 760px) {
+  .home-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dictate-lead {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 899px) {
+  .app[data-rail="full"] {grid-template-columns: 264px minmax(0, 1fr);}
+  .app[data-rail="full"] .rail {align-items: stretch; padding: var(--s-2);}
+  .app[data-rail="full"] .brand {inline-size: auto; block-size: 44px; justify-items: stretch; padding: 0 2px;}
+  .app[data-rail="full"] .brand-main {inline-size: auto; block-size: 30px; padding: 0 4px;}
+  .app[data-rail="full"] .nav {align-items: stretch;}
+  .app[data-rail="full"] .group {align-items: stretch;}
+  .app[data-rail="full"] .group-label {display: flex;}
+  .app[data-rail="full"] .item {grid-template-columns: 20px minmax(0, 1fr); justify-items: start; gap: var(--s-3); inline-size: 100%; block-size: 38px; padding: 0 var(--s-2);}
+  .app[data-rail="full"] .item > span {position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; white-space: normal;}
+  .app[data-rail="full"] .rail-foot {align-items: stretch;}
+  .app[data-rail="full"] .voice-block {display: grid;}
+  .app[data-rail="full"] .rail-line {display: flex;}
+}
+
+@media (max-width: 899px) {
+  .page:has(> #settings-tabs) {grid-template-columns: 152px minmax(0, 1fr); column-gap: var(--s-3);}
+  #settings-tabs .tab {justify-content: flex-start; padding: 0 6px;}
+  #settings-tabs .tab span {display: inline;}
+  #settings-tabs .tab .tab-icon {inline-size: 24px; block-size: 24px;}
+}
+@media (max-width: 620px) {
+  .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
+  .page:has(> #settings-tabs) > * {flex: none;}
+  .page:has(> #settings-tabs) > #settings-tabs {grid-column: 1; grid-row: auto; position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; block-size: auto; margin-bottom: var(--s-2); scrollbar-width: none;}
+  .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar {display: none;}
+  .page:has(> #settings-tabs) > :not(.page-head):not(#settings-tabs) {grid-column: 1;}
+  #settings-tabs .tab {flex: 0 0 auto; justify-content: center; padding: 0 9px;}
+  #settings-tabs .tab span {display: inline;}
+  #settings-tabs .tab .tab-icon {inline-size: 26px; block-size: 26px;}
+}
+
+@media (max-width: 899px) {
+  .app[data-rail="full"] .rail-create {inline-size: auto; block-size: 40px; margin: 0 0 var(--s-2); padding: 0 var(--s-3);}
+  .app[data-rail="full"] .rail-create span {display: inline;}
+}
+
+@media (max-width: 620px) {
+  .page:has(> #settings-tabs) > .section-link,
+  .page:has(> #settings-tabs) > .page-head,
+  .page:has(> #settings-tabs) > #settings-tabs,
+  .page:has(> #settings-tabs) > :not(.page-head):not(#settings-tabs):not(.section-link) {grid-row: auto;}
+}
+
+@media (max-width: 899px) {
+  .app[data-rail="line"] .brand {inline-size: auto; block-size: 36px;}
+  .app[data-rail="line"] .brand-main {inline-size: auto;}
+  .app[data-rail="full"] .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
+  .app[data-rail="full"] .page:has(> #settings-tabs) > * {flex: none;}
+  .app[data-rail="full"] .page:has(> #settings-tabs) > #settings-tabs {grid-column: 1; grid-row: 3; position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; block-size: auto; margin-bottom: var(--s-2); max-block-size: none;}
+  .app[data-rail="full"] .page:has(> #settings-tabs) > :not(.page-head):not(#settings-tabs):not(.section-link) {grid-column: 1; grid-row: 4;}
+  .app[data-rail="full"] #settings-tabs .tab {flex: 0 0 auto; justify-content: center; padding: 0 9px;}
+}

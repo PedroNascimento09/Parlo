@@ -1,0 +1,301 @@
+  var surfaceRoot = document.getElementById("page");
+  var surfaceMic = null;
+  var surfaceLevel = 0;
+  var surfaceBusy = false;
+
+  function wavBytes(samples, rate) {
+    var buffer = new ArrayBuffer(44 + samples.length * 2);
+    var view = new DataView(buffer);
+    function tag(offset, text) {
+      for (var index = 0; index < text.length; index += 1) view.setUint8(offset + index, text.charCodeAt(index));
+    }
+    tag(0, "RIFF");
+    view.setUint32(4, 36 + samples.length * 2, true);
+    tag(8, "WAVE");
+    tag(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true);
+    view.setUint32(28, rate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    tag(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+    var at = 44;
+    for (var index = 0; index < samples.length; index += 1) {
+      var sample = Math.max(-1, Math.min(1, samples[index]));
+      view.setInt16(at, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+      at += 2;
+    }
+    return new Blob([view], { type: "audio/wav" });
+  }
+
+  function surfaceHide() {
+    var tauri = window.__TAURI__ && window.__TAURI__.window;
+    if (tauri && tauri.getCurrentWindow) tauri.getCurrentWindow().hide();
+  }
+
+  async function surfaceListen(seconds, handle) {
+    var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    var context = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+    var source = context.createMediaStreamSource(stream);
+    var moduleUrl = URL.createObjectURL(
+      new Blob(
+        [
+          'class ParloTap extends AudioWorkletProcessor { process(inputs) { var channel = inputs[0] && inputs[0][0]; if (channel) this.port.postMessage(channel.slice(0)); return true; } } registerProcessor("parlo-tap", ParloTap);'
+        ],
+        { type: "application/javascript" }
+      )
+    );
+    await context.audioWorklet.addModule(moduleUrl);
+    var tap = new AudioWorkletNode(context, "parlo-tap");
+    var chunks = [];
+    var total = 0;
+    var limit = seconds ? Math.round(seconds * 16000) : 0;
+    var closed = false;
+    function collect() {
+      var samples = new Float32Array(total);
+      var at = 0;
+      chunks.forEach(function (chunk) {
+        samples.set(chunk, at);
+        at += chunk.length;
+      });
+      chunks = [];
+      total = 0;
+      return samples;
+    }
+    function flush() {
+      var samples = collect();
+      if (samples.length) handle({ wav: wavBytes(samples, 16000) });
+    }
+    tap.port.onmessage = function (event) {
+      if (closed) return;
+      var block = event.data;
+      chunks.push(block);
+      total += block.length;
+      var peak = 0;
+      for (var index = 0; index < block.length; index += 32) {
+        var value = Math.abs(block[index]);
+        if (value > peak) peak = value;
+      }
+      surfaceLevel = peak;
+      handle({ level: peak });
+      if (limit && total >= limit) flush();
+    };
+    source.connect(tap);
+    tap.connect(context.destination);
+    return {
+      take: function () {
+        return wavBytes(collect(), 16000);
+      },
+      stop: function (keep) {
+        if (closed) return;
+        if (keep) flush();
+        closed = true;
+        tap.disconnect();
+        source.disconnect();
+        URL.revokeObjectURL(moduleUrl);
+        stream.getTracks().forEach(function (track) {
+          track.stop();
+        });
+        context.close();
+      }
+    };
+  }
+
+  var islandBars = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  var islandPeak = 0;
+
+  function islandPaint(phase, label) {
+    var pill = document.getElementById("island-pill");
+    if (!pill) return;
+    pill.dataset.phase = phase;
+    var name = document.getElementById("island-label");
+    if (name) name.textContent = label;
+  }
+
+  function islandDraw() {
+    var canvas = document.getElementById("island-wave");
+    if (!canvas || !canvas.getContext) return;
+    islandPeak = Math.max(islandPeak * 0.72, surfaceLevel);
+    islandBars.push(islandPeak);
+    islandBars.shift();
+    var colour = getComputedStyle(document.documentElement).getPropertyValue("--live").trim();
+    var context = canvas.getContext("2d");
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = colour || "#c93f32";
+    islandBars.forEach(function (value, index) {
+      var height = Math.max(2, Math.min(20, 2 + value * 70));
+      context.fillRect(index * 3, (20 - height) / 2, 2, height);
+    });
+  }
+
+  async function islandBegin() {
+    if (surfaceMic || surfaceBusy) return;
+    surfaceBusy = true;
+    islandPaint("listening", "Listening");
+    try {
+      surfaceMic = await surfaceListen(0, function (frame) {
+        if (frame.level !== undefined) islandDraw();
+      });
+    } catch (error) {
+      islandPaint("error", "No microphone");
+      setTimeout(islandHide, 2600);
+    }
+    surfaceBusy = false;
+  }
+
+  async function islandWrite() {
+    if (!surfaceMic) return;
+    var wav = surfaceMic.take();
+    surfaceMic.stop(false);
+    surfaceMic = null;
+    islandPaint("writing", "Writing");
+    try {
+      var heard = await api("/dictate", {
+        method: "POST",
+        body: wav,
+        headers: { "content-type": "audio/wav", "x-parlo-clean": "on" }
+      });
+      var text = String((heard && (heard.translation || heard.text)) || "").trim();
+      if (!text) throw new Error("No words");
+      await api("/insert", { method: "POST", body: JSON.stringify({ text: text }) });
+      islandPaint("done", "Written");
+    } catch (error) {
+      islandPaint("error", String((error && error.message) || "Blocked").slice(0, 40));
+    }
+    setTimeout(islandHide, 1400);
+  }
+
+  function islandHide() {
+    islandPaint("idle", "");
+    surfaceHide();
+  }
+
+  function islandCancel() {
+    if (surfaceMic) {
+      surfaceMic.stop(false);
+      surfaceMic = null;
+    }
+    islandHide();
+  }
+
+  function bootIsland() {
+    surfaceRoot.innerHTML =
+      '<div class="island-stage"><div class="island-pill" id="island-pill" data-phase="idle" role="status" aria-live="polite">' +
+      '<span class="island-dot" aria-hidden="true"></span>' +
+      '<span class="island-label" id="island-label">Listening</span>' +
+      '<canvas class="island-wave" id="island-wave" width="47" height="20" aria-hidden="true"></canvas>' +
+      '<button class="island-stop" id="island-stop" data-act="island-write" aria-label="Stop and write" title="Stop and write">' +
+      icon("check", 14) +
+      "</button></div></div>";
+    var stop = document.getElementById("island-stop");
+    if (stop) {
+      stop.addEventListener("click", function (event) {
+        event.stopPropagation();
+        islandWrite();
+      });
+    }
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      islandCancel();
+    });
+    window.parloArm = function () {
+      islandPaint("idle", "");
+    };
+    window.parloReady = islandCancel;
+    window.parloBegin = islandBegin;
+    window.parloHandsFree = islandBegin;
+    window.parloCommand = islandBegin;
+    window.parloTap = islandBegin;
+    window.parloStop = islandWrite;
+    window.parloCancel = islandCancel;
+    window.parloEscape = islandCancel;
+    window.parloResizeRecovery = function () {};
+    window.parloReviewRecovery = function () {};
+    window.parloCopyRecovery = function () {};
+  }
+
+  var captionsMic = null;
+  var captionsBusy = false;
+  var captionsLast = "";
+
+  function captionsShow(text) {
+    var line = document.getElementById("caption-line");
+    var previous = document.getElementById("caption-previous");
+    if (previous && captionsLast) previous.textContent = captionsLast;
+    if (line) line.textContent = text;
+    captionsLast = text;
+  }
+
+  async function captionsWindow(wav) {
+    if (captionsBusy || !captionsMic) return;
+    captionsBusy = true;
+    try {
+      var answer = await api("/live/captions", {
+        method: "POST",
+        body: wav,
+        headers: { "content-type": "audio/wav", "x-parlo-window": "2" }
+      });
+      var pieces = (answer && answer.pieces) || [];
+      var text = "";
+      pieces.forEach(function (piece) {
+        var value = String(piece.text || "").trim();
+        if (value && ["final", "corrected", "stable"].indexOf(piece.state) !== -1) text = value;
+      });
+      if (text) captionsShow(text);
+    } catch (error) {
+      captionsShow(String((error && error.message) || "Parlo could not read that window."));
+    }
+    captionsBusy = false;
+  }
+
+  async function captionsStart() {
+    if (captionsMic) return;
+    try {
+      captionsMic = await surfaceListen(2, function (frame) {
+        if (frame.wav) captionsWindow(frame.wav);
+      });
+    } catch (error) {
+      captionsShow("No microphone answered. Windows may be blocking Parlo's access.");
+    }
+  }
+
+  function captionsStop() {
+    if (captionsMic) {
+      captionsMic.stop(false);
+      captionsMic = null;
+    }
+    captionsShow("Stopped.");
+  }
+
+  function bootCaptions() {
+    surfaceRoot.innerHTML =
+      '<div class="surface-window caption-window">' +
+      '<div class="surface-bar caption-bar"><span class="surface-live-dot" aria-hidden="true"></span>' +
+      '<span class="surface-title">Listening on this computer</span>' +
+      '<button class="surface-close" data-act="surface-hide" aria-label="Close the caption window">' +
+      icon("close", 14) +
+      "</button></div>" +
+      '<div class="caption-body"><p class="caption-line" id="caption-line">Listening…</p>' +
+      '<p class="caption-previous" id="caption-previous"></p></div>' +
+      '<div class="caption-foot"><button class="btn btn-sm" data-act="captions-stop">Stop</button>' +
+      '<span class="dim surface-note">Every word stays on this computer.</span></div></div>';
+    captionsStart();
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      surfaceHide();
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    var node = event.target.closest("[data-act]");
+    if (!node) return;
+    var act = node.dataset.act;
+    if (act === "island-write") islandWrite();
+    if (act === "surface-hide") surfaceHide();
+    if (act === "captions-stop") captionsStop();
+  });

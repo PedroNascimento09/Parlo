@@ -1,0 +1,333 @@
+  function settingsTabs(active) {
+    var items = [
+      ["", "General", "sliders"],
+      ["setup", "Setup", "box"],
+      ["dictation", "Dictation", "mic"],
+      ["appearance", "Appearance", "star"],
+      ["sound", "Sound", "waves"],
+      ["data", "Data", "folder"],
+      ["system", "System", "box"],
+      ["advanced", "Advanced", "keyboard"],
+      ["licences", "Licences", "book"],
+      ["updates", "Updates", "download"],
+      ["about", "About", "circle"]
+    ];
+    return (
+      '<nav class="tabs" id="settings-tabs" aria-label="Settings">' +
+      items.map(function (it) {
+        var href = "#/settings" + (it[0] ? "/" + it[0] : "");
+        return '<a class="tab" href="' + href + '" title="' + esc(it[1]) + '" aria-selected="' + String(active === it[0]) + '"><span class="tab-icon">' + icon(it[2], 16) + "</span><span>" + esc(it[1]) + "</span></a>";
+      }).join("") +
+      "</nav>"
+    );
+  }
+  function keyRecorder(button, current, save) {
+    button.classList.add("kbd-big");
+    button.textContent = current || "Not set";
+    button.addEventListener("click", function () {
+      if (button.dataset.recording === "true") return;
+      button.dataset.recording = "true";
+      button.textContent = "Press the keys…";
+      function cleanup() {
+        document.removeEventListener("keydown", onKey, true);
+        delete button.dataset.recording;
+        button.textContent = current || "Not set";
+      }
+      function onKey(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === "Escape") {
+          cleanup();
+          return;
+        }
+        if (["Control", "Alt", "Shift", "Meta"].indexOf(event.key) !== -1) return;
+        var parts = [];
+        if (event.ctrlKey) parts.push("Ctrl");
+        if (event.altKey) parts.push("Alt");
+        if (event.shiftKey) parts.push("Shift");
+        if (event.metaKey) parts.push("Win");
+        var name = event.key.length === 1 ? event.key.toUpperCase() : event.key;
+        if (parts.indexOf("Win") !== -1) {
+          cleanup();
+          return toast("Windows reserves that key combination.", "warn");
+        }
+        parts.push(name);
+        cleanup();
+        save(parts.join("+"));
+      }
+      document.addEventListener("keydown", onKey, true);
+    });
+  }
+  async function pageSettingsDictation() {
+    page.innerHTML = header("Dictation", "The key, the language and the few habits that change how text arrives.") + skeleton(4);
+    if (!state.settings) await loadBase();
+    var settings = state.settings || {};
+    var words = await api("/vocabulary").catch(function () {
+      return null;
+    });
+    var profiles = await api("/profiles").catch(function () {
+      return {};
+    });
+    var styleAnswer = await api("/style").catch(function () {
+      return null;
+    });
+    var snippetAnswer = await api("/snippets").catch(function () {
+      return { snippets: {} };
+    });
+    state.snippets = (snippetAnswer && snippetAnswer.snippets) || {};
+    if (styleAnswer && typeof styleAnswer.style === "string") settings.style = styleAnswer.style;
+
+    page.innerHTML =
+      backTo("Settings") +
+      header("Dictation", "The key, the language and the few habits that change how text arrives.") +
+      settingsTabs("dictation") +
+      '<div class="grid-2">' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Keys</span></div>' +
+      [
+        ["shortcut", "Dictate"],
+        ["hands_free", "Hands free"],
+        ["meeting", "Meeting"],
+        ["captions", "Captions"],
+        ["undo", "Undo"]
+      ]
+        .map(function (pair) {
+          return (
+            '<div class="kv"><span class="kv-key">' + esc(pair[1]) + "</span>" +
+            '<button class="btn btn-sm" data-key="' + pair[0] + '" data-value="' + esc(settings[pair[0]] || "") + '">' +
+            esc(settings[pair[0]] || "Not set") + "</button></div>"
+          );
+        })
+        .join("") +
+      "</div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Language</span></div>' +
+      '<p class="field-hint">Pick what you speak and what Parlo writes. Both change at any time.</p>' +
+      '<div class="row-gap"><label class="field" style="flex:1"><span class="field-label">I speak</span>' +
+      '<select class="select" id="set-from">' + languageOptions(settings.from || "en") + "</select></label>" +
+      '<label class="field" style="flex:1"><span class="field-label">Parlo writes</span>' +
+      '<select class="select" id="set-to">' + languageOptions(settings.to || "en") + "</select></label></div>" +
+      '<label class="switch"><input type="checkbox" id="set-space"' + (settings.trailing_space ? " checked" : "") + ' /><span class="switch-track"></span>Trailing space</label>' +
+      '<label class="switch"><input type="checkbox" id="set-submit"' + (settings.submit ? " checked" : "") + ' /><span class="switch-track"></span>Press Enter after inserting</label>' +
+      "</div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">How text arrives</span></div>' +
+      '<label class="field"><span class="field-label">Insert by</span>' +
+      '<select class="select" id="set-insert">' +
+      ["type", "paste", "clipboard"]
+        .map(function (mode) {
+          return '<option value="' + mode + '"' + (settings.insert_mode === mode ? " selected" : "") + ">" + mode.charAt(0).toUpperCase() + mode.slice(1) + "</option>";
+        })
+        .join("") +
+      "</select></label>" +
+      '<label class="switch"><input type="checkbox" id="set-sounds"' + (settings.sounds ? " checked" : "") + ' /><span class="switch-track"></span>Chime when it starts and stops</label>' +
+      '<div class="kv"><span class="kv-key">Engine</span><span class="kv-value">' + esc((settings.stt || "") + " · " + (settings.engine || "")) + "</span></div>" +
+      "</div>" +
+      dictationExtrasHtml(settings, profiles || {}, state.snippets) +
+      wordsPanel(words) +
+      "</div>";
+
+    Array.prototype.forEach.call(page.querySelectorAll("[data-key]"), function (button) {
+      var field = button.dataset.key;
+      keyRecorder(button, settings[field] || "", function (value) {
+        saveSettings({ [field]: value });
+      });
+    });
+    bindSelect("set-from", "from");
+    bindSelect("set-to", "to");
+    bindSelect("set-insert", "insert_mode");
+    bindToggle("set-space", "trailing_space");
+    bindToggle("set-submit", "submit");
+    bindToggle("set-sounds", "sounds");
+    bindDictationExtras(settings);
+  }
+  async function pageSettingsData() {
+    page.innerHTML = header("Data", "What is kept, for how long, and where it lives.") + skeleton(4);
+    if (!state.settings) await loadBase();
+    var settings = state.settings || {};
+    var days = settings.history_days || 30;
+    var answers = await Promise.all([
+      api("/retention?days=" + days).catch(function () {
+        return null;
+      }),
+      api("/api/diagnostics").catch(function () {
+        return null;
+      }),
+      api("/models").catch(function () {
+        return null;
+      }),
+      api("/hardware").catch(function () {
+        return null;
+      })
+    ]);
+    var retention = answers[0];
+    var diagnostics = answers[1];
+    var models = answers[2];
+    var hardware = answers[3];
+
+    page.innerHTML =
+      backTo("Settings") +
+      header("Data", "What is kept, for how long, and where it lives.") +
+      settingsTabs("data") +
+      '<div class="grid-2">' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Keep lines</span></div>' +
+      '<label class="field"><span class="field-label">For</span>' +
+      '<select class="select" id="data-days">' +
+      [0, 7, 30, 90, 365]
+        .map(function (value) {
+          return '<option value="' + value + '"' + ((settings.history_days || 0) === value ? " selected" : "") + ">" + (value === 0 ? "For ever" : value + " days") + "</option>";
+        })
+        .join("") +
+      "</select></label>" +
+      '<p class="field-hint">Older lines and their captures are removed when you clean up.</p>' +
+      '<div class="row-gap"><button class="btn btn-sm" data-act="retention-dry">What would go</button>' +
+      '<button class="btn btn-sm btn-danger" data-act="retention-apply">Clean up now</button></div>' +
+      '<div class="kv"><span class="kv-key">Older than the window</span><span class="kv-value">' +
+      esc(retention ? retention.count + (retention.count === 1 ? " item" : " items") : "—") +
+      "</span></div></div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">On disk</span></div>' +
+      kv("Lines kept", diagnostics ? String(diagnostics.history) : "—") +
+      kv("Data folder", diagnostics ? diagnostics.data_dir : "—") +
+      kv("Models folder", models && models.folder ? models.folder.replace(/^\\\\\?\\/, "") : "—") +
+      kv("Disk free", hardware ? fmtBytes(hardware.free_disk_mb * 1048576) : "—") +
+      '<div class="row-gap"><button class="btn btn-sm" data-act="export">Export the lines</button></div></div>' +
+      "</div>";
+
+    if (retention && retention.meetings && retention.meetings.length) {
+      page.insertAdjacentHTML(
+        "beforeend",
+        '<section class="section"><div class="section-head"><h2>Meetings older than the window</h2></div><div class="rows">' +
+          retention.meetings
+            .map(function (row) {
+              return (
+                '<div class="row"><div class="row-main"><p class="row-title">' + esc(row.title || row.id || "Meeting") + "</p></div></div>"
+              );
+            })
+            .join("") +
+          "</div></section>"
+      );
+    }
+    bindSelect("data-days", "history_days", true);
+  }
+  async function pageSettingsSystem() {
+    page.innerHTML = header("System", "Start with Windows, and what this server is doing right now.") + skeleton(4);
+    var answers = await Promise.all([
+      api("/autostart").catch(function () {
+        return null;
+      }),
+      api("/api/diagnostics").catch(function () {
+        return null;
+      }),
+      api("/logs").catch(function () {
+        return { entries: [] };
+      })
+    ]);
+    var autostart = answers[0];
+    var diagnostics = answers[1];
+    var logs = (answers[2] && answers[2].entries) || [];
+
+    page.innerHTML =
+      backTo("Settings") +
+      header("System", "Start with Windows, and what this server is doing right now.") +
+      settingsTabs("system") +
+      '<div class="grid-2">' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Startup</span></div>' +
+      '<label class="switch"><input type="checkbox" id="autostart-switch"' +
+      (autostart && autostart.on ? " checked" : "") +
+      ' /><span class="switch-track"></span>Start Parlo when Windows starts</label>' +
+      '<div class="kv"><span class="kv-key">Entry</span><span class="kv-value" style="max-inline-size:220px;overflow:hidden;text-overflow:ellipsis">' +
+      esc((autostart && autostart.entry) || "not set") +
+      "</span></div></div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">This server</span></div>' +
+      kv("Version", diagnostics ? diagnostics.version : VERSION) +
+      kv("Port", diagnostics ? String(diagnostics.port) : "—") +
+      kv("Uptime", diagnostics ? fmtDuration(diagnostics.uptime_seconds) : "—") +
+      kv("Routes", diagnostics ? String(diagnostics.routes) : "—") +
+      kv("Tokens", diagnostics ? String(diagnostics.tokens) : "—") +
+      "</div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Log</span></div>' +
+      '<p class="field-hint">The last things the app did, newest first.</p>' +
+      '<div class="stack" style="gap:var(--s-1);max-block-size:220px;overflow:auto">' +
+      (logs.length
+        ? logs
+            .slice(0, 12)
+            .map(function (entry) {
+              return (
+                '<div class="kv"><span class="kv-key">' +
+                esc(entry.event) +
+                (entry.message ? " · " + esc(entry.message) : "") +
+                '</span><span class="kv-value">' +
+                esc(fmtWhen(entry.at)) +
+                "</span></div>"
+              );
+            })
+            .join("")
+        : '<p class="field-hint">Nothing logged yet.</p>') +
+      "</div></div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Requests</span></div>' +
+      kv("Answered", diagnostics ? String(diagnostics.requests) : "—") +
+      kv("Sessions", diagnostics ? String(diagnostics.sessions_log) : "—") +
+      '<div class="row-gap"><a class="btn btn-sm" href="#/activity">Open Activity</a></div></div>' +
+      "</div>";
+
+    var toggle = document.getElementById("autostart-switch");
+    toggle.addEventListener("change", async function () {
+      try {
+        var answer = await api("/autostart", { method: "POST", body: JSON.stringify({ on: toggle.checked }) });
+        toast(answer && answer.on ? "Parlo starts with Windows." : "Parlo no longer starts with Windows.");
+      } catch (error) {
+        failed(error);
+        toggle.checked = !toggle.checked;
+      }
+    });
+  }
+  function backTo(label, href) {
+    return (
+      '<a class="section-link" href="' +
+      (href || "#/settings") +
+      '" style="margin-bottom:var(--s-3);display:inline-flex;font-size:var(--t-small)">' +
+      icon("arrow-left", 14) +
+      " " +
+      esc(label) +
+      "</a>"
+    );
+  }
+  function bindSelect(id, field, numeric) {
+    var node = document.getElementById(id);
+    if (!node) return;
+    node.addEventListener("change", function () {
+      var value = numeric ? Number(node.value) : node.value;
+      saveSettings({ [field]: value });
+    });
+  }
+  function bindToggle(id, field) {
+    var node = document.getElementById(id);
+    if (!node) return;
+    node.addEventListener("change", function () {
+      saveSettings({ [field]: node.checked });
+    });
+  }
+
+  var micTestStop = null;
+  document.addEventListener("click", async function (event) {
+    var node = event.target.closest("[data-act='mic-test']");
+    if (!node) return;
+    var canvas = document.getElementById("mic-level-wave");
+    if (micTestStop) {
+      micTestStop();
+      micTestStop = null;
+      node.textContent = "Test level";
+      if (canvas) canvas.hidden = true;
+      return;
+    }
+    try {
+      var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (canvas) canvas.hidden = false;
+      var stopWave = startLiveWave(canvas, stream, "--ink");
+      node.textContent = "Stop test";
+      micTestStop = function () {
+        stopWave();
+        stream.getTracks().forEach(function (t) { t.stop(); });
+      };
+    } catch (error) {
+      toast("Windows blocked the microphone. Allow Parlo in Settings, Privacy, Microphone.", "warn");
+    }
+  });
+

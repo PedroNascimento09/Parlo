@@ -1,0 +1,54 @@
+.orb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: var(--r-full);
+  color: var(--orb-color, var(--ink-2));
+  background: transparent;
+}
+
+.orb svg {
+  inline-size: 70%;
+  block-size: 70%;
+  stroke-width: 1.7;
+}
+
+.orb-sm {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.orb-md {
+  inline-size: 40px;
+  block-size: 40px;
+}
+
+.orb-lg {
+  inline-size: 56px;
+  block-size: 56px;
+}
+
+.orb-c0 {
+  --orb-color: var(--clay);
+}
+
+.orb-c1 {
+  --orb-color: var(--moss);
+}
+
+.orb-c2 {
+  --orb-color: var(--indigo);
+}
+
+.orb-c3 {
+  --orb-color: var(--plum);
+}
+
+.orb-c4 {
+  --orb-color: var(--teal);
+}
+
+.orb-c5 {
+  --orb-color: var(--slate);
+}
+

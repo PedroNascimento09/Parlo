@@ -1,0 +1,40 @@
+html[data-density="compact"] .row {
+  padding-block: var(--s-2);
+}
+
+html[data-density="compact"] .kv {
+  padding-block: 2px;
+}
+
+html[data-density="compact"] .card {
+  padding: var(--s-4);
+}
+
+html[data-density="compact"] .section {
+  margin-top: var(--s-5);
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-motion="reduced"] .orb canvas,
+html[data-motion="reduced"] .wave-canvas {
+  animation: none !important;
+}
+
+.group[data-active="true"] .group-label span::after {
+  content: "";
+  display: inline-block;
+  inline-size: 4px;
+  block-size: 4px;
+  margin-inline-start: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  vertical-align: middle;
+}
