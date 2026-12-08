@@ -1,46 +1,27 @@
   var HOME_FEATURES = [
-    ["Read aloud", "Hear any text in a voice installed here.", "#/read", "#1a1a18", "read", "speaker"],
-    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "#7c5cd6", "clone", "mic"],
-    ["Translate", "The same sentence, in another language.", "#/translate", "#1a1a18", "translate", "globe"]
-  ];
-
-  var HOME_ACTIONS = [
-    ["New dictation", "#/speak", "mic"],
-    ["Paste text", "#/read", "edit"],
-    ["Transcribe audio", "#/transcribe", "audio-file"],
-    ["Browse library", "#/library", "stack"]
+    ["Read aloud", "Hear any text in a voice installed here.", "#/read", "speaker"],
+    ["Clone your voice", "A minute of speech, then it is yours.", "#/voices/cloning", "mic"],
+    ["Translate", "The same sentence, in another language.", "#/translate", "globe"]
   ];
 
   var HOME_TOOLS = [
-    ["Dubbing", "A video, spoken in your language.", "#/dubbing", "#55524c", "film"],
-    ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "#55524c", "book"],
-    ["Dialogue", "Two voices, taking turns.", "#/dialogue", "#55524c", "swap"],
-    ["Meetings", "What was said in the room, written.", "#/meetings", "#55524c", "people"],
-    ["Transcribe", "A recording, written down.", "#/transcribe", "#55524c", "edit"],
-    ["Library", "Everything you have made here.", "#/library", "#55524c", "stack"]
+    ["Dubbing", "A video, spoken in your language.", "#/dubbing", "film"],
+    ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "book"],
+    ["Dialogue", "Two voices, taking turns.", "#/dialogue", "swap"],
+    ["Meetings", "What was said in the room, written.", "#/meetings", "people"],
+    ["Transcribe", "A recording, written down.", "#/transcribe", "edit"],
+    ["Library", "Everything you have made here.", "#/library", "stack"]
   ];
 
-  var FIGURES = {
-    read:
-      '<circle class="soft" cx="48" cy="48" r="40"/>' +
-      '<rect class="fill" x="30" y="34" width="5" height="28" rx="2.5"/>' +
-      '<rect class="fill" x="41" y="24" width="5" height="48" rx="2.5"/>' +
-      '<rect class="fill" x="52" y="30" width="5" height="36" rx="2.5"/>' +
-      '<rect class="fill" x="63" y="40" width="5" height="16" rx="2.5"/>',
-    clone:
-      '<circle class="soft" cx="38" cy="48" r="26"/>' +
-      '<circle class="fill" cx="38" cy="48" r="17"/>' +
-      '<circle cx="60" cy="48" r="17"/>' +
-      '<circle class="soft" cx="60" cy="48" r="26"/>',
-    translate:
-      '<rect class="fill" x="12" y="16" width="44" height="30" rx="9"/>' +
-      '<rect x="40" y="44" width="44" height="32" rx="9"/>' +
-      '<path d="M22 27h10M22 35h17"/>' +
-      '<path d="M52 56h9M52 64h14"/>'
-  };
+  var WAVE = [10, 18, 30, 44, 62, 80, 58, 36, 22, 34, 52, 74, 92, 66, 40, 26, 38, 60, 84, 96, 70, 44, 28, 18, 30, 48, 64, 42, 24, 14];
 
-  function figure(name) {
-    return '<svg class="draw" viewBox="0 0 96 96" aria-hidden="true">' + FIGURES[name] + "</svg>";
+  function wave() {
+    var bars = WAVE.map(function (height, index) {
+      var x = 4 + index * 11;
+      var y = 60 - height / 2;
+      return '<rect x="' + x + '" y="' + y + '" width="4" height="' + height + '" rx="2"/>';
+    }).join("");
+    return '<svg class="home-wave" viewBox="0 0 340 120" aria-hidden="true">' + bars + "</svg>";
   }
 
   async function pageHome() {
@@ -69,44 +50,39 @@
     var greeting = hour < 12 ? "Good morning." : hour < 18 ? "Good afternoon." : "Good evening.";
 
     var welcome =
-      '<header class="home-welcome"><div>' +
+      '<header class="home-welcome"><p class="home-eyebrow">Parlo · Voice workspace</p>' +
       '<h1 class="home-display">' +
       greeting +
-      '</h1><p class="home-lead">Your voice workspace. What would you like to create today?</p>' +
-      '<div class="home-meta"><kbd class="home-key">' +
-      esc(shortcut) +
-      '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></div>' +
-      "</div></header>";
+      '</h1><p class="home-lead">Speak, hear and shape voice on this computer. Start with one line.</p>' +
+      "</header>";
 
-    var actions =
-      '<div class="home-actions">' +
-      HOME_ACTIONS.map(function (item) {
-        return (
-          '<a class="action" href="' +
-          item[1] +
-          '"><span class="action-icon">' +
-          icon(item[2], 16) +
-          "</span><span>" +
-          esc(item[0]) +
-          "</span></a>"
-        );
-      }).join("") +
-      "</div>";
+    var hero =
+      '<section class="home-hero"><div class="home-hero-copy">' +
+      '<p class="home-hero-eyebrow">Start now</p>' +
+      '<h2 class="home-hero-title">Your voice, on this computer.</h2>' +
+      '<p class="home-hero-note">Dictate with a key press, or hear any text read aloud. Audio never leaves this machine.</p>' +
+      '<div class="home-hero-cta">' +
+      '<a class="btn btn-hero" href="#/speak">' +
+      icon("mic", 16) +
+      'Start dictation</a>' +
+      '<a class="btn btn-hero-ghost" href="#/read">' +
+      icon("speaker", 16) +
+      'Read text aloud</a></div>' +
+      '<p class="home-hero-meta"><kbd class="home-key">' +
+      esc(shortcut) +
+      '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></p>' +
+      '</div><div class="home-hero-art">' +
+      wave() +
+      '<p class="home-hero-caption">Local only · No account · No telemetry</p></div></section>';
 
     var features =
       '<p class="home-label">Start here</p><div class="home-first">' +
-      HOME_FEATURES.map(function (item, index) {
+      HOME_FEATURES.map(function (item) {
         return (
-          '<a class="feature' +
-          (index === 0 ? " feature-hero" : "") +
-          '" href="' +
+          '<a class="feature" href="' +
           item[2] +
-          '" style="--g:' +
-          item[3] +
           '"><span class="feature-icon">' +
-          icon(item[5], 20) +
-          '</span><span class="feature-art">' +
-          figure(item[4]) +
+          icon(item[3], 20) +
           '</span><span class="feature-title">' +
           esc(item[0]) +
           '</span><span class="feature-note">' +
@@ -119,15 +95,13 @@
       "</div>";
 
     var tools =
-      '<p class="home-label">Explore tools</p><div class="home-second">' +
+      '<p class="home-label">More tools</p><div class="home-second">' +
       HOME_TOOLS.map(function (item) {
         return (
           '<a class="tile" href="' +
           item[2] +
-          '" style="--g:' +
-          item[3] +
           '"><span class="tile-icon">' +
-          icon(item[4], 17) +
+          icon(item[3], 17) +
           '</span><span class="tile-title">' +
           esc(item[0]) +
           '</span><span class="tile-note">' +
@@ -189,7 +163,7 @@
         ? '<section class="section"><div class="home-empty"><span class="home-empty-title">Nothing here yet</span><span class="home-empty-note">Read a sentence aloud, or dictate one, and it will appear here.</span></div></section>'
         : "";
 
-    page.innerHTML = welcome + actions + features + tools + recentSection + continueSection + emptySection;
+    page.innerHTML = welcome + hero + features + tools + recentSection + continueSection + emptySection;
   }
 
   document.addEventListener("keydown", function (event) {
