@@ -129,10 +129,13 @@
 .voice-star[aria-pressed="true"] {color: #b8901b;}
 [data-theme="dark"] .voice-star[aria-pressed="true"] {color: #ffe14a;}
 .voice-star[aria-pressed="true"] svg {fill: currentColor;}
-.read-controls {display: flex; align-items: flex-end; gap: var(--s-3); flex-wrap: wrap;}
-.read-controls .field {margin: 0;}
-.read-controls .read-voice-field {flex: 1 1 260px; min-inline-size: 200px;}
-.read-controls .btn-lg {flex: none;}
+.read-layout {display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: var(--s-4); align-items: start;}
+.read-side {position: sticky; top: var(--s-4);}
+.read-side .field {margin: 0;}
+.read-text {min-block-size: 320px; resize: vertical;}
+.read-go {inline-size: 100%; justify-content: center;}
+.read-result {margin-top: var(--s-4);}
+@media (max-width: 1199px) {.read-layout {grid-template-columns: minmax(0, 1fr);} .read-side {position: static;}}
 .read-progress {display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3);}
 .read-progress[hidden] {display: none;}
 .read-progress-bar {position: relative; flex: 1 1 auto; block-size: 4px; overflow: hidden; border-radius: var(--r-full); background: var(--surface-3);}

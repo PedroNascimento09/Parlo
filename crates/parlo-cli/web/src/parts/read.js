@@ -97,12 +97,13 @@
         "Type or paste anything, and hear it read on this computer.",
         voice ? '<span class="chip-tag">' + esc(voice.name) + "</span>" : ""
       ) +
+      '<div class="read-layout">' +
       '<div class="panel" style="gap:var(--s-3)">' +
       '<div class="panel-head"><span class="panel-title">Text</span><span class="counter" id="read-count">' +
       text.length +
       " characters</span></div>" +
       '<label class="visually-hidden" for="read-text">Text to read</label>' +
-      '<textarea class="textarea" id="read-text" rows="8" placeholder="Paste a paragraph, a page or a script. Tags in square brackets direct the voice: [pause], [louder], [whispering].">' +
+      '<textarea class="textarea read-text" id="read-text" rows="14" placeholder="Paste a paragraph, a page or a script. Tags in square brackets direct the voice: [pause], [louder], [whispering].">' +
       esc(text) +
       "</textarea>" +
       '<div class="row-gap">' +
@@ -113,10 +114,9 @@
       "</div>" +
       '<p class="field-hint">A tag is never spoken. It changes the words after it, and the engine keeps its own voice.</p>' +
       "</div>" +
-      '<div class="panel panel-next" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">Voice</span><span class="counter">' +
+      '<div class="panel read-side" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">Voice</span><span class="counter">' +
       voices.length +
       " installed</span></div>" +
-      '<div class="read-controls">' +
       '<label class="field read-voice-field"><span class="field-label">Reads with</span><select class="select" id="read-voice"' + (voices.length ? "" : " disabled") + ">" +
       (voices.length ? readVoiceOptions(voices, voice) : "<option>No voice installed</option>") +
       "</select></label>" +
@@ -127,14 +127,20 @@
         })
         .join("") +
       "</select></label>" +
-      '<button class="btn btn-primary btn-lg" id="read-play" data-act="read-play"' + (voice ? "" : " disabled") + ">" +
+      '<button class="btn btn-primary btn-lg read-go" id="read-play" data-act="read-play"' + (voice ? "" : " disabled") + ">" +
       icon("play", 16) +
       "Read it</button>" +
-      "</div>" +
       '<p class="field-hint">Ctrl and Enter also reads it. A sentence is read the moment it is made, so long text starts before it all arrives.</p>' +
       '<div class="read-progress" id="read-progress" hidden aria-live="polite"><span class="field-hint" id="read-status">Making the voice…</span><span class="read-progress-bar"></span></div>' +
-      '<div id="read-player" style="margin-top:var(--s-1)"></div>' +
       "</div>" +
+      "</div>" +
+      '<section class="panel read-result" id="read-result" hidden><div class="panel-head"><span class="panel-title">Result</span><span class="counter" id="read-result-meta"></span></div>' +
+      '<div id="read-player"></div>' +
+      '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="read-download">' +
+      icon("download", 13) +
+      ' Download</button><button class="btn btn-sm" data-act="read-play">' +
+      icon("play", 13) +
+      " Read again</button></div></section>" +
       (voice ? "" : '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>Read it needs a voice on this computer. <a class=\"link\" href=\"#/models/voice\">Install one in Models</a>, then come back.</span></div>");
 
     var field = document.getElementById("read-text");
@@ -186,7 +192,10 @@
     var progress = document.getElementById("read-progress");
     var status = document.getElementById("read-status");
     var holder = document.getElementById("read-player");
-    if (button) button.disabled = true;
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-act="read-play"]'));
+    buttons.forEach(function (node) {
+      node.disabled = true;
+    });
     if (progress) progress.hidden = false;
     if (status) status.textContent = "Making the voice with " + voice.name + "…";
     try {
@@ -195,7 +204,12 @@
       if (Math.abs(speed - 1) > 0.01) body.speed = speed;
       var blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
       markFirstStep("read");
+      state.readBlob = blob;
       if (progress) progress.hidden = true;
+      var result = document.getElementById("read-result");
+      var meta = document.getElementById("read-result-meta");
+      if (result) result.hidden = false;
+      if (meta) meta.textContent = voice.name + (Math.abs(speed - 1) > 0.01 ? " · " + speed + "×" : "");
       if (holder) renderStudioPlayer(holder, blob, 0, "parlo-read.wav");
       else await playBlob(blob, null);
       toast("Reading " + voice.name + ".");
@@ -203,7 +217,9 @@
       if (progress) progress.hidden = true;
       failed(error);
     } finally {
-      if (button) button.disabled = false;
+      buttons.forEach(function (node) {
+        node.disabled = false;
+      });
     }
   }
 
@@ -214,11 +230,15 @@
     var voice = readVoice();
     if (!voice) return toast("Install a voice in Models first.", "warn");
     try {
-      var body = { input: text, voice: voice.id, response_format: "wav" };
-      var speed = state.readSpeed || 1;
-      if (Math.abs(speed - 1) > 0.01) body.speed = speed;
-      var blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
-      markFirstStep("read");
+      var blob = state.readBlob;
+      if (!blob) {
+        var body = { input: text, voice: voice.id, response_format: "wav" };
+        var speed = state.readSpeed || 1;
+        if (Math.abs(speed - 1) > 0.01) body.speed = speed;
+        blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
+        state.readBlob = blob;
+        markFirstStep("read");
+      }
       var link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
       link.download = "parlo-read.wav";
