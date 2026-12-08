@@ -66,7 +66,7 @@ Every page names what it could not do instead of showing an empty box, and the q
 | xtts | CPML weights and output, non commercial, MPL-2.0 runtime | voice-xtts-multi |
 | voxcpm | Apache-2.0 weights and runtime |  |
 | cosyvoice | Apache-2.0 weights and runtime |  |
-| native | Apache-2.0, Parlo's own code, no model weights | voice-native-en, voice-native-pt |
+| native | AGPL-3.0-only, Parlo's own code, no model weights | voice-native-en, voice-native-pt |
 | espeak-ng | GPL-3.0-or-later | voice-espeak-ng-pt |
 | espeak | GPL-3.0-or-later | voice-espeak-en |
 | flite | MIT-like (CMU) | voice-flite-en |
@@ -179,8 +179,8 @@ Every page names what it could not do instead of showing an empty box, and the q
 | voice-kokoro-zm-yunxi | Apache-2.0 |
 | voice-kokoro-zm-yunxia | Apache-2.0 |
 | voice-kokoro-zm-yunyang | Apache-2.0 |
-| voice-native-en | Apache-2.0, Parlo's own code, no model weights |
-| voice-native-pt | Apache-2.0, Parlo's own code, no model weights |
+| voice-native-en | AGPL-3.0-only, Parlo's own code, no model weights |
+| voice-native-pt | AGPL-3.0-only, Parlo's own code, no model weights |
 | voice-nl | MIT |
 | voice-pl | MIT |
 | voice-pt | MIT |
