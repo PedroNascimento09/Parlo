@@ -73,6 +73,37 @@
 .shelf-body h3 {font-size: var(--t-body-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .shelf-body p {font-size: var(--t-caption); color: var(--ink-3);}
 .shelf-actions {display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-block-start: auto; padding: var(--s-2) var(--s-4) var(--s-4);}
+.overview-grid {display: grid; grid-template-columns: minmax(0, 1fr) 258px; gap: var(--s-3); align-items: start; margin-bottom: var(--s-5);}
+.heat-panel {gap: var(--s-3);}
+.heat-move {display: flex; gap: 4px; margin-inline-start: auto;}
+.heat {--cell: 9px; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--s-2);}
+.heat-days {display: grid; grid-template-rows: repeat(7, var(--cell)); gap: 2px; padding-block-start: 18px; color: var(--ink-3); font-size: 9.5px;}
+.heat-days span {line-height: var(--cell);}
+.heat-days span:nth-of-type(1) {grid-row: 1;}
+.heat-days span:nth-of-type(2) {grid-row: 3;}
+.heat-days span:nth-of-type(3) {grid-row: 5;}
+.heat-body {min-inline-size: 0; overflow-x: auto; padding-block-end: 2px;}
+.heat-months {display: grid; gap: 2px; margin-block-end: 4px; font-size: 9.5px; color: var(--ink-3);}
+.heat-months span {white-space: nowrap; line-height: 14px;}
+.heat-cells {display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: 2px;}
+.heat-cell {inline-size: var(--cell); block-size: var(--cell); border-radius: 2.5px; background: var(--surface-2);}
+.heat-cell[data-level="empty"] {background: transparent;}
+.heat-cell[data-level="1"] {background: color-mix(in oklab, var(--ink) 16%, var(--surface));}
+.heat-cell[data-level="2"] {background: color-mix(in oklab, var(--ink) 30%, var(--surface));}
+.heat-cell[data-level="3"] {background: color-mix(in oklab, var(--ink) 48%, var(--surface));}
+.heat-cell[data-level="4"] {background: color-mix(in oklab, var(--ink) 70%, var(--surface));}
+.heat-legend {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); margin-block-start: var(--s-3);}
+.heat-scale {display: inline-flex; align-items: center; gap: 3px; color: var(--ink-3); font-size: 9.5px;}
+.heat-scale i {inline-size: 11px; block-size: 11px; border-radius: 2.5px; background: var(--surface-2);}
+.heat-scale i[data-level="1"] {background: color-mix(in oklab, var(--ink) 16%, var(--surface));}
+.heat-scale i[data-level="2"] {background: color-mix(in oklab, var(--ink) 30%, var(--surface));}
+.heat-scale i[data-level="3"] {background: color-mix(in oklab, var(--ink) 48%, var(--surface));}
+.heat-scale i[data-level="4"] {background: color-mix(in oklab, var(--ink) 70%, var(--surface));}
+.heat-side {gap: var(--s-2);}
+.heat-source {display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: var(--s-2); padding: 7px 0; border-block-end: 1px solid var(--line); font-size: var(--t-body-2);}
+.heat-source:last-of-type {border-block-end: 0;}
+.heat-source-icon {display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 7px; color: var(--ink-2); background: var(--surface-2);}
+.heat-source strong {font-variant-numeric: tabular-nums; font-weight: 600;}
 .meeting-intro .chip-tag {margin-inline-start: auto; white-space: nowrap;}
 .meeting-ask-row {display: flex; gap: var(--s-2); margin-top: var(--s-2);}
 .meeting-ask-row .input {flex: 1 1 auto; min-inline-size: 0;}

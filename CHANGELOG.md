@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The Activity page opens on an Overview that draws a year as a grid, one
+  square per day, shaded by what Parlo did that day: lines dictated or read,
+  meetings, dubs and books. Two arrows move the year, the busiest days are
+  darker, and a side card counts where the work came from. `GET /history` takes
+  `all=1` and answers every line that retention still keeps.
 - `POST /v1/audio/speech` takes `direction`, five optional words — tone,
   pacing, emotion, character and context — that every voice in the build
   carries out: the pace and the level reach the engine as before, and the

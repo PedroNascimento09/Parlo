@@ -22,7 +22,7 @@
   .grid-2 {grid-template-columns: minmax(0, 1fr);}
   .split {grid-template-columns: minmax(0, 1fr);}
   .dictate-steps {grid-template-columns: minmax(0, 1fr);}
-  .dub-hero, .book-hero {grid-template-columns: minmax(0, 1fr);}
+  .dub-hero, .book-hero, .overview-grid {grid-template-columns: minmax(0, 1fr);}
 }
 
 @media (max-width: 899px) {

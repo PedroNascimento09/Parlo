@@ -218,12 +218,15 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
         }
         let asked = parameter(query, "q");
         let project = parameter(query, "project");
+        let all = parameter(query, "all");
         let body = if !asked.is_empty() {
             if project.is_empty() {
                 crate::history::search_json(&asked, 50)
             } else {
                 crate::history::search_project_json(&asked, 50, &project)
             }
+        } else if all == "1" {
+            crate::history::as_json(usize::MAX)
         } else if project.is_empty() {
             crate::history::as_json(20)
         } else {
