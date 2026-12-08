@@ -105,6 +105,7 @@ mod translate;
 mod update;
 mod vad;
 mod voice;
+mod voice_match;
 mod voice_meta;
 mod voicefile;
 mod voices;

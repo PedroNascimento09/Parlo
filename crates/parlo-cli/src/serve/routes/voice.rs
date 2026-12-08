@@ -989,15 +989,14 @@ fn handle(
                 }
             };
             let take = keep_clip(
-                &profile.id,
-                &profile.label,
-                &profile.language,
+                &profile,
                 DEMO_ENGINE_NAME,
                 &request.text,
                 request.speed,
                 &audio,
+                None,
             );
-            return respond_clip(stream, &audio, take);
+            return respond_clip(stream, &audio, take, None);
         }
         let sample = match store.sample(&profile.id) {
             Ok(sample) => sample,
@@ -1080,16 +1079,16 @@ fn handle(
         let _ = std::fs::remove_dir_all(&folder);
         return match outcome {
             Ok(audio) => {
+                let voice_match = crate::voice_match::score(&sample, &audio);
                 let take = keep_clip(
-                    &profile.id,
-                    &profile.label,
-                    &profile.language,
+                    &profile,
                     cloner.engine.name,
                     &request.text,
                     request.speed,
                     &audio,
+                    voice_match,
                 );
-                respond_clip(stream, &audio, take)
+                respond_clip(stream, &audio, take, voice_match)
             }
             Err(error) => respond_json(stream, "500 Internal Server Error", &error_json(&error))
                 .map(|()| Flow::Serve),
@@ -1172,13 +1171,12 @@ fn one_speed() -> f32 {
 }
 
 fn keep_clip(
-    profile: &str,
-    label: &str,
-    language: &str,
+    profile: &parlo_core::voice::Profile,
     engine: &str,
     text: &str,
     speed: f32,
     audio: &[u8],
+    voice_match: Option<f64>,
 ) -> Option<String> {
     let created_at = now_seconds();
     let quality = parlo_core::wav::read_pcm16(audio).ok().map(|wav| {
@@ -1192,9 +1190,9 @@ fn keep_clip(
     let id = crate::clone_takes::id_for(created_at, crate::clone_takes::list().len());
     let take = crate::clone_takes::Take {
         id: id.clone(),
-        profile: profile.to_string(),
-        label: label.to_string(),
-        language: language.to_string(),
+        profile: profile.id.clone(),
+        label: profile.label.clone(),
+        language: profile.language.clone(),
         engine: engine.to_string(),
         text: text.trim().to_string(),
         seconds: wav_seconds(audio),
@@ -1203,6 +1201,7 @@ fn keep_clip(
         // To the hundredth: the clip was read at 1.15, not at 1.1499999.
         speed: (speed * 100.0).round() / 100.0,
         quality,
+        voice_match,
     };
     crate::clone_takes::save(&take, audio).ok().map(|()| id)
 }
@@ -1218,15 +1217,23 @@ fn respond_clip(
     stream: &mut dyn Stream,
     audio: &[u8],
     take: Option<String>,
+    voice_match: Option<f64>,
 ) -> Result<Flow, String> {
-    let extra = take
-        .map(|id| {
-            format!(
-                "X-Parlo-Take: {id}
-Access-Control-Expose-Headers: X-Parlo-Take
-"
-            )
-        })
-        .unwrap_or_default();
+    let mut exposed: Vec<&str> = Vec::new();
+    let mut extra = String::new();
+    if let Some(id) = take {
+        extra.push_str(&format!("X-Parlo-Take: {id}\n"));
+        exposed.push("X-Parlo-Take");
+    }
+    if let Some(value) = voice_match {
+        extra.push_str(&format!("X-Parlo-Match: {value:.2}\n"));
+        exposed.push("X-Parlo-Match");
+    }
+    if !exposed.is_empty() {
+        extra.push_str(&format!(
+            "Access-Control-Expose-Headers: {}\n",
+            exposed.join(", ")
+        ));
+    }
     respond_audio_with(stream, audio, "", &extra).map(|()| Flow::Serve)
 }

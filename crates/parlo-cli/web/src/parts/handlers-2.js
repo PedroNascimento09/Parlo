@@ -142,6 +142,8 @@
           JSON.stringify({ profile: node.dataset.id, text: text, speed: 1, accept_noncommercial: true }),
           { "content-type": "application/json" }
         );
+        var match = Number(answer.headers.get("X-Parlo-Match") || 0);
+        if (match > 0) toast(voiceMatchLine(match), match < 0.5 ? "warn" : undefined);
         await playResponse(answer);
       } catch (error) {
         failed(error);

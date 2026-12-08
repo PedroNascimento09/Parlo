@@ -30,6 +30,9 @@ pub struct Take {
     /// What the clip's own numbers say, when they could be measured.
     #[serde(default)]
     pub quality: Option<Quality>,
+    /// How much of the reference speaker the take kept, from 0 to 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub voice_match: Option<f64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -164,6 +167,7 @@ mod tests {
             created_at,
             speed: 1.0,
             quality: None,
+            voice_match: None,
         }
     }
 
@@ -229,5 +233,22 @@ mod tests {
     fn a_take_id_carries_the_moment_it_was_made() {
         assert_eq!(id_for(1_700_000_000, 2), "take-1700000000-2");
         assert!(valid_id(&id_for(1, 0)));
+    }
+
+    #[test]
+    fn a_take_without_a_match_reads_back_from_before_it_existed() {
+        let older = r#"{"id":"take-1-0","profile":"ana","label":"Ana","language":"pt-PT","engine":"XTTS-v2","text":"Bom dia.","seconds":1.5,"bytes":12,"created_at":1,"speed":1.0,"quality":null}"#;
+        let read: Take = serde_json::from_str(older).unwrap();
+        assert_eq!(read.voice_match, None);
+        let saved = serde_json::to_string(&read).unwrap();
+        assert!(!saved.contains("voice_match"));
+    }
+
+    #[test]
+    fn a_match_comes_back_with_the_take() {
+        let mut measured = take("take-1-0", 1);
+        measured.voice_match = Some(0.71);
+        let read: Take = serde_json::from_str(&serde_json::to_string(&measured).unwrap()).unwrap();
+        assert_eq!(read.voice_match, Some(0.71));
     }
 }

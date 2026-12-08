@@ -104,7 +104,9 @@ curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
 
 A read can be asked for at `0.85` or `1.15` instead of the voice's own pace with
 `"speed"` on the same request (it takes 0.75 to 1.5); the answer names the take it
-kept in `X-Parlo-Take`, and `GET /voice/takes` gives each take's speed and the
+kept in `X-Parlo-Take`, carries the speaker match in `X-Parlo-Match` when it could
+be measured, and `GET /voice/takes` returns the same number as `voice_match` on
+each take, and `GET /voice/takes` gives each take's speed and the
 numbers of its audio (peak in dBFS, share clipped, share silence). The recorded
 permission goes up as a wav with `X-Parlo-Voice` on `POST /voice/consent`, and
 `POST /voice/consent/play` gives it back.
@@ -166,6 +168,15 @@ publishes the weights. A transfer that ends short of the published size keeps
 what arrived instead of discarding it. `GET /voice/setup` returns `running`
 beside the numbers, so a page that was reloaded still shows the stop button while
 the download is alive and the retry once it is not.
+
+Every clone also carries one number: how much of the recorded voice it kept.
+Parlo compares the take with the sample it was made from using a speaker model
+(28 MB, the one meetings use) and says it as a percentage, in the line that
+follows the clip. Above about 50% the voice is recognisably the same person;
+below that the sample or the take was too thin to keep it, and the line says so
+and points at a longer, quieter sample. The number is measured after the audio
+exists, so a clone is never refused or delayed for it: when the speaker model is
+missing, or the take is under a second, the line is simply absent.
 
 `Clips you made here` under the player is the history of the tab: every clip a
 clone produced is kept on this computer with the voice, the sentence, the engine

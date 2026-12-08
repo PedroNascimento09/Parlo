@@ -1,3 +1,11 @@
+  function voiceMatchLine(value) {
+    var percent = Math.round(value * 100);
+    if (value < 0.5) {
+      return "This take kept " + percent + "% of the voice. A longer, quieter sample usually keeps more.";
+    }
+    return "This take kept " + percent + "% of the voice.";
+  }
+
   function loadCloneDraft() {
     try {
       return JSON.parse(localStorage.getItem("parlo.cloning.draft") || "null");
