@@ -50,9 +50,11 @@
   .icon-button, .row-actions .icon-button {inline-size: 44px; block-size: 44px;}
   .row-actions {opacity: 1;}
   .home-welcome {padding-block-end: var(--s-6);}
-  .home-first {grid-template-columns: minmax(0, 1fr);}
+  .home-first {grid-template-columns: minmax(0, 1fr); grid-template-rows: none; block-size: auto;}
+  .home-first .feature {min-block-size: 208px;}
+  .feature-hero {grid-row: auto; min-block-size: 300px;}
+  .feature-hero .feature-art {inset-block: 20px auto; inset-inline-end: 20px; inline-size: 128px; transform: none;}
   .home-second {grid-template-columns: minmax(0, 1fr);}
-  .feature {min-block-size: 208px;}
   .page:has(> #settings-tabs) {grid-template-columns: 152px minmax(0, 1fr); column-gap: var(--s-3);}
   #settings-tabs .tab {justify-content: flex-start; padding: 0 6px;}
   #settings-tabs .tab span {display: inline;}
@@ -78,6 +80,9 @@
 @media (max-width: 620px) {
   .feature {min-block-size: 188px;}
   .feature-art {inline-size: 84px;}
+  .feature-hero {min-block-size: 268px;}
+  .feature-hero .feature-title {font-size: 24px;}
+  .feature-hero .feature-art {inline-size: 104px;}
   .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
   .page:has(> #settings-tabs) > * {flex: none;}
   .page:has(> #settings-tabs) > #settings-tabs {grid-column: 1; grid-row: auto; position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; block-size: auto; margin-bottom: var(--s-2); scrollbar-width: none;}

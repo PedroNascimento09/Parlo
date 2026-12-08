@@ -95,9 +95,11 @@
 
     var features =
       '<p class="home-label">Start here</p><div class="home-first">' +
-      HOME_FEATURES.map(function (item) {
+      HOME_FEATURES.map(function (item, index) {
         return (
-          '<a class="feature" href="' +
+          '<a class="feature' +
+          (index === 0 ? " feature-hero" : "") +
+          '" href="' +
           item[2] +
           '" style="--g:' +
           item[3] +

@@ -97,8 +97,8 @@
 .panel .kbd-big {align-self: flex-start;}
 [data-section="home"] .page > * {max-inline-size: calc(1240px * var(--ui));}
 .home-welcome {padding-block-end: var(--s-8);}
-.home-display {font-size: clamp(2.125rem, 1.8rem + 1vw, 2.375rem); font-weight: 580; line-height: 1.06; letter-spacing: -0.032em;}
-.home-lead {margin-block-start: 10px; max-inline-size: 54ch; font-size: 14px; line-height: 1.55; color: var(--ink-2);}
+.home-display {font-size: clamp(2.5rem, 2.1rem + 1.4vw, 2.875rem); font-weight: 600; line-height: 1.0; letter-spacing: -0.038em;}
+.home-lead {margin-block-start: 12px; max-inline-size: 54ch; font-size: 15px; line-height: 1.55; color: var(--ink-2);}
 .home-meta {display: flex; align-items: center; gap: 8px; margin-block-start: 18px; font-size: var(--t-small); color: var(--ink-3);}
 .home-key {display: inline-grid; place-items: center; min-inline-size: 46px; block-size: 26px; padding: 0 8px; border: 1px solid var(--line-2); border-radius: 6px; background: var(--surface); box-shadow: 0 1px 0 var(--line-2); font-family: var(--font-mono); font-size: 11.5px; color: var(--ink);}
 .home-warm {display: none;}
@@ -109,9 +109,20 @@
 .home-actions {display: flex; flex-wrap: wrap; gap: var(--s-2);}
 .action {display: inline-flex; align-items: center; gap: 8px; block-size: 38px; padding: 0 14px 0 10px; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); font-size: var(--t-small); font-weight: 540; color: var(--ink); transition: border-color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-out);}
 .action:hover {border-color: var(--line-2); background: var(--surface-2); transform: translateY(-1px);}
-.action-icon {display: grid; place-items: center; inline-size: 24px; block-size: 24px; border-radius: var(--r-sm); background: var(--surface-3); color: var(--ink-2);}
+.action-icon {display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 8px; background: var(--ink); color: var(--bg);}
 .home-label {margin-block: var(--s-7) var(--s-3); font-size: var(--t-caption); font-weight: 500; color: var(--ink-3);}
-.home-first {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3);}
+.home-first {display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: var(--s-3); block-size: 412px;}
+.home-first .feature {min-block-size: 0;}
+.feature.feature-hero {grid-row: 1 / span 2; border-color: transparent; background: linear-gradient(150deg, #c06a42, #a9542f); color: #fff7ee;}
+.feature.feature-hero:hover {border-color: transparent; background: linear-gradient(150deg, #c87249, #b15a35);}
+.feature-hero .feature-title {font-size: 28px; font-weight: 600;}
+.feature-hero .feature-note {max-inline-size: 30ch; font-size: 14.5px; color: #ffe9d8;}
+.feature-hero .feature-icon {background: rgb(255 255 255 / 0.18); color: #fff7ee;}
+.feature-hero .feature-art {inset-block: 50% auto; inset-inline-end: 34px; inline-size: 220px; transform: translateY(-50%); color: #ffd9bd;}
+.feature-hero .feature-art .soft {fill-opacity: 0.22;}
+.feature-hero .feature-go {color: #ffd9bd;}
+.feature-hero:hover .feature-go {color: #fff7ee;}
+[data-theme="dark"] .feature.feature-hero {background: linear-gradient(150deg, #a9542f, #8a3f21);}
 .feature {position: relative; display: flex; flex-direction: column; min-block-size: 248px; padding: 20px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); transition: border-color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);}
 .feature:hover {border-color: var(--line-2); background: var(--surface-2); transform: translateY(-2px); box-shadow: 0 16px 30px -24px rgb(0 0 0 / 0.35);}
 .feature-icon {display: grid; place-items: center; inline-size: 38px; block-size: 38px; border-radius: var(--r-md); background: color-mix(in oklab, var(--g) 15%, transparent); color: var(--g);}
@@ -123,8 +134,8 @@
 .feature-go {position: absolute; inset-block-end: 20px; inset-inline-end: 20px; color: var(--ink-3); transition: transform var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
 .feature:hover .feature-go {color: var(--ink); transform: translateX(3px);}
 .home-second {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3);}
-.tile {display: grid; grid-template-columns: 34px minmax(0, 1fr) 16px; grid-template-rows: auto auto; align-items: center; column-gap: var(--s-3); padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); transition: border-color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);}
-.tile:hover {border-color: var(--line-2); background: var(--surface-2); transform: translateY(-1px); box-shadow: 0 10px 22px -20px rgb(0 0 0 / 0.4);}
+.tile {display: grid; grid-template-columns: 34px minmax(0, 1fr) 16px; grid-template-rows: auto auto; align-items: center; column-gap: var(--s-3); padding: 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: color-mix(in oklab, var(--g) 7%, var(--surface)); transition: border-color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);}
+.tile:hover {border-color: var(--line-2); background: color-mix(in oklab, var(--g) 11%, var(--surface)); transform: translateY(-1px); box-shadow: 0 10px 22px -20px rgb(0 0 0 / 0.4);}
 .tile-icon {display: grid; grid-row: 1 / span 2; place-items: center; inline-size: 34px; block-size: 34px; border-radius: var(--r-md); background: color-mix(in oklab, var(--g) 15%, transparent); color: var(--g);}
 .tile-icon svg {inline-size: 17px; block-size: 17px;}
 .tile-title {grid-column: 2; grid-row: 1; font-size: var(--t-small); font-weight: 580; line-height: 1.35;}
