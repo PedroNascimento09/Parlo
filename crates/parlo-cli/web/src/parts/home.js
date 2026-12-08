@@ -13,10 +13,10 @@
     ["Library", "Everything you have made here.", "#/library", "stack"]
   ];
 
-  var WAVE_HEIGHT = 120;
-  var WAVE_BARS = 54;
-  var WAVE_BAR = 4;
-  var WAVE_GAP = 3.2;
+  var WAVE_HEIGHT = 116;
+  var WAVE_BARS = 74;
+  var WAVE_BAR = 3;
+  var WAVE_GAP = 3.3;
 
   function waveHeight(at) {
     var words = Math.pow(Math.abs(Math.sin(at * Math.PI * 2.7 + 0.55)), 0.62);
@@ -32,8 +32,8 @@
     var bars = "";
     for (var index = 0; index < WAVE_BARS; index += 1) {
       var at = (index + 0.5) / WAVE_BARS;
-      var jitter = 0.78 + 0.22 * Math.abs(Math.sin(index * 12.9898 + 4.1) * Math.sin(index * 4.7 + 1.3));
-      var reach = Math.max(4, Math.pow(waveHeight(at) * jitter, 1.12) * middle * 1.68);
+      var jitter = 0.84 + 0.16 * Math.abs(Math.sin(index * 12.9898 + 4.1) * Math.sin(index * 4.7 + 1.3));
+      var reach = Math.max(3, Math.pow(waveHeight(at) * jitter, 1.05) * middle * 1.62);
       bars +=
         '<rect x="' +
         (index * (WAVE_BAR + WAVE_GAP)).toFixed(1) +
@@ -45,6 +45,8 @@
         (reach * 2).toFixed(1) +
         '" rx="' +
         WAVE_BAR / 2 +
+        '" opacity="' +
+        (0.52 + 0.48 * Math.sin(Math.PI * at)).toFixed(2) +
         '"/>';
     }
     return (
