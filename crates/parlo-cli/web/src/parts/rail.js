@@ -65,6 +65,7 @@
               '" title="' +
               esc(item.label) +
               '"' +
+              (item.primary ? ' data-primary="1"' : "") +
               (item.later ? ' aria-disabled="true" data-later="1"' : "") +
               ">" +
               '<span class="nav-ico">' +

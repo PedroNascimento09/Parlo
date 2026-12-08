@@ -16,19 +16,13 @@
 .group-label:hover {color: var(--ink-2);}
 .group[data-collapsed="true"] .item:not([aria-current="page"]) {display: none;}
 .group-separator {block-size: 1px; margin: var(--s-2) 6px; background: var(--line);}
-.item {position: relative; display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 10px; block-size: 32px; padding: 0 var(--s-2); border-radius: 7px; color: var(--ink-2); font-size: var(--t-body-2); text-align: start; transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
-.item[data-tint="v"]{--nav:var(--tint-violet)}
-.item[data-tint="c"]{--nav:var(--tint-coral)}
-.item[data-tint="r"]{--nav:var(--tint-rose)}
-.item[data-tint="s"]{--nav:var(--tint-sky)}
-.item[data-tint="a"]{--nav:var(--tint-amber)}
-.item[data-tint="m"]{--nav:var(--tint-mint)}
-.nav-ico {display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 8px; background: color-mix(in oklab, var(--nav, var(--ink-3)) 13%, transparent); color: var(--nav, var(--ink-3));}
-.item svg {inline-size: 15px; block-size: 15px; color: inherit; transition: color var(--dur-fast) var(--ease-soft);}
+.item {position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 10px; block-size: 30px; padding: 0 8px; border-radius: 6px; color: var(--ink-2); font-size: var(--t-body-2); text-align: start; transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
+.nav-ico {display: grid; place-items: center; inline-size: 20px; block-size: 20px; background: none; color: var(--ink-3);}
+.item svg {inline-size: 16px; block-size: 16px; color: inherit; transition: color var(--dur-fast) var(--ease-soft);}
 .item:hover {background: var(--surface-2); color: var(--ink);}
-.item:hover .nav-ico {background: color-mix(in oklab, var(--nav, var(--ink-3)) 22%, transparent);}
-.item[aria-current="page"] {background: var(--surface); color: var(--ink); font-weight: 550; box-shadow: inset 0 0 0 1px var(--line);}
-.item[aria-current="page"] .nav-ico {background: color-mix(in oklab, var(--nav, var(--ink-3)) 26%, transparent); color: var(--nav, var(--ink));}
+.item:hover .nav-ico {color: var(--ink);}
+.item[aria-current="page"] {background: var(--surface-2); color: var(--ink); font-weight: 560; box-shadow: none;}
+.item[aria-current="page"] .nav-ico {color: var(--ink);}
 .item[aria-disabled="true"] {color: var(--ink-3);}
 .item[aria-disabled="true"]:hover {background: transparent; color: var(--ink-3);}
 .rail-foot {display: flex; flex-direction: column; gap: 1px; padding-top: var(--s-2); border-top: 1px solid var(--line);}
@@ -65,13 +59,7 @@
 .app[data-rail="line"] .voice-text, .app[data-rail="line"] .voice-block .icon-button, .app[data-rail="line"] .machine, .app[data-rail="line"] .rail-line span {display: none;}
 .app[data-rail="line"] .rail-line {justify-content: center; padding: 0;}
 
-.sheet-item[data-tint="v"]{--nav:var(--tint-violet)}
-.sheet-item[data-tint="c"]{--nav:var(--tint-coral)}
-.sheet-item[data-tint="r"]{--nav:var(--tint-rose)}
-.sheet-item[data-tint="s"]{--nav:var(--tint-sky)}
-.sheet-item[data-tint="a"]{--nav:var(--tint-amber)}
-.sheet-item[data-tint="m"]{--nav:var(--tint-mint)}
-.sheet-item .nav-ico {background: color-mix(in oklab, var(--nav, var(--ink-3)) 13%, transparent);}
+.sheet-item .nav-ico {background: none;}
 .is-hearing svg {animation: hearing-spin 1s linear infinite;}
 @keyframes hearing-spin {to {transform: rotate(360deg);}}
 .voice-play.is-hearing, .icon-button.is-hearing {pointer-events: none;}
