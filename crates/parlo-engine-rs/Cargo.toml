@@ -2,7 +2,7 @@
 name = "parlo-engine-rs"
 version = "0.2.1+3"
 edition = "2021"
-license = "MIT"
+license = "AGPL-3.0-only"
 publish = false
 
 [workspace]
