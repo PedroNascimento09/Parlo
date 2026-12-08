@@ -5,6 +5,13 @@ fn status(answer: &str) -> &str {
     answer.split("\r\n").next().unwrap_or("")
 }
 
+/// The job manager is one per process and lets one model download run at a
+/// time, so these tests take turns instead of borrowing each other's start.
+fn one_at_a_time() -> std::sync::MutexGuard<'static, ()> {
+    static TURN: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    TURN.lock().unwrap_or_else(|error| error.into_inner())
+}
+
 fn wait_for_job(port: u16, id: &str, wanted: &str) -> serde_json::Value {
     for _ in 0..200 {
         let answer = send(port, "GET", "/activity/jobs", "");
@@ -25,6 +32,7 @@ fn wait_for_job(port: u16, id: &str, wanted: &str) -> serde_json::Value {
 
 #[test]
 fn the_downloads_page_lists_the_registry_and_what_is_missing() {
+    let _turn = one_at_a_time();
     let (port, stop) = start_server();
     let answer = send(port, "GET", "/activity/downloads", "");
     assert!(status(&answer).contains("200"), "{answer}");
@@ -48,6 +56,7 @@ fn the_downloads_page_lists_the_registry_and_what_is_missing() {
 
 #[test]
 fn a_download_reports_partial_progress_then_the_error_that_stopped_it() {
+    let _turn = one_at_a_time();
     let (port, stop) = start_server();
     let (release, hold) = std::sync::mpsc::channel::<()>();
     let id = crate::jobs::manager().submit("models", "Models", "", move |handle| {
@@ -70,6 +79,7 @@ fn a_download_reports_partial_progress_then_the_error_that_stopped_it() {
 
 #[test]
 fn a_download_already_running_is_refused_and_stopped_through_the_page() {
+    let _turn = one_at_a_time();
     let (port, stop) = start_server();
     let id = crate::jobs::manager().submit("models", "Models", "", |handle| {
         while !handle.cancelled() {
@@ -94,6 +104,7 @@ fn a_download_already_running_is_refused_and_stopped_through_the_page() {
 
 #[test]
 fn the_queue_moves_a_job_from_running_to_cancelled_through_the_page() {
+    let _turn = one_at_a_time();
     let (port, stop) = start_server();
     let id = crate::jobs::manager().submit("fixture", "Held", "", |handle| {
         while !handle.cancelled() {

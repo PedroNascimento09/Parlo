@@ -82,7 +82,7 @@ fn handle(
             }
         }
         ("GET", "/api/requests") => {
-            let entries = record::entries();
+            let entries = record::entries(context.port);
             let mut by_status = std::collections::BTreeMap::new();
             for entry in &entries {
                 let bucket = format!("{}xx", entry.status / 100);
@@ -98,7 +98,7 @@ fn handle(
             respond_json(stream, "200 OK", &body.to_string()).map(|()| Flow::Serve)
         }
         ("POST", "/api/requests/clear") => {
-            record::clear();
+            record::clear(context.port);
             respond_json(stream, "200 OK", "{\"cleared\":true}").map(|()| Flow::Serve)
         }
         ("GET", "/api/diagnostics") => {
@@ -116,7 +116,7 @@ fn handle(
                 "data_dir": crate::config::data_root().display().to_string(),
                 "routes": inventory::ROUTES.len(),
                 "tokens": tokens::count(),
-                "requests": record::count(),
+                "requests": record::count(context.port),
                 "sessions_log": parlo_core::sessions::Log::default_log().recent(activity::LIMIT).len(),
                 "history": crate::history::recent(5000).len(),
                 "models": { "installed": installed, "total": models.len() },

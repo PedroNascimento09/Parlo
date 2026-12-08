@@ -1,0 +1,17 @@
+{
+  "what": "The served Dubbing page shows the speaker of every line in the latest render",
+  "when": "2026-12-08",
+  "server": "target/debug/parlo.exe serve --port 8789 --token verify-meta, PARLO_TTS_EXPRESSIVE=1",
+  "engine": "chatterbox, PARLO_TTS_EXPRESSIVE=1, conds.pt and campplus embedder installed",
+  "fixture": "engines/cascade/tests/fixtures/two-speakers.wav (13.5 s, Kokoro pf_dora and pm_alex)",
+  "route": "POST /dub with x-parlo-from: pt, x-parlo-to: en, dropped on #/dubbing",
+  "job": "b9808cfbb02eb08ab30e1a1ca20764f17c5a9f6581249cee",
+  "dom": [
+    "S1 · Bom dia, o comboio parte às sete da manhã.",
+    "S2 · Eu levo os bilhetes e o mapa da cidade.",
+    "S1 · Devemos sair antes de as ruas em Sherem.",
+    "S2 · Fico à espera junto à entrada norte."
+  ],
+  "how": "A browser tab on the running server dropped the wav through data-drop=dub-page, ran the queue, and the Latest render row-meta text read back contained S1 and S2 before the source line of each row.",
+  "report": "The same job's report.json carries speaker S1, S2, S1, S2; the failure before the rebuild was a stale binary whose Line had no speaker field."
+}

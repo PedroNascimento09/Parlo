@@ -175,7 +175,7 @@ fn handle(
     } else {
         "local".to_string()
     };
-    record::begin(method, path, &label);
+    record::begin(method, path, &label, port);
 
     if let Some(share) = share {
         if !host_is_share(&headers, share.port) {
@@ -215,7 +215,9 @@ fn handle(
         .map(|()| Flow::Serve);
     }
 
-    if let Some(answer) = routes::desktop::route(method, path, query, stream, &headers, token) {
+    if let Some(answer) =
+        routes::desktop::route(method, path, query, stream, &headers, token, &body)
+    {
         return answer;
     }
 
@@ -248,6 +250,10 @@ fn handle(
     if let Some(answer) =
         routes::settings_style::route(method, path, stream, &headers, token, &body)
     {
+        return answer;
+    }
+
+    if let Some(answer) = routes::licences::route(method, path, stream, &headers, token) {
         return answer;
     }
 
@@ -327,6 +333,10 @@ fn handle(
         return answer;
     }
 
+    if let Some(answer) = routes::pages::route(method, path, stream) {
+        return answer;
+    }
+
     if let Some(answer) =
         routes::listen::route(method, path, stream, &headers, token, &body, session)
     {
@@ -385,13 +395,13 @@ fn handle(
     }
 
     if let Some(answer) =
-        routes::openai::route(method, path, stream, &headers, token, &body, session)
+        routes::audio_api::route(method, path, stream, &headers, token, &body, session)
     {
         return answer;
     }
 
-    if let Some(answer) = routes::elevenlabs::route(
-        routes::elevenlabs::Ask {
+    if let Some(answer) = routes::voice_api::route(
+        routes::voice_api::Ask {
             method,
             path,
             query,
