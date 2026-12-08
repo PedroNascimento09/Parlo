@@ -65,6 +65,26 @@ def build_solid():
     return image
 
 
+def mark_svg():
+    unit = SIZE / TILE
+    height = 400 * unit
+    scale = height / GLYPH[1]
+    left = (SIZE - GLYPH[0] * scale) / 2
+    top = (SIZE - height) / 2
+    bars = "".join(
+        f'  <rect x="{left + x * scale:.1f}" y="{top + y * scale:.1f}" '
+        f'width="{width * scale:.1f}" height="{bar * scale:.1f}" rx="{6 * unit:.1f}"/>\n'
+        for x, y, width, bar in BAR_SEGMENTS
+    )
+    paper = "#%02x%02x%02x" % PAPER[:3]
+    night = "#%02x%02x%02x" % NIGHT[:3]
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}" role="img" aria-label="Parlo">\n'
+        f' <rect width="{SIZE}" height="{SIZE}" rx="{SIZE * 112 // 512}" fill="{night}"/>\n'
+        f' <g fill="{paper}">\n{bars} </g>\n</svg>\n'
+    )
+
+
 def write_ico(path, small, detailed):
     frames = [
         (size, (small if size < BARS_FROM else detailed).resize((size, size), Image.LANCZOS))
@@ -92,12 +112,16 @@ def main() -> int:
     bars.resize((512, 512), Image.LANCZOS).save(out / "parlo.png")
     bars.resize((256, 256), Image.LANCZOS).save(out / "parlo-256.png")
     write_ico(out / "parlo.ico", solid, bars)
+    (out / "parlo-mark.svg").write_text(mark_svg(), encoding="utf-8")
     icon_dir = out / "icons"
     icon_dir.mkdir(parents=True, exist_ok=True)
     for size in ICO_SIZES:
         frame = (solid if size < BARS_FROM else bars).resize((size, size), Image.LANCZOS)
         frame.save(icon_dir / f"parlo-{size}.png")
-    print(f"wrote {out / 'parlo.png'}, {out / 'parlo-256.png'}, {out / 'parlo.ico'}, {icon_dir}")
+    print(
+        f"wrote {out / 'parlo.png'}, {out / 'parlo-256.png'}, {out / 'parlo.ico'},"
+        f" {out / 'parlo-mark.svg'}, {icon_dir}"
+    )
     return 0
 
 
