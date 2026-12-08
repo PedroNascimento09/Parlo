@@ -68,6 +68,14 @@
 .dictate-step .dictate-number {display: grid; place-items: center; inline-size: 24px; block-size: 24px; margin-bottom: var(--s-1); border-radius: var(--r-full); background: var(--surface-2); color: var(--ink-2); font-family: var(--font-mono); font-size: 10.5px;}
 .dictate-step strong {font-size: var(--t-body-2); font-weight: 600;}
 .dictate-step > span:last-child {color: var(--ink-2); font-size: var(--t-small); line-height: 1.55;}
+.dictate-facts {display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-2); margin-top: var(--s-3);}
+.dictate-fact {display: grid; gap: 2px; padding: 10px var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);}
+.dictate-fact small {font-size: var(--t-caption); color: var(--ink-3);}
+.dictate-fact strong {font-size: var(--t-body-2); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.dictate-recent {display: grid; gap: var(--s-2);}
+.dictate-line {display: grid; gap: 3px; padding: 11px var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);}
+.dictate-line p {font-size: var(--t-body-2); color: var(--ink); line-height: 1.5;}
+.dictate-line span {font-size: var(--t-caption); color: var(--ink-3);}
 .page:has(> #settings-tabs), .page:has(> #voice-tabs) {display: grid; grid-template-columns: 176px minmax(0, 1fr); align-content: start; column-gap: 48px;}
 .page:has(> #settings-tabs) > .page-head, .page:has(> #voice-tabs) > .page-head {grid-column: 1 / -1; grid-row: 2; max-inline-size: none; margin-inline: 0;}
 .page:has(> #settings-tabs) > .section-link {grid-column: 1 / -1; grid-row: 1; justify-self: start; margin-inline: 0; margin-bottom: var(--s-3);}
@@ -78,6 +86,56 @@
 @media (min-width: 900px) {.page:has(> #settings-tabs) > .settings-map {padding-inline-start: 224px;}}
 .settings-body {display: flex; flex-direction: column; gap: var(--s-4); min-inline-size: 0; grid-column: 2; grid-row: 3;}
 .settings-body .tabs {margin-bottom: 0;}
+
+.style-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.style-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-block-size: 132px;
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  text-align: start;
+  transition: border-color var(--dur-fast) var(--ease-soft), background var(--dur-fast) var(--ease-soft);
+}
+.style-card:hover {
+  border-color: var(--line-2);
+}
+.style-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 7%, var(--surface));
+}
+.style-card-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.style-card-tag {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+.style-card-example {
+  margin-block-start: var(--s-2);
+  padding-block-start: var(--s-2);
+  border-block-start: 1px dashed var(--line-2);
+  font-size: var(--t-body-2);
+  line-height: 1.5;
+  color: var(--ink);
+}
+@media (max-width: 620px) {
+  .style-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 #settings-tabs .tab, #voice-tabs .tab {justify-content: flex-start; gap: 9px; block-size: 32px; padding: 0 var(--s-2); border-radius: 7px; color: var(--ink-2); font-size: var(--t-body-2);}
 #settings-tabs .tab:hover, #voice-tabs .tab:hover {background: var(--surface-2); color: var(--ink);}

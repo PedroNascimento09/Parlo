@@ -8,11 +8,10 @@
       ["voice", "Voice", "speaker"],
       ["sound", "Sound", "waves"],
       ["setup", "Models", "box"],
-      ["about", "This app", "circle"],
       ["system", "On start", "refresh"],
       ["data", "Keep", "folder"],
       ["keys", "Keys", "keyboard"],
-      ["advanced", "API", "sliders"],
+      ["api", "API", "sliders"],
       ["licences", "Terms", "book"],
       ["updates", "Updates", "download"],
       ["about", "About", "circle"]

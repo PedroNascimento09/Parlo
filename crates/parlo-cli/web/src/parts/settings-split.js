@@ -131,7 +131,7 @@
     page.innerHTML =
       backTo("Settings") +
       header("API", "Tokens for other programs, and the request log.") +
-      settingsTabs("advanced") +
+      settingsTabs("api") +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">API tokens</span><span class="counter">' +
       tokenList.length +
@@ -266,7 +266,7 @@
       '<p class="field-hint">The key goes to the system credential store, never to a page or a log.</p>' +
       '<div class="row-gap"><button class="btn btn-sm" data-act="int-key-save">Store the key</button>' +
       '<button class="btn btn-sm btn-danger" data-act="int-key-delete">Forget it</button></div>' +
-      '<div class="row-gap"><a class="btn btn-sm" href="#/settings/advanced">API tokens ' +
+      '<div class="row-gap"><a class="btn btn-sm" href="#/settings/api">API tokens ' +
       icon("arrow", 14) +
       "</a></div></div>" +
       "</div>";

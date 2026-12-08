@@ -83,7 +83,7 @@
         .join("");
     }
     return (
-      '<section class="section"><div class="section-head"><h2>Snippets</h2>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Snippets</span>' +
       '<span class="counter">' +
       Object.keys(snippets).length +
       '</span><button class="btn btn-sm" data-act="words-export">Export</button></div>' +
@@ -91,8 +91,8 @@
       rows(snippets, "snippet", "No snippet yet.") +
       '<div class="row-gap" style="margin-top:var(--s-3)"><input class="input" id="word-wrong-snippet" placeholder="The cue you say" aria-label="The cue you say" />' +
       '<input class="input" id="word-right-snippet" placeholder="What Parlo writes" aria-label="What Parlo writes" />' +
-      '<button class="btn btn-sm" data-act="word-add" data-kind="snippet">Add</button></div></section>' +
-      '<section class="section"><div class="section-head"><h2>Vocabulary</h2>' +
+      '<button class="btn btn-sm" data-act="word-add" data-kind="snippet">Add</button></div></div>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Vocabulary</span>' +
       '<span class="counter">' +
       Object.keys(terms).length +
       '</span></div>' +
@@ -108,7 +108,7 @@
       '<button class="btn btn-sm" data-act="vocab-accept">Accept</button></div>' +
       '<label class="field" style="margin-top:var(--s-2)"><span class="field-label">Import</span>' +
       '<textarea class="textarea" id="vocab-import" rows="3" placeholder="Alex = Alex&#10;Parlo = Parlo"></textarea></label>' +
-      '<div class="row-gap"><button class="btn btn-sm" data-act="vocab-import">Import the list</button></div></section>'
+      '<div class="row-gap"><button class="btn btn-sm" data-act="vocab-import">Import the list</button></div></div>'
     );
   }
 

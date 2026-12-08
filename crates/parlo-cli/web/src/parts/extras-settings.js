@@ -84,6 +84,23 @@
 
   function dictationExtrasHtml(settings, profiles, snippets) {
     var style = settings.style || "";
+  var styleCards = [
+    ["", "As you speak", "The words exactly as said", "i was great talking with you today, looking forward to our next chat"],
+    ["formal", "Formal", "Careful words and full stops", "It was a pleasure speaking with you today. I look forward to our next conversation."],
+    ["casual", "Casual", "Short and relaxed", "great talking with you today! see you next time"],
+    ["excited", "Excited", "Energy in every line", "It was GREAT talking with you today!! Looking forward to our next chat!!!"]
+  ];
+  var styleCardsHtml = styleCards
+    .map(function (card) {
+      return (
+        '<button class="style-card" data-style="' + card[0] + '" aria-pressed="' + String(style === card[0]) + '">' +
+        '<span class="style-card-name">' + esc(card[1]) + "</span>" +
+        '<span class="style-card-tag">' + esc(card[2]) + "</span>" +
+        '<span class="style-card-example">' + esc(card[3]) + "</span>" +
+        "</button>"
+      );
+    })
+    .join("");
     var styles = [["", "As you speak"], ["formal", "Formal"], ["casual", "Casual"], ["excited", "Excited"]];
     var keys = Object.keys(profiles || {});
     var commands = [
@@ -98,14 +115,10 @@
     ];
     return (
       '<div class="panel"><div class="panel-head"><span class="panel-title">Style</span></div>' +
-      '<label class="field"><span class="field-label">When Parlo writes</span>' +
-      '<select class="select" id="set-style">' +
-      styles
-        .map(function (pair) {
-          return '<option value="' + pair[0] + '"' + (style === pair[0] ? " selected" : "") + ">" + pair[1] + "</option>";
-        })
-        .join("") +
-      "</select></label>" +
+      '<p class="field-hint">Tap one to see how the same words are written. It applies to everything Parlo types.</p>' +
+      '<div class="style-picker" role="group" aria-label="Writing style">' +
+      styleCardsHtml +
+      "</div>" +
       '<p class="field-hint">Style is applied after the words are recognised, on this computer. It never changes what the model heard.</p></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Profiles</span><span class="counter">' +
       keys.length + "</span></div>" +
@@ -189,18 +202,26 @@
   }
 
   function bindDictationExtras() {
-    var style = document.getElementById("set-style");
-    if (style) {
-      style.addEventListener("change", async function () {
+    Array.prototype.forEach.call(page.querySelectorAll(".style-card"), function (card) {
+      card.addEventListener("click", async function () {
+        var value = card.dataset.style || "";
+        var previous = state.settings.style || "";
+        state.settings.style = value;
+        Array.prototype.forEach.call(page.querySelectorAll(".style-card"), function (other) {
+          other.setAttribute("aria-pressed", String(other === card));
+        });
         try {
-          await api("/style", { method: "POST", body: JSON.stringify({ style: style.value }) });
-          state.settings.style = style.value;
+          await api("/style", { method: "POST", body: JSON.stringify({ style: value }) });
           toast("Saved.");
         } catch (error) {
+          state.settings.style = previous;
+          Array.prototype.forEach.call(page.querySelectorAll(".style-card"), function (other) {
+            other.setAttribute("aria-pressed", String((other.dataset.style || "") === previous));
+          });
           toast(error.message, "warn");
         }
       });
-    }
+    });
   }
 
   async function addProfile(program, style, punctuation) {
