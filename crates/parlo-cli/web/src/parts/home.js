@@ -50,8 +50,7 @@
     var greeting = hour < 12 ? "Good morning." : hour < 18 ? "Good afternoon." : "Good evening.";
 
     var welcome =
-      '<header class="home-welcome"><p class="home-eyebrow">Parlo · Voice workspace</p>' +
-      '<h1 class="home-display">' +
+      '<header class="home-welcome"><h1 class="home-display">' +
       greeting +
       '</h1><p class="home-lead">Speak, hear and shape voice on this computer. Start with one line.</p>' +
       "</header>";
@@ -160,7 +159,9 @@
 
     var emptySection =
       !older.length && !running.length
-        ? '<section class="section"><div class="home-empty"><span class="home-empty-title">Nothing here yet</span><span class="home-empty-note">Read a sentence aloud, or dictate one, and it will appear here.</span></div></section>'
+        ? '<section class="section"><div class="home-empty"><span class="home-empty-title">Nothing here yet</span><span class="home-empty-note">Read a sentence aloud, or dictate one, and it will appear here.</span><a class="section-link" href="#/read">Read the first line ' +
+          icon("arrow", 14) +
+          "</a></div></section>"
         : "";
 
     page.innerHTML = welcome + hero + features + tools + recentSection + continueSection + emptySection;

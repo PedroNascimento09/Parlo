@@ -21,7 +21,7 @@
 .item svg {inline-size: 16px; block-size: 16px; color: inherit; transition: color var(--dur-fast) var(--ease-soft);}
 .item:hover {background: var(--surface-2); color: var(--ink);}
 .item:hover .nav-ico {color: var(--ink);}
-.item[aria-current="page"] {background: color-mix(in oklab, var(--accent) 13%, var(--surface)); color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent);}
+.item[aria-current="page"] {background: color-mix(in oklab, var(--accent) 12%, var(--rail)); color: var(--ink); font-weight: 600; box-shadow: none;}
 .item[aria-current="page"] .nav-ico {color: var(--accent);}
 .item[aria-disabled="true"] {color: var(--ink-3);}
 .item[aria-disabled="true"]:hover {background: transparent; color: var(--ink-3);}
