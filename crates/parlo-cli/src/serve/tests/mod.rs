@@ -10,6 +10,7 @@ mod live;
 mod media;
 mod onboarding;
 mod openai;
+mod openapi;
 mod routes;
 mod session_routes;
 mod share;
