@@ -30,6 +30,46 @@ fn audio_root() -> PathBuf {
     root().join("audio")
 }
 
+fn previews_root() -> PathBuf {
+    let legacy = root().join("previews");
+    if legacy.is_dir() {
+        let _ = fs::remove_dir_all(&legacy);
+    }
+    base().join("previews")
+}
+
+fn preview_path(id: &str, language: &str) -> PathBuf {
+    let safe: String = id
+        .chars()
+        .map(|letter| {
+            if letter.is_ascii_alphanumeric() || letter == '-' || letter == '_' {
+                letter
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    let language: String = language
+        .chars()
+        .filter(|letter| letter.is_ascii_alphanumeric())
+        .collect();
+    previews_root().join(format!("{safe}-{language}.wav"))
+}
+
+/// A preview is the same sentence in the same voice every time, so the first
+/// render is kept on disk and every later click answers from the file.
+pub fn read_preview(id: &str, language: &str) -> Option<Vec<u8>> {
+    fs::read(preview_path(id, language)).ok()
+}
+
+pub fn write_preview(id: &str, language: &str, bytes: &[u8]) -> std::io::Result<()> {
+    let path = preview_path(id, language);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(path, bytes)
+}
+
 fn selection_path() -> PathBuf {
     root().join("engine.txt")
 }
@@ -153,24 +193,79 @@ pub fn accept_licence(id: &str) -> Result<Value, String> {
     }))
 }
 
+fn carries_the_pack(models: &[&crate::registry::ModelSpec]) -> Vec<&'static str> {
+    models
+        .iter()
+        .filter(|model| {
+            matches!(model.source, crate::registry::Source::Voice(_))
+                && models.iter().any(|other| {
+                    !std::ptr::eq(*other, **model)
+                        && crate::voice::model_path(other) == crate::voice::model_path(model)
+                })
+        })
+        .map(|model| model.id)
+        .collect()
+}
+
 pub fn catalogue() -> Value {
     let engine = active();
-    let voices: Vec<Value> = engine
-        .map(|spec| {
-            spec.voices
+    let ordered: Vec<&crate::registry::SynthSpec> = engine
+        .into_iter()
+        .chain(
+            crate::registry::SYNTHESIS
                 .iter()
-                .filter_map(|id| crate::registry::model(id))
-                .map(|model| {
-                    json!({
-                        "id": model.id,
-                        "name": model.name,
-                        "languages": model.languages,
-                        "licence": model.licence,
-                    })
-                })
-                .collect()
+                .filter(move |spec| Some(spec.id) != engine.map(|engine| engine.id)),
+        )
+        .filter(|spec| crate::registry::enabled(spec) && !spec.cloning())
+        .collect();
+    let mut voices: Vec<Value> = Vec::new();
+    for spec in ordered {
+        let models: Vec<&crate::registry::ModelSpec> = spec
+            .voices
+            .iter()
+            .filter_map(|id| crate::registry::model(id))
+            .collect();
+        let carriers = carries_the_pack(&models);
+        for model in models {
+            if carriers.contains(&model.id) {
+                continue;
+            }
+            let meta = crate::voice_meta::of(model.id, model);
+            let mut voice = json!({
+                "id": model.id,
+                "name": model.name,
+                "languages": model.languages,
+                "licence": model.licence,
+                "engine": spec.id,
+                // A built in voice is the build itself, so it is installed on
+                // every machine the build runs on.
+                "installed": matches!(model.source, crate::registry::Source::Builtin)
+                    || crate::voice::model_path(model).is_file(),
+            });
+            if let Some(accent) = meta.accent {
+                voice["accent"] = accent.into();
+            }
+            if let Some(gender) = meta.gender {
+                voice["gender"] = gender.into();
+            }
+            if let Some(variant) = meta.variant {
+                voice["variant"] = variant.into();
+            }
+            voices.push(voice);
+        }
+    }
+    let best: serde_json::Map<String, Value> = voices
+        .iter()
+        .filter_map(|voice| voice.get("languages")?.as_array())
+        .flatten()
+        .filter_map(|language| language.as_str())
+        .collect::<std::collections::BTreeSet<_>>()
+        .into_iter()
+        .filter_map(|language| {
+            crate::voice::best_for_language(language)
+                .map(|choice| (language.to_string(), json!(choice.model.id)))
         })
-        .unwrap_or_default();
+        .collect();
     json!({
         "engine": engine.map(|spec| json!({
             "id": spec.id,
@@ -179,6 +274,7 @@ pub fn catalogue() -> Value {
             "design": spec.design,
         })),
         "voices": voices,
+        "best": best,
         "presets": presets().iter().map(Preset::value).collect::<Vec<_>>(),
     })
 }
@@ -470,6 +566,59 @@ where
     Ok(Rendered { entry, audio })
 }
 
+pub fn peaks_of(id: &str, count: usize) -> Option<Vec<f32>> {
+    let bytes = audio_of(id)?;
+    if bytes.len() < 44 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
+        return None;
+    }
+    let mut channels = 1usize;
+    let mut bits = 16usize;
+    let mut data: Option<&[u8]> = None;
+    let mut at = 12;
+    while at + 8 <= bytes.len() {
+        let name = &bytes[at..at + 4];
+        let size = u32::from_le_bytes([bytes[at + 4], bytes[at + 5], bytes[at + 6], bytes[at + 7]])
+            as usize;
+        let body = at + 8;
+        if body + size > bytes.len() {
+            break;
+        }
+        if name == b"fmt " && size >= 16 {
+            channels = u16::from_le_bytes([bytes[body + 2], bytes[body + 3]]).max(1) as usize;
+            bits = u16::from_le_bytes([bytes[body + 14], bytes[body + 15]]) as usize;
+        } else if name == b"data" {
+            data = Some(&bytes[body..body + size]);
+            break;
+        }
+        at = body + size + (size % 2);
+    }
+    let data = data?;
+    if bits != 16 {
+        return None;
+    }
+    let frame = channels * 2;
+    if frame == 0 || data.len() < frame {
+        return None;
+    }
+    let frames = data.len() / frame;
+    let buckets = count.clamp(24, 512);
+    let mut peaks = Vec::with_capacity(buckets);
+    for bucket in 0..buckets {
+        let start = bucket * frames / buckets;
+        let end = ((bucket + 1) * frames / buckets).max(start + 1).min(frames);
+        let mut peak = 0u16;
+        for frame_index in start..end {
+            for channel in 0..channels {
+                let offset = frame_index * frame + channel * 2;
+                let sample = i16::from_le_bytes([data[offset], data[offset + 1]]);
+                peak = peak.max(sample.unsigned_abs());
+            }
+        }
+        peaks.push((peak as f32 / 32768.0).min(1.0));
+    }
+    Some(peaks)
+}
+
 pub fn audio_of(id: &str) -> Option<Vec<u8>> {
     if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
         return None;
@@ -496,6 +645,20 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         std::env::set_var("PARLO_VOICES_TEST_DIR", &dir);
         (guard, dir)
+    }
+
+    #[test]
+    fn a_preview_is_kept_once_and_read_back() {
+        let (_guard, dir) = sandbox("preview");
+        assert!(read_preview("voice-kokoro-af-heart", "en").is_none());
+        write_preview("voice-kokoro-af-heart", "en", b"RIFF").unwrap();
+        assert_eq!(
+            read_preview("voice-kokoro-af-heart", "en").unwrap(),
+            b"RIFF"
+        );
+        assert!(read_preview("voice-kokoro-af-heart", "pt").is_none());
+        assert!(preview_path("../escape", "en").starts_with(previews_root()));
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]

@@ -281,6 +281,31 @@ fn no_gender(rows: &[serde_json::Value]) -> usize {
 }
 
 #[test]
+fn the_catalogue_carries_the_derived_voice_metadata() {
+    let (port, stop) = start_server();
+    let catalogue = body_json(&send(port, "GET", "/voices/catalogue", ""));
+    let voices = catalogue["voices"].as_array().unwrap();
+    let heart = voices
+        .iter()
+        .find(|voice| voice["id"] == "voice-kokoro-af-heart")
+        .expect("Kokoro af_heart is in the catalogue");
+    assert_eq!(heart["accent"], "american");
+    assert_eq!(heart["gender"], "female");
+    let brazil = voices
+        .iter()
+        .find(|voice| voice["id"] == "voice-br")
+        .expect("the Brazilian Piper voice is in the catalogue");
+    assert_eq!(brazil["variant"], "pt-BR");
+    let plain = voices
+        .iter()
+        .find(|voice| voice["id"] == "voice-sapi-pt")
+        .expect("the system voice is in the catalogue");
+    assert_eq!(plain["accent"], serde_json::Value::Null);
+    assert_eq!(plain["gender"], serde_json::Value::Null);
+    stop.store(false, Ordering::SeqCst);
+}
+
+#[test]
 fn speech_settings_are_checked_before_a_voice_reads() {
     let (port, stop) = start_server();
     let voice = crate::registry::SYNTHESIS
