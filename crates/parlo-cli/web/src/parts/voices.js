@@ -25,114 +25,6 @@
     var id = String(engine || "");
     return names[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Local");
   }
-  function voiceDescriptor(voice) {
-    var id = String(voice.id || "");
-    var language = (voice.languages || [])[0] || "";
-    var kokoro = id.match(/^voice-kokoro-([a-z])([fm])-/);
-    var gender = "";
-    var accent = id === "voice-pt" ? "European Portuguese" : id === "voice-br" ? "Brazilian Portuguese" : languageName(language) || language;
-    if (kokoro) {
-      gender = kokoro[2] === "f" ? "Female" : "Male";
-      accent = { a: "American English", b: "British English", p: "Brazilian Portuguese" }[kokoro[1]] || accent;
-    }
-    return [gender, accent, engineLabel(voice.engine)].filter(Boolean).join(" · ");
-  }
-  function voiceRow(voice, current, bestIds) {
-    var id = esc(voice.id);
-    var selected = Boolean(current && current.id === voice.id);
-    return (
-      '<div class="voice-row" data-voice="' +
-      id +
-      '" data-selected="' +
-      String(selected) +
-      '">' +
-      voiceOrb(voice.id, 38) +
-      '<div class="voice-copy"><p class="voice-name">' +
-      esc(voice.name) +
-      (bestIds.indexOf(voice.id) !== -1 ? '<span class="voice-best">Best for ' + esc(languageName((voice.languages || [""])[0])) + "</span>" : "") +
-      '</p><p class="voice-desc">' +
-      esc(voiceDescriptor(voice)) +
-      "</p></div>" +
-      '<div class="voice-actions">' +
-      '<button class="icon-button voice-star" data-act="voice-favourite" data-voice="' +
-      id +
-      '" aria-pressed="' +
-      String(isFavourite(voice.id)) +
-      '" aria-label="' +
-      (isFavourite(voice.id) ? "Remove " : "Add ") +
-      esc(voice.name) +
-      (isFavourite(voice.id) ? " from favourites" : " to favourites") +
-      '" title="Favourites stay at the top">' +
-      icon("star", 15) +
-      "</button>" +
-      '<button class="voice-play" data-act="voice-hear" data-voice="' +
-      id +
-      '" data-label="Hear" aria-label="Hear ' +
-      esc(voice.name) +
-      '" title="Hear ' +
-      esc(voice.name) +
-      '">' +
-      icon("play", 14) +
-      "</button>" +
-      (selected
-        ? '<span class="voice-inuse">' + icon("check", 12) + " In use</span>"
-        : '<button class="btn btn-sm" data-act="voice-use" data-voice="' + id + '">Use</button>') +
-      "</div></div>"
-    );
-  }
-  function voiceGroups(list, current, bestIds) {
-    var here = (state.settings && state.settings.to) || "";
-    var groups = [];
-    list.forEach(function (voice) {
-      var language = (voice.languages || [""])[0] || "";
-      var group = groups.filter(function (item) {
-        return item.language === language;
-      })[0];
-      if (!group) {
-        group = { language: language, voices: [] };
-        groups.push(group);
-      }
-      group.voices.push(voice);
-    });
-    groups.sort(function (a, b) {
-      var rank = function (group) {
-        return group.language === here ? 0 : 1;
-      };
-      if (rank(a) !== rank(b)) return rank(a) - rank(b);
-      return a.language.localeCompare(b.language);
-    });
-    return (
-      '<div class="voice-groups">' +
-      groups
-        .map(function (group) {
-          var rows = group.voices.slice().sort(function (a, b) {
-            var aFav = isFavourite(a.id) ? 0 : 1;
-            var bFav = isFavourite(b.id) ? 0 : 1;
-            if (aFav !== bFav) return aFav - bFav;
-            var aBest = bestIds.indexOf(a.id) === -1 ? 1 : 0;
-            var bBest = bestIds.indexOf(b.id) === -1 ? 1 : 0;
-            if (aBest !== bBest) return aBest - bBest;
-            return a.name.localeCompare(b.name);
-          });
-          return (
-            '<section class="voice-group"><div class="voice-group-head"><h3>' +
-            esc(languageName(group.language) || group.language || "Other") +
-            '</h3><span class="counter">' +
-            rows.length +
-            '</span></div><div class="voice-rows">' +
-            rows
-              .map(function (voice) {
-                return voiceRow(voice, current, bestIds);
-              })
-              .join("") +
-            "</div></section>"
-          );
-        })
-        .join("") +
-      "</div>"
-    );
-  }
-
   async function pageVoices() {
     page.innerHTML = header("Voices", "The voices installed on this computer.") + skeleton(4);
     if (!state.catalogue) await loadBase();
@@ -164,12 +56,26 @@
       var engine = voice.engine || "";
       if (engine && engineIds.indexOf(engine) === -1) engineIds.push(engine);
     });
+    var accents = [];
+    var genders = [];
+    voices.forEach(function (voice) {
+      if (voice.accent && accents.indexOf(voice.accent) === -1) accents.push(voice.accent);
+      if (voice.gender && genders.indexOf(voice.gender) === -1) genders.push(voice.gender);
+    });
+    accents.sort();
+    genders.sort();
     var lang = state.voiceLang || "";
     var engine = state.voiceEngine || "";
+    var accent = state.voiceAccent || "";
+    var gender = state.voiceGender || "";
     if (lang && spoken.indexOf(lang) === -1) lang = "";
     if (engine && engineIds.indexOf(engine) === -1) engine = "";
+    if (accent && accents.indexOf(accent) === -1) accent = "";
+    if (gender && genders.indexOf(gender) === -1) gender = "";
     state.voiceLang = lang;
     state.voiceEngine = engine;
+    state.voiceAccent = accent;
+    state.voiceGender = gender;
     var query = (state.voiceQuery || "").trim().toLowerCase();
     var favourites = favouriteIds();
     var onlyFavourites = Boolean(state.voiceFav);
@@ -177,7 +83,14 @@
       if (onlyFavourites && favourites.indexOf(v.id) === -1) return false;
       if (lang && (v.languages || []).indexOf(lang) === -1) return false;
       if (engine && (v.engine || "") !== engine) return false;
-      return !query || (v.name + " " + (v.languages || []).join(" ") + " " + (v.licence || "")).toLowerCase().indexOf(query) !== -1;
+      if (accent && v.accent !== accent) return false;
+      if (gender && v.gender !== gender) return false;
+      return (
+        !query ||
+        (v.name + " " + (v.languages || []).join(" ") + " " + (v.licence || "") + " " + (v.accent || "") + " " + (v.gender || "") + " " + (v.variant || ""))
+          .toLowerCase()
+          .indexOf(query) !== -1
+      );
     });
     filteredVoices.sort(function (a, b) {
       var aFav = favourites.indexOf(a.id) === -1 ? 1 : 0;
@@ -264,6 +177,46 @@
             .join("") +
           "</div>"
         : "") +
+      (accents.length
+        ? '<div class="chips" style="margin-top:var(--s-2)">' +
+          '<button class="chip" data-act="voice-accent" data-value="" aria-pressed="' +
+          String(!accent) +
+          '">All accents</button>' +
+          accents
+            .map(function (value) {
+              return (
+                '<button class="chip" data-act="voice-accent" data-value="' +
+                esc(value) +
+                '" aria-pressed="' +
+                String(accent === value) +
+                '">' +
+                esc(accentLabel(value)) +
+                "</button>"
+              );
+            })
+            .join("") +
+          "</div>"
+        : "") +
+      (genders.length
+        ? '<div class="chips" style="margin-top:var(--s-2)">' +
+          '<button class="chip" data-act="voice-gender" data-value="" aria-pressed="' +
+          String(!gender) +
+          '">All genders</button>' +
+          genders
+            .map(function (value) {
+              return (
+                '<button class="chip" data-act="voice-gender" data-value="' +
+                esc(value) +
+                '" aria-pressed="' +
+                String(gender === value) +
+                '">' +
+                esc(capitalise(value)) +
+                "</button>"
+              );
+            })
+            .join("") +
+          "</div>"
+        : "") +
       '<section class="section" style="margin-top:var(--s-4)"><div class="section-head"><h2>Installed</h2><span class="counter">' +
       filteredVoices.length +
       "</span></div>" +
@@ -289,7 +242,7 @@
           "</div></section>"
         : "");
 
-    Array.prototype.forEach.call(page.querySelectorAll(".voice-row"), function (card) {
+    Array.prototype.forEach.call(page.querySelectorAll(".voice-card"), function (card) {
       var id = card.dataset.voice;
       card.addEventListener("mouseenter", function () {
         prefetchVoice(id);
@@ -331,6 +284,12 @@
       pageVoices();
     } else if (act === "voice-engine") {
       state.voiceEngine = node.dataset.value || "";
+      pageVoices();
+    } else if (act === "voice-accent") {
+      state.voiceAccent = node.dataset.value || "";
+      pageVoices();
+    } else if (act === "voice-gender") {
+      state.voiceGender = node.dataset.value || "";
       pageVoices();
     } else if (act === "voice-favourites") {
       state.voiceFav = !state.voiceFav;

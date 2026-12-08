@@ -21,6 +21,7 @@ export const jsParts = [
   "read",
   "transcribe",
   "voices",
+  "voice-cards",
   "activity",
   "actions",
   "dubbing",
