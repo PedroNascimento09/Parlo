@@ -1,18 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Parlo">
  <rect width="512" height="512" rx="112" fill="#121213"/>
  <g fill="#ffe14a">
-  <rect x="129.65" y="72.22" width="16.22" height="367.57" rx="8.11"/>
-  <rect x="155.32" y="56.00" width="17.57" height="400.00" rx="8.78"/>
-  <rect x="182.35" y="76.27" width="16.22" height="359.46" rx="8.11"/>
-  <rect x="208.03" y="85.73" width="17.57" height="58.11" rx="8.78"/>
-  <rect x="208.03" y="251.95" width="17.57" height="68.92" rx="8.78"/>
-  <rect x="235.05" y="68.16" width="16.22" height="62.16" rx="8.11"/>
-  <rect x="235.05" y="270.86" width="16.22" height="56.76" rx="8.11"/>
-  <rect x="260.73" y="68.16" width="16.22" height="63.51" rx="8.11"/>
-  <rect x="260.73" y="257.35" width="16.22" height="75.68" rx="8.11"/>
-  <rect x="286.41" y="61.41" width="17.57" height="271.62" rx="8.78"/>
-  <rect x="313.43" y="83.03" width="16.22" height="227.03" rx="8.11"/>
-  <rect x="339.11" y="88.43" width="17.57" height="212.16" rx="8.78"/>
-  <rect x="366.14" y="115.46" width="16.22" height="154.05" rx="8.11"/>
+  <rect x="104" y="104" width="140" height="140" rx="24"/>
+  <rect x="268" y="104" width="140" height="140" rx="24"/>
+  <rect x="104" y="268" width="140" height="140" rx="24"/>
+  <rect x="268" y="268" width="140" height="140" rx="24"/>
  </g>
 </svg>
