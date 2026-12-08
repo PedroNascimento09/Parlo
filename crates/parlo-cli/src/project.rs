@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! A project is a list of files with their hashes, saved as one `.parlo` file.
 //!
 //! Nothing is copied by adding a file: the project remembers where it is and

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use std::fs;
 use std::io::BufReader;
 use std::path::Path;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! Curated sets of models: one choice installs a working combination, so a
 //! person does not have to know which eleven files make dubbing run. Every model
 //! here is one the registry already carries, so a pack adds no new licence.

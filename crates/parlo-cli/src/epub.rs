@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! A story becomes an EPUB: the chapters as XHTML, a navigation page, and the
 //! metadata a reader shows. Everything is written without compression, which is
 //! what the EPUB format asks of the mimetype entry and what every reader reads,

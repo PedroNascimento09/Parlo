@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! The switch that turns a gated engine on, and the receipt that remembers the
 //! exact licence the user accepted, so nobody has to learn an environment
 //! variable to clone in their own voice.

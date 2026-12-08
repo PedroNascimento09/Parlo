@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 pub use parlo_core::settings::{data_root, load, path, save};
 
 #[cfg(test)]

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! The pieces a cloning engine needs before it can speak: its Python packages,
 //! its weights and the switch that turns it on.
 //!

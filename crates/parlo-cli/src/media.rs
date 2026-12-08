@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 //! Trimming, converting and levelling one file, with ffmpeg doing the sample
 //! work. These are the three verbs a studio asks for first, and each one refuses
 //! by name instead of failing inside the encoder.

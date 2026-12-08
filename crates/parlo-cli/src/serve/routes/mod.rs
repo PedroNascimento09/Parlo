@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 pub(super) mod activity;
 pub(super) mod api;
 pub(super) mod batch;

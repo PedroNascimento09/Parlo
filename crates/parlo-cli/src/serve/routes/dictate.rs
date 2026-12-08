@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use super::super::auth::authorised;
 use super::super::http::{error_json, header, respond_json, Stream};
 use super::super::session::Session;

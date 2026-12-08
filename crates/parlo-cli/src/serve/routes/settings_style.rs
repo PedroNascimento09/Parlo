@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 use super::super::auth::authorised;
 use super::super::http::{error_json, respond_json};
 use super::super::{json_string, Flow};
