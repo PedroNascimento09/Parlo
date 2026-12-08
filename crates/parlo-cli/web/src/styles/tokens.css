@@ -8,11 +8,13 @@
   --ink-3: #6b6b6b;
   --line: color-mix(in srgb, #000000 8%, transparent);
   --line-2: color-mix(in srgb, #000000 16%, transparent);
-  --live: var(--accent);
+  --live: var(--listen);
   --warn: var(--ink);
   --danger: #b5281f;
   --close: var(--ink);
   --accent: #1c3fd1;
+  --listen: #0d6b5a; --listen-soft: color-mix(in oklab, var(--listen) 12%, var(--bg));
+  --speak: #b4530a; --speak-soft: color-mix(in oklab, var(--speak) 12%, var(--bg));
   --veil: color-mix(in srgb, #000000 4%, transparent);
 
   --tint-violet: var(--ink-2);
@@ -112,11 +114,13 @@ html[data-font="serif"] {--font-text: Georgia, "Times New Roman", serif; --font-
   --ink-3: #9a9a9a;
   --line: color-mix(in srgb, #ffffff 8%, transparent);
   --line-2: color-mix(in srgb, #ffffff 16%, transparent);
-  --live: var(--accent);
+  --live: var(--listen);
   --warn: var(--ink);
   --danger: #ff6f61;
   --close: var(--ink);
   --accent: #6d8bff;
+  --listen: #58d6c4; --listen-soft: color-mix(in oklab, var(--listen) 14%, var(--bg));
+  --speak: #ffb07a; --speak-soft: color-mix(in oklab, var(--speak) 14%, var(--bg));
   --veil: color-mix(in srgb, #ffffff 4%, transparent);
   --tint-violet: var(--ink-2);
   --tint-violet-soft: var(--surface-2);

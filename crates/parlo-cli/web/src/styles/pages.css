@@ -101,8 +101,8 @@
 .home-card > .home-art {margin: 0;}
 .home-card .home-copy {padding: 0 16px; gap: 4px;}
 .home-card .home-card-cta {padding: 0 16px 16px;}
-.home-card[data-kind="read"] {--a: var(--tint-violet); --a-soft: var(--tint-violet-soft); --b: var(--tint-coral); --c: var(--tint-amber);}
-.home-card[data-kind="dictate"] {--a: var(--tint-coral); --a-soft: var(--tint-coral-soft); --b: var(--tint-amber); --c: var(--tint-mint);}
+.home-card[data-kind="read"] {--a: var(--speak); --a-soft: var(--speak-soft); --b: var(--tint-coral); --c: var(--tint-amber);}
+.home-card[data-kind="dictate"] {--a: var(--listen); --a-soft: var(--listen-soft); --b: var(--tint-amber); --c: var(--tint-mint);}
 .home-card[data-kind="clone"] {--a: var(--tint-mint); --a-soft: var(--tint-mint-soft); --b: var(--tint-sky); --c: var(--tint-coral);}
 .home-card:hover {border-color: color-mix(in oklab, var(--a) 35%, var(--line));}
 .home-cards {margin-top: var(--s-4);}
@@ -139,7 +139,7 @@
 .read-progress {display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3);}
 .read-progress[hidden] {display: none;}
 .read-progress-bar {position: relative; flex: 1 1 auto; block-size: 4px; overflow: hidden; border-radius: var(--r-full); background: var(--surface-3);}
-.read-progress-bar::after {content: ""; position: absolute; inset-block: 0; inline-size: 40%; border-radius: inherit; background: var(--accent); animation: read-run 1.1s var(--ease-soft) infinite;}
+.read-progress-bar::after {content: ""; position: absolute; inset-block: 0; inline-size: 40%; border-radius: inherit; background: var(--speak); animation: read-run 1.1s var(--ease-soft) infinite;}
 @keyframes read-run {from {inset-inline-start: -40%;} to {inset-inline-start: 100%;}}
 .row-danger:hover {background: color-mix(in oklab, var(--danger) 10%, transparent); color: var(--danger);}
 .mode-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s-3);}
