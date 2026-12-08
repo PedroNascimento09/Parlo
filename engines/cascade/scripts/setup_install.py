@@ -1,0 +1,299 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+
+import sys
+from pathlib import Path
+
+from setup_data import *
+from setup_fetch import *
+
+def install_stream(units) -> None:
+    from_mirror = bool(os.environ.get("PARLO_MODELS_SOURCE", "").strip())
+    for unit in units:
+        folder, base, files = STREAM_FILES[unit]
+        for remote, local, digest, size in files:
+            download(
+                mirrored(f"{base}/{remote}"),
+                MODELS / "stream" / folder / local,
+                None if from_mirror else digest,
+                None if from_mirror else size,
+            )
+        print(f"installed {unit} in {MODELS / 'stream' / folder}")
+
+
+def install_voices(names=None) -> None:
+    for name in DEFAULT_VOICES if names is None else names:
+        url, path = VOICES[name]
+        files = (
+            (path, f"{name}.onnx", url),
+            (path + ".json", f"{name}.onnx.json", url + ".json"),
+        )
+        for remote, local, source in files:
+            target = MODELS / local
+            digest, size = expected(VOICE_REPO, remote, target)
+            download(source, target, digest, size)
+
+
+def install_parakeet() -> None:
+    for name in PARAKEET_FILES:
+        target = MODELS / "parakeet" / name
+        digest, size = expected(PARAKEET_REPO, name, target)
+        download(f"{PARAKEET_BASE}/{name}", target, digest, size)
+
+
+def install_speakers() -> None:
+    download(SPEAKER_URL, MODELS / SPEAKER_FILE)
+
+
+PINNED = Path(__file__).resolve().parents[3] / "catalog" / "hashes.json"
+
+
+def pinned(name: str) -> list[tuple[str, int]]:
+    """Every digest the catalogue pins for this file name."""
+    try:
+        table = json.loads(PINNED.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [
+        (pin["sha256"], int(pin["bytes"]))
+        for pin in (table.get("files") or {}).get(name, [])
+    ]
+
+
+def known(name: str, digest: str | None, size: int | None) -> tuple[str | None, int | None]:
+    """What to enforce: the published digest when one was given, and the
+    catalogue's pin when this file has no published one, so a download is never
+    accepted on the network's word alone when the build already knows better."""
+    if digest is not None:
+        return (digest, size)
+    pins = pinned(name)
+    return pins[0] if len(pins) == 1 else (None, size)
+
+
+def install_kokoro() -> None:
+    for name, digest, size in KOKORO_FILES:
+        digest, size = known(name, digest, size)
+        download(f"{KOKORO_BASE}/{name}", MODELS / name, digest, size)
+
+
+def repo_files(repo: str) -> list:
+    url = f"{API}/{repo}/tree/main?recursive=true"
+    with urllib.request.urlopen(url, timeout=30) as response:
+        entries = json.load(response)
+    files = []
+    for entry in entries:
+        if entry.get("type") != "file":
+            continue
+        lfs = entry.get("lfs") or {}
+        files.append(
+            (
+                entry["path"],
+                lfs.get("oid"),
+                int(lfs.get("size") or entry.get("size") or 0),
+            )
+        )
+    return files
+
+
+def install_repo(repo: str, target: Path) -> None:
+    for path, digest, size in repo_files(repo):
+        download(
+            mirrored(f"https://huggingface.co/{repo}/resolve/main/{path}"),
+            target / path,
+            digest,
+            size or None,
+        )
+
+
+def gated(name: str, terms: str, accept: bool) -> None:
+    if accept:
+        return
+    raise SystemExit(
+        f"the {name} weights may not be used commercially and are never shipped with Parlo. "
+        f"Accepting does not make commercial use allowed, and the responsibility for the use is yours. "
+        f"Read {terms} and run again with --accept-non-commercial."
+    )
+
+
+def install_qwen() -> None:
+    for repo, folder in QWEN_REPOS:
+        install_repo(repo, MODELS / folder)
+
+
+def install_omnivoice(accept: bool) -> None:
+    gated("OmniVoice", OMNIVOICE_TERMS, accept)
+    install_repo(OMNIVOICE_REPO, MODELS / "omnivoice")
+
+
+def install_fish(accept: bool) -> None:
+    gated("Fish S2-Pro", FISH_TERMS, accept)
+    install_repo(FISH_REPO, MODELS / "fish")
+
+
+def install_chatterbox() -> None:
+    for name, digest, size in CHATTERBOX_FILES:
+        digest, size = known(name, digest, size)
+        download(
+            f"{CHATTERBOX_BASE}/{name}?download=true",
+            MODELS / "chatterbox" / name,
+            digest,
+            size,
+        )
+
+
+def mirrored(url: str) -> str:
+    """Where a file is fetched from: the published source, or a local mirror.
+
+    PARLO_MODELS_SOURCE exists for the tests, which need a download they can stop
+    and resume without gigabytes of weights; with it set the published digest is
+    not checked, because the bytes are not the published ones.
+    """
+    base = os.environ.get("PARLO_MODELS_SOURCE", "").strip().rstrip("/")
+    return f"{base}/{url.rsplit('/', 1)[-1]}" if base else url
+
+
+def install_xtts(accept: bool) -> None:
+    if not accept:
+        raise SystemExit(
+            "the xtts weights are CPML: non commercial use only, and the output carries the "
+            "same limit. Read https://coqui.ai/cpml and run again with --accept-non-commercial."
+        )
+    from_mirror = bool(os.environ.get("PARLO_MODELS_SOURCE", "").strip())
+    if from_mirror:
+        print("the weights come from PARLO_MODELS_SOURCE, so the published digests are not checked")
+    for name, digest, size in XTTS_FILES:
+        download(
+            mirrored(f"{XTTS_BASE}/{name}"),
+            MODELS / "xtts" / name,
+            None if from_mirror else digest,
+            None if from_mirror else size,
+        )
+
+
+def install_sherpa(units) -> None:
+    import tarfile
+
+    for unit in units:
+        bundle, digest, size = SHERPA_BUNDLES[unit]
+        target = MODELS / "sherpa" / bundle
+        if any(target.glob("*.onnx")):
+            print(f"present   {bundle}")
+            continue
+        archive = MODELS / "sherpa" / f"{bundle}.tar.bz2"
+        download(f"{SHERPA_BASE}/{bundle}.tar.bz2", archive, digest, size)
+        with tarfile.open(archive) as handle:
+            handle.extractall(MODELS / "sherpa", filter="data")
+        archive.unlink()
+        print(f"unpacked  {bundle}")
+
+
+def install_pack(source: str, target: str) -> None:
+    from parlo_cascade import packs
+
+    try:
+        installed = packs.install(source, target)
+    except packs.PackError as error:
+        raise SystemExit(f"cannot install the {source}->{target} package: {error}")
+    print(f"installed {source}->{target} in {installed}")
+
+
+def warm_whisper(size: str) -> None:
+    from faster_whisper import WhisperModel
+
+    WhisperModel(size, device="cpu", compute_type="int8")
+    print(f"whisper   {size} cached")
+
+
+def warm_translation(source: str, target: str) -> None:
+    from parlo_cascade import mt
+
+    translator = mt.from_environment(source, target)
+    if translator is None:
+        raise SystemExit(f"no translation package installed for {source}->{target}")
+    translator("Hello, this is a test.")
+    print(f"cached    sentence model for {source}->{target}")
+
+
+UNITS = (
+    "parakeet",
+    "voice-pt",
+    "voice-br",
+    "voice-en",
+    "voice-de",
+    "voice-fr",
+    "voice-es",
+    "voice-it",
+    "voice-nl",
+    "voice-ru",
+    "voice-pl",
+    "voice-sv",
+    "voice-cs",
+    "voice-da",
+    "voice-fi",
+    "voice-el",
+    "voice-ro",
+    "voice-hu",
+    "voice-tr",
+    "voice-uk",
+    "voice-ca",
+    "voice-kokoro-en",
+    "voice-chatterbox-en",
+    "voice-xtts-multi",
+    "voice-qwen3-base",
+    "voice-qwen3-vivian",
+    "voice-qwen3-serena",
+    "voice-qwen3-dylan",
+    "voice-qwen3-eric",
+    "voice-qwen3-ryan",
+    "voice-qwen3-aiden",
+    "voice-qwen3-ono-anna",
+    "voice-qwen3-sohee",
+    "voice-qwen3-uncle-fu",
+    "voice-omnivoice",
+    "voice-fish",
+    "voice-sherpa-pt",
+    "voice-sherpa-en",
+    "mt-pt-en",
+    "mt-en-pt",
+    "mt-pt-es",
+    "mt-es-pt",
+    "mt-pt-fr",
+    "mt-fr-pt",
+    "mt-pt-it",
+    "mt-pt-nl",
+    "mt-pt-ru",
+    "mt-en-es",
+    "mt-en-fr",
+    "mt-en-it",
+    "mt-de-en",
+    "mt-fr-de",
+    "mt-es-en",
+    "mt-en-pl",
+    "mt-en-sv",
+    "mt-en-cs",
+    "mt-en-da",
+    "mt-en-fi",
+    "mt-en-el",
+    "mt-en-ro",
+    "mt-en-hu",
+    "mt-en-tr",
+    "mt-en-uk",
+    "mt-en-ca",
+    "mt-pl-en",
+    "mt-sv-en",
+    "mt-cs-en",
+    "mt-da-en",
+    "mt-fi-en",
+    "mt-el-en",
+    "mt-ro-en",
+    "mt-hu-en",
+    "mt-tr-en",
+    "mt-uk-en",
+    "mt-ca-en",
+    "mt-it-en",
+    "mt-nl-en",
+    "mt-ru-en",
+    "speakers",
+    "whisper",
+    "stream-en",
+    "stream-zh-en",
+)
