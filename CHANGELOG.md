@@ -25,6 +25,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   engine memory budget, which cost 1.09 s on the reference machine however short
   the text. The report is now reused for 30 s: a warm request answers in 0.16 s
   instead of 1.3 s, measured in `docs/eval/runs/2026-12-08-tts-latency.json`.
+- `POST /v1/text-to-speech/{voice_id}/stream` asks for one sentence at a time, so
+  a paragraph starts playing after the first sentence: 0.07 s to the first audio
+  against 0.71 s for the whole read, same machine and voice.
 - The player changes speed (1x, 1.25x, 1.5x, 0.75x), takes Space and the arrow keys
   once it has focus, and keeps its button label honest when a clip ends. The command
   palette lists the last four places it opened.
