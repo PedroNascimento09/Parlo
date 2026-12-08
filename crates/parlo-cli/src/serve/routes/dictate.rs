@@ -212,6 +212,8 @@ fn handle(
                 .map(|()| Flow::Serve);
         }
         session.warm();
+        session.warm_speech();
+        session.mark_ready();
         return respond_json(stream, "200 OK", "{\"warm\":true}").map(|()| Flow::Serve);
     }
 

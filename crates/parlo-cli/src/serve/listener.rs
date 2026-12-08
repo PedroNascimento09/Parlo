@@ -43,11 +43,25 @@ fn write_address(port: u16, token: &str) {
     }
 }
 
-fn warm_dictation(session: &Arc<Session>) {
+fn warm_dictation(session: &Arc<Session>) -> std::thread::JoinHandle<()> {
     let session = Arc::clone(session);
     std::thread::spawn(move || {
         session.warm();
-    });
+    })
+}
+
+fn warm_speech(session: &Arc<Session>) -> std::thread::JoinHandle<()> {
+    let session = Arc::clone(session);
+    std::thread::spawn(move || {
+        session.warm_speech();
+    })
+}
+
+fn warm(session: &Arc<Session>) {
+    let speech = warm_speech(session);
+    let _ = speech.join();
+    session.mark_ready();
+    warm_dictation(session);
 }
 
 pub fn start(
@@ -64,29 +78,19 @@ pub fn start(
     let session = Arc::new(Session::open(engine, stt, from, to)?);
     let listener = TcpListener::bind(("127.0.0.1", port))
         .map_err(|error| format!("cannot bind 127.0.0.1:{port}: {error}"))?;
-
-    write_address(port, &token);
-    println!("listening on http://127.0.0.1:{port}");
-    if std::env::var_os("PARLO_APP_GUARD").is_none() {
-        println!("  token      {token}");
-    }
-    {
-        let engine_id = session.pipeline().engine_id().to_string();
-        let chosen = session.chosen();
-        println!("  engine     {engine_id} on {}", chosen.stt);
-        println!("  languages  {} to {}", chosen.from, chosen.to);
-    }
-    println!("  input      16 kHz mono wav, POST /translate");
-
-    crate::watch::start();
-    warm_dictation(&session);
     let address = format!("http://127.0.0.1:{port}");
     let accepting = Arc::new(AtomicBool::new(true));
+    crate::watch::start();
+    {
+        let shared = token.clone();
+        let listening = Arc::clone(&session);
+        let accepting = Arc::clone(&accepting);
+        std::thread::spawn(move || listen(listener, shared, port, listening, accepting, None));
+    }
     let share = match share_target(&crate::config::load()) {
         Some((bind, share_port, pin)) => {
             let shared_listener = TcpListener::bind((bind.as_str(), share_port))
                 .map_err(|error| format!("cannot bind {bind}:{share_port}: {error}"))?;
-            println!("  share      http://{bind}:{share_port} with a PIN");
             let shared_token = token.clone();
             let shared_session = Arc::clone(&session);
             let shared_accepting = Arc::clone(&accepting);
@@ -106,13 +110,25 @@ pub fn start(
             });
             Some(format!("http://{bind}:{share_port}"))
         }
-        None => {
-            println!("  share      off");
-            None
-        }
+        None => None,
     };
-    let shared = token.clone();
-    std::thread::spawn(move || listen(listener, shared, port, session, accepting, None));
+    warm(&session);
+    write_address(port, &token);
+    println!("listening on {address}");
+    if std::env::var_os("PARLO_APP_GUARD").is_none() {
+        println!("  token      {token}");
+    }
+    {
+        let engine_id = session.pipeline().engine_id().to_string();
+        let chosen = session.chosen();
+        println!("  engine     {engine_id} on {}", chosen.stt);
+        println!("  languages  {} to {}", chosen.from, chosen.to);
+    }
+    println!("  input      16 kHz mono wav, POST /translate");
+    match &share {
+        Some(url) => println!("  share      {url} with a PIN"),
+        None => println!("  share      off"),
+    }
     Ok(Server {
         address,
         token,
@@ -136,12 +152,14 @@ pub fn start_tls(
     let listener = TcpListener::bind(("0.0.0.0", port))
         .map_err(|error| format!("cannot bind 0.0.0.0:{port}: {error}"))?;
     let config = Arc::new(tls_server_config(&files.certificate, &files.key)?);
-    println!("listening on https://0.0.0.0:{port}, plain HTTP is refused");
-    println!("  token      {token}");
     crate::watch::start();
     let accepting = Arc::new(AtomicBool::new(true));
     let shared = token.clone();
-    std::thread::spawn(move || listen_tls(listener, shared, port, session, accepting, config));
+    let listening = Arc::clone(&session);
+    std::thread::spawn(move || listen_tls(listener, shared, port, listening, accepting, config));
+    warm(&session);
+    println!("listening on https://0.0.0.0:{port}, plain HTTP is refused");
+    println!("  token      {token}");
     Ok(Server {
         address: format!("https://0.0.0.0:{port}"),
         token,

@@ -49,6 +49,7 @@ pub(super) struct Session {
     pub(super) live_text: Mutex<Option<String>>,
     pub(super) busy: AtomicBool,
     pub(super) known: Mutex<Option<Vec<parlo_core::UnitState>>>,
+    pub(super) ready: AtomicBool,
 }
 
 pub(super) struct Working<'a>(&'a AtomicBool);
@@ -101,6 +102,26 @@ impl Session {
     pub(super) fn warm(&self) {
         static WARM: std::sync::Once = std::sync::Once::new();
         WARM.call_once(|| self.do_warm());
+    }
+
+    pub(super) fn warm_speech(&self) {
+        static WARM: std::sync::Once = std::sync::Once::new();
+        WARM.call_once(|| self.do_warm_speech());
+    }
+
+    fn do_warm_speech(&self) {
+        let language = self.chosen().to.clone();
+        let Some(choice) = crate::voice::best_for_language(&language) else {
+            println!("  warm       no speech voice is installed for {language}, so the first sentence loads one");
+            return;
+        };
+        match crate::synth::speak_paced(choice.engine.id, "Parlo.", choice.model.id, None, None) {
+            Ok(_) => println!(
+                "  warm       {} reads {language} through {}, so the first sentence starts at once",
+                choice.engine.id, choice.model.id
+            ),
+            Err(error) => println!("  warm       {} stays cold: {error}", choice.engine.id),
+        }
     }
 
     fn do_warm(&self) {
@@ -196,7 +217,16 @@ impl Session {
             live_text: Mutex::new(None),
             busy: AtomicBool::new(false),
             known: Mutex::new(None),
+            ready: AtomicBool::new(false),
         })
+    }
+
+    pub(super) fn mark_ready(&self) {
+        self.ready.store(true, Ordering::Relaxed);
+    }
+
+    pub(super) fn is_ready(&self) -> bool {
+        self.ready.load(Ordering::Relaxed)
     }
 
     pub(super) fn switch(

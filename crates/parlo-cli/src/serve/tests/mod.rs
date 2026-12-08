@@ -187,6 +187,7 @@ impl Session {
             live_text: Mutex::new(None),
             busy: AtomicBool::new(false),
             known: Mutex::new(None),
+            ready: AtomicBool::new(true),
         }
     }
 }

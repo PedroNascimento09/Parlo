@@ -59,8 +59,9 @@ fn health(stream: &mut dyn Stream, session: &Session, started: Instant) -> Resul
     let uptime = started.elapsed().as_secs();
     let chosen = session.chosen();
     let engine = chosen.engine.clone();
+    let ready = session.is_ready();
     let body = format!(
-        "{{\"status\":\"ok\",\"uptime_s\":{uptime},\"engine\":\"{engine}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\"}}",
+        "{{\"status\":\"ok\",\"ready\":{ready},\"uptime_s\":{uptime},\"engine\":\"{engine}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\"}}",
         json_string(&chosen.stt),
         json_string(&chosen.from),
         json_string(&chosen.to)

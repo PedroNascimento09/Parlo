@@ -38,6 +38,7 @@ fn the_main_routes_answer_on_a_real_socket() {
     let health = ask(port, "GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
     assert!(health.starts_with("HTTP/1.1 200 OK"));
     assert!(health.contains("\"status\":\"ok\""));
+    assert!(health.contains("\"ready\":"));
 
     let state = ask(port, "GET /state HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
     assert!(state.starts_with("HTTP/1.1 200 OK"));
