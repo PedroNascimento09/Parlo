@@ -31,24 +31,130 @@
       })
       .join("");
   }
-  async function openModePicker(anchor) {
-    var box = popover(
-      anchor,
-      '<div class="pop-label">Mode</div><p class="field-hint">A mode installs every model it needs.</p><div class="mode-list mode-pop-list" style="min-inline-size:320px"><p class="field-hint">Reading…</p></div>'
+  var MODE_ORDER = ["recogniser", "voice", "translation", "score", "speaker", "stream"];
+  function packUnit(pack, units, kind) {
+    var ids = pack.models || [];
+    return (
+      units.filter(function (unit) {
+        return ids.indexOf(unit.id) !== -1 && unit.kind === kind;
+      })[0] || null
     );
-    box.classList.add("mode-pop");
-    box.setAttribute("role", "group");
+  }
+  function modeCapsHtml(pack, units) {
+    return MODE_ORDER.map(function (kind) {
+      var unit = packUnit(pack, units, kind);
+      var state = !unit ? "off" : unit.installed ? "ready" : "missing";
+      var name = unit ? unit.name || unit.id : "Not in this mode";
+      return (
+        '<li class="mode-cap" data-state="' +
+        state +
+        '"><span class="mode-cap-icon">' +
+        icon(KIND_ICON[kind], 15) +
+        '</span><span class="mode-cap-text"><strong>' +
+        esc(MODEL_PURPOSE[kind]) +
+        '</strong><span>' +
+        esc(name) +
+        '</span></span><span class="mode-cap-dot" aria-hidden="true"></span><span class="mode-cap-state">' +
+        (state === "ready" ? "Ready" : state === "missing" ? "Missing" : "Off") +
+        "</span></li>"
+      );
+    }).join("");
+  }
+  function modeSheetHtml(packs, units, id) {
+    var at = 0;
+    packs.forEach(function (pack, index) {
+      if (pack.id === id) at = index;
+    });
+    var pack = packs[at];
+    var name = pack.name || MODE_NAMES[pack.id] || pack.id;
+    var missing = (pack.missing || []).length;
+    return (
+      '<div class="mode-sheet-head"><p class="mode-sheet-label">Mode</p><p class="mode-sheet-name">' +
+      esc(name) +
+      '</p><p class="mode-sheet-note">' +
+      esc(pack.purpose || MODE_NOTE[pack.id] || "") +
+      '</p></div>' +
+      '<div class="mode-track"><input class="mode-range" type="range" min="0" max="' +
+      (packs.length - 1) +
+      '" step="1" value="' +
+      at +
+      '" aria-label="Mode" style="--fill:' +
+      (packs.length > 1 ? (at / (packs.length - 1)) * 100 : 0) +
+      '%"><div class="mode-ticks">' +
+      packs
+        .map(function (pack, index) {
+          return (
+            '<button class="mode-tick" data-act="mode-tick" data-id="' +
+            esc(pack.id) +
+            '" data-at="' +
+            index +
+            '" aria-pressed="' +
+            String(index === at) +
+            '">' +
+            esc(pack.name || MODE_NAMES[pack.id] || pack.id) +
+            "</button>"
+          );
+        })
+        .join("") +
+      '</div></div><ul class="mode-caps">' +
+      modeCapsHtml(pack, units) +
+      '</ul><div class="mode-sheet-foot"><span class="mode-sheet-size">' +
+      (pack.complete ? "Installed" : missing + " to download · " + fmtBytes(pack.bytes || 0)) +
+      '</span><button class="btn btn-primary btn-sm" data-act="mode-choose" data-id="' +
+      esc(pack.id) +
+      '"' +
+      (pack.complete ? " disabled" : "") +
+      ">" +
+      (pack.complete ? "In place" : "Download this mode") +
+      "</button></div>"
+    );
+  }
+  function clearOfTheRail(box, anchor) {
+    var rail = anchor.closest && anchor.closest(".rail");
+    if (!rail || !document.contains(box)) return;
+    var edge = rail.getBoundingClientRect().right + 8;
+    if (parseFloat(box.style.left) < edge) box.style.left = edge + "px";
+  }
+  async function openModePicker(anchor) {
+    var box = popover(anchor, '<div class="mode-sheet"><p class="field-hint">Reading the modes…</p></div>');
+    box.classList.add("pop-mode");
+    box.setAttribute("role", "dialog");
     box.setAttribute("aria-label", "Mode");
-    var listNode = box.querySelector(".mode-pop-list");
+    var sheet = box.querySelector(".mode-sheet");
     try {
-      var answer = await api("/models/packs");
-      var packs = modePacksOf((answer && answer.packs) || []);
-      if (listNode) listNode.innerHTML = modeOptionsHtml(packs);
+      var answers = await Promise.all([api("/models/packs"), api("/models")]);
+      var packs = modePacksOf((answers[0] && answers[0].packs) || []);
+      var units = (answers[1] && answers[1].models) || [];
+      if (!packs.length) throw new Error("This build carries no modes.");
+      var current = packs.filter(function (pack) {
+        return pack.id === chosenMode();
+      })[0];
+      var shown = current ? current.id : packs[0].id;
+      if (sheet) {
+        sheet.innerHTML = modeSheetHtml(packs, units, shown);
+        placePopover(box, anchor);
+        clearOfTheRail(box, anchor);
+        sheet.addEventListener("input", function (event) {
+          if (!event.target.classList.contains("mode-range")) return;
+          sheet.innerHTML = modeSheetHtml(packs, units, packs[Number(event.target.value)].id);
+          placePopover(box, anchor);
+          clearOfTheRail(box, anchor);
+          var range = sheet.querySelector(".mode-range");
+          if (range) range.focus();
+        });
+        sheet.addEventListener("click", function (event) {
+          var tick = event.target.closest('[data-act="mode-tick"]');
+          if (!tick) return;
+          sheet.innerHTML = modeSheetHtml(packs, units, tick.dataset.id);
+          placePopover(box, anchor);
+          clearOfTheRail(box, anchor);
+          var range = sheet.querySelector(".mode-range");
+          if (range) range.focus();
+        });
+      }
     } catch (error) {
-            if (listNode) listNode.innerHTML = '<p class="field-hint">The modes could not be read. ' + esc(error.message) + "</p>";
+      if (sheet) sheet.innerHTML = '<p class="field-hint">The modes could not be read. ' + esc(error.message) + "</p>";
     }
-    var first = box.querySelector("button");
-    if (first && document.activeElement === anchor) first.focus();
   }
   function installMode(id) {
     var name = MODE_NAMES[id] || id;

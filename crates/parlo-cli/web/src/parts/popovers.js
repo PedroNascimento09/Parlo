@@ -11,13 +11,8 @@
     lastPopoverTrigger = null;
   }
 
-  function popover(anchor, html) {
-    closePopovers();
-    lastPopoverTrigger = anchor;
-    var box = document.createElement("div");
-    box.className = "pop";
-    box.innerHTML = html;
-    document.body.appendChild(box);
+  function placePopover(box, anchor) {
+    if (!box || !document.contains(box)) return;
     var box_rect = anchor.getBoundingClientRect();
     var width = Math.min(box.offsetWidth, window.innerWidth - 16);
     var left = Math.min(Math.max(8, box_rect.left), Math.max(8, window.innerWidth - width - 8));
@@ -27,6 +22,16 @@
     }
     box.style.left = left + "px";
     box.style.top = top + "px";
+  }
+
+  function popover(anchor, html) {
+    closePopovers();
+    lastPopoverTrigger = anchor;
+    var box = document.createElement("div");
+    box.className = "pop";
+    box.innerHTML = html;
+    document.body.appendChild(box);
+    placePopover(box, anchor);
     state.openPopovers.push(box);
     var first = box.querySelector('a[href], button:not([disabled]), input:not([disabled]), select, textarea');
     if (first) first.focus();
