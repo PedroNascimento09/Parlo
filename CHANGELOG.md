@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Dubbing starts from a pasted link or a file. The languages come from a
+  searchable list with flags, and one dub is queued for each language chosen. A
+  ten-step Speaker similarity control decides whether Parlo cleans the source
+  accent before it reads. Previous dubs sit in a table with their language, line
+  count and file format.
 - A book keeps a pronunciation list of its own: the word as written and how it
   sounds. A rule covers the whole word only, so `SELECT` reads as `select` and
   never touches `selection`. The rules change the text the engine reads alone,
