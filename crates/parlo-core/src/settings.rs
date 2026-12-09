@@ -64,6 +64,16 @@ pub struct Config {
     /// download; empty means the engines run without a token.
     #[serde(default)]
     pub hf_token: String,
+    /// The address of an OpenAI compatible speech server, used only when the
+    /// chosen recogniser is `remote`.
+    #[serde(default)]
+    pub stt_url: String,
+    /// The model name that server expects, empty to let it pick.
+    #[serde(default)]
+    pub stt_model: String,
+    /// The bearer key that server expects, empty for a server that needs none.
+    #[serde(default)]
+    pub stt_key: String,
     pub locale: String,
     pub device: Option<usize>,
     pub compute: String,
@@ -284,6 +294,9 @@ impl Default for Config {
             remote_token: String::new(),
             remote_ca: String::new(),
             hf_token: String::new(),
+            stt_url: String::new(),
+            stt_model: String::new(),
+            stt_key: String::new(),
             locale: "en".to_string(),
             device: None,
             compute: "auto".to_string(),

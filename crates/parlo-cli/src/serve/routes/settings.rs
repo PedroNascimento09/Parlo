@@ -30,6 +30,7 @@ pub(crate) fn route(
             | "/intelligence/test"
             | "/autostart"
             | "/huggingface"
+            | "/remote"
     ) {
         return None;
     }
@@ -63,6 +64,14 @@ fn handle(
 
     if method == "POST" && path == "/huggingface" {
         return access::post_huggingface(stream, headers, token, body);
+    }
+
+    if method == "GET" && path == "/remote" {
+        return access::get_remote(stream, headers, token);
+    }
+
+    if method == "POST" && path == "/remote" {
+        return access::post_remote(stream, headers, token, body);
     }
 
     if method == "POST" && path == "/autostart" {

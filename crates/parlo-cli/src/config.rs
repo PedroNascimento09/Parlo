@@ -17,7 +17,7 @@ pub fn apply_huggingface(command: &mut std::process::Command) {
 #[cfg(test)]
 pub use parlo_core::settings::Config;
 
-pub const RECOGNISERS: [&str; 19] = [
+pub const RECOGNISERS: [&str; 20] = [
     "parakeet",
     "parakeet-v2",
     "moonshine-base",
@@ -37,6 +37,7 @@ pub const RECOGNISERS: [&str; 19] = [
     "whisper-distil-large-v3",
     "sherpa-stream-en",
     "sherpa-stream-zh-en",
+    "remote",
 ];
 
 /// What the engine is started with for a recogniser named in the settings:
@@ -52,6 +53,7 @@ pub fn recogniser(id: &str) -> (&'static str, Option<&'static str>) {
         "whisper-torch-large-v3" => ("torch-whisper", Some("large-v3")),
         "whisperx" => ("whisperx", Some("base")),
         "whispercpp" => ("whispercpp", None),
+        "remote" => ("remote", None),
         "sherpa-stream-en" | "sherpa-stream-zh-en" => ("stream", None),
         "whisper-tiny" => ("whisper", Some("tiny")),
         "whisper-small" => ("whisper", Some("small")),
@@ -74,6 +76,23 @@ pub fn engine_variables(chosen: &str) -> Vec<(&'static str, String)> {
     }
     if let Some(folder) = stream_model(chosen) {
         pairs.push(("PARLO_CASCADE_STREAM_MODEL", folder.to_string()));
+    }
+    pairs
+}
+
+/// The address, model and key an OpenAI compatible server is reached with,
+/// leaving out every empty field so the engine can tell what was set.
+pub fn remote_variables(config: &parlo_core::settings::Config) -> Vec<(&'static str, String)> {
+    let mut pairs = Vec::new();
+    for (name, value) in [
+        ("PARLO_CASCADE_REMOTE_URL", &config.stt_url),
+        ("PARLO_CASCADE_REMOTE_MODEL", &config.stt_model),
+        ("PARLO_CASCADE_REMOTE_KEY", &config.stt_key),
+    ] {
+        let value = value.trim();
+        if !value.is_empty() {
+            pairs.push((name, value.to_string()));
+        }
     }
     pairs
 }
@@ -144,7 +163,7 @@ mod tests {
 
     #[test]
     fn every_recogniser_the_settings_accept_has_a_model() {
-        for id in RECOGNISERS {
+        for id in RECOGNISERS.iter().filter(|id| **id != "remote") {
             assert!(
                 crate::registry::model(id).is_some(),
                 "{id} is accepted and not declared in MODELS"
@@ -167,6 +186,24 @@ mod tests {
             ("torch-whisper", Some("large-v3"))
         );
         assert_eq!(recogniser("sherpa-stream-en"), ("stream", None));
+        assert_eq!(recogniser("remote"), ("remote", None));
+    }
+
+    #[test]
+    fn a_remote_server_hands_over_only_the_fields_that_are_set() {
+        let mut config = Config::default();
+        config.stt_url = " http://127.0.0.1:8000/v1 ".to_string();
+        config.stt_model = "whisper-1".to_string();
+        assert_eq!(
+            remote_variables(&config),
+            vec![
+                (
+                    "PARLO_CASCADE_REMOTE_URL",
+                    "http://127.0.0.1:8000/v1".to_string()
+                ),
+                ("PARLO_CASCADE_REMOTE_MODEL", "whisper-1".to_string()),
+            ]
+        );
     }
 
     #[test]
@@ -249,6 +286,9 @@ mod tests {
             remote_token: String::new(),
             remote_ca: String::new(),
             hf_token: String::new(),
+            stt_url: String::new(),
+            stt_model: String::new(),
+            stt_key: String::new(),
             locale: "en".to_string(),
             device: Some(2),
             compute: "auto".to_string(),

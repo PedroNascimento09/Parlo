@@ -19,7 +19,7 @@ that puts the files where the sidecar looks.
 | Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming only (`sherpa-stream-en`, `sherpa-stream-zh-en`); offline missing |
 | Moonshine base and tiny | ONNX | Windows, Linux, macOS | Both added |
 | FunASR SenseVoice | FunASR | Windows, Linux, macOS | Added, five languages only |
-| OpenAI-compatible | remote HTTP | any | Missing |
+| OpenAI-compatible | remote HTTP | any | Added, opt in |
 | whisper.cpp | GGML binary | Windows, Linux, macOS | Added on Windows x64; other systems need the binary on PATH |
 | MLX Whisper, three sizes | MLX | Apple Silicon only | Listed in the library, not installable here |
 | Parakeet TDT v3 | sherpa-onnx | Windows, Linux, macOS | `parakeet`, the default |
@@ -66,8 +66,9 @@ hidden behind a switch they do not need.
 6. Sherpa-ONNX offline: already covered. Parakeet, Moonshine and SenseVoice are
    non-streaming sherpa-onnx recognisers; the streaming rows are the extra.
 7. OpenAI-compatible remote: configuration, not weights, and audio leaves the
-   machine only when the person sets it up. It needs its own settings and app
-   screen, so it is not a model row.
+   machine only when the person sets it up. Done: address, model and key in
+   the settings, a panel in Settings, Licences with the notice, and a
+   multipart POST to `/audio/transcriptions`. It is not a model row.
 8. whisper.cpp base: a second CPU path that needs no Python package. The
    Windows x64 binary is pinned to the b5907 build; other systems use a binary
    on PATH. Done.

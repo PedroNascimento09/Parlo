@@ -5,6 +5,7 @@ import os
 import sys
 import re
 import time
+import uuid
 from dataclasses import dataclass, replace
 from pathlib import Path
 
@@ -31,6 +32,7 @@ STT_BACKENDS = (
     "torch-whisper",
     "whisperx",
     "whispercpp",
+    "remote",
     "whisper",
     "stream",
 )
@@ -176,6 +178,19 @@ def float_to_pcm16(samples) -> bytes:
 
     clipped = np.clip(np.asarray(samples, dtype="float32"), -1.0, 1.0)
     return (clipped * 32_767).astype("<i2").tobytes()
+
+
+def wav_bytes(samples) -> bytes:
+    import io
+    import wave
+
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(SAMPLE_RATE)
+        handle.writeframes(float_to_pcm16(samples))
+    return buffer.getvalue()
 
 
 def rms(samples) -> float:
@@ -414,6 +429,17 @@ class CascadeEngine:
                 use_itn=True,
                 provider=backend,
             )
+        if self.stt == "remote":
+            url = os.environ.get("PARLO_CASCADE_REMOTE_URL", "").strip()
+            if not url:
+                raise EngineUnavailable(
+                    "no remote server is set; add its address in Settings, Licences"
+                )
+            return {
+                "url": url,
+                "model": os.environ.get("PARLO_CASCADE_REMOTE_MODEL", "").strip(),
+                "key": os.environ.get("PARLO_CASCADE_REMOTE_KEY", "").strip(),
+            }
         if self.stt == "whispercpp":
             import shutil
 
@@ -909,6 +935,8 @@ class CascadeEngine:
             return "", []
         model = self._load_stt()
         self._touch("recognition")
+        if self.stt == "remote":
+            return self._transcribe_remote(samples, model)
         if self.stt == "whispercpp":
             return self._transcribe_cpp(samples, model)
         if self.stt == "whisperx":
@@ -961,6 +989,52 @@ class CascadeEngine:
             text = " ".join(segment.text.strip() for segment in segments).strip()
             words = from_whisper(segments)
         return apply_glossary(text, self.glossary), words
+
+    def _transcribe_remote(self, samples, server: dict) -> tuple[str, list[dict]]:
+        import json
+        import urllib.error
+        import urllib.request
+
+        boundary = "parlo" + uuid.uuid4().hex
+        fields = [("file", "audio.wav", wav_bytes(samples), "audio/wav")]
+        if server["model"]:
+            fields.append(("model", None, server["model"].encode(), None))
+        if self.source:
+            fields.append(("language", None, self.source.encode(), None))
+        body = bytearray()
+        for name, filename, value, kind in fields:
+            body.extend(f"--{boundary}\r\n".encode())
+            if filename is None:
+                body.extend(f'Content-Disposition: form-data; name="{name}"\r\n'.encode())
+            else:
+                body.extend(
+                    f'Content-Disposition: form-data; name="{name}"; filename="{filename}"\r\n'.encode()
+                )
+                body.extend(f"Content-Type: {kind}\r\n".encode())
+            body.extend(b"\r\n")
+            body.extend(value)
+            body.extend(b"\r\n")
+        body.extend(f"--{boundary}--\r\n".encode())
+        request = urllib.request.Request(
+            server["url"].rstrip("/") + "/audio/transcriptions",
+            data=bytes(body),
+            method="POST",
+            headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        )
+        if server["key"]:
+            request.add_header("Authorization", "Bearer " + server["key"])
+        try:
+            with urllib.request.urlopen(request, timeout=180) as answer:
+                report = json.loads(answer.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            detail = error.read().decode("utf-8", "replace").strip()
+            raise EngineUnavailable(
+                f"the remote server refused the audio: {error.code} {detail[-160:]}"
+            ) from error
+        except (urllib.error.URLError, OSError) as error:
+            raise EngineUnavailable(f"the remote server did not answer: {error}") from error
+        text = str(report.get("text", "")).strip()
+        return apply_glossary(text, self.glossary), []
 
     def _transcribe_cpp(self, samples, binary: Path) -> tuple[str, list[dict]]:
         import json

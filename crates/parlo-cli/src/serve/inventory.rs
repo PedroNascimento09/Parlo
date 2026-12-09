@@ -106,6 +106,8 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("POST", "/settings", true),
     ("GET", "/huggingface", true),
     ("POST", "/huggingface", true),
+    ("GET", "/remote", true),
+    ("POST", "/remote", true),
     ("GET", "/intelligence", false),
     ("POST", "/intelligence", true),
     ("POST", "/intelligence/key", true),
