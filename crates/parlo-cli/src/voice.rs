@@ -164,6 +164,13 @@ mod tests {
     }
 
     #[test]
+    fn a_voice_the_design_engine_builds_is_a_known_voice() {
+        let designed = &crate::design::all()[0];
+        assert!(known(&designed.id), "{} is refused", designed.id);
+        assert!(!known("design-nobody-here"));
+    }
+
+    #[test]
     fn the_engine_of_a_speaker_is_found_by_its_stem() {
         let engine = engine_for("af_bella").expect("a Kokoro speaker names its engine");
         assert_eq!(engine.id, "kokoro");

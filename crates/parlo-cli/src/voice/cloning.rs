@@ -122,11 +122,12 @@ pub fn profile_named(voice: &str) -> Result<Option<parlo_core::voice::Profile>, 
 }
 
 /// Whether a spoken voice name means anything here: a voice the registry offers,
-/// under its id, the stem of its file or the name it is shown with, or a saved
-/// profile.
+/// under its id, the stem of its file or the name it is shown with, a voice the
+/// design engine builds from its tags, or a saved profile.
 pub fn known(voice: &str) -> bool {
     registry::SYNTHESIS
         .iter()
         .any(|engine| matching(engine, voice.trim()).is_some())
+        || crate::design::by_id(voice.trim()).is_some()
         || profile_named(voice).ok().flatten().is_some()
 }
