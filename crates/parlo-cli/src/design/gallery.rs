@@ -95,23 +95,86 @@ const FEMALE_NAMES: &[&str] = &[
     "Nancy", "Paula", "Rachel", "Sandra", "Teresa", "Victoria", "Wendy", "Yvonne", "Zara",
 ];
 
-fn fnv(text: &str) -> u64 {
-    let mut hash: u64 = 0xcbf29ce484222325;
-    for byte in text.bytes() {
-        hash ^= byte as u64;
-        hash = hash.wrapping_mul(0x100000001b3);
-    }
-    hash
-}
+const LAST_NAMES: &[&str] = &[
+    "Adams",
+    "Allen",
+    "Baker",
+    "Brooks",
+    "Brown",
+    "Campbell",
+    "Carter",
+    "Clark",
+    "Collins",
+    "Cook",
+    "Cooper",
+    "Davis",
+    "Diaz",
+    "Edwards",
+    "Evans",
+    "Fisher",
+    "Foster",
+    "Garcia",
+    "Gray",
+    "Green",
+    "Hall",
+    "Harris",
+    "Hill",
+    "Hughes",
+    "Jackson",
+    "James",
+    "Johnson",
+    "Jones",
+    "Kelly",
+    "King",
+    "Lee",
+    "Lewis",
+    "Lopez",
+    "Martin",
+    "Martinez",
+    "Miller",
+    "Mitchell",
+    "Moore",
+    "Morgan",
+    "Morris",
+    "Nelson",
+    "Parker",
+    "Perez",
+    "Phillips",
+    "Powell",
+    "Price",
+    "Reed",
+    "Richardson",
+    "Roberts",
+    "Robinson",
+    "Rogers",
+    "Ross",
+    "Russell",
+    "Scott",
+    "Smith",
+    "Stewart",
+    "Taylor",
+    "Thomas",
+    "Thompson",
+    "Turner",
+    "Walker",
+    "Ward",
+    "Watson",
+    "White",
+    "Williams",
+    "Wilson",
+    "Wood",
+    "Young",
+];
 
-fn personal_name(gender: &str, seed: &str) -> String {
-    let pool = if gender == "female" {
+fn unique_name(gender: &str, index: usize) -> String {
+    let firsts = if gender == "female" {
         FEMALE_NAMES
     } else {
         MALE_NAMES
     };
-    let index = (fnv(seed) as usize) % pool.len();
-    pool[index].to_string()
+    let first = firsts[index % firsts.len()];
+    let last = LAST_NAMES[(index / firsts.len()) % LAST_NAMES.len()];
+    format!("{first} {last}")
 }
 
 fn character_phrase(age: &str, pitch: &str, whisper: bool) -> String {
@@ -160,6 +223,7 @@ struct Parts<'a> {
     accent: Option<&'a str>,
     dialect: Option<(&'a str, &'a str)>,
     whisper: bool,
+    index: usize,
 }
 
 fn build(parts: Parts<'_>) -> Designed {
@@ -170,6 +234,7 @@ fn build(parts: Parts<'_>) -> Designed {
         accent,
         dialect,
         whisper,
+        index,
     } = parts;
     let mut tags = vec![gender.to_string(), age.to_string(), pitch.to_string()];
     if whisper {
@@ -204,7 +269,7 @@ fn build(parts: Parts<'_>) -> Designed {
         }
     };
     let character = character_phrase(age, pitch, whisper);
-    let name = personal_name(gender, &id);
+    let name = unique_name(gender, index);
     Designed {
         id: id.to_lowercase(),
         name,
@@ -256,6 +321,7 @@ pub fn gallery() -> Vec<Designed> {
         .chain(ACCENTS.iter().copied().map(Some))
         .collect();
     let mut out = Vec::new();
+    let mut index = 0usize;
     for gender in GENDERS {
         for age in AGES {
             for pitch in PITCHES {
@@ -270,7 +336,9 @@ pub fn gallery() -> Vec<Designed> {
                         accent: *accent,
                         dialect: None,
                         whisper: false,
+                        index,
                     }));
+                    index += 1;
                     if whispers(age, pitch) {
                         out.push(build(Parts {
                             gender,
@@ -279,7 +347,9 @@ pub fn gallery() -> Vec<Designed> {
                             accent: *accent,
                             dialect: None,
                             whisper: true,
+                            index,
                         }));
+                        index += 1;
                     }
                 }
                 for dialect in DIALECTS {
@@ -290,7 +360,9 @@ pub fn gallery() -> Vec<Designed> {
                         accent: None,
                         dialect: Some(*dialect),
                         whisper: false,
+                        index,
                     }));
+                    index += 1;
                 }
             }
         }
