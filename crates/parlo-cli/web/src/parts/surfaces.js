@@ -159,7 +159,7 @@
         headers: { "content-type": "audio/wav", "x-parlo-clean": "on" }
       });
       var text = String((heard && (heard.translation || heard.text)) || "").trim();
-      if (!text) throw new Error("No words");
+      if (!text) throw new Error("No words heard");
       await api("/insert", { method: "POST", body: JSON.stringify({ text: text }) });
       islandPaint("done", "Written");
     } catch (error) {
