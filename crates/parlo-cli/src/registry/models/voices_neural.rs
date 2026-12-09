@@ -5,7 +5,7 @@ use super::*;
 pub(crate) const NEURAL: &[ModelSpec] = &[
     ModelSpec {
         id: "voice-kokoro-en",
-        name: "Parlo Voice Pack (Kokoro 82M)",
+        name: "Kokoro 82M, English",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -285,7 +285,7 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
     qwen_voice("voice-qwen3-uncle-fu", "Qwen3-TTS Uncle Fu", "Uncle_fu"),
     ModelSpec {
         id: "voice-omnivoice",
-        name: "Parlo v1 (OmniVoice)",
+        name: "OmniVoice, 26 languages",
         kind: "voice",
         feature: "Voice cloning",
         unit: Some("voice"),

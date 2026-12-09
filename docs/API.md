@@ -331,19 +331,22 @@ chapters is refused with `404` and the reason rather than an empty book.
 
 ## Model packs
 
-`GET /models/packs` answers the curated sets a person can install in one go:
-`{"packs": [{"id": "narracao", "name": "Reading out loud", "purpose": ...,
-"models": [{"id": "voice-pt", "installed": true, "bytes": ...}], "missing":
-["voice-kokoro-en"], "bytes": 1234, "complete": false}]}`. The three packs are
-`narracao` (voices for a book), `ditado` (speech to text) and `dobragem`
-(transcribe, translate and speak over a picture); each one names only models the
-registry already carries, so a pack adds no new licence.
+`GET /models/packs` answers the modes a person can install in one go:
+`{"packs": [{"id": "qualidade", "name": "Rich", "purpose": ...,
+"models": [{"id": "voice-omnivoice", "kind": "voice", "licence": ...,
+"installed": true, "bytes": ...}], "missing": ["parakeet"], "bytes": 1234,
+"complete": false}]}`. The modes are `rapido` (Light), `equilibrado` (Balanced),
+`qualidade` (Rich), `maximo` (Complete) and `estudio` (Studio). Each mode names
+at most one model for each job, and every mode names a voice that reads in more
+than ten languages. Every model comes from the registry, so a mode adds no new
+licence.
 
 `POST /models/packs/{id}` (with the token) starts a download of the models of
-that pack that are not on disk and answers `202 {"started": true, "installing":
-[...]}`. A pack that is already complete answers `409`, an unknown id answers
-`404` with the names of the packs, and the download is the same one `POST
-/models` starts, so it can be watched and cancelled the same way.
+that mode that are not on disk. The body may carry `{"skip": ["parakeet"]}` to
+leave models out, and the answer is `202 {"started": true, "installing":
+[...]}`. A mode with nothing left to install answers `409`, an unknown id
+answers `404` with the names of the modes, and the download is the same one
+`POST /models` starts, so it can be watched and cancelled the same way.
 
 ## GET /mcp/tools
 

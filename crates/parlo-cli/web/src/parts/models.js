@@ -9,13 +9,6 @@
   var MODEL_KINDS = ["recogniser", "voice", "translation", "speaker", "stream", "score"];
   var MODES = ["rapido", "equilibrado", "qualidade", "maximo", "estudio"];
   var MODE_NAMES = { rapido: "Light", equilibrado: "Balanced", qualidade: "Rich", maximo: "Complete", estudio: "Studio" };
-  var MODE_NOTE = {
-    rapido: "Whisper tiny and XTTS-v2, a voice for seventeen languages.",
-    equilibrado: "Parakeet dictation, XTTS-v2, and translation into English.",
-    qualidade: "One voice for 26 languages and one translator for every pair.",
-    maximo: "Rich, plus who spoke in a meeting.",
-    estudio: "Whisper large v3 turbo and NLLB translation beside the same voice."
-  };
   function modeSkips(packId) {
     return (state.modeSkips && state.modeSkips[packId]) || [];
   }
@@ -70,12 +63,14 @@
     var skip = modeSkips(pack.id);
     var rows = (pack.models || []).map(function (entry) {
       var id = typeof entry === "string" ? entry : entry.id;
-      return byId[id] || (typeof entry === "string" ? null : entry);
+      var unit = byId[id];
+      if (!unit) return typeof entry === "string" ? null : entry;
+      return Object.assign({}, entry, unit, { bytes: unit.bytes || entry.bytes, licence: unit.licence || entry.licence });
     }).filter(Boolean);
     var need = rows.filter(function (row) { return skip.indexOf(row.id) === -1 && !row.installed; });
     var bytes = need.reduce(function (total, row) { return total + (row.bytes || 0); }, 0);
     return '<div class="mode-panel"><div class="mode-panel-head"><div><h2>' + esc(name) +
-      '</h2><p class="field-hint">' + esc(MODE_NOTE[pack.id] || pack.purpose || "") + "</p></div>" +
+      '</h2><p class="field-hint">' + esc(pack.purpose || "") + "</p></div>" +
       '<button class="btn btn-primary" data-act="mode-choose" data-id="' + esc(pack.id) + '"' + (need.length ? "" : " disabled") + ">" +
       (need.length ? "Install " + need.length + " · " + fmtBytes(bytes) : "Everything is here") + "</button></div>" +
       '<div class="mode-picks">' + rows.map(function (row) { return modePickRow(pack, row); }).join("") + "</div>" +

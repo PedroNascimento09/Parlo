@@ -224,7 +224,7 @@ fn a_package_install_can_be_stopped_like_a_download() {
 fn every_model_says_why_it_is_the_one_offered() {
     let models = status();
     let parsed: serde_json::Value =
-        serde_json::from_str(&as_json(&models, &Lifecycle::default(), false)).unwrap();
+        serde_json::from_str(&as_json(&models, &Lifecycle::default(), false, "")).unwrap();
     let rows = parsed["models"].as_array().unwrap();
     assert!(!rows.is_empty());
     for row in rows {
@@ -237,7 +237,7 @@ fn every_model_says_why_it_is_the_one_offered() {
 #[test]
 fn installed_models_are_never_downloading() {
     let models = vec![Model {
-        id: "voice-en",
+        id: "voice-omnivoice",
         name: "voice".to_string(),
         kind: "voice",
         feature: "Read aloud",
@@ -245,7 +245,7 @@ fn installed_models_are_never_downloading() {
         bytes: 1024,
     }];
     assert!(!downloading(&models));
-    let body = as_json(&models, &Lifecycle::default(), false);
+    let body = as_json(&models, &Lifecycle::default(), false, "");
     assert!(body.contains("\"downloading\":false"));
 }
 
@@ -268,7 +268,7 @@ fn every_row_carries_its_own_id_and_feature() {
     let models = status();
     assert!(models.iter().all(|model| !model.id.is_empty()));
     assert!(models.iter().any(|model| model.feature == "Dictation"));
-    let body = as_json(&models, &Lifecycle::default(), false);
+    let body = as_json(&models, &Lifecycle::default(), false, "");
     assert!(body.contains("\"dictation\":"));
 }
 
@@ -309,7 +309,7 @@ fn a_model_says_whether_it_sits_in_memory() {
             bytes: 10,
         },
         Model {
-            id: "voice-pt",
+            id: "voice-omnivoice",
             name: "voice".to_string(),
             kind: "voice",
             feature: "Read aloud",
@@ -322,7 +322,7 @@ fn a_model_says_whether_it_sits_in_memory() {
         units: held(&["recognition", "dictation translation"]),
     };
     let parsed: serde_json::Value =
-        serde_json::from_str(&as_json(&models, &lifecycle, false)).unwrap();
+        serde_json::from_str(&as_json(&models, &lifecycle, false, "")).unwrap();
     let rows = parsed["models"].as_array().unwrap();
     assert_eq!(rows[0]["state"], "loaded");
     assert_eq!(rows[1]["state"], "loaded");
@@ -337,7 +337,7 @@ fn a_model_says_whether_it_sits_in_memory() {
 #[test]
 fn a_model_that_was_not_asked_for_reads_as_on_disk() {
     let models = vec![Model {
-        id: "voice-en",
+        id: "voice-omnivoice",
         name: "voice".to_string(),
         kind: "voice",
         feature: "Read aloud",
@@ -345,7 +345,7 @@ fn a_model_that_was_not_asked_for_reads_as_on_disk() {
         bytes: 10,
     }];
     let parsed: serde_json::Value =
-        serde_json::from_str(&as_json(&models, &Lifecycle::default(), false)).unwrap();
+        serde_json::from_str(&as_json(&models, &Lifecycle::default(), false, "")).unwrap();
     assert_eq!(parsed["models"][0]["state"], "installed");
 }
 
@@ -361,7 +361,7 @@ fn the_recogniser_reads_in_use_while_the_engine_works() {
             bytes: 10,
         },
         Model {
-            id: "voice-en",
+            id: "voice-omnivoice",
             name: "voice".to_string(),
             kind: "voice",
             feature: "Read aloud",
@@ -374,11 +374,11 @@ fn the_recogniser_reads_in_use_while_the_engine_works() {
         units: held(&["recognition"]),
     };
     let parsed: serde_json::Value =
-        serde_json::from_str(&as_json(&models, &lifecycle, true)).unwrap();
+        serde_json::from_str(&as_json(&models, &lifecycle, true, "")).unwrap();
     assert_eq!(parsed["models"][0]["state"], "in use");
     assert_eq!(parsed["models"][1]["state"], "installed");
     let idle: serde_json::Value =
-        serde_json::from_str(&as_json(&models, &lifecycle, false)).unwrap();
+        serde_json::from_str(&as_json(&models, &lifecycle, false, "")).unwrap();
     assert_eq!(idle["models"][0]["state"], "loaded");
 }
 
@@ -386,7 +386,7 @@ fn the_recogniser_reads_in_use_while_the_engine_works() {
 fn every_row_states_a_number_or_says_there_is_none() {
     let models = status();
     let parsed: serde_json::Value =
-        serde_json::from_str(&as_json(&models, &Lifecycle::default(), false)).unwrap();
+        serde_json::from_str(&as_json(&models, &Lifecycle::default(), false, "")).unwrap();
     for row in parsed["models"].as_array().unwrap() {
         let quality = row["quality"].as_str().unwrap();
         assert!(!quality.is_empty(), "{}", row["id"]);

@@ -130,7 +130,7 @@
       '<div class="mode-sheet-head"><p class="mode-sheet-label">Mode</p><p class="mode-sheet-name">' +
       esc(name) +
       '</p><p class="mode-sheet-note">' +
-      esc(pack.purpose || MODE_NOTE[pack.id] || "") +
+      esc(pack.purpose || "") +
       '</p>' +
       (pack.voice
         ? '<p class="mode-sheet-note">Voice: ' +

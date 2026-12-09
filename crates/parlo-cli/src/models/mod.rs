@@ -478,12 +478,26 @@ fn engine_rows(models: &[Model]) -> Vec<serde_json::Value> {
         .collect()
 }
 
-pub fn as_json(models: &[Model], lifecycle: &Lifecycle, working: bool) -> String {
-    let chosen = crate::config::load().translation;
+const LISTED_VOICES: &[&str] = &[
+    "voice-omnivoice",
+    "voice-xtts-multi",
+    "voice-chatterbox-en",
+    "voice-kokoro-en",
+];
+
+fn listed(id: &str) -> bool {
+    crate::registry::model(id)
+        .map(|spec| spec.kind != "voice")
+        .unwrap_or(true)
+        || LISTED_VOICES.contains(&id)
+}
+
+pub fn as_json(models: &[Model], lifecycle: &Lifecycle, working: bool, chosen: &str) -> String {
     let machine = device::profile();
     let described = machine.describe();
     let rows: Vec<serde_json::Value> = models
         .iter()
+        .filter(|model| listed(model.id))
         .map(|model| {
             let state = lifecycle
                 .units
@@ -495,11 +509,15 @@ pub fn as_json(models: &[Model], lifecycle: &Lifecycle, working: bool) -> String
                 "kind": model.kind,
                 "feature": model.feature,
                 "installed": model.installed,
-                "state": state_of(model, lifecycle, working, &chosen),
+                "state": state_of(model, lifecycle, working, chosen),
                 "idle_seconds": state.and_then(|state| state.idle_seconds),
                 "policy": state.map(|state| state.policy),
                 "policy_origin": state.map(|state| state.policy_origin.clone()),
-                "bytes": model.bytes,
+                "bytes": if model.bytes > 0 {
+                    model.bytes
+                } else {
+                    crate::registry::model(model.id).map(|spec| spec.bytes).unwrap_or(0)
+                },
                 "licence": crate::registry::model(model.id).map(|spec| spec.licence).unwrap_or_default(),
                 "source": source_of(model.id),
                 "reason": reason_for(model, &described),

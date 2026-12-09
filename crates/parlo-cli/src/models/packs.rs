@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! Curated sets of models: one choice installs a working combination, so a
-//! person does not have to know which eleven files make dubbing run. Every model
-//! here is one the registry already carries, so a pack adds no new licence.
 
 use crate::models::{status, Model};
 
@@ -10,8 +7,6 @@ pub struct Pack {
     pub name: &'static str,
     pub purpose: &'static str,
     pub models: &'static [&'static str],
-    /// The voice engine this level recommends for the voices it adds. Only the
-    /// fastest level, Quick in the app, keeps the small reader it always had.
     pub voice: Option<&'static str>,
 }
 
@@ -19,72 +14,40 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "rapido",
         name: "Light",
-        purpose: "Two files: the fastest dictation and one voice for every language.",
-        models: &["whisper-tiny", "voice-kokoro-en"],
-        voice: None,
+        purpose: "Whisper tiny dictation and XTTS-v2, a voice for seventeen languages.",
+        models: &["voice-xtts-multi", "whisper-tiny"],
+        voice: Some("xtts"),
     },
     Pack {
         id: "equilibrado",
         name: "Balanced",
-        purpose: "The best dictation, a spare reader and one voice for every language.",
-        models: &[
-            "parakeet",
-            "whisper-tiny",
-            "voice-kokoro-en",
-            "voice-omnivoice",
-        ],
-        voice: Some("omnivoice"),
+        purpose: "Parakeet dictation, XTTS-v2, and translation into English.",
+        models: &["voice-xtts-multi", "parakeet", "mt-opus-mul-en"],
+        voice: Some("xtts"),
     },
     Pack {
         id: "qualidade",
         name: "Rich",
-        purpose: "Every language with one translator, a larger reader and one voice.",
-        models: &[
-            "parakeet",
-            "whisper-large-v3-turbo",
-            "voice-kokoro-en",
-            "voice-omnivoice",
-            "mt-m2m100-418m",
-        ],
+        purpose: "One voice for 26 languages and one translator for every pair.",
+        models: &["voice-omnivoice", "parakeet", "mt-m2m100-418m"],
         voice: Some("omnivoice"),
     },
     Pack {
         id: "maximo",
         name: "Complete",
-        purpose: "The best of each job and who spoke, still six files.",
+        purpose: "Rich, plus who spoke in a meeting.",
+        models: &["voice-omnivoice", "parakeet", "mt-m2m100-418m", "speakers"],
+        voice: Some("omnivoice"),
+    },
+    Pack {
+        id: "estudio",
+        name: "Studio",
+        purpose: "Whisper large v3 turbo and NLLB translation beside the same voice.",
         models: &[
-            "parakeet",
-            "whisper-large-v3",
-            "voice-kokoro-en",
-            "mt-m2m100-418m",
+            "voice-omnivoice",
+            "whisper-large-v3-turbo",
+            "mt-nllb-200",
             "speakers",
-            "voice-omnivoice",
-        ],
-        voice: Some("omnivoice"),
-    },
-    Pack {
-        id: "narracao",
-        name: "Reading out loud",
-        purpose: "One voice model for a book, a story or a long read.",
-        models: &["voice-kokoro-en", "voice-omnivoice"],
-        voice: Some("omnivoice"),
-    },
-    Pack {
-        id: "ditado",
-        name: "Dictation",
-        purpose: "Speech to text on this machine, with a second reader for hard audio.",
-        models: &["parakeet", "whisper", "voice-omnivoice"],
-        voice: Some("omnivoice"),
-    },
-    Pack {
-        id: "dobragem",
-        name: "Dubbing",
-        purpose: "Transcribe, translate and speak over a picture.",
-        models: &[
-            "whisper",
-            "mt-m2m100-418m",
-            "voice-kokoro-en",
-            "voice-omnivoice",
         ],
         voice: Some("omnivoice"),
     },
@@ -94,13 +57,18 @@ pub fn find(id: &str) -> Option<&'static Pack> {
     PACKS.iter().find(|pack| pack.id == id)
 }
 
-/// The models of the pack that are not installed yet, in the order the pack
-/// lists them. An id the registry does not know is treated as missing, so a
-/// stale pack cannot claim to be complete.
+pub fn models(pack: &Pack) -> Vec<&'static str> {
+    pack.models.to_vec()
+}
+
 pub fn missing(pack: &Pack, status: &[Model]) -> Vec<&'static str> {
-    pack.models
-        .iter()
-        .copied()
+    absent(pack, status, &[])
+}
+
+pub fn absent(pack: &Pack, status: &[Model], skip: &[String]) -> Vec<&'static str> {
+    models(pack)
+        .into_iter()
+        .filter(|id| !skip.iter().any(|left| left == id))
         .filter(|id| {
             !status
                 .iter()
@@ -110,32 +78,37 @@ pub fn missing(pack: &Pack, status: &[Model]) -> Vec<&'static str> {
 }
 
 pub fn as_json(pack: &Pack, status: &[Model]) -> serde_json::Value {
-    let models: Vec<serde_json::Value> = pack
-        .models
-        .iter()
+    let entries: Vec<serde_json::Value> = models(pack)
+        .into_iter()
         .map(|id| {
-            let found = status.iter().find(|model| model.id == *id);
+            let found = status.iter().find(|model| model.id == id);
+            let spec = crate::registry::model(id);
+            let bytes = found
+                .map(|model| model.bytes)
+                .filter(|bytes| *bytes > 0)
+                .or_else(|| spec.map(|spec| spec.bytes))
+                .unwrap_or(0);
             serde_json::json!({
                 "id": id,
                 "name": found.map(|model| model.name.clone()).unwrap_or_default(),
+                "kind": found.map(|model| model.kind).unwrap_or_default(),
+                "licence": spec.map(|spec| spec.licence).unwrap_or_default(),
                 "installed": found.map(|model| model.installed).unwrap_or(false),
-                "bytes": found.map(|model| model.bytes).unwrap_or(0),
+                "bytes": bytes,
                 "known": found.is_some(),
             })
         })
         .collect();
     let missing = missing(pack, status);
-    let bytes: u64 = pack
-        .models
+    let bytes: u64 = entries
         .iter()
-        .filter_map(|id| status.iter().find(|model| model.id == *id))
-        .map(|model| model.bytes)
+        .map(|entry| entry["bytes"].as_u64().unwrap_or(0))
         .sum();
     serde_json::json!({
         "id": pack.id,
         "name": pack.name,
         "purpose": pack.purpose,
-        "models": models,
+        "models": entries,
         "voice": voice_json(pack.voice),
         "missing": missing,
         "bytes": bytes,
@@ -197,78 +170,88 @@ mod tests {
                 );
             }
         }
-    }
-
-    #[test]
-    fn every_level_but_quick_recommends_the_designing_voice() {
-        assert!(find("rapido").unwrap().voice.is_none());
-        for id in [
-            "equilibrado",
-            "qualidade",
-            "maximo",
-            "narracao",
-            "ditado",
-            "dobragem",
-        ] {
-            let pack = find(id).expect("a level");
-            assert_eq!(pack.voice, Some("omnivoice"), "{id} recommends OmniVoice");
-        }
-        let voice = as_json(find("equilibrado").unwrap(), &[])["voice"].clone();
-        assert_eq!(voice["id"], "omnivoice");
-        assert_eq!(voice["commercial"], false);
-    }
-
-    #[test]
-    fn a_pack_says_what_is_missing_in_the_order_it_lists() {
-        let status = carried(&[("voice-kokoro-en", false), ("voice-omnivoice", false)]);
-        let pack = find("narracao").expect("the reading pack");
-        assert_eq!(
-            missing(pack, &status),
-            ["voice-kokoro-en", "voice-omnivoice"]
-        );
-        let json = as_json(pack, &status);
-        assert_eq!(json["complete"], false);
-        assert_eq!(json["bytes"], 20);
-        assert_eq!(json["models"][0]["installed"], false);
-        assert_eq!(json["missing"][0], "voice-kokoro-en");
-    }
-
-    #[test]
-    fn a_complete_pack_has_nothing_to_install_and_an_unknown_model_is_missing() {
-        let pack = find("ditado").expect("the dictation pack");
-        let status = carried(&[
-            ("parakeet", true),
-            ("whisper", true),
-            ("voice-omnivoice", true),
-        ]);
-        assert!(missing(pack, &status).is_empty());
-        assert_eq!(as_json(pack, &status)["complete"], true);
-        let half_known = carried(&[("parakeet", true)]);
-        assert_eq!(missing(pack, &half_known), ["whisper", "voice-omnivoice"]);
         assert!(find("nada").is_none());
     }
 
     #[test]
-    fn every_translating_level_uses_one_model_for_every_pair() {
-        for id in ["qualidade", "maximo", "dobragem"] {
-            let pack = find(id).expect("a level");
-            assert!(
-                pack.models.contains(&"mt-m2m100-418m"),
-                "{id} has no translator"
-            );
-            assert!(
-                !pack.models.iter().any(|model| model.starts_with("mt-p")
-                    || model.starts_with("mt-e")
-                    || model.starts_with("mt-f")),
-                "{id} carries a single pair"
-            );
+    fn every_mode_carries_one_model_per_job() {
+        for pack in PACKS {
+            let mut kinds: Vec<&str> = Vec::new();
+            for id in pack.models {
+                let Some(spec) = crate::registry::model(id) else {
+                    continue;
+                };
+                assert!(
+                    !kinds.contains(&spec.kind),
+                    "{} carries two models for {}",
+                    pack.id,
+                    spec.kind
+                );
+                kinds.push(spec.kind);
+            }
+            assert!(kinds.contains(&"voice"), "{} has no voice", pack.id);
         }
-        for id in ["rapido", "equilibrado", "narracao", "ditado"] {
-            let pack = find(id).expect("a level");
+    }
+
+    #[test]
+    fn every_mode_reads_in_many_languages() {
+        for pack in PACKS {
+            let voice = pack
+                .models
+                .iter()
+                .filter_map(|id| crate::registry::model(id))
+                .find(|spec| spec.kind == "voice")
+                .expect("a voice");
             assert!(
-                !pack.models.iter().any(|model| model.starts_with("mt-")),
-                "{id} installs a translator it does not need"
+                voice.languages.len() > 10,
+                "{} reads in {} languages",
+                pack.id,
+                voice.languages.len()
             );
+            let engine = crate::registry::engine_of(voice.id).map(|engine| engine.id);
+            assert_eq!(engine, pack.voice, "{} names another engine", pack.id);
         }
+    }
+
+    #[test]
+    fn a_pack_says_what_is_missing_in_the_order_it_lists() {
+        let status = carried(&[("voice-omnivoice", false), ("parakeet", false)]);
+        let pack = find("qualidade").expect("the rich mode");
+        assert_eq!(
+            missing(pack, &status),
+            ["voice-omnivoice", "parakeet", "mt-m2m100-418m"]
+        );
+        assert_eq!(missing(&find("maximo").unwrap(), &status).len(), 4);
+        let json = as_json(pack, &status);
+        assert_eq!(json["complete"], false);
+        assert_eq!(json["models"][0]["installed"], false);
+        assert_eq!(json["models"][0]["kind"], "voice");
+        assert_eq!(json["missing"][0], "voice-omnivoice");
+    }
+
+    #[test]
+    fn a_left_out_model_is_not_installed() {
+        let pack = find("qualidade").expect("the rich mode");
+        let skip = vec!["mt-m2m100-418m".to_string()];
+        let left = absent(pack, &[], &skip);
+        assert!(!left.contains(&"mt-m2m100-418m"), "{left:?}");
+        assert!(left.contains(&"parakeet"));
+    }
+
+    #[test]
+    fn a_complete_pack_has_nothing_to_install_and_an_unknown_model_is_missing() {
+        let pack = find("qualidade").expect("the rich mode");
+        let status = carried(&[
+            ("voice-omnivoice", true),
+            ("parakeet", true),
+            ("mt-m2m100-418m", true),
+        ]);
+        assert!(missing(pack, &status).is_empty());
+        assert_eq!(as_json(pack, &status)["complete"], true);
+        let half_known = carried(&[("parakeet", true)]);
+        assert_eq!(
+            missing(pack, &half_known),
+            ["voice-omnivoice", "mt-m2m100-418m"]
+        );
     }
 }

@@ -107,7 +107,8 @@ pub(crate) fn route(
     }
     if method == "GET" && path == "/models" {
         let lifecycle = session.lifecycle_snapshot();
-        let body = models::as_json(&models::status(), &lifecycle, session.is_working());
+        let chosen = crate::config::load().translation;
+        let body = models::as_json(&models::status(), &lifecycle, session.is_working(), &chosen);
         let mut document: serde_json::Value = serde_json::from_str(&body).unwrap_or_default();
         document["recommendations"] = crate::recommend::as_json();
         let body = document.to_string();
@@ -213,12 +214,17 @@ fn handle_action(
             )
             .map(|()| Flow::Serve);
         };
-        let missing = models::packs::missing(pack, &models::status());
+        let skip: Vec<String> = serde_json::from_slice::<serde_json::Value>(body)
+            .ok()
+            .and_then(|value| value.get("skip").cloned())
+            .and_then(|value| serde_json::from_value(value).ok())
+            .unwrap_or_default();
+        let missing = models::packs::absent(pack, &models::status(), &skip);
         if missing.is_empty() {
             return respond_json(
                 stream,
                 "409 Conflict",
-                &error_json("every model in this pack is already installed"),
+                &error_json("every model in this pack is installed or left out"),
             )
             .map(|()| Flow::Serve);
         }
