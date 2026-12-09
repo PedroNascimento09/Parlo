@@ -309,6 +309,17 @@
 .read-progress-bar::after {content: ""; position: absolute; inset-block: 0; inline-size: 40%; border-radius: inherit; background: var(--speak); animation: read-run 1.1s var(--ease-soft) infinite;}
 @keyframes read-run {from {inset-inline-start: -40%;} to {inset-inline-start: 100%;}}
 .row-danger:hover {background: color-mix(in oklab, var(--danger) 10%, transparent); color: var(--danger);}
+.welcome-hero h2 {margin: 0 0 var(--s-2); font-size: var(--t-h2);}
+.welcome-lead {margin: 0; max-inline-size: 68ch; color: var(--ink-2); font-size: var(--t-body); line-height: 1.6;}
+.welcome-cards {display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-3); margin-top: var(--s-4);}
+.welcome-cards article {padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);}
+.welcome-cards strong {display: block; margin-bottom: 4px; font-size: var(--t-body);}
+.welcome-cards p {margin: 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.55;}
+.welcome-top {display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-4);}
+.welcome-top .welcome-brand {margin: 0;}
+.page > .welcome-hero, .page > .welcome-progress {max-inline-size: min(1040px, 100%); margin-inline: auto;}
+.welcome-hero .mode-grid {grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));}
+.welcome-hero .mode-card .chip-tag {align-self: flex-start;}
 .mode-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s-3);}
 .mode-card {display: flex; flex-direction: column; gap: 6px; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); text-align: start;}
 .mode-card[aria-pressed="true"] {border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent);}

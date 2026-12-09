@@ -1,331 +1,333 @@
-  function readWelcomeStep() {
+  var WELCOME_STEPS = 6;
+
+  function welcomeStage() {
     try {
-      return Math.max(1, Math.min(5, Number(localStorage.getItem("parlo.onboarding.step") || "1") || 1));
+      return Math.max(1, Math.min(WELCOME_STEPS, Number(localStorage.getItem("parlo.onboarding.stage") || "1") || 1));
     } catch (error) {
       return 1;
     }
   }
-  var WELCOME_SAMPLES = {
-    en: "Hello. This is Parlo, reading on your computer. Nothing you type here leaves this machine.",
-    pt: "Olá. Este é o Parlo, a ler no seu computador. Nada do que escreve sai desta máquina.",
-    es: "Hola. Este es Parlo, leyendo en tu ordenador. Nada de lo que escribes sale de aquí.",
-    fr: "Bonjour. C'est Parlo, qui lit sur votre ordinateur. Rien de ce que vous écrivez ne sort d'ici.",
-    de: "Hallo. Das ist Parlo und liest auf deinem Rechner. Nichts, was du schreibst, verlässt ihn.",
-    it: "Ciao. Sono Parlo e sto leggendo sul tuo computer. Niente di quello che scrivi esce da qui.",
-    ja: "こんにちは。パソコンで読んでいるパルロです。書いたことはこの中のままです。",
-    zh: "你好。这是在你电脑上朗读的 Parlo。你写下的内容不会离开这台电脑。",
-    hi: "नमस्ते। यह आपके कंप्यूटर पर पढ़ रहा Parlo है। आप जो लिखते हैं वह इसी मशीन पर रहता है।"
-  };
-  function welcomeLanguages() {
-    var wanted = [];
-    var add = function (code) {
-      if (code && WELCOME_SAMPLES[code] && wanted.indexOf(code) === -1) wanted.push(code);
-    };
+
+  function writeWelcomeStage(stage) {
     try {
-      add((navigator.language || "").split("-")[0].toLowerCase());
+      localStorage.setItem("parlo.onboarding.stage", String(stage));
     } catch (error) {
       void error;
     }
-    add((state.settings && state.settings.from) || "");
-    add("en");
-    return wanted.slice(0, 3);
   }
-  function welcomeVoiceFor(language) {
-    var voices = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
-      return voice.installed !== false;
-    });
-    var best = (state.catalogue && state.catalogue.best) || {};
-    var chosen = voices.filter(function (voice) {
-      return voice.id === best[language];
-    })[0];
-    if (chosen) return chosen;
-    return voices.filter(function (voice) {
-      return (voice.languages || []).indexOf(language) !== -1;
-    })[0] || null;
+
+  function welcomeRecommend(hardware) {
+    var gb = ((hardware && hardware.memory_mb) || 0) / 1024;
+    var disk = ((hardware && hardware.free_disk_mb) || 0) / 1024;
+    if (!gb) {
+      return { id: "equilibrado", reason: "Parlo could not read this computer's memory, so it starts with the middle mode." };
+    }
+    if (gb < 8 || disk < 12) {
+      return { id: "rapido", reason: Math.round(gb) + " GB of memory or " + Math.round(disk) + " GB free fit the lightest mode." };
+    }
+    if (gb < 16 || disk < 30) {
+      return { id: "equilibrado", reason: Math.round(gb) + " GB of memory and " + Math.round(disk) + " GB free are a good fit for Balanced." };
+    }
+    if (gb < 32 || disk < 60) {
+      return { id: "qualidade", reason: Math.round(gb) + " GB of memory and " + Math.round(disk) + " GB free carry the bigger models." };
+    }
+    return { id: "maximo", reason: Math.round(gb) + " GB of memory and " + Math.round(disk) + " GB free take every model without strain." };
   }
-  function welcomeHearHtml() {
-    var languages = welcomeLanguages();
-    var anyVoice = ((state.catalogue && state.catalogue.voices) || []).some(function (voice) {
-      return voice.installed !== false;
-    });
+
+  function welcomePackModels(pack, byId) {
+    return (pack.models || [])
+      .map(function (entry) {
+        var id = typeof entry === "string" ? entry : entry.id;
+        var unit = byId[id];
+        if (!unit) return null;
+        return Object.assign({}, unit, { bytes: unit.bytes || entry.bytes });
+      })
+      .filter(Boolean);
+  }
+
+  function welcomeModelRows(pack, byId) {
+    var rows = welcomePackModels(pack, byId);
+    if (!rows.length) return '<p class="field-hint">This mode has no separate models.</p>';
+    return rows
+      .map(function (unit) {
+        var kind = MODEL_PURPOSE[unit.kind] ? unit.kind : "recogniser";
+        return (
+          '<div class="model-row"><span class="model-ico">' +
+          icon(KIND_ICON[kind], 17) +
+          '</span><div class="model-row-text"><p><strong>' +
+          esc(unit.name || unit.id) +
+          "</strong>" +
+          (unit.installed ? '<span class="chip-tag">On disk</span>' : "") +
+          '</p><span>' +
+          esc(MODEL_PURPOSE[kind] || "Model") +
+          " · " +
+          (unit.bytes ? fmtBytes(unit.bytes) : "size known when it lands") +
+          '</span></div><a class="btn btn-sm" href="#/models/' +
+          kind +
+          '">Change</a></div>'
+        );
+      })
+      .join("");
+  }
+
+  function welcomeModeCards(packs, shown, recommended) {
     return (
-      '<div class="panel" style="gap:var(--s-3);margin-top:var(--s-4)">' +
-      '<div class="panel-head"><span class="panel-title">Hear Parlo now</span><span class="chip-tag">No setup needed</span></div>' +
-      '<p class="field-hint">One sentence, read by the best voice already on this computer. Pick a language.</p>' +
-      '<div class="row-gap">' +
-      languages
-        .map(function (language) {
-          var voice = welcomeVoiceFor(language);
+      '<div class="mode-grid">' +
+      packs
+        .map(function (pack) {
+          var missing = (pack.missing || []).length;
+          var size = pack.bytes ? fmtBytes(pack.bytes) : "";
+          var foot = pack.complete ? "Installed" : missing + (missing === 1 ? " model to download" : " models to download") + (size ? " · " + size : "");
           return (
-            '<button class="btn' +
-            (voice ? " btn-primary" : "") +
-            '" data-act="welcome-hear" data-lang="' +
-            esc(language) +
-            '">' +
-            icon("speaker", 16) +
-            esc(languageName(language)) +
-            (voice ? "" : ' <span class="dim">· no voice</span>') +
-            "</button>"
+            '<button class="mode-card" type="button" data-act="welcome-mode" data-id="' +
+            esc(pack.id) +
+            '" aria-pressed="' +
+            String(pack.id === shown) +
+            '"><strong>' +
+            esc(pack.name || MODE_NAMES[pack.id] || pack.id) +
+            "</strong>" +
+            (pack.id === recommended ? '<span class="chip-tag">Recommended</span>' : "") +
+            "<span>" +
+            esc(pack.purpose || "") +
+            '</span><span class="mode-size">' +
+            esc(foot) +
+            "</span></button>"
           );
         })
         .join("") +
-      "</div>" +
-      '<div id="welcome-hear-status" aria-live="polite"></div>' +
-      (anyVoice
-        ? ""
-        : '<div class="notice" data-tone="warn">' +
-          icon("alert", 16) +
-          "<span>No voice is installed yet. <a class=\"link\" href=\"#/models\">Open Models</a> to add one, or skip setup and come back later.</span></div>") +
       "</div>"
     );
   }
-  async function welcomeHear(language) {
-    var button = page.querySelector('[data-act="welcome-hear"][data-lang="' + language + '"]');
-    var status = document.getElementById("welcome-hear-status");
-    var voice = welcomeVoiceFor(language);
-    if (!status) return;
-    if (!voice) {
-      status.innerHTML =
-        '<div class="notice" data-tone="warn">' +
-        icon("alert", 16) +
-        "<span>There is no " +
-        esc(languageName(language)) +
-        " voice on this computer yet. <a class=\"link\" href=\"#/models\">Open Models</a> to install one.</span></div>";
+
+  function welcomeProgress(stage) {
+    var ticks = [];
+    for (var index = 1; index <= WELCOME_STEPS; index += 1) ticks.push("<i" + (index <= stage ? ' data-on="true"' : "") + "></i>");
+    return '<div class="welcome-progress" aria-hidden="true">' + ticks.join("") + "</div>";
+  }
+
+  function welcomeFoot(stage, primary, next) {
+    return (
+      '<div class="row-gap" style="justify-content:space-between;margin-top:var(--s-5)">' +
+      '<button class="btn" data-act="' + (stage > 1 ? "welcome-back" : "welcome-skip") + '">' + (stage > 1 ? "Back" : "Skip setup") + "</button>" +
+      (next === false ? "" : '<button class="btn btn-primary" data-act="welcome-next"' + (next && next.disabled ? " disabled" : "") + ">" + primary + "</button>") +
+      "</div>"
+    );
+  }
+
+  async function pageWelcome() {
+    page.innerHTML = header("Welcome", "A voice on your computer, not in a cloud.") + skeleton(3);
+    var answers = await Promise.all([
+      api("/onboarding").catch(function () {
+        return null;
+      }),
+      api("/models/packs").catch(function () {
+        return { packs: [] };
+      }),
+      api("/models").catch(function () {
+        return null;
+      })
+    ]);
+    var packs = modePacksOf((answers[1] && answers[1].packs) || []);
+    state.welcomePacks = packs;
+    var models = answers[2];
+    var byId = {};
+    ((models && models.models) || []).forEach(function (unit) {
+      byId[unit.id] = unit;
+    });
+    var stage = welcomeStage();
+    var hardware = state.welcomeHardware || null;
+    var recommendation = welcomeRecommend(hardware);
+    var shown = packs.filter(function (pack) {
+      return pack.id === (state.welcomePick || recommendation.id);
+    })[0] || packs[0];
+    if (!packs.length) {
+      page.innerHTML =
+        header("Welcome", "A voice on your computer, not in a cloud.", '<button class="btn btn-sm" data-act="welcome-skip">Skip setup</button>') +
+        empty("This build carries no modes", "Open Models to see what this copy can install.", '<a class="btn" href="#/models">Open Models</a>', "box");
       return;
     }
-    var label = button ? button.innerHTML : "";
-    if (button) {
-      button.disabled = true;
-      button.innerHTML = icon("refresh", 16) + "Reading…";
-    }
-    status.innerHTML = '<p class="field-hint">Waking the voice. The first sentence can take a few seconds.</p>';
-    try {
-      var blob = await apiBlob("/v1/audio/speech", {
-        method: "POST",
-        body: JSON.stringify({ input: WELCOME_SAMPLES[language], voice: voice.id, response_format: "wav" })
-      });
-      status.innerHTML =
-        '<p class="field-hint"><strong>' + esc(voice.name) + "</strong> is reading in " + esc(languageName(language)) + ".</p>";
-      await playBlob(blob, null);
-    } catch (error) {
-      status.innerHTML =
-        '<div class="notice" data-tone="warn">' +
-        icon("alert", 16) +
-        "<span>" +
-        esc(error.message || "The voice could not read.") +
-        ' <a class="link" href="#/models">Open Models</a></span></div>';
-    } finally {
-      if (button) {
-        button.disabled = false;
-        button.innerHTML = label;
-      }
-    }
-  }
-  function writeWelcomeStep(step) {
-    try {
-      localStorage.setItem("parlo.onboarding.step", String(step));
-    } catch (error) {
-      void error;
-    }
-  }
-  async function pageWelcome() {
-    page.innerHTML = header("Welcome", "It types with your voice, reads text aloud, and keeps everything on this computer.") + skeleton(4);
-    if (!state.catalogue) await loadBase().catch(function () {});
-    var answers = await Promise.all([
-      api("/onboarding").catch(function () { return null; }),
-      api("/hardware").catch(function () { return null; }),
-      api("/models/packs").catch(function () { return { packs: [] }; })
-    ]);
-    var setup = answers[0];
-    var hardware = answers[1];
-    var modes = (((answers[2] || {}).packs) || []).filter(function (pack) { return MODES.indexOf(pack.id) !== -1; });
-    var modeCards = modes.map(function (pack) {
-      return '<div class="mode-card" aria-pressed="' + String(pack.complete) + '"><strong>' + esc(pack.name) + '</strong><span>' + esc(pack.purpose || "") + '</span><span class="mode-size">' + (pack.models || []).length + ' models</span>' + (pack.complete ? '<span class="chip-tag">Ready</span>' : '<button class="btn btn-sm btn-primary" data-act="welcome-mode" data-id="' + esc(pack.id) + '">Use this mode</button>') + '</div>';
-    }).join("");
-    if (!setup) return pageError(new Error("The setup could not be read."));
-    var step = readWelcomeStep();
-    var options = setup.options || [];
-    var chosen = setup.features || [];
-    var job = setup.job;
-    var missing = setup.missing || [];
-    var presets = [
-      { id: "pocket", name: "Pocket", desc: "Dictation only, lightest footprint", features: ["dictation"] },
-      { id: "everyday", name: "Everyday", desc: "Dictation + read aloud locally", features: ["dictation", "speak"] },
-      { id: "studio", name: "Studio", desc: "Dictation, voices, translation and meetings", features: ["dictation", "speak", "translate", "meetings"] },
-      { id: "everything", name: "Everything", desc: "All capabilities including local cloning", features: options.map(function (o) { return o.id; }) }
-    ];
+    state.welcomeMode = shown.id;
 
     var body = "";
-    if (step === 1) {
+    if (stage === 1) {
       body =
-        '<div class="panel" style="gap:var(--s-4)">' +
-        '<div class="panel-head"><span class="panel-title">Private on your computer</span><span class="chip-tag">Step 1 of 5</span></div>' +
-        '<p class="field-hint">No account, no limits, no telemetry. Audio never leaves this machine.</p>' +
-        '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="welcome-skip">Skip</button>' +
-        '<button class="btn btn-primary" data-act="welcome-step" data-step="2">Check this computer</button></div></div>' +
-        welcomeHearHtml();
-    } else if (step === 2) {
+        '<div class="welcome-hero"><h2>Parlo is a voice that lives on your computer.</h2>' +
+        '<p class="welcome-lead">It writes what you say, reads text aloud, and translates between languages. The work happens here, so there is no account and no waiting on a server.</p>' +
+        '<p class="welcome-lead" style="margin-top:var(--s-3)">The next pages show what it does and let it look at this computer, so it can pick the right models for you.</p></div>' +
+        welcomeFoot(stage, "Next");
+    } else if (stage === 2) {
       body =
-        '<div class="panel" style="gap:var(--s-3)">' +
-        '<div class="panel-head"><span class="panel-title">System check</span><span class="chip-tag">Step 2 of 5</span></div>' +
-        kv("Memory", hardware ? hardware.memory_mb + " MB" : "Checked") +
-        kv("Threads", hardware ? String(hardware.threads) : "Ready") +
-        kv("Disk free", hardware ? fmtBytes(hardware.free_disk_mb * 1048576) : "Ready") +
-        kv("Microphone", (state.settings && state.settings.microphone) || "Windows default") +
-        kv("Privacy", "Local only") +
-        '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="welcome-step" data-step="1">Back</button>' +
-        '<button class="btn btn-primary" data-act="welcome-step" data-step="3">Choose a package</button></div></div>';
-    } else if (step === 3) {
+        '<div class="welcome-hero"><h2>Three things, all offline.</h2>' +
+        '<div class="welcome-cards">' +
+        '<article><strong>Dictate</strong><p>Press your key in any program and speak. Parlo types it where the cursor is and keeps the line in Library.</p></article>' +
+        '<article><strong>Read aloud</strong><p>Paste a page and hear it in a voice built here. Set the pace and the mood before it starts.</p></article>' +
+        '<article><strong>Translate</strong><p>Move text between the languages on this machine, without sending a word away.</p></article>' +
+        "</div></div>" +
+        welcomeFoot(stage, "Next");
+    } else if (stage === 3) {
       body =
-        '<div class="panel" style="gap:var(--s-3)">' +
-        '<div class="panel-head"><span class="panel-title">Choose what you need</span><span class="chip-tag">Step 3 of 5</span></div>' +
-        (modeCards ? '<p class="field-hint">A mode installs one set that works together, chosen for this computer. Pick it once and Parlo keeps those models.</p><div class="mode-grid">' + modeCards + '</div><div class="pop-sep"></div>' : "") +
-        '<div class="row-gap">' + presets.map(function (p) {
-          return '<button class="chip" data-act="welcome-preset" data-preset="' + p.id + '" title="' + esc(p.desc) + '">' + esc(p.name) + "</button>";
-        }).join("") + "</div>" +
-        '<div class="rows">' + options.map(function (option) {
-          var on = chosen.indexOf(option.id) !== -1;
-          var mb = (option.models || []).reduce(function (s, m) { return s + (m.bytes || 0); }, 0);
-          return rowHtml(
-            esc(option.name),
-            esc(option.note || "") + (option.requires_licence ? " · Non-commercial" : ""),
-            fmtBytes(mb),
-            '<label class="switch"><input type="checkbox" data-feature="' + esc(option.id) + '"' + (on ? " checked" : "") + ' /><span class="switch-track"></span>' + (on ? "Chosen" : "Include") + "</label>"
-          );
-        }).join("") + "</div>" +
-        '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="welcome-step" data-step="2">Back</button>' +
-        '<div class="row-gap"><button class="btn" data-act="welcome-save">Save choices</button>' +
-        '<button class="btn btn-primary" data-act="welcome-install">' + (missing.length ? "Install " + missing.length + " models" : "Next") + "</button></div></div></div>";
-    } else if (step === 4) {
+        '<div class="welcome-hero"><h2>Your audio stays here.</h2>' +
+        '<div class="welcome-cards">' +
+        '<article><strong>Nothing is uploaded</strong><p>What you say and what you type stay on this computer. There is no cloud account and no sign in.</p></article>' +
+        '<article><strong>No telemetry</strong><p>Parlo does not count what you use and does not send reports. The only call it makes is the update check.</p></article>' +
+        '<article><strong>Offline after the download</strong><p>The models download once. After that, every voice and every language works without a network.</p></article>' +
+        "</div></div>" +
+        welcomeFoot(stage, "Next");
+    } else if (stage === 4) {
       body =
-        '<div class="panel" style="gap:var(--s-3)">' +
-        '<div class="panel-head"><span class="panel-title">Installing models</span><span class="chip-tag">Step 4 of 5</span></div>' +
-        (job
-          ? progressBar(job.progress, job.state === "running") + '<p class="field-hint">' + esc(job.stage || job.state || "Downloading…") + "</p>"
-          : '<p class="field-hint">Your chosen models are ready or downloading in Activity.</p>') +
-        '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="welcome-step" data-step="3">Back</button>' +
-        '<button class="btn btn-primary" data-act="welcome-step" data-step="5">Continue to dictation</button></div></div>';
+        '<div class="welcome-hero"><h2>May Parlo look at this computer?</h2>' +
+        '<p class="welcome-lead">It reads three numbers: the memory, the number of processor threads, and the free disk space. It uses them to recommend a mode. Nothing leaves the machine.</p>' +
+        (hardware
+          ? '<section class="panel" style="gap:var(--s-2);margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">This computer</span><span class="counter">Read now</span></div>' +
+            kv("Memory", Math.round(hardware.memory_mb / 102.4) / 10 + " GB") +
+            kv("Threads", String(hardware.threads)) +
+            kv("Free disk", fmtBytes(hardware.free_disk_mb * 1048576)) +
+            kv("Microphone", (state.settings && state.settings.microphone) || "System default") +
+            '</section><p class="field-hint" style="margin-top:var(--s-3)">Recommended: <strong>' +
+            esc(MODE_NAMES[recommendation.id] || recommendation.id) +
+            "</strong>. " +
+            esc(recommendation.reason) +
+            "</p>"
+          : '<div class="row-gap" style="margin-top:var(--s-4)"><button class="btn btn-primary" data-act="welcome-check">Check this computer</button></div>') +
+        welcomeFoot(stage, "Next", { disabled: !hardware });
+    } else if (stage === 5) {
+      var missing = (shown.missing || []).length;
+      body =
+        '<div class="welcome-hero"><h2>Pick what runs here.</h2><p class="welcome-lead">A mode picks one model for each job. The recommended one is marked, and you can switch any time in Models.</p>' +
+        '<p class="field-hint" style="margin-top:var(--s-2)">' +
+        esc(recommendation.reason) +
+        "</p>" +
+        welcomeModeCards(packs, shown.id, recommendation.id) +
+        '<section class="panel" style="gap:var(--s-2);margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">' +
+        esc(shown.name || "This mode") +
+        '</span><span class="counter">' +
+        (shown.complete ? "Everything is here" : missing + " to download") +
+        "</span></div>" +
+        '<p class="field-hint">' +
+        esc(shown.purpose || "") +
+        " Change one model and the rest of the mode stays.</p>" +
+        '<div class="mode-picks">' +
+        welcomeModelRows(shown, byId) +
+        "</div></section></div>" +
+        welcomeFoot(stage, missing ? "Install " + esc(shown.name) + " · " + fmtBytes(shown.bytes || 0) : "Next");
     } else {
-      var key = (state.settings && state.settings.shortcut) || "Alt+Z";
+      var ready = Boolean(shown.complete);
+      var left = (shown.missing || []).length;
       body =
-        '<div class="panel" style="gap:var(--s-4)">' +
-        '<div class="panel-head"><span class="panel-title">Try your first sentence</span><span class="chip-tag">Step 5 of 5</span></div>' +
-        '<p class="field-hint">Press ' + esc(key) + ' in any app and speak. Your lines appear in Library.</p>' +
-        '<div class="kbd-big">' + icon("mic", 16) + esc(key) + "</div>" +
-        '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="welcome-step" data-step="4">Back</button>' +
-        '<button class="btn btn-primary" data-act="welcome-finish">Start using Parlo</button></div></div>';
+        '<div class="welcome-hero"><h2>' +
+        (ready ? "Parlo is ready." : "Installing " + esc(shown.name || "the models") + "…") +
+        "</h2>" +
+        '<p class="welcome-lead">' +
+        (ready
+          ? esc(shown.name) + " is on this computer. Press your key in any program and speak."
+          : "The download carries on in the background. You can close this page and use Parlo while it works.") +
+        "</p>" +
+        '<section class="panel" style="gap:var(--s-3);margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">' +
+        (ready ? "Everything is in place" : "Download") +
+        '</span><span class="counter">' +
+        (ready ? "All models on disk" : left + " to go") +
+        "</span></div>" +
+        (ready
+          ? ""
+          : progressBar(
+              shown.models && shown.models.length ? Math.round(((shown.models.length - left) / shown.models.length) * 100) : 0,
+              true
+            )) +
+        '<div class="row-gap" style="justify-content:space-between"><a class="btn" href="#/models">See the models</a>' +
+        '<button class="btn btn-primary" data-act="welcome-finish">Start using Parlo</button></div></section></div>';
+      if (!ready) setTimeout(function () { if (currentRoute().id === "welcome" && welcomeStage() === WELCOME_STEPS) pageWelcome(); }, 3000);
     }
 
     page.innerHTML =
-      '<div class="welcome-brand" role="img" aria-label="Parlo"><span class="welcome-mark" aria-hidden="true">' +
+      '<div class="welcome-top"><div class="welcome-brand" role="img" aria-label="Parlo"><span class="welcome-mark" aria-hidden="true">' +
       '<svg viewBox="0 0 24 24"><rect x="1" y="9" width="2.6" height="6" rx="1.3"/><rect x="6" y="5" width="2.6" height="14" rx="1.3"/><rect x="11" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16" y="6.5" width="2.6" height="11" rx="1.3"/><rect x="20.6" y="10" width="2.4" height="4" rx="1.2"/></svg></span>' +
       '<span class="welcome-name" aria-hidden="true">parlo</span></div>' +
-      header("Welcome", "It types with your voice, reads text aloud, and keeps everything on this computer.", '<button class="btn btn-sm" data-act="welcome-skip">Skip setup</button>') +
-      '<div class="welcome-progress" aria-hidden="true">' +
-      [1, 2, 3, 4, 5]
-        .map(function (index) {
-          return '<i' + (index <= step ? ' data-on="true"' : "") + "></i>";
-        })
-        .join("") +
-      "</div>" +
+      '<span class="counter">Step ' +
+      stage +
+      " of " +
+      WELCOME_STEPS +
+      "</span></div>" +
+      welcomeProgress(stage) +
       body;
+  }
 
-    Array.prototype.forEach.call(page.querySelectorAll("[data-feature]"), function (box) {
-      box.addEventListener("change", function () {
-        var id = box.dataset.feature;
-        var at = chosen.indexOf(id);
-        if (box.checked && at === -1) chosen.push(id);
-        if (!box.checked && at !== -1) chosen.splice(at, 1);
-        box.parentElement.lastChild.textContent = box.checked ? "Chosen" : "Include";
-      });
-    });
-    state.welcome = { chosen: chosen, setup: setup, presets: presets };
-    if (step === 4 && job && (job.state === "running" || job.state === "queued")) {
-      setTimeout(function () { if (currentRoute().id === "welcome") pageWelcome(); }, 2500);
-    }
-  }
-  async function welcomeChoose() {
-    var chosen = (state.welcome && state.welcome.chosen) || [];
-    if (!chosen.length) return toast("Choose at least one.", "warn");
+  async function welcomeCheck() {
     try {
-      var answer = await api("/onboarding/features", { method: "POST", body: JSON.stringify({ features: chosen }) });
-      state.welcome.setup = answer.setup;
-      toast("Saved.");
+      var answer = await api("/hardware");
+      state.welcomeHardware = answer;
       pageWelcome();
     } catch (error) {
-      if (error.status === 409) {
-        var licence = await api("/onboarding").catch(function () { return null; });
-        var engine = ((licence && licence.options) || []).filter(function (o) {
-          return chosen.indexOf(o.id) !== -1 && o.requires_licence;
-        }).map(function (o) { return o.requires_licence; })[0];
-        if (engine) {
-          showLicenceDialog(engine, {
-            name: engine,
-            licence: "Non-commercial",
-            button: "I agree, turn it on",
-            onAccept: async function () {
-              await api("/voices/engines/licence", { method: "POST", body: JSON.stringify({ id: engine, accept: true }) }).catch(failed);
-              welcomeChoose();
-            }
-          });
-          return;
-        }
+      toast("The check did not answer. You can still pick a mode.", "warn");
+      state.welcomeHardware = { memory_mb: 0, free_disk_mb: 0, threads: 0 };
+      pageWelcome();
+    }
+  }
+
+  async function welcomeInstallMode(id) {
+    try {
+      await api("/models/packs/" + encodeURIComponent(id), { method: "POST", body: JSON.stringify({ skip: [] }) });
+      rememberMode(id);
+      writeWelcomeStage(6);
+      renderRail();
+      pageWelcome();
+    } catch (error) {
+      if (error.status === 409 && error.licence) {
+        showLicenceDialog(error.engine || "omnivoice", {
+          name: MODE_NAMES[id] || id,
+          licence: "Non-commercial",
+          button: "I agree, install it",
+          onAccept: function () {
+            api("/voices/engines/licence", { method: "POST", body: JSON.stringify({ id: error.engine || "omnivoice", accept: true }) })
+              .then(function () {
+                welcomeInstallMode(id);
+              })
+              .catch(function (failure) {
+                toast(failure.message, "warn");
+              });
+          }
+        });
+        return;
       }
-      failed(error);
+      toast(error.message, "warn");
     }
   }
-  async function welcomeInstall() {
-    await welcomeChoose();
-    try {
-      await api("/onboarding/start", { method: "POST", body: "{}" });
-      toast("Downloading what you chose.");
-      writeWelcomeStep(4);
-      pageWelcome();
-    } catch (error) {
-      failed(error);
-    }
-  }
+
   async function welcomeFinish() {
     try {
       await api("/onboarding/finish", { method: "POST", body: "{}" });
-      writeWelcomeStep(1);
+      writeWelcomeStage(1);
       toast("Parlo is ready. Press your key and speak.");
       location.hash = "#/";
     } catch (error) {
       failed(error);
     }
   }
+
   document.addEventListener("click", function (event) {
     var node = event.target.closest("[data-act]");
     if (!node) return;
-    if (node.dataset.act === "welcome-step") {
-      writeWelcomeStep(Number(node.dataset.step));
+    var act = node.dataset.act;
+    if (act === "welcome-check") {
+      welcomeCheck();
+    } else if (act === "welcome-back") {
+      writeWelcomeStage(welcomeStage() - 1);
       pageWelcome();
-    } else if (node.dataset.act === "welcome-hear") {
-      welcomeHear(node.dataset.lang);
-    } else if (node.dataset.act === "welcome-mode" && state.welcome) {
-      try {
-        localStorage.setItem("parlo.mode", node.dataset.id);
-      } catch (error) {
-        void error;
-      }
-      api("/models/packs/" + encodeURIComponent(node.dataset.id), { method: "POST", body: "{}" })
-        .then(function () {
-          toast("Downloading the " + node.dataset.id + " set.");
-          writeWelcomeStep(4);
-          pageWelcome();
-        })
-        .catch(function (error) {
-          toast(error.message, "warn");
+    } else if (act === "welcome-next") {
+      var stage = welcomeStage();
+      if (stage === 5) {
+        var packs = (state.welcomePacks || []).filter(function (pack) {
+          return pack.id === state.welcomeMode;
         });
-    } else if (node.dataset.act === "welcome-preset" && state.welcome) {
-      var p = (state.welcome.presets || []).filter(function (x) { return x.id === node.dataset.preset; })[0];
-      if (!p) return;
-      state.welcome.chosen = p.features.slice();
-      Array.prototype.forEach.call(page.querySelectorAll("[data-feature]"), function (box) {
-        var on = p.features.indexOf(box.dataset.feature) !== -1;
-        box.checked = on;
-        box.parentElement.lastChild.textContent = on ? "Chosen" : "Include";
-      });
+        var pack = packs[0];
+        if (pack && !pack.complete) {
+          welcomeInstallMode(pack.id);
+          return;
+        }
+      }
+      writeWelcomeStage(stage + 1);
+      pageWelcome();
+    } else if (act === "welcome-mode") {
+      state.welcomePick = node.dataset.id;
+      pageWelcome();
     }
   });

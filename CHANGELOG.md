@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Setup is six pages with a progress bar that fills as you go. One page asks
+  before it reads the memory, the threads and the free disk, then recommends a
+  mode for that computer, shows every mode beside it, and lists the models the
+  chosen mode installs, each with a link to change it.
+- Voice portraits are layered spheres with a soft light and a rim, and the flag
+  beside each voice now covers Portuguese, Brazilian, German, Spanish, French,
+  Polish, Ukrainian and the rest of the languages in the catalogue.
 - The Read page picks its voice in a window of its own: a language list and
   chips for voice, age and accent on the left, a search field and the installed
   voices on the right, with a preview button on every row. Each row shows the

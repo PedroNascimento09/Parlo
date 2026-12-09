@@ -261,14 +261,6 @@
       }
       return;
     }
-    if (action === "welcome-save") {
-      welcomeChoose();
-      return;
-    }
-    if (action === "welcome-install") {
-      welcomeInstall();
-      return;
-    }
     if (action === "welcome-skip") {
       try {
         await api("/onboarding/skip", { method: "POST", body: "{}" });
