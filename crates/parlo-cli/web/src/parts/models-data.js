@@ -303,10 +303,21 @@
         ? '<button class="btn btn-sm" data-act="models-select" data-engine="' + esc(engine.id) + '" data-name="' + esc(engine.name) + '">Select</button>'
         : "";
     if (unit.installed) {
+      var label = unit.name || unit.id;
       return (
         select +
-        (unit.state === "in use" ? "" : '<button class="btn btn-sm btn-primary" data-act="models-use" data-id="' + esc(unit.id) + '">Use</button>') +
-        '<button class="btn btn-sm" data-act="models-remove" data-id="' + esc(unit.id) + '">' + icon("trash", 14) + "Remove</button>"
+        (unit.state === "in use"
+          ? '<span class="model-inuse">' + icon("check", 12) + "In use</span>"
+          : '<button class="btn btn-sm btn-primary" data-act="models-use" data-id="' + esc(unit.id) + '">Use</button>') +
+        '<button class="btn btn-sm btn-trash" data-act="models-remove" data-id="' +
+        esc(unit.id) +
+        '" aria-label="Remove ' +
+        esc(label) +
+        '" title="Remove ' +
+        esc(label) +
+        '">' +
+        icon("trash", 15) +
+        "</button>"
       );
     }
     return (

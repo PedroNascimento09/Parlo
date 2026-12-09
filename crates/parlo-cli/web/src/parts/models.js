@@ -83,13 +83,14 @@
       '<div class="model-row" data-search="' + esc(((unit.name || "") + " " + (unit.id || "") + " " + (unit.source || "") + " " + engineLabel(unit)).toLowerCase()) + '">' +
       '<span class="model-ico">' + icon(KIND_ICON[unit.kind], 17) + "</span>" +
       '<div class="model-row-text"><p><strong>' + esc(unit.name || unit.id) + "</strong>" +
-      (state ? '<span class="chip-tag">' + state + "</span>" : "") + recommendedTag(unit) + licenceTag(unit.licence) + "</p><span>" +
+      (state && unit.state !== "in use" ? '<span class="chip-tag">' + state + "</span>" : "") + recommendedTag(unit) + licenceTag(unit.licence) + "</p><span>" +
       esc(unit.source || engineLabel(unit)) + "</span><span>" +
       (unit.bytes ? fmtBytes(unit.bytes) : "Size known when it lands") + " · " + esc(shortLicence(unit.licence)) + "</span>" +
       (unit.reason && !unit.installed ? '<span class="model-row-note">' + esc(unit.reason) + "</span>" : "") +
       "</div>" +
+      '<div class="model-row-actions">' +
       '<button class="btn btn-sm" data-act="licence-view" data-id="' + esc(unit.id) + '" data-name="' + esc(unit.name || unit.id) + '" data-lic="' + esc(unit.licence || "") + '">Licence</button>' +
-      modelActionHtml(unit) + "</div>"
+      modelActionHtml(unit) + "</div></div>"
     );
   }
   function modelGroupsHtml(list) {
@@ -244,6 +245,79 @@
     return ((state.models && state.models.models) || []).filter(function (unit) {
       return unit.id === id;
     })[0];
+  }
+
+  function modelName(unit) {
+    return (unit && (unit.name || unit.id)) || "this model";
+  }
+
+  function modelSwap(id) {
+    var unit = modelUnit(id);
+    if (!unit) return [];
+    return ((state.models && state.models.models) || []).filter(function (other) {
+      return other.kind === unit.kind && other.id !== unit.id && other.state === "in use";
+    });
+  }
+
+  function removeModel(unit) {
+    modelAction(
+      "/models/remove/" + encodeURIComponent(unit.id),
+      {},
+      "Removed " + modelName(unit) + ". " + fmtBytes(unit.bytes || 0) + " free."
+    );
+  }
+
+  function askRemoveModel(id) {
+    var unit = modelUnit(id);
+    if (!unit) return;
+    showConfirmDialog(
+      "Remove " + modelName(unit) + "?",
+      "This deletes it from this computer and frees " + fmtBytes(unit.bytes || 0) + "." +
+        (unit.state === "in use" ? " It is in use now, so Parlo picks another model for this job." : ""),
+      "Remove",
+      function () {
+        removeModel(unit);
+      },
+      true
+    );
+  }
+
+  async function useModel(id) {
+    var unit = modelUnit(id);
+    if (!unit) return;
+    var swapping = modelSwap(id);
+    if (!swapping.length) return loadModel(unit);
+    var other = swapping[0];
+    showConfirmDialog(
+      "Use " + modelName(unit) + " instead?",
+      modelName(other) + " is in use for " + (MODEL_PURPOSE[unit.kind] || "this job").toLowerCase() +
+        ". Switching stops it.",
+      "Switch",
+      function () {
+        loadModel(unit, other);
+      }
+    );
+  }
+
+  async function loadModel(unit, previous) {
+    try {
+      await api("/models/load/" + encodeURIComponent(unit.id), { method: "POST", body: "{}" });
+      toast("Now using " + modelName(unit) + ".");
+      pageModelsV2(currentRoute());
+    } catch (error) {
+      failed(error);
+      return;
+    }
+    if (!previous) return;
+    showConfirmDialog(
+      "Remove " + modelName(previous) + "?",
+      "It is no longer in use. Removing it frees " + fmtBytes(previous.bytes || 0) + ".",
+      "Remove",
+      function () {
+        removeModel(previous);
+      },
+      true
+    );
   }
 
   function downloadModel(button) {

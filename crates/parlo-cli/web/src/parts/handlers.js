@@ -175,11 +175,11 @@
       return;
     }
     if (action === "models-remove") {
-      modelAction("/models/remove/" + encodeURIComponent(node.dataset.id), {}, "Removed " + node.dataset.id + ".");
+      askRemoveModel(node.dataset.id);
       return;
     }
     if (action === "models-use") {
-      modelAction("/models/load/" + encodeURIComponent(node.dataset.id), {}, "Now using " + node.dataset.id + ".");
+      useModel(node.dataset.id);
       return;
     }
     if (action === "retention-dry" || action === "retention-apply") {

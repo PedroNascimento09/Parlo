@@ -14,13 +14,11 @@ var PREFETCH = {
   models: ["/models", "/models/packs"],
   read: ["/voices/catalogue", "/voice"],
   speak: ["/settings", "/models", "/history"],
-  transcribe: ["/history", "/models"],
   dubbing: ["/dub/projects", "/models"],
   audiobooks: ["/stories", "/models"],
   meetings: ["/meetings"],
   activity: ["/history?all=1", "/meetings", "/dub/projects", "/stories"],
   clone: ["/voice", "/voice/packs"],
-  translate: ["/models"],
   settings: ["/api/diagnostics", "/settings"]
 };
 var prefetched = {};
@@ -48,7 +46,6 @@ var PAGES = {
   library: pageLibrary,
   speak: pageSpeak,
   read: pageRead,
-  transcribe: pageTranscribe,
   voices: pageVoices,
   clone: pageVoiceCloning,
   activity: pageActivity,
@@ -61,7 +58,6 @@ var TITLES = {
   library: "Library",
   speak: "Dictate",
   read: "Read",
-  transcribe: "Transcribe",
   voices: "Voices",
   clone: "Cloning",
   activity: "Activity",
@@ -69,7 +65,6 @@ var TITLES = {
   settings: "Settings",
   audiobooks: "Audiobooks",
   dubbing: "Dubbing",
-  translate: "Translate",
   meetings: "Meetings"
 };
 
@@ -126,7 +121,7 @@ function wrapSettingsBody() {
 }
 
 function pageNotFound(here) {
-  var links = [["#/", "Home"], ["#/models", "Models"], ["#/voices", "Voices"], ["#/transcribe", "Transcribe"], ["#/settings", "Settings"]];
+  var links = [["#/", "Home"], ["#/models", "Models"], ["#/voices", "Voices"], ["#/settings", "Settings"]];
   page.innerHTML =
     header("Page not found", "Nothing is broken: this address does not match a page in Parlo.") +
     '<section class="section"><div class="section-head"><h2>Try one of these</h2><span class="counter mono">' +

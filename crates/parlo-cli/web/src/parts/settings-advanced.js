@@ -63,7 +63,6 @@
 
   PAGES.dubbing = pageDubbing;
   PAGES.audiobooks = pageAudiobooks;
-  PAGES.translate = pageTranslate;
   PAGES.meetings = pageMeetings;
   PAGES.models = pageModelsV2;
   PAGES.settings = pageSettingsV2;
