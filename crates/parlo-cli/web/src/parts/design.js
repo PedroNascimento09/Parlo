@@ -9,11 +9,9 @@
     var engines = (design.engines || []).filter(function (engine) {
       return engine.on;
     });
-
-    page.innerHTML =
-      header("Design", "Describe the voice you want and hear it say a line.", '<span class="counter">' + presets.length + (presets.length === 1 ? " saved brief" : " saved briefs") + "</span>") +
-      '<div class="row-gap" style="margin-bottom:var(--s-3)"><a class="btn btn-sm" href="#/clone">← Voice Creation</a><span class="counter">Design</span></div>' +
-      '<div class="panel" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">The brief</span></div>' +
+    var step = state.designStep || 1;
+    var briefStep =
+      '<div class="panel" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">Step 1 of 3 · The brief</span></div>' +
       '<div class="row-gap" style="gap:var(--s-2)">' +
       DESIGN_EXAMPLES.map(function (example) {
         return (
@@ -24,7 +22,7 @@
       }).join("") +
       "</div>" +
       '<label class="field"><span class="field-label">The line</span>' +
-      '<textarea class="textarea" id="design-text" rows="3" placeholder="Write what the voice should read."></textarea></label>' +
+      '<textarea class="textarea" id="design-text" rows="3" placeholder="' + esc(DESIGN_LINES[(state.settings && state.settings.to) || "pt"] || "Write what the voice should read.") + '"></textarea></label>' +
       '<label class="field"><span class="field-label">How it sounds</span>' +
       '<input class="input" id="design-instruction" placeholder="An older, clear voice at a steady pace." autocomplete="off" /></label>' +
       '<div class="row-gap" style="gap:var(--s-2)">' +
@@ -37,17 +35,25 @@
       languageOptions((state.settings && state.settings.to) || "pt") +
       '</select></label><label class="field" style="flex:1"><span class="field-label">Speed <output id="design-speed-out" for="design-speed">1.00×</output></span>' +
       '<input class="input" id="design-speed" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="Speed" /></label></div>' +
-      '<div class="row-gap" style="justify-content:flex-end"><button class="btn btn-primary" data-act="design-say">' +
-      icon("play", 16) +
-      "Hear it</button></div>" +
-      '<div class="row-gap" style="align-items:flex-end"><label class="field" style="flex:1"><span class="field-label">Keep this brief as</span>' +
-      '<input class="input" id="design-keep-name" placeholder="Warm narrator" autocomplete="off" /></label>' +
-      '<button class="btn" data-act="design-keep">' + icon("check", 16) + "Keep it</button></div>" +
       (engines.length
         ? '<p class="field-hint">Designed with ' + esc(engines.map(function (engine) { return engine.name; }).join(", ")) + ".</p>"
         : '<p class="field-hint">No designed-voice engine is on yet; Parlo falls back to the installed voices.</p>') +
-      "</div>" +
+      '<div class="row-gap" style="justify-content:flex-end"><button class="btn btn-primary" data-act="design-to" data-step="2">Next</button></div></div>';
+
+    var listenStep =
+      '<div class="panel" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">Step 2 of 3 · Listen</span></div>' +
+      '<p class="field-hint">Hear the line. If you like it, keep the brief with a name.</p>' +
+      '<div class="row-gap" style="justify-content:flex-end"><button class="btn btn-primary" data-act="design-say">' +
+      icon("play", 16) +
+      "Hear it</button></div>" +
       '<div id="design-result" aria-live="polite"></div>' +
+      '<div class="row-gap" style="align-items:flex-end"><label class="field" style="flex:1"><span class="field-label">Keep this brief as</span>' +
+      '<input class="input" id="design-keep-name" placeholder="Warm narrator" autocomplete="off" /></label>' +
+      '<button class="btn" data-act="design-keep">' + icon("check", 16) + "Keep it</button></div>" +
+      '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="design-to" data-step="1">Back</button>' +
+      '<button class="btn" data-act="design-to" data-step="3">Saved briefs</button></div></div>';
+
+    var savedStep =
       '<section class="section"><div class="section-head"><h2>Saved briefs</h2>' +
       '<span class="counter">' + presets.length + "</span></div>" +
       (presets.length
@@ -77,8 +83,25 @@
             })
             .join("") +
           "</div>"
-        : empty("Nothing saved yet", "A brief you like is saved from Voices \u2192 Workbench.")) +
-      "</section>";
+        : empty("Nothing saved yet", "Hear a line in step 2 and keep the brief.")) +
+      '<div class="row-gap" style="justify-content:space-between;margin-top:var(--s-3)"><button class="btn" data-act="design-to" data-step="2">Back</button>' +
+      '<button class="btn btn-primary" data-act="design-to" data-step="1">New brief</button></div></section>';
+
+    page.innerHTML =
+      header("Design", "Describe the voice you want and hear it say a line.", '<span class="counter">' + presets.length + (presets.length === 1 ? " saved brief" : " saved briefs") + "</span>") +
+      '<div class="row-gap" style="margin-bottom:var(--s-3)"><a class="btn btn-sm" href="#/clone">← Voice Creation</a><span class="counter">Design</span></div>' +
+      '<div class="row-gap" style="gap:var(--s-2);margin-bottom:var(--s-3)">' +
+      ["The brief", "Listen", "Saved briefs"]
+        .map(function (label, index) {
+          return (
+            '<button class="chip" data-act="design-to" data-step="' + (index + 1) + '" aria-pressed="' + String(step === index + 1) + '">' +
+            (index + 1) + " · " + esc(label) +
+            "</button>"
+          );
+        })
+        .join("") +
+      "</div>" +
+      (step === 1 ? briefStep : step === 2 ? listenStep : savedStep);
 
     var speed = document.getElementById("design-speed");
     if (speed) {
@@ -128,6 +151,7 @@
         })
       });
       toast("Brief kept.");
+      state.designStep = 3;
       pageVoiceDesign();
     } catch (error) {
       failed(error);
@@ -162,6 +186,11 @@
     { name: "Friendly teacher", instruction: "A bright, patient voice that explains slowly.", line: "Let us take this one step at a time." },
     { name: "Movie trailer", instruction: "A deep voice, slow and heavy, with long pauses.", line: "In a world that forgot the stars." }
   ];
+
+  function designStep(node) {
+    state.designStep = Number(node.dataset.step) || 1;
+    pageVoiceDesign();
+  }
 
   function designQuick(node) {
     var said = document.getElementById("design-instruction");

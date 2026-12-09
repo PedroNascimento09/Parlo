@@ -47,7 +47,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   on, and a summary line keeps the name, the language and the clips in view.
   Design adds ten quick choices for tone, age, pace and accent, a speed slider,
   and a Keep it button. A saved brief keeps its description, language and speed,
-  and each brief is a card with a play button. Design keeps the last three takes
+  and each brief is a card with a play button. Design runs in three steps: the
+  brief, listen, saved briefs. Design keeps the last three takes
   with a play and a download. Each cloning sample can be played before it is
   used, and a clearly noisy take gets a soft note that it still works.
 - Voice Design opens with four sample briefs: one click fills the line and the

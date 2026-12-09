@@ -175,7 +175,8 @@
       appNode.appendChild(veil);
     }
 
-    setActive(currentRoute().id);
+    var route = currentRoute();
+    setActive(route.id === "voices" && route.parts[1] === "design" ? "clone" : route.id);
   }
 
   function engineName() {
