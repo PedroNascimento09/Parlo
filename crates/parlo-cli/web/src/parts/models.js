@@ -1,6 +1,6 @@
   var MODEL_PURPOSE = {
     recogniser: "Speech to text",
-    voice: "Read aloud",
+    voice: "Text to speech",
     translation: "Translation",
     speaker: "Who spoke",
     stream: "Live captions",

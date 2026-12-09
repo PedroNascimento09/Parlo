@@ -338,7 +338,7 @@
   }
   var KIND_HINT = {
     recogniser: "Turns speech into text, on this computer.",
-    voice: "Voices that read text out loud.",
+    voice: "Models that turn written text into speech.",
     translation: "Moves text between languages.",
     speaker: "Says who spoke in a meeting.",
     stream: "Captions while the sound plays.",
