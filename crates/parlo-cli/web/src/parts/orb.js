@@ -20,20 +20,20 @@
 
 
   var ENERGY_VARIANTS = [
-    { colors: ["#3210A8", "#8B45FF", "#E6A4FF", "#416CFF"], shape: 'ribbon' },
-    { colors: ["#FF4B19", "#FF8C24", "#FFD078", "#E83B22"], shape: 'blob' },
-    { colors: ["#0037B9", "#008DFF", "#68E7FF", "#B6F9FF"], shape: 'orb' },
-    { colors: ["#8525D9", "#EF42CF", "#FF9ACD", "#A45BFF"], shape: 'star' },
-    { colors: ["#FF4C78", "#FF9A45", "#FFE6A0", "#D92C75"], shape: 'crystal' },
-    { colors: ["#006A50", "#00B89B", "#A7E86A", "#E8F77B"], shape: 'torus' }
+    { colors: ["#4C1D95", "#7C3AED", "#A78BFA", "#C4B5FD"], shape: 'ribbon' },
+    { colors: ["#9A3412", "#EA580C", "#FB923C", "#FED7AA"], shape: 'blob' },
+    { colors: ["#1E3A8A", "#2563EB", "#60A5FA", "#BFDBFE"], shape: 'orb' },
+    { colors: ["#6B21A8", "#A855F7", "#D8B4FE", "#E9D5FF"], shape: 'star' },
+    { colors: ["#9F1239", "#E11D48", "#FB7185", "#FECDD3"], shape: 'crystal' },
+    { colors: ["#065F46", "#059669", "#34D399", "#A7F3D0"], shape: 'torus' }
   ];
   var ENERGY_VARIANTS = [
-    { colors: ["#3210A8", "#8B45FF", "#E6A4FF", "#416CFF"], shape: 'ribbon' },
-    { colors: ["#FF4B19", "#FF8C24", "#FFD078", "#E83B22"], shape: 'blob' },
-    { colors: ["#0037B9", "#008DFF", "#68E7FF", "#B6F9FF"], shape: 'orb' },
-    { colors: ["#8525D9", "#EF42CF", "#FF9ACD", "#A45BFF"], shape: 'star' },
-    { colors: ["#FF4C78", "#FF9A45", "#FFE6A0", "#D92C75"], shape: 'crystal' },
-    { colors: ["#006A50", "#00B89B", "#A7E86A", "#E8F77B"], shape: 'torus' }
+    { colors: ["#4C1D95", "#7C3AED", "#A78BFA", "#C4B5FD"], shape: 'ribbon' },
+    { colors: ["#9A3412", "#EA580C", "#FB923C", "#FED7AA"], shape: 'blob' },
+    { colors: ["#1E3A8A", "#2563EB", "#60A5FA", "#BFDBFE"], shape: 'orb' },
+    { colors: ["#6B21A8", "#A855F7", "#D8B4FE", "#E9D5FF"], shape: 'star' },
+    { colors: ["#9F1239", "#E11D48", "#FB7185", "#FECDD3"], shape: 'crystal' },
+    { colors: ["#065F46", "#059669", "#34D399", "#A7F3D0"], shape: 'torus' }
   ];
   var ENERGY_SHAPES = {
     ribbon: '<path d="M17 49 C8 28 30 9 49 18 C69 27 91 15 89 39 C87 61 66 66 54 83 C42 99 12 78 17 49Z" /><path d="M17 49 C39 57 52 21 73 26 C89 30 91 48 73 58 C54 68 43 88 27 76 C16 68 11 59 17 49Z" opacity=".8" />',
@@ -59,7 +59,7 @@
     var shape = ENERGY_SHAPES[item.shape];
     var px = size || 44;
     return (
-      '<span class="voice-orb" aria-hidden="true" style="--size:' + px + 'px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border-radius:0">' +
+      '<span class="voice-orb" aria-hidden="true" style="--size:' + px + 'px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border-radius:0;filter:drop-shadow(0 6px 12px rgba(0,0,0,.18))">' +
       '<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible">' +
       '<defs>' +
       '<linearGradient id="' + vid + '-g" x1="0%" y1="0%" x2="100%" y2="100%">' + stops + '</linearGradient>' +

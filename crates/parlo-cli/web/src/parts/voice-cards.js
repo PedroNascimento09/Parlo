@@ -20,7 +20,7 @@
     return voice.language === "zh" ? "CN" : "UN";
   }
   function flagSvg(code) {
-    var s = ' style="width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.08);display:block"';
+    var s = ' style="width:24px;height:16px;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06);display:block"';
     var flags = {
       US: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#fff"/><g fill="#B22234"><rect y="0" width="24" height="1.23"/><rect y="2.46" width="24" height="1.23"/><rect y="4.92" width="24" height="1.23"/><rect y="7.38" width="24" height="1.23"/><rect y="9.85" width="24" height="1.23"/><rect y="12.31" width="24" height="1.23"/><rect y="14.77" width="24" height="1.23"/></g><rect width="9.6" height="8.62" fill="#3C3B6E"/><g fill="#fff"><circle cx="1.8" cy="1.6" r=".35"/><circle cx="3.8" cy="1.6" r=".35"/><circle cx="5.8" cy="1.6" r=".35"/><circle cx="7.8" cy="1.6" r=".35"/><circle cx="2.8" cy="3.2" r=".35"/><circle cx="4.8" cy="3.2" r=".35"/><circle cx="6.8" cy="3.2" r=".35"/><circle cx="1.8" cy="4.8" r=".35"/><circle cx="3.8" cy="4.8" r=".35"/><circle cx="5.8" cy="4.8" r=".35"/><circle cx="7.8" cy="4.8" r=".35"/></g></svg>',
       GB: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#012169"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#fff" stroke-width="3"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#C8102E" stroke-width="1.6"/><rect x="9.6" width="4.8" height="16" fill="#fff"/><rect y="5.6" width="24" height="4.8" fill="#fff"/><rect x="10.8" width="2.4" height="16" fill="#C8102E"/><rect y="6.8" width="24" height="2.4" fill="#C8102E"/></svg>',
