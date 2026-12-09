@@ -672,6 +672,10 @@ from the original source and each one keeps its own licence.
 | whisper-medium | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-medium |
 | whisper-large-v3 | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-large-v3 |
 | moonshine-base | asr | MIT | verified | https://huggingface.co/UsefulSensors/moonshine-base |
+| moonshine-tiny | asr | MIT | verified | https://huggingface.co/UsefulSensors/moonshine-tiny |
+| sensevoice | asr | FunASR Model License 1.1 | verified | https://huggingface.co/FunAudioLLM/SenseVoiceSmall |
+| whisper-torch-large-v3-turbo | asr | MIT | verified | https://huggingface.co/openai/whisper-large-v3-turbo |
+| whisper-torch-large-v3 | asr | MIT | verified | https://huggingface.co/openai/whisper-large-v3 |
 | piper-voice-es-es-davefx | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices |
 | piper-voice-it-it-riccardo | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices |
 | opus-mt-en-de | mt | MIT | verified | https://huggingface.co/Helsinki-NLP/opus-mt-en-de |

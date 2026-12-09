@@ -13,7 +13,15 @@ API = "https://huggingface.co/api/models"
 CHUNK = 1024 * 1024
 PARAKEET_REPO = "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"
 PARAKEET_V2_REPO = "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
-MOONSHINE_REPO = "csukuangfj/sherpa-onnx-moonshine-base-en-int8"
+MOONSHINE_REPOS = {
+    "base": "csukuangfj/sherpa-onnx-moonshine-base-en-int8",
+    "tiny": "csukuangfj/sherpa-onnx-moonshine-tiny-en-int8",
+}
+SENSEVOICE_REPO = "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
+TORCH_WHISPER_REPOS = {
+    "large-v3-turbo": "openai/whisper-large-v3-turbo",
+    "large-v3": "openai/whisper-large-v3",
+}
 VOICE_REPO = "rhasspy/piper-voices"
 VOICES = {
     "pt_BR-faber-medium": (
@@ -187,13 +195,27 @@ DIRECTIONS = (
 )
 PARAKEET_BASE = f"https://huggingface.co/{PARAKEET_REPO}/resolve/main"
 PARAKEET_V2_BASE = f"https://huggingface.co/{PARAKEET_V2_REPO}/resolve/main"
-MOONSHINE_BASE = f"https://huggingface.co/{MOONSHINE_REPO}/resolve/main"
 MOONSHINE_FILES = (
     "preprocess.onnx",
     "encode.int8.onnx",
     "uncached_decode.int8.onnx",
     "cached_decode.int8.onnx",
     "tokens.txt",
+)
+SENSEVOICE_BASE = f"https://huggingface.co/{SENSEVOICE_REPO}/resolve/main"
+SENSEVOICE_FILES = ("model.int8.onnx", "tokens.txt")
+TORCH_WHISPER_FILES = (
+    "config.json",
+    "preprocessor_config.json",
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "vocab.json",
+    "merges.txt",
+    "normalizer.json",
+    "added_tokens.json",
+    "special_tokens_map.json",
+    "generation_config.json",
+    "model.safetensors",
 )
 PARAKEET_FILES = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
 SPEAKER_FILE = "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx"

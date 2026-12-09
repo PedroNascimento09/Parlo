@@ -289,7 +289,9 @@ Parakeet is the default because it measured both faster and more accurate on the
 |---|---|---|
 | `PARLO_CASCADE_STT=parakeet` (default) | Parakeet TDT 0.6B v3 int8 via sherpa-onnx | About 640 MB, into `engines/cascade/models/parakeet/` |
 | `PARLO_CASCADE_STT=parakeet-v2` | Parakeet TDT 0.6B v2 int8 via sherpa-onnx, English with punctuation | About 631 MB, into `engines/cascade/models/parakeet-v2/` |
-| `PARLO_CASCADE_STT=moonshine` with `PARLO_CASCADE_MODEL=base` | Moonshine base int8 via sherpa-onnx, English | About 274 MB, into `engines/cascade/models/moonshine/base/` |
+| `PARLO_CASCADE_STT=moonshine` with `PARLO_CASCADE_MODEL=base` or `tiny` | Moonshine base or tiny int8 via sherpa-onnx, English | About 274 MB or 118 MB, into `engines/cascade/models/moonshine/<name>/` |
+| `PARLO_CASCADE_STT=sensevoice` | SenseVoice Small int8 via sherpa-onnx, five languages | About 229 MB, into `engines/cascade/models/sensevoice/` |
+| `PARLO_CASCADE_STT=torch-whisper` with `PARLO_CASCADE_MODEL=large-v3-turbo` or `large-v3` | Whisper through transformers, 99 languages, CPU or CUDA | 1.6 GB or 3.1 GB, into `engines/cascade/models/torch-whisper/<name>/` |
 | `PARLO_CASCADE_STT=whisper` with `PARLO_CASCADE_MODEL=tiny`, `base`, `small`, `medium`, or `large-v3` | faster-whisper on CPU with int8 | The size the name implies, in the Hugging Face cache |
 
 Both run on 4 threads unless `PARLO_CASCADE_THREADS` says otherwise.

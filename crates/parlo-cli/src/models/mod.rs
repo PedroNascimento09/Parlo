@@ -27,6 +27,13 @@ const MOONSHINE_FILES: &[&str] = &[
     "cached_decode.int8.onnx",
     "tokens.txt",
 ];
+const SENSEVOICE_FILES: &[&str] = &["model.int8.onnx", "tokens.txt"];
+const TORCH_WHISPER_FILES: &[&str] = &[
+    "config.json",
+    "preprocessor_config.json",
+    "tokenizer.json",
+    "model.safetensors",
+];
 fn folder_size(folder: &std::path::Path) -> (bool, u64) {
     let Ok(entries) = std::fs::read_dir(folder) else {
         return (false, 0);
@@ -198,6 +205,12 @@ pub fn status() -> Vec<Model> {
                     crate::registry::Source::Moonshine(name) => {
                         size(&root.join("moonshine").join(name), MOONSHINE_FILES)
                     }
+                    crate::registry::Source::SenseVoice => {
+                        size(&root.join("sensevoice"), SENSEVOICE_FILES)
+                    }
+                    crate::registry::Source::Torch(name) => {
+                        size(&root.join("torch-whisper").join(name), TORCH_WHISPER_FILES)
+                    }
                     crate::registry::Source::Whisper(size) => {
                         match whisper_cache().and_then(|cache| whisper_installed(&cache, size)) {
                             Some(bytes) => (true, bytes),
@@ -241,6 +254,8 @@ pub fn ready(models: &[Model]) -> bool {
                 && model.id != "speakers"
                 && model.id != "parakeet-v2"
                 && model.id != "moonshine-base"
+                && model.id != "moonshine-tiny"
+                && model.id != "sensevoice"
         })
         .all(|model| model.installed)
 }
@@ -292,6 +307,8 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
         crate::registry::Source::Parakeet => vec![root.join("parakeet")],
         crate::registry::Source::ParakeetV2 => vec![root.join("parakeet-v2")],
         crate::registry::Source::Moonshine(name) => vec![root.join("moonshine").join(name)],
+        crate::registry::Source::SenseVoice => vec![root.join("sensevoice")],
+        crate::registry::Source::Torch(name) => vec![root.join("torch-whisper").join(name)],
         crate::registry::Source::Voice(file) | crate::registry::Source::Preset(file, _) => {
             match file.split_once('/') {
                 Some((folder, _)) => vec![root.join(folder)],
@@ -332,6 +349,10 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "parakeet" => "the default dictation model in this build",
         "parakeet-v2" => "the English dictation model with punctuation",
         "moonshine-base" => "the small English dictation model for slower machines",
+        "moonshine-tiny" => "the smallest English dictation model",
+        "sensevoice" => "the fast recogniser for Chinese, English, Japanese, Korean and Cantonese",
+        "whisper-torch-large-v3-turbo" => "the GPU path for AMD and ROCm cards",
+        "whisper-torch-large-v3" => "the most accurate GPU path for AMD and ROCm cards",
         "voice-pt" => "the Portuguese voice for read aloud",
         "mt-pt-en" => "the Portuguese to English translation pack",
         "mt-en-pt" => "the English to Portuguese translation pack",
@@ -363,6 +384,12 @@ pub fn source_of(id: &str) -> String {
         }
         Some(crate::registry::Source::Moonshine(name)) => {
             format!("Moonshine {name} int8, through sherpa-onnx")
+        }
+        Some(crate::registry::Source::SenseVoice) => {
+            "SenseVoice int8, through sherpa-onnx".to_string()
+        }
+        Some(crate::registry::Source::Torch(name)) => {
+            format!("openai/whisper-{name}, through transformers")
         }
         Some(crate::registry::Source::Whisper(size)) => {
             format!("Systran/faster-whisper-{size}")

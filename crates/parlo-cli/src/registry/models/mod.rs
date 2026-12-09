@@ -13,6 +13,8 @@ pub enum Source {
     Parakeet,
     ParakeetV2,
     Moonshine(&'static str),
+    SenseVoice,
+    Torch(&'static str),
     /// A Whisper size, named by the suffix of its faster-whisper cache folder.
     Whisper(&'static str),
     /// A streaming recogniser, named by its folder under the models folder.

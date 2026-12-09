@@ -1,0 +1,87 @@
+{
+  "manifest_version": 1,
+  "id": "sensevoice",
+  "name": "SenseVoice Small (int8)",
+  "version": "small",
+  "task": "asr",
+  "state": "compatible",
+  "evidence": "validated",
+  "origin": "FunAudioLLM",
+  "url": "https://huggingface.co/FunAudioLLM/SenseVoiceSmall",
+  "checksum": "sha256:c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+  "files": [
+    {
+      "name": "model.int8.onnx",
+      "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+      "bytes": 239233841
+    },
+    {
+      "name": "tokens.txt",
+      "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+      "bytes": 315894
+    }
+  ],
+  "license": {
+    "code": "FunASR Model License 1.1",
+    "weights": "FunASR Model License 1.1",
+    "weights_verified": true,
+    "attribution": "SenseVoice, FunASR Model License 1.1, attribution required",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "zh",
+      "en",
+      "ja",
+      "ko",
+      "yue"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "sherpa-onnx",
+    "min_version": "1.12",
+    "formats": [
+      "onnx-int8"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu"
+    ]
+  },
+  "resources": {
+    "ram_gb": 1.0,
+    "disk_gb": 0.25,
+    "vram_gb": 0,
+    "quantization": "int8"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": false,
+    "language_detection": true,
+    "cloning": false,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "five languages: Chinese, English, Japanese, Korean and Cantonese",
+    "no word timestamps",
+    "no word error measured in this build",
+    "reprocesses audio in blocks instead of native streaming"
+  ],
+  "maintenance": "active"
+}

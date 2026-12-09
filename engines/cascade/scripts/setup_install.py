@@ -47,11 +47,32 @@ def install_parakeet_v2() -> None:
         download(f"{PARAKEET_V2_BASE}/{name}", target, digest, size)
 
 
-def install_moonshine() -> None:
+def install_moonshine(folder: str) -> None:
+    repo = MOONSHINE_REPOS[folder]
     for name in MOONSHINE_FILES:
-        target = MODELS / "moonshine" / "base" / name
-        digest, size = expected(MOONSHINE_REPO, name, target)
-        download(f"{MOONSHINE_BASE}/{name}", target, digest, size)
+        target = MODELS / "moonshine" / folder / name
+        digest, size = expected(repo, name, target)
+        download(f"https://huggingface.co/{repo}/resolve/main/{name}", target, digest, size)
+
+
+def install_sensevoice() -> None:
+    for name in SENSEVOICE_FILES:
+        target = MODELS / "sensevoice" / name
+        digest, size = expected(SENSEVOICE_REPO, name, target)
+        download(f"{SENSEVOICE_BASE}/{name}", target, digest, size)
+
+
+def install_torch_whisper(name: str) -> None:
+    repo = TORCH_WHISPER_REPOS[name]
+    for path, digest, size in repo_files(repo):
+        if path not in TORCH_WHISPER_FILES:
+            continue
+        download(
+            mirrored(f"https://huggingface.co/{repo}/resolve/main/{path}"),
+            MODELS / "torch-whisper" / name / path,
+            digest,
+            size or None,
+        )
 
 
 def install_speakers() -> None:
@@ -356,6 +377,10 @@ UNITS = (
     "parakeet",
     "parakeet-v2",
     "moonshine-base",
+    "moonshine-tiny",
+    "sensevoice",
+    "whisper-torch-large-v3-turbo",
+    "whisper-torch-large-v3",
     "voice-pt",
     "voice-br",
     "voice-en",

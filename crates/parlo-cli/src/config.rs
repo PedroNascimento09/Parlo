@@ -17,10 +17,14 @@ pub fn apply_huggingface(command: &mut std::process::Command) {
 #[cfg(test)]
 pub use parlo_core::settings::Config;
 
-pub const RECOGNISERS: [&str; 13] = [
+pub const RECOGNISERS: [&str; 17] = [
     "parakeet",
     "parakeet-v2",
     "moonshine-base",
+    "moonshine-tiny",
+    "sensevoice",
+    "whisper-torch-large-v3-turbo",
+    "whisper-torch-large-v3",
     "whisper",
     "whisper-tiny",
     "whisper-small",
@@ -40,6 +44,10 @@ pub fn recogniser(id: &str) -> (&'static str, Option<&'static str>) {
         "parakeet" => ("parakeet", None),
         "parakeet-v2" => ("parakeet-v2", None),
         "moonshine-base" => ("moonshine", Some("base")),
+        "moonshine-tiny" => ("moonshine", Some("tiny")),
+        "sensevoice" => ("sensevoice", None),
+        "whisper-torch-large-v3-turbo" => ("torch-whisper", Some("large-v3-turbo")),
+        "whisper-torch-large-v3" => ("torch-whisper", Some("large-v3")),
         "sherpa-stream-en" | "sherpa-stream-zh-en" => ("stream", None),
         "whisper-tiny" => ("whisper", Some("tiny")),
         "whisper-small" => ("whisper", Some("small")),
@@ -150,6 +158,10 @@ mod tests {
             ("whisper", Some("large-v3"))
         );
         assert_eq!(recogniser("moonshine-base"), ("moonshine", Some("base")));
+        assert_eq!(
+            recogniser("whisper-torch-large-v3"),
+            ("torch-whisper", Some("large-v3"))
+        );
         assert_eq!(recogniser("sherpa-stream-en"), ("stream", None));
     }
 

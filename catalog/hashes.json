@@ -20,6 +20,11 @@
         "sha256": "2db74e51cedf64a8b1be3c8192e0bb5e4923af0e90bd9e87f8e8771873f8ea03",
         "bytes": 99983837,
         "manifest": "moonshine-base"
+      },
+      {
+        "sha256": "2aff28bba6a03d8dcf5c9feac45462629bae37317442299f28115ad09da773f6",
+        "bytes": 45264830,
+        "manifest": "moonshine-tiny"
       }
     ],
     "chatterbox/conds.pt": [
@@ -55,6 +60,18 @@
         "sha256": "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c",
         "bytes": 5695784,
         "manifest": "chatterbox-voice-en"
+      }
+    ],
+    "config.json": [
+      {
+        "sha256": "c5b526b3e3cd64cd8940dabb45e8ba726629e22d8ed389c29b552f9140daf04a",
+        "bytes": 1256,
+        "manifest": "whisper-torch-large-v3-turbo"
+      },
+      {
+        "sha256": "ad0e8d1e46f4d01f7861a21509e5d0f977d6cc1f367a370603c92541d819807b",
+        "bytes": 1272,
+        "manifest": "whisper-torch-large-v3"
       }
     ],
     "cs_CZ-jirka-medium.onnx": [
@@ -144,6 +161,11 @@
         "sha256": "7e38770f776f2e5583a53b052936005df2ba5c833d7e09c2a5fd796b94bf73e2",
         "bytes": 50311494,
         "manifest": "moonshine-base"
+      },
+      {
+        "sha256": "8774dfba578de027ec6595c2c654a0836434489bc963a0db124a7f181f571acb",
+        "bytes": 18249187,
+        "manifest": "moonshine-tiny"
       }
     ],
     "encoder.int8.onnx": [
@@ -247,6 +269,25 @@
         "manifest": "kokoro-voice-en"
       }
     ],
+    "model.int8.onnx": [
+      {
+        "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+        "bytes": 239233841,
+        "manifest": "sensevoice"
+      }
+    ],
+    "model.safetensors": [
+      {
+        "sha256": "542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1",
+        "bytes": 1617824864,
+        "manifest": "whisper-torch-large-v3-turbo"
+      },
+      {
+        "sha256": "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95",
+        "bytes": 3087130976,
+        "manifest": "whisper-torch-large-v3"
+      }
+    ],
     "nl_NL-mls-medium.onnx": [
       {
         "sha256": "88312e0fbf505b87caf2373d94c1384892e86b1bf2ee482cf65dc8ba179cc7d3",
@@ -280,6 +321,23 @@
         "sha256": "ffa630d395c5ccf76f5d4954be5b882df76aaf6491519ec01fd82ea7a3819fb2",
         "bytes": 14077290,
         "manifest": "moonshine-base"
+      },
+      {
+        "sha256": "f33addce61a143460fe753b5ee5b7db255e5140b5b779c065b94f6c83ff0bf4e",
+        "bytes": 6800738,
+        "manifest": "moonshine-tiny"
+      }
+    ],
+    "preprocessor_config.json": [
+      {
+        "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+        "bytes": 340,
+        "manifest": "whisper-torch-large-v3-turbo"
+      },
+      {
+        "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+        "bytes": 340,
+        "manifest": "whisper-torch-large-v3"
       }
     ],
     "pt_BR-faber-medium.onnx": [
@@ -486,11 +544,28 @@
         "manifest": "opus-mt-tc-big-en-pt"
       }
     ],
+    "tokenizer.json": [
+      {
+        "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+        "bytes": 2710337,
+        "manifest": "whisper-torch-large-v3-turbo"
+      },
+      {
+        "sha256": "6d8cbd7cd0d8d5815e478dac67b85a26bbe77c1f5e0c6d76d1ce2abc0e5f21ca",
+        "bytes": 2480617,
+        "manifest": "whisper-torch-large-v3"
+      }
+    ],
     "tokens.txt": [
       {
         "sha256": "1165c2aeb9f72f457a83be2d459a09054f27490acd9b41bd43794dfd25e296ea",
         "bytes": 436688,
         "manifest": "moonshine-base"
+      },
+      {
+        "sha256": "1165c2aeb9f72f457a83be2d459a09054f27490acd9b41bd43794dfd25e296ea",
+        "bytes": 436688,
+        "manifest": "moonshine-tiny"
       },
       {
         "sha256": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d",
@@ -501,6 +576,11 @@
         "sha256": "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d",
         "bytes": 93939,
         "manifest": "parakeet-tdt-0.6b-v3"
+      },
+      {
+        "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
+        "bytes": 315894,
+        "manifest": "sensevoice"
       }
     ],
     "tr_TR-dfki-medium.onnx": [
@@ -536,6 +616,11 @@
         "sha256": "c01f4b35093bcac20d352d23a75a539e772964579f9d024a90e5e6f09cae9987",
         "bytes": 122120451,
         "manifest": "moonshine-base"
+      },
+      {
+        "sha256": "216737000dd5881a17aa043f6bbd286add33e4c3b0ae257153e2ec15438bdc41",
+        "bytes": 53216096,
+        "manifest": "moonshine-tiny"
       }
     ],
     "voices-v1.0.bin": [

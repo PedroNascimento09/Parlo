@@ -15,10 +15,10 @@ that puts the files where the sidecar looks.
 | Faster-Whisper, six sizes | CTranslate2 | Windows, Linux, macOS | Six rows, `whisper-tiny` to `whisper-distil-large-v3` |
 | Faster-Whisper, crash-isolated subprocess | CTranslate2 in a child | Windows, Linux, macOS | Same weights and rows; the child is how the sidecar already runs |
 | WhisperX | faster-whisper plus wav2vec2 alignment | Windows, Linux, macOS | Missing |
-| PyTorch Whisper large-v3 and turbo | transformers | Windows, Linux, macOS | Missing |
+| PyTorch Whisper large-v3 and turbo | transformers | Windows, Linux, macOS | Both added, CPU or CUDA |
 | Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming only (`sherpa-stream-en`, `sherpa-stream-zh-en`); offline missing |
-| Moonshine base and tiny | ONNX | Windows, Linux, macOS | `moonshine-base` added; tiny missing |
-| FunASR SenseVoice | FunASR | Windows, Linux, macOS | Missing |
+| Moonshine base and tiny | ONNX | Windows, Linux, macOS | Both added |
+| FunASR SenseVoice | FunASR | Windows, Linux, macOS | Added, five languages only |
 | OpenAI-compatible | remote HTTP | any | Missing |
 | whisper.cpp | GGML binary | Windows, Linux, macOS | Missing |
 | MLX Whisper, three sizes | MLX | Apple Silicon only | Missing, and cannot run here |
@@ -53,18 +53,23 @@ hidden behind a switch they do not need.
 
 1. Parakeet TDT 0.6B v2: English with punctuation, same sherpa-onnx folder
    shape as v3, no new dependency. Done.
-2. Moonshine base: the small English recogniser, four ONNX files and the
-   tokens, through the sherpa-onnx Moonshine path. Done.
-3. WhisperX: alignment over faster-whisper, one size first. It needs a wav2vec2
+2. Moonshine base and tiny: the small English recognisers, four ONNX files and
+   the tokens, through the sherpa-onnx Moonshine path. Done.
+3. SenseVoice Small: five languages, one ONNX model and the tokens, through
+   the sherpa-onnx SenseVoice path. The card says five languages, not fifty.
+   Done.
+4. PyTorch Whisper large-v3-turbo and large-v3: the transformers path, which
+   gives AMD and ROCm cards a GPU route. Done.
+5. WhisperX: alignment over faster-whisper, one size first. It needs a wav2vec2
    alignment model per language, and that download has no path yet, so it waits
    until the download and the per-language check are designed.
-4. PyTorch Whisper large-v3 and large-v3-turbo through transformers.
-5. Sherpa-ONNX offline: a non-streaming file recogniser beside the streams.
-6. Moonshine tiny: the same path as base, a smaller folder.
-7. FunASR SenseVoice: 50+ languages, the widest language gain left.
-8. OpenAI-compatible remote: configuration, not weights.
-9. whisper.cpp: a second CPU path that needs no Python package.
-10. MLX Whisper and Parakeet MLX: Apple Silicon only. They are recorded in the
+6. Sherpa-ONNX offline: a non-streaming file recogniser beside the streams.
+7. OpenAI-compatible remote: configuration, not weights, and audio leaves the
+   machine only when the person sets it up. It needs its own settings and app
+   screen, so it is not a model row.
+8. whisper.cpp: a second CPU path that needs no Python package, which means a
+   binary per platform and a GGML model download.
+9. MLX Whisper and Parakeet MLX: Apple Silicon only. They are recorded in the
    library as unavailable on this machine, not downloaded.
 
 Crash isolation for faster-whisper is a control over an existing row, so it

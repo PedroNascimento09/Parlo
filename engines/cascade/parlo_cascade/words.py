@@ -37,6 +37,20 @@ def merge(tokens, starts, durations=None):
     return words
 
 
+def from_chunks(chunks):
+    words = []
+    for chunk in chunks:
+        text = str(chunk.get("text", "")).strip()
+        if not text:
+            continue
+        stamp = chunk.get("timestamp") or (0.0, None)
+        start = float(stamp[0] or 0.0)
+        end = stamp[1]
+        end = float(end) if end is not None else start + FRAME
+        words.append({"word": text, "start": round(start, 3), "end": round(max(end, start), 3)})
+    return words
+
+
 def from_whisper(segments):
     words = []
     for segment in segments:

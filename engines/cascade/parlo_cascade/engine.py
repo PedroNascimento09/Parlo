@@ -23,10 +23,19 @@ MODEL_DIR = models_dir()
 REQUIRED_MODULES = ("numpy", "sherpa_onnx")
 DEFAULT_THREADS = 4
 KEPT_WRITERS = 2
-STT_BACKENDS = ("parakeet", "parakeet-v2", "moonshine", "whisper", "stream")
+STT_BACKENDS = (
+    "parakeet",
+    "parakeet-v2",
+    "moonshine",
+    "sensevoice",
+    "torch-whisper",
+    "whisper",
+    "stream",
+)
 STT_DEVICES = {
     "parakeet": ("cuda", "directml"),
     "parakeet-v2": ("cuda", "directml"),
+    "torch-whisper": ("cuda",),
     "whisper": ("cuda",),
 }
 INFERENCE_BACKENDS = ("cpu", "cuda", "directml", "vulkan")
@@ -49,6 +58,15 @@ MOONSHINE_FILES = (
     "uncached_decode.int8.onnx",
     "cached_decode.int8.onnx",
     "tokens.txt",
+)
+SENSEVOICE_DIR = MODEL_DIR / "sensevoice"
+SENSEVOICE_FILES = ("model.int8.onnx", "tokens.txt")
+TORCH_WHISPER_DIR = MODEL_DIR / "torch-whisper"
+TORCH_WHISPER_FILES = (
+    "config.json",
+    "preprocessor_config.json",
+    "tokenizer.json",
+    "model.safetensors",
 )
 PARAKEET_FILES = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
 VOICES = {
@@ -364,6 +382,42 @@ class CascadeEngine:
                 tokens=str(folder / "tokens.txt"),
                 num_threads=self.threads,
                 provider=backend,
+            )
+        if self.stt == "sensevoice":
+            import sherpa_onnx
+
+            missing = [
+                name for name in SENSEVOICE_FILES if not (SENSEVOICE_DIR / name).is_file()
+            ]
+            if missing:
+                raise EngineUnavailable(
+                    f"missing sensevoice files {missing}; run engines/cascade/scripts/setup_models.py"
+                )
+            return sherpa_onnx.OfflineRecognizer.from_sense_voice(
+                model=str(SENSEVOICE_DIR / "model.int8.onnx"),
+                tokens=str(SENSEVOICE_DIR / "tokens.txt"),
+                num_threads=self.threads,
+                language="auto",
+                use_itn=True,
+                provider=backend,
+            )
+        if self.stt == "torch-whisper":
+            import torch
+            from transformers import pipeline
+
+            folder = TORCH_WHISPER_DIR / self.model_name
+            missing = [
+                name for name in TORCH_WHISPER_FILES if not (folder / name).is_file()
+            ]
+            if missing:
+                raise EngineUnavailable(
+                    f"missing torch-whisper files {missing}; run engines/cascade/scripts/setup_models.py"
+                )
+            return pipeline(
+                "automatic-speech-recognition",
+                model=str(folder),
+                device=0 if backend != "cpu" else -1,
+                torch_dtype=torch.float16 if backend != "cpu" else torch.float32,
             )
         from faster_whisper import WhisperModel
 
@@ -789,7 +843,7 @@ class CascadeEngine:
     def _transcribe_timed(self, samples) -> tuple[str, list[dict]]:
         import numpy as np
 
-        from .words import from_whisper, merge
+        from .words import from_chunks, from_whisper, merge
 
         samples = np.asarray(samples, dtype="float32")
         samples = self._voice_gate().trim(samples)
@@ -797,7 +851,16 @@ class CascadeEngine:
             return "", []
         model = self._load_stt()
         self._touch("recognition")
-        if self.stt in ("parakeet", "parakeet-v2", "moonshine"):
+        if self.stt == "torch-whisper":
+            result = model(
+                samples,
+                return_timestamps="word",
+                generate_kwargs={"language": self.source},
+            )
+            text = str(result.get("text", "")).strip()
+            words = from_chunks(result.get("chunks") or [])
+            return apply_glossary(text, self.glossary), words
+        if self.stt in ("parakeet", "parakeet-v2", "moonshine", "sensevoice"):
             stream = model.create_stream()
             stream.accept_waveform(SAMPLE_RATE, samples)
             model.decode_stream(stream)

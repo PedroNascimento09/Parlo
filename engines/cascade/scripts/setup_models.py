@@ -94,8 +94,16 @@ def main(argv=None) -> int:
     if only and "parakeet-v2" in only:
         install_parakeet_v2()
 
-    if only and "moonshine-base" in only:
-        install_moonshine()
+    for folder in MOONSHINE_REPOS:
+        if only and f"moonshine-{folder}" in only:
+            install_moonshine(folder)
+
+    if only and "sensevoice" in only:
+        install_sensevoice()
+
+    for name in TORCH_WHISPER_REPOS:
+        if only and f"whisper-torch-{name}" in only:
+            install_torch_whisper(name)
 
     streams = [unit for unit in (only or ()) if unit.startswith("stream-")]
     if streams:
