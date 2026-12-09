@@ -132,7 +132,7 @@ pub fn join(first: &[u8], next: &[u8]) -> Result<Vec<u8>, String> {
     let gap = (f64::from(before.format.sample_rate()) * JOIN_GAP_MS / 1000.0).round() as usize;
     let channels = before.format.channels() as usize;
     let mut samples = before.samples;
-    samples.extend(std::iter::repeat(0.0f32).take(gap * channels));
+    samples.extend(std::iter::repeat_n(0.0f32, gap * channels));
     samples.extend(after.samples);
     Ok(parlo_core::wav::write_pcm16(&parlo_core::wav::Wav {
         format: before.format,
