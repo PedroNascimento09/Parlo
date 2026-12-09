@@ -294,7 +294,7 @@
         return (
           '<button class="pop-item" data-act="story-select-chapter" data-idx="' + idx + '" draggable="true" data-drag-chapter="' + idx + '" style="' +
           (idx === chIdx ? "background:var(--surface-2);font-weight:600" : "") + '">' +
-          '<span>' + (idx + 1) + ". " + esc(ch.title || "Chapter " + (idx + 1)) + '</span><span class="mono dim">' + (ch.lines || []).length + "</span></button>"
+          '<span>' + esc(ch.title || "Chapter " + (idx + 1)) + '</span><span class="mono dim">' + (ch.lines || []).length + "</span></button>"
         );
       }).join("") +
       "</aside>" +

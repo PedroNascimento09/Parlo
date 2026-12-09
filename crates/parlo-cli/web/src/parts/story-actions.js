@@ -43,9 +43,13 @@
     }
     if (act === "story-cast-add" && state.storyCurrent) {
       var withNew = readCast(state.storyCurrent);
-      var voices = (state.storyVoices || []).filter(function (voice) {
+      var installed = (state.storyVoices || []).filter(function (voice) {
         return voice.installed;
       });
+      var voices = installed.filter(function (voice) {
+        return (voice.languages || []).indexOf(withNew.language) !== -1;
+      });
+      if (!voices.length) voices = installed;
       if (!voices.length) return toast("No voice is installed yet.", "warn");
       var taken = withNew.characters.map(function (character) {
         return character.engine + "|" + character.voice;

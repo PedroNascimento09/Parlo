@@ -391,8 +391,13 @@ pub(crate) fn directory(id: &str) -> Result<PathBuf, String> {
 
 pub(crate) fn read(id: &str) -> Result<Story, String> {
     let path = directory(id)?.join("story.json");
-    let text = fs::read_to_string(&path)
-        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    let text = fs::read_to_string(&path).map_err(|error| {
+        if error.kind() == std::io::ErrorKind::NotFound {
+            "this book is not here".to_string()
+        } else {
+            format!("cannot read {}: {error}", path.display())
+        }
+    })?;
     serde_json::from_str(&text).map_err(|error| format!("cannot read {}: {error}", path.display()))
 }
 
