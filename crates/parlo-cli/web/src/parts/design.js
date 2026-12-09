@@ -12,7 +12,7 @@
 
     page.innerHTML =
       header("Design", "Describe the voice you want and hear it say a line.", '<span class="counter">' + presets.length + (presets.length === 1 ? " saved brief" : " saved briefs") + "</span>") +
-      voiceTabs("design") +
+      '<div class="row-gap" style="margin-bottom:var(--s-3)"><a class="btn btn-sm" href="#/clone">← Voice Creation</a><span class="counter">Design</span></div>' +
       '<div class="panel" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">The brief</span></div>' +
       '<div class="row-gap" style="gap:var(--s-2)">' +
       DESIGN_EXAMPLES.map(function (example) {

@@ -35,6 +35,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   the file carries the title of the book.
 - A line can be read by a voice of its own, chosen beside its speaker, and the
   speaker is now the character's name rather than its id.
+- Voice Creation replaces Cloning in the sidebar. It opens with two cards,
+  Cloning and Design, and Cloning runs in four steps: terms, name, samples,
+  consent. A voice takes several WAV files; each is checked for type, size and
+  length, and the page shows the total seconds and whether the set is enough.
+  Saved voices play from the list.
 - Voice Design opens with four sample briefs: one click fills the line and the
   description. A saved brief has Use next to Hear it. Cloning shows its four
   steps as chips, so you can jump back to a step or forward to one you finished.

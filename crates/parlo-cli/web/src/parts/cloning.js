@@ -23,11 +23,10 @@
     }
   }
 
-  var CLONE_STEPS = ["Name", "Permission", "Sample", "Consent"];
-
+  var CLONE_STEPS = ["Terms", "Name", "Samples", "Consent"];
   async function pageVoiceCloning() {
     page.innerHTML =
-      header("Cloning", "A voice made from a few seconds of the person it belongs to.") + skeleton(4);
+      header("Voice Creation", "One voice, from your recordings or from a description.") + skeleton(4);
     var answers = await Promise.all([
       api("/voice").catch(function () { return { profiles: [] }; }),
       api("/voices/engines").catch(function () { return { engines: [] }; }),
@@ -37,34 +36,53 @@
     var profiles = answers[0].profiles || [];
     var engines = cloneEngines(answers[1].engines);
     var usable = engines.filter(function (engine) { return engine.accepted && engine.installed > 0; });
-    var draft = state.cloneDraft || loadCloneDraft() || { step: 1, owner: "self", label: "", permission: "", attested: false, language: (state.settings && state.settings.to) || "pt", profileId: "" };
+    var draft = state.cloneDraft || loadCloneDraft() || { step: 0, terms: false, label: "", language: (state.settings && state.settings.to) || "pt", profileId: "" };
+    if (!draft.terms && draft.step > 1) draft.step = 0;
     state.cloneDraft = draft;
+    if (!draft.step) {
+      page.innerHTML =
+        header("Voice Creation", "Make a voice from your own recordings, or from a description.") +
+        (profiles.length
+          ? '<div class="notice" style="margin-bottom:var(--s-4)"><span>' +
+            profiles.length +
+            (profiles.length === 1 ? " voice is saved here." : " voices are saved here.") +
+            '</span><a class="btn btn-sm" href="#/voices" style="margin-inline-start:auto">See them</a></div>'
+          : "") +
+        choiceHtml(usable);
+      return;
+    }
 
     var stepView = "";
     if (draft.step === 1) {
       stepView =
-        '<div class="panel-head"><span class="panel-title">Step 1 of 4 · Name and voice owner</span></div>' +
-        '<label class="field"><span class="field-label">Voice name</span><input class="input" id="clone-label" value="' + esc(draft.label || "") + '" placeholder="Alex, my own voice" autocomplete="off" /></label>' +
-        '<div class="row-gap"><button class="chip" data-act="clone-owner" data-owner="self" aria-pressed="' + String(draft.owner !== "other") + '">My own voice</button>' +
-        '<button class="chip" data-act="clone-owner" data-owner="other" aria-pressed="' + String(draft.owner === "other") + '">Someone else, with written permission</button></div>' +
-        '<label class="field"><span class="field-label">Language</span><select class="select" id="clone-lang">' + languageOptions(draft.language || "pt") + "</select></label>" +
-        '<div class="row-gap" style="justify-content:flex-end"><button class="btn btn-primary" data-act="clone-next">Continue</button></div>';
+        '<div class="panel-head"><span class="panel-title">Step 1 of 4 · Before you start</span></div>' +
+        '<p class="field-hint">A cloned voice can copy how a person sounds. Read these rules before you make one.</p>' +
+        '<ul class="field-hint" style="margin:0;padding-inline-start:var(--s-4);display:grid;gap:6px">' +
+        "<li>Use your own voice, or a voice you have written permission to use.</li>" +
+        "<li>Do not use a cloned voice to impersonate someone or to mislead.</li>" +
+        "<li>The voice, the samples and the consent stay on this computer.</li>" +
+        "<li>You can revoke or delete the voice at any time. The samples go with it.</li>" +
+        "<li>You are responsible for how the voice is used.</li></ul>" +
+        '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="clone-back">Back</button>' +
+        '<button class="btn btn-primary" data-act="clone-terms">' + icon("check", 16) + "I agree, continue</button></div>";
     } else if (draft.step === 2) {
       stepView =
-        '<div class="panel-head"><span class="panel-title">Step 2 of 4 · Rights attestation</span></div>' +
-        '<label class="switch"><input type="checkbox" id="clone-attested"' + (draft.attested ? " checked" : "") + ' /><span class="switch-track"></span>I have permission to use the recordings I add.</label>' +
-        '<label class="field"><span class="field-label">' + (draft.owner === "other" ? "Who gave permission, and how?" : "Purpose (optional)") + '</span>' +
-        '<input class="input" id="clone-perm" value="' + esc(draft.permission || "") + '" placeholder="Written permission by email on 6 Dec" autocomplete="off" /></label>' +
+        '<div class="panel-head"><span class="panel-title">Step 2 of 4 · Name and language</span></div>' +
+        '<label class="field"><span class="field-label">Voice name</span><input class="input" id="clone-label" value="' + esc(draft.label || "") + '" placeholder="Alex, my own voice" autocomplete="off" /></label>' +
+        '<label class="field"><span class="field-label">Language</span><select class="select" id="clone-lang">' + languageOptions(draft.language || "pt") + "</select></label>" +
         '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="clone-back">Back</button>' +
-        '<button class="btn btn-primary" data-act="clone-create">Create profile</button></div>';
+        '<button class="btn btn-primary" data-act="clone-next">Continue</button></div>';
     } else if (draft.step === 3) {
       stepView =
-        '<div class="panel-head"><span class="panel-title">Step 3 of 4 · Voice sample (6–30 s)</span></div>' +
-        '<p class="field-hint">Record a clear sample in a quiet room, or upload a WAV file.</p>' +
-        '<canvas class="wave-canvas" id="clone-wave" style="inline-size:100%;block-size:28px"></canvas>' +
+        '<div class="panel-head"><span class="panel-title">Step 3 of 4 · Voice samples (10–90 s)</span></div>' +
+        '<p class="field-hint">Add one or more WAV files from a quiet room. Each file is checked as you add it.</p>' +
+        cloneQualityHtml() +
+        cloneSamplesHtml() +
         '<div class="row-gap"><button class="btn btn-primary" data-act="clone-record-sample">' + icon("mic", 16) + "Record 8 s sample</button>" +
-        '<button class="btn" data-act="clone-upload-sample">Choose WAV</button>' +
-        '<button class="btn btn-ghost" data-act="clone-skip-sample">Skip</button></div>';
+        '<button class="btn" data-act="clone-upload-samples">' + icon("upload", 16) + "Choose WAV files</button>" +
+        '<button class="btn btn-ghost" data-act="clone-skip-sample">Skip</button></div>' +
+        '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="clone-back">Back</button>' +
+        '<button class="btn btn-primary" data-act="clone-to" data-step="4">Continue</button></div>';
     } else {
       stepView =
         '<div class="panel-head"><span class="panel-title">Step 4 of 4 · Spoken consent</span></div>' +
@@ -75,8 +93,8 @@
     }
 
     page.innerHTML =
-      header("Cloning", "A voice made from a few seconds of the person it belongs to.", '<span class="counter">' + profiles.length + (profiles.length === 1 ? " voice" : " voices") + "</span>") +
-      (draft.step > 1 ? '<div class="notice" style="margin-bottom:var(--s-4)"><span>Continue where you left off (step ' + draft.step + ' of 4).</span><button class="btn btn-sm" data-act="clone-reset" style="margin-inline-start:auto">Start over</button></div>' : "") +
+      header("Voice Creation", "One voice, from your recordings or from a description.", '<span class="counter">' + profiles.length + (profiles.length === 1 ? " voice" : " voices") + "</span>") +
+      '<div class="notice" style="margin-bottom:var(--s-4)"><span>Step ' + draft.step + ' of 4. You can go back at any time.</span><button class="btn btn-sm" data-act="clone-reset" style="margin-inline-start:auto">Start over</button></div>' +
       '<div class="notice"' + (usable.length ? "" : ' data-tone="warn"') + ">" +
       icon(usable.length ? "check" : "alert", 16) +
       "<span>" +
@@ -106,13 +124,17 @@
         ? '<div class="rows">' +
           profiles.map(function (profile) {
             var hasConsent = !!(profile.consent && profile.consent.recorded_at);
+            var hasSample = (profile.artefacts || []).indexOf("sample.wav") !== -1;
             return rowHtml(
               esc(profile.label || profile.id) + " (yours)",
-              esc(profile.language || "") + " · " + (hasConsent ? "Consent recorded" : "Needs consent") + (profile.revoked ? " · Revoked" : ""),
+              esc(profile.language || "") + " · " + (hasConsent ? "Consent recorded" : "Needs consent") +
+                (profile.clips > 1 ? " · " + profile.clips + " clips" : "") +
+                (profile.revoked ? " · Revoked" : ""),
               "",
               (!profile.revoked ? '<button class="btn btn-sm" data-act="profile-say" data-id="' + esc(profile.id) + '">Say a line</button>' : "") +
+                (hasSample ? '<button class="btn btn-sm" data-act="profile-sample-play" data-id="' + esc(profile.id) + '">Hear the sample</button>' : "") +
+                (hasSample ? '<button class="voice-play" data-act="profile-sample-play" data-id="' + esc(profile.id) + '" aria-label="Play the sample of ' + esc(profile.label || profile.id) + '">' + icon("play", 14) + "</button>" : "") +
                 (hasConsent ? '<button class="btn btn-sm" data-act="profile-consent-play" data-id="' + esc(profile.id) + '">Hear the consent</button>' : "") +
-                (hasConsent ? '<button class="btn btn-sm" data-act="profile-sample-play" data-id="' + esc(profile.id) + '">Hear the sample</button>' : "") +
                 '<button class="btn btn-sm btn-danger" data-act="profile-revoke" data-id="' + esc(profile.id) + '">Revoke consent</button>'
             );
           }).join("") +
@@ -128,32 +150,27 @@
     if (!label.trim()) return toast("Give the voice a name.", "warn");
     draft.label = label.trim();
     draft.language = lang;
-    draft.step = 2;
     saveCloneDraft(draft);
-    pageVoiceCloning();
+    await createProfile();
   }
 
   async function createProfile() {
     var draft = state.cloneDraft || {};
-    var attested = !!(document.getElementById("clone-attested") || {}).checked;
-    var perm = ((document.getElementById("clone-perm") || {}).value || "").trim();
-    if (!attested) return toast("Confirm permission before continuing.", "warn");
-    if (draft.owner === "other" && !perm) return toast("Add who gave permission before you continue.", "warn");
-    draft.attested = attested;
-    draft.permission = perm || "My own voice on this computer";
     try {
       var created = await api("/voice", {
         method: "POST",
         body: JSON.stringify({
           label: draft.label,
           language: draft.language || "pt",
-          origin: draft.owner === "other" ? "written permission" : "the person recording it, on this computer",
+          origin: "the person recording it, on this computer",
           declared_authorisation: true,
-          purpose: draft.permission,
+          purpose: "local voice cloning and playback",
           scope: "on this computer"
         })
       });
       draft.profileId = created.id;
+      state.cloneSamples = [];
+      state.cloneQuality = null;
       draft.step = 3;
       saveCloneDraft(draft);
       pageVoiceCloning();
@@ -162,18 +179,33 @@
     }
   }
 
-  async function uploadOrRecordSample(blob) {
+  async function addCloneSample(file) {
     var draft = state.cloneDraft || {};
+    if (!draft.profileId) return toast("Create the profile first.", "warn");
+    var check = await checkSample(file);
+    state.cloneSamples = (state.cloneSamples || []).concat(check);
+    if (!check.ok) {
+      pageVoiceCloning();
+      return;
+    }
     try {
-      await rawPost("/voice/sample", blob, { "x-parlo-voice": draft.profileId, "content-type": "audio/wav" });
+      var answer = await rawPost("/voice/sample", file, {
+        "x-parlo-voice": draft.profileId,
+        "content-type": "audio/wav",
+        "x-parlo-sample-append": "1"
+      });
+      var saved = await answer.json();
+      state.cloneQuality = saved.quality || null;
       markFirstStep("clone");
-      toast("Sample saved.");
-      draft.step = 4;
-      saveCloneDraft(draft);
+      toast("Sample added.");
       pageVoiceCloning();
     } catch (error) {
       failed(error);
     }
+  }
+
+  async function uploadOrRecordSample(blob) {
+    await addCloneSample(blob);
   }
 
   async function recordConsent(id) {

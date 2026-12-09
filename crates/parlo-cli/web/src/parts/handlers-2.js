@@ -39,18 +39,30 @@
       );
       return;
     }
-    if (action === "clone-to") {
-      var target = Number(node.dataset.step) || 1;
-      state.cloneDraft = state.cloneDraft || { step: 1 };
-      if (target > 1 && !String(state.cloneDraft.label || "").trim()) return toast("Give the voice a name first.", "warn");
-      state.cloneDraft.step = target;
+    if (action === "clone-start-clone") {
+      state.cloneDraft = { step: 1, terms: false, label: "", language: (state.settings && state.settings.to) || "pt", profileId: "" };
       saveCloneDraft(state.cloneDraft);
       pageVoiceCloning();
       return;
     }
-    if (action === "clone-owner") {
+    if (action === "clone-start-design") {
+      location.hash = "#/voices/design";
+      return;
+    }
+    if (action === "clone-terms") {
+      state.cloneDraft = state.cloneDraft || {};
+      state.cloneDraft.terms = true;
+      state.cloneDraft.step = 2;
+      saveCloneDraft(state.cloneDraft);
+      pageVoiceCloning();
+      return;
+    }
+    if (action === "clone-to") {
+      var target = Number(node.dataset.step) || 1;
       state.cloneDraft = state.cloneDraft || { step: 1 };
-      state.cloneDraft.owner = node.dataset.owner;
+      if (target > 1 && !state.cloneDraft.terms) return toast("Agree to the cloning terms first.", "warn");
+      if (target > 2 && !String(state.cloneDraft.label || "").trim()) return toast("Give the voice a name first.", "warn");
+      state.cloneDraft.step = target;
       saveCloneDraft(state.cloneDraft);
       pageVoiceCloning();
       return;
@@ -83,6 +95,10 @@
       } catch (error) {
         failed(error);
       }
+      return;
+    }
+    if (action === "clone-upload-samples") {
+      pickCloneSamples();
       return;
     }
     if (action === "clone-upload-sample") {
