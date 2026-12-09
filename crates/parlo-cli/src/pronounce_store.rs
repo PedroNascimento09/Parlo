@@ -62,7 +62,7 @@ pub fn apply(text: &str) -> String {
     apply_with(text, &load())
 }
 
-fn apply_with(text: &str, saved: &BTreeMap<String, String>) -> String {
+pub(crate) fn apply_with(text: &str, saved: &BTreeMap<String, String>) -> String {
     if saved.is_empty() {
         return text.to_string();
     }

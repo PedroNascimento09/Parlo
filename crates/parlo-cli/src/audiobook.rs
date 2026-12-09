@@ -341,6 +341,7 @@ mod tests {
             failed: 0,
             created_at: 1,
             updated_at: 1,
+            rules: Vec::new(),
             characters: Vec::new(),
             chapters: vec![
                 Chapter {

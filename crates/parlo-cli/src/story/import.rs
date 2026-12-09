@@ -27,6 +27,7 @@ pub(crate) fn normalize(draft: Draft) -> Result<Story, String> {
     let author = optional(draft.author, "the author", MAX_AUTHOR)?;
     let series = optional(draft.series, "the series", MAX_SERIES)?;
     let comment = optional(draft.comment, "the comment", MAX_COMMENT)?;
+    let rules = clean_rules(draft.rules)?;
     let year = match draft.year {
         Some(0) | Some(10_000..) => {
             return Err("the story year must be between 1 and 9999".to_string())
@@ -177,9 +178,58 @@ pub(crate) fn normalize(draft: Draft) -> Result<Story, String> {
         failed: 0,
         created_at: stamp,
         updated_at: stamp,
+        rules,
         characters,
         chapters,
     })
+}
+
+/// The rules that decide how a written word sounds. A rule with no written
+/// word or no sounding is skipped, because the row is still being typed, and a
+/// word repeated in the list keeps its first rule only.
+fn clean_rules(rules: Vec<Rule>) -> Result<Vec<Rule>, String> {
+    if rules.len() > MAX_RULES {
+        return Err(format!(
+            "a book takes at most {MAX_RULES} pronunciation rules"
+        ));
+    }
+    let mut kept = Vec::new();
+    let mut seen = HashSet::new();
+    for rule in rules {
+        let written = rule.written.trim();
+        let spoken = rule.spoken.trim();
+        if written.is_empty() || spoken.is_empty() {
+            continue;
+        }
+        if written.chars().count() > MAX_RULE_WRITTEN {
+            return Err(format!("the pronunciation rule {written} is too long"));
+        }
+        if spoken.chars().count() > MAX_RULE_SPOKEN {
+            return Err(format!("how {written} sounds is too long"));
+        }
+        if !seen.insert(written.to_lowercase()) {
+            continue;
+        }
+        kept.push(Rule {
+            written: written.to_string(),
+            spoken: spoken.to_string(),
+        });
+    }
+    Ok(kept)
+}
+
+/// The text the engine reads: the line as written, with every rule of the book
+/// put in place of the whole word it names. The line itself never changes, so
+/// the audiobook, the EPUB and the takes keep the words the author wrote.
+pub(crate) fn speakable(rules: &[Rule], text: &str) -> String {
+    if rules.is_empty() {
+        return text.to_string();
+    }
+    let saved: std::collections::BTreeMap<String, String> = rules
+        .iter()
+        .map(|rule| (rule.written.trim().to_lowercase(), rule.spoken.clone()))
+        .collect();
+    crate::pronounce_store::apply_with(text, &saved)
 }
 
 /// The words a chapter starts with, so a manuscript becomes chapters without a
@@ -470,6 +520,7 @@ pub fn import(
         series: None,
         comment: Some(format!("imported from {}", path.display())),
         language,
+        rules: Vec::new(),
         characters,
         chapters,
     };

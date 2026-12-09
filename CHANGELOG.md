@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A book keeps a pronunciation list of its own: the word as written and how it
+  sounds. A rule covers the whole word only, so `SELECT` reads as `select` and
+  never touches `selection`. The rules change the text the engine reads alone,
+  so the line, the EPUB and every take keep the words the author wrote.
+- The Cast group edits the people of a book, not only their voices: type a name
+  in place, add a character on a voice nobody else has, and remove one so its
+  lines move to the Narrator. A paragraph names its speaker from the same cast,
+  and the chapter list shows the character name instead of `c1`.
 - Setup is six pages with a progress bar that fills as you go. One page asks
   before it reads the memory, the threads and the free disk, then recommends a
   mode for that computer. A bar slides between the five modes and the page shows

@@ -23,6 +23,9 @@ pub(crate) const MAX_TEXT: usize = 1_000;
 pub(crate) const MAX_AUTHOR: usize = 80;
 pub(crate) const MAX_SERIES: usize = 80;
 pub(crate) const MAX_COMMENT: usize = 500;
+pub(crate) const MAX_RULES: usize = 200;
+pub(crate) const MAX_RULE_WRITTEN: usize = 40;
+pub(crate) const MAX_RULE_SPOKEN: usize = 80;
 
 static NEXT: AtomicU64 = AtomicU64::new(0);
 
@@ -82,6 +85,12 @@ pub struct StoryLine {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Rule {
+    pub written: String,
+    pub spoken: String,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Chapter {
     #[serde(default)]
     pub id: String,
@@ -115,6 +124,8 @@ pub struct Story {
     pub failed: usize,
     pub created_at: u64,
     pub updated_at: u64,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rules: Vec<Rule>,
     pub characters: Vec<Character>,
     pub chapters: Vec<Chapter>,
 }
@@ -131,6 +142,8 @@ pub struct Draft {
     #[serde(default)]
     pub comment: Option<String>,
     pub language: String,
+    #[serde(default)]
+    pub rules: Vec<Rule>,
     pub characters: Vec<Character>,
     pub chapters: Vec<Chapter>,
 }

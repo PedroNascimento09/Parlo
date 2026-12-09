@@ -257,6 +257,7 @@ mod tests {
             failed: 0,
             created_at: 1,
             updated_at: 1,
+            rules: Vec::new(),
             characters: vec![
                 Character {
                     id: "narrator".to_string(),

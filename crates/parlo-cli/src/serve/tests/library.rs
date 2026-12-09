@@ -88,6 +88,7 @@ fn the_library_payloads_carry_the_fields_the_panels_read() {
         failed: 0,
         created_at: 1,
         updated_at: 1,
+        rules: Vec::new(),
         characters: vec![crate::story::Character {
             id: "c1".to_string(),
             name: "Keeper".to_string(),

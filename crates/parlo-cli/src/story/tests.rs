@@ -10,6 +10,7 @@ fn draft() -> Draft {
         series: None,
         comment: None,
         language: "pt".to_string(),
+        rules: Vec::new(),
         characters: vec![
             Character {
                 id: String::new(),
@@ -242,4 +243,34 @@ fn an_imported_cast_gets_a_character_and_a_voice_each() {
     // Portuguese has two voices here, so the second speaker reuses one but
     // still keeps a character of its own.
     assert_ne!(characters[0].voice, characters[1].voice);
+}
+
+#[test]
+fn a_pronunciation_rule_changes_only_what_the_engine_reads() {
+    let mut request = draft();
+    request.rules = vec![
+        Rule {
+            written: " SELECT ".to_string(),
+            spoken: "select".to_string(),
+        },
+        Rule {
+            written: "select".to_string(),
+            spoken: "sequel".to_string(),
+        },
+        Rule {
+            written: "idCivil".to_string(),
+            spoken: " ".to_string(),
+        },
+    ];
+    let mut story = normalize(request).unwrap();
+    assert_eq!(story.rules.len(), 1);
+    story.chapters[0].lines[0].text = "SELECT the row, selection.".to_string();
+    assert_eq!(
+        speakable(&story.rules, &story.chapters[0].lines[0].text),
+        "select the row, selection."
+    );
+    assert_eq!(
+        story.chapters[0].lines[0].text,
+        "SELECT the row, selection."
+    );
 }

@@ -107,7 +107,7 @@ pub fn render(
             };
             lines.push(serde_json::json!({
                 "id": line.id,
-                "text": line.text,
+                "text": speakable(&story.rules, &line.text),
                 "voice": voice,
                 "pace": line.pace,
             }));

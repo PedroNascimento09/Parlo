@@ -36,16 +36,30 @@ lists the voices the default engine offers, with the languages each one speaks.
 
 ## Decision
 
-The right column becomes a rail of three collapsible groups, in this order:
-details (title, author, series, year, language), cast (one voice per character)
-and paragraph (the existing settings and takes tabs). Groups open and close with
-the keyboard and remember their state in `localStorage`, like the density and
-motion choices.
+The right column becomes a rail of four collapsible groups, in this order:
+details (title, author, series, year, language), cast (one voice per character),
+pronunciation (the words this book says its own way) and paragraph (the existing
+settings and takes tabs). Groups open and close with the keyboard and remember
+their state in `localStorage`, like the density and motion choices.
+
+The cast group edits the book as it is read, not only which voice reads it: a
+name is typed in place, Add character appends one on the first installed voice
+no one else has, and Remove moves that person's lines to the Narrator before the
+cast is saved, because a line cannot outlive its speaker. The paragraph group
+names the speaker of the selected line from the same cast, so multi-cast work
+happens where the line is read rather than in a separate screen.
+
+Pronunciation is per book, not per machine: the app's saved pronunciations
+belong to the person, and a novel needs its own names and terms. A rule matches
+a whole word only, case-insensitively, through the same boundary code the app's
+pronunciations use, so `SELECT` never touches `selection`. The rules change the
+text sent to the engine alone; the line, the EPUB, the takes and the chapter
+titles keep what the author wrote.
 
 Every save sends the whole draft back, because the route replaces the story
 rather than patching it. One helper builds that draft from the story in memory,
-so a paragraph save, a chapter add, a details save and a cast save cannot drift
-apart.
+so a paragraph save, a chapter add, a details save, a rule save and a cast save
+cannot drift apart.
 
 ## What stays out
 
@@ -53,4 +67,8 @@ The reference's format, volume, substitutions and cover groups have nothing
 behind them in Parlo: the audiobook route renders one M4B, there is no preview
 volume for a story, and substitutions are a per-project feature. A group that
 saves nothing would be a promise with no code behind it, so those four are not
-drawn.
+drawn. The reference's payouts, analytics and resource screens belong to its
+marketplace, which Parlo does not have, so they are not drawn either.
+
+A character description and a preview line stay out too: the engine is chosen by
+voice, so a description nothing reads would be a box with no effect.

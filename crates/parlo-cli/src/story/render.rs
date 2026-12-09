@@ -18,7 +18,7 @@ pub fn render_line(id: &str, line_id: &str) -> Result<StoryRender, String> {
                 .map(|voice| voice.to_string())
                 .ok_or_else(|| format!("the line {line_id} has an unknown speaker"))?,
         };
-        (line.text.clone(), line.pace, voice)
+        (speakable(&story.rules, &line.text), line.pace, voice)
     };
     let folder = story_dir.join("line-render").join(line_id);
     if folder.is_dir() {
