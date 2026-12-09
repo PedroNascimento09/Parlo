@@ -303,6 +303,53 @@ fn the_catalogue_offers_only_the_designed_voices() {
 }
 
 #[test]
+fn a_non_commercial_engine_asks_for_its_licence_before_it_reads() {
+    let (port, stop) = start_server();
+    let gated = crate::registry::SYNTHESIS
+        .iter()
+        .find(|spec| !spec.commercial && !crate::licence::accepted(spec));
+    let Some(engine) = gated else {
+        stop.store(false, Ordering::SeqCst);
+        return;
+    };
+    let voice = engine
+        .voices
+        .first()
+        .copied()
+        .expect("a gated engine names a voice");
+    let request =
+        format!("{{\"input\":\"hello\",\"voice\":\"{voice}\",\"response_format\":\"wav\"}}");
+    let refused = send(port, "POST", "/v1/audio/speech", &request);
+    assert!(status(&refused).contains("403"), "{refused}");
+    let refused = body_json(&refused);
+    assert_eq!(refused["licence_required"], true);
+    assert_eq!(refused["engine"], engine.id);
+    assert_eq!(refused["name"], engine.name);
+    assert!(!refused["licence"].as_str().unwrap().is_empty());
+
+    let said = send(
+        port,
+        "POST",
+        "/voices/say",
+        &format!("{{\"text\":\"hello\",\"voice\":\"{voice}\"}}"),
+    );
+    assert!(status(&said).contains("403"), "{said}");
+    assert_eq!(body_json(&said)["licence_required"], true);
+
+    let accepted = send(
+        port,
+        "POST",
+        "/v1/audio/speech",
+        &format!("{{\"input\":\"hello\",\"voice\":\"{voice}\",\"response_format\":\"wav\",\"accept_noncommercial\":true}}"),
+    );
+    assert!(
+        !status(&accepted).contains("403"),
+        "the request accepted the terms: {accepted}"
+    );
+    stop.store(false, Ordering::SeqCst);
+}
+
+#[test]
 fn speech_settings_are_checked_before_a_voice_reads() {
     let (port, stop) = start_server();
     let voice = crate::registry::SYNTHESIS

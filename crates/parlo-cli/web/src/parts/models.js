@@ -236,20 +236,25 @@
       downloadingNotice(models);
     if (models.downloading) refreshed("models", 4000);
   }
-  function showLicenceDialog(title, licenceName, onAccept) {
+  function showLicenceDialog(title, licenceName, onAccept, onCancel, options) {
+    var wording = options || {};
     var prev = document.activeElement;
     var scrim = document.createElement("div");
     scrim.className = "dialog-scrim";
     scrim.innerHTML =
       '<div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="lic-dlg-title">' +
-      '<div class="panel-head"><h2 id="lic-dlg-title" style="font-size:var(--t-h2)">Before this download</h2><span class="chip-tag">' +
+      '<div class="panel-head"><h2 id="lic-dlg-title" style="font-size:var(--t-h2)">' +
+      esc(wording.heading || "Before this download") +
+      '</h2><span class="chip-tag">' +
       esc(licenceName) +
       "</span></div>" +
       '<p class="field-hint">' +
       esc(title) +
       " comes under " +
       esc(licenceName) +
-      ". Read the rules before you download. Parlo keeps a note that you agreed, with the time.</p>" +
+      ". " +
+      esc(wording.note || "Read the rules before you download.") +
+      " Parlo keeps a note that you agreed, with the time.</p>" +
       '<div class="licence-rules">' +
       '<div class="licence-rule"><div class="licence-rule-text"><strong>Commercial work</strong><span>Paid or professional work with the model or with the audio it creates.</span></div><span class="licence-rule-status licence-tag licence-no">' + icon("close", 13) + "Not allowed</span></div>" +
       '<div class="licence-rule"><div class="licence-rule-text"><strong>Sharing the model files</strong><span>Giving copies of the model to other people.</span></div><span class="licence-rule-status licence-tag licence-unknown">' + icon("alert", 13) + "Check the licence</span></div>" +
@@ -257,7 +262,9 @@
       "</div>" +
       '<label class="switch"><input type="checkbox" id="lic-dlg-box" /><span class="switch-track"></span>I have read these rules and I accept this licence.</label>' +
       '<div class="row-gap" style="justify-content:space-between"><button class="btn" id="lic-dlg-no">Not now</button>' +
-      '<button class="btn btn-primary" id="lic-dlg-yes" disabled>I agree, download it</button></div></div>';
+      '<button class="btn btn-primary" id="lic-dlg-yes" disabled>' +
+      esc(wording.button || "I agree, download it") +
+      "</button></div></div>";
     document.body.appendChild(scrim);
     var box = document.getElementById("lic-dlg-box");
     var yes = document.getElementById("lic-dlg-yes");
@@ -269,7 +276,10 @@
       scrim.remove();
       if (prev && document.contains(prev)) prev.focus();
     }
-    document.getElementById("lic-dlg-no").addEventListener("click", close);
+    document.getElementById("lic-dlg-no").addEventListener("click", function () {
+      close();
+      if (onCancel) onCancel();
+    });
     yes.addEventListener("click", function () {
       close();
       onAccept();

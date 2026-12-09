@@ -50,6 +50,10 @@ struct SpeechRequest {
     /// The client field for a voice built from words, which is design.
     #[serde(default)]
     instructions: Option<String>,
+    /// The caller read the terms of a non commercial engine and accepts them
+    /// for this request, so the reading is not refused.
+    #[serde(default)]
+    accept_noncommercial: Option<bool>,
 }
 
 fn spoken_language(request: &SpeechRequest) -> Option<&'static str> {

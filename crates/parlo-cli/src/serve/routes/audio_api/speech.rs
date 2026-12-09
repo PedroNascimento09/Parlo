@@ -137,6 +137,17 @@ pub(crate) fn speech(
             .map(|()| Flow::Serve);
         }
     }
+    if let Some(refusal) = crate::licence::reader(asked, None).and_then(|spec| {
+        crate::licence::demand(spec, request.accept_noncommercial.unwrap_or(false))
+    }) {
+        return respond(
+            stream,
+            "403 Forbidden",
+            "application/json",
+            refusal.to_string().as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
     if request.emotion.is_some() && !matches!(asked, Some(voice) if !is_client_voice(voice)) {
         return fail(
             stream,

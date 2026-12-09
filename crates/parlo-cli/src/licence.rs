@@ -38,6 +38,43 @@ pub fn notice(engine: &SynthSpec) -> Option<&'static str> {
     })
 }
 
+/// The engine that will read a request: a design id reads with the design
+/// engine, a known voice names its own engine, and anything else falls back to
+/// the engine this build reads with.
+pub fn reader(voice: Option<&str>, engine: Option<&str>) -> Option<&'static SynthSpec> {
+    if let Some(spec) = engine.map(str::trim).and_then(registry::engine) {
+        return Some(spec);
+    }
+    if let Some(voice) = voice.map(str::trim).filter(|voice| !voice.is_empty()) {
+        if crate::design::by_id(voice).is_some() {
+            return crate::voice::design_engine();
+        }
+        if let Some(spec) = crate::voice::engine_for(voice) {
+            return Some(spec);
+        }
+    }
+    crate::voice::default_engine()
+}
+
+/// The refusal a request gets when the engine that will read is non commercial
+/// and the request did not say it accepts those terms. It carries the same
+/// fields as the download gate, so one dialog serves both.
+pub fn demand(engine: &SynthSpec, accept: bool) -> Option<serde_json::Value> {
+    if accept || accepted(engine) {
+        return None;
+    }
+    Some(serde_json::json!({
+        "error": format!(
+            "{} is non commercial; accept its licence before it reads",
+            engine.name
+        ),
+        "licence_required": true,
+        "engine": engine.id,
+        "name": engine.name,
+        "licence": licence_text(engine),
+    }))
+}
+
 pub fn accepted_in(config: &Config, engine: &SynthSpec) -> bool {
     if engine.commercial {
         return true;
@@ -257,6 +294,50 @@ mod tests {
             },
         );
         assert!(!accepted_in(&config, engine("xtts")));
+    }
+
+    #[test]
+    fn a_non_commercial_reader_is_refused_until_the_request_accepts_it() {
+        let omnivoice = engine("omnivoice");
+        let refused = demand(omnivoice, false).expect("nothing was accepted yet");
+        assert_eq!(refused["licence_required"], true);
+        assert_eq!(refused["engine"], "omnivoice");
+        assert_eq!(refused["name"], omnivoice.name);
+        assert!(refused["licence"]
+            .as_str()
+            .unwrap()
+            .contains("CC-BY-NC-4.0"));
+        assert!(demand(omnivoice, true).is_none(), "the request accepted it");
+        assert!(
+            demand(engine("kokoro"), false).is_none(),
+            "a commercial reader asks nothing"
+        );
+    }
+
+    #[test]
+    fn the_reader_of_a_request_is_the_engine_that_will_read() {
+        let designed = crate::design::all()
+            .first()
+            .expect("the gallery lists a voice")
+            .id
+            .clone();
+        assert_eq!(
+            reader(Some(&designed), None).map(|spec| spec.id),
+            crate::voice::design_engine().map(|spec| spec.id),
+            "a designed voice reads with the designing engine"
+        );
+        assert_eq!(
+            reader(Some("voice-kokoro-en"), None).map(|spec| spec.id),
+            Some("kokoro")
+        );
+        assert_eq!(
+            reader(None, Some("omnivoice")).map(|spec| spec.id),
+            Some("omnivoice")
+        );
+        assert_eq!(
+            reader(None, None).map(|spec| spec.id),
+            crate::voice::default_engine().map(|spec| spec.id)
+        );
     }
 
     #[test]

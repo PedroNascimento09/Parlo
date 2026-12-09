@@ -244,6 +244,15 @@ pub(crate) fn speech(
         Ok(settings) => settings,
         Err(error) => return refuse(stream, "400 Bad Request", error.param, &error.message),
     };
+    let accepted = request
+        .get("accept_noncommercial")
+        .and_then(|value| value.as_bool())
+        .unwrap_or(false);
+    if let Some(refusal) = crate::licence::reader(Some(&voice_id), None)
+        .and_then(|spec| crate::licence::demand(spec, accepted))
+    {
+        return respond_json(stream, "403 Forbidden", &refusal.to_string()).map(|()| Flow::Serve);
+    }
     if ask.path.ends_with("/stream") {
         return streamed(stream, session, &voice_id, &text, speed, emotion, &format);
     }

@@ -91,13 +91,78 @@
     return value;
   }
 
-  async function apiBlob(path, options) {
-    var settings = options || {};
-    if (typeof voiceWarm === "function" && (path.indexOf("/v1/audio/speech") === 0 || path.indexOf("/v1/text-to-") === 0)) await voiceWarm();
+  function licenceGiven(engine) {
+    try {
+      return localStorage.getItem("parlo.licence." + (engine || "engine")) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function licenceGive(engine) {
+    try {
+      localStorage.setItem("parlo.licence." + (engine || "engine"), "1");
+    } catch (error) {
+      void error;
+    }
+  }
+
+  function licenceConsent(failure) {
+    if (licenceGiven(failure.engine)) return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      showLicenceDialog(
+        failure.name || failure.engine || "This voice",
+        shortLicence(failure.licence),
+        function () {
+          licenceGive(failure.engine);
+          resolve(true);
+        },
+        function () {
+          resolve(false);
+        },
+        {
+          heading: "Before this voice reads",
+          note: "Read the rules before it reads for you.",
+          button: "I agree, let it read"
+        }
+      );
+    });
+  }
+
+  function acceptedSettings(settings) {
+    var parsed;
+    try {
+      parsed = JSON.parse(settings.body);
+    } catch (error) {
+      return settings;
+    }
+    if (!parsed || typeof parsed !== "object") return settings;
+    parsed.accept_noncommercial = true;
+    var next = {};
+    Object.keys(settings).forEach(function (key) {
+      next[key] = settings[key];
+    });
+    next.body = JSON.stringify(parsed);
+    return next;
+  }
+
+  async function blobOnce(path, settings) {
     var headers = { "x-parlo-token": token };
     if (typeof settings.body === "string") headers["content-type"] = "application/json";
     var response = await fetch(path, { method: settings.method || "GET", headers: headers, body: settings.body });
     if (!response.ok) throw await failureOf(response, "That sound could not be made.");
     return response.blob();
+  }
+
+  async function apiBlob(path, options) {
+    var settings = options || {};
+    if (typeof voiceWarm === "function" && (path.indexOf("/v1/audio/speech") === 0 || path.indexOf("/v1/text-to-") === 0)) await voiceWarm();
+    try {
+      return await blobOnce(path, settings);
+    } catch (failure) {
+      if (failure.status !== 403 || !failure.licence) throw failure;
+      if (!(await licenceConsent(failure))) throw failure;
+      return blobOnce(path, acceptedSettings(settings));
+    }
   }
 
