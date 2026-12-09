@@ -34,6 +34,10 @@ pub fn clean_more(text: &str, language: &str, punctuation: &str, fillers: &[Stri
             out = closed;
         }
     }
+    if let Some(listed) = auto_list(&out, language) {
+        changes.push(Change::new("list", &out, &listed));
+        out = listed;
+    }
     let (commanded, mut extra) = apply_commands(&out, language);
     changes.append(&mut extra);
     out = commanded;

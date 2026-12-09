@@ -4,6 +4,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+- A sentence that starts with first, then second, becomes a numbered list
+  without a command.
+
 - Dictation understands four spoken commands: new line, new paragraph,
   scratch that and make it a list. The command words leave the text.
 

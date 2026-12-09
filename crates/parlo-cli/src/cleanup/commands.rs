@@ -33,6 +33,68 @@ const LIST: [&str; 6] = [
     "fai una lista",
 ];
 
+const ORDINALS_EN: [&str; 5] = ["first", "second", "third", "fourth", "fifth"];
+const ORDINALS_PT: [&str; 5] = ["primeiro", "segundo", "terceiro", "quarto", "quinto"];
+
+pub(crate) fn auto_list(text: &str, language: &str) -> Option<String> {
+    let base = language.split(['-', '_']).next().unwrap_or("");
+    let markers: &[&str] = match base {
+        "pt" => &ORDINALS_PT,
+        "en" => &ORDINALS_EN,
+        _ => return None,
+    };
+    let trimmed = text.trim();
+    let ranges = words(trimmed);
+    let mut starts: Vec<(usize, usize)> = Vec::new();
+    for (start, end) in ranges {
+        if starts.len() >= markers.len() {
+            break;
+        }
+        if trimmed[start..end].to_lowercase() != markers[starts.len()] {
+            continue;
+        }
+        let after = trimmed[end..].trim_start();
+        if !after.starts_with(',') {
+            continue;
+        }
+        starts.push((start, trimmed.len() - after.len() + 1));
+    }
+    if starts.len() < 2 || starts[0].0 != 0 {
+        return None;
+    }
+    let items: Vec<String> = starts
+        .iter()
+        .enumerate()
+        .map(|(index, (_, from))| {
+            let to = starts
+                .get(index + 1)
+                .map(|next| next.0)
+                .unwrap_or(trimmed.len());
+            trimmed[*from..to]
+                .trim()
+                .trim_end_matches([',', '.', ';'])
+                .trim()
+                .to_string()
+        })
+        .filter(|item| !item.is_empty())
+        .map(|item| upper_first(&item))
+        .collect();
+    if items.len() < 2 {
+        return None;
+    }
+    Some(
+        items
+            .iter()
+            .enumerate()
+            .map(|(index, item)| format!("{}. {item}", index + 1))
+            .collect::<Vec<String>>()
+            .join(
+                "
+",
+            ),
+    )
+}
+
 #[derive(Clone, Copy)]
 enum Command {
     Newline,
@@ -98,9 +160,7 @@ fn tail_words(text: &str, count: usize) -> Option<(usize, String)> {
 }
 
 fn drop_last_sentence(text: &str) -> String {
-    let trimmed = text
-        .trim_end()
-        .trim_end_matches(|character: char| matches!(character, '.' | '!' | '?'));
+    let trimmed = text.trim_end().trim_end_matches(['.', '!', '?']);
     let cut = trimmed
         .char_indices()
         .rev()
@@ -121,7 +181,7 @@ fn as_list(text: &str) -> String {
                 .unwrap_or(item)
                 .trim()
         })
-        .map(|item| item.trim_end_matches(|character: char| matches!(character, '.' | '!' | '?')))
+        .map(|item| item.trim_end_matches(['.', '!', '?']))
         .filter(|item| !item.is_empty())
         .map(upper_first)
         .collect();
@@ -177,7 +237,10 @@ mod tests {
 
     #[test]
     fn a_list_command_needs_two_items() {
-        assert_eq!(apply_commands("buy milk. make it a list", "en").0, "buy milk.");
+        assert_eq!(
+            apply_commands("buy milk. make it a list", "en").0,
+            "buy milk."
+        );
     }
 
     #[test]
@@ -193,6 +256,27 @@ mod tests {
         let (text, changes) = apply_commands("Hello world.", "en");
         assert_eq!(text, "Hello world.");
         assert!(changes.is_empty());
+    }
+
+    #[test]
+    fn a_spoken_enumeration_becomes_a_numbered_list() {
+        assert_eq!(
+            auto_list("first, buy milk, second, eggs", "en").unwrap(),
+            "1. Buy milk
+2. Eggs"
+        );
+        assert_eq!(
+            auto_list("primeiro, comprar leite, segundo, ovos", "pt").unwrap(),
+            "1. Comprar leite
+2. Ovos"
+        );
+    }
+
+    #[test]
+    fn an_ordinal_that_is_not_a_list_stays_a_sentence() {
+        assert!(auto_list("the second time was better", "en").is_none());
+        assert!(auto_list("first, buy milk", "en").is_none());
+        assert!(auto_list("first, buy milk, second, eggs", "fr").is_none());
     }
 
     #[test]
