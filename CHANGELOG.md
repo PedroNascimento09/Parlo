@@ -4,8 +4,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
-- The app icon is a clean P on a dark tile, in place of the bar mark, and it
-  is the same at every size from the taskbar to the installer.
+- The app icon is a P drawn in two strokes, a dark stem and a green bowl, on a
+  warm paper tile. It is the same at every size from the taskbar to the
+  installer.
 
 - Settings pages drop the duplicate back link, use plain names in the sidebar,
   and keep the dictation switches with the card they belong to.
