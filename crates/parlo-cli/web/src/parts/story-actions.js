@@ -62,7 +62,7 @@
         number += 1;
       }
       withNew.characters.push({ id: "c" + number, name: "Character " + number, engine: voice.engine, voice: voice.id });
-      state.storyCurrent = withNew;
+      state.storyPending = withNew;
       pageStory(currentRoute());
       return;
     }
@@ -84,21 +84,21 @@
         });
       });
       without.characters = rest;
-      state.storyCurrent = without;
+      state.storyPending = without;
       pageStory(currentRoute());
       return;
     }
     if (act === "story-rule-add" && state.storyCurrent) {
       var withRule = readRules(state.storyCurrent);
       withRule.rules = (withRule.rules || []).concat([{ written: "", spoken: "" }]);
-      state.storyCurrent = withRule;
+      state.storyPending = withRule;
       pageStory(currentRoute());
       return;
     }
     if (act === "story-rule-drop" && state.storyCurrent) {
       var fewer = readRules(state.storyCurrent);
       fewer.rules.splice(Number(node.dataset.rule), 1);
-      state.storyCurrent = fewer;
+      state.storyPending = fewer;
       pageStory(currentRoute());
       return;
     }

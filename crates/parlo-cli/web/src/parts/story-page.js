@@ -75,6 +75,7 @@
       method: "PUT",
       body: JSON.stringify(storyDraft(story))
     });
+    state.storyPending = null;
     state.storyCurrent = saved;
     return saved;
   }
@@ -109,7 +110,7 @@
         return { voices: [] };
       })
     ]);
-    var story = answers[0];
+    var story = state.storyPending && state.storyPending.id === id ? state.storyPending : answers[0];
     if (!story) return pageError(new Error("That book is not here."));
     var castVoices = answers[1].voices || [];
     state.storyCurrent = story;
@@ -171,7 +172,7 @@
               );
             })
             .join("")
-        : '<p class="field-hint">A word the voice says wrong goes here. A rule covers the whole word only, so it never touches a longer one.</p>') +
+        : '<p class="field-hint">A word the voice says wrong goes here. A rule covers the whole word only, and it reaches the next read of a line.</p>') +
       '<div class="row-gap"><button class="btn btn-sm" data-act="story-rule-add">' + icon("plus", 14) + " Add rule</button>" +
       (rules.length ? '<button class="btn btn-sm btn-primary" data-act="story-rules-save">Save rules</button>' : "") +
       "</div>";
