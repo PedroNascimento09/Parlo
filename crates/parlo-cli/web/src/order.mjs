@@ -50,6 +50,7 @@ export const jsParts = [
   "design",
   "workbench",
   "welcome",
+  "welcome-modes",
   "licences",
   "updates",
   "shortcuts",

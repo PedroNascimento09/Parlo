@@ -8,8 +8,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - Setup is six pages with a progress bar that fills as you go. One page asks
   before it reads the memory, the threads and the free disk, then recommends a
-  mode for that computer, shows every mode beside it, and lists the models the
-  chosen mode installs, each with a link to change it.
+  mode for that computer. A bar slides between the five modes and the page shows
+  the models the chosen mode installs; Change opens the models for that job
+  inside the setup, so the app cannot be reached by accident.
 - Voice portraits are ten layered shapes, each voice its own, with a soft light
   and a rim, and the flag beside each voice now covers Portuguese, Brazilian,
   German, Spanish, French, Polish, Ukrainian and the rest of the languages in the

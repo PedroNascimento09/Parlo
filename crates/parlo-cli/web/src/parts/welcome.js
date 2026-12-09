@@ -62,41 +62,12 @@
           esc(MODEL_PURPOSE[kind] || "Model") +
           " · " +
           (unit.bytes ? fmtBytes(unit.bytes) : "size known when it lands") +
-          '</span></div><a class="btn btn-sm" href="#/models/' +
+          '</span></div><button class="btn btn-sm" data-act="welcome-model" data-kind="' +
           kind +
-          '">Change</a></div>'
+          '">Change</button></div>'
         );
       })
       .join("");
-  }
-
-  function welcomeModeCards(packs, shown, recommended) {
-    return (
-      '<div class="mode-grid">' +
-      packs
-        .map(function (pack) {
-          var missing = (pack.missing || []).length;
-          var size = pack.bytes ? fmtBytes(pack.bytes) : "";
-          var foot = pack.complete ? "Installed" : missing + (missing === 1 ? " model to download" : " models to download") + (size ? " · " + size : "");
-          return (
-            '<button class="mode-card" type="button" data-act="welcome-mode" data-id="' +
-            esc(pack.id) +
-            '" aria-pressed="' +
-            String(pack.id === shown) +
-            '"><strong>' +
-            esc(pack.name || MODE_NAMES[pack.id] || pack.id) +
-            "</strong>" +
-            (pack.id === recommended ? '<span class="chip-tag">Recommended</span>' : "") +
-            "<span>" +
-            esc(pack.purpose || "") +
-            '</span><span class="mode-size">' +
-            esc(foot) +
-            "</span></button>"
-          );
-        })
-        .join("") +
-      "</div>"
-    );
   }
 
   function welcomeProgress(stage) {
@@ -114,8 +85,8 @@
     );
   }
 
-  async function pageWelcome() {
-    page.innerHTML = header("Welcome", "A voice on your computer, not in a cloud.") + skeleton(3);
+  async function pageWelcome(quiet) {
+    if (!quiet) page.innerHTML = header("Welcome", "A voice on your computer, not in a cloud.") + skeleton(3);
     var answers = await Promise.all([
       api("/onboarding").catch(function () {
         return null;
@@ -134,6 +105,7 @@
     ((models && models.models) || []).forEach(function (unit) {
       byId[unit.id] = unit;
     });
+    state.welcomeById = byId;
     var stage = welcomeStage();
     var hardware = state.welcomeHardware || null;
     var recommendation = welcomeRecommend(hardware);
@@ -192,24 +164,17 @@
         welcomeFoot(stage, "Next", { disabled: !hardware });
     } else if (stage === 5) {
       var missing = (shown.missing || []).length;
-      body =
-        '<div class="welcome-hero"><h2>Pick what runs here.</h2><p class="welcome-lead">A mode picks one model for each job. The recommended one is marked, and you can switch any time in Models.</p>' +
-        '<p class="field-hint" style="margin-top:var(--s-2)">' +
-        esc(recommendation.reason) +
-        "</p>" +
-        welcomeModeCards(packs, shown.id, recommendation.id) +
-        '<section class="panel" style="gap:var(--s-2);margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">' +
-        esc(shown.name || "This mode") +
-        '</span><span class="counter">' +
-        (shown.complete ? "Everything is here" : missing + " to download") +
-        "</span></div>" +
-        '<p class="field-hint">' +
-        esc(shown.purpose || "") +
-        " Change one model and the rest of the mode stays.</p>" +
-        '<div class="mode-picks">' +
-        welcomeModelRows(shown, byId) +
-        "</div></section></div>" +
-        welcomeFoot(stage, missing ? "Install " + esc(shown.name) + " · " + fmtBytes(shown.bytes || 0) : "Next");
+      body = state.welcomeModelKind
+        ? welcomePickModel(state.welcomeModelKind, (models && models.models) || [], shown)
+        : '<div class="welcome-hero"><h2>Pick what runs here.</h2>' +
+          '<p class="welcome-lead">A mode picks one model for each job. Move the bar to compare them, then change the models you want.</p>' +
+          '<p class="field-hint">' +
+          esc(recommendation.reason) +
+          "</p>" +
+          welcomeModeBar(packs, shown.id) +
+          welcomeModePanel(shown, byId) +
+          "</div>" +
+          welcomeFoot(stage, missing ? "Install " + esc(shown.name) + " · " + fmtBytes(shown.bytes || 0) : "Next");
     } else {
       var ready = Boolean(shown.complete);
       var left = (shown.missing || []).length;
@@ -312,9 +277,11 @@
     if (act === "welcome-check") {
       welcomeCheck();
     } else if (act === "welcome-back") {
+      state.welcomeModelKind = null;
       writeWelcomeStage(welcomeStage() - 1);
       pageWelcome();
     } else if (act === "welcome-next") {
+      state.welcomeModelKind = null;
       var stage = welcomeStage();
       if (stage === 5) {
         var packs = (state.welcomePacks || []).filter(function (pack) {
@@ -331,5 +298,15 @@
     } else if (act === "welcome-mode") {
       state.welcomePick = node.dataset.id;
       pageWelcome();
+    } else if (act === "welcome-model") {
+      state.welcomeModelKind = node.dataset.kind;
+      pageWelcome();
+    } else if (act === "welcome-model-back") {
+      state.welcomeModelKind = null;
+      pageWelcome();
+    } else if (act === "welcome-model-use") {
+      welcomeModelUse(node.dataset.id);
+    } else if (act === "welcome-model-install") {
+      welcomeModelInstall(node.dataset.id);
     }
   });
