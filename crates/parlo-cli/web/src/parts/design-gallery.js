@@ -1,8 +1,12 @@
   var DESIGN_PREVIEW = "The valley had been quiet for a hundred years, and tonight, for the first time, something stirred beneath the old stone bridge.";
-  var DESIGN_PAGE_SIZE = 70;
+  var DESIGN_PAGE_SIZE = 30;
 
+  var COUNTRY_NAMES = { US: "United States", GB: "United Kingdom", AU: "Australia", CA: "Canada", CN: "China", IN: "India", JP: "Japan", KR: "South Korea", PT: "Portugal", RU: "Russia", UN: "Other" };
+  var LANGUAGE_NAMES = { en: "English", zh: "Chinese", hi: "Hindi", ja: "Japanese", ko: "Korean", pt: "Portuguese", ru: "Russian" };
   function designSelects(picked, choices) {
     var groups = [
+      { key: "country", label: "Country", values: choices.countries, name: function (value) { return COUNTRY_NAMES[value] || value; } },
+      { key: "language", label: "Language", values: choices.languages, name: function (value) { return LANGUAGE_NAMES[value] || value; } },
       { key: "gender", label: "Voice", values: choices.genders, name: capitalise },
       { key: "age", label: "Age", values: choices.ages, name: capitalise },
       { key: "pitch", label: "Pitch", values: choices.pitches, name: pitchLabel },
@@ -46,11 +50,7 @@
           );
         })
         .join("") +
-      '<button class="chip" data-act="design-whisper" aria-pressed="' +
-      String(Boolean(picked.whisper)) +
-      '">' +
-      icon("waves", 13) +
-      " Whisper</button></div>"
+      "</div>"
     );
   }
 

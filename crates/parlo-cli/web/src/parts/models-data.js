@@ -223,10 +223,13 @@
       if (sheet) sheet.innerHTML = '<p class="field-hint">The modes could not be read. ' + esc(error.message) + "</p>";
     }
   }
-  function installMode(id) {
+  function installMode(id, skip) {
     var name = MODE_NAMES[id] || id;
     closePopovers();
-    api("/models/packs/" + encodeURIComponent(id), { method: "POST", body: "{}" })
+    api("/models/packs/" + encodeURIComponent(id), {
+      method: "POST",
+      body: JSON.stringify({ skip: skip || [] })
+    })
       .then(function () {
         rememberMode(id);
         renderRail();
@@ -245,7 +248,7 @@
                 body: JSON.stringify({ id: error.engine || "omnivoice", accept: true }),
               })
                 .then(function () {
-                  installMode(id);
+                  installMode(id, skip);
                 })
                 .catch(function (failure) {
                   toast(failure.message, "warn");

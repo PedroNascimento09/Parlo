@@ -7,27 +7,43 @@
     score: "Writing"
   };
   var MODEL_KINDS = ["recogniser", "voice", "translation", "speaker", "stream", "score"];
-  var MODES = ["rapido", "equilibrado", "qualidade", "maximo"];
-  var MODE_NAMES = { rapido: "Light", equilibrado: "Balanced", qualidade: "Rich", maximo: "Complete" };
-  function modelCard(unit) {
-    return (
-      '<article class="model-card"><div class="model-card-head"><span class="model-ico">' + icon(KIND_ICON[unit.kind], 18) +
-      '</span><div class="model-card-title"><h3>' + esc(unit.name || unit.id) +
-      "</h3><p>" + esc(unit.source || engineLabel(unit)) + "</p></div>" +
-      (unit.installed ? '<span class="chip-tag">On disk</span>' : "") +
-      recommendedTag(unit) +
-      '</div><p class="model-card-meta"><span>' +
-      (unit.bytes ? fmtBytes(unit.bytes) : "Size known when it lands") +
-      "</span>" + licenceTag(unit.licence) +
-      '</p><div class="model-card-foot">' + modelActionHtml(unit) + "</div></article>"
-    );
-  }
+  var MODES = ["rapido", "equilibrado", "qualidade", "maximo", "estudio"];
+  var MODE_NAMES = { rapido: "Light", equilibrado: "Balanced", qualidade: "Rich", maximo: "Complete", estudio: "Studio" };
   var MODE_NOTE = {
-    rapido: "Two files: the fastest dictation and one voice that covers every language.",
-    equilibrado: "The best dictation, a spare reader and the same one voice.",
-    qualidade: "Every language with one translator, a larger reader and one voice.",
-    maximo: "The best of each job and who spoke. Six files, one of them a voice."
+    rapido: "Whisper tiny and one Piper voice for the language you write in.",
+    equilibrado: "Parakeet dictation, one Piper voice, and translation into English.",
+    qualidade: "One voice for 600+ languages and one translator for every pair.",
+    maximo: "Rich, plus who spoke in a meeting.",
+    estudio: "Whisper large v3 turbo and NLLB translation beside the same voice."
   };
+  function modeSkips(packId) {
+    return (state.modeSkips && state.modeSkips[packId]) || [];
+  }
+  function dropFromMode(packId, id) {
+    var unit = modelUnit(id);
+    if (unit && unit.installed) return askRemoveModel(id);
+    var skip = modeSkips(packId);
+    var kept = skip.indexOf(id) === -1 ? skip : skip.filter(function (left) { return left !== id; });
+    state.modeSkips = state.modeSkips || {};
+    state.modeSkips[packId] = kept.length === skip.length ? skip.concat(id) : kept;
+    pageModelsV2(currentRoute());
+  }
+  function modeDropButton(pack, row, skipped) {
+    var label = (skipped ? "Keep " : "Leave out ") + (row.name || row.id);
+    return '<button class="btn btn-sm btn-trash" data-act="mode-drop" data-pack="' + esc(pack.id) + '" data-id="' + esc(row.id) +
+      '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + icon("trash", 15) + "</button>";
+  }
+  function modePickRow(pack, row) {
+    var kind = MODEL_PURPOSE[row.kind] ? row.kind : "recogniser";
+    var skipped = modeSkips(pack.id).indexOf(row.id) !== -1;
+    var job = MODEL_PURPOSE[kind];
+    return '<div class="model-row" data-skipped="' + String(skipped) + '"><span class="model-ico">' + icon(KIND_ICON[kind], 17) +
+      '</span><div class="model-row-text"><p><strong>' + esc(row.name || row.id) + "</strong>" + (row.installed ? '<span class="chip-tag">On disk</span>' : "") +
+      licenceTag(row.licence) + "</p><span>" + esc(job) + "</span><span>" + (row.bytes ? fmtBytes(row.bytes) : "Size known when it lands") +
+      " · " + esc(shortLicence(row.licence)) + "</span></div>" +
+      '<div class="model-row-actions"><button class="btn btn-sm" data-act="mode-swap" data-kind="' + kind + '" aria-label="Choose another model for ' + esc(job) +
+      '" title="Choose another model">' + icon("swap", 15) + "</button>" + modeDropButton(pack, row, skipped) + "</div></div>";
+  }
   function modeBarHtml(packs, selected) {
     var index = 0;
     packs.forEach(function (pack, at) {
@@ -51,26 +67,22 @@
   }
   function modePanelHtml(pack, byId) {
     var name = pack.name || MODE_NAMES[pack.id] || pack.id;
-    var rows = (pack.models || [])
-      .map(function (entry) {
-        var id = typeof entry === "string" ? entry : entry.id;
-        return byId[id] || (typeof entry === "string" ? null : entry);
-      })
-      .filter(Boolean);
-    var missing = (pack.missing || []).length;
-    return (
-      '<div class="mode-panel"><div class="mode-panel-head"><div><h2>' + esc(pack.name || MODE_NAMES[pack.id] || pack.id) +
+    var skip = modeSkips(pack.id);
+    var rows = (pack.models || []).map(function (entry) {
+      var id = typeof entry === "string" ? entry : entry.id;
+      return byId[id] || (typeof entry === "string" ? null : entry);
+    }).filter(Boolean);
+    var need = rows.filter(function (row) { return skip.indexOf(row.id) === -1 && !row.installed; });
+    var bytes = need.reduce(function (total, row) { return total + (row.bytes || 0); }, 0);
+    return '<div class="mode-panel"><div class="mode-panel-head"><div><h2>' + esc(name) +
       '</h2><p class="field-hint">' + esc(MODE_NOTE[pack.id] || pack.purpose || "") + "</p></div>" +
-      '<button class="btn btn-primary" data-act="mode-choose" data-id="' + esc(pack.id) + '"' + (missing ? "" : " disabled") + ">" +
-      (missing ? "Install " + missing + " · " + fmtBytes(pack.bytes || 0) : "Everything is here") + "</button></div>" +
-      '<div class="model-grid">' + rows.map(modelCard).join("") + "</div>" +
-      '<div class="mode-more"><p class="field-hint">Parlo recommends only these models in ' + esc(name) + ". For the other jobs, open a type below and add its models one by one, with their licences shown.</p>" +
-      '<div class="row-gap">' +
+      '<button class="btn btn-primary" data-act="mode-choose" data-id="' + esc(pack.id) + '"' + (need.length ? "" : " disabled") + ">" +
+      (need.length ? "Install " + need.length + " · " + fmtBytes(bytes) : "Everything is here") + "</button></div>" +
+      '<div class="mode-picks">' + rows.map(function (row) { return modePickRow(pack, row); }).join("") + "</div>" +
+      '<div class="mode-more"><p class="field-hint">One model for each job. The bin leaves a model out or removes it, and the swap button opens that job in the library so you can choose another one.</p><div class="row-gap">' +
       MODEL_KINDS.map(function (kind) {
         return '<a class="chip" href="#/models/' + kind + '">' + icon(KIND_ICON[kind], 13) + " " + esc(MODEL_PURPOSE[kind]) + "</a>";
-      }).join("") +
-      "</div></div></div>"
-    );
+      }).join("") + "</div></div></div>";
   }
   function kindUnits(units, kind) {
     return units.filter(function (unit) {
@@ -378,7 +390,11 @@
     } else if (node.dataset.act === "mode-select") {
       state.modeView = node.dataset.id;
       pageModelsV2(currentRoute());
+    } else if (node.dataset.act === "mode-swap") {
+      location.hash = "#/models/" + node.dataset.kind;
+    } else if (node.dataset.act === "mode-drop") {
+      dropFromMode(node.dataset.pack, node.dataset.id);
     } else if (node.dataset.act === "mode-choose") {
-      installMode(node.dataset.id);
+      installMode(node.dataset.id, modeSkips(node.dataset.id));
     }
   });

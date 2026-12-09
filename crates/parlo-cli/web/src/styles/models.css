@@ -136,6 +136,9 @@
   display: none;
 }
 
+.mode-picks { display: grid; gap: 6px; }
+.mode-picks .model-row[data-skipped="true"] { opacity: 0.45; }
+
 .model-row-text {
   display: grid;
   gap: 2px;

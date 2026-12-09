@@ -27,13 +27,16 @@
   }
 
   function voiceChoices(list) {
-    var choices = { genders: [], ages: [], pitches: [], accents: [], dialects: [] };
+    var choices = { genders: [], ages: [], pitches: [], accents: [], dialects: [], countries: [], languages: [] };
     list.forEach(function (voice) {
       if (voice.gender && choices.genders.indexOf(voice.gender) === -1) choices.genders.push(voice.gender);
       if (voice.age && choices.ages.indexOf(voice.age) === -1) choices.ages.push(voice.age);
       if (voice.pitch && choices.pitches.indexOf(voice.pitch) === -1) choices.pitches.push(voice.pitch);
       if (voice.accent && choices.accents.indexOf(voice.accent) === -1) choices.accents.push(voice.accent);
       if (voice.dialect && choices.dialects.indexOf(voice.dialect) === -1) choices.dialects.push(voice.dialect);
+      var country = voiceCountry(voice);
+      if (country && choices.countries.indexOf(country) === -1) choices.countries.push(country);
+      if (voice.language && choices.languages.indexOf(voice.language) === -1) choices.languages.push(voice.language);
     });
     Object.keys(choices).forEach(function (key) {
       choices[key].sort();
@@ -41,6 +44,17 @@
     return choices;
   }
 
+  function voiceCountry(voice) {
+    if (voice.dialect) return "CN";
+    var map = {
+      american: "US", australian: "AU", british: "GB", canadian: "CA",
+      chinese: "CN", indian: "IN", japanese: "JP", korean: "KR",
+      portuguese: "PT", russian: "RU",
+    };
+    var key = String(voice.accent || "").replace(" accent", "").toLowerCase();
+    if (map[key]) return map[key];
+    return voice.language === "zh" ? "CN" : "UN";
+  }
   function pickedDesigns() {
     return {
       gender: state.designGender || "",
@@ -48,7 +62,8 @@
       pitch: state.designPitch || "",
       accent: state.designAccent || "",
       dialect: state.designDialect || "",
-      whisper: Boolean(state.designWhisper),
+      country: state.designCountry || "",
+      language: state.designLanguage || "",
     };
   }
 
@@ -60,7 +75,8 @@
       if (picked.pitch && voice.pitch !== picked.pitch) return false;
       if (picked.accent && voice.accent !== picked.accent) return false;
       if (picked.dialect && voice.dialect !== picked.dialect) return false;
-      if (picked.whisper && !voice.whisper) return false;
+      if (picked.country && voiceCountry(voice) !== picked.country) return false;
+      if (picked.language && voice.language !== picked.language) return false;
       if (!query) return true;
       return (voice.name + " " + (voice.tags || "")).toLowerCase().indexOf(query) !== -1;
     });
@@ -68,6 +84,9 @@
       var aFav = favourites.indexOf(a.id) === -1 ? 1 : 0;
       var bFav = favourites.indexOf(b.id) === -1 ? 1 : 0;
       if (aFav !== bFav) return aFav - bFav;
+      var aUS = (a.accent === "american") ? 0 : 1;
+      var bUS = (b.accent === "american") ? 0 : 1;
+      if (aUS !== bUS) return aUS - bUS;
       function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
       var ha = hash(String(a.id || ""));
       var hb = hash(String(b.id || ""));
