@@ -11,11 +11,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   mode for that computer. A bar slides between the five modes and the page shows
   the models the chosen mode installs; Change opens the models for that job
   inside the setup, so the app cannot be reached by accident.
-- Every voice is a small character of its own: nine bodies, six gazes, six
-  mouths and thirteen hats drawn from its name, in one of twelve colours. The
-  flag beside each voice covers forty-six countries. Every card keeps a quiet
-  surface, and the round play button in one colour is the first thing the eye
-  finds on it.
+- Every voice has its own soft pebble: an eight-shape body, a quiet face and one
+  of eight muted clay colours, lit from above with a shadow below. The flag
+  beside each voice covers forty-six countries. Every card keeps a plain
+  surface, and the round white play button is the first thing the eye finds.
 - The Read page picks its voice in a window of its own: a language list and
   chips for voice, age and accent on the left, a search field and the installed
   voices on the right, with a preview button on every row. Each row shows the

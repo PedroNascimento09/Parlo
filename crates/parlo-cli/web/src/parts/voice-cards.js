@@ -185,8 +185,8 @@
       esc(voice.name) +
       '" title="Hear ' +
       esc(voice.name) +
-      '" style="margin-inline-start:auto;flex:none;inline-size:44px;block-size:44px;border:0;background:var(--accent);color:var(--on-accent);box-shadow:0 12px 24px -12px rgba(0,0,0,.75)">' +
-      icon("play", 17) +
+      '" style="margin-inline-start:auto;flex:none;inline-size:38px;block-size:38px;border:1px solid rgba(0,0,0,.12);background:#f4f2ec;color:#20241e">' +
+      icon("play", 15) +
       "</button></div>" +
       voiceTags(voice) +
       '<div class="voice-actions" style="justify-content:space-between">' +

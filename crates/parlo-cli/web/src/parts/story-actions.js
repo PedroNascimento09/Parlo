@@ -30,21 +30,87 @@
       return;
     }
     if (act === "story-cast-save" && state.storyCurrent) {
-      var current = state.storyCurrent;
-      var picked = page.querySelectorAll(".cast-voice");
-      Array.prototype.forEach.call(picked, function (select) {
-        var character = (current.characters || []).filter(function (item) {
-          return item.id === select.dataset.char;
-        })[0];
-        if (!character) return;
-        var parts = select.value.split("|");
-        character.engine = parts[0];
-        character.voice = parts.slice(1).join("|");
+      node.disabled = true;
+      try {
+        await saveStory(readCast(state.storyCurrent));
+        toast("Cast saved.");
+        pageStory(currentRoute());
+      } catch (error) {
+        node.disabled = false;
+        failed(error);
+      }
+      return;
+    }
+    if (act === "story-cast-add" && state.storyCurrent) {
+      var withNew = readCast(state.storyCurrent);
+      var voices = (state.storyVoices || []).filter(function (voice) {
+        return voice.installed;
+      });
+      if (!voices.length) return toast("No voice is installed yet.", "warn");
+      var taken = withNew.characters.map(function (character) {
+        return character.engine + "|" + character.voice;
+      });
+      var voice = voices.filter(function (item) {
+        return taken.indexOf(item.engine + "|" + item.id) === -1;
+      })[0] || voices[0];
+      var number = 1;
+      while (
+        withNew.characters.some(function (character) {
+          return character.id === "c" + number || character.name.toLowerCase() === "character " + number;
+        })
+      ) {
+        number += 1;
+      }
+      withNew.characters.push({ id: "c" + number, name: "Character " + number, engine: voice.engine, voice: voice.id });
+      state.storyCurrent = withNew;
+      pageStory(currentRoute());
+      return;
+    }
+    if (act === "story-cast-drop" && state.storyCurrent) {
+      var without = readCast(state.storyCurrent);
+      var dropped = node.dataset.char;
+      var rest = without.characters.filter(function (character) {
+        return character.id !== dropped;
+      });
+      if (!rest.length) return toast("A book keeps at least one voice.", "warn");
+      var fallback = rest.some(function (character) {
+        return character.id === "narrator";
+      })
+        ? "narrator"
+        : rest[0].id;
+      (without.chapters || []).forEach(function (chapter) {
+        (chapter.lines || []).forEach(function (line) {
+          if (line.speaker === dropped) line.speaker = fallback;
+        });
+      });
+      without.characters = rest;
+      state.storyCurrent = without;
+      pageStory(currentRoute());
+      return;
+    }
+    if (act === "story-rule-add" && state.storyCurrent) {
+      var withRule = readRules(state.storyCurrent);
+      withRule.rules = (withRule.rules || []).concat([{ written: "", spoken: "" }]);
+      state.storyCurrent = withRule;
+      pageStory(currentRoute());
+      return;
+    }
+    if (act === "story-rule-drop" && state.storyCurrent) {
+      var fewer = readRules(state.storyCurrent);
+      fewer.rules.splice(Number(node.dataset.rule), 1);
+      state.storyCurrent = fewer;
+      pageStory(currentRoute());
+      return;
+    }
+    if (act === "story-rules-save" && state.storyCurrent) {
+      var ruled = readRules(state.storyCurrent);
+      ruled.rules = ruled.rules.filter(function (rule) {
+        return rule.written.trim() && rule.spoken.trim();
       });
       node.disabled = true;
       try {
-        await saveStory(current);
-        toast("Cast saved.");
+        await saveStory(ruled);
+        toast(ruled.rules.length ? "Pronunciation saved." : "Pronunciation cleared.");
         pageStory(currentRoute());
       } catch (error) {
         node.disabled = false;
@@ -134,6 +200,8 @@
       var ch = saved.chapters && saved.chapters[state.storyChapter || 0];
       if (!edit || !ch || !ch.lines[state.storyLine || 0]) return;
       ch.lines[state.storyLine || 0].text = edit.value.trim();
+      var speakerField = document.getElementById("para-speaker");
+      if (speakerField && speakerField.value) ch.lines[state.storyLine || 0].speaker = speakerField.value;
       try {
         await saveStory(saved);
         toast("Paragraph saved.");

@@ -50,7 +50,7 @@
       '<button class="btn btn-primary" data-act="story-create">' + icon("book", 16) + "Create the book</button></div></div>" +
       '<aside class="book-aside">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Import a file</span></div>' +
-      '<p class="field-hint">An .epub, .txt or .md file on this computer becomes a book with chapters.</p>' +
+      '<p class="field-hint">An .epub, .pdf, .txt or .md file on this computer becomes a book with chapters, and a named line such as <code>ANA:</code> becomes that person.</p>' +
       '<label class="field"><span class="field-label">File path</span><input class="input" id="book-path" placeholder="C:\\Books\\book.epub" autocomplete="off" /></label>' +
       '<div class="row-gap"><label class="field" style="flex:1"><span class="field-label">Title (optional)</span><input class="input" id="book-import-title" placeholder="The title inside the file" autocomplete="off" /></label>' +
       '<label class="field" style="flex:1"><span class="field-label">Author (optional)</span><input class="input" id="book-author" placeholder="The author" autocomplete="off" /></label></div>' +

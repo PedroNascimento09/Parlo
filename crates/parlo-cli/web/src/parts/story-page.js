@@ -38,9 +38,36 @@
       series: story.series || null,
       comment: story.comment || null,
       language: story.language,
+      rules: story.rules || [],
       characters: story.characters || [],
       chapters: story.chapters || []
     };
+  }
+
+  function readCast(story) {
+    (story.characters || []).forEach(function (character) {
+      var name = document.querySelector('[data-char-name="' + character.id + '"]');
+      var voice = document.querySelector('.cast-voice[data-char="' + character.id + '"]');
+      if (name && name.value.trim()) character.name = name.value.trim();
+      if (voice && voice.value) {
+        var parts = voice.value.split("|");
+        character.engine = parts[0];
+        character.voice = parts.slice(1).join("|");
+      }
+    });
+    return story;
+  }
+
+  function readRules(story) {
+    story.rules = (story.rules || []).map(function (rule, index) {
+      var written = document.querySelector('.rule-written[data-rule="' + index + '"]');
+      var spoken = document.querySelector('.rule-spoken[data-rule="' + index + '"]');
+      return {
+        written: written ? written.value : rule.written,
+        spoken: spoken ? spoken.value : rule.spoken
+      };
+    });
+    return story;
   }
 
   async function saveStory(story) {
@@ -100,6 +127,11 @@
     var done = story.state === "done";
     var meta = [story.author, story.language, chapters.length + (chapters.length === 1 ? " chapter" : " chapters")].filter(Boolean).join(" · ");
     var characters = story.characters || [];
+    var castNames = {};
+    characters.forEach(function (character) {
+      castNames[character.id] = character.name;
+    });
+    state.storyVoices = castVoices;
 
     var detailsBody =
       '<label class="field"><span class="field-label">Title</span><input class="input" id="story-title" value="' + esc(story.title) + '" autocomplete="off" /></label>' +
@@ -113,13 +145,36 @@
       ? characters
           .map(function (character) {
             return (
-              '<div class="rail-field"><span class="field-label">' + esc(character.name) + "</span>" +
-              castVoicesHtml(castVoices, character) + "</div>"
+              '<div class="rail-field"><div class="rail-field-head">' +
+              '<input class="input cast-name" data-char-name="' + esc(character.id) + '" value="' + esc(character.name) + '" aria-label="Character name" autocomplete="off" />' +
+              (characters.length > 1
+                ? '<button class="icon-button" data-act="story-cast-drop" data-char="' + esc(character.id) + '" title="Remove ' + esc(character.name) + '" aria-label="Remove ' + esc(character.name) + '">' + icon("trash", 14) + "</button>"
+                : "") +
+              "</div>" + castVoicesHtml(castVoices, character) + "</div>"
             );
           })
           .join("") +
-        '<button class="btn btn-sm btn-primary" data-act="story-cast-save">Save cast</button>'
+        '<div class="row-gap"><button class="btn btn-sm" data-act="story-cast-add">' + icon("plus", 14) + " Add character</button>" +
+        '<button class="btn btn-sm btn-primary" data-act="story-cast-save">Save cast</button></div>'
       : '<p class="field-hint">This book has no characters.</p>';
+
+    var rules = story.rules || [];
+    var rulesBody =
+      (rules.length
+        ? rules
+            .map(function (rule, index) {
+              return (
+                '<div class="rule-row"><input class="input rule-written" data-rule="' + index + '" value="' + esc(rule.written) + '" placeholder="Written" aria-label="Written word" autocomplete="off" />' +
+                '<span class="rule-arrow" aria-hidden="true">' + icon("arrow", 14) + "</span>" +
+                '<input class="input rule-spoken" data-rule="' + index + '" value="' + esc(rule.spoken) + '" placeholder="Say it as" aria-label="How it sounds" autocomplete="off" />' +
+                '<button class="icon-button" data-act="story-rule-drop" data-rule="' + index + '" title="Remove rule" aria-label="Remove rule">' + icon("trash", 14) + "</button></div>"
+              );
+            })
+            .join("")
+        : '<p class="field-hint">A word the voice says wrong goes here. A rule covers the whole word only, so it never touches a longer one.</p>') +
+      '<div class="row-gap"><button class="btn btn-sm" data-act="story-rule-add">' + icon("plus", 14) + " Add rule</button>" +
+      (rules.length ? '<button class="btn btn-sm btn-primary" data-act="story-rules-save">Save rules</button>' : "") +
+      "</div>";
 
     var paragraphBody =
       '<div class="tabs" style="margin-bottom:0">' +
@@ -149,7 +204,13 @@
                   .join("") +
                 "</div>"
               : '<p class="field-hint">Read the line again and the earlier take stays here.</p>')
-          : '<div class="kv"><span class="kv-key">Speaker</span><span class="kv-value">' + esc(activeLine.speaker || "narrator") + "</span></div>" +
+          : '<label class="field"><span class="field-label">Speaker</span><select class="select" id="para-speaker">' +
+            characters
+              .map(function (character) {
+                return '<option value="' + esc(character.id) + '"' + (character.id === activeLine.speaker ? " selected" : "") + ">" + esc(character.name) + "</option>";
+              })
+              .join("") +
+            "</select></label>" +
             '<textarea class="textarea" id="para-edit" rows="4"' + (locked ? " disabled" : "") + ">" + esc(activeLine.text) + "</textarea>" +
             '<div class="row-gap" style="justify-content:space-between">' +
             '<button class="btn btn-sm" data-act="story-lock-line">' + icon("lock", 14) + (locked ? "Unlock" : "Lock") + "</button>" +
@@ -188,7 +249,7 @@
             return (
               '<div class="para-row" data-act="story-select-line" data-idx="' + idx + '" data-state="' + rowState + '" data-selected="' + String(idx === lineIdx) + '">' +
               '<div class="row-gap" style="justify-content:space-between">' +
-              '<span class="mono dim" style="font-size:var(--t-caption)">' + (idx + 1) + (showVoices ? " · " + esc(line.speaker || "narrator") : "") + (line.seconds ? " · " + esc(fmtDuration(line.seconds)) : "") + "</span>" +
+              '<span class="mono dim" style="font-size:var(--t-caption)">' + (idx + 1) + (showVoices ? " · " + esc(castNames[line.speaker] || line.speaker || "Narrator") : "") + (line.seconds ? " · " + esc(fmtDuration(line.seconds)) : "") + "</span>" +
               '<div class="row-gap">' +
               (isLocked ? icon("lock", 14) : "") +
               (line.out ? '<button class="btn btn-sm" data-act="story-line-play" data-id="' + esc(id) + '" data-line="' + esc(lineId) + '">' + icon("play", 14) + "Play</button>" : "") +
@@ -201,6 +262,7 @@
       '<aside class="panel story-rail">' +
       storyRailGroup("details", "Details", story.author || story.language, detailsBody, storyRailOpen("details", false)) +
       storyRailGroup("cast", "Cast", characters.length + (characters.length === 1 ? " voice" : " voices"), castBody, storyRailOpen("cast", false)) +
+      storyRailGroup("rules", "Pronunciation", rules.length ? rules.length + (rules.length === 1 ? " rule" : " rules") : "None", rulesBody, storyRailOpen("rules", false)) +
       storyRailGroup("paragraph", "Paragraph", activeLine ? "Line " + (lineIdx + 1) : "None", paragraphBody, storyRailOpen("paragraph", true)) +
       "</aside></div>";
 
