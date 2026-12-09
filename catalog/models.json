@@ -2466,9 +2466,10 @@
       "languages": [
         "en"
       ],
-      "size_mb": 61,
-      "unit": null,
-      "note": "Built for short commands, on English only. Not in this build yet; listed so the choice is visible."
+      "size_mb": 287,
+      "unit": "moonshine-base",
+      "quality": "English only, no word error measured in this build",
+      "note": "Built for short commands, on English only."
     },
     {
       "id": "piper-voice-es-es-davefx",

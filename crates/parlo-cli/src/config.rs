@@ -17,9 +17,10 @@ pub fn apply_huggingface(command: &mut std::process::Command) {
 #[cfg(test)]
 pub use parlo_core::settings::Config;
 
-pub const RECOGNISERS: [&str; 12] = [
+pub const RECOGNISERS: [&str; 13] = [
     "parakeet",
     "parakeet-v2",
+    "moonshine-base",
     "whisper",
     "whisper-tiny",
     "whisper-small",
@@ -38,6 +39,7 @@ pub fn recogniser(id: &str) -> (&'static str, Option<&'static str>) {
     match id {
         "parakeet" => ("parakeet", None),
         "parakeet-v2" => ("parakeet-v2", None),
+        "moonshine-base" => ("moonshine", Some("base")),
         "sherpa-stream-en" | "sherpa-stream-zh-en" => ("stream", None),
         "whisper-tiny" => ("whisper", Some("tiny")),
         "whisper-small" => ("whisper", Some("small")),
@@ -147,6 +149,7 @@ mod tests {
             recogniser("whisper-large-v3"),
             ("whisper", Some("large-v3"))
         );
+        assert_eq!(recogniser("moonshine-base"), ("moonshine", Some("base")));
         assert_eq!(recogniser("sherpa-stream-en"), ("stream", None));
     }
 

@@ -23,7 +23,7 @@ MODEL_DIR = models_dir()
 REQUIRED_MODULES = ("numpy", "sherpa_onnx")
 DEFAULT_THREADS = 4
 KEPT_WRITERS = 2
-STT_BACKENDS = ("parakeet", "parakeet-v2", "whisper", "stream")
+STT_BACKENDS = ("parakeet", "parakeet-v2", "moonshine", "whisper", "stream")
 STT_DEVICES = {
     "parakeet": ("cuda", "directml"),
     "parakeet-v2": ("cuda", "directml"),
@@ -42,6 +42,14 @@ WHISPER_SIZES = (
 )
 PARAKEET_DIR = MODEL_DIR / "parakeet"
 PARAKEET_V2_DIR = MODEL_DIR / "parakeet-v2"
+MOONSHINE_DIR = MODEL_DIR / "moonshine"
+MOONSHINE_FILES = (
+    "preprocess.onnx",
+    "encode.int8.onnx",
+    "uncached_decode.int8.onnx",
+    "cached_decode.int8.onnx",
+    "tokens.txt",
+)
 PARAKEET_FILES = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
 VOICES = {
     "pt": "pt_PT-tugão-medium.onnx",
@@ -337,6 +345,24 @@ class CascadeEngine:
                 tokens=str(folder / "tokens.txt"),
                 num_threads=self.threads,
                 model_type="nemo_transducer",
+                provider=backend,
+            )
+        if self.stt == "moonshine":
+            import sherpa_onnx
+
+            folder = MOONSHINE_DIR / self.model_name
+            missing = [name for name in MOONSHINE_FILES if not (folder / name).is_file()]
+            if missing:
+                raise EngineUnavailable(
+                    f"missing moonshine files {missing}; run engines/cascade/scripts/setup_models.py"
+                )
+            return sherpa_onnx.OfflineRecognizer.from_moonshine(
+                preprocessor=str(folder / "preprocess.onnx"),
+                encoder=str(folder / "encode.int8.onnx"),
+                uncached_decoder=str(folder / "uncached_decode.int8.onnx"),
+                cached_decoder=str(folder / "cached_decode.int8.onnx"),
+                tokens=str(folder / "tokens.txt"),
+                num_threads=self.threads,
                 provider=backend,
             )
         from faster_whisper import WhisperModel
@@ -771,7 +797,7 @@ class CascadeEngine:
             return "", []
         model = self._load_stt()
         self._touch("recognition")
-        if self.stt in ("parakeet", "parakeet-v2"):
+        if self.stt in ("parakeet", "parakeet-v2", "moonshine"):
             stream = model.create_stream()
             stream.accept_waveform(SAMPLE_RATE, samples)
             model.decode_stream(stream)

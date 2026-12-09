@@ -94,6 +94,9 @@ def main(argv=None) -> int:
     if only and "parakeet-v2" in only:
         install_parakeet_v2()
 
+    if only and "moonshine-base" in only:
+        install_moonshine()
+
     streams = [unit for unit in (only or ()) if unit.startswith("stream-")]
     if streams:
         install_stream(streams)

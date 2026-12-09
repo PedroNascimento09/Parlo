@@ -15,6 +15,13 @@
         "manifest": "piper-voice-ca-medium"
       }
     ],
+    "cached_decode.int8.onnx": [
+      {
+        "sha256": "2db74e51cedf64a8b1be3c8192e0bb5e4923af0e90bd9e87f8e8771873f8ea03",
+        "bytes": 99983837,
+        "manifest": "moonshine-base"
+      }
+    ],
     "chatterbox/conds.pt": [
       {
         "sha256": "6552d70568833628ba019c6b03459e77fe71ca197d5c560cef9411bee9d87f4e",
@@ -130,6 +137,13 @@
         "sha256": "efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0",
         "bytes": 4885,
         "manifest": "piper-voice-en-us-lessac"
+      }
+    ],
+    "encode.int8.onnx": [
+      {
+        "sha256": "7e38770f776f2e5583a53b052936005df2ba5c833d7e09c2a5fd796b94bf73e2",
+        "bytes": 50311494,
+        "manifest": "moonshine-base"
       }
     ],
     "encoder.int8.onnx": [
@@ -259,6 +273,13 @@
         "sha256": "f0cc2f4f53d60274a79bf6ec9d8d17c02e188ae3c7cc170f6d308a97526c351b",
         "bytes": 6131,
         "manifest": "piper-voice-pl-medium"
+      }
+    ],
+    "preprocess.onnx": [
+      {
+        "sha256": "ffa630d395c5ccf76f5d4954be5b882df76aaf6491519ec01fd82ea7a3819fb2",
+        "bytes": 14077290,
+        "manifest": "moonshine-base"
       }
     ],
     "pt_BR-faber-medium.onnx": [
@@ -467,6 +488,11 @@
     ],
     "tokens.txt": [
       {
+        "sha256": "1165c2aeb9f72f457a83be2d459a09054f27490acd9b41bd43794dfd25e296ea",
+        "bytes": 436688,
+        "manifest": "moonshine-base"
+      },
+      {
         "sha256": "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d",
         "bytes": 9384,
         "manifest": "parakeet-tdt-0.6b-v2"
@@ -503,6 +529,13 @@
         "sha256": "c96a051028976afc74269f73470651384deb6872431f890cad3b6424d09e812b",
         "bytes": 4905,
         "manifest": "piper-voice-uk-high"
+      }
+    ],
+    "uncached_decode.int8.onnx": [
+      {
+        "sha256": "c01f4b35093bcac20d352d23a75a539e772964579f9d024a90e5e6f09cae9987",
+        "bytes": 122120451,
+        "manifest": "moonshine-base"
       }
     ],
     "voices-v1.0.bin": [

@@ -17,7 +17,7 @@ that puts the files where the sidecar looks.
 | WhisperX | faster-whisper plus wav2vec2 alignment | Windows, Linux, macOS | Missing |
 | PyTorch Whisper large-v3 and turbo | transformers | Windows, Linux, macOS | Missing |
 | Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming only (`sherpa-stream-en`, `sherpa-stream-zh-en`); offline missing |
-| Moonshine base and tiny | ONNX | Windows, Linux, macOS | Missing; `moonshine-base` is in the catalogue with no unit |
+| Moonshine base and tiny | ONNX | Windows, Linux, macOS | `moonshine-base` added; tiny missing |
 | FunASR SenseVoice | FunASR | Windows, Linux, macOS | Missing |
 | OpenAI-compatible | remote HTTP | any | Missing |
 | whisper.cpp | GGML binary | Windows, Linux, macOS | Missing |
@@ -52,15 +52,19 @@ hidden behind a switch they do not need.
 ## Rounds
 
 1. Parakeet TDT 0.6B v2: English with punctuation, same sherpa-onnx folder
-   shape as v3, no new dependency.
-2. WhisperX: alignment over faster-whisper, one size first.
-3. PyTorch Whisper large-v3 and large-v3-turbo through transformers.
-4. Sherpa-ONNX offline: a non-streaming file recogniser beside the streams.
-5. Moonshine base and tiny: the catalogue rows already exist.
-6. FunASR SenseVoice: 50+ languages, the widest language gain left.
-7. OpenAI-compatible remote: configuration, not weights.
-8. whisper.cpp: a second CPU path that needs no Python package.
-9. MLX Whisper and Parakeet MLX: Apple Silicon only. They are recorded in the
+   shape as v3, no new dependency. Done.
+2. Moonshine base: the small English recogniser, four ONNX files and the
+   tokens, through the sherpa-onnx Moonshine path. Done.
+3. WhisperX: alignment over faster-whisper, one size first. It needs a wav2vec2
+   alignment model per language, and that download has no path yet, so it waits
+   until the download and the per-language check are designed.
+4. PyTorch Whisper large-v3 and large-v3-turbo through transformers.
+5. Sherpa-ONNX offline: a non-streaming file recogniser beside the streams.
+6. Moonshine tiny: the same path as base, a smaller folder.
+7. FunASR SenseVoice: 50+ languages, the widest language gain left.
+8. OpenAI-compatible remote: configuration, not weights.
+9. whisper.cpp: a second CPU path that needs no Python package.
+10. MLX Whisper and Parakeet MLX: Apple Silicon only. They are recorded in the
    library as unavailable on this machine, not downloaded.
 
 Crash isolation for faster-whisper is a control over an existing row, so it

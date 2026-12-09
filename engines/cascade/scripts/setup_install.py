@@ -47,6 +47,13 @@ def install_parakeet_v2() -> None:
         download(f"{PARAKEET_V2_BASE}/{name}", target, digest, size)
 
 
+def install_moonshine() -> None:
+    for name in MOONSHINE_FILES:
+        target = MODELS / "moonshine" / "base" / name
+        digest, size = expected(MOONSHINE_REPO, name, target)
+        download(f"{MOONSHINE_BASE}/{name}", target, digest, size)
+
+
 def install_speakers() -> None:
     download(SPEAKER_URL, MODELS / SPEAKER_FILE)
 
@@ -348,6 +355,7 @@ def warm_translation(source: str, target: str) -> None:
 UNITS = (
     "parakeet",
     "parakeet-v2",
+    "moonshine-base",
     "voice-pt",
     "voice-br",
     "voice-en",
