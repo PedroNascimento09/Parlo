@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "moss-voice",
+  "name": "MOSS-TTS-Nano, clones a reference",
+  "version": "0.1.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "OpenMOSS-Team/MOSS-TTS-Nano-100M",
+  "url": "https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Nano-100M/resolve/main/config.json",
+  "files": [
+    {
+      "name": "moss/config.json",
+      "bytes": 0
+    }
+  ]
+}

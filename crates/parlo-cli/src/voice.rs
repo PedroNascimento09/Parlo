@@ -231,11 +231,10 @@ mod tests {
     }
 
     #[test]
-    fn portuguese_reaches_the_non_commercial_cloning_engine() {
-        let refused = cloner_in(registry::SYNTHESIS, "pt-BR").unwrap_err();
-        assert!(refused.contains("XTTS-v2"), "{refused}");
-        assert!(refused.contains("PARLO_TTS_MULTILINGUAL"), "{refused}");
-        assert!(refused.contains("non commercial"), "{refused}");
+    fn portuguese_reaches_the_free_cloning_engine() {
+        let chosen = cloner_in(registry::SYNTHESIS, "pt-BR").expect("Portuguese can be cloned");
+        assert_eq!(chosen.engine.id, "moss");
+        assert!(chosen.engine.commercial);
     }
 
     #[test]

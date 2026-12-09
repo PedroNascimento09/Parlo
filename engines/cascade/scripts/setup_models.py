@@ -116,6 +116,9 @@ def main(argv=None) -> int:
     if only and "voice-fish" in only:
         install_fish(args.accept_non_commercial)
 
+    if only and "voice-moss-nano" in only:
+        install_moss()
+
     if only and "mt-nllb-200" in only:
         install_nllb(args.accept_non_commercial)
 

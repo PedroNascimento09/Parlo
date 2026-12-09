@@ -334,4 +334,21 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         source: Source::Voice("fish/config.json"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-moss-nano",
+        name: "MOSS-TTS-Nano, clones a reference",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages: &[
+            "zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru", "ar", "hi", "nl", "pl",
+            "tr", "vi", "th", "id", "cs", "sv",
+        ],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak", "clone"],
+        source: Source::Voice("moss/config.json"),
+        default: false,
+    },
 ];

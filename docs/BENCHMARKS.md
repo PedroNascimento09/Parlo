@@ -1228,6 +1228,7 @@ Measured on 2026-11-06 on the Windows 11 reference laptop with a debug build, th
 | cascade | cpu | **0.23 real time**, 0.64 s for the 2.5 s sentence, 1 frame |
 | cascade, echo, hibiki, cloud | gpu | no number: this machine has no gpu |
 | hibiki, cloud | cpu | not in this build |
+| moss | cpu | not measured: the MOSS-TTS-Nano package is not installed on this machine |
 | qwen3, omnivoice, fish | gpu | not measured: this machine has no gpu and their weights are not installed |
 | parlo-v1 | cpu, gpu | not measured: no checkpoint is published, so there is nothing to run |
 

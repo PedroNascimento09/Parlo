@@ -143,6 +143,7 @@ fn a_cloning_engine_declares_it_and_the_others_do_not() {
         [
             "chatterbox",
             "xtts",
+            "moss",
             "qwen3",
             "omnivoice",
             "parlo-v1",

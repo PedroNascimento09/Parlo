@@ -274,7 +274,10 @@ mod tests {
     fn the_engines_that_clone_are_the_ones_a_setup_can_install() {
         let mut ids: Vec<&str> = engines().map(|engine| engine.id).collect();
         ids.sort_unstable();
-        assert_eq!(ids, ["chatterbox", "fish", "omnivoice", "qwen3", "xtts"]);
+        assert_eq!(
+            ids,
+            ["chatterbox", "fish", "moss", "omnivoice", "qwen3", "xtts"]
+        );
     }
 
     #[test]

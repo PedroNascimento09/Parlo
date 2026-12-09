@@ -129,6 +129,10 @@ def install_omnivoice(accept: bool) -> None:
     install_repo(OMNIVOICE_REPO, MODELS / "omnivoice")
 
 
+def install_moss() -> None:
+    install_repo("OpenMOSS-Team/MOSS-TTS-Nano-100M", MODELS / "moss")
+
+
 def install_fish(accept: bool) -> None:
     gated("Fish S2-Pro", FISH_TERMS, accept)
     install_repo(FISH_REPO, MODELS / "fish")
@@ -268,6 +272,7 @@ UNITS = (
     "voice-qwen3-uncle-fu",
     "voice-omnivoice",
     "voice-fish",
+    "voice-moss-nano",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",
