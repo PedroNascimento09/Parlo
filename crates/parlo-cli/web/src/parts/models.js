@@ -22,10 +22,10 @@
     );
   }
   var MODE_NOTE = {
-    rapido: "Two files: dictation and one voice model that covers every language.",
-    equilibrado: "Adds both translation directions to the two files.",
-    qualidade: "A larger reader and who spoke in a meeting.",
-    maximo: "The largest reader and every translation pair. The voice stays one file."
+    rapido: "Two files: the fastest dictation and one voice that covers every language.",
+    equilibrado: "The best dictation, a spare reader and the same one voice.",
+    qualidade: "Both translation directions and a larger reader, with one voice.",
+    maximo: "The best of each job and who spoke. Six files, one of them a voice."
   };
   function modeBarHtml(packs, selected) {
     var index = 0;

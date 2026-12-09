@@ -47,11 +47,14 @@ Portuguese names for the new tags and one example that shows them.
 
 ### Changed
 
-- A mode lists one model for each job, and the voice is always the same single
-  Kokoro file: Light is two downloads, Balanced four, Rich five and Complete
-  nine, where Complete used to ask for sixteen files with five readers and six
-  duplicates. The mode cards show the models again, which the object shaped
-  pack list had hidden.
+- A mode lists a few good models and one voice file: Light asks for two,
+  Balanced three, Rich five and Complete six, where Complete used to ask for
+  sixteen files with five readers and six duplicates. Every mode reads with the
+  same Kokoro pack, so the voices never multiply the download. The mode cards
+  show the models again, which the object shaped pack list had hidden.
+- All 54 Kokoro speakers carry a character label, such as `Warm, Female`,
+  `Deep, Male`, `Bright, Male` or `Calm, Female`, so the list reads like a
+  catalogue of voices instead of a list of file names.
 - Every page change fades in from a short lift in 160 ms, links warm their
   routes on press and on focus, and Settings keeps its menu when `Keys` is
   open. Below 1100 px the Settings menu turns into one row of tabs, so nothing

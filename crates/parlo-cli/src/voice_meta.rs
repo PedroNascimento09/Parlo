@@ -42,14 +42,25 @@ fn kokoro(speaker: &str) -> (Option<&'static str>, Option<&'static str>) {
 
 fn tone(speaker: &str) -> Option<&'static str> {
     Some(match speaker {
-        "af-heart" | "am-liam" | "ef-dora" | "em-santa" | "if-sara" | "pf-dora" => "warm",
-        "af-alloy" | "am-puck" => "bright",
-        "af-kore" | "hm-psi" | "jm-kumo" | "zm-yunxi" => "calm",
-        "af-nova" | "hf-beta" | "jf-alpha" => "clear",
-        "af-sky" => "light",
-        "am-adam" | "am-onyx" => "deep",
+        "af-heart" | "af-bella" | "am-liam" | "am-santa" | "bf-alice" | "ef-dora" | "em-santa"
+        | "if-sara" | "pf-dora" | "pm-santa" | "zm-yunyang" => "warm",
+        "af-alloy" | "bm-lewis" => "bright",
+        "af-aoede" => "airy",
+        "af-jessica" => "crisp",
+        "af-kore" | "af-river" | "bf-isabella" | "hm-psi" | "jf-tebukuro" | "jm-kumo"
+        | "zf-xiaoyi" | "zm-yunxi" => "calm",
+        "af-nicole" | "hf-beta" | "jf-gongitsune" | "zf-xiaoni" => "soft",
+        "af-nova" | "bf-emma" | "hf-alpha" | "jf-alpha" | "zf-xiaoxiao" | "zm-yunxia" => "clear",
+        "af-sarah" => "friendly",
+        "af-sky" | "bf-lily" | "ff-siwis" | "jf-nezumi" | "zf-xiaobei" => "light",
+        "am-adam" | "am-onyx" | "hm-omega" => "deep",
         "am-echo" => "dry",
-        "am-eric" | "em-alex" | "pm-alex" => "steady",
+        "am-eric" | "am-michael" | "bm-daniel" | "em-alex" | "im-nicola" | "pm-alex"
+        | "zm-yunjian" => "steady",
+        "am-fenrir" => "bold",
+        "am-puck" => "playful",
+        "bm-fable" => "rich",
+        "bm-george" => "formal",
         _ => return None,
     })
 }
