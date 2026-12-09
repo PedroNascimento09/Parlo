@@ -25,6 +25,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   the file carries the title of the book.
 - A line can be read by a voice of its own, chosen beside its speaker, and the
   speaker is now the character's name rather than its id.
+- Voice Design opens with four sample briefs: one click fills the line and the
+  description. A saved brief has Use next to Hear it. Cloning shows its four
+  steps as chips, so you can jump back to a step or forward to one you finished.
 - Dubbing starts from a pasted link or a file. The languages come from a
   searchable list with flags, and one dub is queued for each language chosen. A
   ten-step Speaker similarity control decides whether Parlo cleans the source

@@ -23,6 +23,8 @@
     }
   }
 
+  var CLONE_STEPS = ["Name", "Permission", "Sample", "Consent"];
+
   async function pageVoiceCloning() {
     page.innerHTML =
       header("Cloning", "A voice made from a few seconds of the person it belongs to.") + skeleton(4);
@@ -89,7 +91,16 @@
         : !usable.length && engines.length
         ? '<div class="row-gap"><button class="btn btn-sm" data-act="clone-setup" data-engine="' + esc(engines[0].id) + '" data-name="' + esc(engines[0].name) + '" data-lic="' + esc(engines[0].licence || "CPML") + '">Set up the cloning engine</button></div>'
         : "") +
-      '<div class="panel" style="gap:var(--s-3);margin-top:var(--s-4)">' + stepView + "</div>" +
+      '<div class="row-gap" style="gap:var(--s-2);margin-top:var(--s-4)">' +
+      CLONE_STEPS.map(function (step, index) {
+        return (
+          '<button class="chip" data-act="clone-to" data-step="' + (index + 1) + '" aria-pressed="' + String(draft.step === index + 1) + '">' +
+          (index + 1) + " · " + esc(step) +
+          "</button>"
+        );
+      }).join("") +
+      "</div>" +
+      '<div class="panel" style="gap:var(--s-3);margin-top:var(--s-3)">' + stepView + "</div>" +
       '<section class="section"><div class="section-head"><h2>Profiles</h2></div>' +
       (profiles.length
         ? '<div class="rows">' +

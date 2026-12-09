@@ -4,15 +4,25 @@
     var design = await api("/voice/design").catch(function () {
       return { presets: [], engines: [], fallback: null };
     });
+    state.design = design;
     var presets = design.presets || [];
     var engines = (design.engines || []).filter(function (engine) {
       return engine.on;
     });
 
     page.innerHTML =
-      header("Design", "Describe the voice you want and hear it say a line.") +
+      header("Design", "Describe the voice you want and hear it say a line.", '<span class="counter">' + presets.length + (presets.length === 1 ? " saved brief" : " saved briefs") + "</span>") +
       voiceTabs("design") +
       '<div class="panel" style="gap:var(--s-3)"><div class="panel-head"><span class="panel-title">The brief</span></div>' +
+      '<div class="row-gap" style="gap:var(--s-2)">' +
+      DESIGN_EXAMPLES.map(function (example) {
+        return (
+          '<button class="chip" data-act="design-example" data-instruction="' + esc(example.instruction) + '" data-line="' + esc(example.line) + '">' +
+          esc(example.name) +
+          "</button>"
+        );
+      }).join("") +
+      "</div>" +
       '<label class="field"><span class="field-label">The line</span>' +
       '<textarea class="textarea" id="design-text" rows="3" placeholder="Write what the voice should read."></textarea></label>' +
       '<label class="field"><span class="field-label">How it sounds</span>' +
@@ -44,6 +54,9 @@
                 '</p></div><div class="row-when">' +
                 esc(preset.language || "") +
                 '</div><div class="row-actions">' +
+                '<button class="btn btn-sm" data-act="design-use" data-name="' +
+                esc(preset.name) +
+                '">Use</button>' +
                 '<button class="btn btn-sm" data-act="design-preset" data-name="' +
                 esc(preset.name) +
                 '">Hear it</button>' +
@@ -54,6 +67,21 @@
           "</div>"
         : empty("Nothing saved yet", "A brief you like is saved from Voices → Workbench.")) +
       "</section>";
+  }
+
+  var DESIGN_EXAMPLES = [
+    { name: "Warm narrator", instruction: "A warm, low voice at a calm pace.", line: "The fire had burned all night, and the house was still." },
+    { name: "News anchor", instruction: "A clear, even voice with a measured pace.", line: "Good evening. Here is what changed today." },
+    { name: "Friendly teacher", instruction: "A bright, patient voice that explains slowly.", line: "Let us take this one step at a time." },
+    { name: "Movie trailer", instruction: "A deep voice, slow and heavy, with long pauses.", line: "In a world that forgot the stars." }
+  ];
+
+  function designBrief(instruction, line) {
+    var said = document.getElementById("design-instruction");
+    var text = document.getElementById("design-text");
+    if (said) said.value = instruction || "";
+    if (text && !text.value.trim()) text.value = line || "This is the voice, reading a line.";
+    if (text) text.focus();
   }
 
   function base64Blob(text) {

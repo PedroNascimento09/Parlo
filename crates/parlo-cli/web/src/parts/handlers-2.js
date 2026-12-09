@@ -39,6 +39,15 @@
       );
       return;
     }
+    if (action === "clone-to") {
+      var target = Number(node.dataset.step) || 1;
+      state.cloneDraft = state.cloneDraft || { step: 1 };
+      if (target > 1 && !String(state.cloneDraft.label || "").trim()) return toast("Give the voice a name first.", "warn");
+      state.cloneDraft.step = target;
+      saveCloneDraft(state.cloneDraft);
+      pageVoiceCloning();
+      return;
+    }
     if (action === "clone-owner") {
       state.cloneDraft = state.cloneDraft || { step: 1 };
       state.cloneDraft.owner = node.dataset.owner;
@@ -207,6 +216,17 @@
     }
     if (action === "design-say") {
       designLine();
+      return;
+    }
+    if (action === "design-example") {
+      designBrief(node.dataset.instruction, node.dataset.line);
+      return;
+    }
+    if (action === "design-use") {
+      var used = ((state.design && state.design.presets) || []).filter(function (row) {
+        return row.name === node.dataset.name;
+      })[0];
+      designBrief(used ? used.instruction : "", "");
       return;
     }
     if (action === "design-preset") {
