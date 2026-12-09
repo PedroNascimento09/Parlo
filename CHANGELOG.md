@@ -11,10 +11,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   mode for that computer. A bar slides between the five modes and the page shows
   the models the chosen mode installs; Change opens the models for that job
   inside the setup, so the app cannot be reached by accident.
-- Voice portraits are ten layered shapes, each voice its own, with a soft light
-  and a rim, and the flag beside each voice now covers Portuguese, Brazilian,
-  German, Spanish, French, Polish, Ukrainian and the rest of the languages in the
-  catalogue.
+- Every voice is a small character of its own: a face, a mood and a hat drawn
+  from its name, in one of twelve colours. The flag beside each voice covers
+  Portuguese, Brazilian, German, Spanish, French, Polish, Ukrainian and the rest
+  of the languages in the catalogue.
 - The Read page picks its voice in a window of its own: a language list and
   chips for voice, age and accent on the left, a search field and the installed
   voices on the right, with a preview button on every row. Each row shows the
