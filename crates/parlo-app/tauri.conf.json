@@ -70,10 +70,10 @@
       {
         "label": "meeting",
         "title": "Parlo Meeting",
-        "width": 400,
-        "height": 760,
+        "width": 420,
+        "height": 300,
         "minWidth": 320,
-        "minHeight": 320,
+        "minHeight": 200,
         "resizable": true,
         "maximizable": false,
         "decorations": false,

@@ -21,7 +21,8 @@ const READY_TIMEOUT: Duration = Duration::from_secs(240);
 const ISLAND_WIDTH: f64 = 420.0;
 const ISLAND_HEIGHT: f64 = 64.0;
 const ISLAND_MARGIN: f64 = 24.0;
-const MEETING_WIDTH: f64 = 400.0;
+const MEETING_WIDTH: f64 = 420.0;
+const MEETING_HEIGHT: f64 = 300.0;
 const MEETING_MARGIN: f64 = 24.0;
 
 struct Engine(Mutex<Option<Child>>);
@@ -235,10 +236,10 @@ fn place_meeting(window: &WebviewWindow) {
     let screen = area.size;
     let margin = (MEETING_MARGIN * scale) as i32;
     let width = ((MEETING_WIDTH * scale) as u32).min(screen.width);
-    let height = screen.height.saturating_sub((margin * 2) as u32).max(320);
+    let height = ((MEETING_HEIGHT * scale) as u32).min(screen.height);
     let _ = window.set_size(PhysicalSize::new(width, height));
-    let x = origin.x + screen.width as i32 - width as i32 - margin;
-    let y = origin.y + margin;
+    let x = origin.x + (screen.width as i32 - width as i32) / 2;
+    let y = origin.y + screen.height as i32 - height as i32 - margin;
     let _ = window.set_position(PhysicalPosition::new(x.max(origin.x), y.max(origin.y)));
 }
 
