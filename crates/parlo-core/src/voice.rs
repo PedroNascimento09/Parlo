@@ -117,6 +117,8 @@ pub struct Profile {
     pub encrypted: bool,
     #[serde(default)]
     pub artefacts: Vec<String>,
+    #[serde(default)]
+    pub clips: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub window: Option<Window>,
 }
@@ -213,6 +215,7 @@ impl Store {
             consent,
             encrypted: false,
             artefacts: Vec::new(),
+            clips: 0,
             window: None,
         };
         fs::create_dir_all(&folder)?;
@@ -317,6 +320,17 @@ impl Store {
         };
         fs::write(folder.join(SAMPLE), stored)?;
         self.record_artefact(id, SAMPLE)
+    }
+
+    pub fn set_clips(&self, id: &str, clips: usize) -> Result<Profile, VoiceError> {
+        let folder = self.folder(id)?;
+        if !folder.is_dir() {
+            return Err(VoiceError::NotFound(id.to_string()));
+        }
+        let mut profile = read(&folder)?;
+        profile.clips = clips;
+        write(&folder, &profile)?;
+        Ok(profile)
     }
 
     pub fn set_window(&self, id: &str, window: Window) -> Result<Profile, VoiceError> {

@@ -169,7 +169,41 @@ pub(crate) fn post_voice_sample(
         )
         .map(|()| Flow::Serve);
     };
-    let audio = match parlo_core::wav::read_pcm16(body) {
+    let profile = match voice_store().get(&id) {
+        Ok(profile) => profile,
+        Err(error) => {
+            return respond_json(stream, "404 Not Found", &error_json(&error.to_string()))
+                .map(|()| Flow::Serve)
+        }
+    };
+    if !profile.usable() {
+        return respond_json(
+            stream,
+            "400 Bad Request",
+            &error_json("the voice profile was revoked, so it takes no more samples"),
+        )
+        .map(|()| Flow::Serve);
+    }
+    let mut clips = 1;
+    let joined =
+        if header(headers, "x-parlo-sample-append").as_deref() == Some("1") && profile.clips > 0 {
+            match voice_store().sample(&id) {
+                Ok(previous) => match crate::sample::join(&previous, body) {
+                    Ok(joined) => {
+                        clips = profile.clips + 1;
+                        joined
+                    }
+                    Err(error) => {
+                        return respond_json(stream, "400 Bad Request", &error_json(&error))
+                            .map(|()| Flow::Serve)
+                    }
+                },
+                Err(_) => body.to_vec(),
+            }
+        } else {
+            body.to_vec()
+        };
+    let audio = match parlo_core::wav::read_pcm16(&joined) {
         Ok(audio) => audio,
         Err(error) => {
             return respond_json(
@@ -180,32 +214,23 @@ pub(crate) fn post_voice_sample(
             .map(|()| Flow::Serve)
         }
     };
-    let seconds = wav_seconds(body);
+    let seconds = wav_seconds(&joined);
     if !(MIN_SAMPLE_SECONDS..=MAX_REFERENCE_SECONDS).contains(&seconds) {
         return respond_json(
-        stream,
-        "400 Bad Request",
-        &error_json(&format!(
-            "the sample is {seconds:.1} s; a voice profile takes between {MIN_SAMPLE_SECONDS:.0} and {MAX_REFERENCE_SECONDS:.0} s of speech"
-        )),
-    )
-    .map(|()| Flow::Serve);
+            stream,
+            "400 Bad Request",
+            &error_json(&format!(
+                "the samples add up to {seconds:.1} s; a voice profile takes between {MIN_SAMPLE_SECONDS:.0} and {MAX_REFERENCE_SECONDS:.0} s of speech"
+            )),
+        )
+        .map(|()| Flow::Serve);
     }
-    // The engine that will clone this voice decides which part of the
-    // recording it learns from, and the profile keeps where that was.
-    let profile = match voice_store().get(&id) {
-        Ok(profile) => profile,
-        Err(error) => {
-            return respond_json(stream, "404 Not Found", &error_json(&error.to_string()))
-                .map(|()| Flow::Serve)
-        }
-    };
     let (engine, window) = crate::voice::window_for(&profile.language);
     let rate = audio.format.sample_rate();
     let kept_range = crate::voice::keep(&audio.samples, rate, window);
     let whole = kept_range.start == 0 && kept_range.length == audio.samples.len();
     let kept = if whole {
-        body.to_vec()
+        joined.clone()
     } else {
         parlo_core::wav::write_pcm16(&parlo_core::wav::Wav {
             format: audio.format,
@@ -229,22 +254,34 @@ pub(crate) fn post_voice_sample(
     }
     match voice_store().save_sample(&id, &kept) {
         Ok(_) => {
-            let kept = parlo_core::voice::Window {
+            let kept_window = parlo_core::voice::Window {
                 start_ms: millis(kept_range.start, rate),
                 length_ms: millis(kept_range.length, rate),
                 total_ms: millis(audio.samples.len(), rate),
                 strategy: window.id().to_string(),
                 engine: engine.to_string(),
             };
-            let profile = match voice_store().set_window(&id, kept) {
+            let profile = match voice_store()
+                .set_window(&id, kept_window)
+                .and_then(|_| voice_store().set_clips(&id, clips))
+            {
                 Ok(profile) => profile,
                 Err(error) => {
                     return respond_json(stream, "400 Bad Request", &error_json(&error.to_string()))
                         .map(|()| Flow::Serve)
                 }
             };
-            let saved = serde_json::to_string(&profile).unwrap_or_else(|_| "{}".to_string());
-            respond_json(stream, "200 OK", &saved).map(|()| Flow::Serve)
+            let quality = crate::sample::assess(
+                &kept_audio.samples,
+                kept_audio.format.sample_rate(),
+                kept_audio.format.channels(),
+                clips,
+            );
+            let mut saved =
+                serde_json::to_value(&profile).unwrap_or_else(|_| serde_json::json!({}));
+            saved["quality"] =
+                serde_json::to_value(&quality).unwrap_or_else(|_| serde_json::json!({}));
+            respond_json(stream, "200 OK", &saved.to_string()).map(|()| Flow::Serve)
         }
         Err(error) => {
             let status = match error {
