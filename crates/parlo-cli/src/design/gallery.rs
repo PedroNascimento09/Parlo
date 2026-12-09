@@ -79,101 +79,145 @@ fn pitch_name(pitch: &str) -> &str {
     pitch.strip_suffix(" pitch").unwrap_or(pitch)
 }
 
-const MALE_NAMES: &[&str] = &[
-    "Aaron", "Adam", "Adrian", "Alex", "Ben", "Caleb", "Daniel", "David", "Eli", "Ethan", "Felix",
-    "Gabriel", "Henry", "Isaac", "Jack", "Jacob", "James", "Leo", "Liam", "Lucas", "Marcus",
-    "Mason", "Nathan", "Noah", "Oliver", "Owen", "Ryan", "Samuel", "Theo", "William", "Andrew",
-    "Anthony", "Brian", "Charles", "Chris", "Edward", "George", "Joseph", "Kevin", "Mark",
-    "Michael", "Peter", "Robert", "Steven", "Thomas", "Timothy", "Patrick", "Sean", "Eric",
-    "Jason", "Justin",
+const EN_MALE: &[&str] = &[
+    "Aaron", "Adam", "Adrian", "Alex", "Andrew", "Anthony", "Ben", "Brian", "Caleb", "Charles",
+    "Chris", "Daniel", "David", "Edward", "Eli", "Eric", "Ethan", "Felix", "Gabriel", "George",
+    "Henry", "Isaac", "Jack", "Jacob", "James", "Jason", "Joseph", "Justin", "Kevin", "Leo", "Liam",
+    "Lucas", "Marcus", "Mark", "Mason", "Michael", "Nathan", "Noah", "Oliver", "Owen", "Patrick",
+    "Peter", "Robert", "Ryan", "Samuel", "Sean", "Steven", "Theo", "Thomas", "Timothy", "William",
 ];
-const FEMALE_NAMES: &[&str] = &[
-    "Abby", "Amelia", "Aria", "Ava", "Bella", "Chloe", "Clara", "Daisy", "Ella", "Emma", "Grace",
-    "Hannah", "Isla", "Jade", "Lauren", "Lily", "Lucy", "Mia", "Nora", "Olivia", "Ruby", "Sarah",
-    "Sophia", "Stella", "Violet", "Zoe", "Maya", "Nina", "Eva", "Leah", "Anna", "Audrey", "Carol",
-    "Diana", "Elena", "Fiona", "Gina", "Helen", "Irene", "Julia", "Karen", "Laura", "Maria",
-    "Nancy", "Paula", "Rachel", "Sandra", "Teresa", "Victoria", "Wendy", "Yvonne", "Zara",
+const EN_FEMALE: &[&str] = &[
+    "Abby", "Amelia", "Anna", "Aria", "Audrey", "Ava", "Bella", "Carol", "Chloe", "Clara", "Daisy",
+    "Diana", "Elena", "Ella", "Emma", "Eva", "Fiona", "Gina", "Grace", "Hannah", "Helen", "Irene",
+    "Isla", "Jade", "Julia", "Karen", "Laura", "Lauren", "Leah", "Lily", "Lucy", "Maria", "Maya",
+    "Mia", "Nancy", "Nina", "Nora", "Olivia", "Paula", "Rachel", "Ruby", "Sandra", "Sarah",
+    "Sophia", "Stella", "Teresa", "Victoria", "Violet", "Wendy", "Yvonne", "Zara", "Zoe",
+];
+const ZH_MALE: &[&str] = &[
+    "Chen", "Feng", "Gang", "Hao", "Jian", "Jun", "Kai", "Lei", "Liang", "Long", "Ming", "Ning",
+    "Peng", "Qiang", "Rui", "Shan", "Tao", "Wei", "Xiang", "Xin", "Yang", "Yi", "Yong", "Zhi",
+    "Bo", "Chao", "Dong", "Fan", "Guo", "Han",
+];
+const ZH_FEMALE: &[&str] = &[
+    "Fang", "Hua", "Jing", "Lan", "Li", "Lin", "Mei", "Na", "Ning", "Qian", "Qing", "Rong", "Shu",
+    "Ting", "Wei", "Xia", "Xin", "Yan", "Ying", "Yu", "Yue", "Zhen", "Zhi", "Ailing", "Bao", "Chun",
+    "Dai", "Fen", "Hong",
+];
+const HI_MALE: &[&str] = &[
+    "Aarav", "Aditya", "Arjun", "Dev", "Dhruv", "Ishaan", "Kabir", "Karan", "Krishna", "Manav",
+    "Mohit", "Nikhil", "Pranav", "Rahul", "Raj", "Rohan", "Sahil", "Siddharth", "Varun", "Vikram",
+    "Yash", "Amit", "Ankit", "Gaurav", "Harsh", "Kunal", "Nitin", "Ravi", "Suresh",
+];
+const HI_FEMALE: &[&str] = &[
+    "Aanya", "Aditi", "Ananya", "Divya", "Isha", "Kavya", "Meera", "Neha", "Nisha", "Pooja",
+    "Priya", "Riya", "Saanvi", "Sakshi", "Shreya", "Simran", "Tanvi", "Trisha", "Zara", "Anika",
+    "Deepa", "Kriti", "Lavanya", "Mansi", "Nikita", "Payal", "Rashmi", "Sneha", "Tanya",
+];
+const JA_MALE: &[&str] = &[
+    "Haruto", "Yuto", "Sota", "Yuki", "Ren", "Kaito", "Hinata", "Haruki", "Yuma", "Koki",
+    "Minato", "Sora", "Riku", "Kosei", "Asahi", "Takumi", "Shota", "Daiki", "Kazuki", "Ryota",
+    "Naoki", "Sho", "Takeru", "Yusuke", "Hayato", "Kenta", "Ryo", "Tomoya", "Yudai",
+];
+const JA_FEMALE: &[&str] = &[
+    "Yui", "Aoi", "Hana", "Sakura", "Mei", "Yuna", "Rin", "Mio", "Koharu", "Aya", "Miyu",
+    "Sara", "Nanami", "Hinata", "Ichika", "Yuka", "Riko", "Miku", "Kokona", "Sora", "Emi",
+    "Nao", "Risa", "Mai", "Akari", "Honoka", "Kanon", "Rio", "Sayaka", "Tomoka",
+];
+const KO_MALE: &[&str] = &[
+    "Minjun", "Seojun", "Doyun", "Jiho", "Junseo", "Jisung", "Siwoo", "Taemin", "Woojin", "Hyunwoo",
+    "Jihun", "Minjae", "Jaemin", "Gunwoo", "Seongmin", "Dohyun", "Youngho", "Joonho", "Kyungsoo", "Sangmin",
+    "Jonghyun", "Chanwoo", "Taehyung", "Jungkook", "Namjoon", "Hoseok", "Jimin", "Seokjin", "Yoongi",
+];
+const KO_FEMALE: &[&str] = &[
+    "Seoyeon", "Jiwoo", "Soyeon", "Yejin", "Chaeyoung", "Hayeon", "Jiwon", "Nari", "Somin", "Yuna",
+    "Minji", "Sua", "Eunbi", "Jieun", "Sooyoung", "Yoojin", "Haeun", "Jiyoon", "Dahyun", "Nayeon",
+    "Mina", "Tzuyu", "Jeongyeon", "Sana", "Jihyo", "Momo", "Chaeyoung", "Eunji", "Yerin",
+];
+const PT_MALE: &[&str] = &[
+    "Gabriel", "Lucas", "Pedro", "Matheus", "Rafael", "Felipe", "Bruno", "Gustavo", "Daniel", "Leonardo",
+    "Tiago", "Eduardo", "Rodrigo", "Marcelo", "Andre", "Fernando", "Ricardo", "Alexandre", "Thiago",
+    "Vinicius", "Caio", "Diego", "Henrique", "Igor", "Joao", "Leandro", "Marcos", "Paulo", "Renato",
+];
+const PT_FEMALE: &[&str] = &[
+    "Ana", "Beatriz", "Camila", "Carolina", "Fernanda", "Gabriela", "Isabela", "Julia", "Larissa",
+    "Letícia", "Mariana", "Natalia", "Patricia", "Rafaela", "Renata", "Sabrina", "Tatiana", "Vanessa",
+    "Amanda", "Bianca", "Bruna", "Claudia", "Daniela", "Eduarda", "Flavia", "Helena", "Jessica",
+    "Leticia", "Manuela", "Priscila",
+];
+const RU_MALE: &[&str] = &[
+    "Ivan", "Dmitri", "Sergei", "Alexei", "Mikhail", "Andrei", "Nikolai", "Vladimir", "Pavel", "Yuri",
+    "Roman", "Maxim", "Konstantin", "Oleg", "Viktor", "Boris", "Igor", "Anton", "Denis", "Evgeny",
+    "Kirill", "Artem", "Nikita", "Timur", "Ruslan", "Stanislav", "Vadim", "Vasily", "Grigori", "Leonid",
+];
+const RU_FEMALE: &[&str] = &[
+    "Anastasia", "Ekaterina", "Olga", "Natalia", "Svetlana", "Irina", "Elena", "Tatiana", "Yulia",
+    "Maria", "Daria", "Anna", "Victoria", "Alina", "Polina", "Ksenia", "Valeria", "Sofia", "Margarita",
+    "Ludmila", "Galina", "Nadezhda", "Lyudmila", "Veronika", "Kristina", "Marina", "Oksana", "Yana", "Zoya",
+];
+const EN_LAST: &[&str] = &[
+    "Adams", "Allen", "Baker", "Brooks", "Brown", "Campbell", "Carter", "Clark", "Collins", "Cook",
+    "Cooper", "Davis", "Diaz", "Edwards", "Evans", "Fisher", "Foster", "Garcia", "Gray", "Green",
+    "Hall", "Harris", "Hill", "Hughes", "Jackson", "James", "Johnson", "Jones", "Kelly", "King",
+    "Lee", "Lewis", "Lopez", "Martin", "Martinez", "Miller", "Mitchell", "Moore", "Morgan", "Morris",
+    "Nelson", "Parker", "Perez", "Phillips", "Powell", "Price", "Reed", "Richardson", "Roberts",
+    "Robinson", "Rogers", "Ross", "Russell", "Scott", "Smith", "Stewart", "Taylor", "Thomas",
+    "Thompson", "Turner", "Walker", "Ward", "Watson", "White", "Williams", "Wilson", "Wood", "Young",
+];
+const ZH_LAST: &[&str] = &[
+    "Wang", "Li", "Zhang", "Liu", "Chen", "Yang", "Huang", "Zhao", "Wu", "Zhou", "Xu", "Sun",
+    "Ma", "Zhu", "Hu", "Guo", "He", "Gao", "Lin", "Luo", "Zheng", "Liang", "Xie", "Song", "Tang",
+    "Han", "Feng", "Deng", "Cao", "Peng", "Xiao", "Tian", "Dong", "Pan", "Yuan", "Cai", "Jiang",
+    "Yu", "Du", "Ye", "Cheng", "Wei", "Su", "Lu", "Ding", "Ren", "Shen", "Yao", "Qiu", "Zou",
+];
+const HI_LAST: &[&str] = &[
+    "Sharma", "Verma", "Singh", "Gupta", "Patel", "Kumar", "Jain", "Mehta", "Shah", "Agarwal",
+    "Bansal", "Chopra", "Malhotra", "Kapoor", "Khanna", "Bhatia", "Saxena", "Mishra", "Pandey",
+    "Tiwari", "Dubey", "Yadav", "Chauhan", "Rajput", "Thakur", "Joshi", "Trivedi", "Pathak",
+    "Shukla", "Srivastava", "Rastogi", "Goel", "Arora", "Sethi", "Anand", "Bajaj", "Bakshi",
+];
+const JA_LAST: &[&str] = &[
+    "Sato", "Suzuki", "Takahashi", "Tanaka", "Watanabe", "Ito", "Yamamoto", "Nakamura", "Kobayashi",
+    "Kato", "Yoshida", "Yamada", "Sasaki", "Yamaguchi", "Saito", "Matsumoto", "Inoue", "Kimura",
+    "Hayashi", "Shimizu", "Yamazaki", "Mori", "Abe", "Ikeda", "Hashimoto", "Yamashita", "Ishikawa",
+    "Nakajima", "Maeda", "Fujita", "Ogawa", "Goto", "Okada", "Hasegawa", "Murakami", "Kondo",
+];
+const KO_LAST: &[&str] = &[
+    "Kim", "Lee", "Park", "Choi", "Jung", "Kang", "Cho", "Yoon", "Jang", "Lim", "Han", "Oh",
+    "Seo", "Shin", "Kwon", "Hwang", "Ahn", "Song", "Yoo", "Hong", "Moon", "Yang", "Bae", "Baek",
+    "Na", "Nam", "Ryu", "Moon", "Ko", "Gwak", "Son", "Jin", "Im", "Ha", "Jeon", "Noh", "Min",
+];
+const PT_LAST: &[&str] = &[
+    "Silva", "Santos", "Oliveira", "Souza", "Rodrigues", "Ferreira", "Alves", "Pereira", "Lima",
+    "Gomes", "Costa", "Ribeiro", "Martins", "Carvalho", "Almeida", "Lopes", "Soares", "Fernandes",
+    "Vieira", "Barbosa", "Rocha", "Dias", "Nascimento", "Andrade", "Moreira", "Nunes", "Marques",
+    "Machado", "Mendes", "Freitas", "Cardoso", "Ramos", "Gonçalves", "Santana", "Teixeira",
+];
+const RU_LAST: &[&str] = &[
+    "Ivanov", "Smirnov", "Kuznetsov", "Popov", "Sokolov", "Lebedev", "Kozlov", "Novikov", "Morozov",
+    "Petrov", "Volkov", "Solovyov", "Vasilyev", "Zaytsev", "Pavlov", "Semenov", "Golubev", "Vinogradov",
+    "Bogdanov", "Vorobyov", "Fyodorov", "Mikhailov", "Belyaev", "Tarasov", "Belov", "Komarov",
+    "Orlov", "Kiselev", "Makarov", "Andreev", "Kovalev", "Ilyin", "Gusev", "Titov", "Kuzmin",
 ];
 
-const LAST_NAMES: &[&str] = &[
-    "Adams",
-    "Allen",
-    "Baker",
-    "Brooks",
-    "Brown",
-    "Campbell",
-    "Carter",
-    "Clark",
-    "Collins",
-    "Cook",
-    "Cooper",
-    "Davis",
-    "Diaz",
-    "Edwards",
-    "Evans",
-    "Fisher",
-    "Foster",
-    "Garcia",
-    "Gray",
-    "Green",
-    "Hall",
-    "Harris",
-    "Hill",
-    "Hughes",
-    "Jackson",
-    "James",
-    "Johnson",
-    "Jones",
-    "Kelly",
-    "King",
-    "Lee",
-    "Lewis",
-    "Lopez",
-    "Martin",
-    "Martinez",
-    "Miller",
-    "Mitchell",
-    "Moore",
-    "Morgan",
-    "Morris",
-    "Nelson",
-    "Parker",
-    "Perez",
-    "Phillips",
-    "Powell",
-    "Price",
-    "Reed",
-    "Richardson",
-    "Roberts",
-    "Robinson",
-    "Rogers",
-    "Ross",
-    "Russell",
-    "Scott",
-    "Smith",
-    "Stewart",
-    "Taylor",
-    "Thomas",
-    "Thompson",
-    "Turner",
-    "Walker",
-    "Ward",
-    "Watson",
-    "White",
-    "Williams",
-    "Wilson",
-    "Wood",
-    "Young",
-];
-
-fn unique_name(gender: &str, index: usize) -> String {
-    let firsts = if gender == "female" {
-        FEMALE_NAMES
-    } else {
-        MALE_NAMES
+fn unique_name(gender: &str, group: &str, name_index: usize) -> String {
+    let (firsts, lasts) = match (group, gender) {
+        ("zh", "female") => (ZH_FEMALE, ZH_LAST),
+        ("zh", _) => (ZH_MALE, ZH_LAST),
+        ("hi", "female") => (HI_FEMALE, HI_LAST),
+        ("hi", _) => (HI_MALE, HI_LAST),
+        ("ja", "female") => (JA_FEMALE, JA_LAST),
+        ("ja", _) => (JA_MALE, JA_LAST),
+        ("ko", "female") => (KO_FEMALE, KO_LAST),
+        ("ko", _) => (KO_MALE, KO_LAST),
+        ("pt", "female") => (PT_FEMALE, PT_LAST),
+        ("pt", _) => (PT_MALE, PT_LAST),
+        ("ru", "female") => (RU_FEMALE, RU_LAST),
+        ("ru", _) => (RU_MALE, RU_LAST),
+        (_, "female") => (EN_FEMALE, EN_LAST),
+        _ => (EN_MALE, EN_LAST),
     };
-    let first = firsts[index % firsts.len()];
-    let last = LAST_NAMES[(index / firsts.len()) % LAST_NAMES.len()];
+    let first = firsts[name_index % firsts.len()];
+    let last = lasts[(name_index / firsts.len()) % lasts.len()];
     format!("{first} {last}")
 }
 
@@ -223,7 +267,8 @@ struct Parts<'a> {
     accent: Option<&'a str>,
     dialect: Option<(&'a str, &'a str)>,
     whisper: bool,
-    index: usize,
+    group: &'static str,
+    name_index: usize,
 }
 
 fn build(parts: Parts<'_>) -> Designed {
@@ -234,7 +279,8 @@ fn build(parts: Parts<'_>) -> Designed {
         accent,
         dialect,
         whisper,
-        index,
+        group,
+        name_index,
     } = parts;
     let mut tags = vec![gender.to_string(), age.to_string(), pitch.to_string()];
     if whisper {
@@ -269,7 +315,7 @@ fn build(parts: Parts<'_>) -> Designed {
         }
     };
     let character = character_phrase(age, pitch, whisper);
-    let name = unique_name(gender, index);
+    let name = unique_name(gender, group, name_index);
     Designed {
         id: id.to_lowercase(),
         name,
@@ -316,19 +362,38 @@ pub fn by_id(voice: &str) -> Option<&'static Designed> {
     all().iter().find(|listed| listed.id == voice)
 }
 
+fn language_group(accent: Option<&str>, dialect: Option<(&str, &str)>) -> &'static str {
+    if dialect.is_some() {
+        return "zh";
+    }
+    match accent.unwrap_or("") {
+        "chinese accent" => "zh",
+        "indian accent" => "hi",
+        "japanese accent" => "ja",
+        "korean accent" => "ko",
+        "portuguese accent" => "pt",
+        "russian accent" => "ru",
+        _ => "en",
+    }
+}
+
 pub fn gallery() -> Vec<Designed> {
     let accents: Vec<Option<&str>> = std::iter::once(None)
         .chain(ACCENTS.iter().copied().map(Some))
         .collect();
     let mut out = Vec::new();
-    let mut index = 0usize;
     for gender in GENDERS {
+        let mut counters: std::collections::BTreeMap<&'static str, usize> =
+            std::collections::BTreeMap::new();
         for age in AGES {
             for pitch in PITCHES {
                 if !plausible(age, pitch) {
                     continue;
                 }
                 for accent in &accents {
+                    let group = language_group(*accent, None);
+                    let name_index = *counters.get(group).unwrap_or(&0);
+                    *counters.entry(group).or_insert(0) += 1;
                     out.push(build(Parts {
                         gender,
                         age,
@@ -336,10 +401,12 @@ pub fn gallery() -> Vec<Designed> {
                         accent: *accent,
                         dialect: None,
                         whisper: false,
-                        index,
+                        group,
+                        name_index,
                     }));
-                    index += 1;
                     if whispers(age, pitch) {
+                        let name_index = *counters.get(group).unwrap_or(&0);
+                        *counters.entry(group).or_insert(0) += 1;
                         out.push(build(Parts {
                             gender,
                             age,
@@ -347,12 +414,15 @@ pub fn gallery() -> Vec<Designed> {
                             accent: *accent,
                             dialect: None,
                             whisper: true,
-                            index,
+                            group,
+                            name_index,
                         }));
-                        index += 1;
                     }
                 }
                 for dialect in DIALECTS {
+                    let group = "zh";
+                    let name_index = *counters.get(group).unwrap_or(&0);
+                    *counters.entry(group).or_insert(0) += 1;
                     out.push(build(Parts {
                         gender,
                         age,
@@ -360,9 +430,9 @@ pub fn gallery() -> Vec<Designed> {
                         accent: None,
                         dialect: Some(*dialect),
                         whisper: false,
-                        index,
+                        group,
+                        name_index,
                     }));
-                    index += 1;
                 }
             }
         }
