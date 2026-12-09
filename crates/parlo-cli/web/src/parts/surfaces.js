@@ -36,7 +36,7 @@
     if (tauri && tauri.getCurrentWindow) tauri.getCurrentWindow().hide();
   }
 
-  async function surfaceListen(seconds, handle) {
+  async function surfaceListen(seconds, handle, keep) {
     var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     var context = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
     var source = context.createMediaStreamSource(stream);
@@ -52,21 +52,27 @@
     var tap = new AudioWorkletNode(context, "parlo-tap");
     var chunks = [];
     var total = 0;
+    var windowChunks = [];
+    var windowTotal = 0;
     var limit = seconds ? Math.round(seconds * 16000) : 0;
     var closed = false;
-    function collect() {
-      var samples = new Float32Array(total);
+    function build(list, length) {
+      var samples = new Float32Array(length);
       var at = 0;
-      chunks.forEach(function (chunk) {
+      list.forEach(function (chunk) {
         samples.set(chunk, at);
         at += chunk.length;
       });
-      chunks = [];
-      total = 0;
       return samples;
     }
     function flush() {
-      var samples = collect();
+      var samples = build(windowChunks, windowTotal);
+      windowChunks = [];
+      windowTotal = 0;
+      if (!keep) {
+        chunks = [];
+        total = 0;
+      }
       if (samples.length) handle({ wav: wavBytes(samples, 16000) });
     }
     tap.port.onmessage = function (event) {
@@ -74,6 +80,8 @@
       var block = event.data;
       chunks.push(block);
       total += block.length;
+      windowChunks.push(block);
+      windowTotal += block.length;
       var peak = 0;
       for (var index = 0; index < block.length; index += 32) {
         var value = Math.abs(block[index]);
@@ -81,13 +89,13 @@
       }
       surfaceLevel = peak;
       handle({ level: peak });
-      if (limit && total >= limit) flush();
+      if (limit && windowTotal >= limit) flush();
     };
     source.connect(tap);
     tap.connect(context.destination);
     return {
       take: function () {
-        return wavBytes(collect(), 16000);
+        return wavBytes(build(chunks, total), 16000);
       },
       stop: function (keep) {
         if (closed) return;
@@ -106,6 +114,35 @@
 
   var islandBars = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   var islandPeak = 0;
+
+  var hearBusy = false;
+
+  function islandSay(text) {
+    var line = document.getElementById("island-text");
+    if (line) line.textContent = text;
+  }
+
+  async function hearWindow(wav, show) {
+    if (hearBusy) return;
+    hearBusy = true;
+    try {
+      var answer = await api("/live/captions", {
+        method: "POST",
+        body: wav,
+        headers: { "content-type": "audio/wav", "x-parlo-window": "2" }
+      });
+      var pieces = (answer && answer.pieces) || [];
+      var text = "";
+      pieces.forEach(function (piece) {
+        var value = String(piece.text || "").trim();
+        if (value && ["final", "corrected", "stable"].indexOf(piece.state) !== -1) text = value;
+      });
+      if (text) show(text);
+    } catch (error) {
+      show("");
+    }
+    hearBusy = false;
+  }
 
   function islandPaint(phase, label) {
     var pill = document.getElementById("island-pill");
@@ -136,9 +173,14 @@
     surfaceBusy = true;
     islandPaint("listening", "Listening");
     try {
-      surfaceMic = await surfaceListen(0, function (frame) {
-        if (frame.level !== undefined) islandDraw();
-      });
+      surfaceMic = await surfaceListen(
+        2,
+        function (frame) {
+          if (frame.level !== undefined) islandDraw();
+          if (frame.wav) hearWindow(frame.wav, islandSay);
+        },
+        true
+      );
     } catch (error) {
       islandPaint("error", "No microphone");
       setTimeout(islandHide, 2600);
@@ -169,6 +211,7 @@
   }
 
   function islandHide() {
+    islandSay("");
     islandPaint("idle", "");
     surfaceHide();
   }
@@ -185,7 +228,8 @@
     surfaceRoot.innerHTML =
       '<div class="island-stage"><div class="island-pill" id="island-pill" data-phase="idle" role="status" aria-live="polite">' +
       '<span class="island-dot" aria-hidden="true"></span>' +
-      '<span class="island-label" id="island-label">Listening</span>' +
+      '<span class="island-copy"><span class="island-label" id="island-label">Listening</span>' +
+      '<span class="island-text" id="island-text"></span></span>' +
       '<canvas class="island-wave" id="island-wave" width="47" height="20" aria-hidden="true"></canvas>' +
       '<button class="island-stop" id="island-stop" data-act="island-write" aria-label="Stop and write" title="Stop and write">' +
       icon("check", 14) +
@@ -213,13 +257,9 @@
     window.parloStop = islandWrite;
     window.parloCancel = islandCancel;
     window.parloEscape = islandCancel;
-    window.parloResizeRecovery = function () {};
-    window.parloReviewRecovery = function () {};
-    window.parloCopyRecovery = function () {};
   }
 
   var captionsMic = null;
-  var captionsBusy = false;
   var captionsLast = "";
 
   function captionsShow(text) {
@@ -230,33 +270,11 @@
     captionsLast = text;
   }
 
-  async function captionsWindow(wav) {
-    if (captionsBusy || !captionsMic) return;
-    captionsBusy = true;
-    try {
-      var answer = await api("/live/captions", {
-        method: "POST",
-        body: wav,
-        headers: { "content-type": "audio/wav", "x-parlo-window": "2" }
-      });
-      var pieces = (answer && answer.pieces) || [];
-      var text = "";
-      pieces.forEach(function (piece) {
-        var value = String(piece.text || "").trim();
-        if (value && ["final", "corrected", "stable"].indexOf(piece.state) !== -1) text = value;
-      });
-      if (text) captionsShow(text);
-    } catch (error) {
-      captionsShow(String((error && error.message) || "Parlo could not read that window."));
-    }
-    captionsBusy = false;
-  }
-
   async function captionsStart() {
     if (captionsMic) return;
     try {
       captionsMic = await surfaceListen(2, function (frame) {
-        if (frame.wav) captionsWindow(frame.wav);
+        if (frame.wav) hearWindow(frame.wav, captionsShow);
       });
     } catch (error) {
       captionsShow("No microphone answered. Windows may be blocking Parlo's access.");

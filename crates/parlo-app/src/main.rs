@@ -18,8 +18,8 @@ mod island;
 mod presence;
 
 const READY_TIMEOUT: Duration = Duration::from_secs(240);
-const ISLAND_WIDTH: f64 = 256.0;
-const ISLAND_HEIGHT: f64 = 60.0;
+const ISLAND_WIDTH: f64 = 420.0;
+const ISLAND_HEIGHT: f64 = 64.0;
 const ISLAND_MARGIN: f64 = 24.0;
 const MEETING_WIDTH: f64 = 400.0;
 const MEETING_MARGIN: f64 = 24.0;

@@ -7,7 +7,6 @@ html[data-surface] .app {
 }
 
 html[data-surface] .rail,
-html[data-surface] .drawer-veil,
 html[data-surface] .rail-sheet,
 html[data-surface] .rail-sheet-veil {
   display: none !important;
@@ -94,8 +93,8 @@ html[data-surface="island"] .toasts {
   grid-template-columns: 8px minmax(0, 1fr) 47px 26px;
   align-items: center;
   gap: var(--s-2);
-  inline-size: 240px;
-  block-size: 44px;
+  inline-size: 404px;
+  block-size: 48px;
   padding: 0 var(--s-1) 0 var(--s-3);
   border: 1px solid var(--line);
   border-radius: var(--r-full);
@@ -126,13 +125,10 @@ html[data-surface="island"] .toasts {
   background: var(--warn);
 }
 
-.island-label {
-  font-size: var(--t-small);
-  font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.island-copy { display: grid; gap: 1px; min-inline-size: 0; }
+.island-label, .island-text { font-size: var(--t-small); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.island-text { display: none; color: var(--ink); }
+.island-text:not(:empty) { display: block; }
 
 .island-wave {
   inline-size: 47px;
@@ -293,11 +289,6 @@ html[data-surface="island"] .toasts {
   padding: 0;
   max-inline-size: 232px;
   line-height: 1.55;
-}
-
-.pad-start .art-panel {
-  inline-size: 100%;
-  max-inline-size: 232px;
 }
 
 .pad-foot:empty {

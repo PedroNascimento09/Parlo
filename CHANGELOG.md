@@ -4,6 +4,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+- The Island shows the words as you speak them, in a wider pill, so you can
+  see the sentence before you let go.
+
 ### Fixed
 
 - The Audiobooks shelf no longer fails once it holds a book: the four counts
