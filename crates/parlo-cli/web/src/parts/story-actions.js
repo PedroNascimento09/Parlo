@@ -166,14 +166,14 @@
       }
       return;
     }
-    if (act === "story-select-chapter") {
-      state.storyChapter = Number(node.dataset.idx);
-      state.storyLine = 0;
-      pageStory(currentRoute());
-      return;
-    }
-    if (act === "story-select-line") {
-      state.storyLine = Number(node.dataset.idx);
+    if (act === "story-select-chapter" || act === "story-select-line") {
+      if (!(await saveTypedLine())) return;
+      if (act === "story-select-chapter") {
+        state.storyChapter = Number(node.dataset.idx);
+        state.storyLine = 0;
+      } else {
+        state.storyLine = Number(node.dataset.idx);
+      }
       pageStory(currentRoute());
       return;
     }
@@ -202,6 +202,8 @@
       ch.lines[state.storyLine || 0].text = edit.value.trim();
       var speakerField = document.getElementById("para-speaker");
       if (speakerField && speakerField.value) ch.lines[state.storyLine || 0].speaker = speakerField.value;
+      var lineVoice = document.getElementById("para-voice");
+      if (lineVoice) ch.lines[state.storyLine || 0].voice = lineVoice.value || null;
       try {
         await saveStory(saved);
         toast("Paragraph saved.");

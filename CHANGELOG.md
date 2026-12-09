@@ -6,6 +6,25 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A book keeps the audio it already has when it is saved. A line holds its take,
+  its takes and its times while the engine would read the same words in the same
+  voice at the same pace, so changing the cast, a paragraph or the cover of the
+  book no longer throws a rendered book away. A paragraph that changed is read
+  again; the rest is reused.
+- A book is big enough for a real book: 2,500 lines, 200 chapters and 32
+  characters. A paragraph over 1,000 characters is read in parts at the end of a
+  sentence, and a heading the book numbers itself, `2.1 Modelo de Dados`, becomes
+  a chapter instead of staying inside the one before it.
+- A chapter is renamed, moved with two buttons or deleted with the audio of its
+  lines, and a book is deleted from the shelf with its render. While a book
+  reads, the page says how many lines have audio; when a line fails, the page
+  says how many and asks for a fix. Moving to another line saves the paragraph
+  on screen first.
+- The `.m4b` is leveled at -18 LUFS and -2 dBTP instead of keeping the level of
+  its loudest chapter, its tag says what was measured and what was applied, and
+  the file carries the title of the book.
+- A line can be read by a voice of its own, chosen beside its speaker, and the
+  speaker is now the character's name rather than its id.
 - Dubbing starts from a pasted link or a file. The languages come from a
   searchable list with flags, and one dub is queued for each language chosen. A
   ten-step Speaker similarity control decides whether Parlo cleans the source

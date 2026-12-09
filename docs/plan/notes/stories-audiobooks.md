@@ -61,6 +61,34 @@ rather than patching it. One helper builds that draft from the story in memory,
 so a paragraph save, a chapter add, a details save, a rule save and a cast save
 cannot drift apart.
 
+## Reading a book
+
+A book is edited after it is read, so a save must not throw away what the
+engine already made. Every line is keyed by the words the engine would read
+(the line with the book's pronunciation rules), the voice that reads it and its
+pace. A save carries the file, the takes and the times of every line whose key
+did not change, and the whole-book mix is kept only when nothing changed at
+all, because the mix carries the old words, the old order and the old pauses.
+The line cache in the engine uses the same idea, so a paragraph edited after a
+render is read again instead of playing the take of the draft before it.
+
+A book holds 2,500 lines, 200 chapters and 32 characters. A paragraph longer
+than 1,000 characters is read in parts, cut at the end of a sentence and then
+between two words, so no line is refused for being long. A heading the book
+numbers itself, `1. Introdução` or `2.1 Modelo de Dados`, is a chapter, and a
+year at the start of a sentence is not.
+
+Chapters are renamed, moved with two buttons and deleted with the audio of
+their lines, and a book is deleted from the shelf with its render. The book page
+says how many lines have audio and how many failed, because a failed line is
+the reason a book cannot be packaged yet. The paragraph on screen is saved
+before a click moves to another line, so typing is never lost. A line can name
+its own voice, which the engine resolves against the speaker's engine.
+
+The `.m4b` is leveled: the book is measured, then encoded to -18 LUFS and
+-2 dBTP in the same pass, and the tag says what was measured and what was
+applied. The file carries the title of the book.
+
 ## What stays out
 
 The reference's format, volume, substitutions and cover groups have nothing

@@ -99,6 +99,29 @@
     );
   }
 
+  async function saveTypedLine() {
+    var edit = document.getElementById("para-edit");
+    var story = state.storyCurrent;
+    if (!edit || !story) return true;
+    var chapter = (story.chapters || [])[state.storyChapter || 0];
+    var line = chapter && (chapter.lines || [])[state.storyLine || 0];
+    if (!line) return true;
+    var text = edit.value.trim();
+    if (!text || text === line.text) return true;
+    line.text = text;
+    var speaker = document.getElementById("para-speaker");
+    if (speaker && speaker.value) line.speaker = speaker.value;
+    var voice = document.getElementById("para-voice");
+    if (voice) line.voice = voice.value || null;
+    try {
+      await saveStory(story);
+      return true;
+    } catch (error) {
+      failed(error);
+      return false;
+    }
+  }
+
   async function pageStory(here) {
     var id = here.parts[1];
     page.innerHTML = backTo("Audiobooks", "#/audiobooks") + header("Book", "") + skeleton(4);
@@ -133,6 +156,13 @@
     var readLines = chapters.reduce(function (total, item) {
       return total + (item.lines || []).filter(function (line) { return !!line.out; }).length;
     }, 0);
+    var progressNote = reading
+      ? '<div class="read-progress" aria-live="polite"><span class="field-hint">Reading ' + readLines + " of " + totalLines + ' lines.</span><span class="read-progress-bar"></span></div>'
+      : story.failed
+        ? '<p class="field-hint">' + story.failed + (story.failed === 1 ? " line" : " lines") + " could not be read. Fix " + (story.failed === 1 ? "it" : "them") + " and read the book again.</p>"
+        : readLines && readLines < totalLines
+          ? '<p class="field-hint">' + readLines + " of " + totalLines + ' lines have audio. Read the book to fill the rest.</p>'
+          : "";
     var meta = [story.author, story.language, chapters.length + (chapters.length === 1 ? " chapter" : " chapters")].filter(Boolean).join(" · ");
     var characters = story.characters || [];
     var castNames = {};
@@ -219,6 +249,14 @@
               })
               .join("") +
             "</select></label>" +
+            '<label class="field"><span class="field-label">Voice for this line</span><select class="select" id="para-voice"><option value="">As the speaker</option>' +
+            castVoices
+              .filter(function (voice) { return voice.installed; })
+              .map(function (voice) {
+                return '<option value="' + esc(voice.id) + '"' + (activeLine.voice === voice.id ? " selected" : "") + ">" + esc(voice.label || voice.id) + "</option>";
+              })
+              .join("") +
+            "</select></label>" +
             '<textarea class="textarea" id="para-edit" rows="4"' + (locked ? " disabled" : "") + ">" + esc(activeLine.text) + "</textarea>" +
             '<div class="row-gap" style="justify-content:space-between">' +
             '<button class="btn btn-sm" data-act="story-lock-line">' + icon("lock", 14) + (locked ? "Unlock" : "Lock") + "</button>" +
@@ -240,11 +278,7 @@
             : '<button class="btn btn-primary" data-act="story-render" data-id="' + esc(id) + '">Read it</button>') +
           '<button class="btn" data-act="story-toggle-voices" aria-pressed="' + String(showVoices) + '">Voices</button>'
       ) +
-      (reading
-        ? '<div class="read-progress" aria-live="polite"><span class="field-hint">Reading ' + readLines + " of " + totalLines + ' lines.</span><span class="read-progress-bar"></span></div>'
-        : readLines && readLines < totalLines
-          ? '<p class="field-hint">' + readLines + " of " + totalLines + ' lines have audio. Read the book to fill the rest.</p>'
-          : "") +
+      progressNote +
       '<div class="book-grid">' +
       '<aside class="panel" style="gap:var(--s-2)"><div class="panel-head"><span class="panel-title">Chapters</span><button class="icon-button" data-act="story-add-chapter" title="Add chapter" aria-label="Add chapter">' + icon("plus", 16) + "</button></div>" +
       '<div class="row-gap" style="padding:0 var(--s-3)"><input class="input" id="chapter-title" style="flex:1;min-inline-size:0" value="' + esc(chapter.title || "") + '" aria-label="Chapter title" autocomplete="off" />' +
