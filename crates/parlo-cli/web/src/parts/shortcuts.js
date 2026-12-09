@@ -32,23 +32,24 @@
       header("Shortcuts", "Every key Parlo listens for, grouped by where it works.") +
       settingsTabs("keys") +
       '<p class="field-hint">This list is written in the same place the keys are handled, and a test fails when a listed key stops being handled.</p>' +
+      '<div class="panel">' +
       groups
         .map(function (group) {
           return (
-            '<section class="section"><div class="section-head"><h2>' +
+            '<div class="panel-head"><span class="panel-title">' +
             esc(group.where) +
-            '</h2><span class="counter">' +
+            '</span><span class="counter">' +
             group.items.length +
-            '</span></div><div class="panel">' +
+            "</span></div>" +
             group.items
               .map(function (item) {
                 return '<div class="kv"><span class="kv-key">' + esc(item.label) + '</span><span class="kv-value">' + shortcutKeys(item.keys) + "</span></div>";
               })
-              .join("") +
-            "</div></section>"
+              .join("")
           );
         })
-        .join("");
+        .join("") +
+      "</div>";
   }
 
   document.addEventListener("keydown", function (event) {

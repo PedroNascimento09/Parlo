@@ -65,7 +65,7 @@
       kv("Models folder", models && models.folder ? models.folder.replace(/^\\\\\?\\/, "") : "Not measured") +
       kv("Files", models ? (models.models || []).filter(function (model) { return model.installed; }).length + " of " + (models.models || []).length + " installed" : "Not measured") +
       "</div>" +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Engines</span><span class="counter">' +
+      '<div class="panel" style="grid-column:1/-1"><div class="panel-head"><span class="panel-title">Engines</span><span class="counter">' +
       engines.length + "</span></div>" +
       (engines.length
         ? engines
@@ -120,6 +120,7 @@
       styleCardsHtml +
       "</div>" +
       '<p class="field-hint">Style is applied after the words are recognised, on this computer. It never changes what the model heard.</p></div>' +
+      '<div class="stack" style="gap:var(--s-3)">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Profiles</span><span class="counter">' +
       keys.length + "</span></div>" +
       '<p class="field-hint">A profile applies when the program in front has the same name. It can change the style, the written language, the punctuation and the microphone.</p>' +
@@ -174,6 +175,7 @@
       '<input class="input" id="snippet-text" placeholder="12 Rua das Flores, Lisboa" autocomplete="off" /></label>' +
       "</div>" +
       '<div class="row-gap"><button class="btn btn-sm btn-primary" data-act="snippet-add">Add the snippet</button></div></div>' +
+      "</div>" +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Spoken commands</span></div>' +
       '<p class="field-hint">Say one of these and Parlo writes the result instead of the words. They work in the language being heard.</p>' +
       '<div class="rows">' +

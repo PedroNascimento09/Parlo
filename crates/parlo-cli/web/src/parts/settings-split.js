@@ -48,7 +48,6 @@
       backTo("Settings") +
       header("Voice", "The voice that reads text aloud.") +
       settingsTabs("voice") +
-      '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Best voice per language</span><span class="counter">' +
       Object.keys(best).length +
       " languages</span></div>" +
@@ -57,20 +56,16 @@
       installed.length +
       (installed.length === 1 ? " voice is" : " voices are") +
       " on this computer. Every one of them is listed on the Voices page, with a filter for language and engine.</p>" +
+      kv("Voice engine", settings.engine || "local") +
       '<div class="row-gap"><a class="btn btn-sm" href="#/voices">Open Voices ' +
       icon("arrow", 14) +
       "</a>" +
       '<button class="btn btn-sm" data-act="mode-picker">' +
       icon("box", 14) +
-      "Choose a mode</button></div></div>" +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Engine</span></div>' +
-      kv("Voice engine", (settings.engine || "local") + "") +
-      kv("Best voices", Object.keys(best).length + " languages") +
-      '<p class="field-hint">Models and voices live on the Models page. This screen only shows what the app is using.</p>' +
-      '<div class="row-gap"><a class="btn btn-sm" href="#/models">Open Models ' +
+      "Choose a mode</button>" +
+      '<a class="btn btn-sm" href="#/models">Open Models ' +
       icon("arrow", 14) +
-      "</a></div></div>" +
-      "</div>";
+      "</a></div></div>";
   }
 
   async function pageSettingsMic() {
@@ -81,7 +76,6 @@
       backTo("Settings") +
       header("Mic", "The microphone Parlo listens to.") +
       settingsTabs("mic") +
-      '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Microphone</span>' +
       '<button class="btn btn-sm" id="mic-test-btn" data-act="mic-test">' +
       icon("mic", 14) +
@@ -92,13 +86,11 @@
       '" placeholder="Windows default" autocomplete="off" /></label>' +
       '<canvas class="wave-canvas" id="mic-level-wave" style="inline-size:100%;block-size:20px" hidden></canvas>' +
       '<p class="field-hint">Blank uses whatever Windows calls the default.</p>' +
-      '<div class="row-gap"><button class="btn btn-sm" data-act="save-mic">Save</button></div></div>' +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">If it does not hear you</span></div>' +
+      '<div class="row-gap"><button class="btn btn-sm" data-act="save-mic">Save</button></div>' +
       '<p class="field-hint">Windows can block the microphone for one app. Allow Parlo in Settings, Privacy, Microphone, then come back and test the level again.</p>' +
       '<a class="section-link" href="#/settings/dictation">Dictation keys ' +
       icon("arrow", 14) +
-      "</a></div>" +
-      "</div>";
+      "</a></div>";
   }
 
   async function pageSettingsApi() {
@@ -194,11 +186,6 @@
         })
         .join("") +
       "</div></details></div>" +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Intelligence</span>' +
-      '<a class="section-link" href="#/settings/intelligence">Open ' +
-      icon("arrow", 14) +
-      "</a></div>" +
-      '<p class="field-hint">The optional layer that cleans text and answers questions. It is off by default and never required.</p></div>' +
       "</div>";
   }
 
@@ -228,7 +215,6 @@
       backTo("Settings") +
       header("Intelligence", "The optional layer, and the key it uses.") +
       settingsTabs("intelligence") +
-      '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Intelligence</span><span class="chip-tag">' +
       esc(mode) +
       "</span></div>" +
@@ -259,16 +245,15 @@
       esc(settings.local_model || "") +
       '" placeholder="llama3.2" autocomplete="off" /></label>' +
       '<div class="row-gap"><button class="btn btn-primary btn-sm" data-act="int-save">Save settings</button>' +
-      '<button class="btn btn-sm" data-act="int-test">Test</button></div></div>' +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Key</span></div>' +
+      '<button class="btn btn-sm" data-act="int-test">Test</button></div>' +
+      '<div class="panel-head" style="margin-top:var(--s-4)"><span class="panel-title">Key</span></div>' +
       '<label class="field"><span class="field-label">Key</span><input class="input" id="int-key" type="password" placeholder="Paste a key to store it" autocomplete="off" /></label>' +
       '<p class="field-hint">The key goes to the system credential store, never to a page or a log.</p>' +
       '<div class="row-gap"><button class="btn btn-sm" data-act="int-key-save">Store the key</button>' +
-      '<button class="btn btn-sm btn-danger" data-act="int-key-delete">Forget it</button></div>' +
-      '<div class="row-gap"><a class="btn btn-sm" href="#/settings/api">API tokens ' +
+      '<button class="btn btn-sm btn-danger" data-act="int-key-delete">Forget it</button>' +
+      '<a class="btn btn-sm" href="#/settings/api">API tokens ' +
       icon("arrow", 14) +
-      "</a></div></div>" +
-      "</div>";
+      "</a></div>";
   }
 
   SETTINGS_PAGES.style = pageSettingsStyle;

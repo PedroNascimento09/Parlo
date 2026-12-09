@@ -1,9 +1,3 @@
-.hero-ask {display: flex; align-items: center; gap: 10px; block-size: 42px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); transition: border-color var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast) var(--ease-soft);}
-.hero-ask:focus-within {border-color: var(--ink-3); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ink) 5%, transparent);}
-.hero-ask svg {inline-size: 15px; block-size: 15px; color: var(--ink-3); flex-shrink: 0;}
-.hero-ask input {flex: 1; min-width: 0; border: 0; background: transparent; font-size: var(--t-body-2);}
-.hero-ask input:focus {outline: none;}
-.hero-ask input::placeholder {color: var(--ink-3);}
 .chips {display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3);}
 .chip {display: inline-flex; align-items: center; gap: 6px; block-size: 29px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink-2); font-size: var(--t-caption); transition: border-color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
 .chip svg {inline-size: 13px; block-size: 13px; color: var(--ink-3);}
@@ -89,9 +83,7 @@
 .page:has(> #settings-tabs) > .section-link {grid-column: 1 / -1; grid-row: 1; justify-self: start; margin-inline: 0; margin-bottom: var(--s-3);}
 .page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {grid-column: 1; grid-row: 3; align-self: start; position: sticky; top: 0; flex-direction: column; align-items: stretch; block-size: auto; gap: 1px; margin: 0; padding: 0; background: var(--bg); z-index: 5; border: 0; max-block-size: calc(100dvh - 150px); overflow-y: auto; scrollbar-width: none;}
 .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar, .page:has(> #voice-tabs) > #voice-tabs::-webkit-scrollbar {display: none;}
-.page:has(> #settings-tabs) > :not(.page-head):not(#settings-tabs):not(#voice-tabs):not(.section-link):not(.settings-map), .page:has(> #voice-tabs) > :not(.page-head):not(#voice-tabs):not(#settings-tabs):not(.section-link):not(.settings-map) {grid-column: 2; margin-inline: 0; max-inline-size: none;}
-.page:has(> #settings-tabs) > .settings-map {grid-column: 1 / -1; grid-row: 4; width: 100%;}
-@media (min-width: 900px) {.page:has(> #settings-tabs) > .settings-map {padding-inline-start: 224px;}}
+.page:has(> #settings-tabs) > :not(.page-head):not(#settings-tabs):not(#voice-tabs):not(.section-link), .page:has(> #voice-tabs) > :not(.page-head):not(#voice-tabs):not(#settings-tabs):not(.section-link) {grid-column: 2; margin-inline: 0; max-inline-size: none;}
 .settings-body {display: flex; flex-direction: column; gap: var(--s-4); min-inline-size: 0; grid-column: 2; grid-row: 3;}
 .settings-body .tabs {margin-bottom: 0;}
 
@@ -145,6 +137,10 @@
   }
 }
 
+.settings-nav-group {display: grid; gap: 1px;}
+.settings-nav-label {padding: 10px 8px 3px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);}
+.settings-nav-search {display: flex; align-items: center; gap: 6px; padding: 0 8px 8px; color: var(--ink-3);}
+.settings-nav-search .input {block-size: 30px; font-size: var(--t-small);}
 #settings-tabs .tab, #voice-tabs .tab {justify-content: flex-start; gap: 9px; block-size: 32px; padding: 0 var(--s-2); border-radius: 7px; color: var(--ink-2); font-size: var(--t-body-2);}
 #settings-tabs .tab:hover, #voice-tabs .tab:hover {background: var(--surface-2); color: var(--ink);}
 #settings-tabs .tab[aria-selected="true"], #voice-tabs .tab[aria-selected="true"] {background: var(--surface); color: var(--ink); font-weight: 550; box-shadow: inset 0 0 0 1px var(--line);}

@@ -126,16 +126,11 @@
     if (hearBusy) return;
     hearBusy = true;
     try {
-      var answer = await api("/live/captions", {
-        method: "POST",
-        body: wav,
-        headers: { "content-type": "audio/wav", "x-parlo-window": "2" }
-      });
+      var answer = await api("/live/captions", { method: "POST", body: wav, headers: { "content-type": "audio/wav", "x-parlo-window": "2" } });
       var pieces = (answer && answer.pieces) || [];
       var text = "";
       pieces.forEach(function (piece) {
-        var value = String(piece.text || "").trim();
-        if (value && ["final", "corrected", "stable"].indexOf(piece.state) !== -1) text = value;
+        if (String(piece.text || "").trim() && ["final", "corrected", "stable"].indexOf(piece.state) !== -1) text = String(piece.text).trim();
       });
       if (text) show(text);
     } catch (error) {
@@ -173,14 +168,10 @@
     surfaceBusy = true;
     islandPaint("listening", "Listening");
     try {
-      surfaceMic = await surfaceListen(
-        2,
-        function (frame) {
-          if (frame.level !== undefined) islandDraw();
-          if (frame.wav) hearWindow(frame.wav, islandSay);
-        },
-        true
-      );
+      surfaceMic = await surfaceListen(2, function (frame) {
+        if (frame.level !== undefined) islandDraw();
+        if (frame.wav) hearWindow(frame.wav, islandSay);
+      }, true);
     } catch (error) {
       islandPaint("error", "No microphone");
       setTimeout(islandHide, 2600);

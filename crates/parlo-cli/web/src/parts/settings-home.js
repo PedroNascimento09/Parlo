@@ -1,89 +1,5 @@
-  var SETTINGS_MAP = [
-    ["Look", "Look", "#/settings/appearance", "Theme, text size, typeface, density, motion"],
-    ["Look", "Mic", "#/settings/mic", "Device and level test"],
-    ["Speak", "Dictate", "#/settings/dictation", "Keys, language and insert"],
-    ["Speak", "Style", "#/settings/style", "How Parlo writes, profiles, snippets"],
-    ["Speak", "Voice", "#/settings/voice", "Best voice per language"],
-    ["Speak", "Sound", "#/settings/sound", "Chimes and levels"],
-    ["Set up", "Models", "#/models", "Every model, one by one"],
-    ["Set up", "Mode", "#/settings/setup", "Modes and installed models"],
-    ["Set up", "Intelligence", "#/settings/intelligence", "Optional layer and its key"],
-    ["This app", "About", "#/settings/about", "Version, engines and disk"],
-    ["This app", "On start", "#/settings/system", "Start with Windows"],
-    ["This app", "Keep", "#/settings/data", "Lines kept and retention"],
-    ["This app", "Keys", "#/settings/keys", "Every key it listens for"],
-    ["This app", "API", "#/settings/advanced", "Tokens and request log"],
-    ["Rules", "Terms", "#/settings/licences", "What each engine asks"],
-    ["Rules", "Updates", "#/settings/updates", "Signed package"]
-  ];
-
-  function settingsMapRow(row, diagnostics) {
-    var hint = row[1] === "Data" && diagnostics && diagnostics.history ? diagnostics.history + " lines kept" : row[3];
-    var search = (row[1] + " " + row[3] + " " + row[0]).toLowerCase();
-    return '<a class="kv settings-map-item" href="' + row[2] + '" data-search="' + esc(search) + '"><span class="kv-key">' + esc(row[1]) + "</span><span>" + esc(hint) + " " + icon("arrow", 14) + "</span></a>";
-  }
-
-  function settingsMapHtml(diagnostics) {
-    var names = [];
-    SETTINGS_MAP.forEach(function (row) {
-      if (names.indexOf(row[0]) === -1) names.push(row[0]);
-    });
-    var panels = names
-      .map(function (name) {
-        var rows = SETTINGS_MAP.filter(function (row) {
-          return row[0] === name;
-        });
-        return '<div class="panel settings-map-group"><div class="panel-head"><span class="panel-title">' + esc(name) + "</span></div>" + rows.map(function (row) { return settingsMapRow(row, diagnostics); }).join("") + "</div>";
-      })
-      .join("");
-    return (
-      '<section class="section settings-map"><div class="section-head"><h2>Where things live</h2><span class="counter">' +
-      SETTINGS_MAP.length +
-      ' places</span></div><div class="toolbar"><div class="search">' +
-      icon("search", 16) +
-      '<input class="input" id="settings-search" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off" /></div>' +
-      '<button class="btn btn-sm toolbar-self" id="settings-clear" hidden>Clear</button></div>' +
-      '<p class="field-hint" id="settings-none" hidden>Nothing matches that. Try “theme”, “keys” or “models”.</p>' +
-      '<div class="grid-2">' +
-      panels +
-      "</div></section>"
-    );
-  }
-
-  function bindSettingsSearch() {
-    var search = document.getElementById("settings-search");
-    var clear = document.getElementById("settings-clear");
-    var none = document.getElementById("settings-none");
-    if (!search || !clear || !none) return;
-    function apply() {
-      var query = search.value.trim().toLowerCase();
-      clear.hidden = !query;
-      var shown = 0;
-      Array.prototype.forEach.call(page.querySelectorAll(".settings-map-item"), function (row) {
-        row.hidden = !!query && row.dataset.search.indexOf(query) === -1;
-        if (!row.hidden) shown += 1;
-      });
-      Array.prototype.forEach.call(page.querySelectorAll(".settings-map-group"), function (group) {
-        group.hidden = !group.querySelector(".settings-map-item:not([hidden])");
-      });
-      none.hidden = shown > 0;
-    }
-    search.addEventListener("input", apply);
-    search.addEventListener("keydown", function (event) {
-      if (event.key !== "Escape") return;
-      search.value = "";
-      apply();
-      search.blur();
-    });
-    clear.addEventListener("click", function () {
-      search.value = "";
-      apply();
-      search.focus();
-    });
-  }
-
   async function pageSettingsV2() {
-    page.innerHTML = header("Settings", "Five groups, sixteen places. Start with the map at the bottom.") + skeleton(4);
+    page.innerHTML = header("Settings", "Everything Parlo keeps on this computer.") + skeleton(4);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
     var choice = document.documentElement.dataset.themeChoice || "system";
@@ -96,22 +12,29 @@
       })
       .join("");
     page.innerHTML =
-      header("Settings", "Five groups, sixteen places. Start with the map at the bottom.", '<span class="counter">Parlo ' + esc(VERSION) + "</span>") +
+      header("Settings", "Everything Parlo keeps on this computer.", '<span class="counter">Parlo ' + esc(VERSION) + "</span>") +
       settingsTabs("") +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">The key</span>' +
-      '<a class="section-link" href="#/settings/keys" style="font-size:var(--t-small)">All keys</a></div>' +
+      '<a class="section-link" href="#/settings/keys">All keys</a></div>' +
       '<p class="field-hint">Click the key, then press the combination you want.</p>' +
-      '<div class="row-gap"><button id="key-shortcut" data-key="shortcut" aria-label="Change the dictation key"></button></div></div>' +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Appearance</span></div>' +
+      '<div class="row-gap"><button id="key-shortcut" data-key="shortcut" aria-label="Change the dictation key"></button></div>' +
+      '<p class="field-hint">It works in any program while Parlo runs.</p></div>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Appearance</span>' +
+      '<a class="section-link" href="#/settings/appearance">More</a></div>' +
       '<div class="row-gap">' +
       themes +
       "</div>" +
       '<p class="field-hint">The theme is kept on this computer and never changes a measurement.</p></div>' +
       "</div>" +
-      settingsMapHtml(diagnostics);
+      '<div class="panel" style="margin-top:var(--s-3)"><div class="panel-head"><span class="panel-title">This copy</span>' +
+      '<span class="counter">' + esc(VERSION) + "</span></div>" +
+      kv("Lines kept", diagnostics ? String(diagnostics.history) : "—") +
+      kv("Data folder", diagnostics ? diagnostics.data_dir : "—") +
+      '<div class="row-gap"><a class="btn btn-sm" href="#/settings/updates">Check for updates</a>' +
+      '<a class="btn btn-sm" href="#/settings/about">About</a>' +
+      '<a class="btn btn-sm" href="#/settings/licences">Terms</a></div></div>';
     keyRecorder(document.getElementById("key-shortcut"), settings.shortcut || "Alt+Z", function (value) {
       saveSettings({ shortcut: value });
     });
-    bindSettingsSearch();
   }

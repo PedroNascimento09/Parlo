@@ -4,6 +4,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+- Settings use a grouped sidebar with a filter, and every section shows fewer,
+  better-sized cards instead of thin panels with empty space.
+
 - A sentence that starts with first, then second, becomes a numbered list
   without a command.
 

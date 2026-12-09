@@ -25,7 +25,6 @@
   .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar, .page:has(> #voice-tabs) > #voice-tabs::-webkit-scrollbar {display: none;}
   .page:has(> #settings-tabs) > #settings-tabs .tab, .page:has(> #voice-tabs) > #voice-tabs .tab {flex: 0 0 auto;}
   .settings-body {gap: var(--s-3);}
-  .page:has(> #settings-tabs) > .settings-map {padding-inline-start: 0;}
 }
 
 @media (max-width: 1199px) {

@@ -1,30 +1,66 @@
+  var SETTINGS_NAV = [
+    ["Look", [["appearance", "Look", "star"], ["mic", "Mic", "mic"]]],
+    [
+      "Speak",
+      [
+        ["dictation", "Dictate", "keyboard"],
+        ["style", "Style", "edit"],
+        ["voice", "Voice", "speaker"],
+        ["sound", "Sound", "waves"]
+      ]
+    ],
+    ["Set up", [["setup", "Models", "box"], ["intelligence", "Intelligence", "sliders"]]],
+    [
+      "This app",
+      [
+        ["system", "On start", "refresh"],
+        ["data", "Keep", "folder"],
+        ["keys", "Keys", "keyboard"],
+        ["api", "API", "sliders"],
+        ["about", "About", "circle"]
+      ]
+    ],
+    ["Rules", [["licences", "Terms", "book"], ["updates", "Updates", "download"]]]
+  ];
+
   function settingsTabs(active) {
-    var items = [
-      ["", "Over", "sliders"],
-      ["appearance", "Look", "star"],
-      ["mic", "Mic", "mic"],
-      ["dictation", "Dictate", "keyboard"],
-      ["style", "Style", "edit"],
-      ["voice", "Voice", "speaker"],
-      ["sound", "Sound", "waves"],
-      ["setup", "Models", "box"],
-      ["system", "On start", "refresh"],
-      ["data", "Keep", "folder"],
-      ["keys", "Keys", "keyboard"],
-      ["api", "API", "sliders"],
-      ["licences", "Terms", "book"],
-      ["updates", "Updates", "download"],
-      ["about", "About", "circle"]
-    ];
+    var groups = SETTINGS_NAV.map(function (group) {
+      var items = group[1]
+        .map(function (item) {
+          return (
+            '<a class="tab" href="#/settings/' + item[0] + '" aria-selected="' + String(active === item[0]) + '">' +
+            '<span class="tab-icon">' + icon(item[2], 16) + "</span><span>" + esc(item[1]) + "</span></a>"
+          );
+        })
+        .join("");
+      return '<div class="settings-nav-group"><span class="settings-nav-label">' + esc(group[0]) + "</span>" + items + "</div>";
+    }).join("");
     return (
       '<nav class="tabs" id="settings-tabs" aria-label="Settings">' +
-      items.map(function (it) {
-        var href = "#/settings" + (it[0] ? "/" + it[0] : "");
-        return '<a class="tab" href="' + href + '" title="' + esc(it[1]) + '" aria-selected="' + String(active === it[0]) + '"><span class="tab-icon">' + icon(it[2], 16) + "</span><span>" + esc(it[1]) + "</span></a>";
-      }).join("") +
+      '<div class="settings-nav-search">' + icon("search", 14) +
+      '<input class="input" id="settings-search" placeholder="Find a setting" aria-label="Find a setting" autocomplete="off" /></div>' +
+      groups +
       "</nav>"
     );
   }
+
+  window.addEventListener("hashchange", function () {
+    var input = document.getElementById("settings-search");
+    if (input) input.value = "";
+  });
+
+  document.addEventListener("input", function (event) {
+    var input = event.target.closest("#settings-search");
+    if (!input) return;
+    var query = input.value.trim().toLowerCase();
+    Array.prototype.forEach.call(document.querySelectorAll("#settings-tabs .tab"), function (tab) {
+      tab.hidden = !!query && tab.textContent.toLowerCase().indexOf(query) === -1;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#settings-tabs .settings-nav-group"), function (group) {
+      group.hidden = !group.querySelector(".tab:not([hidden])");
+    });
+  });
+
   function keyRecorder(button, current, save) {
     button.classList.add("kbd-big");
     button.textContent = current || "Not set";
@@ -226,13 +262,6 @@
       '<div class="kv"><span class="kv-key">Entry</span><span class="kv-value" style="max-inline-size:220px;overflow:hidden;text-overflow:ellipsis">' +
       esc((autostart && autostart.entry) || "not set") +
       "</span></div></div>" +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">This server</span></div>' +
-      kv("Version", diagnostics ? diagnostics.version : VERSION) +
-      kv("Port", diagnostics ? String(diagnostics.port) : "—") +
-      kv("Uptime", diagnostics ? fmtDuration(diagnostics.uptime_seconds) : "—") +
-      kv("Routes", diagnostics ? String(diagnostics.routes) : "—") +
-      kv("Tokens", diagnostics ? String(diagnostics.tokens) : "—") +
-      "</div>" +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Log</span></div>' +
       '<p class="field-hint">The last things the app did, newest first.</p>' +
       '<div class="stack" style="gap:var(--s-1);max-block-size:220px;overflow:auto">' +
@@ -252,6 +281,13 @@
             .join("")
         : '<p class="field-hint">Nothing logged yet.</p>') +
       "</div></div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">This server</span></div>' +
+      kv("Version", diagnostics ? diagnostics.version : VERSION) +
+      kv("Port", diagnostics ? String(diagnostics.port) : "—") +
+      kv("Uptime", diagnostics ? fmtDuration(diagnostics.uptime_seconds) : "—") +
+      kv("Routes", diagnostics ? String(diagnostics.routes) : "—") +
+      kv("Tokens", diagnostics ? String(diagnostics.tokens) : "—") +
+      "</div>" +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Requests</span></div>' +
       kv("Answered", diagnostics ? String(diagnostics.requests) : "—") +
       kv("Sessions", diagnostics ? String(diagnostics.sessions_log) : "—") +

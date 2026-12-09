@@ -66,14 +66,11 @@
       appearanceChips("font", [["inter", "Inter"], ["serif", "Serif"]]) +
       "</div>" +
       '<p class="field-hint">Inter is the app font and falls back to the system one. Serif sets long text apart and stays readable at every size.</p></div>' +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Motion</span></div>' +
+      '<div class="panel" style="grid-column:1/-1"><div class="panel-head"><span class="panel-title">Motion</span></div>' +
       '<div class="row-gap">' +
       appearanceChips("motion", [["system", "Follow the system"], ["reduced", "Reduced"]]) +
       "</div>" +
-      '<p class="field-hint">Reduced stops fades and the moving wave, and keeps the orb still.</p></div>' +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Where it is kept</span></div>' +
-      '<p class="field-hint">These choices live in this browser profile on this computer, and the theme is kept the same way. Nothing here leaves the machine.</p>' +
-      '<a class="section-link" href="#/settings" style="font-size:var(--t-small)">Back to Settings ' + icon("arrow", 14) + "</a></div>" +
+      '<p class="field-hint">Reduced stops fades and the moving wave, and keeps the orb still. These choices live in this browser profile on this computer. Nothing here leaves the machine.</p></div>' +
       "</div>";
   }
 

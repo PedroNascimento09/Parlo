@@ -76,14 +76,3 @@
   color: var(--ink-3);
 }
 
-.recent-lead {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 26px;
-  block-size: 26px;
-  margin-inline-end: var(--s-2);
-  border-radius: 7px;
-  color: var(--ink-2);
-  background: var(--surface-2);
-  vertical-align: -7px;
-}
