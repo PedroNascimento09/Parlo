@@ -23,6 +23,7 @@ The single source of truth is [`catalog/models.json`](../catalog/models.json). T
 | Artefact | Kind | Licence | State | Attribution |
 |---|---|---|---|---|
 | Parakeet TDT 0.6B v3 | asr | CC-BY-4.0 | Verified | Required: NVIDIA Parakeet TDT 0.6B v3, CC BY 4.0 |
+| Parakeet TDT 0.6B v2 | asr | CC-BY-4.0 | Verified | Required: NVIDIA Parakeet TDT 0.6B v2, CC BY 4.0 |
 | Whisper large-v3 | asr | MIT | Verified | Not required |
 | Kokoro-82M | tts | Apache-2.0 | Verified | Notices only |
 | Piper voices (`pt_PT-tugão`, `pt_BR-faber`, `en_US-lessac`) | voice | MIT, as declared by the `rhasspy/piper-voices` repository | Verified | Voice from `rhasspy/piper-voices`, repository declared MIT |

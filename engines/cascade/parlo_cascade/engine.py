@@ -23,8 +23,12 @@ MODEL_DIR = models_dir()
 REQUIRED_MODULES = ("numpy", "sherpa_onnx")
 DEFAULT_THREADS = 4
 KEPT_WRITERS = 2
-STT_BACKENDS = ("parakeet", "whisper", "stream")
-STT_DEVICES = {"parakeet": ("cuda", "directml"), "whisper": ("cuda",)}
+STT_BACKENDS = ("parakeet", "parakeet-v2", "whisper", "stream")
+STT_DEVICES = {
+    "parakeet": ("cuda", "directml"),
+    "parakeet-v2": ("cuda", "directml"),
+    "whisper": ("cuda",),
+}
 INFERENCE_BACKENDS = ("cpu", "cuda", "directml", "vulkan")
 WHISPER_SIZES = (
     "tiny",
@@ -37,6 +41,7 @@ WHISPER_SIZES = (
     "distil-large-v3",
 )
 PARAKEET_DIR = MODEL_DIR / "parakeet"
+PARAKEET_V2_DIR = MODEL_DIR / "parakeet-v2"
 PARAKEET_FILES = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
 VOICES = {
     "pt": "pt_PT-tugão-medium.onnx",
@@ -316,21 +321,20 @@ class CascadeEngine:
         return requested
 
     def _open_stt(self, backend: str):
-        if self.stt == "parakeet":
+        if self.stt in ("parakeet", "parakeet-v2"):
             import sherpa_onnx
 
-            missing = [
-                name for name in PARAKEET_FILES if not (PARAKEET_DIR / name).is_file()
-            ]
+            folder = PARAKEET_DIR if self.stt == "parakeet" else PARAKEET_V2_DIR
+            missing = [name for name in PARAKEET_FILES if not (folder / name).is_file()]
             if missing:
                 raise EngineUnavailable(
-                    f"missing parakeet files {missing}; run engines/cascade/scripts/setup_models.py"
+                    f"missing {self.stt} files {missing}; run engines/cascade/scripts/setup_models.py"
                 )
             return sherpa_onnx.OfflineRecognizer.from_transducer(
-                encoder=str(PARAKEET_DIR / "encoder.int8.onnx"),
-                decoder=str(PARAKEET_DIR / "decoder.int8.onnx"),
-                joiner=str(PARAKEET_DIR / "joiner.int8.onnx"),
-                tokens=str(PARAKEET_DIR / "tokens.txt"),
+                encoder=str(folder / "encoder.int8.onnx"),
+                decoder=str(folder / "decoder.int8.onnx"),
+                joiner=str(folder / "joiner.int8.onnx"),
+                tokens=str(folder / "tokens.txt"),
                 num_threads=self.threads,
                 model_type="nemo_transducer",
                 provider=backend,
@@ -767,7 +771,7 @@ class CascadeEngine:
             return "", []
         model = self._load_stt()
         self._touch("recognition")
-        if self.stt == "parakeet":
+        if self.stt in ("parakeet", "parakeet-v2"):
             stream = model.create_stream()
             stream.accept_waveform(SAMPLE_RATE, samples)
             model.decode_stream(stream)

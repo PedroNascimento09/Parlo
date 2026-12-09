@@ -40,6 +40,13 @@ def install_parakeet() -> None:
         download(f"{PARAKEET_BASE}/{name}", target, digest, size)
 
 
+def install_parakeet_v2() -> None:
+    for name in PARAKEET_FILES:
+        target = MODELS / "parakeet-v2" / name
+        digest, size = expected(PARAKEET_V2_REPO, name, target)
+        download(f"{PARAKEET_V2_BASE}/{name}", target, digest, size)
+
+
 def install_speakers() -> None:
     download(SPEAKER_URL, MODELS / SPEAKER_FILE)
 
@@ -340,6 +347,7 @@ def warm_translation(source: str, target: str) -> None:
 
 UNITS = (
     "parakeet",
+    "parakeet-v2",
     "voice-pt",
     "voice-br",
     "voice-en",

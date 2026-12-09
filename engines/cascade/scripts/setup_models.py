@@ -91,6 +91,9 @@ def main(argv=None) -> int:
     elif "whisper" in only:
         warm_whisper(args.whisper)
 
+    if only and "parakeet-v2" in only:
+        install_parakeet_v2()
+
     streams = [unit for unit in (only or ()) if unit.startswith("stream-")]
     if streams:
         install_stream(streams)

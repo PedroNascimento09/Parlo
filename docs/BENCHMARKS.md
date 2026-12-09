@@ -200,6 +200,8 @@ Size on disk says nothing about what a model does to the computer when it runs. 
 | OPUS-MT pt to en | 83 MB | 112 MB | 278 ms per sentence | one business sentence |
 | OPUS-MT en to pt | 83 MB | 111 MB | 510 ms per sentence | the same sentence, other direction |
 
+Parakeet TDT 0.6B v2, the English recogniser with punctuation, loads through the same sherpa-onnx path and the same 661 MB of weights. It has no published measurement on this machine yet, so it has no row rather than a borrowed number.
+
 Reading: the recogniser is the only model that costs real memory, which is why the first-start suggestion treats it as the one that has to be affordable. The voices cost little to run and 120 to 189 MB each to hold once the adapter process is counted; the old 2 MB was the script alone, before the adapter became its own process. The translation pairs sit in between, and the en to pt direction is nearly twice as slow as the other.
 
 The measurement is one warm call, so it is an order of magnitude and not a corpus average. Memory is the change in resident set size, not a peak. The clip is a real recording; the sentences are the project's own.

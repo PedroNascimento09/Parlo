@@ -655,6 +655,7 @@ from the original source and each one keeps its own licence.
 | piper-voice-pt-br-faber | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium |
 | piper-voice-en-us-lessac | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium |
 | parakeet-tdt-0.6b-v3 | asr | CC-BY-4.0 | verified | https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3 |
+| parakeet-tdt-0.6b-v2 | asr | CC-BY-4.0 | verified | https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2 |
 | qwen3-asr-0.6b | asr | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-ASR-0.6B |
 | kokoro-82m | tts | Apache-2.0 | verified | https://huggingface.co/hexgrad/Kokoro-82M |
 | whisper-large-v3 | asr | MIT | verified | https://huggingface.co/openai/whisper-large-v3 |

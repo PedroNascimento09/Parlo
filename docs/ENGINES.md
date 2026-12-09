@@ -288,6 +288,7 @@ Parakeet is the default because it measured both faster and more accurate on the
 | Setting | Recogniser | Download |
 |---|---|---|
 | `PARLO_CASCADE_STT=parakeet` (default) | Parakeet TDT 0.6B v3 int8 via sherpa-onnx | About 640 MB, into `engines/cascade/models/parakeet/` |
+| `PARLO_CASCADE_STT=parakeet-v2` | Parakeet TDT 0.6B v2 int8 via sherpa-onnx, English with punctuation | About 631 MB, into `engines/cascade/models/parakeet-v2/` |
 | `PARLO_CASCADE_STT=whisper` with `PARLO_CASCADE_MODEL=tiny`, `base`, `small`, `medium`, or `large-v3` | faster-whisper on CPU with int8 | The size the name implies, in the Hugging Face cache |
 
 Both run on 4 threads unless `PARLO_CASCADE_THREADS` says otherwise.

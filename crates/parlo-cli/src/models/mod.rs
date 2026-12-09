@@ -185,6 +185,9 @@ pub fn status() -> Vec<Model> {
                     crate::registry::Source::Parakeet => {
                         size(&root.join("parakeet"), PARAKEET_FILES)
                     }
+                    crate::registry::Source::ParakeetV2 => {
+                        size(&root.join("parakeet-v2"), PARAKEET_FILES)
+                    }
                     crate::registry::Source::Whisper(size) => {
                         match whisper_cache().and_then(|cache| whisper_installed(&cache, size)) {
                             Some(bytes) => (true, bytes),
@@ -223,7 +226,9 @@ pub fn status() -> Vec<Model> {
 pub fn ready(models: &[Model]) -> bool {
     models
         .iter()
-        .filter(|model| !model.id.starts_with("whisper") && model.id != "speakers")
+        .filter(|model| {
+            !model.id.starts_with("whisper") && model.id != "speakers" && model.id != "parakeet-v2"
+        })
         .all(|model| model.installed)
 }
 
@@ -272,6 +277,7 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
     let spec = crate::registry::model(id)?;
     Some(match spec.source {
         crate::registry::Source::Parakeet => vec![root.join("parakeet")],
+        crate::registry::Source::ParakeetV2 => vec![root.join("parakeet-v2")],
         crate::registry::Source::Voice(file) | crate::registry::Source::Preset(file, _) => {
             match file.split_once('/') {
                 Some((folder, _)) => vec![root.join(folder)],
@@ -309,7 +315,8 @@ mod adopt_tests;
 
 pub fn reason_for(model: &Model, machine: &str) -> String {
     let what = match model.id {
-        "parakeet" => "the only dictation model in this build",
+        "parakeet" => "the default dictation model in this build",
+        "parakeet-v2" => "the English dictation model with punctuation",
         "voice-pt" => "the Portuguese voice for read aloud",
         "mt-pt-en" => "the Portuguese to English translation pack",
         "mt-en-pt" => "the English to Portuguese translation pack",
@@ -335,6 +342,9 @@ pub fn source_of(id: &str) -> String {
     match crate::registry::model(id).map(|spec| spec.source) {
         Some(crate::registry::Source::Parakeet) => {
             "Parakeet TDT 0.6B v3 int8, through sherpa-onnx".to_string()
+        }
+        Some(crate::registry::Source::ParakeetV2) => {
+            "Parakeet TDT 0.6B v2 int8, through sherpa-onnx".to_string()
         }
         Some(crate::registry::Source::Whisper(size)) => {
             format!("Systran/faster-whisper-{size}")

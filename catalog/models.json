@@ -1258,6 +1258,24 @@
       }
     },
     {
+      "id": "parakeet-tdt-0.6b-v2",
+      "kind": "asr",
+      "version": "2",
+      "license": "CC-BY-4.0",
+      "status": "verified",
+      "source": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2",
+      "attribution": "NVIDIA Parakeet TDT 0.6B v2, licensed CC BY 4.0",
+      "name": "Parakeet TDT 0.6B v2",
+      "purpose": "Speech to text",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 661,
+      "quality": "English with punctuation, no word error measured in this build",
+      "unit": "parakeet-v2",
+      "category": "dictation"
+    },
+    {
       "id": "qwen3-asr-0.6b",
       "kind": "asr",
       "version": "0.6B",

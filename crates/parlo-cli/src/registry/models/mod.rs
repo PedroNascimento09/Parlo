@@ -11,6 +11,7 @@ mod voices_system;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
     Parakeet,
+    ParakeetV2,
     /// A Whisper size, named by the suffix of its faster-whisper cache folder.
     Whisper(&'static str),
     /// A streaming recogniser, named by its folder under the models folder.

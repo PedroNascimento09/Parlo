@@ -38,6 +38,7 @@ Weights and voices keep their own licences, which never follow the licence of th
 | Artefact | Licence | State |
 |---|---|---|
 | Parakeet TDT 0.6B v3 | CC-BY-4.0 | Verified, attribution required |
+| Parakeet TDT 0.6B v2 | CC-BY-4.0 | Verified, attribution required |
 | Whisper large-v3 | MIT | Verified |
 | Kokoro-82M | Apache-2.0 | Verified |
 | Piper voices | MIT, as declared by `rhasspy/piper-voices` | Verified |

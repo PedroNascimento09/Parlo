@@ -1,0 +1,77 @@
+# ASR and dictation
+
+Recognition in Parlo is a list of recognisers, not a list of engines: each row
+in `crates/parlo-cli/src/registry/models/hearing.rs` names one set of weights,
+and `crates/parlo-cli/src/config.rs` maps the chosen row to the runtime that
+loads it. The cascade sidecar (`engines/cascade/parlo_cascade/engine.py`) is the
+only process that reads audio, so a recogniser is real only when four things
+agree: the row, the `RECOGNISERS` entry, the sidecar backend, and the download
+that puts the files where the sidecar looks.
+
+## The VoiceStudio list
+
+| Group | Runtime | Platform | Parlo today |
+|---|---|---|---|
+| Faster-Whisper, six sizes | CTranslate2 | Windows, Linux, macOS | Six rows, `whisper-tiny` to `whisper-distil-large-v3` |
+| Faster-Whisper, crash-isolated subprocess | CTranslate2 in a child | Windows, Linux, macOS | Same weights and rows; the child is how the sidecar already runs |
+| WhisperX | faster-whisper plus wav2vec2 alignment | Windows, Linux, macOS | Missing |
+| PyTorch Whisper large-v3 and turbo | transformers | Windows, Linux, macOS | Missing |
+| Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming only (`sherpa-stream-en`, `sherpa-stream-zh-en`); offline missing |
+| Moonshine base and tiny | ONNX | Windows, Linux, macOS | Missing; `moonshine-base` is in the catalogue with no unit |
+| FunASR SenseVoice | FunASR | Windows, Linux, macOS | Missing |
+| OpenAI-compatible | remote HTTP | any | Missing |
+| whisper.cpp | GGML binary | Windows, Linux, macOS | Missing |
+| MLX Whisper, three sizes | MLX | Apple Silicon only | Missing, and cannot run here |
+| Parakeet TDT v3 | sherpa-onnx | Windows, Linux, macOS | `parakeet`, the default |
+| Parakeet TDT v2 | sherpa-onnx | Windows, Linux, macOS | Missing |
+| Parakeet TDT v3, MLX | MLX | Apple Silicon only | Missing, and cannot run here |
+
+The six Whisper sizes, the two Whisper transports (in process and isolated),
+Parakeet v3 and the two streaming recognisers are therefore already covered. A
+row that only renames a runtime Parlo already runs is not parity; it is a
+control the settings do not have.
+
+## What a round must include
+
+1. One row per model, with the licence and the languages the model card
+   declares. No language and no rate that the card does not state.
+2. The `RECOGNISERS` entry and the `recogniser()` mapping, plus the engine
+   variables the sidecar reads.
+3. The sidecar backend, the folder it reads and the missing-file message.
+4. A download path in `setup_data.py` and `setup_install.py`, a unit in
+   `UNITS`, and a file check in `models/mod.rs` so the library can say
+   installed or missing.
+5. A catalogue entry and a manifest with the real digests.
+6. `docs/FEATURES.md`, `docs/ENGINES.md`, the licence tables, and a benchmark
+   row only when a number was measured. A new row with no run says so.
+7. `cargo fmt --check`, `cargo test`, and a `/models` proof.
+
+Non-commercial weights are accepted explicitly; permissive weights are not
+hidden behind a switch they do not need.
+
+## Rounds
+
+1. Parakeet TDT 0.6B v2: English with punctuation, same sherpa-onnx folder
+   shape as v3, no new dependency.
+2. WhisperX: alignment over faster-whisper, one size first.
+3. PyTorch Whisper large-v3 and large-v3-turbo through transformers.
+4. Sherpa-ONNX offline: a non-streaming file recogniser beside the streams.
+5. Moonshine base and tiny: the catalogue rows already exist.
+6. FunASR SenseVoice: 50+ languages, the widest language gain left.
+7. OpenAI-compatible remote: configuration, not weights.
+8. whisper.cpp: a second CPU path that needs no Python package.
+9. MLX Whisper and Parakeet MLX: Apple Silicon only. They are recorded in the
+   library as unavailable on this machine, not downloaded.
+
+Crash isolation for faster-whisper is a control over an existing row, so it
+gets its own round after the models, not a duplicate row.
+
+## Boundaries
+
+- Portugal is not the priority: a mode needs one model that speaks many
+  languages, and Whisper already provides it. Parakeet v2 is added for English
+  punctuation, not as the multilingual default.
+- A recogniser row must not make `models::ready()` require an optional model.
+  Parakeet v2 is installed from its own row.
+- The streaming rows keep `stream_mode = online`; everything added here stays
+  on the reprocess path until a runtime proves it streams.

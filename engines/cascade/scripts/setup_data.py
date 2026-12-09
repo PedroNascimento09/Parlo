@@ -12,6 +12,7 @@ MODELS = models_dir()
 API = "https://huggingface.co/api/models"
 CHUNK = 1024 * 1024
 PARAKEET_REPO = "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"
+PARAKEET_V2_REPO = "csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8"
 VOICE_REPO = "rhasspy/piper-voices"
 VOICES = {
     "pt_BR-faber-medium": (
@@ -184,6 +185,7 @@ DIRECTIONS = (
     ("ru", "en"),
 )
 PARAKEET_BASE = f"https://huggingface.co/{PARAKEET_REPO}/resolve/main"
+PARAKEET_V2_BASE = f"https://huggingface.co/{PARAKEET_V2_REPO}/resolve/main"
 PARAKEET_FILES = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
 SPEAKER_FILE = "3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx"
 SPEAKER_URL = (
