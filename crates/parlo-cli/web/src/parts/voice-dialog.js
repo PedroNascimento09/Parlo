@@ -97,7 +97,17 @@
       icon("close", 18) +
       "</button></div>" +
       '<div class="voice-sheet-body"><aside class="voice-sheet-filters" aria-label="Voice filters">' +
-      voiceFilterChips("Language", "language", voiceFilterValues(voices, "language"), picked, languageName) +
+      voiceFilterChips(
+        "Language",
+        "language",
+        voiceFilterValues(voices, "language").sort(function (a, b) {
+          if (a === here) return -1;
+          if (b === here) return 1;
+          return languageName(a).localeCompare(languageName(b));
+        }),
+        picked,
+        languageName
+      ) +
       voiceFilterChips("Voice", "gender", voiceFilterValues(voices, "gender"), picked, capitalise) +
       voiceFilterChips("Age", "age", voiceFilterValues(voices, "age"), picked, capitalise) +
       voiceFilterChips("Accent", "accent", voiceFilterValues(voices, "accent"), picked, function (value) {
