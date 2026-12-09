@@ -23,6 +23,29 @@ fn words(pairs: &[(&str, &str)]) -> Words {
 }
 
 #[test]
+fn the_gallery_lists_every_voice_the_tags_can_describe() {
+    let all = gallery();
+    assert_eq!(all.len(), 594);
+    let mut ids: Vec<&str> = all.iter().map(|voice| voice.id.as_str()).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    assert_eq!(ids.len(), 594, "every designed voice has its own id");
+    assert!(all
+        .iter()
+        .any(|voice| voice.tags == "female, middle-aged, low pitch, british accent"));
+    assert!(!all
+        .iter()
+        .any(|voice| voice.age == "child" && voice.pitch == "low pitch"));
+    assert!(!all
+        .iter()
+        .any(|voice| voice.whisper && voice.age == "child"));
+    assert!(all
+        .iter()
+        .filter(|voice| voice.whisper)
+        .all(|voice| voice.pitch == "low pitch" || voice.pitch == "moderate pitch"));
+}
+
+#[test]
 fn the_pace_becomes_a_speed_every_engine_can_honour() {
     assert_eq!(words(&[("pace", "slow")]).speed(), 0.85);
     assert_eq!(words(&[("pace", "brisk")]).speed(), 1.15);

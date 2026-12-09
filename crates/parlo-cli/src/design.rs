@@ -153,6 +153,7 @@ pub struct Preset {
 
 mod catalogue;
 mod command;
+mod gallery;
 mod listing;
 mod record;
 mod render;
@@ -163,6 +164,7 @@ mod tests;
 
 pub(crate) use catalogue::*;
 pub(crate) use command::*;
+pub(crate) use gallery::*;
 pub(crate) use listing::*;
 pub(crate) use record::*;
 pub(crate) use render::*;

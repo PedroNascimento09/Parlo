@@ -62,6 +62,41 @@ pub fn accept_licence(id: &str) -> Result<Value, String> {
     }))
 }
 
+/// The voices the design engine builds from tags, listed only once its weights
+/// are on disk: a row the engine cannot read is not a voice, it is a promise.
+pub(crate) fn designed(engine: Option<&'static crate::registry::SynthSpec>) -> Vec<Value> {
+    let Some(engine) = engine else {
+        return Vec::new();
+    };
+    let installed = engine
+        .voices
+        .iter()
+        .copied()
+        .filter_map(crate::registry::model)
+        .any(|model| crate::voice::model_path(model).is_file());
+    if !installed {
+        return Vec::new();
+    }
+    crate::design::gallery()
+        .into_iter()
+        .map(|voice| {
+            json!({
+                "id": voice.id,
+                "name": voice.name,
+                "tags": voice.tags,
+                "engine": engine.id,
+                "gender": voice.gender,
+                "age": voice.age,
+                "pitch": voice.pitch,
+                "accent": voice.accent,
+                "whisper": voice.whisper,
+                "languages": ["en"],
+                "installed": true,
+            })
+        })
+        .collect()
+}
+
 pub(crate) fn carries_the_pack(models: &[&crate::registry::ModelSpec]) -> Vec<&'static str> {
     models
         .iter()
@@ -140,6 +175,7 @@ pub fn catalogue() -> Value {
                 .map(|choice| (language.to_string(), json!(choice.model.id)))
         })
         .collect();
+    let designs = designed(crate::voice::design_engine());
     json!({
         "engine": engine.map(|spec| json!({
             "id": spec.id,
@@ -148,6 +184,7 @@ pub fn catalogue() -> Value {
             "design": spec.design,
         })),
         "voices": voices,
+        "designs": designs,
         "best": best,
         "presets": presets().iter().map(Preset::value).collect::<Vec<_>>(),
     })

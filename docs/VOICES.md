@@ -148,6 +148,30 @@ from Piper stays the European voice the product picks first. A voice with a
 stated accent comes from a real recording: clone one in the Cloning tab and it
 becomes a profile with its own sample.
 
+## Designed voices
+
+A design engine builds a voice from words instead of shipping one. OmniVoice
+reads a short string of tags: gender, age, pitch, whisper and accent. Parlo
+lists the 594 voices those tags describe for English: two genders, five ages,
+five pitches and ten accents, less the pairs no person has, with whisper only
+for adult voices at low or moderate pitch. Language is not a tag: the engine
+reads the text it is given, so one row speaks every language the model knows.
+
+Measured on this machine on 9 December 2026, Windows, CPU only, OmniVoice
+CC-BY-NC-4.0 weights of 3.1 GB, on the sentence "The valley had been quiet for
+a hundred years.":
+
+| Tags | Audio | Median pitch | Time |
+|---|---|---|---|
+| female, middle-aged, low pitch, british accent | 2.43 s | 186 Hz | 31 s |
+| male, elderly, very low pitch | 2.82 s | 104 Hz | 27 s |
+| female, young adult, high pitch, american accent | 2.66 s | 235 Hz | 27 s |
+
+A designed row is listed only when a design engine's weights are on disk. The
+Parlo v1 fine-tune has no checkpoint yet, so these voices read with the base
+model and the engine's name sits next to them. Pitch and pace were not rated by
+a listener; the numbers above are what the wave shows.
+
 ## What a name does not say
 
 No name here is a claim about how the voice sounds to a listener. The numbers
