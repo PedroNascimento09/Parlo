@@ -107,6 +107,12 @@ pub fn retry(id: &str, item_id: &str) -> Result<Batch, String> {
     Ok(batch)
 }
 
+pub fn forget(id: &str) -> Result<(), String> {
+    let directory = directory(id)?;
+    fs::remove_dir_all(&directory)
+        .map_err(|error| format!("cannot remove {}: {error}", directory.display()))
+}
+
 pub fn get(id: &str) -> Result<Batch, String> {
     recover();
     read(id)

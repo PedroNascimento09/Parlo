@@ -14,11 +14,11 @@ pub(crate) const VOICES: [&str; 3] = [
     "pt_BR-faber-medium",
     "en_US-lessac-medium",
 ];
-pub(crate) const MAX_CHARACTERS: usize = 12;
-pub(crate) const MAX_CHAPTERS: usize = 50;
+pub(crate) const MAX_CHARACTERS: usize = 32;
+pub(crate) const MAX_CHAPTERS: usize = 200;
 pub(crate) const MAX_TAKES: usize = 4;
 
-pub(crate) const MAX_LINES: usize = 500;
+pub(crate) const MAX_LINES: usize = 2_500;
 pub(crate) const MAX_TEXT: usize = 1_000;
 pub(crate) const MAX_AUTHOR: usize = 80;
 pub(crate) const MAX_SERIES: usize = 80;

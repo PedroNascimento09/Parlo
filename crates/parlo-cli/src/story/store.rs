@@ -11,10 +11,119 @@ pub fn create(draft: Draft) -> Result<Story, String> {
 pub fn update(id: &str, draft: Draft) -> Result<Story, String> {
     let existing = read(id)?;
     let mut story = normalize(draft)?;
-    story.id = existing.id;
+    story.id = existing.id.clone();
     story.created_at = existing.created_at;
+    carry_over(&existing, &mut story);
     write(&mut story)?;
     Ok(story)
+}
+
+/// What the engine would read for a line, which is the whole reason a line keeps
+/// the audio it has: the same words in the same voice at the same pace.
+fn line_key(story: &Story, line: &StoryLine) -> (String, String, u64) {
+    let voice = line.voice.clone().unwrap_or_else(|| {
+        story
+            .characters
+            .iter()
+            .find(|character| character.id == line.speaker)
+            .map(|character| format!("{}|{}", character.engine, character.voice))
+            .unwrap_or_default()
+    });
+    (
+        speakable(&story.rules, &line.text),
+        voice,
+        (line.pace * 1000.0).round() as u64,
+    )
+}
+
+/// A save replaces the draft, and the audio a line already has is worth more
+/// than the draft: a line keeps its file, its takes and its times while the
+/// engine would still read the same words with the same voice at the same pace.
+/// The mix of the whole book is kept only when nothing at all changed, because
+/// it carries the old words, the old order and the old pauses.
+pub(crate) fn carry_over(existing: &Story, story: &mut Story) {
+    let before: std::collections::HashMap<&str, (&StoryLine, (String, String, u64))> = existing
+        .chapters
+        .iter()
+        .flat_map(|chapter| &chapter.lines)
+        .map(|line| (line.id.as_str(), (line, line_key(existing, line))))
+        .collect();
+    let after: std::collections::HashMap<String, (String, String, u64)> = story
+        .chapters
+        .iter()
+        .flat_map(|chapter| &chapter.lines)
+        .map(|line| (line.id.clone(), line_key(story, line)))
+        .collect();
+    let mut whole_book = existing.chapters.len() == story.chapters.len();
+    if whole_book {
+        for (old, new) in existing.chapters.iter().zip(story.chapters.iter()) {
+            if old.lines.len() != new.lines.len()
+                || old
+                    .lines
+                    .iter()
+                    .zip(new.lines.iter())
+                    .any(|(old, new)| old.id != new.id)
+            {
+                whole_book = false;
+                break;
+            }
+        }
+    }
+    for chapter in story.chapters.iter_mut() {
+        for line in chapter.lines.iter_mut() {
+            let Some((old, (text, voice, pace))) = before.get(line.id.as_str()) else {
+                whole_book = false;
+                continue;
+            };
+            let Some((own_text, own_voice, own_pace)) = after.get(line.id.as_str()) else {
+                whole_book = false;
+                continue;
+            };
+            if own_text != text || own_voice != voice || own_pace != pace {
+                whole_book = false;
+                continue;
+            }
+            line.out = old.out.clone();
+            line.takes = old.takes.clone();
+            line.seconds = old.seconds;
+            line.start = old.start;
+            line.end = old.end;
+            line.error = old.error.clone();
+            line.state = old.state.clone();
+        }
+    }
+    if whole_book && existing.state != DRAFT {
+        story.state = existing.state.clone();
+        story.batch = existing.batch.clone();
+        story.error = existing.error.clone();
+        story.cached = existing.cached;
+    } else {
+        story.state = DRAFT.to_string();
+        story.batch = None;
+        story.error = None;
+        story.cached = 0;
+    }
+    story.rendered = story
+        .chapters
+        .iter()
+        .flat_map(|chapter| &chapter.lines)
+        .filter(|line| line.out.is_some())
+        .count();
+    story.failed = story
+        .chapters
+        .iter()
+        .flat_map(|chapter| &chapter.lines)
+        .filter(|line| line.state == FAILED)
+        .count();
+}
+
+pub fn remove(id: &str) -> Result<(), String> {
+    let story = read(id)?;
+    if let Some(batch) = story.batch.as_deref() {
+        crate::batch::forget(batch).ok();
+    }
+    let path = root()?.join(id);
+    fs::remove_dir_all(&path).map_err(|error| format!("cannot remove {}: {error}", path.display()))
 }
 
 pub fn get(id: &str) -> Result<Story, String> {

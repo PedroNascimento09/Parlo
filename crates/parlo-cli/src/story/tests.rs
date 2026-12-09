@@ -246,6 +246,92 @@ fn an_imported_cast_gets_a_character_and_a_voice_each() {
 }
 
 #[test]
+fn a_saved_book_keeps_the_audio_of_the_lines_it_did_not_touch() {
+    let mut before = normalize(draft()).unwrap();
+    before.state = DONE.to_string();
+    before.batch = Some("b1".to_string());
+    for line in &mut before.chapters[0].lines {
+        line.out = Some(format!("{}.wav", line.id));
+        line.state = DONE.to_string();
+    }
+    let mut after = normalize(draft()).unwrap();
+    carry_over(&before, &mut after);
+    assert_eq!(after.state, DONE);
+    assert_eq!(after.batch.as_deref(), Some("b1"));
+    assert_eq!(after.rendered, 2);
+    assert_eq!(after.chapters[0].lines[1].out.as_deref(), Some("l2.wav"));
+}
+
+#[test]
+fn a_line_edited_after_a_render_keeps_the_rest_of_the_book() {
+    let mut before = normalize(draft()).unwrap();
+    before.state = DONE.to_string();
+    before.batch = Some("b1".to_string());
+    for line in &mut before.chapters[0].lines {
+        line.out = Some(format!("{}.wav", line.id));
+        line.state = DONE.to_string();
+    }
+    let mut request = draft();
+    request.chapters[0].lines[0].text = "Bom dia.".to_string();
+    let mut after = normalize(request).unwrap();
+    carry_over(&before, &mut after);
+    assert_eq!(after.state, DRAFT);
+    assert_eq!(after.batch, None);
+    assert_eq!(after.chapters[0].lines[0].out, None);
+    assert_eq!(after.chapters[0].lines[1].out.as_deref(), Some("l2.wav"));
+    assert_eq!(after.rendered, 1);
+}
+
+#[test]
+fn a_new_pronunciation_rule_reads_the_book_again() {
+    let mut before = normalize(draft()).unwrap();
+    before.chapters[0].lines[0].out = Some("l1.wav".to_string());
+    let mut request = draft();
+    request.rules = vec![Rule {
+        written: "Olá".to_string(),
+        spoken: "Ola".to_string(),
+    }];
+    let mut after = normalize(request).unwrap();
+    carry_over(&before, &mut after);
+    assert_eq!(after.chapters[0].lines[0].out, None);
+}
+
+#[test]
+fn the_numbered_chapters_of_a_book_are_found() {
+    let chapters = parse(
+        "1. Introdução\n\nUm parágrafo.\n\n2.1 Modelo de Dados\n\nOutro.\n\n10) Conclusão\n\nFim.\n\n2026 Foi um ano inteiro.\n",
+    );
+    let titles: Vec<&str> = chapters
+        .iter()
+        .map(|chapter| chapter.title.as_str())
+        .collect();
+    assert_eq!(
+        titles,
+        ["1. Introdução", "2.1 Modelo de Dados", "10) Conclusão"]
+    );
+}
+
+#[test]
+fn a_paragraph_longer_than_a_line_is_read_in_parts() {
+    let long = "Uma frase curta com palavras. ".repeat(80);
+    let mut request = draft();
+    request.chapters[0].lines.truncate(1);
+    request.chapters[0].lines[0].text = long.trim().to_string();
+    let story = normalize(request).unwrap();
+    assert!(story.chapters[0].lines.len() > 1);
+    assert!(story.chapters[0]
+        .lines
+        .iter()
+        .all(|line| line.text.chars().count() <= MAX_TEXT));
+    let joined: Vec<&str> = story.chapters[0]
+        .lines
+        .iter()
+        .map(|line| line.text.as_str())
+        .collect();
+    assert_eq!(joined.join(" "), long.trim());
+}
+
+#[test]
 fn a_pronunciation_rule_changes_only_what_the_engine_reads() {
     let mut request = draft();
     request.rules = vec![

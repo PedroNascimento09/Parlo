@@ -191,6 +191,12 @@ fn handle(
             }
         }
     }
+    if method == "DELETE" && !rest.is_empty() && !rest.contains('/') {
+        return match story::remove(rest) {
+            Ok(()) => respond_json(stream, "200 OK", "{\"ok\":true}").map(|()| Flow::Serve),
+            Err(error) => failure(stream, "404 Not Found", &error),
+        };
+    }
     if method == "DELETE" {
         if let Some((id, line)) = rest.split_once("/lines/") {
             if let Some((line, take)) = line.split_once("/take/") {

@@ -107,25 +107,9 @@ pub(crate) fn normalize(draft: Draft) -> Result<Story, String> {
         }
         let mut lines = Vec::new();
         for line in chapter.lines {
-            number += 1;
-            total += 1;
-            if total > MAX_LINES {
-                return Err(format!("a story takes at most {MAX_LINES} lines"));
-            }
-            let line_id = if line.id.trim().is_empty() {
-                format!("l{number}")
-            } else {
-                line.id.trim().to_string()
-            };
-            if !valid_id(&line_id) {
-                return Err(format!("the line id {line_id} is not valid"));
-            }
-            if !line_ids.insert(line_id.clone()) {
-                return Err(format!("the line id {line_id} appears twice"));
-            }
             let speaker = line.speaker.trim().to_string();
             if !character_ids.contains(&speaker) {
-                return Err(format!("the line {line_id} has an unknown speaker"));
+                return Err("a line has an unknown speaker".to_string());
             }
             let voice = match line.voice.as_deref().map(str::trim) {
                 Some(own) if !own.is_empty() => {
@@ -135,29 +119,54 @@ pub(crate) fn normalize(draft: Draft) -> Result<Story, String> {
                         .map(|character| character.engine.as_str())
                         .unwrap_or_default();
                     let choice = crate::voice::resolve(engine, own)
-                        .map_err(|error| format!("{error}, for the line {line_id}"))?;
+                        .map_err(|error| format!("{error}, for a line"))?;
                     Some(crate::voice::stem(choice.model).to_string())
                 }
                 _ => None,
             };
-            let text = clean(&line.text, "a line", MAX_TEXT)?;
             if !line.pace.is_finite() || !(0.8..=1.25).contains(&line.pace) {
-                return Err(format!("the line {line_id} has an invalid pace"));
+                return Err(format!("the line {} has an invalid pace", line.id.trim()));
             }
-            lines.push(StoryLine {
-                id: line_id,
-                speaker,
-                voice,
-                text,
-                pace: line.pace,
-                state: PENDING.to_string(),
-                out: None,
-                seconds: 0.0,
-                start: 0.0,
-                end: 0.0,
-                error: None,
-                takes: Vec::new(),
-            });
+            let text = line.text.trim();
+            if text.is_empty() {
+                return Err("a line cannot be empty".to_string());
+            }
+            let parts = spoken_parts(text);
+            for (index, part) in parts.into_iter().enumerate() {
+                number += 1;
+                total += 1;
+                if total > MAX_LINES {
+                    return Err(format!("a story takes at most {MAX_LINES} lines"));
+                }
+                if part.chars().count() > MAX_TEXT {
+                    return Err("a line is too long".to_string());
+                }
+                let line_id = if index == 0 && !line.id.trim().is_empty() {
+                    line.id.trim().to_string()
+                } else {
+                    format!("l{number}")
+                };
+                if !valid_id(&line_id) {
+                    return Err(format!("the line id {line_id} is not valid"));
+                }
+                if !line_ids.insert(line_id.clone()) {
+                    return Err(format!("the line id {line_id} appears twice"));
+                }
+                lines.push(StoryLine {
+                    id: line_id,
+                    speaker: speaker.clone(),
+                    voice: voice.clone(),
+                    text: part,
+                    pace: line.pace,
+                    state: PENDING.to_string(),
+                    out: None,
+                    seconds: 0.0,
+                    start: 0.0,
+                    end: 0.0,
+                    error: None,
+                    takes: Vec::new(),
+                });
+            }
         }
         chapters.push(Chapter { id, title, lines });
     }
@@ -182,6 +191,39 @@ pub(crate) fn normalize(draft: Draft) -> Result<Story, String> {
         characters,
         chapters,
     })
+}
+
+/// A paragraph longer than one line is read in the order it was written: the
+/// end of a sentence is where one line stops and the next starts, and a
+/// sentence that still does not fit is cut between two words. Nothing is
+/// dropped, so the book reads exactly the text the author wrote.
+fn spoken_parts(text: &str) -> Vec<String> {
+    if text.chars().count() <= MAX_TEXT {
+        return vec![text.to_string()];
+    }
+    let mut parts: Vec<String> = Vec::new();
+    let mut current = String::new();
+    for sentence in text.split_inclusive(['.', '!', '?', '…', ';']) {
+        let sentence = sentence.trim();
+        if sentence.is_empty() {
+            continue;
+        }
+        for word in sentence.split_whitespace() {
+            let length = current.chars().count() + word.chars().count();
+            if !current.is_empty() && length + 1 > MAX_TEXT {
+                parts.push(current.trim().to_string());
+                current.clear();
+            }
+            if !current.is_empty() {
+                current.push(' ');
+            }
+            current.push_str(word);
+        }
+    }
+    if !current.trim().is_empty() {
+        parts.push(current.trim().to_string());
+    }
+    parts
 }
 
 /// The rules that decide how a written word sounds. A rule with no written
@@ -260,7 +302,47 @@ pub(crate) fn chapter_heading(line: &str) -> Option<String> {
     {
         return Some(format!("Chapter {trimmed}"));
     }
+    if numbered_heading(trimmed) {
+        return Some(trimmed.to_string());
+    }
     None
+}
+
+/// A heading the book numbers itself: `1. Introdução`, `2.1 Modelo de Dados`,
+/// `10) Conclusão`. A year at the start of a sentence and a line that runs on
+/// like prose are not headings, so an ordinary paragraph stays a paragraph.
+fn numbered_heading(line: &str) -> bool {
+    let mut end = 0usize;
+    let mut digits = 0usize;
+    for (index, character) in line.char_indices() {
+        match character {
+            '0'..='9' => digits += 1,
+            '.' if digits > 0 => {}
+            _ => break,
+        }
+        end = index + character.len_utf8();
+    }
+    if digits == 0 || digits > 8 {
+        return false;
+    }
+    let number = &line[..end];
+    let rest = &line[end..];
+    let Some(separator) = rest.chars().next() else {
+        return false;
+    };
+    if !matches!(separator, ' ' | ')' | '-' | '–' | '—' | ':' | ']') {
+        return false;
+    }
+    if !number.contains('.') && digits > 3 {
+        return false;
+    }
+    let title = rest
+        .trim_start_matches([')', '-', '–', '—', ':', ']', '.', ' '])
+        .trim();
+    let Some(first) = title.chars().next() else {
+        return false;
+    };
+    first.is_uppercase() && line.chars().count() <= 80 && title.split_whitespace().count() <= 10
 }
 
 pub(crate) fn flush_paragraph(
