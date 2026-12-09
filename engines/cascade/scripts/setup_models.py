@@ -131,6 +131,9 @@ def main(argv=None) -> int:
     if only and "voice-dots-clone" in only:
         install_dots()
 
+    if only and "voice-indextts-clone" in only:
+        install_indextts(args.accept_non_commercial)
+
     if only and "mt-nllb-200" in only:
         install_nllb(args.accept_non_commercial)
 

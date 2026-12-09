@@ -274,6 +274,14 @@ M2M100_REPO = "facebook/m2m100_418M"
 OPUS_MUL_EN_REPO = "Helsinki-NLP/opus-mt-mul-en"
 FISH_REPO = "fishaudio/s2-pro"
 FISH_TERMS = "https://huggingface.co/fishaudio/s2-pro"
+INDEXTTS_TERMS = "https://huggingface.co/IndexTeam/IndexTTS-2/blob/main/LICENSE.txt"
+INDEXTTS_FILES = (
+    "config.yaml",
+    "bpe.model",
+    "gpt.pth",
+    "s2mel.pth",
+    "wav2vec2bert_stats.pt",
+)
 
 
 STREAM_BASE = "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer"

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "indextts-voice",
+  "name": "IndexTTS-2, clones a reference",
+  "version": "2.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "IndexTeam/IndexTTS-2",
+  "url": "https://huggingface.co/IndexTeam/IndexTTS-2/resolve/main/config.yaml",
+  "files": [
+    {
+      "name": "indextts/config.yaml",
+      "bytes": 0
+    }
+  ]
+}

@@ -417,4 +417,18 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         source: Source::Voice("dots/config.json"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-indextts-clone",
+        name: "IndexTTS-2, clones a reference",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "bilibili IndexTTS2 model licence",
+        languages: &["zh", "en"],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak", "clone"],
+        source: Source::Voice("indextts/config.yaml"),
+        default: false,
+    },
 ];

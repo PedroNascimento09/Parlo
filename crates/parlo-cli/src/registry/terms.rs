@@ -58,6 +58,7 @@ pub struct Sheet {
 }
 
 const OMNIVOICE_PAGE: &str = "https://huggingface.co/k2-fsa/OmniVoice";
+const INDEXTTS_PAGE: &str = "https://huggingface.co/IndexTeam/IndexTTS-2/blob/main/LICENSE.txt";
 
 pub const SHEETS: &[Sheet] = &[
     Sheet {
@@ -85,6 +86,34 @@ pub const SHEETS: &[Sheet] = &[
             "Parlo fetches the repository k2-fsa/OmniVoice into the models folder, under omnivoice.",
             "No account is needed and no token is sent unless you saved one for a gated repository.",
             "The switch is off until the terms are accepted. After that, Settings and the Voices page can turn it on.",
+        ],
+        components: &[],
+    },
+    Sheet {
+        id: "indextts",
+        code: "bilibili IndexTTS2 model licence",
+        rights: "The bilibili IndexTTS team",
+        licence_url: INDEXTTS_PAGE,
+        model_url: INDEXTTS_PAGE,
+        notice: "IndexTTS-2 weights come under the bilibili IndexTTS2 model licence, which carries its own conditions and is not an open source licence. Parlo does not grant you commercial rights to them and does not ship them. Accepting lets you fetch the weights and read on your own machine. The responsibility for the use is yours, not the maintainer's.",
+        model_use: Verdict::Unverified,
+        audio_use: Verdict::Unverified,
+        sharing: Verdict::WithTerms,
+        consent: Verdict::Yours,
+        notes: &[
+            "The licence text sits beside the weights and is the newer text when it changes.",
+            "Cloning needs the recorded permission of the person the voice belongs to.",
+            "Parlo does not republish the terms; the page in the repository is the source.",
+        ],
+        technical: &[
+            "Engine id indextts, sidecar engines/tts-indextts, runs on the processor and asks for a gpu.",
+            "It reads voice-indextts-clone from a reference recording, in Chinese or English.",
+            "Audio stays on this computer: the engine writes a file and nothing is uploaded.",
+        ],
+        install: &[
+            "Parlo fetches the repository IndexTeam/IndexTTS-2 into the models folder, under indextts.",
+            "Point the indextts2 command at that folder once, and it uses the weights from then on.",
+            "The switch stays off until the terms are accepted.",
         ],
         components: &[],
     },

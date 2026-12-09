@@ -281,6 +281,7 @@ mod tests {
                 "dots",
                 "fish",
                 "gpt-sovits",
+                "indextts",
                 "moss",
                 "omnivoice",
                 "qwen3",

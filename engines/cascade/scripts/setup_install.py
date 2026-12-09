@@ -149,6 +149,16 @@ def install_dots() -> None:
     install_repo("rednote-hilab/dots.tts-soar", MODELS / "dots")
 
 
+def install_indextts(accept: bool) -> None:
+    gated("IndexTTS-2", INDEXTTS_TERMS, accept)
+    install_repo("IndexTeam/IndexTTS-2", MODELS / "indextts")
+    missing = [name for name in INDEXTTS_FILES if not (MODELS / "indextts" / name).is_file()]
+    if missing:
+        raise SystemExit(
+            f"the IndexTTS-2 download is incomplete: {', '.join(missing)} is missing"
+        )
+
+
 def install_fish(accept: bool) -> None:
     gated("Fish S2-Pro", FISH_TERMS, accept)
     install_repo(FISH_REPO, MODELS / "fish")
@@ -293,6 +303,7 @@ UNITS = (
     "voice-kitten-mini",
     "voice-gpt-sovits-clone",
     "voice-dots-clone",
+    "voice-indextts-clone",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",
