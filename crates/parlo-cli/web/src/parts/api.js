@@ -91,6 +91,14 @@
     return value;
   }
 
+  async function pick(kind, title, filters) {
+    var answer = await api("/pick", {
+      method: "POST",
+      body: JSON.stringify({ kind: kind, title: title, filters: filters || [] })
+    });
+    return (answer && answer.path) || null;
+  }
+
   async function apiBlob(path, options) {
     var settings = options || {};
     if (typeof voiceWarm === "function" && (path.indexOf("/v1/audio/speech") === 0 || path.indexOf("/v1/text-to-") === 0)) await voiceWarm();

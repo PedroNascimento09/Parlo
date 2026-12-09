@@ -117,7 +117,8 @@
   function modelsMoveHtml() {
     return (
       '<label class="field"><span class="field-label">Move the models folder</span>' +
-      '<input class="input" id="model-move-path" placeholder="D:\\Parlo models" autocomplete="off" /></label>' +
+      '<div class="row-gap"><input class="input" id="model-move-path" value="' + esc(state.modelMovePath || "") + '" placeholder="No folder chosen" readonly />' +
+      '<button class="btn btn-sm" data-act="model-move-pick">' + icon("folder", 14) + " Choose</button></div></label>" +
       '<div class="row-gap"><button class="btn btn-sm" data-act="model-move">Check the folder</button>' +
       '<button class="btn btn-sm btn-primary" data-act="model-move-confirm" hidden>Move them now</button></div>' +
       '<p class="field-hint">Nothing is deleted until the copy matches. The old folder is removed only after that.</p>'
@@ -147,10 +148,22 @@
       modelPost("/models/rollback/" + encodeURIComponent(node.dataset.id), {}, "Restored.");
       return;
     }
+    if (act === "model-move-pick") {
+      pick("folder", "Choose the folder the models should live in")
+        .then(function (path) {
+          if (!path) return;
+          state.modelMovePath = path;
+          pageModelsV2(currentRoute());
+        })
+        .catch(function (error) {
+          toast(error.message, "warn");
+        });
+      return;
+    }
     if (act === "model-move" || act === "model-move-confirm") {
       var field = document.getElementById("model-move-path");
       var path = field ? field.value.trim() : "";
-      if (!path) return toast("Write the folder the models should live in.", "warn");
+      if (!path) return toast("Choose the folder the models should live in.", "warn");
       api("/models/relocate", {
         method: "POST",
         body: JSON.stringify({ path: path, confirm: act === "model-move-confirm" })

@@ -83,14 +83,8 @@
       createProfile();
       return;
     }
-    if (action === "clone-record-sample") {
-      toast("Recording eight seconds. Speak naturally.");
-      try {
-        var wav = await recordWithLimit(8);
-        await uploadOrRecordSample(wav);
-      } catch (error) {
-        failed(error);
-      }
+    if (action === "clone-record-sample" || action === "clone-record-cancel" || action === "clone-record-start") {
+      cloneRecord(action);
       return;
     }
     if (action === "clone-upload-samples") {

@@ -252,15 +252,14 @@
         return;
       }
       if (nextDraft.step === 1) {
-        if (nextDraft.mode === "text" && !nextDraft.text.trim()) return toast("Paste some text first.", "warn");
-        if (nextDraft.mode !== "text" && !nextDraft.path.trim()) return toast("Choose a file or write its path.", "warn");
+        if (nextDraft.mode !== "text") return toast("Choose a file first.", "warn");
+        if (!nextDraft.text.trim()) return toast("Paste some text first.", "warn");
         node.disabled = true;
         try {
           nextDraft.story = await api("/stories/inspect", {
             method: "POST",
             body: JSON.stringify({
-              path: nextDraft.mode === "text" ? null : nextDraft.path.trim(),
-              text: nextDraft.mode === "text" ? nextDraft.text : null,
+              text: nextDraft.text,
               title: nextDraft.title.trim() || null,
               author: nextDraft.author.trim() || null,
               language: nextDraft.language

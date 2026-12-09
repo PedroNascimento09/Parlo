@@ -146,13 +146,19 @@
     );
   }
 
-  function choiceCard(seed, title, body, need, state, act, label) {
+  function choiceCard(seed, title, body, need, state, act, label, min, best) {
     return (
-      '<div class="panel" style="display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-5);min-block-size:330px">' +
+      '<div class="panel" style="display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-5);min-block-size:360px">' +
       '<span class="panel-title" style="font-size:var(--t-lg)">' + esc(title) + "</span>" +
       '<p class="field-hint">' + esc(body) + "</p>" +
-      '<div style="display:flex;justify-content:center;padding:var(--s-2) 0">' + voiceOrb(seed, 84, title) + "</div>" +
-      '<div class="kv"><span class="kv-key">You need</span><span class="kv-value">' + esc(need) + "</span></div>" +
+      '<div style="position:relative;display:grid;place-items:center;padding:var(--s-4) 0">' +
+      '<div aria-hidden="true" style="position:absolute;inline-size:170px;block-size:170px;border:1px dashed var(--line);border-radius:50%;border-block-end-color:transparent;border-inline-start-color:transparent;transform:rotate(45deg)"></div>' +
+      voiceOrb(seed, 104, title) +
+      "</div>" +
+      (min
+        ? '<div class="row-gap" style="justify-content:space-between;color:var(--ink-3);font-size:var(--t-caption)"><span>Min<br /><strong>' + esc(min) + "</strong></span><span style=\"text-align:end\">Best<br /><strong>" + esc(best) + "</strong></span></div>"
+        : "") +
+      '<p class="field-hint">' + esc(need) + "</p>" +
       '<p class="field-hint">' + esc(state) + "</p>" +
       '<div style="margin-top:auto"><button class="btn btn-primary" data-act="' + act + '" style="inline-size:100%">' + esc(label) + "</button></div></div>"
     );
@@ -160,29 +166,44 @@
 
   function choiceHtml(usable) {
     return (
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s-4)">' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--s-4)">' +
       choiceCard(
         "cloning",
         "Cloning",
-        "Learn a voice from recordings, then read any text with it. The voice stays on this computer.",
-        "10 to 90 seconds of clear speech",
+        "Record your voice or upload audio files. More seconds give a better clone.",
+        "The voice stays on this computer.",
         usable.length
           ? "Runs on " + usable.map(function (engine) { return engine.name; }).join(", ") + "."
           : "No cloning engine is ready yet. You can still read the steps.",
         "clone-start-clone",
-        "Start cloning"
+        "Start cloning",
+        "10 s",
+        "3 min"
       ) +
       choiceCard(
         "design",
         "Design",
-        "Describe the voice you want, hear a line, and keep the brief. No recording is needed.",
-        "A short description and a line of text",
+        "Describe a voice and hear it read a line. No recording is needed.",
         "The voice engine on this computer makes it.",
+        "Keep the briefs you like.",
         "clone-start-design",
         "Start design"
       ) +
       "</div>"
     );
+  }
+
+  var CLONE_SCRIPTS = {
+    pt: "Hoje vou ler uma história curta sobre o mar e sobre as pessoas que vivem perto dele. Falo devagar e com clareza, para que cada palavra se ouça bem.",
+    en: "Today I will read a short story about the sea and the people who live near it. I speak slowly and clearly, so every word can be heard.",
+    es: "Hoy voy a leer una historia corta sobre el mar y las personas que viven cerca de él. Hablo despacio y con claridad, para que se oiga cada palabra.",
+    fr: "Aujourd'hui, je vais lire une courte histoire sur la mer et sur les gens qui vivent près d'elle. Je parle lentement et clairement, pour que chaque mot s'entende.",
+    de: "Heute lese ich eine kurze Geschichte über das Meer und die Menschen, die in seiner Nähe leben. Ich spreche langsam und deutlich, damit man jedes Wort hört.",
+    it: "Oggi leggo una breve storia sul mare e sulle persone che vivono vicino ad esso. Parlo lentamente e con chiarezza, così ogni parola si sente bene."
+  };
+
+  function cloneScript(language) {
+    return CLONE_SCRIPTS[String(language || "pt").slice(0, 2)] || CLONE_SCRIPTS.en;
   }
 
   function cloneTermsAgree() {

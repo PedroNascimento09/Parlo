@@ -3,7 +3,6 @@
       state.bookWizard = {
         step: 1,
         mode: "file",
-        path: "",
         text: "",
         title: "",
         author: "",
@@ -89,7 +88,7 @@
     var field = function (id) {
       return document.getElementById(id);
     };
-    ["wizard-path", "wizard-text", "wizard-title", "wizard-author", "wizard-language"].forEach(function (id) {
+    ["wizard-text", "wizard-title", "wizard-author", "wizard-language"].forEach(function (id) {
       var node = field(id);
       if (!node) return;
       draft[id.replace("wizard-", "")] = node.value;
@@ -150,9 +149,7 @@
       (draft.mode === "text"
         ? '<label class="field"><span class="field-label">Text</span><textarea class="textarea" id="wizard-text" rows="8" placeholder="Paste the text. A blank line starts a new paragraph.">' + esc(draft.text) + "</textarea></label>"
         : wizardDrop(draft) +
-          '<details class="licence-details"><summary>' + icon("arrow", 13) + "Type the path instead</summary>" +
-          '<div class="licence-details-body"><label class="field"><span class="field-label">Path</span><input class="input" id="wizard-path" value="' + esc(draft.path) + '" placeholder="C:\\\\Books\\\\book.epub" autocomplete="off" /></label>' +
-          '<p class="field-hint">A heading such as <code>2.1 Modelo</code> starts a chapter, and a line such as <code>ANA:</code> becomes that person.</p></div></details>') +
+          '<p class="field-hint">A heading such as <code>2.1 Modelo</code> starts a chapter, and a line such as <code>ANA:</code> becomes that person.</p>') +
       '<details class="licence-details"><summary>' + icon("arrow", 13) + "Title, author and language</summary>" +
       '<div class="licence-details-body"><div class="row-gap"><label class="field" style="flex:1;min-inline-size:140px"><span class="field-label">Title (optional)</span><input class="input" id="wizard-title" value="' + esc(draft.title) + '" placeholder="The title the file names" autocomplete="off" /></label>' +
       '<label class="field" style="flex:1;min-inline-size:140px"><span class="field-label">Author (optional)</span><input class="input" id="wizard-author" value="' + esc(draft.author) + '" placeholder="The author" autocomplete="off" /></label></div>' +

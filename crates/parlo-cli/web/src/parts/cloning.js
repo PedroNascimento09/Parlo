@@ -80,9 +80,16 @@
         '<p class="field-hint">Add one or more WAV files from a quiet room. Each file is checked as you add it.</p>' +
         cloneQualityHtml() +
         cloneSamplesHtml() +
-        '<div class="row-gap"><button class="btn btn-primary" data-act="clone-record-sample">' + icon("mic", 16) + "Record 8 s sample</button>" +
-        '<button class="btn" data-act="clone-upload-samples">' + icon("upload", 16) + "Choose WAV files</button>" +
-        '<button class="btn btn-ghost" data-act="clone-skip-sample">Skip</button></div>' +
+        (state.cloneScript
+          ? '<div class="panel" style="gap:var(--s-2);background:var(--surface-2)">' +
+            '<span class="field-label">Read this out loud</span>' +
+            '<p style="margin:0">' + esc(cloneScript(draft.language)) + "</p>" +
+            '<p class="field-hint">Speak clearly and keep the microphone close. Parlo records 20 seconds.</p>' +
+            '<div class="row-gap"><button class="btn btn-primary" data-act="clone-record-start">' + icon("mic", 16) + "Start recording</button>" +
+            '<button class="btn btn-ghost" data-act="clone-record-cancel">Cancel</button></div></div>'
+          : '<div class="row-gap"><button class="btn btn-primary" data-act="clone-record-sample">' + icon("mic", 16) + "Record a sample</button>" +
+            '<button class="btn" data-act="clone-upload-samples">' + icon("upload", 16) + "Upload audio files</button>" +
+            '<button class="btn btn-ghost" data-act="clone-skip-sample">Skip</button></div>') +
         '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="clone-back">Back</button>' +
         '<button class="btn btn-primary" data-act="clone-to" data-step="4">Continue</button></div>';
     } else {
@@ -177,6 +184,27 @@
       draft.step = 3;
       saveCloneDraft(draft);
       pageVoiceCloning();
+    } catch (error) {
+      failed(error);
+    }
+  }
+
+  async function cloneRecord(action) {
+    if (action === "clone-record-sample") {
+      state.cloneScript = true;
+      pageVoiceCloning();
+      return;
+    }
+    if (action === "clone-record-cancel") {
+      state.cloneScript = false;
+      pageVoiceCloning();
+      return;
+    }
+    toast("Recording twenty seconds. Read the sentence.");
+    try {
+      var wav = await recordWithLimit(20);
+      state.cloneScript = false;
+      await uploadOrRecordSample(wav);
     } catch (error) {
       failed(error);
     }
