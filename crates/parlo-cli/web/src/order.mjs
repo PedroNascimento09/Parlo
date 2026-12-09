@@ -30,6 +30,7 @@ export const jsParts = [
   "actions",
   "dubbing",
   "dubbing-project",
+  "dubbing-compose",
   "audiobooks",
   "story-page",
   "story-actions",

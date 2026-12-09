@@ -10,26 +10,7 @@
       listError = error.message;
     }
     state.dubProjects = projects;
-    var pair = state.dubPair || {};
-    var from = pair.from || (state.settings && state.settings.from) || "en";
-    var to = pair.to || (state.settings && state.settings.to) || "pt";
     var latest = state.dubLatest;
-    var rows = projects.map(dubProjectRow).join("");
-    var languages = [];
-    var segments = 0;
-    projects.forEach(function (project) {
-      segments += Number(project.segments) || 0;
-      if (project.to && languages.indexOf(project.to) === -1) languages.push(project.to);
-    });
-    var voicesFor = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
-      return (voice.languages || []).indexOf(to) !== -1 && voice.installed !== false;
-    });
-    var voiceNames = voicesFor
-      .slice(0, 2)
-      .map(function (voice) {
-        return voice.name || voice.label || voice.id;
-      })
-      .join(", ");
 
     page.innerHTML =
       header(
@@ -43,65 +24,15 @@
       (state.dubWarning
         ? '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" + esc(state.dubWarning) + "</span></div>"
         : "") +
-      '<section class="dub-hero"><div class="panel dub-form">' +
-      '<div class="panel-head"><span class="panel-title">New dub</span>' +
-      '<span class="counter">' + esc(from.toUpperCase() + " → " + to.toUpperCase()) + "</span></div>" +
-      '<div class="row-gap"><label class="field" style="flex:1;min-inline-size:120px"><span class="field-label">From</span>' +
-      '<select class="select" id="dub-from">' + languageOptions(from) + "</select></label>" +
-      '<label class="field" style="flex:1;min-inline-size:120px"><span class="field-label">To</span>' +
-      '<select class="select" id="dub-to">' + languageOptions(to) + "</select></label></div>" +
-      '<div class="dropzone" data-drop="dub-page" data-over="false" style="block-size:128px;cursor:pointer">' +
-      icon("upload", 20) +
-      "<span>Drop a video or an audio file, or choose one</span>" +
-      '<span class="dim" style="font-size:var(--t-caption)">mp4, mkv, mov, wav, mp3, m4a · several at once is fine</span></div>' +
-      '<label class="switch"><input type="checkbox" id="dub-keep" checked /><span class="switch-track"></span>Keep the background sound</label>' +
-      '<label class="switch"><input type="checkbox" id="dub-clean" /><span class="switch-track"></span>Clean the voice before reading it</label>' +
-      '<div id="dub-status" hidden></div>' +
-      '<div class="row-gap" style="justify-content:space-between"><button class="btn btn-sm" data-act="dub-import">Import subtitles (.srt or .vtt)</button>' +
-      '<span class="field-hint" style="margin:0">Several files wait in a queue.</span></div>' +
-      '</div><aside class="panel dub-side">' +
-      '<div class="panel-head"><span class="panel-title">In the new file</span></div>' +
-      '<ul class="dub-points">' +
-      "<li>" + icon("film", 14) + "<span>The video or the audio, in the new language, over the same timing.</span></li>" +
-      "<li>" + icon("stack", 14) + "<span>A subtitle file and the new audio, beside it.</span></li>" +
-      "<li>" + icon("sliders", 14) + "<span>Every line stays editable in the project page.</span></li>" +
-      "<li>" + icon("waves", 14) + "<span>The background sound, kept when the switch is on.</span></li>" +
-      "</ul>" +
-      '<div class="pop-sep"></div>' +
-      '<p class="counter">Read by</p>' +
-      (voicesFor.length
-        ? '<p class="dub-voices">' + esc(voiceNames) + (voicesFor.length > 2 ? " and " + (voicesFor.length - 2) + " others" : "") + "</p>"
-        : '<p class="dub-voices">No voice for ' + esc(languageName(to)) + " yet</p>") +
-      '<p class="field-hint">' +
-      (voicesFor.length
-        ? "Picked from the voices installed for this pair. Change them in Voices."
-        : "Install one in Voices, then dub the file.") +
-      '</p><a class="btn btn-sm" href="#/voices">' + icon("waves", 14) + " Voices</a>" +
-      "</aside></section>" +
-      (projects.length
-        ? '<div class="stat-strip">' +
-          statTile(projects.length, projects.length === 1 ? "Project" : "Projects") +
-          statTile(segments, segments === 1 ? "Line dubbed" : "Lines dubbed") +
-          statTile(languages.length, languages.length === 1 ? "Language" : "Languages") +
-          "</div>"
-        : "") +
+      dubComposer() +
       dubQueueHtml() +
       (latest ? dubLatestPanel(latest) : "") +
-      '<section class="section"><div class="section-head"><h2>Projects</h2>' +
+      '<section class="section"><div class="section-head"><h2>Previous dubs</h2>' +
       (projects.length ? '<span class="counter">Newest first</span>' : "") +
       "</div>" +
-      (rows || empty("No project yet", "Dub a file above. Imported subtitle projects appear here; a plain upload stays in the latest render card.")) +
+      (projects.length ? dubProjectsTable(projects) : empty("No dub yet", "Paste a link or choose a file above, then pick the languages.")) +
       "</section>";
 
-    Array.prototype.forEach.call(page.querySelectorAll("#dub-from, #dub-to"), function (select) {
-      select.addEventListener("change", function () {
-        state.dubPair = {
-          from: (document.getElementById("dub-from") || {}).value || "en",
-          to: (document.getElementById("dub-to") || {}).value || "pt"
-        };
-        pageDubbing();
-      });
-    });
 
     var drop = page.querySelector('[data-drop="dub-page"]');
     if (drop) {
@@ -113,10 +44,6 @@
         if (files && files.length) dubQueueAdd(files);
       });
     }
-  }
-
-  function statTile(value, label) {
-    return '<div class="stat-tile"><strong>' + esc(String(value)) + "</strong><span>" + esc(label) + "</span></div>";
   }
 
   function dubQueueHtml() {
@@ -172,7 +99,7 @@
         from: from,
         to: to,
         keep: !!(keep && keep.checked),
-        clean: !!(clean && clean.checked),
+        clean: dubCleansAccent(),
         status: "waiting",
         project: "",
         error: ""
@@ -197,8 +124,9 @@
     var headers = { "x-parlo-from": from, "x-parlo-to": to, "x-parlo-timing": "natural" };
     if (next.keep) headers["x-parlo-background"] = "1";
     if (next.clean) headers["x-parlo-clean-voice"] = "1";
+    if (next.url) headers["x-parlo-url"] = next.url;
     try {
-      var job = await api("/dub", { method: "POST", body: next.file, filename: next.name, headers: headers });
+      var job = await api("/dub", { method: "POST", body: next.url ? "" : next.file, filename: next.name, headers: headers });
       state.dubLatest = job;
       next.status = "done";
       next.project = job.id || "";
@@ -274,6 +202,34 @@
     var node = event.target.closest("[data-act]");
     if (!node) return;
     var action = node.dataset.act;
+    if (action === "dub-files") {
+      chooseFile(dubQueueAdd, true);
+      return;
+    }
+    if (action === "dub-send") {
+      dubComposeSend();
+      return;
+    }
+    if (action === "dub-langs") {
+      dubLanguagePopover(node);
+      return;
+    }
+    if (action === "dub-sim") {
+      dubSimilarityPopover(node);
+      return;
+    }
+    if (action === "dub-lang") {
+      var chosen = dubLanguages().slice();
+      var at = chosen.indexOf(node.dataset.id);
+      if (at === -1) chosen.push(node.dataset.id);
+      else if (chosen.length > 1) chosen.splice(at, 1);
+      state.dubLangs = chosen;
+      state.dubPair = { from: (state.settings && state.settings.from) || "en", to: chosen[0] };
+      pageDubbing();
+      var again = page.querySelector('[data-act="dub-langs"]');
+      if (again) dubLanguagePopover(again);
+      return;
+    }
     if (action === "dub-import") {
       chooseFile(async function (file) {
         if (!/\.(srt|vtt)$/i.test(file.name)) return toast("Choose an .srt or .vtt file.", "warn");
