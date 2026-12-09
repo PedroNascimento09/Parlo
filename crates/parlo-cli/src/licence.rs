@@ -282,6 +282,16 @@ fn engine_document(engine: &'static SynthSpec) -> serde_json::Value {
     })
 }
 
+fn catalogue_source(id: &str) -> String {
+    crate::catalog::artifacts()
+        .iter()
+        .find(|row| row["unit"].as_str() == Some(id))
+        .and_then(|row| row["source"].as_str())
+        .filter(|url| url.starts_with("http"))
+        .unwrap_or("")
+        .to_string()
+}
+
 fn model_document(model: &'static registry::ModelSpec) -> serde_json::Value {
     let engine = registry::engine_of(model.id);
     let sheet =
@@ -336,7 +346,11 @@ fn model_document(model: &'static registry::ModelSpec) -> serde_json::Value {
         "rights": sheet.map(|sheet| sheet.rights).unwrap_or(""),
         "review": REVIEW,
         "licence_url": sheet.map(|sheet| sheet.licence_url).unwrap_or(""),
-        "model_url": sheet.map(|sheet| sheet.model_url).unwrap_or(""),
+        "model_url": sheet
+            .map(|sheet| sheet.model_url)
+            .filter(|url| !url.is_empty())
+            .map(str::to_string)
+            .unwrap_or_else(|| catalogue_source(model.id)),
         "notice": sheet
             .map(|sheet| sheet.notice.to_string())
             .unwrap_or_else(|| format!("{} declares {}.", model.name, model.licence)),
@@ -735,6 +749,43 @@ mod tests {
             assert!(
                 crate::registry::sheet(model.id).is_some(),
                 "{} has no licence sheet",
+                model.id
+            );
+        }
+    }
+
+    #[test]
+    fn every_engine_and_model_opens_a_sheet_with_its_own_text() {
+        for engine in crate::registry::SYNTHESIS {
+            let sheet = document(engine.id).expect("every engine has a sheet");
+            assert!(!sheet["code"].as_str().unwrap().is_empty(), "{}", engine.id);
+            assert!(
+                !sheet["notes"].as_array().unwrap().is_empty(),
+                "{}",
+                engine.id
+            );
+            assert!(
+                !sheet["technical"].as_array().unwrap().is_empty(),
+                "{}",
+                engine.id
+            );
+            assert!(
+                !sheet["install"].as_array().unwrap().is_empty(),
+                "{}",
+                engine.id
+            );
+            assert_eq!(sheet["allows"].as_array().map(Vec::len), Some(4));
+        }
+        for model in crate::registry::MODELS {
+            let sheet = document(model.id).expect("every model has a sheet");
+            assert!(
+                !sheet["notes"].as_array().unwrap().is_empty(),
+                "{}",
+                model.id
+            );
+            assert!(
+                !sheet["install"].as_array().unwrap().is_empty(),
+                "{}",
                 model.id
             );
         }

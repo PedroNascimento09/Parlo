@@ -75,12 +75,6 @@
 .licence-no {border: 1px solid color-mix(in oklab, var(--danger) 45%, transparent); color: var(--danger); background: color-mix(in oklab, var(--danger) 9%, transparent);}
 .licence-unknown {border: 1px solid var(--line-2); color: var(--ink-3); background: var(--surface-2);}
 
-.licence-rules {display: flex; flex-direction: column; gap: var(--s-2); margin-block-start: var(--s-3);}
-.licence-rule {display: flex; gap: var(--s-3); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);}
-.licence-rule-text {min-inline-size: 0; flex: 1;}
-.licence-rule-text strong {display: block; font-size: var(--t-body-2);}
-.licence-rule-text span {display: block; margin-block-start: 2px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.5;}
-.licence-rule-status {flex: none; align-self: flex-start;}
 
 .model-summary {
   display: flex;

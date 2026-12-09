@@ -1,17 +1,54 @@
-  function licenceVerdict(state, verdict) {
-    var mark = state === "yes" ? icon("check", 13) : state === "no" ? icon("close", 13) : state === "unknown" ? icon("alert", 13) : "";
-    return '<span class="licence-rule-status licence-tag licence-' + esc(state) + '">' + mark + esc(verdict) + "</span>";
+  var LICENCE_GROUPS = [
+    { state: "yes", title: "You can", note: "These uses are inside the licence." },
+    { state: "no", title: "You cannot", note: "These uses stay outside it, even after you accept." },
+    { state: "yours", title: "On you", note: "The licence leaves this decision to you." },
+    { state: "unknown", title: "Not verified", note: "The declared text does not settle this." },
+    { state: "na", title: "Does not apply", note: "This model does not do this." }
+  ];
+
+  function licenceLedgerHtml(rows) {
+    var groups = LICENCE_GROUPS.map(function (group) {
+      var list = rows.filter(function (row) { return row.state === group.state; });
+      if (!list.length) return "";
+      return '<section class="licence-group" data-tone="' + group.state + '"><h3>' + esc(group.title) +
+        '</h3><p class="licence-group-note">' + esc(group.note) + "</p>" +
+        list.map(function (row) {
+          return '<div class="licence-item"><strong>' + esc(row.label) + "</strong><span>" + esc(row.detail) + "</span></div>";
+        }).join("") + "</section>";
+    }).join("");
+    return '<div class="licence-ledger">' + groups + "</div>";
   }
 
-  function licenceAllowsHtml(rows) {
-    if (!rows || !rows.length) return "";
-    return (
-      '<h3 class="licence-heading">What this licence allows</h3><div class="licence-rules">' +
-      rows.map(function (row) {
-        return '<div class="licence-rule"><div class="licence-rule-text"><strong>' + esc(row.label) +
-          "</strong><span>" + esc(row.detail) + "</span></div>" + licenceVerdict(row.state, row.verdict) + "</div>";
-      }).join("") + "</div>"
-    );
+  function licenceSummary(doc) {
+    var rows = doc.allows || [];
+    var blocked = rows.filter(function (row) { return row.state === "no"; });
+    var unsure = rows.filter(function (row) { return row.state === "unknown"; });
+    var names = blocked.map(function (row) { return row.label.toLowerCase(); });
+    var sentence = blocked.length
+      ? "Paid use is not allowed: " + names.join(", ") + "."
+      : unsure.length
+        ? "The declared text does not settle paid use."
+        : "Paid use is allowed under this licence.";
+    return sentence + " Parlo keeps the exact text you accept, with its fingerprint.";
+  }
+
+  function licenceStamp(doc) {
+    return '<div class="licence-stamp"><span class="licence-stamp-code">' + esc(doc.code) + '</span><span class="licence-stamp-fp">' +
+      esc(doc.fingerprint || "") + '</span><span class="licence-stamp-note">terms fingerprint</span></div>';
+  }
+
+  function licenceReceipt(doc) {
+    if (!doc.accepted) return "";
+    return '<div class="licence-receipt"><div><strong>Accepted on ' + esc(fmtWhen(doc.accepted_at)) +
+      "</strong><span>This copy of Parlo keeps the text you read, not the whole licence.</span></div>" +
+      '<div class="row-gap"><button class="btn btn-sm" id="lic-dlg-copy" type="button">Copy fingerprint</button>' +
+      (doc.can_withdraw ? '<button class="btn btn-sm" id="lic-dlg-withdraw" type="button">Withdraw</button>' : "") +
+      "</div></div>";
+  }
+
+  function licenceLink(url, label) {
+    if (!url) return "";
+    return '<a class="btn btn-sm" href="' + esc(url) + '" target="_blank" rel="noreferrer">' + esc(label) + icon("arrow", 13) + "</a>";
   }
 
   function licenceDetailsHtml(title, lines, id) {
@@ -22,51 +59,37 @@
     );
   }
 
-  function licenceLink(url, label) {
-    if (!url) return "";
-    return '<a class="btn btn-sm" href="' + esc(url) + '" target="_blank" rel="noreferrer">' + esc(label) + icon("arrow", 13) + "</a>";
-  }
-
   function licenceSheetHtml(doc, options) {
-    var restricted = (doc.allows || []).filter(function (row) { return row.state === "no"; }).length > 0;
-    var headline = restricted ? "Personal and research use only" : doc.commercial ? "Commercial use is allowed" : "Check the terms before you use it";
-    var accepted = doc.accepted
-      ? '<div class="licence-accepted">' + icon("check", 14) + "<div><strong>Accepted on " + esc(fmtWhen(doc.accepted_at)) +
-        '</strong><span>Fingerprint of the terms: <code>' + esc(doc.fingerprint) + "</code></span></div>" +
-        '<button class="btn btn-sm" id="lic-dlg-copy" type="button">Copy</button></div>'
-      : "";
     var components = (doc.components || []).map(function (component, index) {
       return licenceDetailsHtml(component.name, [component.licence + " · " + component.note], "lic-dlg-part-" + index) +
         (component.url ? '<div class="licence-part-link">' + licenceLink(component.url, "Open " + component.name) + "</div>" : "");
     }).join("");
     var accept = doc.can_accept
-      ? '<label class="switch"><input type="checkbox" id="lic-dlg-box" /><span class="switch-track"></span>I have read these rules and I accept this licence.</label>' +
+      ? '<label class="switch"><input type="checkbox" id="lic-dlg-box" /><span class="switch-track"></span>I have read the terms above and I accept them for this copy of Parlo.</label>' +
         '<button class="btn btn-primary" id="lic-dlg-yes" disabled>' + esc(options.button || (doc.kind === "model" ? "I agree, download it" : "I agree, turn it on")) + "</button>"
-      : '<span class="field-hint">' + (doc.commercial ? "This licence asks nothing of you. It stays listed here so you can read it." : "This licence is accepted on the page that owns it.") + "</span>";
+      : '<span class="field-hint">' + (doc.commercial ? "This licence asks nothing of you. It stays here so you can read it." : "This licence is accepted on the page that owns it.") + "</span>";
     return (
       '<div class="dialog-card licence-sheet" role="dialog" aria-modal="true" aria-labelledby="lic-dlg-title">' +
-      '<div class="licence-sheet-head"><div><h2 id="lic-dlg-title">Licence · ' + esc(doc.title) + '</h2><p class="field-hint">' +
-      esc(doc.subtitle || doc.code) + '</p></div><span class="chip-tag">' + esc(doc.code) + "</span></div>" +
+      '<header class="licence-sheet-head"><div><p class="licence-kicker">Terms for</p><h2 id="lic-dlg-title">' + esc(doc.title) +
+      '</h2><p class="field-hint">' + esc(doc.subtitle || doc.code) + "</p></div>" + licenceStamp(doc) + "</header>" +
       '<div class="licence-sheet-body">' +
-      '<div class="licence-risk" data-tone="' + (restricted ? "no" : "yes") + '">' + icon(restricted ? "alert" : "check", 16) +
-      "<div><strong>" + esc(headline) + "</strong><span>" + esc(doc.code) + " · " + esc(doc.review) + "</span></div></div>" +
-      accepted +
+      '<p class="licence-summary">' + esc(licenceSummary(doc)) + "</p>" +
       (doc.notice ? '<p class="licence-notice">' + esc(doc.notice) + "</p>" : "") +
-      licenceAllowsHtml(doc.allows) +
-      (doc.rights || doc.licence_url || doc.model_url
-        ? '<h3 class="licence-heading">Source</h3><div class="licence-source"><div class="licence-source-row"><span>Rights holder</span><strong>' +
-          esc(doc.rights || doc.subtitle || "The project that publishes it") + "</strong></div>" +
-          '<div class="row-gap">' + licenceLink(doc.licence_url, "Read the licence") + licenceLink(doc.model_url, "Model page") +
-          '</div><p class="field-hint">These links open in your browser and can show newer terms than the ones Parlo recorded.</p></div>'
-        : "") +
-      licenceDetailsHtml("Registered notes", doc.notes, "lic-dlg-notes") +
-      licenceDetailsHtml("Technical details", doc.technical, "lic-dlg-technical") +
-      licenceDetailsHtml("Verified install (preview)", doc.install, "lic-dlg-install") +
+      licenceLedgerHtml(doc.allows || []) +
+      '<p class="licence-review">' + esc(doc.review) + "</p>" +
+      '<section class="licence-paperwork"><h3>The paperwork</h3>' +
+      '<div class="licence-paperwork-row"><span>Rights holder</span><strong>' + esc(doc.rights || doc.subtitle || "The project that publishes it") + "</strong></div>" +
+      '<div class="licence-paperwork-row"><span>Licence</span><strong>' + esc(doc.code) + "</strong></div>" +
+      '<div class="row-gap">' + licenceLink(doc.licence_url, "Open the licence") + licenceLink(doc.model_url, "Open the model page") + "</div>" +
+      '<p class="field-hint">These open in a new browser tab. The page can show newer terms than the ones Parlo recorded.</p></section>' +
+      licenceReceipt(doc) +
+      licenceDetailsHtml("What Parlo knows", doc.notes, "lic-dlg-notes") +
+      licenceDetailsHtml("Under the hood", doc.technical, "lic-dlg-technical") +
+      licenceDetailsHtml("What the install does", doc.install, "lic-dlg-install") +
       components +
       "</div>" +
-      '<div class="licence-sheet-foot"><div class="row-gap"><button class="btn" id="lic-dlg-close" type="button">Close</button>' +
-      (doc.can_withdraw ? '<button class="btn" id="lic-dlg-withdraw" type="button">Withdraw acceptance</button>' : "") +
-      '</div><div class="licence-sheet-accept">' + accept + "</div></div></div>"
+      '<footer class="licence-sheet-foot"><button class="btn" id="lic-dlg-close" type="button">Not now</button>' +
+      '<div class="licence-sheet-accept">' + accept + "</div></footer></div>"
     );
   }
 
