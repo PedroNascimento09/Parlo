@@ -23,6 +23,10 @@ Eighteen directions run end to end through the cascade and clear the structural 
 
 The app offers 40 translation pairs. Pairs that download from the Argos index are marked experimental until their quality is measured on this machine; they are never called supported before that.
 
+## Which pair a level installs
+
+A level used to carry the two Portuguese directions. It now installs the direction the person chose in Settings, with the way back when this build carries it, and the Portuguese pair stays the default only while nothing is chosen. A chosen pair with no package in this build installs no translation model and says so, instead of installing the opposite direction. The level reports the directions it installs in `GET /models/packs` under `directions`.
+
 ## How a pair is measured
 
 `scripts/mt_matrix.py` walks every pair the index can serve, installs the package, translates twenty sentences and runs the same checks as `mt_gate.py`. `scripts/mt_gate.py --direction <pair> --pack` measures one pair with a hand written reference. Both write their scores to `out/`, and both refuse to guess: a pair with no package, no sentences in the source language, or no negation word list exits without a number rather than reporting one.

@@ -26,7 +26,7 @@ Rules an adapter must follow:
 
 | Id | Mode | Hardware | License | Role |
 |---|---|---|---|---|
-| `cascade` | Voice, captions | Any modern CPU, GPU optional | Apache-2.0, optional GPL voice | Default, working for Portuguese and English |
+| `cascade` | Voice, captions | Any modern CPU, GPU optional | Apache-2.0, optional GPL voice | Default; it translates the direction chosen in settings, with the OPUS-MT packages that direction has |
 | `echo` | Development only | Any | Apache-2.0 | Tests and demos |
 | `hibiki` | Voice preserved | NVIDIA 8 to 12 GB VRAM | CC BY-NC-SA 4.0 | Optional premium |
 | `cloud` | Voice | Any | Vendor terms | Opt-in, off by default |
@@ -262,7 +262,7 @@ python engines/cascade/scripts/setup_models.py --stt both --whisper small
 python engines/cascade/scripts/setup_models.py --stt whisper --whisper medium
 ```
 
-The first command installs Parakeet and caches Whisper `small`, so both can be compared; the second caches only `medium`. Voices and the two OPUS-MT packages are installed as well; each package is fetched from the published index, checked before it is unpacked, and kept outside the program.
+The first command installs Parakeet and caches Whisper `small`, so both can be compared; the second caches only `medium`. Voices are installed as well, and so is every OPUS-MT package the run asks for; each package is fetched from the published index, checked before it is unpacked, and kept outside the program. A level asks for the two directions of the pair chosen in settings, and the Portuguese pair when nothing is chosen.
 
 Two measurements that must not be read against each other, because they count different work:
 
