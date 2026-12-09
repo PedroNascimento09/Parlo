@@ -16,7 +16,7 @@ that puts the files where the sidecar looks.
 | Faster-Whisper, crash-isolated subprocess | CTranslate2 in a child | Windows, Linux, macOS | Same weights and rows; the child is how the sidecar already runs |
 | WhisperX | faster-whisper plus wav2vec2 alignment | Windows, Linux, macOS | Added, English alignment only |
 | PyTorch Whisper large-v3 and turbo | transformers | Windows, Linux, macOS | Both added, CPU or CUDA |
-| Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming (`sherpa-stream-en`, `sherpa-stream-zh-en`) and offline (Parakeet v2, Moonshine, SenseVoice) |
+| Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming (`sherpa-stream-en`, `sherpa-stream-zh`, `sherpa-stream-zh-en`) and offline (Parakeet v2, Moonshine, SenseVoice) |
 | Moonshine base and tiny | ONNX | Windows, Linux, macOS | Both added |
 | FunASR SenseVoice | FunASR | Windows, Linux, macOS | Added, five languages only |
 | OpenAI-compatible | remote HTTP | any | Added, opt in |

@@ -476,5 +476,6 @@ UNITS = (
     "speakers",
     "whisper",
     "stream-en",
+    "stream-zh",
     "stream-zh-en",
 )

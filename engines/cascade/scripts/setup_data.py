@@ -382,6 +382,36 @@ STREAM_FILES = {
             ),
         ),
     ),
+    "stream-zh": (
+        "zh",
+        f"{STREAM_BASE}-zh-14M-2023-02-23/resolve/main",
+        (
+            (
+                "encoder-epoch-99-avg-1.int8.onnx",
+                "encoder.int8.onnx",
+                "1c556ea57cec304e55ec4b72e52c1cc098bb01476ed7d90f3de939fe126487b1",
+                21621684,
+            ),
+            (
+                "decoder-epoch-99-avg-1.int8.onnx",
+                "decoder.int8.onnx",
+                "22f123bb8cba9b38974b3df18a3f45e7081f4985ebb2e075d9f21f618c468bbf",
+                1888682,
+            ),
+            (
+                "joiner-epoch-99-avg-1.int8.onnx",
+                "joiner.int8.onnx",
+                "a7cf9d82757bdcf786059454495a9ca95e4bd7347f72473fc08d794475c36169",
+                1795562,
+            ),
+            (
+                "tokens.txt",
+                "tokens.txt",
+                "8b294db9045d6e5f94647f4c1eec1af4da143a75053c399611444b378ff966ac",
+                48697,
+            ),
+        ),
+    ),
     "stream-zh-en": (
         "zh-en",
         f"{STREAM_BASE}-bilingual-zh-en-2023-02-20/resolve/main",

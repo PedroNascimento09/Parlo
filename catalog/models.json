@@ -4376,6 +4376,23 @@
       "unit": "sherpa-stream-en"
     },
     {
+      "id": "sherpa-stream-zh",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Streaming Chinese",
+      "purpose": "Speech to text as it arrives",
+      "version": "2023-02-23",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23",
+      "attribution": "Streaming Chinese zipformer, Apache-2.0, exported by k2-fsa/sherpa-onnx",
+      "languages": [
+        "zh"
+      ],
+      "size_mb": 25,
+      "unit": "sherpa-stream-zh"
+    },
+    {
       "id": "sherpa-stream-zh-en",
       "kind": "asr",
       "category": "dictation",
