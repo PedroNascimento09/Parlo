@@ -12,7 +12,7 @@ pub fn install(units: &[&str]) -> Result<(), String> {
         .iter()
         .map(|unit| crate::registry::carrier(unit).unwrap_or(unit))
         .collect();
-    let child = spawn(&owned, accepted(), true)?;
+    let child = spawn(&owned, accepted(&owned), true)?;
     let mut slot = running()
         .lock()
         .map_err(|_| "the download state is locked".to_string())?;
@@ -230,10 +230,15 @@ fn whisper_size(id: &str) -> Option<&'static str> {
     }
 }
 
-fn accepted() -> bool {
-    std::env::var("PARLO_ACCEPT_NONCOMMERCIAL")
+fn accepted(units: &[&str]) -> bool {
+    let switched = std::env::var("PARLO_ACCEPT_NONCOMMERCIAL")
         .map(|value| !value.is_empty() && value != "0")
-        .unwrap_or(false)
+        .unwrap_or(false);
+    switched
+        || units
+            .iter()
+            .filter_map(|unit| crate::registry::engine_of(unit))
+            .all(|engine| engine.commercial || crate::licence::accepted(engine))
 }
 
 pub(super) fn accept(units: &[&str], accepted: bool) -> Result<(), String> {

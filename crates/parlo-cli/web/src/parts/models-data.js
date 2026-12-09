@@ -183,6 +183,21 @@
         route();
       })
       .catch(function (error) {
+        if (error.status === 409 && error.licence) {
+          showLicenceDialog(name, "Non-commercial", function () {
+            api("/voices/engines/licence", {
+              method: "POST",
+              body: JSON.stringify({ id: error.engine || "omnivoice", accept: true }),
+            })
+              .then(function () {
+                installMode(id);
+              })
+              .catch(function (failure) {
+                toast(failure.message, "warn");
+              });
+          });
+          return;
+        }
         if (error.status !== 409) return toast(error.message, "warn");
         rememberMode(id);
         renderRail();

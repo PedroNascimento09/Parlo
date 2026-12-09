@@ -220,6 +220,10 @@ fn handle_action(
             )
             .map(|()| Flow::Serve);
         }
+        if let Some(engine) = gated_engine(&missing) {
+            return respond_json(stream, "403 Forbidden", &licence_json(engine))
+                .map(|()| Flow::Serve);
+        }
         if let Err(error) = models::install(&missing) {
             return respond_json(
                 stream,
@@ -274,6 +278,10 @@ fn handle_action(
         let id = &path["/models/download/".len()..];
         if crate::registry::model(id).is_none() {
             return respond_json(stream, "404 Not Found", "{\"error\":\"unknown model\"}")
+                .map(|()| Flow::Serve);
+        }
+        if let Some(engine) = gated_engine(&[id]) {
+            return respond_json(stream, "403 Forbidden", &licence_json(engine))
                 .map(|()| Flow::Serve);
         }
         if let Err(error) = models::install(&[id]) {
@@ -587,4 +595,26 @@ fn install(
         .map(|()| Flow::Serve);
     }
     respond_json(stream, "202 Accepted", "{\"started\":true}").map(|()| Flow::Serve)
+}
+
+fn gated_engine(units: &[&str]) -> Option<&'static crate::registry::SynthSpec> {
+    units.iter().find_map(|unit| {
+        let engine = crate::registry::engine_of(unit)?;
+        (crate::registry::non_commercial(unit) && !crate::licence::accepted(engine))
+            .then_some(engine)
+    })
+}
+
+fn licence_json(engine: &crate::registry::SynthSpec) -> String {
+    serde_json::json!({
+        "error": format!(
+            "{} is non commercial; accept its licence before the download",
+            engine.name
+        ),
+        "licence_required": true,
+        "engine": engine.id,
+        "name": engine.name,
+        "licence": crate::licence::licence_text(engine),
+    })
+    .to_string()
 }

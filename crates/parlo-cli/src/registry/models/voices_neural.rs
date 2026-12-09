@@ -285,7 +285,7 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
     qwen_voice("voice-qwen3-uncle-fu", "Qwen3-TTS Uncle Fu", "Uncle_fu"),
     ModelSpec {
         id: "voice-omnivoice",
-        name: "OmniVoice, clones a reference",
+        name: "Parlo v1 (OmniVoice)",
         kind: "voice",
         feature: "Voice cloning",
         unit: Some("voice"),
@@ -295,7 +295,7 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
             "tr", "vi", "th", "id", "cs", "sv", "fi", "hu", "ro", "el", "uk", "da",
         ],
         devices: CPU,
-        bytes: 0,
+        bytes: 3_267_469_549,
         capabilities: &["clone", "design"],
         source: Source::Voice("omnivoice/config.json"),
         default: false,

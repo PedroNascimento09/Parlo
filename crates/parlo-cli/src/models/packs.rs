@@ -10,8 +10,8 @@ pub struct Pack {
     pub name: &'static str,
     pub purpose: &'static str,
     pub models: &'static [&'static str],
-    /// The voice engine this level recommends for the voices it adds. The
-    /// lightest level keeps the small reader it always had.
+    /// The voice engine this level recommends for the voices it adds. Only the
+    /// fastest level, Quick in the app, keeps the small reader it always had.
     pub voice: Option<&'static str>,
 }
 
@@ -27,7 +27,12 @@ pub const PACKS: &[Pack] = &[
         id: "equilibrado",
         name: "Balanced",
         purpose: "The best dictation, a spare reader and one voice for every language.",
-        models: &["parakeet", "whisper-tiny", "voice-kokoro-en"],
+        models: &[
+            "parakeet",
+            "whisper-tiny",
+            "voice-kokoro-en",
+            "voice-omnivoice",
+        ],
         voice: Some("omnivoice"),
     },
     Pack {
@@ -38,6 +43,7 @@ pub const PACKS: &[Pack] = &[
             "parakeet",
             "whisper-large-v3-turbo",
             "voice-kokoro-en",
+            "voice-omnivoice",
             "mt-pt-en",
             "mt-en-pt",
         ],
@@ -54,6 +60,7 @@ pub const PACKS: &[Pack] = &[
             "mt-pt-en",
             "mt-en-pt",
             "speakers",
+            "voice-omnivoice",
         ],
         voice: Some("omnivoice"),
     },
@@ -61,21 +68,27 @@ pub const PACKS: &[Pack] = &[
         id: "narracao",
         name: "Reading out loud",
         purpose: "One voice model for a book, a story or a long read.",
-        models: &["voice-kokoro-en"],
+        models: &["voice-kokoro-en", "voice-omnivoice"],
         voice: Some("omnivoice"),
     },
     Pack {
         id: "ditado",
         name: "Dictation",
         purpose: "Speech to text on this machine, with a second reader for hard audio.",
-        models: &["parakeet", "whisper"],
-        voice: None,
+        models: &["parakeet", "whisper", "voice-omnivoice"],
+        voice: Some("omnivoice"),
     },
     Pack {
         id: "dobragem",
         name: "Dubbing",
         purpose: "Transcribe, translate and speak over a picture.",
-        models: &["whisper", "mt-pt-en", "mt-en-pt", "voice-kokoro-en"],
+        models: &[
+            "whisper",
+            "mt-pt-en",
+            "mt-en-pt",
+            "voice-kokoro-en",
+            "voice-omnivoice",
+        ],
         voice: Some("omnivoice"),
     },
 ];
@@ -190,13 +203,19 @@ mod tests {
     }
 
     #[test]
-    fn every_level_but_light_recommends_the_designing_voice() {
+    fn every_level_but_quick_recommends_the_designing_voice() {
         assert!(find("rapido").unwrap().voice.is_none());
-        for id in ["equilibrado", "qualidade", "maximo", "narracao", "dobragem"] {
+        for id in [
+            "equilibrado",
+            "qualidade",
+            "maximo",
+            "narracao",
+            "ditado",
+            "dobragem",
+        ] {
             let pack = find(id).expect("a level");
             assert_eq!(pack.voice, Some("omnivoice"), "{id} recommends OmniVoice");
         }
-        assert!(find("ditado").unwrap().voice.is_none());
         let voice = as_json(find("equilibrado").unwrap(), &[])["voice"].clone();
         assert_eq!(voice["id"], "omnivoice");
         assert_eq!(voice["commercial"], false);
@@ -204,12 +223,15 @@ mod tests {
 
     #[test]
     fn a_pack_says_what_is_missing_in_the_order_it_lists() {
-        let status = carried(&[("voice-kokoro-en", false)]);
+        let status = carried(&[("voice-kokoro-en", false), ("voice-omnivoice", false)]);
         let pack = find("narracao").expect("the reading pack");
-        assert_eq!(missing(pack, &status), ["voice-kokoro-en"]);
+        assert_eq!(
+            missing(pack, &status),
+            ["voice-kokoro-en", "voice-omnivoice"]
+        );
         let json = as_json(pack, &status);
         assert_eq!(json["complete"], false);
-        assert_eq!(json["bytes"], 10);
+        assert_eq!(json["bytes"], 20);
         assert_eq!(json["models"][0]["installed"], false);
         assert_eq!(json["missing"][0], "voice-kokoro-en");
     }
@@ -217,11 +239,15 @@ mod tests {
     #[test]
     fn a_complete_pack_has_nothing_to_install_and_an_unknown_model_is_missing() {
         let pack = find("ditado").expect("the dictation pack");
-        let status = carried(&[("parakeet", true), ("whisper", true)]);
+        let status = carried(&[
+            ("parakeet", true),
+            ("whisper", true),
+            ("voice-omnivoice", true),
+        ]);
         assert!(missing(pack, &status).is_empty());
         assert_eq!(as_json(pack, &status)["complete"], true);
         let half_known = carried(&[("parakeet", true)]);
-        assert_eq!(missing(pack, &half_known), ["whisper"]);
+        assert_eq!(missing(pack, &half_known), ["whisper", "voice-omnivoice"]);
         assert!(find("nada").is_none());
     }
 }
