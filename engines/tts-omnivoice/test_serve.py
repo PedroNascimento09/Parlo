@@ -69,6 +69,16 @@ class SpeakTest(unittest.TestCase):
             module.design_of("male, female")
         self.assertEqual(caught.exception.code, "design_conflict")
 
+    def test_a_dialect_is_a_tag_the_model_knows(self):
+        module = load()
+        self.assertEqual(module.design_of("female, 四川话"), "female, 四川话")
+
+    def test_an_accent_and_a_dialect_cannot_share_a_voice(self):
+        module = load()
+        with self.assertRaises(module.EngineError) as caught:
+            module.design_of("male, british accent, 河南话")
+        self.assertEqual(caught.exception.code, "design_conflict")
+
     def test_an_empty_description_is_refused(self):
         module = load()
         with self.assertRaises(module.EngineError) as caught:

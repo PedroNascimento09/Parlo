@@ -22,6 +22,21 @@ pub const ACCENTS: &[&str] = &[
     "russian accent",
 ];
 
+pub const DIALECTS: &[(&str, &str)] = &[
+    ("Henan", "河南话"),
+    ("Shaanxi", "陕西话"),
+    ("Sichuan", "四川话"),
+    ("Guizhou", "贵州话"),
+    ("Yunnan", "云南话"),
+    ("Guilin", "桂林话"),
+    ("Jinan", "济南话"),
+    ("Shijiazhuang", "石家庄话"),
+    ("Gansu", "甘肃话"),
+    ("Ningxia", "宁夏话"),
+    ("Qingdao", "青岛话"),
+    ("Northeastern", "东北话"),
+];
+
 const IMPOSSIBLE: &[(&str, &[&str])] = &[
     ("child", &["very low pitch", "low pitch"]),
     ("teenager", &["very low pitch"]),
@@ -57,7 +72,7 @@ fn label(text: &str) -> String {
 }
 
 fn accent_name(accent: &str) -> &str {
-    accent.strip_suffix(" accent").unwrap_or("Neutral")
+    accent.strip_suffix(" accent").unwrap_or("")
 }
 
 fn person(gender: &str) -> &'static str {
@@ -77,20 +92,36 @@ pub struct Designed {
     pub id: String,
     pub name: String,
     pub tags: String,
+    pub language: &'static str,
     pub gender: String,
     pub age: String,
     pub pitch: String,
     pub accent: String,
+    pub dialect: String,
     pub whisper: bool,
 }
 
-fn build(gender: &str, age: &str, pitch: &str, accent: Option<&str>, whisper: bool) -> Designed {
+struct Parts<'a> {
+    gender: &'a str,
+    age: &'a str,
+    pitch: &'a str,
+    accent: Option<&'a str>,
+    dialect: Option<(&'a str, &'a str)>,
+    whisper: bool,
+}
+
+fn build(parts: Parts<'_>) -> Designed {
+    let Parts {
+        gender,
+        age,
+        pitch,
+        accent,
+        dialect,
+        whisper,
+    } = parts;
     let mut tags = vec![gender.to_string(), age.to_string(), pitch.to_string()];
     if whisper {
         tags.push("whisper".to_string());
-    }
-    if let Some(accent) = accent {
-        tags.push(accent.to_string());
     }
     let mut id = format!(
         "design-{}-{}-{}",
@@ -98,35 +129,60 @@ fn build(gender: &str, age: &str, pitch: &str, accent: Option<&str>, whisper: bo
         slug(age),
         slug(pitch_name(pitch))
     );
-    let mut name = format!(
-        "{} {}, {}, {}",
-        label(accent_name(accent.unwrap_or(""))),
-        person(gender),
-        age,
-        pitch_name(pitch)
-    );
     if whisper {
         id.push_str("-whisper");
-        name.push_str(", whisper");
     }
-    if let Some(accent) = accent {
-        id.push('-');
-        id.push_str(accent_name(accent));
+    let place = match dialect {
+        Some((name, tag)) => {
+            tags.push(tag.to_string());
+            id.push('-');
+            id.push_str(&name.to_lowercase());
+            name.to_string()
+        }
+        None => {
+            if let Some(accent) = accent {
+                tags.push(accent.to_string());
+            }
+            let name = accent_name(accent.unwrap_or(""));
+            if !name.is_empty() {
+                id.push('-');
+                id.push_str(&name.to_lowercase());
+            }
+            name.to_string()
+        }
+    };
+    let mut name = if place.is_empty() {
+        format!("Neutral {}, {}, {}", person(gender), age, pitch_name(pitch))
+    } else {
+        format!(
+            "{} {}, {}, {}",
+            label(&place),
+            person(gender),
+            age,
+            pitch_name(pitch)
+        )
+    };
+    if whisper {
+        name.push_str(", whisper");
     }
     Designed {
         id: id.to_lowercase(),
         name,
         tags: tags.join(", "),
+        language: if dialect.is_some() { "zh" } else { "en" },
         gender: gender.to_string(),
         age: age.to_string(),
         pitch: pitch.to_string(),
         accent: accent.map(label).unwrap_or_default(),
+        dialect: dialect
+            .map(|(name, _)| name.to_string())
+            .unwrap_or_default(),
         whisper,
     }
 }
 
-/// Every voice the design engine can build for English: two genders, five ages,
-/// five pitches and ten accents, less the pairs no person has.
+/// Every voice the design engine can build: the English accents and the Chinese
+/// dialects, less the pairs no person has.
 pub fn gallery() -> Vec<Designed> {
     let accents: Vec<Option<&str>> = std::iter::once(None)
         .chain(ACCENTS.iter().copied().map(Some))
@@ -139,10 +195,34 @@ pub fn gallery() -> Vec<Designed> {
                     continue;
                 }
                 for accent in &accents {
-                    out.push(build(gender, age, pitch, *accent, false));
+                    out.push(build(Parts {
+                        gender,
+                        age,
+                        pitch,
+                        accent: *accent,
+                        dialect: None,
+                        whisper: false,
+                    }));
                     if whispers(age, pitch) {
-                        out.push(build(gender, age, pitch, *accent, true));
+                        out.push(build(Parts {
+                            gender,
+                            age,
+                            pitch,
+                            accent: *accent,
+                            dialect: None,
+                            whisper: true,
+                        }));
                     }
+                }
+                for dialect in DIALECTS {
+                    out.push(build(Parts {
+                        gender,
+                        age,
+                        pitch,
+                        accent: None,
+                        dialect: Some(*dialect),
+                        whisper: false,
+                    }));
                 }
             }
         }

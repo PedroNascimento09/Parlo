@@ -10,6 +10,9 @@ pub struct Pack {
     pub name: &'static str,
     pub purpose: &'static str,
     pub models: &'static [&'static str],
+    /// The voice engine this level recommends for the voices it adds. The
+    /// lightest level keeps the small reader it always had.
+    pub voice: Option<&'static str>,
 }
 
 pub const PACKS: &[Pack] = &[
@@ -18,12 +21,14 @@ pub const PACKS: &[Pack] = &[
         name: "Light",
         purpose: "Two files: the fastest dictation and one voice for every language.",
         models: &["whisper-tiny", "voice-kokoro-en"],
+        voice: None,
     },
     Pack {
         id: "equilibrado",
         name: "Balanced",
         purpose: "The best dictation, a spare reader and one voice for every language.",
         models: &["parakeet", "whisper-tiny", "voice-kokoro-en"],
+        voice: Some("omnivoice"),
     },
     Pack {
         id: "qualidade",
@@ -36,6 +41,7 @@ pub const PACKS: &[Pack] = &[
             "mt-pt-en",
             "mt-en-pt",
         ],
+        voice: Some("omnivoice"),
     },
     Pack {
         id: "maximo",
@@ -49,24 +55,28 @@ pub const PACKS: &[Pack] = &[
             "mt-en-pt",
             "speakers",
         ],
+        voice: Some("omnivoice"),
     },
     Pack {
         id: "narracao",
         name: "Reading out loud",
         purpose: "One voice model for a book, a story or a long read.",
         models: &["voice-kokoro-en"],
+        voice: Some("omnivoice"),
     },
     Pack {
         id: "ditado",
         name: "Dictation",
         purpose: "Speech to text on this machine, with a second reader for hard audio.",
         models: &["parakeet", "whisper"],
+        voice: None,
     },
     Pack {
         id: "dobragem",
         name: "Dubbing",
         purpose: "Transcribe, translate and speak over a picture.",
         models: &["whisper", "mt-pt-en", "mt-en-pt", "voice-kokoro-en"],
+        voice: Some("omnivoice"),
     },
 ];
 
@@ -116,9 +126,30 @@ pub fn as_json(pack: &Pack, status: &[Model]) -> serde_json::Value {
         "name": pack.name,
         "purpose": pack.purpose,
         "models": models,
+        "voice": voice_json(pack.voice),
         "missing": missing,
         "bytes": bytes,
         "complete": missing.is_empty(),
+    })
+}
+
+fn voice_json(id: Option<&str>) -> serde_json::Value {
+    let Some(engine) = id.and_then(crate::registry::engine) else {
+        return serde_json::Value::Null;
+    };
+    let installed = engine
+        .voices
+        .iter()
+        .copied()
+        .filter_map(crate::registry::model)
+        .any(|model| crate::voice::model_path(model).is_file());
+    serde_json::json!({
+        "id": engine.id,
+        "name": engine.name,
+        "licence": engine.licence,
+        "commercial": engine.commercial,
+        "installed": installed,
+        "switched_on": crate::licence::switch_on(engine.id),
     })
 }
 
@@ -156,6 +187,19 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn every_level_but_light_recommends_the_designing_voice() {
+        assert!(find("rapido").unwrap().voice.is_none());
+        for id in ["equilibrado", "qualidade", "maximo", "narracao", "dobragem"] {
+            let pack = find(id).expect("a level");
+            assert_eq!(pack.voice, Some("omnivoice"), "{id} recommends OmniVoice");
+        }
+        assert!(find("ditado").unwrap().voice.is_none());
+        let voice = as_json(find("equilibrado").unwrap(), &[])["voice"].clone();
+        assert_eq!(voice["id"], "omnivoice");
+        assert_eq!(voice["commercial"], false);
     }
 
     #[test]

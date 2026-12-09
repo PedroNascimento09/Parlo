@@ -33,6 +33,20 @@ DESIGN_TAGS = {
         "russian accent",
         "japanese accent",
     ],
+    "dialect": [
+        "河南话",
+        "陕西话",
+        "四川话",
+        "贵州话",
+        "云南话",
+        "桂林话",
+        "济南话",
+        "石家庄话",
+        "甘肃话",
+        "宁夏话",
+        "青岛话",
+        "东北话",
+    ],
 }
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -101,6 +115,11 @@ def design_of(raw: str) -> str:
             )
     if not chosen:
         raise EngineError("bad_design", "the description carries no tag this model knows")
+    if "accent" in chosen and "dialect" in chosen:
+        raise EngineError(
+            "design_conflict",
+            "an accent is English and a dialect is Chinese, and a voice has one of them",
+        )
     return ", ".join(chosen[category] for category in DESIGN_TAGS if category in chosen)
 
 

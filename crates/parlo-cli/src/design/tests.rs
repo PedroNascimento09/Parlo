@@ -25,11 +25,18 @@ fn words(pairs: &[(&str, &str)]) -> Words {
 #[test]
 fn the_gallery_lists_every_voice_the_tags_can_describe() {
     let all = gallery();
-    assert_eq!(all.len(), 594);
+    assert_eq!(all.len(), 1098);
     let mut ids: Vec<&str> = all.iter().map(|voice| voice.id.as_str()).collect();
     ids.sort_unstable();
     ids.dedup();
-    assert_eq!(ids.len(), 594, "every designed voice has its own id");
+    assert_eq!(ids.len(), 1098, "every designed voice has its own id");
+    assert!(all
+        .iter()
+        .any(|voice| voice.tags == "female, young adult, high pitch, 四川话"));
+    assert!(all
+        .iter()
+        .filter(|voice| !voice.dialect.is_empty())
+        .all(|voice| voice.language == "zh" && !voice.whisper));
     assert!(all
         .iter()
         .any(|voice| voice.tags == "female, middle-aged, low pitch, british accent"));

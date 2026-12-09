@@ -89,8 +89,9 @@ pub(crate) fn designed(engine: Option<&'static crate::registry::SynthSpec>) -> V
                 "age": voice.age,
                 "pitch": voice.pitch,
                 "accent": voice.accent,
+                "dialect": voice.dialect,
                 "whisper": voice.whisper,
-                "languages": ["en"],
+                "languages": [voice.language],
                 "installed": true,
             })
         })
