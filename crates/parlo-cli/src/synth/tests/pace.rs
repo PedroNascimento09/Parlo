@@ -103,6 +103,7 @@ fn every_engine_says_where_its_pace_comes_from() {
             "pocket",
             "chatterbox",
             "xtts",
+            "supertonic",
             "voxcpm",
             "qwen3",
             "omnivoice",

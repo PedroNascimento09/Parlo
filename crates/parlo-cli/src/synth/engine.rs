@@ -241,13 +241,15 @@ pub(crate) fn release_for(
     Ok(())
 }
 
-pub fn speak_as(
+/// The same read aloud, told which language to read in.
+pub fn speak_as_in(
     engine: &str,
     text: &str,
     voice: &str,
+    language: &str,
     speed: f32,
 ) -> Result<(Vec<u8>, u32), String> {
-    speak_with(engine, text, voice, Some(speed), None, None)
+    speak_with(engine, text, voice, Some(speed), None, None, Some(language))
 }
 
 /// Reads at a pace and, when one is given, at a level of expression. A `None`
@@ -259,7 +261,19 @@ pub fn speak_paced(
     speed: Option<f32>,
     emotion: Option<f32>,
 ) -> Result<(Vec<u8>, u32), String> {
-    speak_with(engine, text, voice, speed, None, emotion)
+    speak_with(engine, text, voice, speed, None, emotion, None)
+}
+
+/// The same paced read aloud, told which language to read in.
+pub fn speak_paced_in(
+    engine: &str,
+    text: &str,
+    voice: &str,
+    language: Option<&str>,
+    speed: Option<f32>,
+    emotion: Option<f32>,
+) -> Result<(Vec<u8>, u32), String> {
+    speak_with(engine, text, voice, speed, None, emotion, language)
 }
 
 /// Reads a text in a voice described by words, through the engine that builds
@@ -313,6 +327,7 @@ pub fn speak_cloned(
             },
         )),
         None,
+        Some(language),
     )
 }
 
@@ -323,6 +338,7 @@ pub(crate) fn speak_with(
     speed: Option<f32>,
     cloned: Option<(&str, &Reference<'_>)>,
     emotion: Option<f32>,
+    language: Option<&str>,
 ) -> Result<(Vec<u8>, u32), String> {
     pool_run(
         engine,
@@ -330,7 +346,7 @@ pub(crate) fn speak_with(
         speed,
         emotion,
         |synth, wire, expression, walk, stretch| {
-            synth.speak_all(text, voice, wire, expression, walk, stretch)
+            synth.speak_all_in(text, voice, language, wire, expression, walk, stretch)
         },
     )
 }

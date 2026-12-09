@@ -222,11 +222,26 @@ impl Synth {
         self.speak_with_id(self.next_request_id(), text, voice, Some(speed), None)
     }
 
+    #[cfg(test)]
     pub fn speak_with_id(
         &self,
         id: u64,
         text: &str,
         voice: &str,
+        speed: Option<f32>,
+        emotion: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
+        self.speak_with_id_in(id, text, voice, None, speed, emotion)
+    }
+
+    /// The same request, told the language to read in. Engines that read every
+    /// text the same way ignore the field; the multilingual ones need it.
+    pub fn speak_with_id_in(
+        &self,
+        id: u64,
+        text: &str,
+        voice: &str,
+        language: Option<&str>,
         speed: Option<f32>,
         emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
@@ -282,6 +297,9 @@ impl Synth {
         }
         if let Some(level) = emotion {
             request["emotion"] = json!(level_of(level));
+        }
+        if let Some(language) = language {
+            request["language"] = json!(language);
         }
         self.ask(id, request)
     }
@@ -384,10 +402,26 @@ impl Synth {
     /// One request for a sentence that fits, and one per part for a text that
     /// does not: the parts keep the voice, the pace and the level of expression,
     /// and the joined audio carries 180 ms of silence between them.
+    #[cfg(test)]
     pub fn speak_all(
         &self,
         text: &str,
         voice: &str,
+        speed: Option<f32>,
+        expression: Expression,
+        walk: bool,
+        stretch: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
+        self.speak_all_in(text, voice, None, speed, expression, walk, stretch)
+    }
+
+    /// The same read aloud, in a language the engine has to be told about.
+    #[allow(clippy::too_many_arguments)]
+    pub fn speak_all_in(
+        &self,
+        text: &str,
+        voice: &str,
+        language: Option<&str>,
         speed: Option<f32>,
         expression: Expression,
         walk: bool,
@@ -398,6 +432,7 @@ impl Synth {
             text,
             parts_of(text),
             voice,
+            language,
             speed,
             expression,
             walk,
@@ -429,6 +464,7 @@ impl Synth {
             text,
             parts_for_stream(text),
             voice,
+            None,
             speed,
             expression,
             walk,
@@ -443,6 +479,7 @@ impl Synth {
         text: &str,
         parts: Vec<String>,
         voice: &str,
+        language: Option<&str>,
         speed: Option<f32>,
         expression: Expression,
         walk: bool,
@@ -457,10 +494,11 @@ impl Synth {
             stretch,
             expression,
             |part, asked| {
-                self.speak_with_id(
+                self.speak_with_id_in(
                     self.next_request_id(),
                     part,
                     voice,
+                    language,
                     asked,
                     expression.level(),
                 )

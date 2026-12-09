@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "supertonic-voice",
+  "name": "Supertonic-3",
+  "version": "3.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "Supertone/supertonic-3",
+  "url": "https://huggingface.co/Supertone/supertonic-3/resolve/main/config.json",
+  "files": [
+    {
+      "name": "supertonic/config.json",
+      "bytes": 0
+    }
+  ]
+}

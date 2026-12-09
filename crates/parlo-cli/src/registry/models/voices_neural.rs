@@ -351,4 +351,22 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         source: Source::Voice("moss/config.json"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-supertonic-3",
+        name: "Supertonic-3, thirty one languages",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "OpenRAIL-M weights, MIT runtime",
+        languages: &[
+            "en", "ko", "ja", "ar", "bg", "cs", "da", "de", "el", "es", "et", "fi", "fr", "hi",
+            "hr", "hu", "id", "it", "lt", "lv", "nl", "pl", "pt", "ro", "ru", "sk", "sl", "sv",
+            "tr", "uk", "vi",
+        ],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak"],
+        source: Source::Voice("supertonic/config.json"),
+        default: false,
+    },
 ];

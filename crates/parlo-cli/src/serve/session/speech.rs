@@ -19,7 +19,7 @@ impl Session {
                 let id = best.engine.id;
                 let model = best.model.id;
                 drop(chosen);
-                return crate::synth::speak_as(id, &text, model, 1.0);
+                return crate::synth::speak_as_in(id, &text, model, language, 1.0);
             }
             let choice = crate::voice::for_language(engine.id, language)?;
             if !crate::voice::path(&choice).is_file() {
@@ -29,7 +29,7 @@ impl Session {
                 ));
             }
             drop(chosen);
-            return crate::synth::speak_as(engine.id, &text, choice.model.id, 1.0);
+            return crate::synth::speak_as_in(engine.id, &text, choice.model.id, language, 1.0);
         }
         let shared = chosen.to == language;
         if shared {
@@ -94,7 +94,15 @@ impl Session {
             .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;
-        crate::synth::speak_paced(engine.id, &text, choice.model.id, speed, emotion)
+        let language = self.chosen().to.clone();
+        crate::synth::speak_paced_in(
+            engine.id,
+            &text,
+            choice.model.id,
+            Some(&language),
+            speed,
+            emotion,
+        )
     }
 
     /// A listed voice reads from its tags, and a listed voice whose engine is

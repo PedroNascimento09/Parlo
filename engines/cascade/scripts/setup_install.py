@@ -133,6 +133,10 @@ def install_moss() -> None:
     install_repo("OpenMOSS-Team/MOSS-TTS-Nano-100M", MODELS / "moss")
 
 
+def install_supertonic() -> None:
+    install_repo("Supertone/supertonic-3", MODELS / "supertonic")
+
+
 def install_fish(accept: bool) -> None:
     gated("Fish S2-Pro", FISH_TERMS, accept)
     install_repo(FISH_REPO, MODELS / "fish")
@@ -273,6 +277,7 @@ UNITS = (
     "voice-omnivoice",
     "voice-fish",
     "voice-moss-nano",
+    "voice-supertonic-3",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",
