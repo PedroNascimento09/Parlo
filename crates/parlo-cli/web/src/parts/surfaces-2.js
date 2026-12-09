@@ -99,91 +99,73 @@
     });
   }
 
+  var padPalette = ["#6fd2c0", "#e8b166", "#9a97f2", "#ef8a9a", "#88bdf0", "#c9ce68"];
+
   async function bootMeetingPad() {
-    var mark = { id: "", started: 0 };
+    var meet = { id: "", started: 0, speakers: [], lines: [] };
     var timer = null;
-    var padColour = "#7c8aa8";
-    try {
-      padColour = localStorage.getItem("parlo.pad.colour") || padColour;
-    } catch (error) {
-      void error;
-    }
     surfaceRoot.innerHTML =
-      '<div class="surface-window pad-window">' +
-      '<div class="surface-bar"><span class="surface-brand"><img src="/assets/parlo-wordmark.png" alt="Parlo" /></span>' +
-      '<span class="surface-live-dot" aria-hidden="true" hidden></span>' +
-      '<span class="surface-title" id="pad-title">Meeting</span>' +
-      '<button class="surface-close" data-act="pad-close" aria-label="Close the meeting pad">' +
-      icon("close", 14) +
-      "</button></div>" +
-      '<div class="pad-body" id="pad-body" aria-live="polite"></div>' +
-      '<button class="btn btn-sm pad-jump" data-act="pad-jump" hidden>Jump to now</button>' +
-      '<div class="pad-foot" id="pad-foot"></div>' +
-      '<label class="pad-colour" id="pad-colour-wrap" title="Colour for this pad" hidden>' +
-      '<input type="color" id="pad-colour" value="' +
-      padColour +
-      '" aria-label="Colour for this pad" /><span class="pad-colour-dot" id="pad-colour-dot" style="background:' +
-      padColour +
-      '"></span></label></div>';
+      '<div class="meet-island" id="meet-island" data-phase="idle">' +
+      '<div class="meet-head"><span class="meet-dot" aria-hidden="true"></span>' +
+      '<span class="meet-clock mono" id="meet-clock"></span>' +
+      '<span class="meet-name" id="meet-name">Meeting</span>' +
+      '<button class="meet-mark" data-act="pad-mark" hidden>Mark</button>' +
+      '<button class="meet-end" data-act="pad-end" hidden aria-label="End the meeting and open it in Parlo">' +
+      '<span class="meet-stop" aria-hidden="true"></span>End</button></div>' +
+      '<div class="meet-lines" id="meet-lines" aria-live="polite" hidden></div>' +
+      '<div class="meet-idle" id="meet-idle">' +
+      '<button class="meet-start" data-act="pad-start">' +
+      icon("mic", 16) +
+      "<span>Start a meeting</span></button>" +
+      '<p class="meet-hint" id="meet-hint">Only this computer hears it. Press the shortcut again to end the meeting.</p>' +
+      "</div></div>";
 
-    var colourInput = document.getElementById("pad-colour");
-    if (colourInput) {
-      colourInput.addEventListener("input", function () {
-        padColour = colourInput.value;
-        try {
-          localStorage.setItem("parlo.pad.colour", padColour);
-        } catch (error) {
-          void error;
-        }
-        var dot = document.getElementById("pad-colour-dot");
-        if (dot) dot.style.background = padColour;
-        var holder = document.querySelector(".pad-orb");
-        if (holder) holder.innerHTML = spectrumColour(padColour, 78);
+    function padPhase(phase) {
+      var island = document.getElementById("meet-island");
+      if (island) island.dataset.phase = phase;
+      ["pad-mark", "pad-end"].forEach(function (act) {
+        var node = document.querySelector('[data-act="' + act + '"]');
+        if (node) node.hidden = phase !== "live";
       });
+      var idle = document.getElementById("meet-idle");
+      if (idle) idle.hidden = phase === "live";
+      var name = document.getElementById("meet-name");
+      if (name) name.hidden = phase === "idle";
     }
 
-    function padAppend(speaker, text) {
-      var body = document.getElementById("pad-body");
-      if (!body) return;
-      var emptyLine = body.querySelector(".pad-empty");
-      if (emptyLine) emptyLine.remove();
-      var atTheEnd = body.scrollHeight - body.scrollTop - body.clientHeight < 48;
-      var line = document.createElement("div");
-      line.className = "pad-line";
-      line.innerHTML =
-        '<span class="pad-at mono">' +
-        esc(fmtDuration(Math.round((Date.now() - mark.started) / 1000))) +
-        "</span><div><span class=\"pad-speaker\">" +
-        esc(speaker || "This computer") +
-        '</span><p class="pad-text">' +
-        esc(text) +
-        "</p></div>";
-      body.appendChild(line);
-      var jump = document.getElementById("pad-jump");
-      if (atTheEnd) {
-        body.scrollTop = body.scrollHeight;
-        if (jump) jump.hidden = true;
-      } else if (jump) {
-        jump.hidden = false;
-      }
+    function padClock() {
+      var clock = document.getElementById("meet-clock");
+      if (clock) clock.textContent = meet.id ? fmtDuration(Math.round((Date.now() - meet.started) / 1000)) : "";
     }
 
-    var padBody = document.getElementById("pad-body");
-    if (padBody) {
-      padBody.addEventListener("scroll", function () {
-        var jump = document.getElementById("pad-jump");
-        if (!jump) return;
-        jump.hidden = padBody.scrollHeight - padBody.scrollTop - padBody.clientHeight < 48;
+    function padPaint(segments) {
+      meet.speakers = [];
+      (segments || []).forEach(function (segment) {
+        var name = segment.spoken_by || segment.speaker || "This computer";
+        if (meet.speakers.indexOf(name) === -1) meet.speakers.push(name);
       });
-    }
-
-    async function padSegment(text, speaker) {
-      if (!mark.id || !text) return;
-      padAppend(speaker, text);
-      await api("/meeting/segment", {
-        method: "POST",
-        body: JSON.stringify({ id: mark.id, speaker: speaker || "", text: text, at_ms: Date.now() - mark.started })
-      }).catch(function () {});
+      meet.lines = segments || [];
+      var box = document.getElementById("meet-lines");
+      if (!box) return;
+      var recent = meet.lines.slice(-3);
+      box.hidden = recent.length === 0;
+      box.innerHTML = recent
+        .map(function (segment, index) {
+          var name = segment.spoken_by || segment.speaker || "This computer";
+          var colour = padPalette[meet.speakers.indexOf(name) % padPalette.length];
+          return (
+            '<div class="meet-line' +
+            (index === recent.length - 1 ? " is-last" : "") +
+            '"><span class="meet-who" style="--who:' +
+            colour +
+            '">' +
+            esc(name) +
+            "</span><p>" +
+            esc(segment.text) +
+            "</p></div>"
+          );
+        })
+        .join("");
     }
 
     function padIdle(message) {
@@ -194,57 +176,43 @@
         liveMic = null;
       }
       liveBusy = false;
-      mark.id = "";
-      mark.started = 0;
-      var title = document.getElementById("pad-title");
-      if (title) title.textContent = "Meeting";
-      var dot = surfaceRoot.querySelector(".surface-live-dot");
-      if (dot) dot.hidden = true;
-      var body = document.getElementById("pad-body");
-      if (body)
-        body.innerHTML =
-          '<div class="pad-start"><span class="pad-orb">' +
-          spectrumColour(padColour, 78) +
-          '</span><p class="pad-empty">' +
-          esc(message || "This pad stays above every window. Only this computer's microphone is recorded.") +
-          '</p><button class="btn btn-primary" data-act="pad-start">' +
-          icon("mic", 15) +
-          " Start meeting</button></div>";
-      var foot = document.getElementById("pad-foot");
-      if (foot) foot.innerHTML = "";
-      var swatch = document.getElementById("pad-colour-wrap");
-      if (swatch) swatch.hidden = false;
+      meet.id = "";
+      meet.started = 0;
+      padPaint([]);
+      padPhase("idle");
+      padClock();
+      var hint = document.getElementById("meet-hint");
+      if (hint)
+        hint.textContent =
+          message || "Only this computer hears it. Press the shortcut again to end the meeting.";
+    }
+
+    async function padSegment(text, speaker) {
+      if (!meet.id || !text) return;
+      try {
+        var meeting = await api("/meeting/segment", {
+          method: "POST",
+          body: JSON.stringify({ id: meet.id, speaker: speaker || "", text: text, at_ms: Date.now() - meet.started })
+        });
+        padPaint((meeting && meeting.segments) || []);
+      } catch (error) {
+        void error;
+      }
     }
 
     async function padBegin() {
-      var body = document.getElementById("pad-body");
-      var foot = document.getElementById("pad-foot");
-      var swatch = document.getElementById("pad-colour-wrap");
-      if (swatch) swatch.hidden = true;
-      if (body) body.innerHTML = '<p class="pad-empty">Starting…</p>';
-      if (foot) foot.innerHTML = "";
+      padPhase("live");
+      padPaint([]);
       try {
         var meeting = await api("/meeting/start", { method: "POST", body: JSON.stringify({ title: "Meeting" }) });
-        mark.id = (meeting && meeting.id) || "";
-        mark.started = Date.now();
+        meet.id = (meeting && meeting.id) || "";
+        meet.started = Date.now();
       } catch (error) {
-        padIdle(error.message);
+        padIdle(String((error && error.message) || "The meeting did not start."));
         return;
       }
-      var title = document.getElementById("pad-title");
-      if (title) title.textContent = "Meeting · 00:00";
-      var dot = surfaceRoot.querySelector(".surface-live-dot");
-      if (dot) dot.hidden = false;
-      if (body) body.innerHTML = '<p class="pad-empty">Listening…</p>';
-      if (foot)
-        foot.innerHTML =
-          '<button class="btn btn-sm" data-act="pad-stop">Stop</button>' +
-          '<button class="btn btn-sm" data-act="pad-mark">Mark</button>' +
-          '<button class="btn btn-sm" data-act="pad-summary">Summary</button>';
-      timer = setInterval(function () {
-        var clock = document.getElementById("pad-title");
-        if (clock) clock.textContent = "Meeting · " + fmtDuration(Math.round((Date.now() - mark.started) / 1000));
-      }, 1000);
+      padClock();
+      timer = setInterval(padClock, 1000);
       try {
         liveMic = await surfaceListen(4, async function (frame) {
           if (!frame.wav || liveBusy) return;
@@ -258,29 +226,44 @@
             var text = String((heard && heard.text) || "").trim();
             if (text) await padSegment(text);
           } catch (error) {
-            padSegment(String((error && error.message) || ""), "Parlo");
+            void error;
           }
           liveBusy = false;
         });
       } catch (error) {
-        padSegment(String(error.message || "No microphone answered."), "Parlo");
+        padSegment(String((error && error.message) || "No microphone answered."), "Parlo");
       }
     }
 
-    async function padFinish() {
-      if (!mark.id) return;
-      var id = mark.id;
-      var verdict = await api("/meeting/finish", { method: "POST", body: JSON.stringify({ id: id }) }).catch(function () { return { kept: true }; });
-      if (verdict && verdict.kept === false) return padIdle("Nothing was heard, so this meeting was not saved.");
+    async function padEnd() {
+      if (!meet.id) return;
+      var id = meet.id;
+      if (liveMic) {
+        liveMic.stop(false);
+        liveMic = null;
+      }
+      clearInterval(timer);
+      timer = null;
+      meet.id = "";
+      padPhase("saved");
+      var verdict = await api("/meeting/finish", { method: "POST", body: JSON.stringify({ id: id }) }).catch(
+        function () {
+          return { kept: true };
+        }
+      );
+      if (verdict && verdict.kept === false) {
+        padIdle("Nothing was heard, so this meeting was not saved.");
+        return;
+      }
       var core = window.__TAURI__ && window.__TAURI__.core;
+      var target = "#/meetings/" + encodeURIComponent(id);
       if (core && core.invoke) {
         core.invoke("read_meeting", { id: id }).catch(function () {
           surfaceHide();
         });
-        padIdle("Saved. The meeting is open in Parlo.");
+        setTimeout(surfaceHide, 900);
         return;
       }
-      var target = "#/meetings/" + encodeURIComponent(id);
       var opener = null;
       try {
         opener = window.opener;
@@ -294,69 +277,41 @@
         } catch (error) {
           void error;
         }
-      }
-      setTimeout(function () {
-        if (opener) window.close();
-      }, 400);
-      padIdle("Saved. The meeting is under Meetings.");
-    }
-
-    surfaceRoot.addEventListener("click", async function (event) {
-      var node = event.target.closest("[data-act]");
-      if (!node) return;
-      var act = node.dataset.act;
-      if (act === "pad-start") {
-        await padBegin();
+        setTimeout(function () {
+          window.close();
+        }, 400);
         return;
       }
-      if (act === "pad-stop" || act === "pad-stop-save") {
-        if (liveMic) {
-          liveMic.stop(false);
-          liveMic = null;
-        }
-        padAppend("Parlo", "Stopped. The meeting is saved under Meetings.");
-        clearInterval(timer);
-        setTimeout(padFinish, 500);
+      var stored = "";
+      try {
+        stored = sessionStorage.getItem("parlo.token") || "";
+      } catch (error) {
+        void error;
       }
-      if (act === "pad-keep") {
-        var ask = document.getElementById("pad-confirm");
-        if (ask) ask.remove();
+      location.href = "/" + (stored ? "?t=" + encodeURIComponent(stored) : "") + target;
+    }
+
+    window.__parloPadEnd = function () {
+      if (meet.id) padEnd();
+    };
+
+    window.addEventListener("message", function (event) {
+      if (event.data && event.data.parlo === "pad-end") padEnd();
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && meet.id) {
+        event.preventDefault();
+        padEnd();
       }
-      if (act === "pad-jump") {
-        var finish = document.getElementById("pad-body");
-        if (finish) finish.scrollTop = finish.scrollHeight;
-        node.hidden = true;
-      }
-      if (act === "pad-mark") padSegment("Marked here.", "Mark");
-      if (act === "pad-summary") {
-        try {
-          var summary = await api("/meeting/summary", { method: "POST", body: JSON.stringify({ id: mark.id }) });
-          padSegment(String((summary && (summary.summary || summary.text)) || "The summary is empty."), "Summary");
-        } catch (error) {
-          padAppend("Parlo", error.message);
-        }
-      }
-      if (act === "pad-close") {
-        if (liveMic && !document.getElementById("pad-confirm")) {
-          var bar = document.createElement("div");
-          bar.className = "pad-confirm";
-          bar.id = "pad-confirm";
-          bar.innerHTML =
-            '<span>Stop the recording and save the meeting?</span>' +
-            '<div class="row-gap"><button class="btn btn-sm" data-act="pad-keep">Keep recording</button>' +
-            '<button class="btn btn-sm btn-primary" data-act="pad-stop-save">Stop and save</button></div>';
-          var windowNode = surfaceRoot.querySelector(".pad-window");
-          if (windowNode) windowNode.appendChild(bar);
-          return;
-        }
-        if (liveMic) {
-          liveMic.stop(false);
-          liveMic = null;
-        }
-        clearInterval(timer);
-        if (window.__TAURI__) surfaceHide();
-        else window.close();
-      }
+    });
+
+    surfaceRoot.addEventListener("click", function (event) {
+      var node = event.target.closest("[data-act]");
+      if (!node) return;
+      if (node.dataset.act === "pad-start") padBegin();
+      if (node.dataset.act === "pad-end") padEnd();
+      if (node.dataset.act === "pad-mark") padSegment("Marked here.", "Mark");
     });
 
     padIdle();

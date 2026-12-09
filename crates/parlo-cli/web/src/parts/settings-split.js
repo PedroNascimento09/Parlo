@@ -1,5 +1,5 @@
   async function pageSettingsStyle() {
-    page.innerHTML = backTo("Settings") + header("Style", "How Parlo writes when you speak.") + skeleton(3);
+    page.innerHTML = header("Style", "How Parlo writes when you speak.") + skeleton(3);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
     var profiles = await api("/profiles").catch(function () {
@@ -14,7 +14,6 @@
     state.snippets = (snippetAnswer && snippetAnswer.snippets) || {};
     if (styleAnswer && typeof styleAnswer.style === "string") settings.style = styleAnswer.style;
     page.innerHTML =
-      backTo("Settings") +
       header("Style", "How Parlo writes when you speak.") +
       settingsTabs("style") +
       '<div class="grid-2">' +
@@ -24,7 +23,7 @@
   }
 
   async function pageSettingsVoice() {
-    page.innerHTML = backTo("Settings") + header("Voice", "The voice that reads text aloud.") + skeleton(3);
+    page.innerHTML = header("Voice", "The voice that reads text aloud.") + skeleton(3);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
     var catalogue = await api("/voices/catalogue").catch(function () {
@@ -45,7 +44,6 @@
       })
       .join("");
     page.innerHTML =
-      backTo("Settings") +
       header("Voice", "The voice that reads text aloud.") +
       settingsTabs("voice") +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Best voice per language</span><span class="counter">' +
@@ -69,11 +67,10 @@
   }
 
   async function pageSettingsMic() {
-    page.innerHTML = backTo("Settings") + header("Mic", "The microphone Parlo listens to.") + skeleton(3);
+    page.innerHTML = header("Mic", "The microphone Parlo listens to.") + skeleton(3);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
     page.innerHTML =
-      backTo("Settings") +
       header("Mic", "The microphone Parlo listens to.") +
       settingsTabs("mic") +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Microphone</span>' +
@@ -94,7 +91,7 @@
   }
 
   async function pageSettingsApi() {
-    page.innerHTML = backTo("Settings") + header("API", "Tokens for other programs, and the request log.") + skeleton(3);
+    page.innerHTML = header("API", "Tokens for other programs, and the request log.") + skeleton(3);
     var answers = await Promise.all([
       api("/api/tokens").catch(function () {
         return { items: [] };
@@ -120,7 +117,6 @@
         '">Copy token</button>'
       : "";
     page.innerHTML =
-      backTo("Settings") +
       header("API", "Tokens for other programs, and the request log.") +
       settingsTabs("api") +
       '<div class="grid-2">' +
@@ -190,7 +186,7 @@
   }
 
   async function pageSettingsIntelligence() {
-    page.innerHTML = backTo("Settings") + header("Intelligence", "The optional layer, and the key it uses.") + skeleton(3);
+    page.innerHTML = header("Intelligence", "The optional layer, and the key it uses.") + skeleton(3);
     var layer = await api("/intelligence").catch(function () {
       return null;
     });
@@ -212,7 +208,6 @@
         "</select>"
       : '<input class="input" id="int-provider" value="' + esc(provider) + '" placeholder="openai" autocomplete="off" />';
     page.innerHTML =
-      backTo("Settings") +
       header("Intelligence", "The optional layer, and the key it uses.") +
       settingsTabs("intelligence") +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Intelligence</span><span class="chip-tag">' +

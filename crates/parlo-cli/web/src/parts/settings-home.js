@@ -29,8 +29,9 @@
       "</div>" +
       '<div class="panel" style="margin-top:var(--s-3)"><div class="panel-head"><span class="panel-title">This copy</span>' +
       '<span class="counter">' + esc(VERSION) + "</span></div>" +
-      kv("Lines kept", diagnostics ? String(diagnostics.history) : "—") +
-      kv("Data folder", diagnostics ? diagnostics.data_dir : "—") +
+      (diagnostics
+        ? kv("Lines kept", String(diagnostics.history)) + kv("Data folder", diagnostics.data_dir)
+        : '<p class="field-hint">Parlo has not reported this copy yet. Open About for the details.</p>') +
       '<div class="row-gap"><a class="btn btn-sm" href="#/settings/updates">Check for updates</a>' +
       '<a class="btn btn-sm" href="#/settings/about">About</a>' +
       '<a class="btn btn-sm" href="#/settings/licences">Terms</a></div></div>';

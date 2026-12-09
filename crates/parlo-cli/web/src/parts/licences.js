@@ -200,7 +200,7 @@
   }
 
   async function pageSettingsLicences(here) {
-    page.innerHTML = backTo("Settings") + header("Licences", "What this copy of Parlo runs, and what each part allows.") + skeleton(4);
+    page.innerHTML = header("Licences", "What this copy of Parlo runs, and what each part allows.") + skeleton(4);
     var tab = (here && here.parts && here.parts[2]) || state.licTab || "models";
     state.licTab = tab;
     var answer = await api("/voices/engines").catch(function () { return { engines: [] }; });
@@ -218,6 +218,20 @@
       '<a class="section-link" href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer">Get a read token ' +
       icon("arrow", 14) +
       "</a></div></div>";
+    var remote = await api("/remote").catch(function () { return { saved: false }; });
+    var remotePanel =
+      '<div class="panel" id="remote-panel"><div class="panel-head"><span class="panel-title">Remote speech server</span>' +
+      '<span class="chip-tag">' +
+      (remote.saved ? "Address saved" : "No address") +
+      "</span></div>" +
+      '<p class="field-hint">An OpenAI compatible server that turns speech into text. While it is chosen, the audio of each dictation leaves this machine for that address. Nothing else leaves.</p>' +
+      '<div class="row-gap"><input class="input" id="remote-url" placeholder="http://127.0.0.1:8000/v1" aria-label="Remote server address" style="max-inline-size:280px" value="' +
+      esc(remote.url || "") +
+      '" /><input class="input" id="remote-model" placeholder="whisper-1" aria-label="Remote model name" style="max-inline-size:180px" value="' +
+      esc(remote.model || "") +
+      '" /><input class="input" id="remote-key" type="password" placeholder="key, if the server needs one" aria-label="Remote server key" autocomplete="off" style="max-inline-size:220px" />' +
+      '<button class="btn" data-act="remote-save">Save</button>' +
+      '<button class="btn btn-sm" data-act="remote-use">Use for speech</button></div></div>';
     var receipts = (await api("/licences").catch(function () { return { licences: [] }; })).licences || [];
     var tabs =
       '<nav class="tabs" aria-label="Licences">' +
@@ -255,12 +269,12 @@
     }
 
     page.innerHTML =
-      backTo("Settings") +
       header("Licences", "What this copy of Parlo runs, and what each part allows.", '<span class="counter">' + engines.length + " engines</span>") +
       settingsTabs("licences") +
       '<div class="settings-body">' +
       tabs +
       hugging +
+      remotePanel +
       body +
       '<p class="field-hint">Parlo is AGPL-3.0-only. The models are not Parlo, and each keeps its own licence.</p></div>';
   }
@@ -295,6 +309,33 @@
       .then(function () {
         toast(value ? "Token saved." : "Token removed.");
         pageSettingsLicences(currentRoute());
+      })
+      .catch(failed);
+  });
+
+  document.addEventListener("click", function (event) {
+    var node = event.target.closest("[data-act]");
+    if (!node) return;
+    var act = node.dataset.act;
+    if (act !== "remote-save" && act !== "remote-use") return;
+    var url = document.getElementById("remote-url");
+    var model = document.getElementById("remote-model");
+    var key = document.getElementById("remote-key");
+    var address = url ? url.value.trim() : "";
+    if (act === "remote-use" && !address) return toast("Add the server address first.", "warn");
+    api("/remote", {
+      method: "POST",
+      body: JSON.stringify({ url: address, model: model ? model.value.trim() : "", key: key ? key.value.trim() : "" })
+    })
+      .then(function () {
+        if (act === "remote-save") {
+          toast("Remote server saved.");
+          return pageSettingsLicences(currentRoute());
+        }
+        return api("/settings", { method: "POST", body: JSON.stringify({ stt: "remote" }) }).then(function () {
+          toast("The remote server reads speech now.");
+          currentRoute();
+        });
       })
       .catch(failed);
   });

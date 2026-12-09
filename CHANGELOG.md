@@ -4,6 +4,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+- Settings pages drop the duplicate back link, use plain names in the sidebar,
+  and keep the dictation switches with the card they belong to.
+
 - Settings use a grouped sidebar with a filter, and every section shows fewer,
   better-sized cards instead of thin panels with empty space.
 

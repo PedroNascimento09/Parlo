@@ -35,7 +35,6 @@
   async function pageSettingsAppearance() {
     var choice = document.documentElement.dataset.themeChoice || "system";
     page.innerHTML =
-      backTo("Settings") +
       header("Appearance", "How Parlo looks and moves on this screen.") +
       settingsTabs("appearance") +
       '<div class="grid-2">' +

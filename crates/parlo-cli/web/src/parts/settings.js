@@ -1,26 +1,27 @@
   var SETTINGS_NAV = [
-    ["Look", [["appearance", "Look", "star"], ["mic", "Mic", "mic"]]],
+    ["Appearance", [["appearance", "Appearance", "star"]]],
     [
-      "Speak",
+      "Dictation",
       [
-        ["dictation", "Dictate", "keyboard"],
+        ["mic", "Mic", "mic"],
+        ["dictation", "Dictation", "keyboard"],
         ["style", "Style", "edit"],
         ["voice", "Voice", "speaker"],
         ["sound", "Sound", "waves"]
       ]
     ],
-    ["Set up", [["setup", "Models", "box"], ["intelligence", "Intelligence", "sliders"]]],
+    ["Models", [["setup", "Setup", "box"], ["intelligence", "Intelligence", "sliders"]]],
     [
       "This app",
       [
-        ["system", "On start", "refresh"],
-        ["data", "Keep", "folder"],
+        ["system", "Startup", "refresh"],
+        ["data", "Data", "folder"],
         ["keys", "Keys", "keyboard"],
         ["api", "API", "sliders"],
         ["about", "About", "circle"]
       ]
     ],
-    ["Rules", [["licences", "Terms", "book"], ["updates", "Updates", "download"]]]
+    ["Rules", [["licences", "Licences", "book"], ["updates", "Updates", "download"]]]
   ];
 
   function settingsTabs(active) {
@@ -107,7 +108,6 @@
     });
 
     page.innerHTML =
-      backTo("Settings") +
       header("Dictation", "The key, the language and the few habits that change how text arrives.") +
       settingsTabs("dictation") +
       '<div class="grid-2">' +
@@ -134,8 +134,7 @@
       '<select class="select" id="set-from">' + languageOptions(settings.from || "en") + "</select></label>" +
       '<label class="field" style="flex:1"><span class="field-label">Parlo writes</span>' +
       '<select class="select" id="set-to">' + languageOptions(settings.to || "en") + "</select></label></div>" +
-      '<label class="switch"><input type="checkbox" id="set-space"' + (settings.trailing_space ? " checked" : "") + ' /><span class="switch-track"></span>Trailing space</label>' +
-      '<label class="switch"><input type="checkbox" id="set-submit"' + (settings.submit ? " checked" : "") + ' /><span class="switch-track"></span>Press Enter after inserting</label>' +
+      '<div class="kv"><span class="kv-key">Engine</span><span class="kv-value">' + esc((settings.stt || "") + " · " + (settings.engine || "")) + "</span></div>" +
       "</div>" +
       '<div class="panel"><div class="panel-head"><span class="panel-title">How text arrives</span></div>' +
       '<label class="field"><span class="field-label">Insert by</span>' +
@@ -146,8 +145,9 @@
         })
         .join("") +
       "</select></label>" +
+      '<label class="switch"><input type="checkbox" id="set-space"' + (settings.trailing_space ? " checked" : "") + ' /><span class="switch-track"></span>Trailing space</label>' +
+      '<label class="switch"><input type="checkbox" id="set-submit"' + (settings.submit ? " checked" : "") + ' /><span class="switch-track"></span>Press Enter after inserting</label>' +
       '<label class="switch"><input type="checkbox" id="set-sounds"' + (settings.sounds ? " checked" : "") + ' /><span class="switch-track"></span>Chime when it starts and stops</label>' +
-      '<div class="kv"><span class="kv-key">Engine</span><span class="kv-value">' + esc((settings.stt || "") + " · " + (settings.engine || "")) + "</span></div>" +
       "</div>" +
       wordsPanel(words) +
       "</div>";
@@ -190,7 +190,6 @@
     var hardware = answers[3];
 
     page.innerHTML =
-      backTo("Settings") +
       header("Data", "What is kept, for how long, and where it lives.") +
       settingsTabs("data") +
       '<div class="grid-2">' +
@@ -251,7 +250,6 @@
     var logs = (answers[2] && answers[2].entries) || [];
 
     page.innerHTML =
-      backTo("Settings") +
       header("System", "Start with Windows, and what this server is doing right now.") +
       settingsTabs("system") +
       '<div class="grid-2">' +

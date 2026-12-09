@@ -1,8 +1,7 @@
 
   async function pageSettingsAdvanced() {
-    page.innerHTML = backTo("Settings") + header("Intelligence", "The optional layer, and the key it uses.") + skeleton(3);
+    page.innerHTML = header("Intelligence", "The optional layer, and the key it uses.") + skeleton(3);
     page.innerHTML =
-      backTo("Settings") +
       header("Intelligence", "The optional layer, and the key it uses.") +
       settingsTabs("intelligence") +
       '<div class="grid-2">' +
@@ -25,7 +24,6 @@
     var engines = (answers[1] && answers[1].engines) || [];
     var hardware = answers[2];
     page.innerHTML =
-      backTo("Settings") +
       header("About", "The version, the engines and the machine it runs on.", '<span class="counter">Parlo ' + esc(VERSION) + "</span>") +
       settingsTabs("about") +
       '<div class="grid-2">' +

@@ -4,7 +4,6 @@
     var settings = state.settings || {};
     var volume = typeof settings.sound_volume === "number" ? Math.round(settings.sound_volume * 100) : 70;
     page.innerHTML =
-      backTo("Settings") +
       header("Sound", "The chime that tells you Parlo started and stopped.") +
       settingsTabs("sound") +
       '<div class="grid-2">' +
@@ -43,7 +42,6 @@
     var engines = (models && models.engines) || [];
     var lines = diagnostics && typeof diagnostics.history === "number" ? diagnostics.history : null;
     page.innerHTML =
-      backTo("Settings") +
       header("About", "What this copy is, what it runs, and where it keeps it.") +
       settingsTabs("about") +
       '<div class="grid-2">' +

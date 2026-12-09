@@ -97,7 +97,6 @@
     }
 
     page.innerHTML =
-      backTo("Settings") +
       header("Setup", "Everything Parlo needs to work, in one list.") +
       settingsTabs("setup") +
       '<section class="section"><div class="section-head"><h2>Ready to work</h2><span class="counter">' +

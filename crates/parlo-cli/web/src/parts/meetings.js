@@ -234,8 +234,13 @@
       void error;
     }
     var url = "/meeting-pad" + (token ? "?t=" + encodeURIComponent(token) : "");
-    var pad = window.open(url, "parlo-meeting-pad", "popup=yes,width=430,height=640");
+    var pad = window.open(url, "parlo-meeting-pad", "popup=yes,width=420,height=300");
     if (!pad) return failed(new Error("Allow pop-ups for Parlo, then open the meeting pad again."));
+    try {
+      if (pad.__parloPadEnd) pad.__parloPadEnd();
+    } catch (error) {
+      void error;
+    }
     pad.focus();
   }
 
