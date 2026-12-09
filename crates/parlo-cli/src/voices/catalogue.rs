@@ -37,10 +37,24 @@ pub fn engines() -> Value {
 /// licence gates and a second hidden step would leave it looking broken.
 pub fn accept_licence(id: &str) -> Result<Value, String> {
     let Some(spec) = crate::registry::engine(id.trim()) else {
-        return Err(format!(
-            "this build has no {id} speech engine; it offers {}",
-            ids()
-        ));
+        return match crate::registry::model(id.trim())
+            .filter(|_| crate::registry::non_commercial(id.trim()))
+        {
+            Some(model) => {
+                let receipt = crate::licence::accept_model(model)?;
+                Ok(json!({
+                    "accepted": true,
+                    "already": false,
+                    "model": model.id,
+                    "licence": model.licence,
+                    "accepted_at": receipt.accepted_at,
+                }))
+            }
+            None => Err(format!(
+                "this build has no {id} speech engine; it offers {}",
+                ids()
+            )),
+        };
     };
     if spec.commercial {
         return Ok(json!({

@@ -92,6 +92,40 @@ pub fn accepted(engine: &SynthSpec) -> bool {
     accepted_in(&crate::config::load(), engine)
 }
 
+/// A model whose terms live on the model itself, with no engine of its own,
+/// keeps the same kind of receipt: the exact licence text the person read.
+pub fn accepted_model(id: &str) -> bool {
+    accepted_model_in(&crate::config::load(), id)
+}
+
+pub fn accepted_model_in(config: &Config, id: &str) -> bool {
+    let Some(spec) = registry::model(id).filter(|_| registry::non_commercial(id)) else {
+        return true;
+    };
+    accepted_by_environment()
+        || config
+            .acceptances
+            .get(spec.id)
+            .is_some_and(|receipt| receipt.licence == spec.licence)
+}
+
+pub fn accept_model(spec: &registry::ModelSpec) -> Result<Acceptance, String> {
+    if !registry::non_commercial(spec.id) {
+        return Err(format!("{} carries no terms to accept", spec.name));
+    }
+    let mut config = crate::config::load();
+    let receipt = Acceptance {
+        licence: spec.licence.to_string(),
+        accepted_at: now(),
+    };
+    config
+        .acceptances
+        .insert(spec.id.to_string(), receipt.clone());
+    crate::config::save(&config)
+        .map_err(|error| format!("the acceptance was not saved: {error}"))?;
+    Ok(receipt)
+}
+
 fn accepted_by_environment() -> bool {
     std::env::var("PARLO_ACCEPT_NONCOMMERCIAL")
         .map(|value| !value.is_empty() && value != "0")
@@ -338,6 +372,35 @@ mod tests {
             reader(None, None).map(|spec| spec.id),
             crate::voice::default_engine().map(|spec| spec.id)
         );
+    }
+
+    #[test]
+    fn a_model_with_its_own_terms_asks_before_it_downloads() {
+        let config = Config::default();
+        assert!(crate::registry::non_commercial("mt-nllb-200"));
+        assert!(!accepted_model_in(&config, "mt-nllb-200"));
+        assert!(
+            accepted_model_in(&config, "mt-pt-en"),
+            "a commercial pair asks nothing"
+        );
+        let mut config = Config::default();
+        config.acceptances.insert(
+            "mt-nllb-200".to_string(),
+            Acceptance {
+                licence: "an older set of terms".to_string(),
+                accepted_at: 1,
+            },
+        );
+        assert!(!accepted_model_in(&config, "mt-nllb-200"));
+        let spec = registry::model("mt-nllb-200").expect("the translator");
+        config.acceptances.insert(
+            spec.id.to_string(),
+            Acceptance {
+                licence: spec.licence.to_string(),
+                accepted_at: 1,
+            },
+        );
+        assert!(accepted_model_in(&config, "mt-nllb-200"));
     }
 
     #[test]

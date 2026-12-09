@@ -173,3 +173,23 @@ and the note then names its languages and its result.
 The full parity method (`docs/plan/STUDY_METHOD.md`) does not exist yet;
 this note records measured facts so synthesis work has a floor to stand
 on, not a finished study.
+
+## The multilingual translator route
+
+VoiceStudio carries one multilingual translator instead of a pack per
+direction. The closest permissively measurable choice was not usable: the
+build's pairs are CC-BY-4.0 and Apache-2.0, small, and already measured, so
+they stay the path.
+
+What was added: `facebook/nllb-200-distilled-600M`, one checkpoint for 24
+languages, reached through `transformers` on the processor, in
+`engines/cascade/parlo_cascade/nllb.py`. It is chosen only when
+`PARLO_CASCADE_MT=nllb` and its files are under `<models>/nllb-200`, between
+the environment's own pair and the Argos lookup that already existed. Its
+licence is CC-BY-NC-4.0, so it is never the default and its receipt is
+written before its files arrive.
+
+Measured here on 9 December 2026 on one sentence per pair: pt to en answers
+in 3.38 s after an 8.32 s load, en to fr in 6.77 s after 11.59 s, both on the
+processor, and the pt to en sentence loses its verb. One sentence is not a
+pair, so `docs/LANGUAGES.md` claims these two and nothing else.

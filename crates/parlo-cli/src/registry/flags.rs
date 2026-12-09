@@ -107,6 +107,15 @@ pub fn remaining_units() -> Vec<&'static str> {
         .collect()
 }
 
+/// A model carries non commercial terms either through the engine that owns it,
+/// or, with no engine of its own, through the licence written on the model.
 pub fn non_commercial(id: &str) -> bool {
     engine_of(id).is_some_and(|engine| !engine.commercial)
+        || (engine_of(id).is_none()
+            && model(id).is_some_and(|spec| {
+                let licence = spec.licence.to_lowercase();
+                licence.contains("non commercial")
+                    || licence.contains("non-commercial")
+                    || licence.contains("research licence")
+            }))
 }

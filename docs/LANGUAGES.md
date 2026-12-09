@@ -35,9 +35,18 @@ A level used to carry the two Portuguese directions. It now installs the directi
 
 The default engine is the universal cascade, not a single end-to-end model, so direction is a policy choice rather than a model limit. Cascades cost roughly one to two seconds of extra latency and use a voice that is close but not identical. They also run on any modern CPU, which is the point.
 
-## Into English only, on a GPU
+## One model for every pair, NLLB-200
 
-Anything else uses the cascade above. The `nllb` engine runs many languages on a GPU and is the path an experimental pair takes; it needs a graphics backend this build does not have, so it is not installed by default.
+`facebook/nllb-200-distilled-600M` translates between any two of 24 languages with one set of weights instead of one pack per direction. It is 2,482,655,255 bytes on disk, its licence is CC-BY-NC-4.0, and it does not download until its terms are accepted. It is not the default: the CTranslate2 pairs above stay the path, and `PARLO_CASCADE_MT=nllb` picks this one when its weights are installed.
+
+Measured here on 9 December 2026, CPU only, threads taken from the machine:
+
+| Pair | Sentence | Output | Load | First sentence | Repeat |
+|---|---|---|---|---|---|
+| pt to en | O comboio das oito parte da plataforma três. | The eight-way train from platform three. | 8.32 s | 3.77 s | 3.38 s |
+| en to fr | The invoice must reach the office before Friday. | La facture doit arriver au bureau avant vendredi. | 11.59 s | 6.12 s | 6.77 s |
+
+The Portuguese sentence did not come back complete: the verb *parte* is missing and *das oito* became *eight-way*. The French one is correct. Not measured: every other pair, and any quality number over a corpus. No pair outside these two is claimed.
 
 ## Voices
 

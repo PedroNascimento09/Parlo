@@ -129,6 +129,16 @@ named language without a pack is refused with 400 and the pair; an inherited
 one stays as spoken with a note and the words; a pack that fails to load is
 retried without translation.
 
+A multilingual alternative sits beside the pairs. `mt-nllb-200` installs
+`facebook/nllb-200-distilled-600M` into `<models>/nllb-200`, 2.4 GB under
+CC-BY-NC-4.0, and `PARLO_CASCADE_MT=nllb` routes a pair through it when its
+files are there and both languages are among its 24. It is never the default,
+because its licence forbids commercial use, and the CTranslate2 pairs stay the
+fallback. Measured here on one sentence per pair, on the processor: pt to en
+took 3.77 s for the first sentence and 3.38 s for the repeat after an 8.32 s
+load, and en to fr 6.12 s and 6.77 s after 11.59 s. The pt to en sentence came
+back without its verb. The table is in [LANGUAGES.md](LANGUAGES.md).
+
 Measured here on a three second English recording: `The 8 o'clock train leaves
 from platform 3.` and `O comboio das 8 horas parte da plataforma 3.` in 574 ms
 with `translation: on, en to pt`, and the same words with an empty translation

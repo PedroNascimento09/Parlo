@@ -18,6 +18,8 @@ pub enum Source {
     Voice(&'static str),
     Preset(&'static str, &'static str),
     Translation(&'static str, &'static str),
+    /// One multilingual translator, named by the folder its weights live in.
+    Nllb,
     Speaker(&'static str),
     /// A voice that ships inside the build itself: there is nothing to download
     /// and nothing to licence, because the code is the voice.

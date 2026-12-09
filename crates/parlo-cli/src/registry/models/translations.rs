@@ -2,7 +2,27 @@
 
 use super::*;
 
+const NLLB_LANGUAGES: &[&str] = &[
+    "ar", "ca", "cs", "da", "de", "el", "en", "es", "fi", "fr", "hi", "hu", "it", "ja", "ko", "nl",
+    "pl", "pt", "ro", "ru", "sv", "tr", "uk", "zh",
+];
+
 pub(crate) const TRANSLATIONS: &[ModelSpec] = &[
+    ModelSpec {
+        id: "mt-nllb-200",
+        name: "NLLB-200 distilled 600M",
+        kind: "translation",
+        feature: "Translation",
+        unit: Some("translation"),
+        licence:
+            "CC-BY-NC-4.0, non commercial; https://huggingface.co/facebook/nllb-200-distilled-600M",
+        languages: NLLB_LANGUAGES,
+        devices: CPU,
+        bytes: 2_482_655_255,
+        capabilities: &["translate"],
+        source: Source::Nllb,
+        default: false,
+    },
     ModelSpec {
         id: "mt-pt-en",
         name: "Portuguese to English",

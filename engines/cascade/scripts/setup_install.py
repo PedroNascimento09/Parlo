@@ -129,6 +129,11 @@ def install_fish(accept: bool) -> None:
     install_repo(FISH_REPO, MODELS / "fish")
 
 
+def install_nllb(accept: bool) -> None:
+    gated("NLLB-200", NLLB_TERMS, accept)
+    install_repo(NLLB_REPO, MODELS / "nllb-200")
+
+
 def install_chatterbox() -> None:
     for name, digest, size in CHATTERBOX_FILES:
         digest, size = known(name, digest, size)
@@ -252,6 +257,7 @@ UNITS = (
     "voice-fish",
     "voice-sherpa-pt",
     "voice-sherpa-en",
+    "mt-nllb-200",
     "mt-pt-en",
     "mt-en-pt",
     "mt-pt-es",

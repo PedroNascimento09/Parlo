@@ -226,8 +226,8 @@ fn handle_action(
             )
             .map(|()| Flow::Serve);
         }
-        if let Some(engine) = gated_engine(&missing) {
-            return respond_json(stream, "403 Forbidden", &licence_json(engine))
+        if let Some(gate) = gated_engine(&missing) {
+            return respond_json(stream, "403 Forbidden", &licence_json(&gate))
                 .map(|()| Flow::Serve);
         }
         if let Err(error) = models::install(&missing) {
@@ -286,8 +286,8 @@ fn handle_action(
             return respond_json(stream, "404 Not Found", "{\"error\":\"unknown model\"}")
                 .map(|()| Flow::Serve);
         }
-        if let Some(engine) = gated_engine(&[id]) {
-            return respond_json(stream, "403 Forbidden", &licence_json(engine))
+        if let Some(gate) = gated_engine(&[id]) {
+            return respond_json(stream, "403 Forbidden", &licence_json(&gate))
                 .map(|()| Flow::Serve);
         }
         if let Err(error) = models::install(&[id]) {
@@ -603,24 +603,40 @@ fn install(
     respond_json(stream, "202 Accepted", "{\"started\":true}").map(|()| Flow::Serve)
 }
 
-fn gated_engine(units: &[&str]) -> Option<&'static crate::registry::SynthSpec> {
+struct Gate {
+    id: &'static str,
+    name: &'static str,
+    licence: String,
+}
+
+fn gated_engine(units: &[&str]) -> Option<Gate> {
     units.iter().find_map(|unit| {
-        let engine = crate::registry::engine_of(unit)?;
-        (crate::registry::non_commercial(unit) && !crate::licence::accepted(engine))
-            .then_some(engine)
+        if let Some(engine) = crate::registry::engine_of(unit) {
+            return (!engine.commercial && !crate::licence::accepted(engine)).then(|| Gate {
+                id: engine.id,
+                name: engine.name,
+                licence: crate::licence::licence_text(engine),
+            });
+        }
+        let spec = crate::registry::model(unit)?;
+        (!crate::licence::accepted_model(unit)).then(|| Gate {
+            id: spec.id,
+            name: spec.name,
+            licence: spec.licence.to_string(),
+        })
     })
 }
 
-fn licence_json(engine: &crate::registry::SynthSpec) -> String {
+fn licence_json(gate: &Gate) -> String {
     serde_json::json!({
         "error": format!(
             "{} is non commercial; accept its licence before the download",
-            engine.name
+            gate.name
         ),
         "licence_required": true,
-        "engine": engine.id,
-        "name": engine.name,
-        "licence": crate::licence::licence_text(engine),
+        "engine": gate.id,
+        "name": gate.name,
+        "licence": gate.licence,
     })
     .to_string()
 }

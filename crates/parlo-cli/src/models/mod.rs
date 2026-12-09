@@ -19,6 +19,11 @@ const PARAKEET_FILES: &[&str] = &[
     "joiner.int8.onnx",
     "tokens.txt",
 ];
+const NLLB_FILES: &[&str] = &[
+    "config.json",
+    "pytorch_model.bin",
+    "sentencepiece.bpe.model",
+];
 pub const DICTATION_UNITS: &[&str] = &["parakeet"];
 pub fn remaining_units() -> Vec<&'static str> {
     crate::registry::remaining_units()
@@ -189,6 +194,7 @@ pub fn status() -> Vec<Model> {
                     crate::registry::Source::Translation(source, target) => {
                         translation_size(&root, source, target)
                     }
+                    crate::registry::Source::Nllb => size(&root.join("nllb-200"), NLLB_FILES),
                     crate::registry::Source::Speaker(file) => size(&root, &[file]),
                     // A built in voice is code in this binary: it needs no file, so
                     // it is installed on every machine that has the build.
@@ -308,6 +314,7 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
         crate::registry::Source::Translation(source, target) => {
             translation_paths(&root, source, target)
         }
+        crate::registry::Source::Nllb => vec![root.join("nllb-200")],
         crate::registry::Source::Stream(name) => vec![root.join("stream").join(name)],
         crate::registry::Source::Speaker(file) => vec![root.join(file)],
         crate::registry::Source::Builtin => Vec::new(),
@@ -375,6 +382,9 @@ fn source_of(id: &str) -> String {
         Some(crate::registry::Source::Preset(file, speaker)) => format!("{file} · {speaker}"),
         Some(crate::registry::Source::Translation(source, target)) => {
             format!("OPUS-MT {source} to {target}, converted for CTranslate2")
+        }
+        Some(crate::registry::Source::Nllb) => {
+            "facebook/nllb-200-distilled-600M, through transformers".to_string()
         }
         Some(crate::registry::Source::Speaker(file)) => file.to_string(),
         Some(crate::registry::Source::Builtin) | None => "ships in this build".to_string(),

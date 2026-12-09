@@ -242,21 +242,35 @@ fn accepted(units: &[&str]) -> bool {
 }
 
 pub(super) fn accept(units: &[&str], accepted: bool) -> Result<(), String> {
-    let Some(engine) = units
-        .iter()
-        .find(|unit| crate::registry::non_commercial(unit))
-        .and_then(|unit| crate::registry::engine_of(unit))
-    else {
-        return Ok(());
-    };
     if accepted {
         return Ok(());
     }
+    let Some(unit) = units
+        .iter()
+        .find(|unit| crate::registry::non_commercial(unit))
+    else {
+        return Ok(());
+    };
+    if let Some(engine) = crate::registry::engine_of(unit) {
+        if crate::licence::accepted(engine) {
+            return Ok(());
+        }
+        return Err(format!(
+            "the {} weights are non commercial, and their output carries the same limit.\n\n{}\n\nRead {}, then install again with PARLO_ACCEPT_NONCOMMERCIAL=1",
+            engine.name,
+            crate::licence::notice(engine).unwrap_or(""),
+            crate::licence::licence_text(engine)
+        ));
+    }
+    let Some(spec) = crate::registry::model(unit) else {
+        return Ok(());
+    };
+    if crate::licence::accepted_model(unit) {
+        return Ok(());
+    }
     Err(format!(
-        "the {} weights are non commercial, and their output carries the same limit.\n\n{}\n\nRead {}, then install again with PARLO_ACCEPT_NONCOMMERCIAL=1",
-        engine.name,
-        crate::licence::notice(engine).unwrap_or(""),
-        crate::licence::licence_text(engine)
+        "the {} weights are non commercial, and their output carries the same limit.\n\nRead {}, then install again with PARLO_ACCEPT_NONCOMMERCIAL=1",
+        spec.name, spec.licence
     ))
 }
 
