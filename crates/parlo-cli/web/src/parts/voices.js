@@ -26,6 +26,44 @@
     return names[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Local");
   }
   var BASIC_ENGINES = ["espeak", "espeak-ng", "flite", "festival", "pico2wave", "mbrola"];
+  var DESIGN_PREVIEW = "The valley had been quiet for a hundred years, and tonight, for the first time, something stirred beneath the old stone bridge.";
+  var DESIGN_SHOWN = 60;
+  function designRow(voice) {
+    return rowHtml(
+      esc(voice.name),
+      esc((voice.tags || "") + " · " + voiceEngineLabel(voice.engine)),
+      "",
+      '<button class="btn btn-sm" data-act="design-hear" data-tags="' +
+        esc(voice.tags || "") +
+        '" data-name="' +
+        esc(voice.name) +
+        '">' +
+        icon("play", 13) +
+        " Hear</button>"
+    );
+  }
+  async function hearDesign(node) {
+    if (node.dataset.busy === "1") return;
+    node.dataset.busy = "1";
+    node.disabled = true;
+    try {
+      var answer = await api("/voice/design", {
+        method: "POST",
+        body: JSON.stringify({
+          text: DESIGN_PREVIEW,
+          instruction: node.dataset.tags || "",
+          language: (state.settings && state.settings.to) || "en",
+        }),
+      });
+      var blob = await (await fetch(base64Audio(answer.audio, answer.rate))).blob();
+      await playBlob(blob, { button: node });
+    } catch (error) {
+      toast(error.message, "warn");
+    } finally {
+      delete node.dataset.busy;
+      node.disabled = false;
+    }
+  }
   function pickedFilter(picked, key, value, label) {
     return (
       '<label class="field"><span class="field-label">' +
@@ -207,6 +245,12 @@
       if (aBest !== bBest) return aBest - bBest;
       return a.name.localeCompare(b.name);
     });
+    var designs = ((state.catalogue && state.catalogue.designs) || []).filter(function (voice) {
+      if (!query) return true;
+      return (voice.name + " " + voice.tags + " " + (voice.accent || "") + " " + (voice.age || "") + " " + (voice.pitch || ""))
+        .toLowerCase()
+        .indexOf(query) !== -1;
+    });
 
     page.innerHTML =
       header(
@@ -254,6 +298,17 @@
         ? voiceGroups(filteredVoices, current, bestIds)
         : empty("No installed voice matches", "Pick a mode and Parlo adds the voices.", '<button class="btn" data-act="mode-picker">Choose a mode</button>')) +
       "</section>" +
+      (designs.length
+        ? '<section class="section"><div class="section-head"><h2>Designed voices</h2><span class="counter">' +
+          designs.length +
+          '</span></div><p class="field-hint">Each row is a description the installed engine turns into a voice. It reads whatever text you give it, in any language the model knows.</p><div class="rows">' +
+          designs.slice(0, DESIGN_SHOWN).map(designRow).join("") +
+          "</div>" +
+          (designs.length > DESIGN_SHOWN
+            ? '<p class="field-hint">Showing ' + DESIGN_SHOWN + " of " + designs.length + ". Search above to reach the rest.</p>"
+            : "") +
+          "</section>"
+        : "") +
       (profiles.length
         ? '<section class="section"><div class="section-head"><h2>Your voices</h2><span class="counter">' +
           profiles.length +
@@ -333,5 +388,7 @@
     } else if (act === "voice-favourite") {
       toggleFavourite(node.dataset.voice || "");
       pageVoices();
+    } else if (act === "design-hear") {
+      hearDesign(node);
     }
   });

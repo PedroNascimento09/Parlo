@@ -100,7 +100,7 @@ fn build(gender: &str, age: &str, pitch: &str, accent: Option<&str>, whisper: bo
     );
     let mut name = format!(
         "{} {}, {}, {}",
-        accent_name(accent.unwrap_or("")),
+        label(accent_name(accent.unwrap_or(""))),
         person(gender),
         age,
         pitch_name(pitch)
