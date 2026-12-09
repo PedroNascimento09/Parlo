@@ -28,18 +28,16 @@
       hash ^= seed.charCodeAt(index);
       hash = Math.imul(hash, 16777619) >>> 0;
     }
-    var label = String(name || id || "voice");
+    var label = String(name || "").trim();
+    var words = label.split(/\s+/).filter(Boolean);
     var initials = "";
-    var parts = label.split(/[^a-z0-9]+/i).filter(Boolean);
-    if (parts.length >= 2) {
-      initials = parts[0].charAt(0) + parts[1].charAt(0);
-    } else if (parts.length === 1 && parts[0].length >= 2) {
-      initials = parts[0].charAt(0) + parts[0].charAt(1);
-    } else if (parts.length === 1) {
-      initials = parts[0].charAt(0);
+    if (words.length >= 2) {
+      initials = words[0].charAt(0) + words[words.length - 1].charAt(0);
+    } else if (words.length === 1) {
+      initials = words[0].slice(0, 2);
     }
     if (initials.length < 2) {
-      seed.split(/[^a-z0-9]+/i).forEach(function (part) {
+      String(id || "").split(/[^a-z0-9]+/i).forEach(function (part) {
         if (initials.length < 2 && part) initials += part.charAt(0);
       });
     }

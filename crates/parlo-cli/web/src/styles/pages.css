@@ -233,6 +233,7 @@
 .voice-card:hover .voice-orb, .voice-card:focus-within .voice-orb {transform: scale(1.12);}
 .voice-card[data-selected="true"] .voice-orb {transform: scale(1.12);}
 .voice-card-top {display: flex; align-items: center; gap: 12px;}
+.voice-flag {font-size: 1.35rem; line-height: 1; flex: none;}
 .voice-tags {display: flex; flex-wrap: wrap; gap: 5px;}
 .voice-tag {padding: 2px 7px; border-radius: var(--r-full); background: var(--surface-2); color: var(--ink-3); font-size: var(--t-caption);}
 .voice-card .voice-actions {margin-top: auto;}

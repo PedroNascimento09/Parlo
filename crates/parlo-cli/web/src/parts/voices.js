@@ -68,7 +68,11 @@
       var aFav = favourites.indexOf(a.id) === -1 ? 1 : 0;
       var bFav = favourites.indexOf(b.id) === -1 ? 1 : 0;
       if (aFav !== bFav) return aFav - bFav;
-      return a.name.localeCompare(b.name);
+      function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
+      var ha = hash(String(a.id || ""));
+      var hb = hash(String(b.id || ""));
+      if (ha !== hb) return ha - hb;
+      return String(a.id).localeCompare(String(b.id));
     });
     return found;
   }
@@ -140,6 +144,7 @@
       select.addEventListener("change", function () {
         var key = select.dataset.design;
         state["design" + key.charAt(0).toUpperCase() + key.slice(1)] = select.value;
+        state.voicePage = 1;
         pageVoices();
       });
     });
@@ -149,7 +154,7 @@
       searchInput.addEventListener("input", function () {
         var caret = searchInput.selectionStart;
         state.voiceQuery = searchInput.value;
-        state.designShown = 0;
+        state.voicePage = 1;
         pageVoices().then(function () {
           var again = document.getElementById("voice-search");
           if (!again) return;
@@ -174,10 +179,10 @@
       hearDesign(node);
     } else if (act === "design-whisper") {
       state.designWhisper = !state.designWhisper;
-      state.designShown = 0;
+      state.voicePage = 1;
       pageVoices();
-    } else if (act === "design-more") {
-      state.designShown = (state.designShown || 0) + 60;
+    } else if (act === "design-page") {
+      state.voicePage = parseInt(node.dataset.page, 10) || 1;
       pageVoices();
     }
   });

@@ -1,5 +1,5 @@
   var DESIGN_PREVIEW = "The valley had been quiet for a hundred years, and tonight, for the first time, something stirred beneath the old stone bridge.";
-  var DESIGN_SHOWN = 60;
+  var DESIGN_PAGE_SIZE = 70;
 
   function designSelects(picked, choices) {
     var groups = [
@@ -64,27 +64,67 @@
         '<button class="btn btn-sm" data-act="mode-picker">Choose a mode</button> and Parlo installs it.</span></div>'
       );
     }
-    var shown = Math.max(DESIGN_SHOWN, state.designShown || 0);
+    var pageSize = DESIGN_PAGE_SIZE;
+    var totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+    if (!state.voicePage || state.voicePage < 1) state.voicePage = 1;
+    if (state.voicePage > totalPages) state.voicePage = totalPages;
+    var page = state.voicePage;
+    var start = (page - 1) * pageSize;
+    var shown = list.slice(start, start + pageSize);
+    var pagination = "";
+    if (totalPages > 1) {
+      var buttons = [];
+      buttons.push(
+        '<button class="btn btn-sm" data-act="design-page" data-page="' +
+          Math.max(1, page - 1) +
+          '"' +
+          (page === 1 ? " disabled" : "") +
+          ">Prev</button>"
+      );
+      var from = Math.max(1, page - 2);
+      var to = Math.min(totalPages, page + 2);
+      for (var p = from; p <= to; p += 1) {
+        buttons.push(
+          '<button class="btn btn-sm' +
+            (p === page ? " btn-primary" : "") +
+            '" data-act="design-page" data-page="' +
+            p +
+            '">' +
+            p +
+            "</button>"
+        );
+      }
+      buttons.push(
+        '<button class="btn btn-sm" data-act="design-page" data-page="' +
+          Math.min(totalPages, page + 1) +
+          '"' +
+          (page === totalPages ? " disabled" : "") +
+          ">Next</button>"
+      );
+      pagination =
+        '<div class="row-gap" style="margin-top:var(--s-4);flex-wrap:wrap;align-items:center">' +
+        buttons.join("") +
+        '<span class="field-hint">Page ' +
+        page +
+        " of " +
+        totalPages +
+        " · " +
+        list.length +
+        " voices</span></div>";
+    }
     return (
       '<p class="field-hint">' +
       esc(notice || "") +
       "</p>" +
       designSelects(picked, choices) +
       '<div class="voice-grid" style="margin-top:var(--s-4)">' +
-      list
-        .slice(0, shown)
+      shown
         .map(function (voice) {
           return voiceCard(voice, current);
         })
         .join("") +
       "</div>" +
-      (list.length > shown
-        ? '<div class="row-gap" style="margin-top:var(--s-4)"><button class="btn" data-act="design-more">Show more</button><span class="field-hint">' +
-          shown +
-          " of " +
-          list.length +
-          "</span></div>"
-        : "") +
+      pagination +
       (list.length
         ? ""
         : empty("No voice matches", "Clear a filter or search for another word."))

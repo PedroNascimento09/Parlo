@@ -8,6 +8,17 @@
   function pitchLabel(pitch) {
     return capitalise(String(pitch || "").replace(" pitch", ""));
   }
+  function voiceFlag(voice) {
+    if (voice.dialect) return "🇨🇳";
+    var map = {
+      american: "🇺🇸", australian: "🇦🇺", british: "🇬🇧", canadian: "🇨🇦",
+      chinese: "🇨🇳", indian: "🇮🇳", japanese: "🇯🇵", korean: "🇰🇷",
+      portuguese: "🇵🇹", russian: "🇷🇺",
+    };
+    var key = String(voice.accent || "").replace(" accent", "").toLowerCase();
+    if (map[key]) return map[key];
+    return voice.language === "zh" ? "🇨🇳" : "🌐";
+  }
   function voicePlace(voice) {
     if (voice.dialect) return capitalise(voice.dialect) + " dialect";
     if (voice.accent) return accentLabel(voice.accent);
@@ -44,6 +55,7 @@
       esc(voice.name) +
       '">' +
       '<div class="voice-card-top">' +
+      '<span class="voice-flag" aria-hidden="true">' + voiceFlag(voice) + '</span>' +
       voiceOrb(voice.id, 46, voice.name) +
       '<div class="voice-copy"><p class="voice-name">' +
       esc(voice.name) +
