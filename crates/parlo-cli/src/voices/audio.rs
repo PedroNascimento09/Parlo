@@ -34,9 +34,39 @@ pub fn say(
     text: &str,
     speed: Option<f32>,
 ) -> Result<Rendered, String> {
+    let named = voice.map(str::trim).filter(|id| !id.is_empty());
+    let unnamed_engine = engine.map(str::trim).filter(|id| !id.is_empty()).is_none();
+    if unnamed_engine {
+        if let Some(named) = named {
+            if let Some(listed) = crate::design::by_id(named) {
+                let tags = listed.tags.clone();
+                return match crate::voice::design_engine() {
+                    Some(spec) => record(spec.id, named, text, speed, |engine, _, text, speed| {
+                        crate::synth::speak_designed(engine, text, &tags, speed)
+                    }),
+                    None => fallback(text, speed),
+                };
+            }
+        }
+    }
     say_with(engine, voice, text, speed, |engine, voice, text, speed| {
         crate::synth::speak_paced(engine, text, voice, speed, None)
     })
+}
+
+/// Reads with the best voice that is installed, for a stored choice that names
+/// a designed voice when the designing engine is gone.
+fn fallback(text: &str, speed: Option<f32>) -> Result<Rendered, String> {
+    let best = crate::voice::best_for_language("en").ok_or_else(|| {
+        "the designing voice is not installed and no other voice can read this".to_string()
+    })?;
+    record(
+        best.engine.id,
+        best.model.id,
+        text,
+        speed,
+        |engine, voice, text, speed| crate::synth::speak_paced(engine, text, voice, speed, None),
+    )
 }
 
 pub fn say_with<F>(
@@ -49,13 +79,7 @@ pub fn say_with<F>(
 where
     F: FnOnce(&str, &str, &str, Option<f32>) -> Result<(Vec<u8>, u32), String>,
 {
-    let text = text.trim();
-    if text.is_empty() {
-        return Err("there is no text to read".to_string());
-    }
-    if text.chars().count() > 4_000 {
-        return Err("the text is longer than 4000 characters".to_string());
-    }
+    let text = checked(text)?;
     let spec = match engine.map(str::trim).filter(|id| !id.is_empty()) {
         Some(id) => crate::registry::engine(id)
             .ok_or_else(|| format!("this build has no {id} speech engine; it offers {}", ids()))?,
@@ -77,12 +101,36 @@ where
             })?,
     };
     let choice = crate::voice::resolve(spec.id, &voice)?;
+    record(spec.id, choice.model.id, text, speed, speak)
+}
+
+fn checked(text: &str) -> Result<&str, String> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Err("there is no text to read".to_string());
+    }
+    if text.chars().count() > 4_000 {
+        return Err("the text is longer than 4000 characters".to_string());
+    }
+    Ok(text)
+}
+
+fn record<F>(
+    engine: &str,
+    voice: &str,
+    text: &str,
+    speed: Option<f32>,
+    speak: F,
+) -> Result<Rendered, String>
+where
+    F: FnOnce(&str, &str, &str, Option<f32>) -> Result<(Vec<u8>, u32), String>,
+{
+    let text = checked(text)?;
     let started = Instant::now();
-    let (pcm, rate) = speak(spec.id, choice.model.id, text, speed)?;
+    let (pcm, rate) = speak(engine, voice, text, speed)?;
     if pcm.is_empty() {
         return Err(format!(
-            "the {} speech engine answered with no samples",
-            spec.id
+            "the {engine} speech engine answered with no samples"
         ));
     }
     let audio = wav(&pcm, rate);
@@ -100,8 +148,8 @@ where
     let entry = Entry {
         id,
         at,
-        engine: spec.id.to_string(),
-        voice: choice.model.id.to_string(),
+        engine: engine.to_string(),
+        voice: voice.to_string(),
         text: short,
         chars: text.chars().count(),
         seconds: (pcm.len() as f64 / 2.0) / f64::from(rate.max(1)),
@@ -121,9 +169,18 @@ where
         .iter()
         .map(|entry| serde_json::to_string(entry).unwrap_or_default())
         .collect::<Vec<_>>()
-        .join("\n");
-    fs::write(history_path(), format!("{text_out}\n"))
-        .map_err(|error| format!("could not record the synthesis: {error}"))?;
+        .join(
+            "
+",
+        );
+    fs::write(
+        history_path(),
+        format!(
+            "{text_out}
+"
+        ),
+    )
+    .map_err(|error| format!("could not record the synthesis: {error}"))?;
     Ok(Rendered { entry, audio })
 }
 

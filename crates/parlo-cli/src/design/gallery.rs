@@ -87,7 +87,7 @@ fn pitch_name(pitch: &str) -> &str {
     pitch.strip_suffix(" pitch").unwrap_or(pitch)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Designed {
     pub id: String,
     pub name: String,
@@ -181,8 +181,35 @@ fn build(parts: Parts<'_>) -> Designed {
     }
 }
 
+/// What reading a voice id means: words the engine builds a voice from, a voice
+/// from the catalogue that is no longer offered, or a voice offered today.
+pub enum Spoken {
+    Designed(String),
+    Retired,
+    Voice,
+}
+
+/// A listed voice is designed when the engine can build it. A designed voice
+/// with no engine behind it is retired, and the caller reads with a fallback.
+pub fn spoken(voice: &str, engine_ready: bool) -> Spoken {
+    match (by_id(voice), engine_ready) {
+        (Some(listed), true) => Spoken::Designed(listed.tags.clone()),
+        (Some(_), false) => Spoken::Retired,
+        (None, _) => Spoken::Voice,
+    }
+}
+
 /// Every voice the design engine can build: the English accents and the Chinese
 /// dialects, less the pairs no person has.
+pub fn all() -> &'static [Designed] {
+    static LISTED: std::sync::OnceLock<Vec<Designed>> = std::sync::OnceLock::new();
+    LISTED.get_or_init(gallery)
+}
+
+pub fn by_id(voice: &str) -> Option<&'static Designed> {
+    all().iter().find(|listed| listed.id == voice)
+}
+
 pub fn gallery() -> Vec<Designed> {
     let accents: Vec<Option<&str>> = std::iter::once(None)
         .chain(ACCENTS.iter().copied().map(Some))

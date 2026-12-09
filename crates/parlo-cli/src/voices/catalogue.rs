@@ -64,119 +64,38 @@ pub fn accept_licence(id: &str) -> Result<Value, String> {
 
 /// The voices the design engine builds from tags, listed only once its weights
 /// are on disk: a row the engine cannot read is not a voice, it is a promise.
-pub(crate) fn designed(engine: Option<&'static crate::registry::SynthSpec>) -> Vec<Value> {
-    let Some(engine) = engine else {
-        return Vec::new();
-    };
-    let installed = engine
-        .voices
-        .iter()
-        .copied()
-        .filter_map(crate::registry::model)
-        .any(|model| crate::voice::model_path(model).is_file());
-    if !installed {
-        return Vec::new();
-    }
-    crate::design::gallery()
-        .into_iter()
-        .map(|voice| {
-            json!({
-                "id": voice.id,
-                "name": voice.name,
-                "tags": voice.tags,
-                "engine": engine.id,
-                "gender": voice.gender,
-                "age": voice.age,
-                "pitch": voice.pitch,
-                "accent": voice.accent,
-                "dialect": voice.dialect,
-                "whisper": voice.whisper,
-                "languages": [voice.language],
-                "installed": true,
-            })
-        })
-        .collect()
-}
-
-pub(crate) fn carries_the_pack(models: &[&crate::registry::ModelSpec]) -> Vec<&'static str> {
-    models
-        .iter()
-        .filter(|model| {
-            matches!(model.source, crate::registry::Source::Voice(_))
-                && models.iter().any(|other| {
-                    !std::ptr::eq(*other, **model)
-                        && crate::voice::model_path(other) == crate::voice::model_path(model)
-                })
-        })
-        .map(|model| model.id)
-        .collect()
-}
-
+/// These are the only voices Parlo offers. The older engine voices stay on disk
+/// as the internal fallback and never appear in a list a person can choose from.
 pub fn catalogue() -> Value {
     let engine = active();
-    let ordered: Vec<&crate::registry::SynthSpec> = engine
-        .into_iter()
-        .chain(
-            crate::registry::SYNTHESIS
-                .iter()
-                .filter(move |spec| Some(spec.id) != engine.map(|engine| engine.id)),
-        )
-        .filter(|spec| crate::registry::enabled(spec) && !spec.cloning())
-        .collect();
-    let mut voices: Vec<Value> = Vec::new();
-    for spec in ordered {
-        let models: Vec<&crate::registry::ModelSpec> = spec
-            .voices
+    let design = crate::voice::design_engine();
+    let ready = weights_on_disk();
+    let voice_model = crate::registry::engine("omnivoice").filter(|spec| spec.design);
+    let voices: Vec<Value> = if voice_model.is_some() {
+        crate::design::all()
             .iter()
-            .filter_map(|id| crate::registry::model(id))
-            .collect();
-        let carriers = carries_the_pack(&models);
-        for model in models {
-            if carriers.contains(&model.id) {
-                continue;
-            }
-            let meta = crate::voice_meta::of(model.id, model);
-            let mut voice = json!({
-                "id": model.id,
-                "name": model.name,
-                "languages": model.languages,
-                "licence": model.licence,
-                "engine": spec.id,
-                "tier": crate::registry::tier(spec),
-                "size_mb": model.bytes / 1_000_000,
-                // A built in voice is the build itself, so it is installed on
-                // every machine the build runs on.
-                "installed": matches!(model.source, crate::registry::Source::Builtin)
-                    || crate::voice::model_path(model).is_file(),
-            });
-            if let Some(accent) = meta.accent {
-                voice["accent"] = accent.into();
-            }
-            if let Some(gender) = meta.gender {
-                voice["gender"] = gender.into();
-            }
-            if let Some(tone) = meta.tone {
-                voice["tone"] = tone.into();
-            }
-            if let Some(variant) = meta.variant {
-                voice["variant"] = variant.into();
-            }
-            voices.push(voice);
-        }
-    }
-    let best: serde_json::Map<String, Value> = voices
-        .iter()
-        .filter_map(|voice| voice.get("languages")?.as_array())
-        .flatten()
-        .filter_map(|language| language.as_str())
-        .collect::<std::collections::BTreeSet<_>>()
-        .into_iter()
-        .filter_map(|language| {
-            crate::voice::best_for_language(language)
-                .map(|choice| (language.to_string(), json!(choice.model.id)))
-        })
-        .collect();
-    let designs = designed(crate::voice::design_engine());
+            .map(|voice| {
+                json!({
+                    "id": voice.id,
+                    "name": voice.name,
+                    "tags": voice.tags,
+                    "engine": voice_model.map(|spec| spec.id).unwrap_or("omnivoice"),
+                    "tier": voice_model.map(crate::registry::tier).unwrap_or("read"),
+                    "gender": voice.gender,
+                    "age": voice.age,
+                    "pitch": voice.pitch,
+                    "accent": voice.accent,
+                    "dialect": voice.dialect,
+                    "whisper": voice.whisper,
+                    "languages": [voice.language],
+                    "licence": voice_model.map(|spec| spec.licence).unwrap_or("CC-BY-NC-4.0"),
+                    "installed": ready,
+                })
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
     json!({
         "engine": engine.map(|spec| json!({
             "id": spec.id,
@@ -184,9 +103,30 @@ pub fn catalogue() -> Value {
             "licence": spec.licence,
             "design": spec.design,
         })),
+        "design": design.map(|spec| json!({
+            "id": spec.id,
+            "name": spec.name,
+            "licence": spec.licence,
+            "commercial": spec.commercial,
+        })),
         "voices": voices,
-        "designs": designs,
-        "best": best,
+        "best": {},
         "presets": presets().iter().map(Preset::value).collect::<Vec<_>>(),
+        "notice": if ready {
+            "Parlo builds each of these from words with one voice model. A row speaks any language you give it."
+        } else {
+            "The voice model is not installed yet, so Parlo reads with the last voice on disk."
+        },
+    })
+}
+
+fn weights_on_disk() -> bool {
+    crate::voice::design_engine().is_some_and(|engine| {
+        engine
+            .voices
+            .iter()
+            .copied()
+            .filter_map(crate::registry::model)
+            .any(|model| crate::voice::model_path(model).is_file())
     })
 }

@@ -31,35 +31,31 @@ pub(crate) fn list_voices(arguments: &Value) -> String {
         .unwrap_or("")
         .trim()
         .to_ascii_lowercase();
-    let installed: std::collections::HashMap<&str, bool> = crate::models::status()
+    let voices: Vec<Value> = crate::voices::catalogue()["voices"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
         .into_iter()
-        .map(|model| (model.id, model.installed))
-        .collect();
-    let mut voices: Vec<Value> = Vec::new();
-    for engine in crate::registry::SYNTHESIS {
-        for id in engine.voices {
-            let Some(spec) = crate::registry::model(id) else {
-                continue;
-            };
-            if !language.is_empty()
-                && !spec
-                    .languages
-                    .iter()
-                    .any(|code| code.starts_with(&language))
-            {
-                continue;
-            }
-            voices.push(json!({
+        .filter(|voice| {
+            language.is_empty()
+                || voice["languages"]
+                    .as_array()
+                    .is_some_and(|list| list.iter().any(|code| code.as_str() == Some(&language)))
+        })
+        .map(|voice| {
+            let id = voice["id"].as_str().unwrap_or("").to_string();
+            json!({
                 "id": id,
-                "name": spec.name,
-                "engine": engine.id,
-                "languages": spec.languages,
-                "licence": spec.licence,
-                "installed": installed.get(id).copied().unwrap_or(false),
+                "name": voice["name"],
+                "engine": voice["engine"],
+                "languages": voice["languages"],
+                "licence": voice["licence"],
+                "tags": voice["tags"],
+                "installed": voice["installed"],
                 "preview": format!("/v1/voices/{id}/preview"),
-            }));
-        }
-    }
+            })
+        })
+        .collect();
     json!(voices).to_string()
 }
 

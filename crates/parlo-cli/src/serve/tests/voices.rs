@@ -91,7 +91,11 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
 
     let catalogue = body_json(&send(port, "GET", "/voices/catalogue", ""));
     assert_eq!(catalogue["engine"]["id"], "sapi");
-    assert_eq!(catalogue["voices"][0]["id"], "voice-sapi-pt");
+    assert!(catalogue["voices"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|voice| voice["id"].as_str().unwrap().starts_with("design-")));
 
     let unnamed = send(
         port,
@@ -199,120 +203,102 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
 }
 
 #[test]
-fn the_voice_list_filters_by_the_metadata_it_carries() {
+fn the_voice_list_offers_the_designed_voices_and_filters_them() {
     let (port, stop) = start_server();
     let all = body_json(&send(port, "GET", "/v1/voices", ""));
     let rows = all["voices"].as_array().unwrap();
-    assert!(
-        rows.len() > 100,
-        "the catalogue lists {} voices",
-        rows.len()
-    );
-    let ids = |list: &[serde_json::Value]| -> Vec<String> {
-        list.iter()
-            .map(|row| row["voice_id"].as_str().unwrap().to_string())
-            .collect()
-    };
-    assert!(ids(rows).iter().any(|id| id == "voice-coqui-en"));
+    assert_eq!(rows.len(), 1_098, "the list carries every designed voice");
+    assert!(rows
+        .iter()
+        .all(|row| row["voice_id"].as_str().unwrap().starts_with("design-")));
+    assert!(rows
+        .iter()
+        .all(|row| row["labels"]["engine"] == "omnivoice"));
 
-    let women = body_json(&send(port, "GET", "/v1/voices?gender=female", ""));
-    let women = women["voices"].as_array().unwrap();
+    let women = body_json(&send(port, "GET", "/v1/voices?gender=female", ""))["voices"].clone();
+    let women = women.as_array().unwrap();
     assert!(!women.is_empty(), "no female voice came back");
     assert!(women.len() < rows.len());
     assert!(women.iter().all(|row| row["labels"]["gender"] == "female"));
-    assert!(women
-        .iter()
-        .all(|row| row["metadata_sources"]["gender"].is_string()));
-    assert!(!ids(women).iter().any(|id| id == "voice-coqui-en"));
 
-    let men = body_json(&send(port, "GET", "/v1/voices?gender=male", ""));
-    let men = men["voices"].as_array().unwrap();
-    assert_eq!(women.len() + men.len(), rows.len() - no_gender(rows));
-
-    let british = body_json(&send(port, "GET", "/v1/voices?accent=British", ""));
-    let british = british["voices"].as_array().unwrap();
+    let british = body_json(&send(port, "GET", "/v1/voices?accent=British", ""))["voices"].clone();
+    let british = british.as_array().unwrap();
     assert!(!british.is_empty(), "no British voice came back");
     assert!(british
         .iter()
         .all(|row| row["labels"]["accent"] == "british"));
-    assert!(british.iter().all(|row| row["labels"]["language"] == "en"));
 
     let men_british = body_json(&send(
         port,
         "GET",
         "/v1/voices?accent=british&gender=male",
         "",
-    ));
-    let men_british = men_british["voices"].as_array().unwrap();
+    ))["voices"]
+        .clone();
+    let men_british = men_british.as_array().unwrap();
     assert!(!men_british.is_empty());
     assert!(men_british.len() < british.len());
     assert!(men_british
         .iter()
         .all(|row| row["labels"]["gender"] == "male"));
-    assert!(men_british
-        .iter()
-        .all(|row| row["labels"]["accent"] == "british"));
 
-    let brazil = body_json(&send(port, "GET", "/v1/voices?variant=pt-BR", ""));
-    let brazil = brazil["voices"].as_array().unwrap();
-    assert!(ids(brazil).iter().any(|id| id == "voice-br"));
-    assert!(!ids(brazil).iter().any(|id| id == "voice-pt"));
-    assert!(brazil.iter().all(|row| row["labels"]["variant"] == "pt-BR"));
-
-    let none = body_json(&send(
-        port,
-        "GET",
-        "/v1/voices?accent=british&variant=pt-BR",
-        "",
-    ));
-    assert_eq!(none["voices"].as_array().unwrap().len(), 0);
+    let henan = body_json(&send(port, "GET", "/v1/voices?dialect=henan", ""))["voices"].clone();
+    let henan = henan.as_array().unwrap();
+    assert!(!henan.is_empty(), "no Henan voice came back");
+    assert!(henan.iter().all(|row| row["labels"]["dialect"] == "Henan"));
 
     let refused = send(port, "GET", "/v1/voices?gender=neutral", "");
     assert!(status(&refused).contains("400"), "{refused}");
     assert!(refused.contains("\"param\":\"gender\""), "{refused}");
 
+    let retired = send(port, "GET", "/v1/voices/voice-pt", "");
+    assert!(status(&retired).contains("404"), "{retired}");
+
     stop.store(false, Ordering::SeqCst);
 }
 
-fn no_gender(rows: &[serde_json::Value]) -> usize {
-    rows.iter()
-        .filter(|row| row["labels"]["gender"].as_str().is_none())
-        .count()
-}
-
 #[test]
-fn the_catalogue_carries_the_derived_voice_metadata() {
+fn the_catalogue_offers_only_the_designed_voices() {
     let (port, stop) = start_server();
     let catalogue = body_json(&send(port, "GET", "/voices/catalogue", ""));
     let voices = catalogue["voices"].as_array().unwrap();
-    let heart = voices
+    assert_eq!(
+        voices.len(),
+        1_098,
+        "the catalogue lists every designed voice"
+    );
+    for voice in voices {
+        let id = voice["id"].as_str().unwrap();
+        assert!(id.starts_with("design-"), "{id} is offered");
+        assert_eq!(voice["engine"], "omnivoice", "{id} names its engine");
+        assert_eq!(voice["tags"].as_str().unwrap().is_empty(), false);
+    }
+    for old in [
+        "voice-pt",
+        "voice-kokoro-af-heart",
+        "voice-sapi-pt",
+        "voice-br",
+    ] {
+        assert!(
+            !voices.iter().any(|voice| voice["id"] == old),
+            "{old} is still offered"
+        );
+    }
+    let british = voices
         .iter()
-        .find(|voice| voice["id"] == "voice-kokoro-af-heart")
-        .expect("Kokoro af_heart is in the catalogue");
-    assert_eq!(heart["accent"], "american");
-    assert_eq!(heart["gender"], "female");
-    let brazil = voices
+        .find(|voice| voice["accent"] == "British accent")
+        .expect("a British voice is in the catalogue");
+    assert!(british["name"].as_str().unwrap().contains("British"));
+    let whisper = voices
         .iter()
-        .find(|voice| voice["id"] == "voice-br")
-        .expect("the Brazilian Piper voice is in the catalogue");
-    assert_eq!(brazil["variant"], "pt-BR");
-    assert_eq!(brazil["tier"], "read");
-    assert_eq!(brazil["size_mb"], 63);
-    let plain_voice = body_json(&send(port, "GET", "/v1/voices", ""));
-    let plain_voice = plain_voice["voices"]
-        .as_array()
-        .unwrap()
+        .find(|voice| voice["whisper"] == true)
+        .expect("a whisper voice is in the catalogue");
+    assert!(whisper["age"] != "child");
+    let henan = voices
         .iter()
-        .find(|voice| voice["voice_id"] == "voice-pt")
-        .expect("the European Piper voice is listed");
-    assert_eq!(plain_voice["labels"]["tier"], "read");
-    assert_eq!(plain_voice["labels"]["size_mb"], 63);
-    let plain = voices
-        .iter()
-        .find(|voice| voice["id"] == "voice-sapi-pt")
-        .expect("the system voice is in the catalogue");
-    assert_eq!(plain["accent"], serde_json::Value::Null);
-    assert_eq!(plain["gender"], serde_json::Value::Null);
+        .find(|voice| voice["dialect"] == "Henan")
+        .expect("a Henan voice is in the catalogue");
+    assert_eq!(henan["languages"][0], "zh");
     stop.store(false, Ordering::SeqCst);
 }
 

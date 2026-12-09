@@ -87,11 +87,43 @@ impl Session {
         if let Some(profile) = crate::voice::profile_named(voice)? {
             return self.speak_profile(&profile, &text);
         }
+        if let Some(outcome) = self.designed(voice, &text, speed) {
+            return outcome;
+        }
         let engine = crate::voice::engine_for(voice)
             .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;
         crate::synth::speak_paced(engine.id, &text, choice.model.id, speed, emotion)
+    }
+
+    /// A listed voice reads from its tags, and a listed voice whose engine is
+    /// gone reads with the best voice on disk instead of failing in the app.
+    fn designed(
+        &self,
+        voice: &str,
+        text: &str,
+        speed: Option<f32>,
+    ) -> Option<Result<(Vec<u8>, u32), String>> {
+        let engine = crate::voice::design_engine();
+        match crate::design::spoken(voice, engine.is_some()) {
+            crate::design::Spoken::Designed(tags) => {
+                let engine = engine.expect("an engine was reported a moment ago");
+                Some(crate::synth::speak_designed(engine.id, text, &tags, speed))
+            }
+            crate::design::Spoken::Retired => Some(self.speak_with_fallback(text)),
+            crate::design::Spoken::Voice => None,
+        }
+    }
+
+    fn speak_with_fallback(&self, text: &str) -> Result<(Vec<u8>, u32), String> {
+        let language = self.chosen().to.clone();
+        let Some(best) = crate::voice::best_for_language(&language) else {
+            return Err(
+                "the designing voice is not installed and no other voice can read this".to_string(),
+            );
+        };
+        crate::synth::speak_paced(best.engine.id, text, best.model.id, None, None)
     }
 
     /// The text read in a voice built from a description, through the engine
@@ -217,6 +249,11 @@ impl Session {
     ) -> Result<u32, String> {
         if crate::voice::profile_named(voice)?.is_some() {
             return Err("a saved profile reads in one piece, not in parts".to_string());
+        }
+        if crate::voice::design_engine().is_some() && crate::design::by_id(voice).is_some() {
+            let (pcm, rate) = self.speak_with_voice_reading(voice, text, speed, emotion)?;
+            on_part(&pcm, rate)?;
+            return Ok(rate);
         }
         let engine = crate::voice::engine_for(voice)
             .or_else(crate::voice::default_engine)

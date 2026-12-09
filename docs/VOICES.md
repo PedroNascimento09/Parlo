@@ -158,9 +158,17 @@ pairs no person has, with whisper only for adult voices at low or moderate
 pitch. Language is not a tag: the engine reads the text it is given, so one row
 speaks every language the model knows.
 
-The Levels page recommends this voice for Balanced, Rich, Complete, Reading out
-loud and Dubbing. Light keeps the small reader it always had, because a 3.1 GB
-model is not light.
+The Levels page recommends this voice for every level except the fastest one,
+which the app labels Light (id `rapido`). Balanced, Rich, Complete, Reading out
+loud, Dictation and Dubbing all name OmniVoice. Light keeps the small reader it
+always had, because a 3.1 GB model is not light.
+
+These are the only voices Parlo offers. The voices of the older engines are not
+listed in the gallery, in a picker, in a preset list, in `/voices/catalogue` or
+in `/v1/voices`; an id that names one is answered with 404. They stay on disk as
+the last resort: when a stored choice names a designed voice and the designing
+engine is gone, Parlo reads with the best voice that is installed instead of
+leaving silence.
 
 Measured on this machine on 9 December 2026, Windows, CPU only, OmniVoice
 CC-BY-NC-4.0 weights of 3.1 GB, on the sentence "The valley had been quiet for

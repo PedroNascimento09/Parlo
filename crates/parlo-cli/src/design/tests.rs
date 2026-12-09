@@ -210,3 +210,21 @@ fn no_file_yet_is_no_preset_yet() {
     assert!(load(&root).unwrap().is_empty());
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn a_listed_voice_reads_from_its_tags_and_falls_back_without_its_engine() {
+    let listed = all().first().expect("a listed voice");
+    match spoken(&listed.id, true) {
+        Spoken::Designed(tags) => assert_eq!(tags, listed.tags),
+        _ => panic!("a listed voice reads from the tags it was built from"),
+    }
+    assert!(
+        matches!(spoken(&listed.id, false), Spoken::Retired),
+        "a listed voice with no engine behind it falls back"
+    );
+    assert!(matches!(spoken("voice-pt", true), Spoken::Voice));
+    assert!(matches!(
+        spoken("voice-kokoro-af-heart", false),
+        Spoken::Voice
+    ));
+}

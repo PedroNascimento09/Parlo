@@ -83,6 +83,8 @@
 .dictate-line p {font-size: var(--t-body-2); color: var(--ink); line-height: 1.5;}
 .dictate-line span {font-size: var(--t-caption); color: var(--ink-3);}
 .page:has(> #settings-tabs), .page:has(> #voice-tabs) {display: grid; grid-template-columns: 176px minmax(0, 1fr); align-content: start; column-gap: 48px;}
+.page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {grid-column: 1; grid-row: 1 / span 99; align-self: start;}
+.page:has(> #settings-tabs) > *:not(#settings-tabs), .page:has(> #voice-tabs) > *:not(#voice-tabs) {grid-column: 2;}
 .page:has(> #settings-tabs) > .page-head, .page:has(> #voice-tabs) > .page-head {grid-column: 1 / -1; grid-row: 2; max-inline-size: none; margin-inline: 0;}
 .page:has(> #settings-tabs) > .section-link {grid-column: 1 / -1; grid-row: 1; justify-self: start; margin-inline: 0; margin-bottom: var(--s-3);}
 .page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {grid-column: 1; grid-row: 3; align-self: start; position: sticky; top: 0; flex-direction: column; align-items: stretch; block-size: auto; gap: 1px; margin: 0; padding: 0; background: var(--bg); z-index: 5; border: 0; max-block-size: calc(100dvh - 150px); overflow-y: auto; scrollbar-width: none;}
@@ -224,9 +226,12 @@
 .voice-group-head {display: flex; align-items: baseline; justify-content: space-between; padding: 0 2px 6px; border-bottom: 1px solid var(--line);}
 .voice-group-head h3 {font-size: var(--t-body); font-weight: 600;}
 .voice-grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: var(--s-3);}
-.voice-card {display: flex; flex-direction: column; gap: var(--s-3); padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); transition: border-color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft);}
-.voice-card:hover {border-color: var(--line-2);}
+.voice-card {display: flex; flex-direction: column; gap: var(--s-3); padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); transition: border-color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft), box-shadow var(--dur-fast) var(--ease-soft);}
+.voice-card:hover {border-color: var(--line-2); transform: translateY(-1px); box-shadow: var(--shadow-pop);}
 .voice-card[data-selected="true"] {border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent);}
+.voice-card .voice-orb {transition: transform var(--dur-fast) var(--ease-soft);}
+.voice-card:hover .voice-orb, .voice-card:focus-within .voice-orb {transform: scale(1.12);}
+.voice-card[data-selected="true"] .voice-orb {transform: scale(1.12);}
 .voice-card-top {display: flex; align-items: center; gap: 12px;}
 .voice-tags {display: flex; flex-wrap: wrap; gap: 5px;}
 .voice-tag {padding: 2px 7px; border-radius: var(--r-full); background: var(--surface-2); color: var(--ink-3); font-size: var(--t-caption);}
