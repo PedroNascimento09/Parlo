@@ -48,7 +48,7 @@
       '<div class="kv"><span class="kv-key">New line</span><span class="kv-value">Starts a new line</span></div>' +
       '<div class="kv"><span class="kv-key">New paragraph</span><span class="kv-value">Leaves a blank line</span></div>' +
       '<div class="kv"><span class="kv-key">Scratch that</span><span class="kv-value">Drops the last sentence</span></div>' +
-      '<div class="kv"><span class="kv-key">Make it a list</span><span class="kv-value">Turns the sentence into bullets</span></div>' +
+      '<div class="kv"><span class="kv-key">Numbered list</span><span class="kv-value">Starts a numbered list</span></div>' +
       '<p class="field-hint" style="margin-top:var(--s-3)">Say the command at the end, in the language you dictate. The words leave the text. A sentence that starts with first, then second, becomes a numbered list.</p></section>' +
       '<section class="section"><div class="section-head"><h2>Recent dictations</h2><span class="counter">' +
       lines.length +
