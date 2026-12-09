@@ -20,6 +20,16 @@ class LineCacheKeyTest(unittest.TestCase):
         self.assertEqual(dub.line_file("line-1"), "line-1.wav")
         self.assertEqual(dub.line_file("line-1", None, 1.0), "line-1.wav")
 
+    def test_the_words_of_a_line_change_the_key(self):
+        self.assertNotEqual(
+            dub.line_file("line-1", None, 1.0, "Bom dia."),
+            dub.line_file("line-1", None, 1.0, "Boa noite."),
+        )
+        self.assertEqual(
+            dub.line_file("line-1", None, 1.0, "Bom dia."),
+            dub.line_file("line-1", None, 1.0, "  Bom dia.  "),
+        )
+
     def test_voice_and_pace_change_the_key(self):
         base = dub.line_file("line-1")
         self.assertNotEqual(base, dub.line_file("line-1", "pt_BR-cadu-medium", 1.0))

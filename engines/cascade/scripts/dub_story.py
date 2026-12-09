@@ -49,7 +49,7 @@ def render_story(args) -> int:
             or not 0.8 <= pace <= 1.25
         ):
             raise SystemExit(f"story line {number} has an invalid pace")
-        name = line_file(identifier, voice, float(pace))
+        name = line_file(identifier, voice, float(pace), text)
         audio = None
         if (lines_dir / name).is_file():
             try:
@@ -76,6 +76,7 @@ def render_story(args) -> int:
                     None,
                     lines_dir,
                     spoken=text.strip(),
+                    text_key=text.strip(),
                 )
                 rendered += 1
             except Exception as error:

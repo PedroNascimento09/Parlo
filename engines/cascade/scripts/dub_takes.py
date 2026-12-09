@@ -199,12 +199,20 @@ def build(
     return np.clip(track, -1.0, 1.0), lines
 
 
-def line_file(identifier: str, voice: str | None = None, pace: float = 1.0) -> str:
+def line_file(
+    identifier: str,
+    voice: str | None = None,
+    pace: float = 1.0,
+    text: str | None = None,
+) -> str:
     safe = "".join(
         character if character.isalnum() or character in "-_" else "_"
         for character in identifier
     )
     stem = safe[:80] or "line"
+    if text is not None:
+        spoken = hashlib.sha1(text.strip().encode("utf-8")).hexdigest()[:10]
+        stem = f"{stem}-{spoken}"
     if voice is None and pace == 1.0:
         return f"{stem}.wav"
     key = hashlib.sha1(f"{voice or ''}|{pace:.4f}".encode("utf-8")).hexdigest()[:10]
@@ -247,6 +255,7 @@ def render_line(
     lines_dir: Path | None,
     spoken: str | None = None,
     voice: str | None = None,
+    text_key: str | None = None,
     synth=None,
 ) -> tuple[Line, np.ndarray]:
     voice = voice or (cue.voice if cue is not None else None)
@@ -296,7 +305,9 @@ def render_line(
     identifier = cue.id if cue is not None else f"auto-{number}"
     name = None
     if lines_dir is not None:
-        name = line_file(identifier, voice, cue.pace if cue is not None else 1.0)
+        name = line_file(
+            identifier, voice, cue.pace if cue is not None else 1.0, text_key
+        )
         keep_take(lines_dir, name)
         write_wav(lines_dir / name, audio)
     return (
