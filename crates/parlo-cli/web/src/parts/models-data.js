@@ -17,22 +17,19 @@
   function licenceConsent(failure) {
     if (licenceGiven(failure.engine)) return Promise.resolve(true);
     return new Promise(function (resolve) {
-      showLicenceDialog(
-        failure.name || failure.engine || "This voice",
-        shortLicence(failure.licence),
-        function () {
+      showLicenceDialog(failure.engine || failure.id || "omnivoice", {
+        name: failure.name || failure.engine || "This voice",
+        licence: failure.licence,
+        note: "Read the rules before it reads for you.",
+        button: "I agree, let it read",
+        onAccept: function () {
           licenceGive(failure.engine);
           resolve(true);
         },
-        function () {
+        onCancel: function () {
           resolve(false);
-        },
-        {
-          heading: "Before this voice reads",
-          note: "Read the rules before it reads for you.",
-          button: "I agree, let it read"
         }
-      );
+      });
     });
   }
 
@@ -238,17 +235,22 @@
       })
       .catch(function (error) {
         if (error.status === 409 && error.licence) {
-          showLicenceDialog(name, "Non-commercial", function () {
-            api("/voices/engines/licence", {
-              method: "POST",
-              body: JSON.stringify({ id: error.engine || "omnivoice", accept: true }),
-            })
-              .then(function () {
-                installMode(id);
+          showLicenceDialog(error.engine || "omnivoice", {
+            name: name,
+            licence: "Non-commercial",
+            button: "I agree, install it",
+            onAccept: function () {
+              api("/voices/engines/licence", {
+                method: "POST",
+                body: JSON.stringify({ id: error.engine || "omnivoice", accept: true }),
               })
-              .catch(function (failure) {
-                toast(failure.message, "warn");
-              });
+                .then(function () {
+                  installMode(id);
+                })
+                .catch(function (failure) {
+                  toast(failure.message, "warn");
+                });
+            }
           });
           return;
         }

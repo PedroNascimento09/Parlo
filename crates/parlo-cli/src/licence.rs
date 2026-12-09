@@ -126,6 +126,262 @@ pub fn accept_model(spec: &registry::ModelSpec) -> Result<Acceptance, String> {
     Ok(receipt)
 }
 
+const REVIEW: &str =
+    "Not reviewed by Parlo. Built from the licence text the project declares. Not legal advice.";
+
+/// The fingerprint a receipt pins. It is the hash of the exact text the person
+/// read, so two people can compare receipts, and a change in the terms shows.
+pub fn fingerprint(text: &str) -> String {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in text.as_bytes() {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    format!("v2:{:012x}", hash & 0x0000_ffff_ffff_ffff)
+}
+
+fn allowance(id: &str, label: &str, detail: &str, verdict: registry::Verdict) -> serde_json::Value {
+    serde_json::json!({
+        "id": id,
+        "label": label,
+        "detail": detail,
+        "state": verdict.state(),
+        "verdict": verdict.label(),
+    })
+}
+
+fn allows(sheet: Option<&registry::Sheet>, commercial: bool) -> Vec<serde_json::Value> {
+    let (model_use, audio_use, sharing, consent) = match sheet {
+        Some(sheet) => (
+            sheet.model_use,
+            sheet.audio_use,
+            sheet.sharing,
+            sheet.consent,
+        ),
+        None if commercial => (
+            registry::Verdict::Allowed,
+            registry::Verdict::Allowed,
+            registry::Verdict::Allowed,
+            registry::Verdict::Yours,
+        ),
+        None => (
+            registry::Verdict::NotAllowed,
+            registry::Verdict::NotAllowed,
+            registry::Verdict::Unverified,
+            registry::Verdict::Yours,
+        ),
+    };
+    vec![
+        allowance(
+            "model",
+            "Commercial use of the model",
+            "Paid or professional work with the model itself.",
+            model_use,
+        ),
+        allowance(
+            "audio",
+            "Commercial use of the generated audio",
+            "Paid or professional work with what the model makes.",
+            audio_use,
+        ),
+        allowance(
+            "sharing",
+            "Sharing the model files",
+            "Giving copies of the model to other people.",
+            sharing,
+        ),
+        allowance(
+            "consent",
+            "Voice consent and recording",
+            "The permission you need from the person whose voice or recording you use.",
+            consent,
+        ),
+    ]
+}
+
+fn engine_document(engine: &'static SynthSpec) -> serde_json::Value {
+    let sheet = registry::sheet(engine.id);
+    let config = crate::config::load();
+    let receipt = config.acceptances.get(engine.id);
+    let text = licence_text(engine);
+    let accepted = accepted_in(&config, engine);
+    let notes = match sheet {
+        Some(sheet) => sheet.notes.iter().map(|line| line.to_string()).collect(),
+        None => vec![format!(
+            "Parlo shows the licence this engine declares: {}.",
+            engine.licence
+        )],
+    };
+    let technical = match sheet {
+        Some(sheet) => sheet
+            .technical
+            .iter()
+            .map(|line| line.to_string())
+            .collect(),
+        None => vec![
+            format!(
+                "Engine id {}, sidecar {}, runs on {}.",
+                engine.id,
+                engine.sidecar,
+                engine.devices.join(" and ")
+            ),
+            format!("It reads {} languages.", engine.languages().len()),
+        ],
+    };
+    let install = match sheet {
+        Some(sheet) => sheet.install.iter().map(|line| line.to_string()).collect(),
+        None => vec![
+            format!(
+                "The runtime and the weights of {} come from its own setup, not from Parlo.",
+                engine.name
+            ),
+            "The Models page lists what is on disk and where it lives.".to_string(),
+        ],
+    };
+    serde_json::json!({
+        "id": engine.id,
+        "kind": "engine",
+        "name": engine.name,
+        "title": engine.name,
+        "subtitle": sheet.map(|sheet| sheet.rights).unwrap_or(engine.licence),
+        "code": sheet.map(|sheet| sheet.code).unwrap_or(engine.licence),
+        "rights": sheet.map(|sheet| sheet.rights).unwrap_or(""),
+        "review": REVIEW,
+        "licence_url": sheet.map(|sheet| sheet.licence_url).unwrap_or(""),
+        "model_url": sheet.map(|sheet| sheet.model_url).unwrap_or(""),
+        "notice": sheet
+            .map(|sheet| sheet.notice.to_string())
+            .or_else(|| notice(engine).map(str::to_string))
+            .unwrap_or_else(|| format!("{} declares {}.", engine.name, engine.licence)),
+        "allows": allows(sheet, engine.commercial),
+        "notes": notes,
+        "technical": technical,
+        "install": install,
+        "components": sheet
+            .map(|sheet| {
+                sheet
+                    .components
+                    .iter()
+                    .map(|component| serde_json::json!({
+                        "name": component.name,
+                        "licence": component.licence,
+                        "url": component.url,
+                        "note": component.note,
+                    }))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default(),
+        "accepted": accepted,
+        "accepted_at": receipt.map(|receipt| receipt.accepted_at),
+        "fingerprint": fingerprint(&text),
+        "commercial": engine.commercial,
+        "can_accept": !engine.commercial,
+        "can_withdraw": accepted && !engine.commercial,
+        "switch": switch_on_in(&config, engine.id),
+        "cloning": engine.cloning(),
+    })
+}
+
+fn model_document(model: &'static registry::ModelSpec) -> serde_json::Value {
+    let engine = registry::engine_of(model.id);
+    let sheet =
+        registry::sheet(model.id).or_else(|| engine.and_then(|spec| registry::sheet(spec.id)));
+    let config = crate::config::load();
+    let receipt = config
+        .acceptances
+        .get(model.id)
+        .or_else(|| engine.and_then(|spec| config.acceptances.get(spec.id)));
+    let accepted = match engine {
+        Some(spec) => accepted_in(&config, spec),
+        None => accepted_model_in(&config, model.id),
+    };
+    let gated = registry::non_commercial(model.id);
+    let notes = match sheet {
+        Some(sheet) => sheet.notes.iter().map(|line| line.to_string()).collect(),
+        None => vec![format!("Parlo lists this model under {}.", model.licence)],
+    };
+    let technical = match sheet {
+        Some(sheet) => sheet
+            .technical
+            .iter()
+            .map(|line| line.to_string())
+            .collect(),
+        None => vec![
+            format!(
+                "Model id {}, {}, runs on {}.",
+                model.id,
+                model.kind,
+                model.devices.join(" and ")
+            ),
+            format!("It covers {} languages.", model.languages.len()),
+        ],
+    };
+    let install = match sheet {
+        Some(sheet) => sheet.install.iter().map(|line| line.to_string()).collect(),
+        None => vec![
+            format!(
+                "Parlo fetches the files of {} into the models folder.",
+                model.name
+            ),
+            "The Models page shows what is on disk.".to_string(),
+        ],
+    };
+    serde_json::json!({
+        "id": model.id,
+        "kind": "model",
+        "name": model.name,
+        "title": model.name,
+        "subtitle": sheet.map(|sheet| sheet.rights).unwrap_or(model.licence),
+        "code": sheet.map(|sheet| sheet.code).unwrap_or(model.licence),
+        "rights": sheet.map(|sheet| sheet.rights).unwrap_or(""),
+        "review": REVIEW,
+        "licence_url": sheet.map(|sheet| sheet.licence_url).unwrap_or(""),
+        "model_url": sheet.map(|sheet| sheet.model_url).unwrap_or(""),
+        "notice": sheet
+            .map(|sheet| sheet.notice.to_string())
+            .unwrap_or_else(|| format!("{} declares {}.", model.name, model.licence)),
+        "allows": allows(sheet, !gated),
+        "notes": notes,
+        "technical": technical,
+        "install": install,
+        "components": sheet
+            .map(|sheet| {
+                sheet
+                    .components
+                    .iter()
+                    .map(|component| serde_json::json!({
+                        "name": component.name,
+                        "licence": component.licence,
+                        "url": component.url,
+                        "note": component.note,
+                    }))
+                    .collect::<Vec<_>>()
+            })
+            .unwrap_or_default(),
+        "accepted": accepted,
+        "accepted_at": receipt.map(|receipt| receipt.accepted_at),
+        "fingerprint": fingerprint(&match engine {
+            Some(spec) => licence_text(spec),
+            None => model.licence.to_string(),
+        }),
+        "commercial": !gated,
+        "can_accept": gated && engine.is_none(),
+        "can_withdraw": gated && accepted && engine.is_none(),
+        "source": crate::models::source_of(model.id),
+        "bytes": model.bytes,
+        "languages": model.languages,
+    })
+}
+
+/// The whole licence sheet for an engine or a model: what the terms allow, what
+/// the project declares, what the install does, and the receipt this copy keeps.
+pub fn document(id: &str) -> Option<serde_json::Value> {
+    if let Some(engine) = registry::engine(id.trim()) {
+        return Some(engine_document(engine));
+    }
+    registry::model(id.trim()).map(model_document)
+}
+
 fn accepted_by_environment() -> bool {
     std::env::var("PARLO_ACCEPT_NONCOMMERCIAL")
         .map(|value| !value.is_empty() && value != "0")
@@ -447,6 +703,91 @@ mod tests {
         );
         assert_ne!(omnivoice, fish);
         assert!(licence_text(engine("qwen3")).contains("Apache-2.0"));
+    }
+
+    #[test]
+    fn every_gated_target_has_its_own_sheet() {
+        for engine in crate::registry::SYNTHESIS
+            .iter()
+            .filter(|spec| !spec.commercial)
+        {
+            let sheet = crate::registry::sheet(engine.id)
+                .unwrap_or_else(|| panic!("{} has no licence sheet", engine.id));
+            assert!(!sheet.notice.is_empty(), "{} has no notice", engine.id);
+            assert!(!sheet.notes.is_empty(), "{} has no notes", engine.id);
+            assert!(!sheet.technical.is_empty(), "{} has no details", engine.id);
+            assert!(
+                !sheet.install.is_empty(),
+                "{} has no install text",
+                engine.id
+            );
+            assert_ne!(
+                sheet.model_use,
+                crate::registry::Verdict::Allowed,
+                "{} is gated but its sheet allows commercial use",
+                engine.id
+            );
+        }
+        for model in crate::registry::MODELS.iter().filter(|spec| {
+            crate::registry::non_commercial(spec.id)
+                && crate::registry::engine_of(spec.id).is_none()
+        }) {
+            assert!(
+                crate::registry::sheet(model.id).is_some(),
+                "{} has no licence sheet",
+                model.id
+            );
+        }
+    }
+
+    #[test]
+    fn a_sheet_says_what_the_terms_allow_and_what_the_install_does() {
+        let sheet = document("omnivoice").expect("the engine has a sheet");
+        assert_eq!(sheet["kind"], "engine");
+        assert_eq!(sheet["code"], "CC-BY-NC-4.0");
+        assert_eq!(sheet["allows"].as_array().map(Vec::len), Some(4));
+        assert_eq!(sheet["allows"][0]["verdict"], "Not allowed");
+        assert_eq!(sheet["allows"][0]["state"], "no");
+        assert_eq!(sheet["allows"][3]["verdict"], "Your responsibility");
+        assert!(sheet["review"]
+            .as_str()
+            .unwrap()
+            .contains("Not legal advice"));
+        assert!(sheet["licence_url"]
+            .as_str()
+            .unwrap()
+            .starts_with("https://"));
+        assert!(!sheet["notes"].as_array().unwrap().is_empty());
+        assert_eq!(sheet["can_accept"], true);
+        assert_eq!(sheet["can_withdraw"], false);
+        let model = document("mt-nllb-200").expect("the translator has a sheet");
+        assert_eq!(model["kind"], "model");
+        assert_eq!(model["can_accept"], true);
+        assert!(
+            model["install"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|line| line.as_str().unwrap().contains("2.4 GB")),
+            "the install does not say the size"
+        );
+        assert!(
+            document("kokoro").is_some(),
+            "a commercial engine has a sheet"
+        );
+        assert!(document("no-such-thing").is_none());
+    }
+
+    #[test]
+    fn a_fingerprint_follows_the_text_and_not_the_name() {
+        let one = fingerprint("CC-BY-NC-4.0");
+        assert_eq!(one, fingerprint("CC-BY-NC-4.0"));
+        assert_ne!(one, fingerprint("CC-BY-NC-4.0 "));
+        assert!(one.starts_with("v2:"), "{one}");
+        assert_eq!(one.len(), 15, "{one}");
+        let omnivoice = document("omnivoice").expect("a sheet");
+        let fish = document("fish").expect("a sheet");
+        assert_ne!(omnivoice["fingerprint"], fish["fingerprint"]);
     }
 
     #[test]

@@ -233,18 +233,23 @@
       return;
     }
     if (node.dataset.act === "engine-licence") {
-      showLicenceDialog(node.dataset.name, node.dataset.licence, function () {
-        api("/voice/accept", {
-          method: "POST",
-          body: JSON.stringify({ engine: node.dataset.engine })
-        })
-          .then(function () {
-            toast("Licence accepted.");
-            pageVoices();
+      showLicenceDialog(node.dataset.engine, {
+        name: node.dataset.name,
+        licence: node.dataset.licence,
+        button: "I agree, turn it on",
+        onAccept: function () {
+          api("/voice/accept", {
+            method: "POST",
+            body: JSON.stringify({ engine: node.dataset.engine })
           })
-          .catch(function (error) {
-            toast(error.message, "warn");
-          });
+            .then(function () {
+              toast("Licence accepted.");
+              pageVoices();
+            })
+            .catch(function (error) {
+              toast(error.message, "warn");
+            });
+        }
       });
       return;
     }

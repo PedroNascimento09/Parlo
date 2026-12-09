@@ -5,6 +5,7 @@ mod flags;
 mod models;
 mod pipelines;
 mod synthesis;
+mod terms;
 
 #[cfg(test)]
 mod tests;
@@ -14,3 +15,4 @@ pub(crate) use flags::*;
 pub(crate) use models::*;
 pub(crate) use pipelines::*;
 pub(crate) use synthesis::*;
+pub(crate) use terms::*;

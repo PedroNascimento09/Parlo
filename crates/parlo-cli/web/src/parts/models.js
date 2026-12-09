@@ -87,7 +87,9 @@
       esc(unit.source || engineLabel(unit)) + "</span><span>" +
       (unit.bytes ? fmtBytes(unit.bytes) : "Size known when it lands") + " · " + esc(shortLicence(unit.licence)) + "</span>" +
       (unit.reason && !unit.installed ? '<span class="model-row-note">' + esc(unit.reason) + "</span>" : "") +
-      "</div>" + modelActionHtml(unit) + "</div>"
+      "</div>" +
+      '<button class="btn btn-sm" data-act="licence-view" data-id="' + esc(unit.id) + '" data-name="' + esc(unit.name || unit.id) + '" data-lic="' + esc(unit.licence || "") + '">Licence</button>' +
+      modelActionHtml(unit) + "</div>"
     );
   }
   function modelGroupsHtml(list) {
@@ -238,56 +240,6 @@
       downloadingNotice(models);
     if (models.downloading) refreshed("models", 4000);
   }
-  function showLicenceDialog(title, licenceName, onAccept, onCancel, options) {
-    var wording = options || {};
-    var prev = document.activeElement;
-    var scrim = document.createElement("div");
-    scrim.className = "dialog-scrim";
-    scrim.innerHTML =
-      '<div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="lic-dlg-title">' +
-      '<div class="panel-head"><h2 id="lic-dlg-title" style="font-size:var(--t-h2)">' +
-      esc(wording.heading || "Before this download") +
-      '</h2><span class="chip-tag">' +
-      esc(licenceName) +
-      "</span></div>" +
-      '<p class="field-hint">' +
-      esc(title) +
-      " comes under " +
-      esc(licenceName) +
-      ". " +
-      esc(wording.note || "Read the rules before you download.") +
-      " Parlo keeps a note that you agreed, with the time.</p>" +
-      '<div class="licence-rules">' +
-      '<div class="licence-rule"><div class="licence-rule-text"><strong>Commercial work</strong><span>Paid or professional work with the model or with the audio it creates.</span></div><span class="licence-rule-status licence-tag licence-no">' + icon("close", 13) + "Not allowed</span></div>" +
-      '<div class="licence-rule"><div class="licence-rule-text"><strong>Sharing the model files</strong><span>Giving copies of the model to other people.</span></div><span class="licence-rule-status licence-tag licence-unknown">' + icon("alert", 13) + "Check the licence</span></div>" +
-      '<div class="licence-rule"><div class="licence-rule-text"><strong>Voice consent</strong><span>Cloning needs the written consent of the person the voice belongs to.</span></div><span class="licence-rule-status licence-tag licence-unknown">' + icon("check", 13) + "Your responsibility</span></div>" +
-      "</div>" +
-      '<label class="switch"><input type="checkbox" id="lic-dlg-box" /><span class="switch-track"></span>I have read these rules and I accept this licence.</label>' +
-      '<div class="row-gap" style="justify-content:space-between"><button class="btn" id="lic-dlg-no">Not now</button>' +
-      '<button class="btn btn-primary" id="lic-dlg-yes" disabled>' +
-      esc(wording.button || "I agree, download it") +
-      "</button></div></div>";
-    document.body.appendChild(scrim);
-    var box = document.getElementById("lic-dlg-box");
-    var yes = document.getElementById("lic-dlg-yes");
-    box.focus();
-    box.addEventListener("change", function () {
-      yes.disabled = !box.checked;
-    });
-    function close() {
-      scrim.remove();
-      if (prev && document.contains(prev)) prev.focus();
-    }
-    document.getElementById("lic-dlg-no").addEventListener("click", function () {
-      close();
-      if (onCancel) onCancel();
-    });
-    yes.addEventListener("click", function () {
-      close();
-      onAccept();
-    });
-  }
-
   function modelUnit(id) {
     return ((state.models && state.models.models) || []).filter(function (unit) {
       return unit.id === id;
@@ -302,15 +254,20 @@
       modelAction("/models/download", { units: [id] }, "Downloading " + ((unit && unit.name) || id) + ".");
     };
     if (button.dataset.noncommercial !== "true" || !engine || licenceGiven(engine)) return start();
-    showLicenceDialog((unit && unit.name) || id, shortLicence((unit && unit.licence) || "Non-commercial"), function () {
-      api("/voices/engines/licence", { method: "POST", body: JSON.stringify({ id: engine, accept: true }) })
-        .then(function () {
-          licenceGive(engine);
-          start();
-        })
-        .catch(function (failure) {
-          toast(failure.message, "warn");
-        });
+    showLicenceDialog(engine, {
+      name: (unit && unit.name) || id,
+      licence: (unit && unit.licence) || "Non-commercial",
+      button: "I agree, download it",
+      onAccept: function () {
+        api("/voices/engines/licence", { method: "POST", body: JSON.stringify({ id: engine, accept: true }) })
+          .then(function () {
+            licenceGive(engine);
+            start();
+          })
+          .catch(function (failure) {
+            toast(failure.message, "warn");
+          });
+      }
     });
   }
 
@@ -338,7 +295,9 @@
   document.addEventListener("click", function (event) {
     var node = event.target.closest("[data-act]");
     if (!node) return;
-    if (node.dataset.act === "mode-picker") {
+    if (node.dataset.act === "licence-view") {
+      showLicenceDialog(node.dataset.id, { name: node.dataset.name, licence: node.dataset.lic });
+    } else if (node.dataset.act === "mode-picker") {
       event.stopPropagation();
       openModePicker(node);
     } else if (node.dataset.act === "mode-select") {

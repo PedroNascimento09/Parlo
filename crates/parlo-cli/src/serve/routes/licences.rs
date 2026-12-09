@@ -53,15 +53,25 @@ fn handle(
         let body = serde_json::json!({ "licences": rows }).to_string();
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }
+    if method == "GET" && path.starts_with("/licences/") {
+        let id = path.trim_start_matches("/licences/").trim_end_matches('/');
+        let Some(document) = crate::licence::document(id) else {
+            return respond_json(stream, "404 Not Found", &error_json("no such licence"))
+                .map(|()| Flow::Serve);
+        };
+        return respond_json(stream, "200 OK", &document.to_string()).map(|()| Flow::Serve);
+    }
     if method == "DELETE" && path.starts_with("/licences/") {
         let id = path.trim_start_matches("/licences/").trim_end_matches('/');
-        if crate::registry::engine(id).is_none() {
-            return respond_json(stream, "404 Not Found", &error_json("no such engine"))
+        if crate::licence::document(id).is_none() {
+            return respond_json(stream, "404 Not Found", &error_json("no such licence"))
                 .map(|()| Flow::Serve);
         }
         let mut config = crate::config::load();
         let removed = config.acceptances.remove(id).is_some();
-        config.switches.insert(id.to_string(), false);
+        if crate::registry::engine(id).is_some() {
+            config.switches.insert(id.to_string(), false);
+        }
         if let Err(error) = crate::config::save(&config) {
             return respond_json(
                 stream,

@@ -259,9 +259,14 @@
           return chosen.indexOf(o.id) !== -1 && o.requires_licence;
         }).map(function (o) { return o.requires_licence; })[0];
         if (engine) {
-          showLicenceDialog(engine, "Non-commercial", async function () {
-            await api("/voices/engines/licence", { method: "POST", body: JSON.stringify({ id: engine, accept: true }) }).catch(failed);
-            welcomeChoose();
+          showLicenceDialog(engine, {
+            name: engine,
+            licence: "Non-commercial",
+            button: "I agree, turn it on",
+            onAccept: async function () {
+              await api("/voices/engines/licence", { method: "POST", body: JSON.stringify({ id: engine, accept: true }) }).catch(failed);
+              welcomeChoose();
+            }
           });
           return;
         }

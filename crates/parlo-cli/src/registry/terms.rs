@@ -1,0 +1,231 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Verdict {
+    Allowed,
+    WithTerms,
+    NotAllowed,
+    Unverified,
+    Yours,
+    NotApplicable,
+}
+
+impl Verdict {
+    pub fn state(self) -> &'static str {
+        match self {
+            Verdict::Allowed | Verdict::WithTerms => "yes",
+            Verdict::NotAllowed => "no",
+            Verdict::Unverified => "unknown",
+            Verdict::Yours => "yours",
+            Verdict::NotApplicable => "na",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Verdict::Allowed => "Allowed",
+            Verdict::WithTerms => "Allowed, with the same terms",
+            Verdict::NotAllowed => "Not allowed",
+            Verdict::Unverified => "Not verified",
+            Verdict::Yours => "Your responsibility",
+            Verdict::NotApplicable => "Not applicable",
+        }
+    }
+}
+
+pub struct Component {
+    pub name: &'static str,
+    pub licence: &'static str,
+    pub url: &'static str,
+    pub note: &'static str,
+}
+
+pub struct Sheet {
+    pub id: &'static str,
+    pub code: &'static str,
+    pub rights: &'static str,
+    pub licence_url: &'static str,
+    pub model_url: &'static str,
+    pub notice: &'static str,
+    pub model_use: Verdict,
+    pub audio_use: Verdict,
+    pub sharing: Verdict,
+    pub consent: Verdict,
+    pub notes: &'static [&'static str],
+    pub technical: &'static [&'static str],
+    pub install: &'static [&'static str],
+    pub components: &'static [Component],
+}
+
+const OMNIVOICE_PAGE: &str = "https://huggingface.co/k2-fsa/OmniVoice";
+
+pub const SHEETS: &[Sheet] = &[
+    Sheet {
+        id: "omnivoice",
+        code: "CC-BY-NC-4.0",
+        rights: "k2-fsa, the OmniVoice authors",
+        licence_url: OMNIVOICE_PAGE,
+        model_url: OMNIVOICE_PAGE,
+        notice: "OmniVoice weights are CC BY-NC 4.0. Neither the weights nor the audio they generate may be used for commercial purposes. Accepting these terms lets you read and design voices for your own non commercial work. It does not make a commercial use allowed, and the responsibility for the use is yours, not the maintainer's.",
+        model_use: Verdict::NotAllowed,
+        audio_use: Verdict::NotAllowed,
+        sharing: Verdict::WithTerms,
+        consent: Verdict::Yours,
+        notes: &[
+            "The licence covers the weights and the audio they generate. It does not cover a voice you have no permission to copy.",
+            "Cloning needs the recorded permission of the person the voice belongs to. Parlo asks for it in Cloning and keeps the note beside the profile.",
+            "Parlo reads the terms from the checkpoint page and does not republish them. If the authors change the page, the page is the newer text.",
+        ],
+        technical: &[
+            "Engine id omnivoice, sidecar engines/tts-omnivoice, runs on the processor.",
+            "It reads and designs every voice the Voices page lists, one set of weights for all of them.",
+            "Audio stays on this computer: the engine writes a file and nothing is uploaded.",
+        ],
+        install: &[
+            "Parlo fetches the repository k2-fsa/OmniVoice into the models folder, under omnivoice.",
+            "No account is needed and no token is sent unless you saved one for a gated repository.",
+            "The switch is off until the terms are accepted. After that, Settings and the Voices page can turn it on.",
+        ],
+        components: &[],
+    },
+    Sheet {
+        id: "parlo-v1",
+        code: "CC-BY-NC-4.0",
+        rights: "The Parlo project, on a k2-fsa/OmniVoice base",
+        licence_url: OMNIVOICE_PAGE,
+        model_url: "",
+        notice: "Parlo v1 is a fine-tune of OmniVoice, so it inherits CC BY-NC 4.0. Neither the weights nor the audio they generate may be used for commercial purposes. The checkpoint is not published; the recipe is. Accepting does not make a commercial use allowed, and the responsibility for the use is yours.",
+        model_use: Verdict::NotAllowed,
+        audio_use: Verdict::NotAllowed,
+        sharing: Verdict::Unverified,
+        consent: Verdict::Yours,
+        notes: &[
+            "The checkpoint stays on this computer and is not offered for download to anyone else.",
+            "The recipe and the training data notes are in the repository, so the tune can be rebuilt.",
+            "The base licence travels with the tune: the narrower terms of OmniVoice apply to this checkpoint too.",
+        ],
+        technical: &[
+            "Engine id parlo-v1, sidecar engines/tts-parlo-v1, runs on the processor.",
+            "It reads the single voice voice-parlo-v1.",
+        ],
+        install: &[
+            "The weights are built here from the published recipe, not fetched from a repository.",
+            "Parlo keeps them in the models folder under parlo-v1.",
+        ],
+        components: &[Component {
+            name: "k2-fsa/OmniVoice",
+            licence: "CC-BY-NC-4.0, non commercial",
+            url: OMNIVOICE_PAGE,
+            note: "The base checkpoint this tune starts from. Its terms reach the tune and the audio it makes.",
+        }],
+    },
+    Sheet {
+        id: "fish",
+        code: "Fish S2-Pro research licence",
+        rights: "Fish Audio",
+        licence_url: "https://huggingface.co/fishaudio/s2-pro",
+        model_url: "https://huggingface.co/fishaudio/s2-pro",
+        notice: "Fish S2-Pro ships under a research licence, which is narrower than non commercial. It allows research use. Accepting it does not turn a commercial use into a research use, and it does not authorise professional or commercial use of the model or of the audio it generates. The responsibility for the use is yours, not the maintainer's.",
+        model_use: Verdict::NotAllowed,
+        audio_use: Verdict::NotAllowed,
+        sharing: Verdict::Unverified,
+        consent: Verdict::Yours,
+        notes: &[
+            "A research licence is not a free licence with a commercial ban. It states the uses it allows, and anything else is outside it.",
+            "Parlo does not redistribute the weights. The download goes from the authors' page to this computer.",
+            "Cloning a voice needs the recorded permission of the person the voice belongs to.",
+        ],
+        technical: &[
+            "Engine id fish, sidecar engines/tts-fish, runs on the processor.",
+            "It clones from a short reference recording. The recording never leaves this computer.",
+        ],
+        install: &[
+            "Parlo fetches the repository fishaudio/s2-pro into the models folder, under fish.",
+            "The repository may ask for a Hugging Face token: accept the terms on the model page with your own account, then save a read token in Settings, Licences.",
+        ],
+        components: &[],
+    },
+    Sheet {
+        id: "xtts",
+        code: "CPML, Coqui Public Model License",
+        rights: "Coqui",
+        licence_url: "https://coqui.ai/cpml",
+        model_url: "https://huggingface.co/coqui/XTTS-v2",
+        notice: "XTTS-v2 weights and the audio they generate are under the Coqui Public Model License, which allows non commercial use only. Accepting these terms does not make a commercial use allowed, and the responsibility for the use is yours, not the maintainer's.",
+        model_use: Verdict::NotAllowed,
+        audio_use: Verdict::NotAllowed,
+        sharing: Verdict::Unverified,
+        consent: Verdict::Yours,
+        notes: &[
+            "The CPML is a model licence written for this checkpoint. Read it before you publish anything made with it.",
+            "The runtime around the weights has its own licence, MPL-2.0, which is not the model licence.",
+            "Cloning a voice needs the recorded permission of the person the voice belongs to.",
+        ],
+        technical: &[
+            "Engine id xtts, sidecar engines/tts-xtts, runs on the processor.",
+            "It clones from a short reference recording and reads several languages with one set of weights.",
+        ],
+        install: &[
+            "Parlo fetches the checkpoint files into the models folder, under xtts.",
+            "The download starts only after the terms are accepted, and the receipt records the terms you read.",
+        ],
+        components: &[],
+    },
+    Sheet {
+        id: "mbrola",
+        code: "MBROLA voice terms, non commercial",
+        rights: "The MBROLA project and the voice authors",
+        licence_url: "",
+        model_url: "",
+        notice: "MBROLA and its voices carry their own non commercial terms. Accepting these terms does not make a commercial use allowed, and the responsibility for the use is yours, not the maintainer's.",
+        model_use: Verdict::NotAllowed,
+        audio_use: Verdict::NotAllowed,
+        sharing: Verdict::Unverified,
+        consent: Verdict::NotApplicable,
+        notes: &[
+            "MBROLA is a diphone synthesiser: it joins recorded pieces of a voice, it does not copy a new one.",
+            "The voices are distributed by the MBROLA project, each with its own terms.",
+        ],
+        technical: &[
+            "Engine id mbrola, runs from the command line on this computer.",
+            "It reads the one voice Parlo ships a profile for, voice-mbrola-pt.",
+        ],
+        install: &[
+            "Parlo uses the MBROLA binary and voices already installed on this computer.",
+            "There is nothing to download from Parlo.",
+        ],
+        components: &[],
+    },
+    Sheet {
+        id: "mt-nllb-200",
+        code: "CC-BY-NC-4.0",
+        rights: "Meta AI, the NLLB team",
+        licence_url: "https://huggingface.co/facebook/nllb-200-distilled-600M",
+        model_url: "https://huggingface.co/facebook/nllb-200-distilled-600M",
+        notice: "NLLB-200 distilled 600M is CC BY-NC 4.0. Neither the weights nor the text they produce may be used for commercial purposes. Accepting these terms lets you translate with it on this computer. It does not make a commercial use allowed, and the responsibility for the use is yours, not the maintainer's.",
+        model_use: Verdict::NotAllowed,
+        audio_use: Verdict::NotApplicable,
+        sharing: Verdict::WithTerms,
+        consent: Verdict::NotApplicable,
+        notes: &[
+            "The model translates text between any two of its 24 languages. It does not read aloud and it does not copy a voice.",
+            "It is never the default translator. The CTranslate2 pairs stay the path, and PARLO_CASCADE_MT=nllb chooses this model.",
+            "Measured here on one sentence per pair: pt to en in 3.38 s after an 8.32 s load, en to fr in 6.77 s after 11.59 s, on the processor. The pt to en sentence lost its verb.",
+        ],
+        technical: &[
+            "Model id mt-nllb-200, runs through transformers on the processor, 24 languages.",
+            "The weights are 2,482,655,255 bytes on disk and need about 3 GB of memory to load.",
+            "The files live in the models folder under nllb-200.",
+        ],
+        install: &[
+            "Parlo fetches the repository facebook/nllb-200-distilled-600M: config.json, pytorch_model.bin and sentencepiece.bpe.model, about 2.4 GB.",
+            "The download starts only after the terms are accepted. Parlo keeps the receipt with the time and the fingerprint of the text you read.",
+            "The model is not used until PARLO_CASCADE_MT=nllb is set, so a download alone changes nothing.",
+        ],
+        components: &[],
+    },
+];
+
+pub fn sheet(id: &str) -> Option<&'static Sheet> {
+    SHEETS.iter().find(|sheet| sheet.id == id)
+}

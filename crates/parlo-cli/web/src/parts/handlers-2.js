@@ -93,19 +93,24 @@
       return;
     }
     if (action === "clone-setup") {
-      showLicenceDialog(node.dataset.name, node.dataset.lic, function () {
-        rawPost(
-          "/voice/setup",
-          JSON.stringify({ engine: node.dataset.engine, accept_noncommercial: true }),
-          { "content-type": "application/json" }
-        )
-          .then(function () {
-            toast("Setting up the cloning engine.");
-            pageVoiceCloning();
-          })
-          .catch(function (error) {
-            toast(error.message, "warn");
-          });
+      showLicenceDialog(node.dataset.engine, {
+        name: node.dataset.name,
+        licence: node.dataset.lic,
+        button: "I agree, set it up",
+        onAccept: function () {
+          rawPost(
+            "/voice/setup",
+            JSON.stringify({ engine: node.dataset.engine, accept_noncommercial: true }),
+            { "content-type": "application/json" }
+          )
+            .then(function () {
+              toast("Setting up the cloning engine.");
+              pageVoiceCloning();
+            })
+            .catch(function (error) {
+              toast(error.message, "warn");
+            });
+        }
       });
       return;
     }

@@ -367,7 +367,7 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
     format!("{what}, and this machine has {machine}")
 }
 
-fn source_of(id: &str) -> String {
+pub fn source_of(id: &str) -> String {
     match crate::registry::model(id).map(|spec| spec.source) {
         Some(crate::registry::Source::Parakeet) => {
             "Parakeet TDT 0.6B v3 int8, through sherpa-onnx".to_string()
