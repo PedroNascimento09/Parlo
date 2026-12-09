@@ -1,0 +1,2 @@
+# Ming-3.0-tts runs from its own repository checkout, so the engine installs
+# nothing here. See docs/ENGINES.md for the repository and its weights.

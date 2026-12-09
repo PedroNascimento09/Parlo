@@ -282,6 +282,7 @@ mod tests {
                 "fish",
                 "gpt-sovits",
                 "indextts",
+                "ming",
                 "moss",
                 "omnivoice",
                 "qwen3",

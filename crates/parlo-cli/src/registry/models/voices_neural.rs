@@ -431,4 +431,18 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         source: Source::Voice("indextts/config.yaml"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-ming-clone",
+        name: "Ming-3.0-tts, clones a reference",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "MIT",
+        languages: &["zh", "en", "de", "es", "fr", "ko", "ja"],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak", "clone"],
+        source: Source::Voice("ming/config.json"),
+        default: false,
+    },
 ];

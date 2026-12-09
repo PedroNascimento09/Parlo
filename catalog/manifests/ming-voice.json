@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "ming-voice",
+  "name": "Ming-3.0-tts, clones a reference",
+  "version": "3.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "inclusionAI/Ming-3.0-tts-0.5B",
+  "url": "https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B/resolve/main/config.json",
+  "files": [
+    {
+      "name": "ming/config.json",
+      "bytes": 0
+    }
+  ]
+}

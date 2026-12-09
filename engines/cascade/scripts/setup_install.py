@@ -159,6 +159,10 @@ def install_indextts(accept: bool) -> None:
         )
 
 
+def install_ming() -> None:
+    install_repo("inclusionAI/Ming-3.0-tts-0.5B", MODELS / "ming")
+
+
 def install_fish(accept: bool) -> None:
     gated("Fish S2-Pro", FISH_TERMS, accept)
     install_repo(FISH_REPO, MODELS / "fish")
@@ -304,6 +308,7 @@ UNITS = (
     "voice-gpt-sovits-clone",
     "voice-dots-clone",
     "voice-indextts-clone",
+    "voice-ming-clone",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",
