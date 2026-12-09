@@ -95,10 +95,30 @@
     } else {
       stepView =
         '<div class="panel-head"><span class="panel-title">Step 4 of 4 · Spoken consent</span></div>' +
-        '<p class="field-hint">Say this sentence out loud so Parlo records consent:</p>' +
+        '<p class="field-hint">Say this sentence out loud so Parlo records consent. The recording stays on this computer, and you can revoke it later.</p>' +
         '<div class="notice"><span>“I agree that Parlo may use my voice on this computer.”</span></div>' +
         '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="clone-back">Back</button>' +
         '<button class="btn btn-primary" data-act="clone-record-consent">' + icon("mic", 16) + "Record consent (6 s)</button></div>";
+    }
+
+    if (state.cloneDone) {
+      var done = profiles.filter(function (profile) {
+        return profile.id === state.cloneDone;
+      })[0];
+      page.innerHTML =
+        header("Voice Creation", "One voice, from your recordings or from a description.") +
+        '<div class="panel" style="gap:var(--s-3);max-inline-size:560px"><div class="panel-head"><span class="panel-title">Voice ready</span>' +
+        icon("check", 16) +
+        "</div>" +
+        '<p class="field-hint">' +
+        esc((done && done.label) || "Your voice") +
+        " is saved on this computer. You can use it in Read, Dubbing and Audiobooks.</p>" +
+        '<div class="row-gap">' +
+        (done ? '<button class="btn btn-primary" data-act="profile-sample-play" data-id="' + esc(done.id) + '">' + icon("play", 16) + "Hear the sample</button>" : "") +
+        '<a class="btn" href="#/voices">Open Voices</a>' +
+        '<button class="btn btn-ghost" data-act="clone-reset">Create another</button>' +
+        "</div></div>";
+      return;
     }
 
     page.innerHTML =
@@ -246,8 +266,9 @@
       await rawPost("/voice/consent", blob, { "x-parlo-voice": id, "content-type": "audio/wav" });
       saveCloneDraft(null);
       state.cloneDraft = null;
-      toast("Voice profile ready.");
-      location.hash = "#/voices";
+      state.cloneDone = id;
+      toast("Voice ready.");
+      pageVoiceCloning();
     } catch (error) {
       failed(error);
     }

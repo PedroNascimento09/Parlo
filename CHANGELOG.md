@@ -49,7 +49,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   and a Keep it button. A saved brief keeps its description, language and speed,
   and each brief is a card with a play button. Design runs in three steps: the
   brief, listen, saved briefs. Recording starts from a sentence in the chosen
-  language, and the cards say that more seconds give a better clone. Design
+  language, and the cards say that more seconds give a better clone. The quality
+  bar counts up to three minutes, and the flow ends on a Voice ready panel with
+  the sample and a way to start again. Design
   keeps the last three takes
   with a play and a download. Each cloning sample can be played before it is
   used, and a clearly noisy take gets a soft note that it still works.

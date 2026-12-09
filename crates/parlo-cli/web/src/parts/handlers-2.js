@@ -76,6 +76,7 @@
     if (action === "clone-reset") {
       saveCloneDraft(null);
       state.cloneDraft = null;
+      state.cloneDone = null;
       pageVoiceCloning();
       return;
     }

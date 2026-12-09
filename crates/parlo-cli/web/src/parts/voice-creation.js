@@ -1,4 +1,4 @@
-  var CLONE_TARGET_SECONDS = 30;
+  var CLONE_TARGET_SECONDS = 180;
 
   function noiseLevel(buffer) {
     var data = buffer.getChannelData(0);
@@ -96,17 +96,19 @@
     var share = Math.min(seconds / CLONE_TARGET_SECONDS, 1);
     var enough = quality ? quality.enough : seconds >= 10;
     var verdict =
-      quality && quality.verdict
-        ? quality.verdict
-        : enough
-        ? "Enough to clone. Another clip makes the voice steadier."
-        : "A clone wants ten seconds of speech. Add another clip.";
+      seconds < 10
+        ? "A clone wants ten seconds of speech. Add another clip."
+        : seconds < 30
+        ? "Enough to clone. Thirty seconds makes the voice steadier."
+        : seconds < CLONE_TARGET_SECONDS
+        ? "Good. More audio makes the clone closer to the real voice."
+        : "Best quality reached. You can clone now.";
     return (
       '<div class="panel" style="gap:var(--s-2);background:var(--surface-2)">' +
       '<div class="row-gap" style="justify-content:space-between"><span class="field-label">Sample quality</span>' +
       '<span class="counter">' +
       esc(seconds.toFixed(1)) +
-      " s · " +
+      " s of 3 min · " +
       clips +
       (clips === 1 ? " clip" : " clips") +
       "</span></div>" +
