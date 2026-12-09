@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "moss-v15-voice",
+  "name": "MOSS-TTS-v1.5, thirty one languages",
+  "version": "1.5.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "OpenMOSS-Team/MOSS-TTS-v1.5",
+  "url": "https://huggingface.co/OpenMOSS-Team/MOSS-TTS-v1.5/resolve/main/config.json",
+  "files": [
+    {
+      "name": "moss-v15/config.json",
+      "bytes": 0
+    }
+  ]
+}

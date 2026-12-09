@@ -174,6 +174,10 @@ def install_confucius() -> None:
         )
 
 
+def install_moss_v15() -> None:
+    install_repo("OpenMOSS-Team/MOSS-TTS-v1.5", MODELS / "moss-v15")
+
+
 def install_fish(accept: bool) -> None:
     gated("Fish S2-Pro", FISH_TERMS, accept)
     install_repo(FISH_REPO, MODELS / "fish")
@@ -321,6 +325,7 @@ UNITS = (
     "voice-indextts-clone",
     "voice-ming-clone",
     "voice-confucius-clone",
+    "voice-moss-v15",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",

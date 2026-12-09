@@ -461,4 +461,22 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         source: Source::Voice("confucius/config/inference_config.yaml"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-moss-v15",
+        name: "MOSS-TTS-v1.5, thirty one languages",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages: &[
+            "zh", "yue", "en", "ar", "cs", "da", "nl", "fi", "fr", "de", "el", "he", "hi", "hu",
+            "it", "ja", "ko", "mk", "ms", "fa", "pl", "pt", "ro", "ru", "es", "sw", "sv", "tl",
+            "th", "tr", "vi",
+        ],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak"],
+        source: Source::Voice("moss-v15/config.json"),
+        default: false,
+    },
 ];
