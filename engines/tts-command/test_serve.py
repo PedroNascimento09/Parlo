@@ -112,12 +112,12 @@ def test_a_speak_returns_pcm16_from_the_program_to_wav(tmp_path):
 
 def test_a_missing_program_says_which_command_it_would_run(tmp_path):
     process, hello = start(tmp_path, "espeak")
-    assert "not installed" in hello["detail"]
+    assert "is not on this computer" in hello["detail"]
     answer = ask(process, {"op": "speak", "id": 1, "text": "hello", "voice": "voice-espeak-en"})
     assert answer["op"] == "error"
     assert answer["code"] == "not_installed"
-    assert "espeak" in answer["message"]
-    assert "would run" in answer["message"]
+    assert "Install espeak" in answer["message"]
+    assert "The adapter tried" in answer["message"]
     stop(process)
 
 

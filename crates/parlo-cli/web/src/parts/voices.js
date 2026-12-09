@@ -25,6 +25,103 @@
     var id = String(engine || "");
     return names[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Local");
   }
+  var BASIC_ENGINES = ["espeak", "espeak-ng", "flite", "festival", "pico2wave", "mbrola"];
+  function pickedFilter(picked, key, value, label) {
+    return (
+      '<label class="field"><span class="field-label">' +
+      esc(label) +
+      '</span><select class="select" data-filter="' +
+      key +
+      '"><option value="">Any</option>' +
+      value
+        .map(function (option) {
+          return (
+            '<option value="' +
+            esc(option[0]) +
+            '"' +
+            (picked === option[0] ? " selected" : "") +
+            ">" +
+            esc(option[1]) +
+            "</option>"
+          );
+        })
+        .join("") +
+      "</select></label>"
+    );
+  }
+  function voiceFilterBar(picked, choices) {
+    var active = [];
+    if (picked.lang) active.push(["voice-lang", "language", languageName(picked.lang)]);
+    if (picked.engine) active.push(["voice-engine", "engine", voiceEngineLabel(picked.engine)]);
+    if (picked.accent) active.push(["voice-accent", "accent", accentLabel(picked.accent)]);
+    if (picked.gender) active.push(["voice-gender", "gender", capitalise(picked.gender)]);
+    return (
+      '<div class="chips" style="margin-top:var(--s-3)">' +
+      '<button class="chip" data-act="voice-filters" aria-haspopup="dialog" aria-expanded="false">' +
+      icon("sliders", 13) +
+      " Filter" +
+      (active.length ? " · " + active.length : "") +
+      "</button>" +
+      active
+        .map(function (entry) {
+          return (
+            '<button class="chip" data-act="' +
+            entry[0] +
+            '" data-value="" title="Clear this filter">' +
+            esc(entry[2]) +
+            " " +
+            icon("close", 12) +
+            "</button>"
+          );
+        })
+        .join("") +
+      (choices.basic
+        ? '<span class="field-hint" style="align-self:center">' +
+          choices.basic +
+          (choices.basic === 1 ? " basic voice is hidden." : " basic voices are hidden.") +
+          "</span>"
+        : "") +
+      "</div>"
+    );
+  }
+  function openVoiceFilters(anchor, picked, choices) {
+    var box = popover(
+      anchor,
+      '<div class="pop-label">Narrow the list</div>' +
+        '<div class="stack" style="gap:var(--s-2);min-width:240px">' +
+        pickedFilter(picked.lang, "lang", choices.spoken.map(function (code) { return [code, languageName(code)]; }), "Language") +
+        pickedFilter(picked.engine, "engine", choices.engines.map(function (id) { return [id, voiceEngineLabel(id)]; }), "Engine") +
+        pickedFilter(picked.accent, "accent", choices.accents.map(function (value) { return [value, accentLabel(value)]; }), "Accent") +
+        pickedFilter(picked.gender, "gender", choices.genders.map(function (value) { return [value, capitalise(value)]; }), "Voice") +
+        '</div><label class="switch" style="margin-top:var(--s-3)"><input type="checkbox" id="vf-basic"' +
+        (state.voiceBasic ? " checked" : "") +
+        ' /><span class="switch-track"></span>Show basic system voices</label>' +
+        '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" id="vf-clear">Clear all</button></div>'
+    );
+    anchor.setAttribute("aria-expanded", "true");
+    box.addEventListener("change", function (event) {
+      var select = event.target.closest("[data-filter]");
+      if (select) {
+        state["voice" + select.dataset.filter.charAt(0).toUpperCase() + select.dataset.filter.slice(1)] = select.value;
+        closePopovers();
+        return pageVoices();
+      }
+      if (event.target.id === "vf-basic") {
+        state.voiceBasic = event.target.checked;
+        closePopovers();
+        return pageVoices();
+      }
+    });
+    document.getElementById("vf-clear").addEventListener("click", function () {
+      state.voiceLang = "";
+      state.voiceEngine = "";
+      state.voiceAccent = "";
+      state.voiceGender = "";
+      closePopovers();
+      pageVoices();
+    });
+  }
+
   async function pageVoices() {
     page.innerHTML = header("Voices", "The voices installed on this computer.") + skeleton(4);
     if (!state.catalogue) await loadBase();
@@ -35,6 +132,14 @@
     var voices = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
       return voice.installed !== false;
     });
+    var basic = voices.filter(function (voice) {
+      return BASIC_ENGINES.indexOf(voice.engine || "") !== -1;
+    });
+    if (!state.voiceBasic) {
+      voices = voices.filter(function (voice) {
+        return BASIC_ENGINES.indexOf(voice.engine || "") === -1;
+      });
+    }
     var engines = (state.models && state.models.engines) || [];
     var missingEngines = engines.filter(function (engine) {
       return (engine.installed || 0) === 0;
@@ -64,6 +169,7 @@
     });
     accents.sort();
     genders.sort();
+    state.voiceFilterChoices = { spoken: spoken, engines: engineIds, accents: accents, genders: genders };
     var lang = state.voiceLang || "";
     var engine = state.voiceEngine || "";
     var accent = state.voiceAccent || "";
@@ -137,86 +243,10 @@
       '</button><a class="btn btn-sm" href="#/clone">' +
       icon("plus", 14) +
       "Clone a voice</a></div></div>" +
-      (spoken.length > 1
-        ? '<div class="chips" style="margin-top:var(--s-3)">' +
-          '<button class="chip" data-act="voice-lang" data-value="" aria-pressed="' +
-          String(!lang) +
-          '">All languages</button>' +
-          spoken
-            .map(function (language) {
-              return (
-                '<button class="chip" data-act="voice-lang" data-value="' +
-                esc(language) +
-                '" aria-pressed="' +
-                String(lang === language) +
-                '">' +
-                esc(languageName(language)) +
-                "</button>"
-              );
-            })
-            .join("") +
-          "</div>"
-        : "") +
-      (engineIds.length > 1
-        ? '<div class="chips" style="margin-top:var(--s-2)">' +
-          '<button class="chip" data-act="voice-engine" data-value="" aria-pressed="' +
-          String(!engine) +
-          '">All engines</button>' +
-          engineIds
-            .map(function (id) {
-              return (
-                '<button class="chip" data-act="voice-engine" data-value="' +
-                esc(id) +
-                '" aria-pressed="' +
-                String(engine === id) +
-                '">' +
-                esc(id.charAt(0).toUpperCase() + id.slice(1)) +
-                "</button>"
-              );
-            })
-            .join("") +
-          "</div>"
-        : "") +
-      (accents.length
-        ? '<div class="chips" style="margin-top:var(--s-2)">' +
-          '<button class="chip" data-act="voice-accent" data-value="" aria-pressed="' +
-          String(!accent) +
-          '">All accents</button>' +
-          accents
-            .map(function (value) {
-              return (
-                '<button class="chip" data-act="voice-accent" data-value="' +
-                esc(value) +
-                '" aria-pressed="' +
-                String(accent === value) +
-                '">' +
-                esc(accentLabel(value)) +
-                "</button>"
-              );
-            })
-            .join("") +
-          "</div>"
-        : "") +
-      (genders.length
-        ? '<div class="chips" style="margin-top:var(--s-2)">' +
-          '<button class="chip" data-act="voice-gender" data-value="" aria-pressed="' +
-          String(!gender) +
-          '">All genders</button>' +
-          genders
-            .map(function (value) {
-              return (
-                '<button class="chip" data-act="voice-gender" data-value="' +
-                esc(value) +
-                '" aria-pressed="' +
-                String(gender === value) +
-                '">' +
-                esc(capitalise(value)) +
-                "</button>"
-              );
-            })
-            .join("") +
-          "</div>"
-        : "") +
+      voiceFilterBar(
+        { lang: lang, engine: engine, accent: accent, gender: gender },
+        { spoken: spoken, engines: engineIds, accents: accents, genders: genders, basic: basic.length }
+      ) +
       '<section class="section" style="margin-top:var(--s-4)"><div class="section-head"><h2>Installed</h2><span class="counter">' +
       filteredVoices.length +
       "</span></div>" +
@@ -279,7 +309,13 @@
     var node = event.target.closest("[data-act]");
     if (!node) return;
     var act = node.dataset.act;
-    if (act === "voice-lang") {
+    if (act === "voice-filters") {
+      openVoiceFilters(
+        node,
+        { lang: state.voiceLang || "", engine: state.voiceEngine || "", accent: state.voiceAccent || "", gender: state.voiceGender || "" },
+        state.voiceFilterChoices || { spoken: [], engines: [], accents: [], genders: [] }
+      );
+    } else if (act === "voice-lang") {
       state.voiceLang = node.dataset.value || "";
       pageVoices();
     } else if (act === "voice-engine") {

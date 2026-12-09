@@ -4,6 +4,14 @@
     <meta charset="utf-8" />
     <title>Parlo</title>
     <style>
+      :root {
+        color-scheme: dark;
+        --bg: #121213;
+        --ink: #e8ebe2;
+        --ink-2: #9ba294;
+        --accent: #b9d2b2;
+        --line: rgb(255 255 255 / 0.1);
+      }
       html,
       body {
         height: 100%;
@@ -12,58 +20,140 @@
       body {
         display: grid;
         place-items: center;
-        background: #161815;
-        color: #b9beb0;
+        background: var(--bg);
+        color: var(--ink);
         font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
         font-size: 14px;
+        overflow: hidden;
       }
-      svg {
-        width: 160px;
-        height: 56px;
-        fill: #b9d2b2;
-        margin-inline: auto;
+      .splash {
+        display: grid;
+        justify-items: center;
+        gap: 22px;
+        width: min(320px, 82vw);
+        animation: rise 420ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
       }
-      p {
-        margin: 16px 0 0;
+      .mark {
+        display: grid;
+        place-items: center;
+        inline-size: 76px;
+        block-size: 76px;
+        border-radius: 22px;
+        background: linear-gradient(160deg, #24291f, #16180f);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.08),
+          0 18px 40px -18px rgb(0 0 0 / 0.9);
+      }
+      .mark svg {
+        inline-size: 44px;
+        block-size: 44px;
+        fill: var(--accent);
+      }
+      .mark rect {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pulse 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      .mark rect:nth-child(1) {
+        animation-delay: 0ms;
+      }
+      .mark rect:nth-child(2) {
+        animation-delay: 120ms;
+      }
+      .mark rect:nth-child(3) {
+        animation-delay: 240ms;
+      }
+      .mark rect:nth-child(4) {
+        animation-delay: 120ms;
+      }
+      .mark rect:nth-child(5) {
+        animation-delay: 0ms;
+      }
+      .copy {
+        display: grid;
+        justify-items: center;
+        gap: 6px;
         text-align: center;
+      }
+      .title {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 550;
+        letter-spacing: -0.01em;
+      }
+      .note {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .track {
+        position: relative;
+        inline-size: 100%;
+        block-size: 2px;
+        border-radius: 2px;
+        background: var(--line);
+        overflow: hidden;
+      }
+      .track span {
+        position: absolute;
+        inset-block: 0;
+        inline-size: 40%;
+        border-radius: 2px;
+        background: var(--accent);
+        animation: sweep 1.35s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scaleY(0.45);
+        }
+        50% {
+          transform: scaleY(1);
+        }
+      }
+      @keyframes sweep {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(250%);
+        }
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px) scale(0.98);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash,
+        .mark rect,
+        .track span {
+          animation: none;
+        }
+        .track span {
+          inline-size: 100%;
+          opacity: 0.5;
+        }
       }
     </style>
   </head>
   <body>
-    <div>
-      <svg viewBox="0 0 340 120" aria-hidden="true">
-        <rect x="4" y="50" width="4" height="20" rx="2" />
-        <rect x="15" y="42" width="4" height="36" rx="2" />
-        <rect x="26" y="30" width="4" height="60" rx="2" />
-        <rect x="37" y="18" width="4" height="84" rx="2" />
-        <rect x="48" y="8" width="4" height="104" rx="2" />
-        <rect x="59" y="26" width="4" height="68" rx="2" />
-        <rect x="70" y="42" width="4" height="36" rx="2" />
-        <rect x="81" y="34" width="4" height="52" rx="2" />
-        <rect x="92" y="16" width="4" height="88" rx="2" />
-        <rect x="103" y="10" width="4" height="100" rx="2" />
-        <rect x="114" y="30" width="4" height="60" rx="2" />
-        <rect x="125" y="42" width="4" height="36" rx="2" />
-        <rect x="136" y="26" width="4" height="68" rx="2" />
-        <rect x="147" y="14" width="4" height="92" rx="2" />
-        <rect x="158" y="22" width="4" height="76" rx="2" />
-        <rect x="169" y="38" width="4" height="44" rx="2" />
-        <rect x="180" y="30" width="4" height="60" rx="2" />
-        <rect x="191" y="18" width="4" height="84" rx="2" />
-        <rect x="202" y="12" width="4" height="96" rx="2" />
-        <rect x="213" y="28" width="4" height="64" rx="2" />
-        <rect x="224" y="40" width="4" height="40" rx="2" />
-        <rect x="235" y="34" width="4" height="52" rx="2" />
-        <rect x="246" y="20" width="4" height="80" rx="2" />
-        <rect x="257" y="32" width="4" height="56" rx="2" />
-        <rect x="268" y="44" width="4" height="32" rx="2" />
-        <rect x="279" y="38" width="4" height="44" rx="2" />
-        <rect x="290" y="24" width="4" height="72" rx="2" />
-        <rect x="301" y="36" width="4" height="48" rx="2" />
-        <rect x="312" y="46" width="4" height="28" rx="2" />
-        <rect x="323" y="52" width="4" height="16" rx="2" />
-      </svg>
-      <p>Starting the engine…</p>
+    <div class="splash">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <rect x="1" y="9" width="2.6" height="6" rx="1.3" />
+          <rect x="6" y="5" width="2.6" height="14" rx="1.3" />
+          <rect x="11" y="2.5" width="2.6" height="19" rx="1.3" />
+          <rect x="16" y="6.5" width="2.6" height="11" rx="1.3" />
+          <rect x="20.6" y="10" width="2.4" height="4" rx="1.2" />
+        </svg>
+      </span>
+      <div class="copy">
+        <p class="title">Starting the engine</p>
+        <p class="note">Your models stay on this computer.</p>
+      </div>
+      <div class="track"><span></span></div>
     </div>
   </body>
 </html>

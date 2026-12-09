@@ -242,8 +242,9 @@ def synthesize(engine, wanted_voice, text, rate_request):
     except FileNotFoundError:
         raise EngineError(
             "not_installed",
-            f"the {entry['program']} command is not installed here, so {engine} cannot speak: "
-            f"the adapter would run `{shown}`",
+            f"{entry['program']} is not on this computer, so {engine} cannot speak. "
+            f"Install {entry['program']} and try again, or choose another voice. "
+            f"The adapter tried `{shown}`",
         )
     except subprocess.TimeoutExpired:
         raise EngineError(
@@ -305,8 +306,8 @@ def main():
             f"PARLO_TTS_PROGRAM_{engine.replace('-', '_').upper()}"
         ):
             detail = (
-                f"the {entry['program']} command is not installed here; install it and "
-                f"{engine} starts without a change in Parlo"
+                f"{entry['program']} is not on this computer, so {engine} stays silent. "
+                f"Install {entry['program']} and it starts without a change in Parlo"
             )
     reply(
         {

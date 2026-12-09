@@ -29,7 +29,8 @@
     });
     page.innerHTML =
       backTo("Settings") +
-      header("Shortcuts", "Every key Parlo listens for, grouped by where it works.", '<a class="btn" href="#/settings">Settings</a>') +
+      header("Shortcuts", "Every key Parlo listens for, grouped by where it works.") +
+      settingsTabs("keys") +
       '<p class="field-hint">This list is written in the same place the keys are handled, and a test fails when a listed key stops being handled.</p>' +
       groups
         .map(function (group) {

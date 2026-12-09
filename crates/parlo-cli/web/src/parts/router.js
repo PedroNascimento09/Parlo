@@ -10,10 +10,17 @@ function currentRoute() {
 var PREFETCH = {
   home: ["/history", "/voices/history", "/batch", "/onboarding"],
   library: ["/history", "/voices/history", "/projects"],
-  voices: ["/voice", "/voice/packs", "/voice/engines"],
+  voices: ["/voice", "/voice/packs", "/voice/engines", "/voices/catalogue"],
   models: ["/models", "/models/packs"],
-  read: ["/voices/catalogue"],
+  read: ["/voices/catalogue", "/voice"],
+  speak: ["/settings", "/models", "/history"],
+  transcribe: ["/history", "/models"],
+  dubbing: ["/dub/projects", "/models"],
+  audiobooks: ["/stories", "/models"],
   meetings: ["/meetings"],
+  activity: ["/history?all=1", "/meetings", "/dub/projects", "/stories"],
+  clone: ["/voice", "/voice/packs"],
+  translate: ["/models"],
   settings: ["/api/diagnostics", "/settings"]
 };
 var prefetched = {};
@@ -27,10 +34,14 @@ function prefetchRoute(href) {
   });
 }
 
-document.addEventListener("pointerover", function (event) {
-  var link = event.target.closest('a[href^="#/"]');
+function prefetchFrom(event) {
+  var link = event.target.closest && event.target.closest('a[href^="#/"]');
   if (link) prefetchRoute(link.getAttribute("href"));
-});
+}
+
+document.addEventListener("pointerover", prefetchFrom);
+document.addEventListener("pointerdown", prefetchFrom, { passive: true });
+document.addEventListener("focusin", prefetchFrom);
 
 var PAGES = {
   home: pageHome,

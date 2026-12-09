@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The window shows a brand mark before the engine answers: the bars breathe
+  one after another under a moving line, and the same `p` tile is the icon in
+  the taskbar and the shortcut.
+- The Voices page narrows its list with one Filter button instead of four rows
+  of language, engine, accent and gender chips, and hides the basic system
+  voices until the switch asks for them.
 - The Activity page opens on an Overview that draws a year as a grid, one
   square per day, shaded by what Parlo did that day: lines dictated or read,
   meetings, dubs and books. Two arrows move the year, the busiest days are
@@ -38,6 +44,16 @@ Portuguese names for the new tags and one example that shows them.
 
 ### Changed
 
+- A mode now lists one model for each job: one reader, the best voice for each
+  language and the translators it needs, so Complete no longer asks for five
+  readers and six duplicates.
+- Every page change fades in from a short lift in 160 ms, links warm their
+  routes on press and on focus, and Settings keeps its menu when `Keys` is
+  open. Below 1100 px the Settings menu turns into one row of tabs, so nothing
+  overlaps in a narrow window.
+- A voice that needs a program the computer lacks says which program to
+  install and which voice to pick instead, instead of printing the command it
+  would have run.
 - The Dubbing page sets a card beside the form that says what the new file
   carries, names the installed voices for the target language, keeps the chosen
   pair while files queue, and counts the projects, the dubbed lines and the

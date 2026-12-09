@@ -1,4 +1,4 @@
-.grid-2 {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); align-items: start;}
+.grid-2 {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); align-items: start;}
 
 @media (max-width: 900px) {
   .grid-2 {grid-template-columns: minmax(0, 1fr);}
@@ -17,6 +17,16 @@
 .app[data-rail="line"] .rail-foot .rail-block {display: none;}
 .app[data-rail="line"] .item {grid-template-columns: 1fr; justify-items: center; padding: 0;}
 .app[data-rail="line"] .search-trigger {grid-template-columns: 1fr; justify-items: center; padding: 0;}
+
+@media (max-width: 1099px) {
+  .page:has(> #settings-tabs), .page:has(> #voice-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
+  .page:has(> #settings-tabs) > *, .page:has(> #voice-tabs) > * {flex: none; min-inline-size: 0; margin-inline: 0; max-inline-size: none;}
+  .page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {position: static; flex-direction: row; flex-wrap: nowrap; align-items: center; block-size: auto; max-block-size: none; gap: var(--s-4); margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; border-block-end: 1px solid var(--line); scrollbar-width: none;}
+  .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar, .page:has(> #voice-tabs) > #voice-tabs::-webkit-scrollbar {display: none;}
+  .page:has(> #settings-tabs) > #settings-tabs .tab, .page:has(> #voice-tabs) > #voice-tabs .tab {flex: 0 0 auto;}
+  .settings-body {gap: var(--s-3);}
+  .page:has(> #settings-tabs) > .settings-map {padding-inline-start: 0;}
+}
 
 @media (max-width: 1199px) {
   .grid-2 {grid-template-columns: minmax(0, 1fr);}

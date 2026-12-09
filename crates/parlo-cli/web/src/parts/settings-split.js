@@ -35,29 +35,28 @@
       return voice.installed !== false;
     });
     var best = catalogue && catalogue.best ? catalogue.best : {};
+    var bestRows = Object.keys(best)
+      .slice(0, 5)
+      .map(function (code) {
+        var found = voices.filter(function (voice) {
+          return voice.id === best[code];
+        })[0];
+        return kv(languageName(code), (found && found.name) || best[code]);
+      })
+      .join("");
     page.innerHTML =
       backTo("Settings") +
       header("Voice", "The voice that reads text aloud.") +
       settingsTabs("voice") +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Best voice per language</span><span class="counter">' +
+      Object.keys(best).length +
+      " languages</span></div>" +
+      (bestRows || '<p class="field-hint">No voice is installed yet. Choose a mode and Parlo installs one.</p>') +
+      '<p class="field-hint">' +
       installed.length +
-      " installed</span></div>" +
-      (installed.length
-        ? '<div class="rows">' +
-          installed
-            .map(function (voice) {
-              return (
-                '<div class="kv"><span class="kv-key">' +
-                esc(voice.name || voice.id) +
-                '</span><span class="kv-value">' +
-                esc((voice.languages || []).join(", ")) +
-                "</span></div>"
-              );
-            })
-            .join("") +
-          "</div>"
-        : '<p class="field-hint">No voice is installed yet. Choose a mode and Parlo installs one.</p>') +
+      (installed.length === 1 ? " voice is" : " voices are") +
+      " on this computer. Every one of them is listed on the Voices page, with a filter for language and engine.</p>" +
       '<div class="row-gap"><a class="btn btn-sm" href="#/voices">Open Voices ' +
       icon("arrow", 14) +
       "</a>" +

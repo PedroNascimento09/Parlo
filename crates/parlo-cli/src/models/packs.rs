@@ -22,10 +22,9 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "equilibrado",
         name: "Balanced",
-        purpose: "Dictation, a second reader and both translation directions.",
+        purpose: "The best voice for each language and both translation directions.",
         models: &[
             "parakeet",
-            "whisper",
             "voice-pt",
             "voice-en",
             "voice-kokoro-en",
@@ -36,15 +35,11 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "qualidade",
         name: "Rich",
-        purpose: "A larger reader, more voices and who spoke in a meeting.",
+        purpose: "A larger reader and who spoke in a meeting.",
         models: &[
-            "parakeet",
             "whisper-large-v3-turbo",
             "voice-pt",
-            "voice-br",
             "voice-en",
-            "voice-sherpa-pt",
-            "voice-sherpa-en",
             "voice-kokoro-en",
             "mt-pt-en",
             "mt-en-pt",
@@ -54,16 +49,11 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "maximo",
         name: "Complete",
-        purpose: "Every reader and translator this build carries, at its largest.",
+        purpose: "The largest reader, every translation direction and who spoke.",
         models: &[
-            "parakeet",
             "whisper-large-v3",
-            "whisper-distil-large-v3",
             "voice-pt",
-            "voice-br",
             "voice-en",
-            "voice-sherpa-pt",
-            "voice-sherpa-en",
             "voice-kokoro-en",
             "mt-pt-en",
             "mt-en-pt",
@@ -77,14 +67,8 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "narracao",
         name: "Reading out loud",
-        purpose: "Voices for a book, a story or a long read.",
-        models: &[
-            "voice-pt",
-            "voice-br",
-            "voice-sherpa-pt",
-            "voice-sherpa-en",
-            "voice-kokoro-en",
-        ],
+        purpose: "The best voices for a book, a story or a long read.",
+        models: &["voice-pt", "voice-en", "voice-kokoro-en"],
     },
     Pack {
         id: "ditado",
@@ -101,7 +85,6 @@ pub const PACKS: &[Pack] = &[
             "mt-pt-en",
             "mt-en-pt",
             "voice-pt",
-            "voice-br",
             "voice-en",
             "voice-kokoro-en",
         ],
@@ -200,22 +183,17 @@ mod tests {
     fn a_pack_says_what_is_missing_in_the_order_it_lists() {
         let status = carried(&[
             ("voice-pt", true),
-            ("voice-br", false),
-            ("voice-sherpa-pt", true),
-            ("voice-sherpa-en", false),
+            ("voice-en", true),
             ("voice-kokoro-en", false),
         ]);
         let pack = find("narracao").expect("the reading pack");
-        assert_eq!(
-            missing(pack, &status),
-            ["voice-br", "voice-sherpa-en", "voice-kokoro-en"]
-        );
+        assert_eq!(missing(pack, &status), ["voice-kokoro-en"]);
         let json = as_json(pack, &status);
         assert_eq!(json["complete"], false);
-        assert_eq!(json["bytes"], 50);
+        assert_eq!(json["bytes"], 30);
         assert_eq!(json["models"][0]["installed"], true);
-        assert_eq!(json["models"][1]["installed"], false);
-        assert_eq!(json["missing"][0], "voice-br");
+        assert_eq!(json["models"][1]["installed"], true);
+        assert_eq!(json["missing"][0], "voice-kokoro-en");
     }
 
     #[test]
