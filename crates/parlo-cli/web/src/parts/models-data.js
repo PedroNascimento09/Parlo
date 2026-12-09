@@ -1,3 +1,57 @@
+  function licenceGiven(engine) {
+    try {
+      return localStorage.getItem("parlo.licence." + (engine || "engine")) === "1";
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function licenceGive(engine) {
+    try {
+      localStorage.setItem("parlo.licence." + (engine || "engine"), "1");
+    } catch (error) {
+      void error;
+    }
+  }
+
+  function licenceConsent(failure) {
+    if (licenceGiven(failure.engine)) return Promise.resolve(true);
+    return new Promise(function (resolve) {
+      showLicenceDialog(
+        failure.name || failure.engine || "This voice",
+        shortLicence(failure.licence),
+        function () {
+          licenceGive(failure.engine);
+          resolve(true);
+        },
+        function () {
+          resolve(false);
+        },
+        {
+          heading: "Before this voice reads",
+          note: "Read the rules before it reads for you.",
+          button: "I agree, let it read"
+        }
+      );
+    });
+  }
+
+  async function readWithLicence(path, settings, failure) {
+    if (!(await licenceConsent(failure))) throw failure;
+    var body = settings.body;
+    try {
+      var parsed = JSON.parse(body);
+      parsed.accept_noncommercial = true;
+      body = JSON.stringify(parsed);
+    } catch (error) {
+      void error;
+    }
+    var headers = { "x-parlo-token": token, "content-type": "application/json" };
+    var response = await fetch(path, { method: settings.method || "POST", headers: headers, body: body });
+    if (!response.ok) throw await failureOf(response, "That sound could not be made.");
+    return response.blob();
+  }
+
   function chosenMode() {
     try {
       return localStorage.getItem("parlo.mode") || "";
