@@ -35,6 +35,47 @@ model, and a stop saves the meeting and opens it in the app. The page is
 `crates/parlo-cli/web/src/parts/meetings.js`: the list with its counts, and one
 meeting with the conversation, the question box, actions, decisions and the notes.
 
+## The pad is an island
+
+The pad is not a sidebar. It is a small dark island that floats over the call,
+centred at the bottom of its window, and it looks nothing like the dictate
+island: that one is a one row pill that shows the words of one sentence, this one
+is a card that keeps the last three lines with the person's name and colour next
+to each. The same shortcut that opens it ends the meeting: the island asks the
+engine to finish, closes, and the app opens on the meeting it just wrote, with the
+conversation, the people, the questions, the actions and the decisions.
+
+- **One control per moment.** While a meeting runs the island shows the clock,
+the live dot, the last lines, `Mark` and `End`. When it is idle it is a compact
+pill with `Start a meeting` and one sentence about privacy. No tab, no panel, no
+colour picker.
+- **The shortcut is the end.** In the app, pressing the meeting shortcut while
+the island is open asks the page to end the meeting before it hides the window;
+in the browser the page answers a message from the app window. Nobody has to
+hunt for a stop button to stop recording.
+- **The newest line is the only loud one.** Older lines fade, so the eye lands on
+what was just said.
+
+## Names from the conversation
+
+Diarisation says `Speaker 2`. A person says `Bruno, consegues fechar isto?` and
+the answer comes back `Consigo`. That answer is Bruno, and every line of that
+speaker takes the name, including the ones already written.
+
+`meeting::infer_names` reads the meeting after every line and names a speaker on
+two signals only:
+
+1. **An introduction.** `I'm Ana`, `my name is Ana`, `sou o Bruno`, `chamo-me
+Ana`, `aqui é o Bruno`. An article after the marker is skipped.
+2. **An address and its answer.** A line that starts with a name and a comma, or
+ends with a comma and a name, calls that person; the next line by another
+speaker, within eight seconds, takes the name.
+
+Guards keep the guess honest: a single word only, never a common word from a
+stop list (`Ótimo`, `vamos`, `the`, `aqui`), one name belongs to one speaker, a
+name applied by hand is never overwritten, and a name is written with the
+sentence that proves it, so the page can show why.
+
 ## Decisions
 
 - **A meeting that heard nothing is not kept.** A start writes the record, because

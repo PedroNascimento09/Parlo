@@ -110,14 +110,13 @@
       '<span class="meet-clock mono" id="meet-clock"></span>' +
       '<span class="meet-name" id="meet-name">Meeting</span>' +
       '<button class="meet-mark" data-act="pad-mark" hidden>Mark</button>' +
-      '<button class="meet-end" data-act="pad-end" hidden aria-label="End the meeting and open it in Parlo">' +
-      '<span class="meet-stop" aria-hidden="true"></span>End</button></div>' +
+      '<button class="meet-end" data-act="pad-end" hidden aria-label="End the meeting and open it in Parlo">End</button></div>' +
       '<div class="meet-lines" id="meet-lines" aria-live="polite" hidden></div>' +
       '<div class="meet-idle" id="meet-idle">' +
       '<button class="meet-start" data-act="pad-start">' +
       icon("mic", 16) +
       "<span>Start a meeting</span></button>" +
-      '<p class="meet-hint" id="meet-hint">Only this computer hears it. Press the shortcut again to end the meeting.</p>' +
+      '<p class="meet-hint" id="meet-hint">Only this computer hears it.</p>' +
       "</div></div>";
 
     function padPhase(phase) {
@@ -182,9 +181,7 @@
       padPhase("idle");
       padClock();
       var hint = document.getElementById("meet-hint");
-      if (hint)
-        hint.textContent =
-          message || "Only this computer hears it. Press the shortcut again to end the meeting.";
+      if (hint) hint.textContent = message || "Only this computer hears it.";
     }
 
     async function padSegment(text, speaker) {

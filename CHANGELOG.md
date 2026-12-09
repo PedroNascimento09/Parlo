@@ -19,7 +19,21 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The Island shows the words as you speak them, in a wider pill, so you can
   see the sentence before you let go.
 
+### Added
+
+- Names come from the conversation: a line that calls someone by name and the
+  answer that follows give that speaker their name, and so does an introduction
+  (`sou o Bruno`, `I'm Ana`). Every line of that person takes it, the island shows
+  it as it happens, and the evidence is kept.
+
+- The meeting pad is a small island over the call, not a sidebar: it shows the
+  clock and the last lines, and its `End` button, or the same shortcut again,
+  closes it and opens the meeting in Parlo.
+
 ### Fixed
+
+- A conversation pasted with `[00:09] Ana: …` keeps its speaker and its time
+  instead of reading the timestamp as the speaker.
 
 - A meeting that heard nothing is no longer saved: stopping the pad says so
   instead of leaving a file the list hides and nothing can delete.

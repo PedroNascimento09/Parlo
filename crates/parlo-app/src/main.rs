@@ -182,6 +182,7 @@ pub fn meeting_toggle(handle: &tauri::AppHandle) {
         return;
     };
     if window.is_visible().unwrap_or(false) {
+        let _ = window.eval("window.__parloPadEnd && window.__parloPadEnd()");
         let _ = window.hide();
         return;
     }
