@@ -50,7 +50,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   and each brief is a card with a play button. Design runs in three steps: the
   brief, listen, saved briefs. Recording starts from a sentence in the chosen
   language, and the cards say that more seconds give a better clone. The quality
-  bar counts up to three minutes, and the flow ends on a Voice ready panel with
+  bar counts up to ninety seconds, which is the longest sample Parlo takes, and
+  the recording screen shows a full script with its own language picker, and the flow ends on a Voice ready panel with
   the sample and a way to start again. Design
   keeps the last three takes
   with a play and a download. Each cloning sample can be played before it is

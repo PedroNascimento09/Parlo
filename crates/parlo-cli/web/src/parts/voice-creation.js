@@ -1,4 +1,4 @@
-  var CLONE_TARGET_SECONDS = 180;
+  var CLONE_TARGET_SECONDS = 90;
 
   function noiseLevel(buffer) {
     var data = buffer.getChannelData(0);
@@ -108,7 +108,7 @@
       '<div class="row-gap" style="justify-content:space-between"><span class="field-label">Sample quality</span>' +
       '<span class="counter">' +
       esc(seconds.toFixed(1)) +
-      " s of 3 min · " +
+      " s of 90 s · " +
       clips +
       (clips === 1 ? " clip" : " clips") +
       "</span></div>" +
@@ -180,7 +180,7 @@
         "clone-start-clone",
         "Start cloning",
         "10 s",
-        "3 min"
+        "90 s"
       ) +
       choiceCard(
         "design",
@@ -196,12 +196,12 @@
   }
 
   var CLONE_SCRIPTS = {
-    pt: "Hoje vou ler uma história curta sobre o mar e sobre as pessoas que vivem perto dele. Falo devagar e com clareza, para que cada palavra se ouça bem.",
-    en: "Today I will read a short story about the sea and the people who live near it. I speak slowly and clearly, so every word can be heard.",
-    es: "Hoy voy a leer una historia corta sobre el mar y las personas que viven cerca de él. Hablo despacio y con claridad, para que se oiga cada palabra.",
-    fr: "Aujourd'hui, je vais lire une courte histoire sur la mer et sur les gens qui vivent près d'elle. Je parle lentement et clairement, pour que chaque mot s'entende.",
-    de: "Heute lese ich eine kurze Geschichte über das Meer und die Menschen, die in seiner Nähe leben. Ich spreche langsam und deutlich, damit man jedes Wort hört.",
-    it: "Oggi leggo una breve storia sul mare e sulle persone che vivono vicino ad esso. Parlo lentamente e con chiarezza, così ogni parola si sente bene."
+    pt: "Hoje vou falar um pouco sobre o mar e sobre as pessoas que vivem perto dele. Cresci numa cidade pequena, onde o vento trazia cheiro de sal e as gaivotas gritavam de manhã. O meu avô levava-me ao porto antes do sol nascer, e eu ficava a ver os barcos a sair devagar. Ele dizia que o mar guarda histórias que ninguém consegue contar por inteiro. Aprendi a ouvir mais do que a falar, e a reparar nas coisas pequenas: a luz na água, o som das cordas, o silêncio entre duas ondas. Hoje, quando leio em voz alta, tento trazer esse mesmo cuidado para cada palavra. Falo devagar, respiro no lugar certo e deixo o sentido chegar antes da pressa. Esta gravação serve para mostrar como a minha voz soa quando está calma e clara, por isso leio com atenção e sem esforço.",
+    en: "Today I want to talk a little about the sea and the people who live near it. I grew up in a small town where the wind carried the smell of salt and the gulls called in the morning. My grandfather took me to the harbour before sunrise, and I watched the boats leave slowly. He used to say the sea keeps stories that nobody can tell in full. I learned to listen more than I speak, and to notice small things: the light on the water, the sound of the ropes, the silence between two waves. When I read aloud now, I try to bring that same care to every word. I speak slowly, I breathe in the right place, and I let the meaning arrive before the hurry. This recording shows how my voice sounds when it is calm and clear, so I read with attention and without strain.",
+    es: "Hoy quiero hablar un poco del mar y de las personas que viven cerca de él. Crecí en un pueblo pequeño, donde el viento traía olor a sal y las gaviotas gritaban por la mañana. Mi abuelo me llevaba al puerto antes de que saliera el sol, y yo miraba los barcos salir despacio. Decía que el mar guarda historias que nadie puede contar enteras. Aprendí a escuchar más de lo que hablo, y a fijarme en las cosas pequeñas: la luz en el agua, el sonido de las cuerdas, el silencio entre dos olas. Cuando leo en voz alta, intento llevar ese mismo cuidado a cada palabra. Hablo despacio, respiro en el lugar correcto y dejo que el sentido llegue antes que las prisas. Esta grabación muestra cómo suena mi voz cuando está tranquila y clara, así que leo con atención y sin esfuerzo.",
+    fr: "Aujourd'hui, je veux parler un peu de la mer et des gens qui vivent près d'elle. J'ai grandi dans une petite ville où le vent portait l'odeur du sel et où les mouettes criaient le matin. Mon grand-père m'emmenait au port avant le lever du soleil, et je regardais les bateaux partir lentement. Il disait que la mer garde des histoires que personne ne peut raconter en entier. J'ai appris à écouter plus qu'à parler, et à remarquer les petites choses : la lumière sur l'eau, le bruit des cordages, le silence entre deux vagues. Quand je lis à voix haute, j'essaie d'apporter le même soin à chaque mot. Je parle lentement, je respire au bon endroit et je laisse le sens arriver avant la hâte. Cet enregistrement montre comment ma voix sonne quand elle est calme et claire, alors je lis avec attention et sans effort.",
+    de: "Heute möchte ich ein wenig über das Meer und die Menschen sprechen, die in seiner Nähe leben. Ich bin in einer kleinen Stadt aufgewachsen, in der der Wind nach Salz roch und die Möwen am Morgen riefen. Mein Großvater nahm mich vor Sonnenaufgang mit zum Hafen, und ich sah zu, wie die Boote langsam hinausfuhren. Er sagte, das Meer bewahre Geschichten, die niemand ganz erzählen kann. Ich habe gelernt, mehr zuzuhören als zu sprechen, und auf die kleinen Dinge zu achten: das Licht auf dem Wasser, das Geräusch der Taue, die Stille zwischen zwei Wellen. Wenn ich heute laut lese, versuche ich, dieselbe Sorgfalt in jedes Wort zu legen. Ich spreche langsam, atme an der richtigen Stelle und lasse den Sinn vor der Eile ankommen. Diese Aufnahme zeigt, wie meine Stimme klingt, wenn sie ruhig und klar ist, deshalb lese ich aufmerksam und ohne Anstrengung.",
+    it: "Oggi voglio parlare un po' del mare e delle persone che vivono vicino ad esso. Sono cresciuto in una piccola città dove il vento portava odore di sale e i gabbiani gridavano al mattino. Mio nonno mi portava al porto prima del sorgere del sole, e io guardavo le barche uscire lentamente. Diceva che il mare custodisce storie che nessuno riesce a raccontare per intero. Ho imparato ad ascoltare più che a parlare, e a notare le cose piccole: la luce sull'acqua, il suono delle corde, il silenzio tra due onde. Quando leggo ad alta voce, cerco di portare la stessa cura in ogni parola. Parlo lentamente, respiro nel punto giusto e lascio che il senso arrivi prima della fretta. Questa registrazione mostra come suona la mia voce quando è calma e chiara, quindi leggo con attenzione e senza sforzo."
   };
 
   function cloneScript(language) {

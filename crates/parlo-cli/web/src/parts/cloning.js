@@ -81,12 +81,23 @@
         cloneQualityHtml() +
         cloneSamplesHtml() +
         (state.cloneScript
-          ? '<div class="panel" style="gap:var(--s-2);background:var(--surface-2)">' +
-            '<span class="field-label">Read this out loud</span>' +
-            '<p style="margin:0">' + esc(cloneScript(draft.language)) + "</p>" +
-            '<p class="field-hint">Speak clearly and keep the microphone close. Parlo records 20 seconds.</p>' +
-            '<div class="row-gap"><button class="btn btn-primary" data-act="clone-record-start">' + icon("mic", 16) + "Start recording</button>" +
-            '<button class="btn btn-ghost" data-act="clone-record-cancel">Cancel</button></div></div>'
+          ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--s-4);align-items:start">' +
+            '<div class="panel" style="gap:var(--s-3);background:var(--surface-2);min-block-size:420px">' +
+            '<div class="row-gap" style="justify-content:space-between"><span class="panel-title">Read this out loud</span>' +
+            '<label class="field" style="flex:none"><span class="field-label">Language</span>' +
+            '<select class="select" id="clone-script-lang" aria-label="Language of the script">' + languageOptions(draft.language || "pt") + "</select></label></div>" +
+            '<p style="margin:0;line-height:1.7;max-block-size:260px;overflow:auto">' + esc(cloneScript(draft.language)) + "</p>" +
+            '<p class="field-hint">Read the whole text. Speak clearly, keep the microphone close and do not rush.</p>' +
+            '<div class="row-gap" style="margin-top:auto"><button class="btn btn-primary" data-act="clone-record-start">' + icon("mic", 16) + "Start recording (60 s)</button>" +
+            '<button class="btn btn-ghost" data-act="clone-record-cancel">Cancel</button></div></div>' +
+            '<div class="panel" style="gap:var(--s-3);min-block-size:420px">' +
+            '<span class="panel-title">Why a long script</span>' +
+            '<p class="field-hint">A minute of clear speech gives the engine more to learn from. The clone keeps the accent, the rhythm and the small details of the voice.</p>' +
+            '<div class="kv"><span class="kv-key">Minimum</span><span class="kv-value">10 seconds</span></div>' +
+            '<div class="kv"><span class="kv-key">Best</span><span class="kv-value">90 seconds</span></div>' +
+            '<div class="kv"><span class="kv-key">This take</span><span class="kv-value">60 seconds</span></div>' +
+            '<p class="field-hint">Tips: one speaker, a quiet room, no music, and the same distance from the microphone the whole time.</p>' +
+            "</div></div>"
           : '<div class="row-gap"><button class="btn btn-primary" data-act="clone-record-sample">' + icon("mic", 16) + "Record a sample</button>" +
             '<button class="btn" data-act="clone-upload-samples">' + icon("upload", 16) + "Upload audio files</button>" +
             '<button class="btn btn-ghost" data-act="clone-skip-sample">Skip</button></div>') +
@@ -171,6 +182,16 @@
           "</div>"
         : empty("No profile yet", "A profile holds the permission and the sample; the clone is made from it.")) +
       "</section>";
+
+    var scriptLang = document.getElementById("clone-script-lang");
+    if (scriptLang) {
+      scriptLang.addEventListener("change", function () {
+        state.cloneDraft = state.cloneDraft || {};
+        state.cloneDraft.language = scriptLang.value;
+        saveCloneDraft(state.cloneDraft);
+        pageVoiceCloning();
+      });
+    }
   }
 
   async function cloneStepNext() {
