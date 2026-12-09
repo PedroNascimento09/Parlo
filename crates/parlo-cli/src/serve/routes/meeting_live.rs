@@ -5,11 +5,12 @@ use super::super::{json_string, meeting_json, rooms, Flow, Session};
 use crate::serve::http::Stream;
 use parlo_core::wav::read_pcm16;
 
-const PATHS: [&str; 10] = [
+const PATHS: [&str; 11] = [
     "/meeting/window",
     "/meeting/title",
     "/meeting/summary",
     "/meetings/clear",
+    "/meeting/finish",
     "/meeting/import",
     "/meeting/name",
     "/meeting/delete",
@@ -191,6 +192,40 @@ fn handle(
             Err(error) => respond_json(stream, "500 Internal Server Error", &error_json(&error))
                 .map(|()| Flow::Serve),
         };
+    }
+
+    if method == "POST" && path == "/meeting/finish" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let request: serde_json::Value =
+            serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
+        let id = request
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        let meeting = match crate::meeting::load(&id) {
+            Ok(meeting) => meeting,
+            Err(error) => {
+                return respond_json(stream, "404 Not Found", &error_json(&error))
+                    .map(|()| Flow::Serve);
+            }
+        };
+        if meeting.segments.is_empty() {
+            return match crate::meeting::delete(&id) {
+                Ok(()) => respond_json(stream, "200 OK", "{\"kept\":false}").map(|()| Flow::Serve),
+                Err(error) => {
+                    respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                        .map(|()| Flow::Serve)
+                }
+            };
+        }
+        let answer =
+            serde_json::json!({ "kept": true, "id": meeting.id, "lines": meeting.segments.len() });
+        return respond_json(stream, "200 OK", &answer.to_string()).map(|()| Flow::Serve);
     }
 
     if method == "POST"

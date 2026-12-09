@@ -267,9 +267,11 @@
       }
     }
 
-    function padFinish() {
+    async function padFinish() {
       if (!mark.id) return;
       var id = mark.id;
+      var verdict = await api("/meeting/finish", { method: "POST", body: JSON.stringify({ id: id }) }).catch(function () { return { kept: true }; });
+      if (verdict && verdict.kept === false) return padIdle("Nothing was heard, so this meeting was not saved.");
       var core = window.__TAURI__ && window.__TAURI__.core;
       if (core && core.invoke) {
         core.invoke("read_meeting", { id: id }).catch(function () {

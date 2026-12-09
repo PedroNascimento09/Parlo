@@ -16,6 +16,7 @@
     var meetings = await api("/meetings").catch(function () {
       return [];
     });
+    var stored = meetings.length;
     meetings = meetings.filter(function (meeting) {
       return (meeting.segments || []).length > 0;
     });
@@ -45,7 +46,7 @@
         "Meetings",
         "The pad listens from the side bar while you talk. Stop it and the transcript opens here.",
         '<button class="btn btn-sm btn-primary" data-act="meeting-pad-open">' + icon("mic", 15) + " Open meeting pad</button>" +
-          (meetings.length ? '<button class="btn btn-sm btn-ghost btn-danger" data-act="meetings-clear">Clear all</button>' : "")
+          (stored ? '<button class="btn btn-sm btn-ghost btn-danger" data-act="meetings-clear">Clear all</button>' : "")
       ) +
       '<section class="meeting-intro"><span class="meeting-intro-mark">' + icon("waves", 20) + "</span>" +
       '<div><strong>Start from the side bar, or open the pad in its own window.</strong>' +
@@ -172,10 +173,10 @@
       header(
         meeting.title || "Meeting",
         esc(fmtWhen(Math.round((meeting.started_at || 0) / 1000))) + (seconds ? " · " + esc(fmtDuration(seconds)) : ""),
-        '<span class="counter">' + segments.length + " lines</span>"
+        '<span class="counter">' + segments.length + (segments.length === 1 ? " line" : " lines") + "</span>"
       ) +
       '<div class="meeting-detail-grid"><section class="meeting-chat-panel">' +
-      '<div class="meeting-chat-head"><div><strong>Conversation</strong><span>' + people + (people === 1 ? " speaker" : " speakers") + " · " + segments.length + " lines</span></div>" +
+      '<div class="meeting-chat-head"><div><strong>Conversation</strong><span>' + people + (people === 1 ? " speaker" : " speakers") + " · " + segments.length + (segments.length === 1 ? " line" : " lines") + "</span></div>" +
       '<button class="btn btn-sm" data-act="meeting-download" data-id="' + esc(id) + '">' + icon("download", 14) + " Export notes</button></div>" +
       (segments.length
         ? '<div class="meeting-chat" id="meeting-chat">' + segments.map(function (segment) { return chatBubble(segment, sides[meetingSpeaker(segment)] || "left"); }).join("") + "</div>"

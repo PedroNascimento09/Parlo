@@ -15,6 +15,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- A meeting that heard nothing is no longer saved: stopping the pad says so
+  instead of leaving a file the list hides and nothing can delete.
+
+- Clear all appears whenever the meetings folder holds anything, so meetings
+  left by an accidental start can be removed.
+
 - The Audiobooks shelf no longer fails once it holds a book: the four counts
   above the list are drawn again.
 
