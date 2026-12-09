@@ -400,4 +400,21 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         source: Source::Voice("gpt-sovits/config.json"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-dots-clone",
+        name: "dots.tts, clones a reference",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages: &[
+            "zh", "en", "yue", "ja", "ko", "ar", "es", "tr", "id", "pt", "fr", "it", "nl", "vi",
+            "de", "ru", "uk", "th", "pl", "ro", "el", "cs", "fi", "hi",
+        ],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak", "clone"],
+        source: Source::Voice("dots/config.json"),
+        default: false,
+    },
 ];

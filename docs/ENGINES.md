@@ -173,6 +173,7 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `supertonic` | OpenRAIL-M weights, MIT runtime | [`engines/tts-supertonic`](../engines/tts-supertonic) |
 | `kitten` | Apache-2.0 weights and runtime | [`engines/tts-kitten`](../engines/tts-kitten) |
 | `gpt-sovits` | MIT weights and runtime | [`engines/tts-gpt-sovits`](../engines/tts-gpt-sovits) |
+| `dots` | Apache-2.0 weights and runtime | [`engines/tts-dots`](../engines/tts-dots) |
 | `voxcpm` | Apache-2.0 weights and runtime | [`engines/tts-voxcpm`](../engines/tts-voxcpm) |
 | `cosyvoice` | Apache-2.0 weights and runtime | [`engines/tts-cosyvoice`](../engines/tts-cosyvoice) |
 | `native` | AGPL-3.0-only, Parlo's own code, no model weights | [`engines/tts-native`](../engines/tts-native) |

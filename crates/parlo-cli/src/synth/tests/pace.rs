@@ -73,6 +73,7 @@ fn every_engine_says_where_its_pace_comes_from() {
             "sherpa",
             "kokoro",
             "moss",
+            "dots",
             "cosyvoice",
             "native",
             "espeak-ng",

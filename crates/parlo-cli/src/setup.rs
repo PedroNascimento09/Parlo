@@ -278,6 +278,7 @@ mod tests {
             ids,
             [
                 "chatterbox",
+                "dots",
                 "fish",
                 "gpt-sovits",
                 "moss",

@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "dots-voice",
+  "name": "dots.tts, clones a reference",
+  "version": "1.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "rednote-hilab/dots.tts-soar",
+  "url": "https://huggingface.co/rednote-hilab/dots.tts-soar/resolve/main/config.json",
+  "files": [
+    {
+      "name": "dots/config.json",
+      "bytes": 0
+    }
+  ]
+}
