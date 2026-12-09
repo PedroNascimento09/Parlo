@@ -301,7 +301,8 @@
 
   async function loadModel(unit, previous) {
     try {
-      await api("/models/load/" + encodeURIComponent(unit.id), { method: "POST", body: "{}" });
+      var path = unit.kind === "translation" ? "/models/use/" : "/models/load/";
+      await api(path + encodeURIComponent(unit.id), { method: "POST", body: "{}" });
       toast("Now using " + modelName(unit) + ".");
       pageModelsV2(currentRoute());
     } catch (error) {

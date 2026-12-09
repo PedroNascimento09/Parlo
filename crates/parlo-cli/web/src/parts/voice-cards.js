@@ -55,7 +55,6 @@
       esc(voice.name) +
       '">' +
       '<div class="voice-card-top">' +
-      '<span class="voice-flag" aria-hidden="true">' + voiceFlag(voice) + '</span>' +
       voiceOrb(voice.id, 46, voice.name) +
       '<div class="voice-copy"><p class="voice-name">' +
       esc(voice.name) +
@@ -91,6 +90,7 @@
       (selected
         ? '<span class="voice-inuse">' + icon("check", 12) + " In use</span>"
         : '<button class="btn btn-sm" data-act="voice-use" data-voice="' + id + '">Use</button>') +
+      '<span class="voice-flag" aria-hidden="true" style="margin-left:6px;font-size:1.1rem">' + voiceFlag(voice) + '</span>' +
       "</div></article>"
     );
   }
