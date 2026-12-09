@@ -14,6 +14,8 @@ mod hooks;
 pub(crate) use hooks::*;
 mod rewrite;
 pub(crate) use rewrite::*;
+mod commands;
+pub(crate) use commands::*;
 
 #[cfg(test)]
 mod tests {

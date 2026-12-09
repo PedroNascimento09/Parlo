@@ -4,6 +4,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+- Dictation understands four spoken commands: new line, new paragraph,
+  scratch that and make it a list. The command words leave the text.
+
 - The Island shows the words as you speak them, in a wider pill, so you can
   see the sentence before you let go.
 
