@@ -296,7 +296,7 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         ],
         devices: CPU,
         bytes: 0,
-        capabilities: &["clone"],
+        capabilities: &["clone", "design"],
         source: Source::Voice("omnivoice/config.json"),
         default: false,
     },

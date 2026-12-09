@@ -9,12 +9,31 @@ import threading
 
 PROTOCOL = 1
 MAX_TEXT = 400
+MAX_DESIGN = 600
 MAX_SPEED = 2.0
 MIN_SPEED = 0.5
 BUSY_WAIT = 2.0
 SAMPLE_RATE = 24000
 FOLDER = "omnivoice"
 
+DESIGN_TAGS = {
+    "gender": ["male", "female"],
+    "age": ["child", "teenager", "young adult", "middle-aged", "elderly"],
+    "pitch": ["very low pitch", "low pitch", "moderate pitch", "high pitch", "very high pitch"],
+    "style": ["whisper"],
+    "accent": [
+        "american accent",
+        "british accent",
+        "australian accent",
+        "chinese accent",
+        "canadian accent",
+        "indian accent",
+        "korean accent",
+        "portuguese accent",
+        "russian accent",
+        "japanese accent",
+    ],
+}
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -56,6 +75,35 @@ def device() -> tuple:
     return ("cpu", torch.float32)
 
 
+def design_of(raw: str) -> str:
+    """The tag string the model reads, or a refusal naming the tags it knows."""
+    if len(raw) > MAX_DESIGN:
+        raise EngineError("design_too_long", f"the description is longer than {MAX_DESIGN} characters")
+    chosen = {}
+    for item in raw.split(","):
+        tag = item.strip().lower()
+        if not tag:
+            continue
+        for category, tags in DESIGN_TAGS.items():
+            if tag in tags:
+                if category in chosen:
+                    raise EngineError(
+                        "design_conflict",
+                        f'"{chosen[category]}" and "{tag}" are both a {category}, and a voice has one',
+                    )
+                chosen[category] = tag
+                break
+        else:
+            allowed = ", ".join(tag for tags in DESIGN_TAGS.values() for tag in tags)
+            raise EngineError(
+                "unknown_design_tag",
+                f'"{tag}" is not a tag this model knows; it reads {allowed}',
+            )
+    if not chosen:
+        raise EngineError("bad_design", "the description carries no tag this model knows")
+    return ", ".join(chosen[category] for category in DESIGN_TAGS if category in chosen)
+
+
 class Engine:
     def __init__(self) -> None:
         self.directory = os.environ.get("PARLO_TTS_MODELS_DIR") or ""
@@ -82,7 +130,7 @@ class Engine:
         ]
 
     def capabilities(self) -> list:
-        return ["speak", "clone"]
+        return ["speak", "clone", "design"]
 
     def load(self):
         if self.model is None:
@@ -91,6 +139,10 @@ class Engine:
                     from omnivoice import OmniVoice
                 except Exception as error:
                     raise EngineError("omnivoice_missing", f"omnivoice is not installed: {error}")
+                if not self.folder or not os.path.isdir(self.folder):
+                    raise EngineError(
+                        "voice_unreadable", f"the OmniVoice folder {self.folder} is not installed"
+                    )
                 where, dtype = device()
                 try:
                     self.model = OmniVoice.from_pretrained(
@@ -100,18 +152,20 @@ class Engine:
                     raise EngineError("voice_unreadable", f"cannot load OmniVoice: {error}")
         return self.model
 
-    def speak(self, text: str, voice: str):
-        held = self.voices.get(voice)
-        if held is None:
-            known = ", ".join(sorted(self.voices)) or "none"
-            raise EngineError(
-                "unknown_voice",
-                f"the engine has no voice named {voice}; installed voices: {known}",
-            )
+    def speak(self, text: str, voice: str, design: str = ""):
         model = self.load()
-        reference = held[1]
         with contextlib.redirect_stdout(sys.stderr):
-            result = model.generate(text=text, ref_audio=reference)
+            if design:
+                result = model.generate(text=text, instruct=design_of(design))
+            else:
+                held = self.voices.get(voice)
+                if held is None:
+                    known = ", ".join(sorted(self.voices)) or "none"
+                    raise EngineError(
+                        "unknown_voice",
+                        f"the engine has no voice named {voice}; installed voices: {known}",
+                    )
+                result = model.generate(text=text, ref_audio=held[1])
         if isinstance(result, tuple) and len(result) == 2:
             wav, rate = result
         else:
@@ -125,15 +179,18 @@ class Engine:
         return pcm16, int(rate or SAMPLE_RATE)
 
 
-def speak_job(engine: Engine, request_id: int, text: str, voice: str, done: threading.Event) -> None:
+def speak_job(
+    engine: Engine, request_id: int, text: str, voice: str, design: str, done: threading.Event
+) -> None:
     try:
         with engine.synthesize_lock:
-            pcm16, rate = engine.speak(text, voice)
+            pcm16, rate = engine.speak(text, voice, design)
         reply(
             {
                 "op": "speak",
                 "id": request_id,
                 "voice": voice,
+                "designed": bool(design),
                 "pcm16": base64.b64encode(pcm16).decode("ascii"),
                 "sample_rate": rate,
             }
@@ -180,7 +237,7 @@ def main() -> int:
     elif not os.path.isdir(engine.folder):
         detail = f"the OmniVoice folder {engine.folder} is not installed"
     elif not engine.voices:
-        detail = "OmniVoice clones a reference recording, and no profile is installed"
+        detail = "OmniVoice clones a reference recording or designs a voice from tags, and no profile is installed"
     reply(
         {
             "op": "hello",
@@ -226,9 +283,20 @@ def main() -> int:
                 raise EngineError("bad_text", "text must be a non empty string")
             if len(text) > MAX_TEXT:
                 raise EngineError("text_too_long", f"text is longer than {MAX_TEXT} characters")
+            design = request.get("design")
+            if design is None:
+                design = ""
+            if not isinstance(design, str):
+                raise EngineError("bad_design", "design must be a string of tags")
+            design = design_of(design) if design.strip() else ""
             voice = request.get("voice")
-            if not isinstance(voice, str) or not voice:
-                raise EngineError("bad_voice", "voice must be a non empty string")
+            if not design:
+                if not isinstance(voice, str) or not voice:
+                    raise EngineError(
+                        "bad_voice", "a clone needs a voice and a design needs tags"
+                    )
+            elif not isinstance(voice, str):
+                voice = ""
             speed = speed_of(request)
             if not done.is_set():
                 done.wait(timeout=BUSY_WAIT)
@@ -238,7 +306,7 @@ def main() -> int:
             done = threading.Event()
             worker = threading.Thread(
                 target=speak_job,
-                args=(engine, request["id"], text, voice, done),
+                args=(engine, request["id"], text, voice, design, done),
                 daemon=True,
             )
             worker.start()

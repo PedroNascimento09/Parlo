@@ -72,5 +72,5 @@ pub(crate) fn render_with(
 }
 
 pub(crate) fn no_design_engine() -> String {
-    "voice design needs an engine this build can run: voxcpm (VoxCPM2) and cosyvoice (CosyVoice-2 Instruct) are Apache-2.0, and PARLO_TTS_DESIGN=1 turns them on; without one a preset is only words".to_string()
+    "voice design needs an engine this build can run: voxcpm (VoxCPM2) and cosyvoice (CosyVoice-2 Instruct) are Apache-2.0 and PARLO_TTS_DESIGN=1 turns them on, and omnivoice designs a voice from tags once PARLO_TTS_OMNIVOICE=1 is set and its terms are accepted; without one a preset is only words".to_string()
 }

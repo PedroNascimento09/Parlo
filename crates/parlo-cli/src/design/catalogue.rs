@@ -40,7 +40,7 @@ pub fn note_with(preset: &Preset, engine: Option<&registry::SynthSpec>) -> Strin
             }
         ),
         None => format!(
-            "No engine here designs a voice until PARLO_TTS_DESIGN=1 turns on voxcpm (VoxCPM2) and cosyvoice (CosyVoice-2 Instruct), both Apache-2.0; until then the preset reads with {} {} at {:.2} speed",
+            "No engine here designs a voice until PARLO_TTS_DESIGN=1 turns on voxcpm (VoxCPM2) and cosyvoice (CosyVoice-2 Instruct), both Apache-2.0, or PARLO_TTS_OMNIVOICE=1 turns on omnivoice; until then the preset reads with {} {} at {:.2} speed",
             preset.engine, preset.voice, preset.speed
         ),
     };

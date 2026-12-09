@@ -341,20 +341,27 @@ fn two_engines_build_a_voice_from_words_under_a_permissive_licence() {
         .filter(|engine| engine.design)
         .map(|engine| engine.id)
         .collect();
-    assert_eq!(designing, vec!["voxcpm", "cosyvoice"]);
-    for engine in SYNTHESIS.iter().filter(|engine| engine.design) {
+    assert_eq!(designing, vec!["voxcpm", "cosyvoice", "omnivoice"]);
+    for engine in SYNTHESIS
+        .iter()
+        .filter(|engine| engine.design && engine.commercial)
+    {
         assert!(
             engine.voices.is_empty(),
             "{} designs its voice, so it declares none",
             engine.id
         );
         assert!(
-            engine.commercial,
-            "{} may not be offered if its words cannot be sold",
+            engine.design && !engine.default,
+            "{} designs and is never the default reader",
             engine.id
         );
-        assert!(!engine.default, "{} is never the default reader", engine.id);
     }
+    let omnivoice = engine("omnivoice").expect("omnivoice is in the registry");
+    assert!(
+        omnivoice.design && !omnivoice.commercial,
+        "omnivoice designs a voice from tags and its weights are non commercial"
+    );
     assert!(SYNTHESIS
         .iter()
         .filter(|engine| !engine.design)

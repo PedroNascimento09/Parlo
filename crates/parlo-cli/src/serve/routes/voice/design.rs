@@ -151,7 +151,7 @@ pub(crate) fn post_voice_design(
         }
         let Some(spec) = crate::voice::design_engine() else {
             let body = serde_json::json!({
-                "error": "voice design needs an engine this build can run: voxcpm (VoxCPM2) and cosyvoice (CosyVoice-2 Instruct) are Apache-2.0, and PARLO_TTS_DESIGN=1 turns them on",
+                "error": "voice design needs an engine this build can run: voxcpm (VoxCPM2) and cosyvoice (CosyVoice-2 Instruct) are Apache-2.0 and PARLO_TTS_DESIGN=1 turns them on, and omnivoice designs a voice from tags once PARLO_TTS_OMNIVOICE=1 is set and its terms are accepted",
                 "code": "no_design_engine",
                 "hint": "The installed voice still reads your text, with the button beside this one.",
                 "fallback": design_fallback(&language),

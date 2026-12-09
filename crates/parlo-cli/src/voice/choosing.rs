@@ -64,12 +64,24 @@ pub fn resolve_in<'a>(
     })
 }
 
-/// The first engine in this build that builds a voice from words, and that the
-/// environment has switched on. Two are shipped, both Apache-2.0.
+/// The engine that builds a voice from words and can run here: one whose
+/// weights are on disk first, then the first switched on engine, so a build
+/// with two of them installed never sends the words to the one that cannot read.
 pub fn design_engine() -> Option<&'static crate::registry::SynthSpec> {
-    crate::registry::SYNTHESIS
+    let mut switched_on = crate::registry::SYNTHESIS
         .iter()
-        .find(|engine| engine.design && crate::registry::enabled(engine))
+        .filter(|engine| engine.design && crate::registry::enabled(engine));
+    let first = switched_on.clone().next();
+    switched_on
+        .find(|engine| {
+            engine
+                .voices
+                .iter()
+                .copied()
+                .filter_map(crate::registry::model)
+                .any(|model| model_path(model).is_file())
+        })
+        .or(first)
 }
 
 pub(crate) const PREFERENCE: &[&str] = &["kokoro", "pocket", "sherpa", "piper"];

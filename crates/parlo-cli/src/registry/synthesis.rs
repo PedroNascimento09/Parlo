@@ -538,7 +538,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
         voices: &["voice-omnivoice"],
         window: RefWindow::Best,
         emotion: false,
-        design: false,
+        design: true,
         speed: Speed::Stretched,
         tune: None,
         default: false,
