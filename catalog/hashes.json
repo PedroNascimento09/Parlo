@@ -519,6 +519,27 @@
         "manifest": "sherpa-stream-en"
       }
     ],
+    "stream/paraformer/decoder.int8.onnx": [
+      {
+        "sha256": "f3cca9f77bb9d93c8fcbfb63ae617b6b1ee96818df3aa3b151c40658fe38594f",
+        "bytes": 71664561,
+        "manifest": "sherpa-stream-paraformer"
+      }
+    ],
+    "stream/paraformer/encoder.int8.onnx": [
+      {
+        "sha256": "81a70226a8934e6ed92aa1d4fc486b428b5398e2f2619ed4897b7294cab90e9a",
+        "bytes": 165462184,
+        "manifest": "sherpa-stream-paraformer"
+      }
+    ],
+    "stream/paraformer/tokens.txt": [
+      {
+        "sha256": "59aba8873a2ed1e122c25fee421e25f283b63290efbde85c1f01a853d83cb6e6",
+        "bytes": 75756,
+        "manifest": "sherpa-stream-paraformer"
+      }
+    ],
     "stream/zh-en/decoder.int8.onnx": [
       {
         "sha256": "1a70c593d71e53f023f5f55b0b4cfff5055abb786ee3992e5f63dc2e273cc4fa",

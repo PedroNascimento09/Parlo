@@ -382,6 +382,30 @@ STREAM_FILES = {
             ),
         ),
     ),
+    "stream-paraformer": (
+        "paraformer",
+        "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-paraformer-bilingual-zh-en/resolve/main",
+        (
+            (
+                "encoder.int8.onnx",
+                "encoder.int8.onnx",
+                "81a70226a8934e6ed92aa1d4fc486b428b5398e2f2619ed4897b7294cab90e9a",
+                165462184,
+            ),
+            (
+                "decoder.int8.onnx",
+                "decoder.int8.onnx",
+                "f3cca9f77bb9d93c8fcbfb63ae617b6b1ee96818df3aa3b151c40658fe38594f",
+                71664561,
+            ),
+            (
+                "tokens.txt",
+                "tokens.txt",
+                "59aba8873a2ed1e122c25fee421e25f283b63290efbde85c1f01a853d83cb6e6",
+                75756,
+            ),
+        ),
+    ),
     "stream-zh": (
         "zh",
         f"{STREAM_BASE}-zh-14M-2023-02-23/resolve/main",

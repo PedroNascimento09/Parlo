@@ -802,6 +802,7 @@ from the original source and each one keeps its own licence.
 | whisper-large-v3-turbo-weights | asr | MIT | verified | https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo |
 | whisper-distil-large-v3-weights | asr | MIT | verified | https://huggingface.co/Systran/faster-distil-whisper-large-v3 |
 | sherpa-stream-en | asr | Apache-2.0 | documented | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26 |
+| sherpa-stream-paraformer | asr | Apache-2.0 | documented | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-paraformer-bilingual-zh-en |
 | sherpa-stream-zh | asr | Apache-2.0 | documented | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23 |
 | sherpa-stream-zh-en | asr | Apache-2.0 | documented | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20 |
 | voice-espeak-ng-pt | voice | GPL-3.0-or-later | built in | built into this build, no download |

@@ -17,7 +17,7 @@ pub fn apply_huggingface(command: &mut std::process::Command) {
 #[cfg(test)]
 pub use parlo_core::settings::Config;
 
-pub const RECOGNISERS: [&str; 21] = [
+pub const RECOGNISERS: [&str; 22] = [
     "parakeet",
     "parakeet-v2",
     "moonshine-base",
@@ -36,6 +36,7 @@ pub const RECOGNISERS: [&str; 21] = [
     "whisper-large-v3-turbo",
     "whisper-distil-large-v3",
     "sherpa-stream-en",
+    "sherpa-stream-paraformer",
     "sherpa-stream-zh",
     "sherpa-stream-zh-en",
     "remote",
@@ -55,7 +56,10 @@ pub fn recogniser(id: &str) -> (&'static str, Option<&'static str>) {
         "whisperx" => ("whisperx", Some("base")),
         "whispercpp" => ("whispercpp", None),
         "remote" => ("remote", None),
-        "sherpa-stream-en" | "sherpa-stream-zh" | "sherpa-stream-zh-en" => ("stream", None),
+        "sherpa-stream-en"
+        | "sherpa-stream-paraformer"
+        | "sherpa-stream-zh"
+        | "sherpa-stream-zh-en" => ("stream", None),
         "whisper-tiny" => ("whisper", Some("tiny")),
         "whisper-small" => ("whisper", Some("small")),
         "whisper-medium" => ("whisper", Some("medium")),
@@ -103,6 +107,7 @@ pub fn remote_variables(config: &parlo_core::settings::Config) -> Vec<(&'static 
 pub fn stream_model(id: &str) -> Option<&'static str> {
     match id {
         "sherpa-stream-en" => Some("en"),
+        "sherpa-stream-paraformer" => Some("paraformer"),
         "sherpa-stream-zh" => Some("zh"),
         "sherpa-stream-zh-en" => Some("zh-en"),
         _ => None,
@@ -235,6 +240,7 @@ mod tests {
         assert_eq!(stream_model("sherpa-stream-en"), Some("en"));
         assert_eq!(stream_model("sherpa-stream-zh-en"), Some("zh-en"));
         assert_eq!(stream_model("sherpa-stream-zh"), Some("zh"));
+        assert_eq!(stream_model("sherpa-stream-paraformer"), Some("paraformer"));
         assert_eq!(stream_model("parakeet"), None);
     }
 

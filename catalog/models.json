@@ -4376,6 +4376,24 @@
       "unit": "sherpa-stream-en"
     },
     {
+      "id": "sherpa-stream-paraformer",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Streaming Paraformer Chinese and English",
+      "purpose": "Speech to text as it arrives",
+      "version": "bilingual-zh-en",
+      "license": "Apache-2.0",
+      "status": "documented",
+      "source": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-paraformer-bilingual-zh-en",
+      "attribution": "Streaming paraformer, Apache-2.0, exported by k2-fsa/sherpa-onnx",
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "size_mb": 237,
+      "unit": "sherpa-stream-paraformer"
+    },
+    {
       "id": "sherpa-stream-zh",
       "kind": "asr",
       "category": "dictation",

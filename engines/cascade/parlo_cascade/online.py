@@ -45,16 +45,27 @@ class OnlineTranscriber:
         if not tokens.is_file():
             raise StreamingUnavailable(f"{tokens} is missing; install the streaming recogniser")
         self.folder = folder
-        self.recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
-            tokens=str(tokens),
-            encoder=str(_pick(folder, "encoder")),
-            decoder=str(_pick(folder, "decoder")),
-            joiner=str(_pick(folder, "joiner")),
-            num_threads=threads,
-            sample_rate=self.sample_rate,
-            feature_dim=80,
-            decoding_method="greedy_search",
-        )
+        if "paraformer" in folder.name:
+            self.recognizer = sherpa_onnx.OnlineRecognizer.from_paraformer(
+                tokens=str(tokens),
+                encoder=str(_pick(folder, "encoder")),
+                decoder=str(_pick(folder, "decoder")),
+                num_threads=threads,
+                sample_rate=self.sample_rate,
+                feature_dim=80,
+                decoding_method="greedy_search",
+            )
+        else:
+            self.recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
+                tokens=str(tokens),
+                encoder=str(_pick(folder, "encoder")),
+                decoder=str(_pick(folder, "decoder")),
+                joiner=str(_pick(folder, "joiner")),
+                num_threads=threads,
+                sample_rate=self.sample_rate,
+                feature_dim=80,
+                decoding_method="greedy_search",
+            )
         self.stream = self.recognizer.create_stream()
 
     def accept(self, samples) -> str:
