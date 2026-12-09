@@ -26,44 +26,6 @@
     return names[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Local");
   }
   var BASIC_ENGINES = ["espeak", "espeak-ng", "flite", "festival", "pico2wave", "mbrola"];
-  var DESIGN_PREVIEW = "The valley had been quiet for a hundred years, and tonight, for the first time, something stirred beneath the old stone bridge.";
-  var DESIGN_SHOWN = 60;
-  function designRow(voice) {
-    return rowHtml(
-      esc(voice.name),
-      esc((voice.tags || "") + " · " + voiceEngineLabel(voice.engine)),
-      "",
-      '<button class="btn btn-sm" data-act="design-hear" data-tags="' +
-        esc(voice.tags || "") +
-        '" data-name="' +
-        esc(voice.name) +
-        '">' +
-        icon("play", 13) +
-        " Hear</button>"
-    );
-  }
-  async function hearDesign(node) {
-    if (node.dataset.busy === "1") return;
-    node.dataset.busy = "1";
-    node.disabled = true;
-    try {
-      var answer = await api("/voice/design", {
-        method: "POST",
-        body: JSON.stringify({
-          text: DESIGN_PREVIEW,
-          instruction: node.dataset.tags || "",
-          language: (state.settings && state.settings.to) || "en",
-        }),
-      });
-      var blob = await (await fetch(base64Audio(answer.audio, answer.rate))).blob();
-      await playBlob(blob, { button: node });
-    } catch (error) {
-      toast(error.message, "warn");
-    } finally {
-      delete node.dataset.busy;
-      node.disabled = false;
-    }
-  }
   function pickedFilter(picked, key, value, label) {
     return (
       '<label class="field"><span class="field-label">' +
@@ -245,9 +207,35 @@
       if (aBest !== bBest) return aBest - bBest;
       return a.name.localeCompare(b.name);
     });
-    var designs = ((state.catalogue && state.catalogue.designs) || []).filter(function (voice) {
+    var allDesigns = (state.catalogue && state.catalogue.designs) || [];
+    var designChoices = { genders: [], ages: [], pitches: [], accents: [], dialects: [] };
+    allDesigns.forEach(function (voice) {
+      if (voice.gender && designChoices.genders.indexOf(voice.gender) === -1) designChoices.genders.push(voice.gender);
+      if (voice.age && designChoices.ages.indexOf(voice.age) === -1) designChoices.ages.push(voice.age);
+      if (voice.pitch && designChoices.pitches.indexOf(voice.pitch) === -1) designChoices.pitches.push(voice.pitch);
+      if (voice.accent && designChoices.accents.indexOf(voice.accent) === -1) designChoices.accents.push(voice.accent);
+      if (voice.dialect && designChoices.dialects.indexOf(voice.dialect) === -1) designChoices.dialects.push(voice.dialect);
+    });
+    Object.keys(designChoices).forEach(function (key) {
+      designChoices[key].sort();
+    });
+    var designed = {
+      gender: state.designGender || "",
+      age: state.designAge || "",
+      pitch: state.designPitch || "",
+      accent: state.designAccent || "",
+      dialect: state.designDialect || "",
+      whisper: Boolean(state.designWhisper),
+    };
+    var designs = allDesigns.filter(function (voice) {
+      if (designed.gender && voice.gender !== designed.gender) return false;
+      if (designed.age && voice.age !== designed.age) return false;
+      if (designed.pitch && voice.pitch !== designed.pitch) return false;
+      if (designed.accent && voice.accent !== designed.accent) return false;
+      if (designed.dialect && voice.dialect !== designed.dialect) return false;
+      if (designed.whisper && !voice.whisper) return false;
       if (!query) return true;
-      return (voice.name + " " + voice.tags + " " + (voice.accent || "") + " " + (voice.age || "") + " " + (voice.pitch || ""))
+      return (voice.name + " " + voice.tags)
         .toLowerCase()
         .indexOf(query) !== -1;
     });
@@ -287,28 +275,18 @@
       '</button><a class="btn btn-sm" href="#/clone">' +
       icon("plus", 14) +
       "Clone a voice</a></div></div>" +
+      designGallery(designs, allDesigns.length, designed, designChoices) +
+      '<section class="section"><div class="section-head"><h2>Engine voices</h2><span class="counter">' +
+      filteredVoices.length +
+      '</span></div><p class="field-hint">The voices that came with the installed engines. They read now; the designed voices above are the ones to pick.</p>' +
       voiceFilterBar(
         { lang: lang, engine: engine, accent: accent, gender: gender },
         { spoken: spoken, engines: engineIds, accents: accents, genders: genders, basic: basic.length }
       ) +
-      '<section class="section" style="margin-top:var(--s-4)"><div class="section-head"><h2>Installed</h2><span class="counter">' +
-      filteredVoices.length +
-      "</span></div>" +
       (filteredVoices.length
         ? voiceGroups(filteredVoices, current, bestIds)
         : empty("No installed voice matches", "Pick a mode and Parlo adds the voices.", '<button class="btn" data-act="mode-picker">Choose a mode</button>')) +
       "</section>" +
-      (designs.length
-        ? '<section class="section"><div class="section-head"><h2>Designed voices</h2><span class="counter">' +
-          designs.length +
-          '</span></div><p class="field-hint">Each row is a description the installed engine turns into a voice. It reads whatever text you give it, in any language the model knows.</p><div class="rows">' +
-          designs.slice(0, DESIGN_SHOWN).map(designRow).join("") +
-          "</div>" +
-          (designs.length > DESIGN_SHOWN
-            ? '<p class="field-hint">Showing ' + DESIGN_SHOWN + " of " + designs.length + ". Search above to reach the rest.</p>"
-            : "") +
-          "</section>"
-        : "") +
       (profiles.length
         ? '<section class="section"><div class="section-head"><h2>Your voices</h2><span class="counter">' +
           profiles.length +
@@ -344,6 +322,14 @@
         });
       });
     }
+
+    Array.prototype.forEach.call(page.querySelectorAll("[data-design]"), function (select) {
+      select.addEventListener("change", function () {
+        var key = select.dataset.design;
+        state["design" + key.charAt(0).toUpperCase() + key.slice(1)] = select.value;
+        pageVoices();
+      });
+    });
 
     var searchInput = document.getElementById("voice-search");
     if (searchInput) {
@@ -390,5 +376,8 @@
       pageVoices();
     } else if (act === "design-hear") {
       hearDesign(node);
+    } else if (act === "design-whisper") {
+      state.designWhisper = !state.designWhisper;
+      pageVoices();
     }
   });

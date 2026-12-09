@@ -27,7 +27,7 @@
         var count = (pack.models || []).length;
         var missing = (pack.missing || []).length;
         var state = pack.complete ? icon("check", 12) + " Installed" : missing + (missing === 1 ? " model missing" : " models missing");
-        return '<button class="mode-option" data-act="mode-choose" data-id="' + esc(pack.id) + '" data-chosen="' + String(chosen === pack.id) + '" aria-pressed="' + String(chosen === pack.id) + '"><span class="mode-option-head"><strong>' + esc(pack.name || pack.id) + '</strong><span class="mode-option-state"' + (pack.complete ? ' data-ready="true"' : "") + ">" + state + '</span></span><span class="mode-option-note">' + esc(pack.purpose || "") + '</span><span class="mode-option-foot">' + count + (count === 1 ? " model" : " models") + (pack.bytes ? " · " + fmtBytes(pack.bytes) : "") + "</span></button>";
+        return '<button class="mode-option" data-act="mode-choose" data-id="' + esc(pack.id) + '" data-chosen="' + String(chosen === pack.id) + '" aria-pressed="' + String(chosen === pack.id) + '"><span class="mode-option-head"><strong>' + esc(pack.name || pack.id) + '</strong><span class="mode-option-state"' + (pack.complete ? ' data-ready="true"' : "") + ">" + state + '</span></span><span class="mode-option-note">' + esc(pack.purpose || "") + (pack.voice ? " Voice: " + esc(pack.voice.name) + (pack.voice.installed ? "" : ", not downloaded") : "") + '</span><span class="mode-option-foot">' + count + (count === 1 ? " model" : " models") + (pack.bytes ? " · " + fmtBytes(pack.bytes) : "") + "</span></button>";
       })
       .join("");
   }
@@ -80,7 +80,16 @@
       esc(name) +
       '</p><p class="mode-sheet-note">' +
       esc(pack.purpose || MODE_NOTE[pack.id] || "") +
-      '</p></div>' +
+      '</p>' +
+      (pack.voice
+        ? '<p class="mode-sheet-note">Voice: ' +
+          esc(pack.voice.name) +
+          " · " +
+          (pack.voice.installed ? "on this computer" : "not downloaded yet") +
+          (pack.voice.commercial ? "" : " · non commercial") +
+          "</p>"
+        : "") +
+      '</div>' +
       '<div class="mode-track"><input class="mode-range" type="range" min="0" max="' +
       (packs.length - 1) +
       '" step="1" value="' +

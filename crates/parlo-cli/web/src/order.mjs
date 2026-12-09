@@ -23,6 +23,7 @@ export const jsParts = [
   "read-tags",
   "dialogue",
   "transcribe",
+  "design-gallery",
   "voices",
   "voice-cards",
   "activity",

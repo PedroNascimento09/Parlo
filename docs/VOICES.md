@@ -151,11 +151,16 @@ becomes a profile with its own sample.
 ## Designed voices
 
 A design engine builds a voice from words instead of shipping one. OmniVoice
-reads a short string of tags: gender, age, pitch, whisper and accent. Parlo
-lists the 594 voices those tags describe for English: two genders, five ages,
-five pitches and ten accents, less the pairs no person has, with whisper only
-for adult voices at low or moderate pitch. Language is not a tag: the engine
-reads the text it is given, so one row speaks every language the model knows.
+reads a short string of tags: gender, age, pitch, whisper, accent and Chinese
+dialect. Parlo lists the 1 098 voices those tags describe: two genders, five
+ages, five pitches, ten English accents and twelve Chinese dialects, less the
+pairs no person has, with whisper only for adult voices at low or moderate
+pitch. Language is not a tag: the engine reads the text it is given, so one row
+speaks every language the model knows.
+
+The Levels page recommends this voice for Balanced, Rich, Complete, Reading out
+loud and Dubbing. Light keeps the small reader it always had, because a 3.1 GB
+model is not light.
 
 Measured on this machine on 9 December 2026, Windows, CPU only, OmniVoice
 CC-BY-NC-4.0 weights of 3.1 GB, on the sentence "The valley had been quiet for
