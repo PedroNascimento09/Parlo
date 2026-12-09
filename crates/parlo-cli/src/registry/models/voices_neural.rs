@@ -285,7 +285,7 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
     qwen_voice("voice-qwen3-uncle-fu", "Qwen3-TTS Uncle Fu", "Uncle_fu"),
     ModelSpec {
         id: "voice-omnivoice",
-        name: "OmniVoice, 26 languages",
+        name: "OmniVoice, 600+ languages",
         kind: "voice",
         feature: "Voice cloning",
         unit: Some("voice"),

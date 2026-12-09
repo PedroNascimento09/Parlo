@@ -28,7 +28,7 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "qualidade",
         name: "Rich",
-        purpose: "One voice for 26 languages and one translator for every pair.",
+        purpose: "One voice for 600+ languages and one translator for every pair.",
         models: &["voice-omnivoice", "parakeet", "mt-m2m100-418m"],
         voice: Some("omnivoice"),
     },
