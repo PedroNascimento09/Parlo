@@ -270,6 +270,8 @@ OMNIVOICE_REPO = "k2-fsa/OmniVoice"
 OMNIVOICE_TERMS = "https://huggingface.co/k2-fsa/OmniVoice"
 NLLB_REPO = "facebook/nllb-200-distilled-600M"
 NLLB_TERMS = "https://huggingface.co/facebook/nllb-200-distilled-600M"
+M2M100_REPO = "facebook/m2m100_418M"
+OPUS_MUL_EN_REPO = "Helsinki-NLP/opus-mt-mul-en"
 FISH_REPO = "fishaudio/s2-pro"
 FISH_TERMS = "https://huggingface.co/fishaudio/s2-pro"
 

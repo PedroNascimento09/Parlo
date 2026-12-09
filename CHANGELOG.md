@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Two more translators join the library, so one model answers every pair: M2M100
+  418M, 1.9 GB under MIT, and Opus-MT many to English, 300 MB under CC-BY-4.0,
+  beside NLLB-200. The Complete and Dubbing modes install M2M100, the app sets
+  `PARLO_CASCADE_MT` by itself, and each model has its own terms sheet with the
+  licence and the links.
 - The window shows a brand mark before the engine answers: the bars breathe
   one after another under a moving line, and the same `p` tile is the icon in
   the taskbar and the shortcut.

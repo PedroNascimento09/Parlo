@@ -216,14 +216,13 @@ def is_onnx_folder(folder):
 
 
 def from_environment(source=None, target=None):
-    if os.environ.get("PARLO_CASCADE_MT") == "nllb" and source and target:
-        from . import nllb
+    wanted = (os.environ.get("PARLO_CASCADE_MT") or "").strip()
+    if wanted and source and target:
+        from . import transformers_mt
 
-        folder = nllb.folder_from_environment()
-        if folder is not None and source in nllb.TAGS and target in nllb.TAGS:
-            return nllb.NllbTranslator(
-                folder, source, target, threads=int(os.environ.get("PARLO_CASCADE_THREADS") or 0)
-            )
+        translator = transformers_mt.from_environment(wanted, source, target)
+        if translator is not None:
+            return translator
     folder = os.environ.get("PARLO_CASCADE_MT_DIR")
     if not folder and source and target:
         onnx_pair = find_onnx_pair(source, target)

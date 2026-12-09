@@ -57,8 +57,7 @@ pub const PACKS: &[Pack] = &[
             "parakeet",
             "whisper-large-v3",
             "voice-kokoro-en",
-            "mt-pt-en",
-            "mt-en-pt",
+            "mt-m2m100-418m",
             "speakers",
             "voice-omnivoice",
         ],
@@ -84,8 +83,7 @@ pub const PACKS: &[Pack] = &[
         purpose: "Transcribe, translate and speak over a picture.",
         models: &[
             "whisper",
-            "mt-pt-en",
-            "mt-en-pt",
+            "mt-m2m100-418m",
             "voice-kokoro-en",
             "voice-omnivoice",
         ],
@@ -124,15 +122,26 @@ pub fn find(id: &str) -> Option<&'static Pack> {
     PACKS.iter().find(|pack| pack.id == id)
 }
 
-/// The models a pack installs for a chosen pair, with each translation entry
-/// replaced by the direction the person picked.
+/// A pack entry that names one direction, `mt-pt-en`, and not a model that
+/// answers every pair on its own, `mt-m2m100-418m`.
+fn is_pair(id: &str) -> bool {
+    let mut parts = id.split('-').skip(1);
+    let (Some(from), Some(to), None) = (parts.next(), parts.next(), parts.next()) else {
+        return false;
+    };
+    from.len() == 2 && to.len() == 2
+}
+
+/// The models a pack installs for a chosen pair, with each direction entry
+/// replaced by the direction the person picked. A multilingual model stays as
+/// it is listed, because it needs no pair.
 pub fn units(pack: &Pack, from: &str, to: &str) -> Vec<&'static str> {
     let directions = directions(from, to);
     let mut at = 0;
     pack.models
         .iter()
         .filter_map(|id| {
-            if !id.starts_with("mt-") {
+            if !is_pair(id) {
                 return Some(*id);
             }
             let replaced = directions.get(at).copied();
@@ -326,6 +335,21 @@ mod tests {
         assert!(!chosen.contains(&"mt-en-pt"), "{chosen:?}");
         let unfilled = units(pack, "", "");
         assert!(unfilled.contains(&"mt-pt-en") && unfilled.contains(&"mt-en-pt"));
+    }
+
+    #[test]
+    fn the_complete_level_keeps_one_model_for_every_pair() {
+        let pack = find("maximo").expect("the complete level");
+        let chosen = units(pack, "es", "pt");
+        assert!(chosen.contains(&"mt-m2m100-418m"), "{chosen:?}");
+        assert!(
+            !chosen
+                .iter()
+                .any(|id| id.starts_with("mt-e") || id.starts_with("mt-p")),
+            "a pair is not added beside the one model: {chosen:?}"
+        );
+        let dubbing = find("dobragem").expect("the dubbing level");
+        assert!(units(dubbing, "pt", "fr").contains(&"mt-m2m100-418m"));
     }
 
     #[test]

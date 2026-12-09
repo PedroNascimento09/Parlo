@@ -69,6 +69,9 @@ def known(name: str, digest: str | None, size: int | None) -> tuple[str | None, 
     return pins[0] if len(pins) == 1 else (None, size)
 
 
+OTHER_FORMATS = (".ot", ".h5", ".msgpack")
+
+
 def install_kokoro() -> None:
     for name, digest, size in KOKORO_FILES:
         digest, size = known(name, digest, size)
@@ -94,8 +97,10 @@ def repo_files(repo: str) -> list:
     return files
 
 
-def install_repo(repo: str, target: Path) -> None:
+def install_repo(repo: str, target: Path, skip: tuple = ()) -> None:
     for path, digest, size in repo_files(repo):
+        if any(path.endswith(ending) for ending in skip):
+            continue
         download(
             mirrored(f"https://huggingface.co/{repo}/resolve/main/{path}"),
             target / path,
@@ -132,6 +137,14 @@ def install_fish(accept: bool) -> None:
 def install_nllb(accept: bool) -> None:
     gated("NLLB-200", NLLB_TERMS, accept)
     install_repo(NLLB_REPO, MODELS / "nllb-200")
+
+
+def install_m2m100() -> None:
+    install_repo(M2M100_REPO, MODELS / "m2m100-418m", skip=OTHER_FORMATS)
+
+
+def install_opus_mul_en() -> None:
+    install_repo(OPUS_MUL_EN_REPO, MODELS / "opus-mul-en", skip=OTHER_FORMATS)
 
 
 def install_chatterbox() -> None:
@@ -258,6 +271,8 @@ UNITS = (
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",
+    "mt-m2m100-418m",
+    "mt-opus-mul-en",
     "mt-pt-en",
     "mt-en-pt",
     "mt-pt-es",

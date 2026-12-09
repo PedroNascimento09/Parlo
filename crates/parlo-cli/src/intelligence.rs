@@ -125,6 +125,9 @@ pub fn state_json(settings: &Intelligence, status: &Value) -> String {
 
 pub fn run(request: &Value) -> Result<Value, String> {
     let mut command = engine()?;
+    if let Some(translator) = crate::models::translate::switch() {
+        command.env("PARLO_CASCADE_MT", translator);
+    }
     let mut child = command
         .env("PARLO_MODELS_DIR", crate::models::models_root())
         .stdin(Stdio::piped())

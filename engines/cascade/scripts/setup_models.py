@@ -119,6 +119,12 @@ def main(argv=None) -> int:
     if only and "mt-nllb-200" in only:
         install_nllb(args.accept_non_commercial)
 
+    if only and "mt-m2m100-418m" in only:
+        install_m2m100()
+
+    if only and "mt-opus-mul-en" in only:
+        install_opus_mul_en()
+
     if only:
         install_sherpa([unit for unit in SHERPA_BUNDLES if unit in only])
 

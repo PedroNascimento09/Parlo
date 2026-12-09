@@ -129,15 +129,22 @@ named language without a pack is refused with 400 and the pair; an inherited
 one stays as spoken with a note and the words; a pack that fails to load is
 retried without translation.
 
-A multilingual alternative sits beside the pairs. `mt-nllb-200` installs
-`facebook/nllb-200-distilled-600M` into `<models>/nllb-200`, 2.4 GB under
-CC-BY-NC-4.0, and `PARLO_CASCADE_MT=nllb` routes a pair through it when its
-files are there and both languages are among its 24. It is never the default,
-because its licence forbids commercial use, and the CTranslate2 pairs stay the
-fallback. Measured here on one sentence per pair, on the processor: pt to en
-took 3.77 s for the first sentence and 3.38 s for the repeat after an 8.32 s
-load, and en to fr 6.12 s and 6.77 s after 11.59 s. The pt to en sentence came
-back without its verb. The table is in [LANGUAGES.md](LANGUAGES.md).
+Three multilingual models sit beside the pairs, and each one answers every
+pair without a pack. `mt-m2m100-418m` installs `facebook/m2m100_418M` into
+`<models>/m2m100-418m`, 1.9 GB under MIT, and it is the translator of the Rich,
+Complete and Dubbing modes: the app sets `PARLO_CASCADE_MT=m2m100` by itself
+when its files are there, because it allows commercial use and covers all 100
+languages. `mt-nllb-200` installs `facebook/nllb-200-distilled-600M` into
+`<models>/nllb-200`, 2.4 GB under CC-BY-NC-4.0, and it stays a library option
+because its licence forbids commercial use; the app sets
+`PARLO_CASCADE_MT=nllb` only when its terms were accepted. `mt-opus-mul-en`
+installs `Helsinki-NLP/opus-mt-mul-en` into `<models>/opus-mul-en`, 300 MB
+under CC-BY-4.0, and it reaches English only, so it is the last fallback.
+Measured here on one sentence per pair, on the processor: M2M100 took 2.29 s
+pt to en and 2.46 s en to fr after a 14.95 s load, NLLB took 3.62 s pt to en
+after 8.32 s, and Opus-MT took 0.47 s pt to en after a 2.05 s load. All three
+cut the verb out of the Portuguese sentence in the same way except NLLB, whose
+version lost more. The table is in [LANGUAGES.md](LANGUAGES.md).
 
 Measured here on a three second English recording: `The 8 o'clock train leaves
 from platform 3.` and `O comboio das 8 horas parte da plataforma 3.` in 574 ms

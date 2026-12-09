@@ -292,12 +292,11 @@ pub(super) fn project_json(
         .iter()
         .filter(|spec| spec.kind == "translation")
     {
-        if spec.languages.first() == Some(&project.from.as_str()) {
-            if let Some(target) = spec.languages.get(1) {
-                if !languages.contains(target) {
-                    languages.push(target);
-                }
-            }
+        let crate::registry::Source::Translation(from, to) = spec.source else {
+            continue;
+        };
+        if from == project.from && to != project.from && !languages.contains(&to) {
+            languages.push(to);
         }
     }
     if !languages.contains(&project.to.as_str()) {
