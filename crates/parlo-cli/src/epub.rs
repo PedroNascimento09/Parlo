@@ -92,14 +92,15 @@ fn escape(text: &str) -> String {
         .replace('"', "&quot;")
 }
 
-fn page(title: &str, body: &str) -> String {
+fn page(title: &str, language: &str, body: &str) -> String {
     format!(
         "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n\
 <!DOCTYPE html>\n\
-<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\" lang=\"pt\">\n\
+<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\" lang=\"{}\">\n\
 <head><meta charset=\"utf-8\"/><title>{}</title>\
 <link rel=\"stylesheet\" type=\"text/css\" href=\"../style.css\"/></head>\n\
 <body>\n{body}</body>\n</html>\n",
+        escape(language),
         escape(title)
     )
 }
@@ -146,7 +147,12 @@ fn build(story: &Story) -> Vec<Entry> {
         let number = index + 1;
         entries.push(Entry {
             name: format!("OEBPS/text/ch{number}.xhtml"),
-            data: page(&chapter.title, &sentences(story, &chapter.lines)).into_bytes(),
+            data: page(
+                &chapter.title,
+                &story.language,
+                &sentences(story, &chapter.lines),
+            )
+            .into_bytes(),
         });
         manifest.push_str(&format!(
             "<item id=\"ch{number}\" href=\"text/ch{number}.xhtml\" media-type=\"application/xhtml+xml\"/>\n"
@@ -166,6 +172,7 @@ fn build(story: &Story) -> Vec<Entry> {
         name: "OEBPS/nav.xhtml".to_string(),
         data: page(
             &story.title,
+            &story.language,
             &format!(
                 "<nav epub:type=\"toc\" id=\"toc\"><h1>{}</h1><ol>\n{nav}</ol></nav>\n",
                 escape(&story.title)
