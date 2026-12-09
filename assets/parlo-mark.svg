@@ -1,18 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Parlo">
- <rect width="1024" height="1024" rx="224" fill="#121213"/>
- <g fill="#ffe14a">
-  <rect x="259.3" y="144.4" width="32.4" height="735.1" rx="12.0"/>
-  <rect x="310.6" y="112.0" width="35.1" height="800.0" rx="12.0"/>
-  <rect x="364.7" y="152.5" width="32.4" height="718.9" rx="12.0"/>
-  <rect x="416.1" y="171.5" width="35.1" height="116.2" rx="12.0"/>
-  <rect x="416.1" y="503.9" width="35.1" height="137.8" rx="12.0"/>
-  <rect x="470.1" y="136.3" width="32.4" height="124.3" rx="12.0"/>
-  <rect x="470.1" y="541.7" width="32.4" height="113.5" rx="12.0"/>
-  <rect x="521.5" y="136.3" width="32.4" height="127.0" rx="12.0"/>
-  <rect x="521.5" y="514.7" width="32.4" height="151.4" rx="12.0"/>
-  <rect x="572.8" y="122.8" width="35.1" height="543.2" rx="12.0"/>
-  <rect x="626.9" y="166.1" width="32.4" height="454.1" rx="12.0"/>
-  <rect x="678.2" y="176.9" width="35.1" height="424.3" rx="12.0"/>
-  <rect x="732.3" y="230.9" width="32.4" height="308.1" rx="12.0"/>
+ <defs><linearGradient id="tile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1e1b"/><stop offset="1" stop-color="#0d0f0d"/></linearGradient><linearGradient id="mark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf4e4"/><stop offset="1" stop-color="#86ad80"/></linearGradient></defs>
+ <rect width="1024" height="1024" rx="224" fill="url(#tile)"/>
+ <g fill="none" stroke="url(#mark)" stroke-width="140">
+  <path d="M392 302V722" stroke-linecap="round"/>
+  <ellipse cx="512.0" cy="422.0" rx="120.0" ry="120.0"/>
  </g>
 </svg>

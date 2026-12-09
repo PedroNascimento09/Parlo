@@ -4,90 +4,104 @@ import sys
 from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 SIZE = 1024
-TILE = 512
-NIGHT = (18, 18, 19, 255)
-PAPER = (255, 225, 74, 255)
-GLYPH = (187, 296)
-BAR_SEGMENTS = (
-    (0, 12, 12, 272),
-    (19, 0, 13, 296),
-    (39, 15, 12, 266),
-    (58, 22, 13, 43),
-    (58, 145, 13, 51),
-    (78, 9, 12, 46),
-    (78, 159, 12, 42),
-    (97, 9, 12, 47),
-    (97, 149, 12, 56),
-    (116, 4, 13, 201),
-    (136, 20, 12, 168),
-    (155, 24, 13, 157),
-    (175, 44, 12, 114),
-)
+SCALE = 4
+NIGHT_TOP = (27, 30, 27)
+NIGHT_BOTTOM = (13, 15, 13)
+GLOW = (127, 168, 122)
+LIGHT = (234, 244, 228)
+DEEP = (134, 173, 128)
+SMALL_LIGHT = (223, 238, 218)
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
-BARS_FROM = 48
+DETAILED_FROM = 48
+RADIUS = 224
+STEM = (322, 232, 462, 792)
+BOWL = (322, 232, 702, 612)
+STROKE = 140
+SMALL_STROKE = 164
 
 
-def canvas():
+def vertical_gradient(top, bottom):
+    image = Image.new("RGB", (1, SIZE), top)
+    pixels = image.load()
+    for y in range(SIZE):
+        ratio = y / (SIZE - 1)
+        pixels[0, y] = tuple(round(top[i] + (bottom[i] - top[i]) * ratio) for i in range(3))
+    return image.resize((SIZE, SIZE))
+
+
+def glyph_mask(scale, stroke=STROKE):
+    size = SIZE * scale
+    mask = Image.new("L", (size, size), 0)
+    draw = ImageDraw.Draw(mask)
+    unit = scale
+    draw.rounded_rectangle(
+        tuple(value * unit for value in STEM),
+        radius=(STEM[2] - STEM[0]) // 2 * unit,
+        fill=255,
+    )
+    draw.ellipse(tuple(value * unit for value in BOWL), outline=255, width=stroke * unit)
+    return mask.resize((SIZE, SIZE), Image.LANCZOS)
+
+
+def tile():
     image = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, SIZE - 1, SIZE - 1), fill=NIGHT)
-    return image, draw
+    shape = Image.new("L", (SIZE, SIZE), 0)
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, SIZE - 1, SIZE - 1), radius=RADIUS, fill=255)
+    image.paste(vertical_gradient(NIGHT_TOP, NIGHT_BOTTOM), (0, 0), shape)
+    light = Image.radial_gradient("L").resize((SIZE, SIZE), Image.BICUBIC)
+    light = light.point(lambda value: max(0, 210 - value) * 18 // 255)
+    image.paste(Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 255)), (0, 0), Image.composite(light, Image.new("L", (SIZE, SIZE), 0), shape))
+    rim = Image.new("L", (SIZE, SIZE), 0)
+    ImageDraw.Draw(rim).rounded_rectangle((1, 1, SIZE - 2, SIZE - 2), radius=RADIUS, outline=255, width=3)
+    image.paste(Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 255)), (0, 0), Image.composite(rim.point(lambda value: value * 22 // 255), Image.new("L", (SIZE, SIZE), 0), shape))
+    return image, shape
 
 
-def build_bars():
-    image, draw = canvas()
-    unit = SIZE / TILE
-    height = 400 * unit
-    scale = height / GLYPH[1]
-    left = (SIZE - GLYPH[0] * scale) / 2
-    top = (SIZE - height) / 2
-    for x, y, width, bar in BAR_SEGMENTS:
-        draw.rectangle(
-            (
-                left + x * scale,
-                top + y * scale,
-                left + (x + width) * scale,
-                top + (y + bar) * scale,
-            ),
-            fill=PAPER,
-        )
+def detailed():
+    image, shape = tile()
+    mask = glyph_mask(SCALE)
+    glow = mask.filter(ImageFilter.GaussianBlur(70)).point(lambda value: value * 0.55)
+    image.paste(Image.new("RGBA", (SIZE, SIZE), GLOW + (255,)), (0, 0), Image.composite(glow, Image.new("L", (SIZE, SIZE), 0), shape))
+    fill = vertical_gradient(LIGHT, DEEP)
+    image.paste(fill, (0, 0), mask)
     return image
 
 
-def build_solid():
-    image, draw = canvas()
-    unit = SIZE / TILE
-    draw.rectangle((134 * unit, 114 * unit, 192 * unit, 398 * unit), fill=PAPER)
-    draw.ellipse((192 * unit, 134 * unit, 376 * unit, 318 * unit), fill=PAPER)
+def solid():
+    image, shape = tile()
+    mask = glyph_mask(1, SMALL_STROKE)
+    image.paste(Image.new("RGBA", (SIZE, SIZE), SMALL_LIGHT + (255,)), (0, 0), mask)
     return image
 
 
 def mark_svg():
-    unit = SIZE / TILE
-    height = 400 * unit
-    scale = height / GLYPH[1]
-    left = (SIZE - GLYPH[0] * scale) / 2
-    top = (SIZE - height) / 2
-    bars = "".join(
-        f'  <rect x="{left + x * scale:.1f}" y="{top + y * scale:.1f}" '
-        f'width="{width * scale:.1f}" height="{bar * scale:.1f}" rx="{6 * unit:.1f}"/>\n'
-        for x, y, width, bar in BAR_SEGMENTS
-    )
-    paper = "#%02x%02x%02x" % PAPER[:3]
-    night = "#%02x%02x%02x" % NIGHT[:3]
+    light = "#%02x%02x%02x" % LIGHT
+    deep = "#%02x%02x%02x" % DEEP
+    top = "#%02x%02x%02x" % NIGHT_TOP
+    bottom = "#%02x%02x%02x" % NIGHT_BOTTOM
+    stem = STEM
+    bowl = BOWL
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}" role="img" aria-label="Parlo">\n'
-        f' <rect width="{SIZE}" height="{SIZE}" rx="{SIZE * 112 // 512}" fill="{night}"/>\n'
-        f' <g fill="{paper}">\n{bars} </g>\n</svg>\n'
+        f' <defs><linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>'
+        f'<linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{light}"/><stop offset="1" stop-color="{deep}"/></linearGradient></defs>\n'
+        f' <rect width="{SIZE}" height="{SIZE}" rx="{RADIUS}" fill="url(#tile)"/>\n'
+        f' <g fill="none" stroke="url(#mark)" stroke-width="{STROKE}">\n'
+        f'  <path d="M{stem[0] + STROKE // 2} {stem[1] + STROKE // 2}V{stem[3] - STROKE // 2}" stroke-linecap="round"/>\n'
+        f'  <ellipse cx="{(bowl[0] + bowl[2]) / 2}" cy="{(bowl[1] + bowl[3]) / 2}" '
+        f'rx="{(bowl[2] - bowl[0]) / 2 - STROKE / 2}" ry="{(bowl[3] - bowl[1]) / 2 - STROKE / 2}"/>\n'
+        f" </g>\n</svg>\n"
     )
 
 
-def write_ico(path, small, detailed):
+def write_ico(path, small, large):
     frames = [
-        (size, (small if size < BARS_FROM else detailed).resize((size, size), Image.LANCZOS))
+        (size, (small if size < DETAILED_FROM else large).resize((size, size), Image.LANCZOS))
         for size in ICO_SIZES
     ]
     header = struct.pack("<HHH", 0, 1, len(frames))
@@ -107,21 +121,18 @@ def write_ico(path, small, detailed):
 def main() -> int:
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "assets")
     out.mkdir(parents=True, exist_ok=True)
-    bars = build_bars()
-    solid = build_solid()
-    bars.resize((512, 512), Image.LANCZOS).save(out / "parlo.png")
-    bars.resize((256, 256), Image.LANCZOS).save(out / "parlo-256.png")
-    write_ico(out / "parlo.ico", solid, bars)
+    large = detailed()
+    small = solid()
+    large.resize((512, 512), Image.LANCZOS).save(out / "parlo.png")
+    large.resize((256, 256), Image.LANCZOS).save(out / "parlo-256.png")
+    write_ico(out / "parlo.ico", small, large)
     (out / "parlo-mark.svg").write_text(mark_svg(), encoding="utf-8")
     icon_dir = out / "icons"
     icon_dir.mkdir(parents=True, exist_ok=True)
     for size in ICO_SIZES:
-        frame = (solid if size < BARS_FROM else bars).resize((size, size), Image.LANCZOS)
+        frame = (small if size < DETAILED_FROM else large).resize((size, size), Image.LANCZOS)
         frame.save(icon_dir / f"parlo-{size}.png")
-    print(
-        f"wrote {out / 'parlo.png'}, {out / 'parlo-256.png'}, {out / 'parlo.ico'},"
-        f" {out / 'parlo-mark.svg'}, {icon_dir}"
-    )
+    print(f"wrote {out / 'parlo.png'}, {out / 'parlo-256.png'}, {out / 'parlo.ico'}, {out / 'parlo-mark.svg'}, {icon_dir}")
     return 0
 
 
