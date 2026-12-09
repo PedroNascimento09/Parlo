@@ -171,9 +171,12 @@
           '<p class="field-hint">' +
           esc(recommendation.reason) +
           "</p>" +
+          '<div class="welcome-modes" style="--mode-tint:' +
+          modeTint(shown) +
+          '">' +
           welcomeModeBar(packs, shown.id) +
           welcomeModePanel(shown, byId) +
-          "</div>" +
+          "</div></div>" +
           welcomeFoot(stage, missing ? "Install " + esc(shown.name) + " · " + fmtBytes(shown.bytes || 0) : "Next");
     } else {
       var ready = Boolean(shown.complete);

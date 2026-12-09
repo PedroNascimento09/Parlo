@@ -318,15 +318,10 @@
 .welcome-cards article {padding: var(--s-6); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
 .welcome-cards strong {display: block; margin-bottom: 8px; font-size: var(--t-body);}
 .welcome-cards p {margin: 0; color: var(--ink-2); font-size: var(--t-small); line-height: 1.65;}
-.welcome-hero .mode-grid, .welcome-hero > .panel, .welcome-hero > .field-hint {inline-size: 100%; text-align: start; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-top: var(--s-4);}
-.welcome-hero .mode-card .chip-tag {align-self: flex-start;}
+.welcome-hero > .panel, .welcome-hero > .field-hint {inline-size: 100%; text-align: start; margin-top: var(--s-4);}
 .welcome-foot {inline-size: 100%; margin: var(--s-7) auto 0; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); border-block-start: 1px solid var(--line); padding-block-start: var(--s-5);}
-.mode-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--s-3);}
-.mode-card {display: flex; flex-direction: column; gap: 6px; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); text-align: start;}
-.mode-card[aria-pressed="true"] {border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent);}
-.mode-card strong {font-size: var(--t-body);}
-.mode-card span {color: var(--ink-3); font-size: var(--t-caption); line-height: 1.45;}
-.mode-card .mode-size {margin-top: auto; padding-top: var(--s-2); color: var(--ink-2); font-size: var(--t-caption); font-variant-numeric: tabular-nums;}
+.welcome-modes {--mode-tint: var(--accent); inline-size: 100%; display: flex; flex-direction: column; gap: var(--s-4);} .welcome-modes .mode-range::-webkit-slider-runnable-track {background: linear-gradient(to right, var(--mode-tint) 0 var(--fill), var(--line-2) var(--fill) 100%);} .welcome-modes .mode-range::-webkit-slider-thumb {border-color: var(--mode-tint); box-shadow: 0 0 0 5px color-mix(in oklab, var(--mode-tint) 18%, transparent); transition: box-shadow var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);} .welcome-modes .mode-range:active::-webkit-slider-thumb {transform: scale(1.35); box-shadow: 0 0 0 10px color-mix(in oklab, var(--mode-tint) 24%, transparent);} .welcome-modes .mode-tick[aria-pressed="true"] {color: var(--mode-tint);}
+.welcome-modes .model-row {animation: welcome-row 340ms var(--ease-soft) both;} .welcome-modes .model-row:nth-child(2) {animation-delay: 45ms;} .welcome-modes .model-row:nth-child(3) {animation-delay: 90ms;} @keyframes welcome-row {from {opacity: 0; transform: translateY(8px);} to {opacity: 1; transform: none;}}
 .voice-actions {display: flex; align-items: center; gap: 6px;}
 .voice-play {display: grid; place-items: center; inline-size: 30px; block-size: 30px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-2); transition: color var(--dur-fast) var(--ease-soft), border-color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft);}
 .voice-play:hover {border-color: var(--line-2); background: var(--surface-2); color: var(--ink);}

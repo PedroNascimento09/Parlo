@@ -1,3 +1,9 @@
+  var MODE_TINTS = { rapido: "#7aa7dd", equilibrado: "#6faf80", qualidade: "#d3a055", maximo: "#9b86e8", estudio: "#e07fa8" };
+
+  function modeTint(pack) {
+    return MODE_TINTS[pack.id] || "#6faf80";
+  }
+
   function welcomeModeBar(packs, shown) {
     var at = 0;
     packs.forEach(function (pack, index) {
@@ -109,6 +115,8 @@
     Array.prototype.forEach.call(range.parentNode.querySelectorAll(".mode-tick"), function (tick) {
       tick.setAttribute("aria-pressed", String(tick.dataset.id === pack.id));
     });
+    var wrap = range.closest(".welcome-modes");
+    if (wrap) wrap.style.setProperty("--mode-tint", modeTint(pack));
     var panel = document.getElementById("welcome-mode-panel");
     if (panel) panel.outerHTML = welcomeModePanel(pack, state.welcomeById || {});
     var next = document.querySelector(".welcome-foot .btn-primary");
