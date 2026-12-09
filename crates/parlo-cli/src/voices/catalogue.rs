@@ -119,6 +119,9 @@ pub fn catalogue() -> Value {
             if let Some(gender) = meta.gender {
                 voice["gender"] = gender.into();
             }
+            if let Some(tone) = meta.tone {
+                voice["tone"] = tone.into();
+            }
             if let Some(variant) = meta.variant {
                 voice["variant"] = variant.into();
             }

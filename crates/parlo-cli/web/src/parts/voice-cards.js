@@ -31,6 +31,14 @@
       "</div>"
     );
   }
+  function voiceTitle(voice) {
+    var parts = [];
+    if (voice.tone) parts.push(capitalise(voice.tone));
+    if (voice.gender) parts.push(capitalise(voice.gender));
+    if (parts.length) return parts.join(", ");
+    var language = (voice.languages || [])[0] || "";
+    return languageName(language) ? languageName(language) + " voice" : "Local voice";
+  }
   function voiceCard(voice, current, bestIds) {
     var id = esc(voice.id);
     var selected = Boolean(current && current.id === voice.id);
@@ -39,11 +47,13 @@
       id +
       '" data-selected="' +
       String(selected) +
+      '" title="' +
+      esc(voice.name) +
       '">' +
       '<div class="voice-card-top">' +
       voiceOrb(voice.id, 40) +
       '<div class="voice-copy"><p class="voice-name">' +
-      esc(voice.name) +
+      esc(voiceTitle(voice)) +
       (bestIds.indexOf(voice.id) !== -1 ? '<span class="voice-best">Best for ' + esc(languageName((voice.languages || [""])[0])) + "</span>" : "") +
       '</p><p class="voice-desc">' +
       esc(voiceDescriptor(voice)) +

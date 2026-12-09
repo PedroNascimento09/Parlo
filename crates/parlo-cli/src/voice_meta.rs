@@ -4,17 +4,20 @@ use crate::registry::{ModelSpec, Source};
 pub struct VoiceMeta {
     pub accent: Option<&'static str>,
     pub gender: Option<&'static str>,
+    pub tone: Option<&'static str>,
     pub variant: Option<String>,
 }
 
 pub fn of(voice: &str, spec: &ModelSpec) -> VoiceMeta {
-    let (accent, gender) = match voice.strip_prefix("voice-kokoro-") {
+    let speaker = voice.strip_prefix("voice-kokoro-");
+    let (accent, gender) = match speaker {
         Some(speaker) => kokoro(speaker),
         None => (None, None),
     };
     VoiceMeta {
         accent,
         gender,
+        tone: speaker.and_then(tone),
         variant: match spec.source {
             Source::Voice(file) => region(file),
             _ => None,
@@ -35,6 +38,20 @@ fn kokoro(speaker: &str) -> (Option<&'static str>, Option<&'static str>) {
         _ => None,
     };
     (accent, gender)
+}
+
+fn tone(speaker: &str) -> Option<&'static str> {
+    Some(match speaker {
+        "af-heart" | "am-liam" | "ef-dora" | "em-santa" | "if-sara" | "pf-dora" => "warm",
+        "af-alloy" | "am-puck" => "bright",
+        "af-kore" | "hm-psi" | "jm-kumo" | "zm-yunxi" => "calm",
+        "af-nova" | "hf-beta" | "jf-alpha" => "clear",
+        "af-sky" => "light",
+        "am-adam" | "am-onyx" => "deep",
+        "am-echo" => "dry",
+        "am-eric" | "em-alex" | "pm-alex" => "steady",
+        _ => return None,
+    })
 }
 
 fn region(file: &str) -> Option<String> {

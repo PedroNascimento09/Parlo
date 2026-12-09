@@ -9,6 +9,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The window shows a brand mark before the engine answers: the bars breathe
   one after another under a moving line, and the same `p` tile is the icon in
   the taskbar and the shortcut.
+- A voice card leads with its character, such as `Warm, Female` or `Deep, Male`,
+  above the language, the engine and the size, so the file names stay out of
+  the way. The Kokoro voices carry that label; the rest say their language.
 - The Voices page narrows its list with one Filter button instead of four rows
   of language, engine, accent and gender chips, and hides the basic system
   voices until the switch asks for them.
@@ -44,9 +47,11 @@ Portuguese names for the new tags and one example that shows them.
 
 ### Changed
 
-- A mode now lists one model for each job: one reader, the best voice for each
-  language and the translators it needs, so Complete no longer asks for five
-  readers and six duplicates.
+- A mode lists one model for each job, and the voice is always the same single
+  Kokoro file: Light is two downloads, Balanced four, Rich five and Complete
+  nine, where Complete used to ask for sixteen files with five readers and six
+  duplicates. The mode cards show the models again, which the object shaped
+  pack list had hidden.
 - Every page change fades in from a short lift in 160 ms, links warm their
   routes on press and on focus, and Settings keeps its menu when `Keys` is
   open. Below 1100 px the Settings menu turns into one row of tabs, so nothing

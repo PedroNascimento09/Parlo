@@ -22,10 +22,10 @@
     );
   }
   var MODE_NOTE = {
-    rapido: "The lightest set that still does every job.",
-    equilibrado: "Better voices and accuracy without filling the disk.",
-    qualidade: "The best voices and accuracy this machine can hold.",
-    maximo: "Everything Parlo ships, ready offline."
+    rapido: "Two files: dictation and one voice model that covers every language.",
+    equilibrado: "Adds both translation directions to the two files.",
+    qualidade: "A larger reader and who spoke in a meeting.",
+    maximo: "The largest reader and every translation pair. The voice stays one file."
   };
   function modeBarHtml(packs, selected) {
     var index = 0;
@@ -51,8 +51,9 @@
   function modePanelHtml(pack, byId) {
     var name = pack.name || MODE_NAMES[pack.id] || pack.id;
     var rows = (pack.models || [])
-      .map(function (id) {
-        return byId[id];
+      .map(function (entry) {
+        var id = typeof entry === "string" ? entry : entry.id;
+        return byId[id] || (typeof entry === "string" ? null : entry);
       })
       .filter(Boolean);
     var missing = (pack.missing || []).length;
