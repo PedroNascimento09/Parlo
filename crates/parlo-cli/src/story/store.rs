@@ -117,6 +117,34 @@ pub(crate) fn carry_over(existing: &Story, story: &mut Story) {
         .count();
 }
 
+/// A chapter leaves with the audio it made, so the lines folder does not keep
+/// files nothing points at. The book keeps its last chapter, because a book
+/// without one has nothing to read.
+pub fn remove_chapter(id: &str, chapter_id: &str) -> Result<Story, String> {
+    let mut story = read(id)?;
+    if story.chapters.len() <= 1 {
+        return Err("a book keeps at least one chapter".to_string());
+    }
+    let Some(index) = story
+        .chapters
+        .iter()
+        .position(|chapter| chapter.id == chapter_id)
+    else {
+        return Err("this chapter is not in the book".to_string());
+    };
+    let chapter = story.chapters.remove(index);
+    for line in &chapter.lines {
+        if let Some(file) = line.out.as_deref() {
+            remove_line_file(id, file);
+        }
+        for take in &line.takes {
+            remove_line_file(id, &take.file);
+        }
+    }
+    write(&mut story)?;
+    Ok(story)
+}
+
 pub fn remove(id: &str) -> Result<(), String> {
     let story = read(id)?;
     if let Some(batch) = story.batch.as_deref() {

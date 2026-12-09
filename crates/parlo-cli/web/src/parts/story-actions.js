@@ -211,6 +211,77 @@
       }
       return;
     }
+    if (act === "story-remove") {
+      if (!window.confirm("Delete \"" + (node.dataset.title || "this book") + "\"? The text and the audio go with it.")) return;
+      node.disabled = true;
+      try {
+        await api("/stories/" + encodeURIComponent(node.dataset.id), { method: "DELETE" });
+        toast("Book deleted.");
+        pageAudiobooks();
+      } catch (error) {
+        node.disabled = false;
+        failed(error);
+      }
+      return;
+    }
+    if (act === "story-chapter-rename" && state.storyCurrent) {
+      var renamed = state.storyCurrent;
+      var index = Number(node.dataset.idx);
+      var chapter = (renamed.chapters || [])[index];
+      var field = document.getElementById("chapter-title");
+      var title = ((field || {}).value || "").trim();
+      if (!chapter) return;
+      if (!title) return toast("Give the chapter a title.", "warn");
+      chapter.title = title;
+      node.disabled = true;
+      try {
+        await saveStory(renamed);
+        toast("Chapter renamed.");
+        pageStory(currentRoute());
+      } catch (error) {
+        node.disabled = false;
+        failed(error);
+      }
+      return;
+    }
+    if (act === "story-chapter-move" && state.storyCurrent) {
+      var moved = state.storyCurrent;
+      var from = state.storyChapter || 0;
+      var to = from + Number(node.dataset.dir);
+      if (to < 0 || to >= (moved.chapters || []).length) return;
+      var order = moved.chapters.map(function (_, position) {
+        return position;
+      });
+      order.splice(to, 0, order.splice(from, 1)[0]);
+      state.storyPending = null;
+      try {
+        await api("/stories/" + encodeURIComponent(moved.id) + "/chapters/reorder", {
+          method: "POST",
+          body: JSON.stringify({ order: order })
+        });
+        state.storyChapter = to;
+        pageStory(currentRoute());
+      } catch (error) {
+        failed(error);
+      }
+      return;
+    }
+    if (act === "story-chapter-remove") {
+      if (!window.confirm("Delete \"" + (node.dataset.title || "this chapter") + "\"? Its audio goes too.")) return;
+      node.disabled = true;
+      try {
+        await api("/stories/" + encodeURIComponent(currentRoute().parts[1]) + "/chapters/" + encodeURIComponent(node.dataset.id), { method: "DELETE" });
+        state.storyPending = null;
+        state.storyChapter = 0;
+        state.storyLine = 0;
+        toast("Chapter deleted.");
+        pageStory(currentRoute());
+      } catch (error) {
+        node.disabled = false;
+        failed(error);
+      }
+      return;
+    }
     if (act === "story-add-chapter" && state.storyCurrent) {
       var book = state.storyCurrent;
       book.chapters = book.chapters || [];

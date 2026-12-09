@@ -198,6 +198,15 @@ fn handle(
         };
     }
     if method == "DELETE" {
+        if let Some((id, chapter)) = rest.split_once("/chapters/") {
+            return match story::remove_chapter(id, chapter) {
+                Ok(story) => {
+                    let body = serde_json::to_string(&story).unwrap_or_else(|_| "{}".to_string());
+                    respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
+                }
+                Err(error) => failure(stream, "400 Bad Request", &error),
+            };
+        }
         if let Some((id, line)) = rest.split_once("/lines/") {
             if let Some((line, take)) = line.split_once("/take/") {
                 let Ok(index) = take.parse::<usize>() else {

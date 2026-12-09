@@ -126,6 +126,13 @@
     var inspTab = state.storyTab === "takes" ? "takes" : "settings";
     var showVoices = !!state.storyShowVoices;
     var done = story.state === "done";
+    var reading = story.state === "rendering" || story.state === "queued";
+    var totalLines = chapters.reduce(function (total, item) {
+      return total + (item.lines || []).length;
+    }, 0);
+    var readLines = chapters.reduce(function (total, item) {
+      return total + (item.lines || []).filter(function (line) { return !!line.out; }).length;
+    }, 0);
     var meta = [story.author, story.language, chapters.length + (chapters.length === 1 ? " chapter" : " chapters")].filter(Boolean).join(" · ");
     var characters = story.characters || [];
     var castNames = {};
@@ -228,11 +235,27 @@
           ? '<button class="btn btn-primary" data-act="story-listen" data-id="' + esc(id) + '">' + icon("play", 16) + "Listen</button>" +
             '<button class="btn" data-act="story-epub" data-id="' + esc(id) + '">EPUB</button>' +
             '<a class="btn" href="/stories/' + esc(id) + '/audiobook" download>.m4b</a>'
-          : '<button class="btn btn-primary" data-act="story-render" data-id="' + esc(id) + '">Read it</button>') +
+          : reading
+            ? '<button class="btn" disabled>Reading…</button>'
+            : '<button class="btn btn-primary" data-act="story-render" data-id="' + esc(id) + '">Read it</button>') +
           '<button class="btn" data-act="story-toggle-voices" aria-pressed="' + String(showVoices) + '">Voices</button>'
       ) +
+      (reading
+        ? '<div class="read-progress" aria-live="polite"><span class="field-hint">Reading ' + readLines + " of " + totalLines + ' lines.</span><span class="read-progress-bar"></span></div>'
+        : readLines && readLines < totalLines
+          ? '<p class="field-hint">' + readLines + " of " + totalLines + ' lines have audio. Read the book to fill the rest.</p>'
+          : "") +
       '<div class="book-grid">' +
       '<aside class="panel" style="gap:var(--s-2)"><div class="panel-head"><span class="panel-title">Chapters</span><button class="icon-button" data-act="story-add-chapter" title="Add chapter" aria-label="Add chapter">' + icon("plus", 16) + "</button></div>" +
+      '<div class="row-gap" style="padding:0 var(--s-3)"><input class="input" id="chapter-title" style="flex:1;min-inline-size:0" value="' + esc(chapter.title || "") + '" aria-label="Chapter title" autocomplete="off" />' +
+      '<button class="btn btn-sm" data-act="story-chapter-rename" data-idx="' + chIdx + '">Rename</button></div>' +
+      '<div class="row-gap" style="padding:0 var(--s-3)">' +
+      '<button class="btn btn-sm" data-act="story-chapter-move" data-dir="-1" aria-label="Move this chapter up"><span style="display:inline-flex;transform:rotate(-90deg)">' + icon("arrow", 14) + '</span></button>' +
+      '<button class="btn btn-sm" data-act="story-chapter-move" data-dir="1" aria-label="Move this chapter down"><span style="display:inline-flex;transform:rotate(90deg)">' + icon("arrow", 14) + '</span></button>' +
+      (chapter.id
+        ? '<button class="btn btn-sm" data-act="story-chapter-remove" data-id="' + esc(chapter.id) + '" data-title="' + esc(chapter.title) + '">' + icon("trash", 14) + " Delete chapter</button>"
+        : "") +
+      "</div>" +
       chapters.map(function (ch, idx) {
         return (
           '<button class="pop-item" data-act="story-select-chapter" data-idx="' + idx + '" draggable="true" data-drag-chapter="' + idx + '" style="' +
