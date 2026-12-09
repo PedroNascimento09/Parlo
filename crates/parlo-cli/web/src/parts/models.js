@@ -10,9 +10,9 @@
   var MODES = ["rapido", "equilibrado", "qualidade", "maximo", "estudio"];
   var MODE_NAMES = { rapido: "Light", equilibrado: "Balanced", qualidade: "Rich", maximo: "Complete", estudio: "Studio" };
   var MODE_NOTE = {
-    rapido: "Whisper tiny and one Piper voice for the language you write in.",
-    equilibrado: "Parakeet dictation, one Piper voice, and translation into English.",
-    qualidade: "One voice for 600+ languages and one translator for every pair.",
+    rapido: "Whisper tiny and XTTS-v2, a voice for seventeen languages.",
+    equilibrado: "Parakeet dictation, XTTS-v2, and translation into English.",
+    qualidade: "One voice for 26 languages and one translator for every pair.",
     maximo: "Rich, plus who spoke in a meeting.",
     estudio: "Whisper large v3 turbo and NLLB translation beside the same voice."
   };

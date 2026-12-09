@@ -35,7 +35,7 @@
       if (voice.accent && choices.accents.indexOf(voice.accent) === -1) choices.accents.push(voice.accent);
       if (voice.dialect && choices.dialects.indexOf(voice.dialect) === -1) choices.dialects.push(voice.dialect);
       var country = voiceCountry(voice);
-      if (country && choices.countries.indexOf(country) === -1) choices.countries.push(country);
+      if (country && country !== "" && choices.countries.indexOf(country) === -1) choices.countries.push(country);
       if (voice.language && choices.languages.indexOf(voice.language) === -1) choices.languages.push(voice.language);
     });
     Object.keys(choices).forEach(function (key) {
@@ -53,7 +53,8 @@
     };
     var key = String(voice.accent || "").replace(" accent", "").toLowerCase();
     if (map[key]) return map[key];
-    return voice.language === "zh" ? "CN" : "UN";
+    var langMap = { en: "US", zh: "CN", hi: "IN", ja: "JP", ko: "KR", pt: "PT", ru: "RU" };
+    return langMap[voice.language] || "";
   }
   function pickedDesigns() {
     return {

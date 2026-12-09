@@ -17,7 +17,8 @@
     };
     var key = String(voice.accent || "").replace(" accent", "").toLowerCase();
     if (map[key]) return map[key];
-    return voice.language === "zh" ? "CN" : "UN";
+    var langMap = { en: "US", zh: "CN", hi: "IN", ja: "JP", ko: "KR", pt: "PT", ru: "RU" };
+    return langMap[voice.language] || "UN";
   }
   function flagSvg(code) {
     var s = ' style="width:24px;height:16px;border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06);display:block"';
