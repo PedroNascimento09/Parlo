@@ -230,8 +230,9 @@
       designLine();
       return;
     }
-    if (action === "design-quick") {
-      designQuick(node);
+    if (action === "design-keep" || action === "design-quick") {
+      if (action === "design-keep") keepDesignBrief();
+      else designQuick(node);
       return;
     }
     if (action === "design-example") {

@@ -23,7 +23,7 @@
 
   function wizardTicks(draft) {
     return (
-      '<div class="welcome-progress" style="max-inline-size:420px" aria-hidden="true">' +
+      '<div class="welcome-progress" aria-hidden="true">' +
       wizardSteps()
         .map(function (name, index) {
           return '<i data-on="' + String(index < draft.step) + '"></i>';
@@ -60,7 +60,7 @@
 
   function wizardFoot(draft, label, action) {
     return (
-      '<div class="row-gap" style="justify-content:space-between;border-block-start:1px solid var(--line);padding-block-start:var(--s-3)">' +
+      '<div class="row-gap" style="justify-content:space-between;position:sticky;bottom:0;background:var(--surface);border-block-start:1px solid var(--line);padding-block:var(--s-3);margin-block-start:var(--s-2)">' +
       (draft.step === 1
         ? '<a class="btn" href="#/audiobooks">Cancel</a>'
         : '<button class="btn" data-act="story-wizard-back">Back</button>') +
@@ -125,9 +125,9 @@
     }
     if (draft.picked) {
       return (
-        '<div class="dropzone dropzone-lg">' + icon("book", 24) +
+        '<div class="dropzone" style="block-size:auto;padding:var(--s-4)">' + icon("book", 22) +
         "<span>" + esc(draft.picked.name) + "</span>" +
-        '<span class="dim">' + esc(wizardSize(draft.picked.size)) + " read · the chapters are on the next step</span>" +
+        '<span class="dim">' + esc(wizardSize(draft.picked.size)) + " · read, the chapters are on the next step</span>" +
         '<label class="chip" for="wizard-file">Choose another file</label></div>' +
         '<input id="wizard-file" type="file" accept=".epub,.pdf,.txt,.md,text/plain,application/epub+zip,application/pdf" hidden />'
       );
@@ -144,8 +144,9 @@
     return (
       '<span class="panel-title">Step 1 of 4 · Where the text comes from</span>' +
       '<p class="field-hint">Parlo reads the file, finds its chapters, and the next steps show what it found. Nothing is saved until the last button.</p>' +
-      '<div class="row-gap"><button class="chip" data-act="story-wizard-mode" data-mode="file" aria-pressed="' + String(draft.mode !== "text") + '">A file on this computer</button>' +
-      '<button class="chip" data-act="story-wizard-mode" data-mode="text" aria-pressed="' + String(draft.mode === "text") + '">Paste the text</button></div>' +
+      '<div class="chips" style="margin-top:0">' +
+      '<button class="chip" data-act="story-wizard-mode" data-mode="file" aria-checked="' + String(draft.mode !== "text") + '" role="radio">' + (draft.mode !== "text" ? icon("check", 13) : "") + "A file on this computer</button>" +
+      '<button class="chip" data-act="story-wizard-mode" data-mode="text" aria-checked="' + String(draft.mode === "text") + '" role="radio">' + (draft.mode === "text" ? icon("check", 13) : "") + "Paste the text</button></div>" +
       (draft.mode === "text"
         ? '<label class="field"><span class="field-label">Text</span><textarea class="textarea" id="wizard-text" rows="8" placeholder="Paste the text. A blank line starts a new paragraph.">' + esc(draft.text) + "</textarea></label>"
         : wizardDrop(draft) +

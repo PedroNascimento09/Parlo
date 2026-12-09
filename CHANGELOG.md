@@ -41,8 +41,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   length, and the page shows the total seconds and whether the set is enough.
   Saved voices play from the list. The terms need a tick before the flow moves
   on, and a summary line keeps the name, the language and the clips in view.
-  Design adds ten quick choices for tone, age, pace and accent, and each saved
-  brief is a card with a play button.
+  Design adds ten quick choices for tone, age, pace and accent, a speed slider,
+  and a Keep it button. A saved brief keeps its description, language and speed,
+  and each brief is a card with a play button.
 - Voice Design opens with four sample briefs: one click fills the line and the
   description. A saved brief has Use next to Hear it. Cloning shows its four
   steps as chips, so you can jump back to a step or forward to one you finished.

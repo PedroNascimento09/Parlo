@@ -35,16 +35,19 @@
       '<div class="row-gap"><label class="field" style="flex:1"><span class="field-label">Language</span>' +
       '<select class="select" id="design-language">' +
       languageOptions((state.settings && state.settings.to) || "pt") +
-      '</select></label><label class="field" style="flex:1"><span class="field-label">Speed</span>' +
-      '<input class="input" id="design-speed" type="number" min="0.5" max="2" step="0.05" value="1" /></label></div>' +
+      '</select></label><label class="field" style="flex:1"><span class="field-label">Speed <output id="design-speed-out" for="design-speed">1.00×</output></span>' +
+      '<input class="input" id="design-speed" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="Speed" /></label></div>' +
       '<div class="row-gap" style="justify-content:flex-end"><button class="btn btn-primary" data-act="design-say">' +
       icon("play", 16) +
       "Hear it</button></div>" +
+      '<div class="row-gap" style="align-items:flex-end"><label class="field" style="flex:1"><span class="field-label">Keep this brief as</span>' +
+      '<input class="input" id="design-keep-name" placeholder="Warm narrator" autocomplete="off" /></label>' +
+      '<button class="btn" data-act="design-keep">' + icon("check", 16) + "Keep it</button></div>" +
       (engines.length
         ? '<p class="field-hint">Designed with ' + esc(engines.map(function (engine) { return engine.name; }).join(", ")) + ".</p>"
         : '<p class="field-hint">No designed-voice engine is on yet; Parlo falls back to the installed voices.</p>') +
       "</div>" +
-      '<div id="design-result"></div>' +
+      '<div id="design-result" aria-live="polite"></div>' +
       '<section class="section"><div class="section-head"><h2>Saved briefs</h2>' +
       '<span class="counter">' + presets.length + "</span></div>" +
       (presets.length
@@ -54,8 +57,17 @@
               return (
                 '<div class="panel" style="display:flex;flex-direction:column;gap:var(--s-2)">' +
                 '<span class="panel-title">' + esc(preset.name) + "</span>" +
-                '<p class="field-hint">' + esc(preset.instruction || preset.voice || "") + "</p>" +
-                '<p class="field-hint">' + esc(languageName(preset.language || "") || "Any language") + "</p>" +
+                (preset.instruction ? '<p class="field-hint">' + esc(preset.instruction) + "</p>" : "") +
+                '<p class="field-hint">' +
+                esc(
+                  [
+                    preset.language ? languageName(preset.language) : "",
+                    preset.speed ? Number(preset.speed).toFixed(2) + "×" : ""
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || preset.voice
+                ) +
+                "</p>" +
                 '<div class="row-gap" style="margin-top:auto">' +
                 '<button class="voice-play" data-act="design-preset" data-name="' + esc(preset.name) + '" aria-label="Play ' + esc(preset.name) + '">' + icon("play", 14) + "</button>" +
                 '<button class="btn btn-sm" data-act="design-use" data-name="' + esc(preset.name) + '">Use</button>' +
@@ -67,6 +79,46 @@
           "</div>"
         : empty("Nothing saved yet", "A brief you like is saved from Voices \u2192 Workbench.")) +
       "</section>";
+
+    var speed = document.getElementById("design-speed");
+    if (speed) {
+      speed.addEventListener("input", function () {
+        var out = document.getElementById("design-speed-out");
+        if (out) out.textContent = Number(speed.value).toFixed(2) + "×";
+      });
+    }
+  }
+
+  async function keepDesignBrief() {
+    var name = (document.getElementById("design-keep-name") || {}).value || "";
+    var instruction = (document.getElementById("design-instruction") || {}).value || "";
+    var language = (document.getElementById("design-language") || {}).value || "pt";
+    var speed = Number((document.getElementById("design-speed") || {}).value || 1);
+    if (!name.trim()) return toast("Give the brief a name first.", "warn");
+    var voices = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
+      return voice.installed !== false;
+    });
+    var voice =
+      voices.filter(function (row) {
+        return (row.languages || []).indexOf(language) !== -1;
+      })[0] || voices[0];
+    if (!voice) return toast("No voice is installed to keep a brief for.", "warn");
+    try {
+      await api("/voices/presets", {
+        method: "POST",
+        body: JSON.stringify({
+          name: name.trim(),
+          voice: voice.id,
+          speed: speed,
+          instruction: instruction.trim(),
+          language: language
+        })
+      });
+      toast("Brief kept.");
+      pageVoiceDesign();
+    } catch (error) {
+      failed(error);
+    }
   }
 
   var DESIGN_QUICK = [
