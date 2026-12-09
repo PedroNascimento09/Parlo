@@ -376,11 +376,14 @@ fn quality_for(model: &Model) -> &'static str {
     }
 }
 
-fn state_of(model: &Model, lifecycle: &Lifecycle, working: bool) -> &'static str {
+fn state_of(model: &Model, lifecycle: &Lifecycle, working: bool, chosen: &str) -> &'static str {
     if !model.installed {
         return "not installed";
     }
     if working && model.id == "parakeet" {
+        return "in use";
+    }
+    if model.kind == "translation" && model.id == chosen {
         return "in use";
     }
     let unit = unit_of(model.id);
@@ -476,6 +479,7 @@ fn engine_rows(models: &[Model]) -> Vec<serde_json::Value> {
 }
 
 pub fn as_json(models: &[Model], lifecycle: &Lifecycle, working: bool) -> String {
+    let chosen = crate::config::load().translation;
     let machine = device::profile();
     let described = machine.describe();
     let rows: Vec<serde_json::Value> = models
@@ -491,7 +495,7 @@ pub fn as_json(models: &[Model], lifecycle: &Lifecycle, working: bool) -> String
                 "kind": model.kind,
                 "feature": model.feature,
                 "installed": model.installed,
-                "state": state_of(model, lifecycle, working),
+                "state": state_of(model, lifecycle, working, &chosen),
                 "idle_seconds": state.and_then(|state| state.idle_seconds),
                 "policy": state.map(|state| state.policy),
                 "policy_origin": state.map(|state| state.policy_origin.clone()),

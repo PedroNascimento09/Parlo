@@ -28,12 +28,19 @@ pub fn covers(source: &str, target: &str) -> bool {
 
 pub fn switch() -> Option<&'static str> {
     let status = crate::models::status();
-    ORDER.iter().find_map(|(id, name)| {
-        let installed = status
-            .iter()
-            .any(|model| model.id == *id && model.installed);
-        (installed && crate::licence::accepted_model(id)).then_some(*name)
-    })
+    let installed = |id: &str| {
+        status.iter().any(|model| model.id == id && model.installed)
+            && crate::licence::accepted_model(id)
+    };
+    let chosen = crate::config::load().translation;
+    if !chosen.is_empty() && installed(&chosen) {
+        if let Some((_, name)) = ORDER.iter().find(|(id, _)| *id == chosen) {
+            return Some(*name);
+        }
+    }
+    ORDER
+        .iter()
+        .find_map(|(id, name)| installed(id).then_some(*name))
 }
 
 #[cfg(test)]

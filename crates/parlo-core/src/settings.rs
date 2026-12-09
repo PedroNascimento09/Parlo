@@ -38,6 +38,9 @@ pub struct Config {
     /// `from` and then `to`.
     #[serde(default)]
     pub languages: Vec<String>,
+    /// The translator the person picked, empty to let Parlo choose.
+    #[serde(default)]
+    pub translation: String,
     pub history_days: u32,
     /// How many dictations to keep at most; 0 keeps every one still in
     /// `history_days`.
@@ -253,6 +256,7 @@ impl Default for Config {
             stt: "parakeet".to_string(),
             from: "en".to_string(),
             to: "pt".to_string(),
+            translation: String::new(),
             write: String::new(),
             style: String::new(),
             profiles: BTreeMap::new(),

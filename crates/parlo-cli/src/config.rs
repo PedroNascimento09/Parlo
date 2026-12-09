@@ -200,6 +200,7 @@ mod tests {
             stt: "whisper".to_string(),
             from: "en".to_string(),
             to: "pt".to_string(),
+            translation: String::new(),
             write: "pt".to_string(),
             style: String::new(),
             profiles: Default::default(),

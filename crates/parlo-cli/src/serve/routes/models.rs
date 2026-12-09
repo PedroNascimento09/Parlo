@@ -174,6 +174,7 @@ pub(crate) fn route_actions(
             "/models/remove/",
             "/models/load/",
             "/models/unload/",
+            "/models/use/",
         ]
         .iter()
         .any(|prefix| path.starts_with(prefix)))
@@ -478,6 +479,42 @@ fn handle_action_tail(
             )
             .map(|()| Flow::Serve),
         };
+    }
+
+    if method == "POST" && path.starts_with("/models/use/") {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let id = &path["/models/use/".len()..];
+        let Some(spec) = crate::registry::model(id).filter(|spec| spec.kind == "translation")
+        else {
+            return respond_json(
+                stream,
+                "404 Not Found",
+                "{\"error\":\"unknown translator\"}",
+            )
+            .map(|()| Flow::Serve);
+        };
+        let mut stored = crate::config::load();
+        stored.translation = spec.id.to_string();
+        if let Err(error) = crate::config::save(&stored) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve);
+        }
+        return respond_json(
+            stream,
+            "200 OK",
+            &format!(
+                "{{\"model\":\"{}\",\"state\":\"in use\"}}",
+                json_string(spec.id)
+            ),
+        )
+        .map(|()| Flow::Serve);
     }
 
     if method == "POST"
