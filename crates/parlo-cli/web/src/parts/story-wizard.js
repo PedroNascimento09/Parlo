@@ -60,7 +60,7 @@
 
   function wizardFoot(draft, label, action) {
     return (
-      '<div class="row-gap" style="justify-content:space-between;position:sticky;bottom:0;background:var(--surface);border-block-start:1px solid var(--line);padding-block:var(--s-3);margin-block-start:var(--s-2)">' +
+      '<div class="row-gap" style="justify-content:space-between;border-block-start:1px solid var(--line);padding-block-start:var(--s-3);margin-block-start:var(--s-2)">' +
       (draft.step === 1
         ? '<a class="btn" href="#/audiobooks">Cancel</a>'
         : '<button class="btn" data-act="story-wizard-back">Back</button>') +
@@ -127,15 +127,15 @@
       return (
         '<div class="dropzone" style="block-size:auto;padding:var(--s-4)">' + icon("book", 22) +
         "<span>" + esc(draft.picked.name) + "</span>" +
-        '<span class="dim">' + esc(wizardSize(draft.picked.size)) + " · read, the chapters are on the next step</span>" +
+        '<span class="field-hint">' + esc(wizardSize(draft.picked.size)) + " · read, the chapters are on the next step</span>" +
         '<label class="chip" for="wizard-file">Choose another file</label></div>' +
         '<input id="wizard-file" type="file" accept=".epub,.pdf,.txt,.md,text/plain,application/epub+zip,application/pdf" hidden />'
       );
     }
     return (
-      '<label class="dropzone dropzone-lg" id="wizard-dropzone" for="wizard-file">' + icon("upload", 24) +
+      '<label class="dropzone dropzone-lg" id="wizard-dropzone" for="wizard-file" style="block-size:130px">' + icon("upload", 22) +
       "<span>Drop the book here</span>" +
-      '<span class="dim">.epub · .pdf · .txt · .md · or click to choose one</span></label>' +
+      '<span class="field-hint">.epub · .pdf · .txt · .md · or click to choose one</span></label>' +
       '<input id="wizard-file" type="file" accept=".epub,.pdf,.txt,.md,text/plain,application/epub+zip,application/pdf" hidden />'
     );
   }
@@ -143,7 +143,7 @@
   function wizardStepOne(draft) {
     return (
       '<span class="panel-title">Step 1 of 4 · Where the text comes from</span>' +
-      '<p class="field-hint">Parlo reads the file, finds its chapters, and the next steps show what it found. Nothing is saved until the last button.</p>' +
+      '<p class="field-hint">Parlo reads the file and finds its chapters. Nothing is saved until the last step.</p>' +
       '<div class="chips" style="margin-top:0">' +
       '<button class="chip" data-act="story-wizard-mode" data-mode="file" aria-checked="' + String(draft.mode !== "text") + '" role="radio">' + (draft.mode !== "text" ? icon("check", 13) : "") + "A file on this computer</button>" +
       '<button class="chip" data-act="story-wizard-mode" data-mode="text" aria-checked="' + String(draft.mode === "text") + '" role="radio">' + (draft.mode === "text" ? icon("check", 13) : "") + "Paste the text</button></div>" +
@@ -153,9 +153,10 @@
           '<details class="licence-details"><summary>' + icon("arrow", 13) + "Type the path instead</summary>" +
           '<div class="licence-details-body"><label class="field"><span class="field-label">Path</span><input class="input" id="wizard-path" value="' + esc(draft.path) + '" placeholder="C:\\\\Books\\\\book.epub" autocomplete="off" /></label>' +
           '<p class="field-hint">A heading such as <code>2.1 Modelo</code> starts a chapter, and a line such as <code>ANA:</code> becomes that person.</p></div></details>') +
-      '<div class="row-gap"><label class="field" style="flex:1;min-inline-size:140px"><span class="field-label">Title (optional)</span><input class="input" id="wizard-title" value="' + esc(draft.title) + '" placeholder="The title inside the file" autocomplete="off" /></label>' +
+      '<details class="licence-details"><summary>' + icon("arrow", 13) + "Title, author and language</summary>" +
+      '<div class="licence-details-body"><div class="row-gap"><label class="field" style="flex:1;min-inline-size:140px"><span class="field-label">Title (optional)</span><input class="input" id="wizard-title" value="' + esc(draft.title) + '" placeholder="The title the file names" autocomplete="off" /></label>' +
       '<label class="field" style="flex:1;min-inline-size:140px"><span class="field-label">Author (optional)</span><input class="input" id="wizard-author" value="' + esc(draft.author) + '" placeholder="The author" autocomplete="off" /></label></div>' +
-      '<label class="field"><span class="field-label">Language</span><select class="select" id="wizard-language">' + languageOptions(draft.language) + "</select></label>" +
+      '<label class="field"><span class="field-label">Language</span><select class="select" id="wizard-language">' + languageOptions(draft.language) + "</select></label></div></details>" +
       wizardFoot(draft, "Continue", "story-wizard-next")
     );
   }
@@ -171,7 +172,7 @@
     var opening = ((first && first.lines) || []).slice(0, 6);
     return (
       '<span class="panel-title">Step 2 of 4 · What Parlo found</span>' +
-      '<div class="stat-strip">' +
+      '<div class="stat-strip" style="margin-bottom:0">' +
       statTile(chapters.length, chapters.length === 1 ? "Chapter" : "Chapters") +
       statTile(lines, lines === 1 ? "Line" : "Lines") +
       statTile(people.length, people.length === 1 ? "Person" : "People") +

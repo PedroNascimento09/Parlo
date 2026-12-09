@@ -87,6 +87,19 @@
         if (out) out.textContent = Number(speed.value).toFixed(2) + "×";
       });
     }
+    var language = document.getElementById("design-language");
+    if (language) {
+      language.addEventListener("change", function () {
+        var line = document.getElementById("design-text");
+        if (line && !line.value.trim()) line.placeholder = DESIGN_LINES[language.value] || "Write what the voice should read.";
+      });
+    }
+    page.addEventListener("keydown", function (event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        designLine();
+      }
+    });
   }
 
   async function keepDesignBrief() {
@@ -120,6 +133,15 @@
       failed(error);
     }
   }
+
+  var DESIGN_LINES = {
+    pt: "O comboio partiu às oito, e a cidade ficou em silêncio.",
+    en: "The train left at eight, and the city fell quiet.",
+    es: "El tren salió a las ocho y la ciudad quedó en silencio.",
+    fr: "Le train est parti à huit heures, et la ville s'est tue.",
+    de: "Der Zug fuhr um acht ab, und die Stadt wurde still.",
+    it: "Il treno è partito alle otto e la città è diventata silenziosa."
+  };
 
   var DESIGN_QUICK = [
     "calm tone",
@@ -188,15 +210,26 @@
   function designResult(blob) {
     var box = document.getElementById("design-result");
     if (!box) return;
-    var url = URL.createObjectURL(blob);
+    var takes = state.designTakes || [];
+    takes.unshift({ url: URL.createObjectURL(blob), at: new Date().toLocaleTimeString() });
+    state.designTakes = takes.slice(0, 3);
     box.innerHTML =
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Last take</span>' +
-      '<div class="row-gap"><button class="btn btn-sm" data-act="hear-url" data-url="' +
-      url +
-      '">Hear it again</button><a class="btn btn-sm" href="' +
-      url +
-      '" download="design.wav">Download</a></div></div>' +
-      '<p class="field-hint">Kept until you leave this page.</p></div>';
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Takes</span>' +
+      '<span class="counter">' + state.designTakes.length + " of 3</span></div>" +
+      '<div class="rows">' +
+      state.designTakes
+        .map(function (take, index) {
+          return (
+            '<div class="kv"><span class="kv-key">Take ' + (index + 1) + " · " + esc(take.at) + "</span>" +
+            '<span class="kv-value" style="display:flex;gap:6px;align-items:center">' +
+            '<button class="voice-play" data-act="hear-url" data-url="' + take.url + '" aria-label="Play take ' + (index + 1) + '">' + icon("play", 12) + "</button>" +
+            '<a class="btn btn-sm" href="' + take.url + '" download="design-' + (index + 1) + '.wav">Download</a>' +
+            "</span></div>"
+          );
+        })
+        .join("") +
+      "</div>" +
+      '<p class="field-hint">The last three takes stay here until you leave the page.</p></div>';
   }
 
   async function designLine(instruction) {

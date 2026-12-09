@@ -1,5 +1,34 @@
   var CLONE_TARGET_SECONDS = 30;
 
+  function noiseLevel(buffer) {
+    var data = buffer.getChannelData(0);
+    var width = Math.max(1, Math.round(buffer.sampleRate * 0.02));
+    var levels = [];
+    var total = 0;
+    var change = 0;
+    for (var index = 1; index < data.length; index += 1) {
+      total += data[index] * data[index];
+      var step = data[index] - data[index - 1];
+      change += step * step;
+    }
+    for (var at = 0; at + width <= data.length; at += width) {
+      var sum = 0;
+      for (var inner = 0; inner < width; inner += 1) {
+        sum += data[at + inner] * data[at + inner];
+      }
+      levels.push(Math.sqrt(sum / width));
+    }
+    levels.sort(function (left, right) {
+      return left - right;
+    });
+    var quiet = levels[Math.floor(levels.length * 0.2)] || 0;
+    var loud = levels[levels.length - 1] || 0;
+    return {
+      hiss: total > 0 ? Math.sqrt(change / total) : 0,
+      floor: loud > 0 ? quiet / loud : 0
+    };
+  }
+
   function sampleSeconds(file) {
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
@@ -8,8 +37,9 @@
         context.decodeAudioData(
           reader.result,
           function (buffer) {
+            var heard = { seconds: buffer.duration, noise: noiseLevel(buffer) };
             context.close();
-            resolve(buffer.duration);
+            resolve(heard);
           },
           function () {
             context.close();
@@ -33,14 +63,21 @@
       return { name: name, ok: false, reason: "Larger than 25 MB." };
     }
     try {
-      var seconds = await sampleSeconds(file);
+      var heard = await sampleSeconds(file);
+      var seconds = heard.seconds;
       if (seconds < 1) {
         return { name: name, ok: false, seconds: seconds, reason: "Shorter than a second." };
       }
       if (seconds > 90) {
         return { name: name, ok: false, seconds: seconds, reason: "Longer than 90 seconds." };
       }
-      return { name: name, ok: true, seconds: seconds };
+      return {
+        name: name,
+        ok: true,
+        seconds: seconds,
+        noisy: heard.noise.hiss > 0.2 && heard.noise.floor > 0.08,
+        url: URL.createObjectURL(file)
+      };
     } catch (error) {
       return { name: name, ok: false, reason: error.message };
     }
@@ -93,7 +130,13 @@
             esc(check.name) +
             '</span><span class="kv-value" style="display:flex;align-items:center;gap:6px">' +
             (check.ok
-              ? icon("check", 14) + esc(check.seconds.toFixed(1)) + " s"
+              ? icon("check", 14) +
+                esc(check.seconds.toFixed(1)) +
+                " s" +
+                (check.noisy ? ' <span class="field-hint">· some background noise, still usable</span>' : "") +
+                (check.url
+                  ? ' <button class="voice-play" data-act="hear-url" data-url="' + check.url + '" aria-label="Play ' + esc(check.name) + '">' + icon("play", 12) + "</button>"
+                  : "")
               : icon("alert", 14) + esc(check.reason)) +
             "</span></div>"
           );
