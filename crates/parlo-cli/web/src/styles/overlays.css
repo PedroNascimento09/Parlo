@@ -167,7 +167,12 @@
 .licence-group { padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
 .licence-group h3 { margin: 0; font-size: var(--t-caption); letter-spacing: .08em; text-transform: uppercase; }
 .licence-group[data-tone="yes"] h3 { color: var(--moss); }
+.licence-group[data-tone="no"] { border-color: color-mix(in oklab, var(--danger) 50%, var(--line)); background: color-mix(in oklab, var(--danger) 8%, var(--surface)); }
 .licence-group[data-tone="no"] h3 { color: var(--danger); }
+.licence-group[data-tone="no"] .licence-group-note { color: color-mix(in oklab, var(--danger) 65%, var(--ink-2)); }
+.licence-group[data-tone="no"] .licence-item strong { color: var(--danger); }
+.licence-summary[data-tone="no"] { border-inline-start-color: var(--danger); color: var(--danger); background: color-mix(in oklab, var(--danger) 8%, var(--surface-2)); }
+.licence-summary[data-tone="unknown"] { border-inline-start-color: var(--warn); }
 .licence-group[data-tone="yours"] h3, .licence-group[data-tone="unknown"] h3, .licence-group[data-tone="na"] h3 { color: var(--ink-3); }
 .licence-group-note { margin: 2px 0 var(--s-2); font-size: var(--t-caption); color: var(--ink-3); }
 .licence-item + .licence-item { margin-block-start: var(--s-2); padding-block-start: var(--s-2); border-block-start: 1px solid var(--line); }

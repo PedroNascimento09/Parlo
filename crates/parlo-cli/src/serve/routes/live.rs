@@ -49,15 +49,8 @@ fn handle(
     if method == "GET" && path == "/live/state" {
         let stored = crate::config::load();
         let (backend, size) = crate::config::recogniser(&stored.stt);
-        let pairs: Vec<[&'static str; 2]> = crate::registry::MODELS
-            .iter()
-            .filter_map(|spec| match spec.source {
-                crate::registry::Source::Translation(from, to) => Some([from, to]),
-                _ => None,
-            })
-            .collect();
         let state = serde_json::json!({
-            "pairs": pairs,
+            "pairs": Vec::<[&'static str; 2]>::new(),
             "recogniser": stored.stt,
             "backend": backend,
             "model": size,
@@ -117,7 +110,7 @@ fn handle(
                 .map(|()| Flow::Serve);
             }
         }
-        if from != to && crate::registry::model(&format!("mt-{from}-{to}")).is_none() {
+        if from != to && !crate::models::translate::covers(&from, &to) {
             return respond_json(
                 stream,
                 "409 Conflict",

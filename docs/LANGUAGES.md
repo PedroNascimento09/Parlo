@@ -2,7 +2,19 @@
 
 ## Today
 
-Eighteen directions run end to end through the cascade and clear the structural gate. Parakeet hears, an OPUS-MT package translates, and a voice reads the result. Seven of them additionally have twenty sentences each with a hand written reference; the rest were measured against their source sentence, which tests numbers, clocks, negations, names and completeness, not whether the sentence reads well. Every other pair is listed and blocked, as the table says.
+Parlo carries three multilingual translators and no per-pair pack. The pair packs that were here until 9 December 2026 were removed, and the forty directions they served are no longer offered; their old scores do not describe the models that replace them. The models below answer any pair between the languages they list, so a person installs one file instead of a pack for each direction.
+
+The models, their licences and the two measured pairs are in the next section.
+
+| Model | Languages | Licence |
+|---|---|---|
+| M2M100 418M | any two of 100 | MIT |
+| NLLB-200 distilled 600M | any two of 24 | CC-BY-NC-4.0, non commercial |
+| Opus-MT many to English | 24 into English | CC-BY-4.0 |
+
+### The pair table
+
+These rows describe the pair packs that no longer ship, kept here as a record. They are not claims about the three models above.
 
 | Source | Target | State |
 |---|---|---|
@@ -21,15 +33,13 @@ Eighteen directions run end to end through the cascade and clear the structural 
 | Portuguese | French, Italian, Dutch, Russian | Registered, no download manifest, cannot be installed |
 | French | German | Registered, no download manifest, cannot be installed |
 
-The app offers 40 translation pairs. Pairs that download from the Argos index are marked experimental until their quality is measured on this machine; they are never called supported before that.
+## Which translator a mode installs
 
-## Which pair a level installs
+Rich, Complete and Dubbing install M2M100, one file that answers every pair. Light and Balanced install no translator at all. A language outside the twenty four the app offers is refused with the pair named, before any audio is written.
 
-A level used to carry the two Portuguese directions. It now installs the direction the person chose in Settings, with the way back when this build carries it, and the Portuguese pair stays the default only while nothing is chosen. A chosen pair with no package in this build installs no translation model and says so, instead of installing the opposite direction. The level reports the directions it installs in `GET /models/packs` under `directions`.
+## How a translator is measured
 
-## How a pair is measured
-
-`scripts/mt_matrix.py` walks every pair the index can serve, installs the package, translates twenty sentences and runs the same checks as `mt_gate.py`. `scripts/mt_gate.py --direction <pair> --pack` measures one pair with a hand written reference. Both write their scores to `out/`, and both refuse to guess: a pair with no package, no sentences in the source language, or no negation word list exits without a number rather than reporting one.
+`scripts/mt_bench.py` loads one model, translates a sentence twice and prints the load, the first answer and the repeat, so a person can compare the three by the same method.
 
 ## Why a cascade
 

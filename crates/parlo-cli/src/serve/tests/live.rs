@@ -89,14 +89,14 @@ fn a_pair_with_no_model_is_refused_before_the_engine_runs() {
     let answer = post_audio(
         port,
         "/live/translate",
-        "x-parlo-from: pt\r\nx-parlo-to: ja\r\n",
+        "x-parlo-from: pt\r\nx-parlo-to: cy\r\n",
         &wav(0.5),
     );
     assert!(status(&answer).contains("409"), "{answer}");
     assert!(body_json(&answer)["error"]
         .as_str()
         .unwrap()
-        .contains("no model from pt to ja"));
+        .contains("no model from pt to cy"));
     assert!(heard.lock().unwrap().is_empty());
     stop.store(false, Ordering::SeqCst);
 }

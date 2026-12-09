@@ -17,7 +17,6 @@ pub enum Source {
     Stream(&'static str),
     Voice(&'static str),
     Preset(&'static str, &'static str),
-    Translation(&'static str, &'static str),
     /// One multilingual translator, named by the folder its weights live in.
     Multilingual(&'static str),
     Speaker(&'static str),

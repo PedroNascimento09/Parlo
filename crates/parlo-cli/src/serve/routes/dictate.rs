@@ -315,7 +315,7 @@ fn handle(
         };
         let mut target = dictation_target(&write, &source, &to, stored.features.translation);
         let mut stays_spoken = false;
-        if target != source && crate::registry::model(&format!("mt-{source}-{target}")).is_none() {
+        if target != source && !crate::models::translate::covers(&source, &target) {
             if explicit {
                 return respond_json(
                     stream,

@@ -96,12 +96,7 @@ impl SynthSpec {
 pub fn remaining_units() -> Vec<&'static str> {
     MODELS
         .iter()
-        .filter(|spec| {
-            matches!(
-                spec.source,
-                Source::Voice(_) | Source::Translation(_, _) | Source::Speaker(_)
-            )
-        })
+        .filter(|spec| matches!(spec.source, Source::Voice(_) | Source::Speaker(_)))
         .filter(|spec| !non_commercial(spec.id))
         .map(|spec| spec.id)
         .collect()

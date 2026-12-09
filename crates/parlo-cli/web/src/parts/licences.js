@@ -32,6 +32,13 @@
     return sentence + " Parlo keeps the exact text you accept, with its fingerprint.";
   }
 
+  function licenceSummaryTone(doc) {
+    var rows = doc.allows || [];
+    if (rows.some(function (row) { return row.state === "no"; })) return "no";
+    if (rows.some(function (row) { return row.state === "unknown"; })) return "unknown";
+    return "yes";
+  }
+
   function licenceStamp(doc) {
     return '<div class="licence-stamp"><span class="licence-stamp-code">' + esc(doc.code) + '</span><span class="licence-stamp-fp">' +
       esc(doc.fingerprint || "") + '</span><span class="licence-stamp-note">terms fingerprint</span></div>';
@@ -73,7 +80,7 @@
       '<header class="licence-sheet-head"><div><p class="licence-kicker">Terms for</p><h2 id="lic-dlg-title">' + esc(doc.title) +
       '</h2><p class="field-hint">' + esc(doc.subtitle || doc.code) + "</p></div>" + licenceStamp(doc) + "</header>" +
       '<div class="licence-sheet-body">' +
-      '<p class="licence-summary">' + esc(licenceSummary(doc)) + "</p>" +
+      '<p class="licence-summary" data-tone="' + licenceSummaryTone(doc) + '">' + esc(licenceSummary(doc)) + "</p>" +
       (doc.notice ? '<p class="licence-notice">' + esc(doc.notice) + "</p>" : "") +
       licenceLedgerHtml(doc.allows || []) +
       '<p class="licence-review">' + esc(doc.review) + "</p>" +

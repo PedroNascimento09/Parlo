@@ -99,7 +99,7 @@ pub(crate) fn route(
     if method == "GET" && path == "/models/packs" {
         let chosen = session.chosen();
         let payload = serde_json::json!({
-            "packs": models::packs::list(&chosen.from, &chosen.to),
+            "packs": models::packs::list(),
             "from": chosen.from,
             "to": chosen.to,
         });
@@ -107,11 +107,7 @@ pub(crate) fn route(
     }
     if method == "GET" && path == "/models" {
         let lifecycle = session.lifecycle_snapshot();
-        let pair = {
-            let chosen = session.chosen();
-            format!("{}-{}", chosen.from, chosen.to)
-        };
-        let body = models::as_json(&models::status(), &lifecycle, &pair, session.is_working());
+        let body = models::as_json(&models::status(), &lifecycle, session.is_working());
         let mut document: serde_json::Value = serde_json::from_str(&body).unwrap_or_default();
         document["recommendations"] = crate::recommend::as_json();
         let body = document.to_string();
@@ -216,8 +212,7 @@ fn handle_action(
             )
             .map(|()| Flow::Serve);
         };
-        let chosen = session.chosen();
-        let missing = models::packs::missing(pack, &models::status(), &chosen.from, &chosen.to);
+        let missing = models::packs::missing(pack, &models::status());
         if missing.is_empty() {
             return respond_json(
                 stream,

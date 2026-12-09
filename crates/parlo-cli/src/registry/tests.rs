@@ -13,16 +13,9 @@ fn every_model_has_a_unique_id_and_a_licence() {
 }
 
 #[test]
-fn every_language_parlo_translates_to_has_a_voice() {
+fn every_translator_covers_more_than_one_language() {
     for spec in MODELS.iter().filter(|spec| spec.kind == "translation") {
-        if let Source::Translation(_, target) = spec.source {
-            assert!(
-                MODELS
-                    .iter()
-                    .any(|voice| voice.kind == "voice" && voice.languages == [target]),
-                "{target} has no voice to read it aloud"
-            );
-        }
+        assert!(spec.languages.len() > 1, "{} translates nothing", spec.id);
     }
 }
 
@@ -318,10 +311,13 @@ fn every_declared_voice_has_a_manifest() {
 }
 
 #[test]
-fn the_remaining_units_cover_voices_pairs_and_speakers() {
+fn the_remaining_units_cover_voices_and_speakers_but_no_translator() {
     let units = remaining_units();
     assert!(units.contains(&"voice-en"));
-    assert!(units.contains(&"mt-pt-en"));
+    assert!(
+        !units.contains(&"mt-m2m100-418m"),
+        "a translator is installed by a mode, never unasked"
+    );
     assert!(units.contains(&"speakers"));
     assert!(!units.contains(&"parakeet"));
     assert!(!units.contains(&"whisper"));

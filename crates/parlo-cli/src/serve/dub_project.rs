@@ -287,21 +287,7 @@ pub(super) fn project_json(
             })
         })
         .collect();
-    let mut languages: Vec<&str> = Vec::new();
-    for spec in crate::registry::MODELS
-        .iter()
-        .filter(|spec| spec.kind == "translation")
-    {
-        let crate::registry::Source::Translation(from, to) = spec.source else {
-            continue;
-        };
-        if from == project.from && to != project.from && !languages.contains(&to) {
-            languages.push(to);
-        }
-    }
-    if !languages.contains(&project.to.as_str()) {
-        languages.push(&project.to);
-    }
+    let languages = vec![project.to.as_str()];
     let mut document = serde_json::to_value(project)?;
     document["voices"] = serde_json::Value::Array(voices);
     document["languages"] = serde_json::json!(languages);

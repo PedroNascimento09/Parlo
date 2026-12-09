@@ -25,7 +25,7 @@
   var MODE_NOTE = {
     rapido: "Two files: the fastest dictation and one voice that covers every language.",
     equilibrado: "The best dictation, a spare reader and the same one voice.",
-    qualidade: "Both translation directions and a larger reader, with one voice.",
+    qualidade: "Every language with one translator, a larger reader and one voice.",
     maximo: "The best of each job and who spoke. Six files, one of them a voice."
   };
   function modeBarHtml(packs, selected) {

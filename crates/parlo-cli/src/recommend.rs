@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-use crate::registry::{self, Source};
+use crate::registry;
 
 pub const PRESENTED: [&str; 21] = [
     "en", "pt", "es", "fr", "de", "it", "nl", "pl", "ru", "sv", "da", "fi", "nb", "cs", "ro", "tr",
@@ -45,12 +45,7 @@ pub fn picks(language: &str) -> Vec<Pick> {
     }
     let translation = registry::MODELS
         .iter()
-        .find(|spec| matches!(spec.source, Source::Translation(from, _) if from == language))
-        .or_else(|| {
-            registry::MODELS
-                .iter()
-                .find(|spec| spec.kind == "translation" && spec.languages.contains(&language))
-        });
+        .find(|spec| spec.kind == "translation" && spec.languages.contains(&language));
     if let Some(spec) = translation {
         picks.push(Pick {
             feature: "translation",
@@ -122,9 +117,11 @@ mod tests {
                 .find(|pick| pick.feature == "translation")
                 .unwrap_or_else(|| panic!("{language} has no translation"));
             let spec = registry::model(pick.model).expect("an offered model");
-            if let Source::Translation(from, _) = spec.source {
-                assert_eq!(from, language, "{} starts elsewhere", pick.model);
-            }
+            assert!(
+                spec.languages.contains(&language),
+                "{} does not read {language}",
+                pick.model
+            );
         }
     }
 

@@ -199,9 +199,6 @@ pub fn status() -> Vec<Model> {
                         let (installed, _) = voice_size(&root, file);
                         (installed, 0)
                     }
-                    crate::registry::Source::Translation(source, target) => {
-                        translation_size(&root, source, target)
-                    }
                     crate::registry::Source::Multilingual(folder) => {
                         folder_size(&root.join(folder))
                     }
@@ -270,46 +267,6 @@ pub fn whisper_installed(cache: &Path, size: &str) -> Option<u64> {
     None
 }
 
-fn translation_folder(root: &Path, source: &str, target: &str) -> Option<PathBuf> {
-    let direct = root
-        .join("mt")
-        .join(format!("{source}-{target}"))
-        .join("ct2");
-    if direct.is_dir() {
-        return Some(direct);
-    }
-    let prefix = format!("translate-{source}_{target}-");
-    for entry in fs::read_dir(root.join("mt")).ok()?.flatten() {
-        if entry.file_name().to_string_lossy().starts_with(&prefix) {
-            let model = entry.path().join("model");
-            if model.is_dir() {
-                return Some(model);
-            }
-        }
-    }
-    None
-}
-
-fn translation_size(root: &Path, source: &str, target: &str) -> (bool, u64) {
-    match translation_folder(root, source, target) {
-        Some(folder) => size(&folder, &["model.bin", "config.json"]),
-        None => (false, 0),
-    }
-}
-
-fn translation_paths(root: &Path, source: &str, target: &str) -> Vec<PathBuf> {
-    let mut paths = vec![root.join("mt").join(format!("{source}-{target}"))];
-    let prefix = format!("translate-{source}_{target}-");
-    if let Ok(entries) = fs::read_dir(root.join("mt")) {
-        for entry in entries.flatten() {
-            if entry.file_name().to_string_lossy().starts_with(&prefix) {
-                paths.push(entry.path());
-            }
-        }
-    }
-    paths
-}
-
 fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
     let root = models_root();
     let spec = crate::registry::model(id)?;
@@ -320,9 +277,6 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
                 Some((folder, _)) => vec![root.join(folder)],
                 None => vec![root.join(file), root.join(format!("{file}.json"))],
             }
-        }
-        crate::registry::Source::Translation(source, target) => {
-            translation_paths(&root, source, target)
         }
         crate::registry::Source::Multilingual(folder) => vec![root.join(folder)],
         crate::registry::Source::Stream(name) => vec![root.join("stream").join(name)],
@@ -390,9 +344,6 @@ pub fn source_of(id: &str) -> String {
         }
         Some(crate::registry::Source::Voice(file)) => file.to_string(),
         Some(crate::registry::Source::Preset(file, speaker)) => format!("{file} · {speaker}"),
-        Some(crate::registry::Source::Translation(source, target)) => {
-            format!("OPUS-MT {source} to {target}, converted for CTranslate2")
-        }
         Some(crate::registry::Source::Multilingual(folder)) => match folder {
             "m2m100-418m" => "facebook/m2m100_418M, through transformers".to_string(),
             "opus-mul-en" => "Helsinki-NLP/opus-mt-mul-en, through transformers".to_string(),
@@ -425,15 +376,12 @@ fn quality_for(model: &Model) -> &'static str {
     }
 }
 
-fn state_of(model: &Model, lifecycle: &Lifecycle, pair: &str, working: bool) -> &'static str {
+fn state_of(model: &Model, lifecycle: &Lifecycle, working: bool) -> &'static str {
     if !model.installed {
         return "not installed";
     }
     if working && model.id == "parakeet" {
         return "in use";
-    }
-    if model.kind == "translation" && model.id != format!("mt-{pair}") {
-        return "installed";
     }
     let unit = unit_of(model.id);
     let held = lifecycle.units.iter().any(|state| {
@@ -527,7 +475,7 @@ fn engine_rows(models: &[Model]) -> Vec<serde_json::Value> {
         .collect()
 }
 
-pub fn as_json(models: &[Model], lifecycle: &Lifecycle, pair: &str, working: bool) -> String {
+pub fn as_json(models: &[Model], lifecycle: &Lifecycle, working: bool) -> String {
     let machine = device::profile();
     let described = machine.describe();
     let rows: Vec<serde_json::Value> = models
@@ -543,7 +491,7 @@ pub fn as_json(models: &[Model], lifecycle: &Lifecycle, pair: &str, working: boo
                 "kind": model.kind,
                 "feature": model.feature,
                 "installed": model.installed,
-                "state": state_of(model, lifecycle, pair, working),
+                "state": state_of(model, lifecycle, working),
                 "idle_seconds": state.and_then(|state| state.idle_seconds),
                 "policy": state.map(|state| state.policy),
                 "policy_origin": state.map(|state| state.policy_origin.clone()),
@@ -617,7 +565,5 @@ pub fn set_policy(id: &str, minutes: Option<u32>) -> Result<String, String> {
 }
 
 #[cfg(test)]
-mod pair_tests;
-
 #[cfg(test)]
 mod tests;

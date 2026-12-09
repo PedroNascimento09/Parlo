@@ -129,8 +129,8 @@ named language without a pack is refused with 400 and the pair; an inherited
 one stays as spoken with a note and the words; a pack that fails to load is
 retried without translation.
 
-Three multilingual models sit beside the pairs, and each one answers every
-pair without a pack. `mt-m2m100-418m` installs `facebook/m2m100_418M` into
+Three multilingual models replaced the pairs on 9 December 2026, and each one
+answers every pair without a pack. `mt-m2m100-418m` installs `facebook/m2m100_418M` into
 `<models>/m2m100-418m`, 1.9 GB under MIT, and it is the translator of the Rich,
 Complete and Dubbing modes: the app sets `PARLO_CASCADE_MT=m2m100` by itself
 when its files are there, because it allows commercial use and covers all 100
@@ -151,7 +151,7 @@ from platform 3.` and `O comboio das 8 horas parte da plataforma 3.` in 574 ms
 with `translation: on, en to pt`, and the same words with an empty translation
 when the box is off or the packs folder is empty. The comparison with Handy
 (Whisper's English-only translate task) and VoiceStudio (NLLB-200 in torch for
-dubbing) is why the pairs stayed.
+dubbing) is why the multilingual models replaced the pairs.
 
 ## Speech synthesis engines
 
@@ -279,7 +279,7 @@ python engines/cascade/scripts/setup_models.py --stt both --whisper small
 python engines/cascade/scripts/setup_models.py --stt whisper --whisper medium
 ```
 
-The first command installs Parakeet and caches Whisper `small`, so both can be compared; the second caches only `medium`. Voices are installed as well, and so is every OPUS-MT package the run asks for; each package is fetched from the published index, checked before it is unpacked, and kept outside the program. A level asks for the two directions of the pair chosen in settings, and the Portuguese pair when nothing is chosen.
+The first command installs Parakeet and caches Whisper `small`, so both can be compared; the second caches only `medium`. Voices are installed as well, and so is every OPUS-MT package the run asks for; each package is fetched from the published index, checked before it is unpacked, and kept outside the program. A level asks for the translator it lists, which is M2M100 for Rich, Complete and Dubbing.
 
 Two measurements that must not be read against each other, because they count different work:
 

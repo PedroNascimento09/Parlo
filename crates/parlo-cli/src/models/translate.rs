@@ -11,6 +11,21 @@ const ORDER: &[(&str, &str)] = &[
     ("mt-opus-mul-en", "opus-mul-en"),
 ];
 
+fn answers(id: &str, target: &str) -> bool {
+    id != "mt-opus-mul-en" || target == "en"
+}
+
+/// Whether Parlo carries a translator for this pair, so a request outside the
+/// languages of every translator is refused before any audio is written.
+pub fn covers(source: &str, target: &str) -> bool {
+    ORDER.iter().any(|(id, _)| {
+        answers(id, target)
+            && crate::registry::model(id).is_some_and(|spec| {
+                spec.languages.contains(&source) && spec.languages.contains(&target)
+            })
+    })
+}
+
 pub fn switch() -> Option<&'static str> {
     let status = crate::models::status();
     ORDER.iter().find_map(|(id, name)| {
@@ -32,6 +47,13 @@ mod tests {
             assert_eq!(spec.kind, "translation");
             assert!(!name.is_empty());
         }
+    }
+
+    #[test]
+    fn the_english_only_model_answers_only_into_english() {
+        assert!(answers("mt-opus-mul-en", "en"));
+        assert!(!answers("mt-opus-mul-en", "pt"));
+        assert!(answers("mt-m2m100-418m", "fr"));
     }
 
     #[test]

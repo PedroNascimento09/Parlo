@@ -52,6 +52,12 @@ Portuguese names for the new tags and one example that shows them.
 
 ### Changed
 
+- The Translation library lists the three models that answer every pair, M2M100
+  418M, NLLB-200 and Opus-MT many to English. The forty per-pair packs are gone,
+  so Rich, Complete and Dubbing install M2M100 instead of two directions.
+- A licence sheet paints every forbidden use in red: the summary bar and the
+  `You cannot` card carry it, so a use that stays outside the licence is the
+  first thing a person sees.
 - A mode lists a few good models and one voice file: Light asks for two,
   Balanced three, Rich five and Complete six, where Complete used to ask for
   sixteen files with five readers and six duplicates. Every mode reads with the
