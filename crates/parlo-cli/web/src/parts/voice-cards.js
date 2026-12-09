@@ -90,7 +90,7 @@
       (selected
         ? '<span class="voice-inuse">' + icon("check", 12) + " In use</span>"
         : '<button class="btn btn-sm" data-act="voice-use" data-voice="' + id + '">Use</button>') +
-      '<span class="voice-flag" aria-hidden="true" style="margin-left:6px;font-size:1.1rem">' + voiceFlag(voice) + '</span>' +
+      '<span class="voice-flag" aria-hidden="true" style="margin-left:6px;font-size:1.25rem;line-height:1;font-family:Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif">' + voiceFlag(voice) + '</span>' +
       "</div></article>"
     );
   }
