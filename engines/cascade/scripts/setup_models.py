@@ -108,6 +108,9 @@ def main(argv=None) -> int:
     if only and "whisperx" in only:
         install_whisperx()
 
+    if only and "whispercpp" in only:
+        install_whispercpp()
+
     streams = [unit for unit in (only or ()) if unit.startswith("stream-")]
     if streams:
         install_stream(streams)

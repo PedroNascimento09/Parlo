@@ -16,6 +16,7 @@ pub enum Source {
     SenseVoice,
     Torch(&'static str),
     WhisperX(&'static str),
+    WhisperCpp,
     /// A Whisper size, named by the suffix of its faster-whisper cache folder.
     Whisper(&'static str),
     /// A streaming recogniser, named by its folder under the models folder.

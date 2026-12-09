@@ -20,7 +20,7 @@ that puts the files where the sidecar looks.
 | Moonshine base and tiny | ONNX | Windows, Linux, macOS | Both added |
 | FunASR SenseVoice | FunASR | Windows, Linux, macOS | Added, five languages only |
 | OpenAI-compatible | remote HTTP | any | Missing |
-| whisper.cpp | GGML binary | Windows, Linux, macOS | Missing |
+| whisper.cpp | GGML binary | Windows, Linux, macOS | Added on Windows x64; other systems need the binary on PATH |
 | MLX Whisper, three sizes | MLX | Apple Silicon only | Listed in the library, not installable here |
 | Parakeet TDT v3 | sherpa-onnx | Windows, Linux, macOS | `parakeet`, the default |
 | Parakeet TDT v2 | sherpa-onnx | Windows, Linux, macOS | Missing |
@@ -68,8 +68,9 @@ hidden behind a switch they do not need.
 7. OpenAI-compatible remote: configuration, not weights, and audio leaves the
    machine only when the person sets it up. It needs its own settings and app
    screen, so it is not a model row.
-8. whisper.cpp: a second CPU path that needs no Python package, which means a
-   binary per platform and a GGML model download.
+8. whisper.cpp base: a second CPU path that needs no Python package. The
+   Windows x64 binary is pinned to the b5907 build; other systems use a binary
+   on PATH. Done.
 9. MLX Whisper and Parakeet MLX: Apple Silicon only. Their catalogue entries
    say so; this build does not offer them for install on Windows or Linux.
 

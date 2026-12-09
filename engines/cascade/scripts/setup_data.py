@@ -22,6 +22,14 @@ TORCH_WHISPER_REPOS = {
     "large-v3-turbo": "openai/whisper-large-v3-turbo",
     "large-v3": "openai/whisper-large-v3",
 }
+WHISPERCPP_ZIP = (
+    "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip"
+)
+WHISPERCPP_ZIP_SHA = "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b"
+WHISPERCPP_ZIP_SIZE = 9168428
+WHISPERCPP_MODEL = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin"
+WHISPERCPP_MODEL_SHA = "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"
+WHISPERCPP_MODEL_SIZE = 147951465
 WHISPERX_ALIGN_REPO = "jonatasgrosman/wav2vec2-large-xlsr-53-english"
 WHISPERX_ALIGN_FILES = (
     "config.json",

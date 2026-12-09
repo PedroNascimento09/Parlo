@@ -62,6 +62,29 @@ def install_sensevoice() -> None:
         download(f"{SENSEVOICE_BASE}/{name}", target, digest, size)
 
 
+def install_whispercpp() -> None:
+    import os
+    import zipfile
+
+    if os.name != "nt":
+        raise SystemExit(
+            "whisper.cpp ships as a Windows binary here; install whisper-cli on PATH "
+            "and put ggml-base.bin in the whispercpp folder"
+        )
+    folder = MODELS / "whispercpp"
+    archive = folder / "whisper-bin-x64.zip"
+    download(WHISPERCPP_ZIP, archive, WHISPERCPP_ZIP_SHA, WHISPERCPP_ZIP_SIZE)
+    with zipfile.ZipFile(archive) as handle:
+        handle.extractall(folder / "bin", filter="data")
+    archive.unlink()
+    download(
+        WHISPERCPP_MODEL,
+        folder / "ggml-base.bin",
+        WHISPERCPP_MODEL_SHA,
+        WHISPERCPP_MODEL_SIZE,
+    )
+
+
 def install_whisperx() -> None:
     warm_whisper("base")
     for path, digest, size in repo_files(WHISPERX_ALIGN_REPO):
@@ -395,6 +418,7 @@ UNITS = (
     "whisper-torch-large-v3-turbo",
     "whisper-torch-large-v3",
     "whisperx",
+    "whispercpp",
     "voice-pt",
     "voice-br",
     "voice-en",

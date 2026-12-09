@@ -17,7 +17,7 @@ pub fn apply_huggingface(command: &mut std::process::Command) {
 #[cfg(test)]
 pub use parlo_core::settings::Config;
 
-pub const RECOGNISERS: [&str; 18] = [
+pub const RECOGNISERS: [&str; 19] = [
     "parakeet",
     "parakeet-v2",
     "moonshine-base",
@@ -26,6 +26,7 @@ pub const RECOGNISERS: [&str; 18] = [
     "whisper-torch-large-v3-turbo",
     "whisper-torch-large-v3",
     "whisperx",
+    "whispercpp",
     "whisper",
     "whisper-tiny",
     "whisper-small",
@@ -50,6 +51,7 @@ pub fn recogniser(id: &str) -> (&'static str, Option<&'static str>) {
         "whisper-torch-large-v3-turbo" => ("torch-whisper", Some("large-v3-turbo")),
         "whisper-torch-large-v3" => ("torch-whisper", Some("large-v3")),
         "whisperx" => ("whisperx", Some("base")),
+        "whispercpp" => ("whispercpp", None),
         "sherpa-stream-en" | "sherpa-stream-zh-en" => ("stream", None),
         "whisper-tiny" => ("whisper", Some("tiny")),
         "whisper-small" => ("whisper", Some("small")),

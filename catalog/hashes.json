@@ -227,6 +227,13 @@
         "manifest": "piper-voice-fr-medium"
       }
     ],
+    "ggml-base.bin": [
+      {
+        "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+        "bytes": 147951465,
+        "manifest": "whispercpp"
+      }
+    ],
     "hu_HU-anna-medium.onnx": [
       {
         "sha256": "134086669d0c0565672a4d9db812d8a8578d8dfc8f675a3f730456cf535bd1f2",
@@ -657,6 +664,13 @@
         "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
         "bytes": 28214398,
         "manifest": "kokoro-voice-en"
+      }
+    ],
+    "whisper-bin-x64.zip": [
+      {
+        "sha256": "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b",
+        "bytes": 9168428,
+        "manifest": "whispercpp"
       }
     ],
     "xtts/config.json": [

@@ -34,6 +34,7 @@ const TORCH_WHISPER_FILES: &[&str] = &[
     "tokenizer.json",
     "model.safetensors",
 ];
+const WHISPERCPP_FILES: &[&str] = &["ggml-base.bin", "bin/Release/whisper-cli.exe"];
 const WHISPERX_ALIGN_FILES: &[&str] = &[
     "config.json",
     "preprocessor_config.json",
@@ -218,6 +219,9 @@ pub fn status() -> Vec<Model> {
                     crate::registry::Source::Torch(name) => {
                         size(&root.join("torch-whisper").join(name), TORCH_WHISPER_FILES)
                     }
+                    crate::registry::Source::WhisperCpp => {
+                        size(&root.join("whispercpp"), WHISPERCPP_FILES)
+                    }
                     crate::registry::Source::WhisperX(name) => {
                         let weights = whisper_cache()
                             .and_then(|cache| whisper_installed(&cache, name))
@@ -326,6 +330,7 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
         crate::registry::Source::Moonshine(name) => vec![root.join("moonshine").join(name)],
         crate::registry::Source::SenseVoice => vec![root.join("sensevoice")],
         crate::registry::Source::Torch(name) => vec![root.join("torch-whisper").join(name)],
+        crate::registry::Source::WhisperCpp => vec![root.join("whispercpp")],
         crate::registry::Source::WhisperX(name) => {
             let mut paths = vec![root.join("whisperx-align").join("en")];
             if let Some(cache) = whisper_cache() {
@@ -378,6 +383,7 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "whisper-torch-large-v3-turbo" => "the GPU path for AMD and ROCm cards",
         "whisper-torch-large-v3" => "the most accurate GPU path for AMD and ROCm cards",
         "whisperx" => "the dictation model with word level time alignment",
+        "whispercpp" => "the small dictation model that runs without Python",
         "voice-pt" => "the Portuguese voice for read aloud",
         "mt-pt-en" => "the Portuguese to English translation pack",
         "mt-en-pt" => "the English to Portuguese translation pack",
@@ -418,6 +424,9 @@ pub fn source_of(id: &str) -> String {
         }
         Some(crate::registry::Source::WhisperX(name)) => {
             format!("faster-whisper {name} plus wav2vec2 alignment")
+        }
+        Some(crate::registry::Source::WhisperCpp) => {
+            "ggml-base.bin, through whisper.cpp".to_string()
         }
         Some(crate::registry::Source::Whisper(size)) => {
             format!("Systran/faster-whisper-{size}")

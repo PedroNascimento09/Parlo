@@ -30,6 +30,7 @@ STT_BACKENDS = (
     "sensevoice",
     "torch-whisper",
     "whisperx",
+    "whispercpp",
     "whisper",
     "stream",
 )
@@ -70,6 +71,7 @@ TORCH_WHISPER_FILES = (
     "tokenizer.json",
     "model.safetensors",
 )
+WHISPERCPP_DIR = MODEL_DIR / "whispercpp"
 WHISPERX_ALIGN_DIR = MODEL_DIR / "whisperx-align"
 WHISPERX_ALIGN_FILES = (
     "config.json",
@@ -412,6 +414,25 @@ class CascadeEngine:
                 use_itn=True,
                 provider=backend,
             )
+        if self.stt == "whispercpp":
+            import shutil
+
+            folder = WHISPERCPP_DIR / "bin" / "Release"
+            binary = folder / "whisper-cli.exe"
+            if not binary.is_file():
+                binary = folder / "main.exe"
+            if not binary.is_file():
+                found = shutil.which("whisper-cli")
+                if found is None:
+                    raise EngineUnavailable(
+                        "whisper.cpp is not installed; run engines/cascade/scripts/setup_models.py"
+                    )
+                binary = Path(found)
+            if not (WHISPERCPP_DIR / "ggml-base.bin").is_file():
+                raise EngineUnavailable(
+                    "missing whisper.cpp model ggml-base.bin; run engines/cascade/scripts/setup_models.py"
+                )
+            return binary
         if self.stt == "whisperx":
             try:
                 import whisperx
@@ -888,6 +909,8 @@ class CascadeEngine:
             return "", []
         model = self._load_stt()
         self._touch("recognition")
+        if self.stt == "whispercpp":
+            return self._transcribe_cpp(samples, model)
         if self.stt == "whisperx":
             import whisperx
 
@@ -938,6 +961,49 @@ class CascadeEngine:
             text = " ".join(segment.text.strip() for segment in segments).strip()
             words = from_whisper(segments)
         return apply_glossary(text, self.glossary), words
+
+    def _transcribe_cpp(self, samples, binary: Path) -> tuple[str, list[dict]]:
+        import json
+        import subprocess
+        import tempfile
+        import wave
+
+        language = self.source if self.source else "auto"
+        with tempfile.TemporaryDirectory() as folder:
+            audio = Path(folder) / "audio.wav"
+            with wave.open(str(audio), "wb") as handle:
+                handle.setnchannels(1)
+                handle.setsampwidth(2)
+                handle.setframerate(SAMPLE_RATE)
+                handle.writeframes(float_to_pcm16(samples))
+            prefix = Path(folder) / "text"
+            outcome = subprocess.run(
+                [
+                    str(binary),
+                    "-m",
+                    str(WHISPERCPP_DIR / "ggml-base.bin"),
+                    "-f",
+                    str(audio),
+                    "-l",
+                    language,
+                    "-oj",
+                    "-of",
+                    str(prefix),
+                    "-np",
+                ],
+                cwd=str(binary.parent),
+                capture_output=True,
+                timeout=600,
+            )
+            if outcome.returncode != 0:
+                message = outcome.stderr.decode("utf-8", "replace").strip()
+                raise EngineUnavailable(f"whisper.cpp failed: {message[-200:]}")
+            report = json.loads((prefix.with_suffix(".json")).read_text(encoding="utf-8"))
+        text = " ".join(
+            str(segment.get("text", "")).strip()
+            for segment in report.get("transcription") or []
+        ).strip()
+        return apply_glossary(text, self.glossary), []
 
     def _translate(self, text: str) -> str:
         self._touch("translation")
