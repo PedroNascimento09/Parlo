@@ -4,8 +4,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- The Audiobooks shelf no longer fails once it holds a book: the four counts
+  above the list are drawn again.
+
 ### Added
 
+- A new book is made in four steps instead of one crowded page: the file or the
+  text, the chapters Parlo found, the voice of each person, and the words the
+  book says its own way. A bar fills as the steps pass, every step is a chip you
+  can return to, and nothing is written until the last button, so a cancelled
+  book leaves nothing behind. The shelf is now one button and the books it holds.
 - A book keeps the audio it already has when it is saved. A line holds its take,
   its takes and its times while the engine would read the same words in the same
   voice at the same pace, so changing the cast, a paragraph or the cover of the

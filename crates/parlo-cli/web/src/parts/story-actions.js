@@ -217,6 +217,99 @@
       }
       return;
     }
+    if (act === "story-wizard-mode") {
+      var modeDraft = readWizardText(wizardDraft());
+      modeDraft.mode = node.dataset.mode === "text" ? "text" : "file";
+      pageBookWizard();
+      return;
+    }
+    if (act === "story-wizard-to") {
+      var jumpDraft = readWizardText(wizardDraft());
+      var wanted = Number(node.dataset.step);
+      if (wanted >= 1 && wanted <= 4 && (wanted === 1 || jumpDraft.story)) {
+        jumpDraft.step = wanted;
+        pageBookWizard();
+      }
+      return;
+    }
+    if (act === "story-wizard-back") {
+      var backDraft = readWizardText(wizardDraft());
+      backDraft.step = Math.max(1, backDraft.step - 1);
+      pageBookWizard();
+      return;
+    }
+    if (act === "story-wizard-rule") {
+      var ruleDraft = readWizardText(wizardDraft());
+      ruleDraft.rules = (ruleDraft.rules || []).concat([{ written: "", spoken: "" }]);
+      pageBookWizard();
+      return;
+    }
+    if (act === "story-wizard-next") {
+      var nextDraft = readWizardText(wizardDraft());
+      if (nextDraft.step === 1) {
+        if (nextDraft.mode === "text" && !nextDraft.text.trim()) return toast("Paste some text first.", "warn");
+        if (nextDraft.mode !== "text" && !nextDraft.path.trim()) return toast("Write the path of the file first.", "warn");
+        node.disabled = true;
+        try {
+          nextDraft.story = await api("/stories/inspect", {
+            method: "POST",
+            body: JSON.stringify({
+              path: nextDraft.mode === "text" ? null : nextDraft.path.trim(),
+              text: nextDraft.mode === "text" ? nextDraft.text : null,
+              title: nextDraft.title.trim() || null,
+              author: nextDraft.author.trim() || null,
+              language: nextDraft.language
+            })
+          });
+          nextDraft.step = 2;
+          pageBookWizard();
+        } catch (error) {
+          node.disabled = false;
+          failed(error);
+        }
+        return;
+      }
+      if (nextDraft.step < 4) {
+        nextDraft.step += 1;
+        pageBookWizard();
+      }
+      return;
+    }
+    if (act === "story-wizard-create") {
+      var ready = readWizardText(wizardDraft());
+      if (!ready.story) return toast("Read the text first.", "warn");
+      var rules = (ready.rules || []).filter(function (rule) {
+        return rule.written.trim() && rule.spoken.trim();
+      });
+      node.disabled = true;
+      try {
+        var book = await api("/stories", {
+          method: "POST",
+          body: JSON.stringify({
+            title: ready.title.trim() || ready.story.title,
+            author: ready.author.trim() || null,
+            year: null,
+            series: null,
+            comment: null,
+            language: ready.language,
+            rules: rules,
+            characters: ready.story.characters,
+            chapters: ready.story.chapters
+          })
+        });
+        await api("/stories/" + encodeURIComponent(book.id) + "/render", { method: "POST", body: "{}" });
+        state.bookWizard = null;
+        state.storyPending = null;
+        state.storyChapter = 0;
+        state.storyLine = 0;
+        toast("Reading " + book.title + ".");
+        location.hash = "#/audiobooks/" + book.id;
+      } catch (error) {
+        node.disabled = false;
+        failed(error);
+      }
+      return;
+    }
     if (act === "story-remove") {
       if (!window.confirm("Delete \"" + (node.dataset.title || "this book") + "\"? The text and the audio go with it.")) return;
       node.disabled = true;

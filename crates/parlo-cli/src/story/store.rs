@@ -3,7 +3,11 @@
 use super::*;
 
 pub fn create(draft: Draft) -> Result<Story, String> {
-    let mut story = normalize(draft)?;
+    save_new(normalize(draft)?)
+}
+
+/// A book that was already judged is written as it is.
+pub fn save_new(mut story: Story) -> Result<Story, String> {
     write(&mut story)?;
     Ok(story)
 }

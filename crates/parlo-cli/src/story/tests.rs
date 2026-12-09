@@ -246,6 +246,25 @@ fn an_imported_cast_gets_a_character_and_a_voice_each() {
 }
 
 #[test]
+fn a_manuscript_is_shown_before_it_becomes_a_book() {
+    let story = preview(
+        None,
+        Some("1. Um\n\nTexto.\n\nANA: Olá.\n"),
+        Some("Teste"),
+        None,
+        "pt",
+    )
+    .unwrap();
+    assert_eq!(story.title, "Teste");
+    assert_eq!(story.chapters.len(), 1);
+    assert_eq!(story.chapters[0].title, "1. Um");
+    assert_eq!(story.characters.len(), 2);
+    assert_eq!(story.characters[1].name, "Ana");
+    assert!(preview(None, None, None, None, "pt").is_err());
+    assert!(preview(None, Some("   "), None, None, "pt").is_err());
+}
+
+#[test]
 fn a_saved_book_keeps_the_audio_of_the_lines_it_did_not_touch() {
     let mut before = normalize(draft()).unwrap();
     before.state = DONE.to_string();

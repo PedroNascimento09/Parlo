@@ -569,42 +569,66 @@ pub(crate) fn assign(chapters: &mut [Chapter], language: &str) -> Result<Vec<Cha
     Ok(characters)
 }
 
-/// Reads a manuscript into a story: headings become chapters, blank lines
-/// separate paragraphs, `NAME:` opens a paragraph that person says, and
-/// everything keeps the order it was written in. Text and Markdown are read as
-/// they are, an EPUB in the order its package lists its pages, and a PDF as the
-/// text its pages draw; a Word file is refused by name.
+fn manuscript(
+    body: &str,
+    stem: &str,
+    title: Option<&str>,
+    author: Option<&str>,
+    language: &str,
+    comment: Option<String>,
+) -> Result<Story, String> {
+    let language = language.trim().to_ascii_lowercase();
+    let mut chapters = parse(body);
+    if chapters.is_empty() {
+        return Err("there is no text in that manuscript".to_string());
+    }
+    let characters = assign(&mut chapters, &language)?;
+    normalize(Draft {
+        title: title
+            .map(str::trim)
+            .filter(|title| !title.is_empty())
+            .unwrap_or(stem)
+            .to_string(),
+        author: author.map(str::to_string),
+        year: None,
+        series: None,
+        comment,
+        language,
+        rules: Vec::new(),
+        characters,
+        chapters,
+    })
+}
+
+/// The book a manuscript becomes, judged and never written, so the app can show
+/// the chapters and the cast before anything is kept. Text and Markdown are read
+/// as they are, an EPUB in the order its package lists its pages, and a PDF as
+/// the text its pages draw; a Word file is refused by name.
+pub fn preview(
+    path: Option<&Path>,
+    text: Option<&str>,
+    title: Option<&str>,
+    author: Option<&str>,
+    language: &str,
+) -> Result<Story, String> {
+    let body = match (path, text) {
+        (Some(path), _) => crate::manuscript::read(path)?,
+        (None, Some(text)) if !text.trim().is_empty() => text.to_string(),
+        _ => return Err("an import needs a file or some text".to_string()),
+    };
+    let stem = path
+        .and_then(Path::file_stem)
+        .map(|stem| stem.to_string_lossy().to_string())
+        .unwrap_or_else(|| "Untitled".to_string());
+    let comment = path.map(|path| format!("imported from {}", path.display()));
+    manuscript(&body, &stem, title, author, language, comment)
+}
+
 pub fn import(
     path: &std::path::Path,
     title: Option<&str>,
     author: Option<&str>,
     language: &str,
 ) -> Result<Story, String> {
-    let body = crate::manuscript::read(path)?;
-    let stem = path
-        .file_stem()
-        .map(|stem| stem.to_string_lossy().to_string())
-        .unwrap_or_else(|| "Untitled".to_string());
-    let language = language.trim().to_ascii_lowercase();
-    let mut chapters = parse(&body);
-    if chapters.is_empty() {
-        return Err("there is no text in that manuscript".to_string());
-    }
-    let characters = assign(&mut chapters, &language)?;
-    let draft = Draft {
-        title: title
-            .map(str::trim)
-            .filter(|title| !title.is_empty())
-            .unwrap_or(&stem)
-            .to_string(),
-        author: author.map(str::to_string),
-        year: None,
-        series: None,
-        comment: Some(format!("imported from {}", path.display())),
-        language,
-        rules: Vec::new(),
-        characters,
-        chapters,
-    };
-    create(draft)
+    save_new(preview(Some(path), None, title, author, language)?)
 }

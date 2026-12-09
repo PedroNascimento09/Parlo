@@ -74,6 +74,35 @@ fn handle(
             Err(error) => failure(stream, "400 Bad Request", &error),
         };
     }
+    if method == "POST" && path == "/stories/inspect" {
+        let request: serde_json::Value = match serde_json::from_slice(body) {
+            Ok(value) => value,
+            Err(error) => {
+                return failure(
+                    stream,
+                    "400 Bad Request",
+                    &format!("this is not JSON: {error}"),
+                )
+            }
+        };
+        let text_of = |name: &str| request.get(name).and_then(|value| value.as_str());
+        let wanted = text_of("path").map(std::path::Path::new);
+        return match story::preview(
+            wanted,
+            text_of("text"),
+            text_of("title"),
+            text_of("author"),
+            text_of("language").unwrap_or("pt"),
+        ) {
+            Ok(story) => respond_json(
+                stream,
+                "200 OK",
+                &serde_json::to_string(&story).unwrap_or_default(),
+            )
+            .map(|()| Flow::Serve),
+            Err(error) => failure(stream, "400 Bad Request", &error),
+        };
+    }
     if method == "POST" && path == "/stories" {
         let request = match serde_json::from_slice(body) {
             Ok(request) => request,

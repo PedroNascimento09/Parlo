@@ -101,14 +101,6 @@
       }
       return;
     }
-    if (action === "story-import") {
-      importStory();
-      return;
-    }
-    if (action === "story-create") {
-      createStory();
-      return;
-    }
     if (action === "story-render") {
       try {
         await api("/stories/" + encodeURIComponent(node.dataset.id) + "/render", { method: "POST", body: "{}" });
@@ -208,7 +200,6 @@
   function voiceTabs(active) {
     var tabs = [
       ["", "Installed", "box"],
-      ["design", "Design", "edit"],
       ["workbench", "Workbench", "sliders"],
       ["tools", "Tools", "star"]
     ];

@@ -61,6 +61,22 @@ rather than patching it. One helper builds that draft from the story in memory,
 so a paragraph save, a chapter add, a details save, a rule save and a cast save
 cannot drift apart.
 
+## Making a book
+
+The app makes a book in four steps, because a book is four decisions and not one
+form: where the text comes from (a file on the computer, or the text pasted),
+the chapters the text was found to hold, the voice of every person, and the
+words this book says its own way. A bar fills as the steps pass, each step is a
+chip somebody can go back to, and Back never loses a typed answer. Nothing is
+written until the last button, so a cancelled wizard leaves no book behind.
+
+The file is read by `POST /stories/inspect`, which parses and judges a manuscript
+and answers the book that would be created without saving it. The same parser
+serves the pasted text, so a pasted heading starts a chapter in the same way it
+does in an EPUB. The wizard then posts the book with the cast and the rules the
+person chose and starts the read, so the book opens on its first chapter while
+the engine works.
+
 ## Reading a book
 
 A book is edited after it is read, so a save must not throw away what the
