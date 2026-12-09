@@ -82,12 +82,17 @@ fn pitch_name(pitch: &str) -> &str {
 const MALE_NAMES: &[&str] = &[
     "Aaron", "Adam", "Adrian", "Alex", "Ben", "Caleb", "Daniel", "David", "Eli", "Ethan", "Felix",
     "Gabriel", "Henry", "Isaac", "Jack", "Jacob", "James", "Leo", "Liam", "Lucas", "Marcus",
-    "Mason", "Nathan", "Noah", "Oliver", "Owen", "Ryan", "Samuel", "Theo", "William",
+    "Mason", "Nathan", "Noah", "Oliver", "Owen", "Ryan", "Samuel", "Theo", "William", "Andrew",
+    "Anthony", "Brian", "Charles", "Chris", "Edward", "George", "Joseph", "Kevin", "Mark",
+    "Michael", "Peter", "Robert", "Steven", "Thomas", "Timothy", "Patrick", "Sean", "Eric",
+    "Jason", "Justin",
 ];
 const FEMALE_NAMES: &[&str] = &[
     "Abby", "Amelia", "Aria", "Ava", "Bella", "Chloe", "Clara", "Daisy", "Ella", "Emma", "Grace",
     "Hannah", "Isla", "Jade", "Lauren", "Lily", "Lucy", "Mia", "Nora", "Olivia", "Ruby", "Sarah",
-    "Sophia", "Stella", "Violet", "Zoe", "Maya", "Nina", "Eva", "Leah",
+    "Sophia", "Stella", "Violet", "Zoe", "Maya", "Nina", "Eva", "Leah", "Anna", "Audrey", "Carol",
+    "Diana", "Elena", "Fiona", "Gina", "Helen", "Irene", "Julia", "Karen", "Laura", "Maria",
+    "Nancy", "Paula", "Rachel", "Sandra", "Teresa", "Victoria", "Wendy", "Yvonne", "Zara",
 ];
 
 fn fnv(text: &str) -> u64 {
@@ -179,7 +184,7 @@ fn build(parts: Parts<'_>) -> Designed {
     if whisper {
         id.push_str("-whisper");
     }
-    let _place = match dialect {
+    match dialect {
         Some((name, tag)) => {
             tags.push(tag.to_string());
             id.push('-');
