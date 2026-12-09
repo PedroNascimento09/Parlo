@@ -178,6 +178,7 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `ming` | MIT weights and runtime | [`engines/tts-ming`](../engines/tts-ming) |
 | `confucius` | Apache-2.0 weights and runtime | [`engines/tts-confucius`](../engines/tts-confucius) |
 | `moss-v15` | Apache-2.0 weights and runtime | [`engines/tts-moss-v15`](../engines/tts-moss-v15) |
+| `dia` | Apache-2.0 weights and runtime | [`engines/tts-dia`](../engines/tts-dia) |
 | `voxcpm` | Apache-2.0 weights and runtime | [`engines/tts-voxcpm`](../engines/tts-voxcpm) |
 | `cosyvoice` | Apache-2.0 weights and runtime | [`engines/tts-cosyvoice`](../engines/tts-cosyvoice) |
 | `native` | AGPL-3.0-only, Parlo's own code, no model weights | [`engines/tts-native`](../engines/tts-native) |

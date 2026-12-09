@@ -479,4 +479,18 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         source: Source::Voice("moss-v15/config.json"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-dia-en",
+        name: "Dia-1.6B, English dialogue",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages: &["en"],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak"],
+        source: Source::Voice("dia/config.json"),
+        default: false,
+    },
 ];

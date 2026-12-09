@@ -1237,6 +1237,7 @@ Measured on 2026-11-06 on the Windows 11 reference laptop with a debug build, th
 | ming | gpu | not measured: this machine has no gpu and the Ming-3.0-tts weights are not installed |
 | confucius | gpu | not measured: this machine has no gpu and the Confucius4-TTS weights are not installed |
 | moss-v15 | cpu | not measured: the MOSS-TTS-v1.5 weights are not installed on this machine |
+| dia | gpu | not measured: this machine has no gpu and the Dia-1.6B weights are not installed |
 | qwen3, omnivoice, fish | gpu | not measured: this machine has no gpu and their weights are not installed |
 | parlo-v1 | cpu, gpu | not measured: no checkpoint is published, so there is nothing to run |
 

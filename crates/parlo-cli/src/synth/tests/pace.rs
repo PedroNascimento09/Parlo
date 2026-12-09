@@ -78,6 +78,7 @@ fn every_engine_says_where_its_pace_comes_from() {
             "ming",
             "confucius",
             "moss-v15",
+            "dia",
             "cosyvoice",
             "native",
             "espeak-ng",

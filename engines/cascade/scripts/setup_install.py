@@ -178,6 +178,10 @@ def install_moss_v15() -> None:
     install_repo("OpenMOSS-Team/MOSS-TTS-v1.5", MODELS / "moss-v15")
 
 
+def install_dia() -> None:
+    install_repo("nari-labs/Dia-1.6B-0626", MODELS / "dia")
+
+
 def install_fish(accept: bool) -> None:
     gated("Fish S2-Pro", FISH_TERMS, accept)
     install_repo(FISH_REPO, MODELS / "fish")
@@ -326,6 +330,7 @@ UNITS = (
     "voice-ming-clone",
     "voice-confucius-clone",
     "voice-moss-v15",
+    "voice-dia-en",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",

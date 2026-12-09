@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "dia-voice",
+  "name": "Dia-1.6B, English dialogue",
+  "version": "1.6.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "nari-labs/Dia-1.6B-0626",
+  "url": "https://huggingface.co/nari-labs/Dia-1.6B-0626/resolve/main/config.json",
+  "files": [
+    {
+      "name": "dia/config.json",
+      "bytes": 0
+    }
+  ]
+}
