@@ -125,6 +125,9 @@ def main(argv=None) -> int:
     if only and "voice-kitten-mini" in only:
         install_kitten()
 
+    if only and "voice-gpt-sovits-clone" in only:
+        install_gpt_sovits()
+
     if only and "mt-nllb-200" in only:
         install_nllb(args.accept_non_commercial)
 

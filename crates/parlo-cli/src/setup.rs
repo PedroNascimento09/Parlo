@@ -276,7 +276,15 @@ mod tests {
         ids.sort_unstable();
         assert_eq!(
             ids,
-            ["chatterbox", "fish", "moss", "omnivoice", "qwen3", "xtts"]
+            [
+                "chatterbox",
+                "fish",
+                "gpt-sovits",
+                "moss",
+                "omnivoice",
+                "qwen3",
+                "xtts"
+            ]
         );
     }
 

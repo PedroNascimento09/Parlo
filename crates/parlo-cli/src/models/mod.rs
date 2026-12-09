@@ -488,6 +488,7 @@ const LISTED_VOICES: &[&str] = &[
     "voice-moss-nano",
     "voice-supertonic-3",
     "voice-kitten-mini",
+    "voice-gpt-sovits-clone",
 ];
 
 fn listed(id: &str) -> bool {

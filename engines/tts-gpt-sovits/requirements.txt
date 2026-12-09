@@ -1,0 +1,2 @@
+# The engine talks to the GPT-SoVITS api_v2 server over HTTP, so it needs
+# nothing installed in this interpreter. See docs/ENGINES.md for the server.

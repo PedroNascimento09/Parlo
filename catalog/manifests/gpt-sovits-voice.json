@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "gpt-sovits-voice",
+  "name": "GPT-SoVITS, clones a reference",
+  "version": "2.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "lj1995/GPT-SoVITS",
+  "url": "https://huggingface.co/lj1995/GPT-SoVITS/resolve/main/config.json",
+  "files": [
+    {
+      "name": "gpt-sovits/config.json",
+      "bytes": 0
+    }
+  ]
+}
