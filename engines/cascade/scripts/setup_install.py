@@ -137,6 +137,10 @@ def install_supertonic() -> None:
     install_repo("Supertone/supertonic-3", MODELS / "supertonic")
 
 
+def install_kitten() -> None:
+    install_repo("KittenML/kitten-tts-2-mini", MODELS / "kitten")
+
+
 def install_fish(accept: bool) -> None:
     gated("Fish S2-Pro", FISH_TERMS, accept)
     install_repo(FISH_REPO, MODELS / "fish")
@@ -278,6 +282,7 @@ UNITS = (
     "voice-fish",
     "voice-moss-nano",
     "voice-supertonic-3",
+    "voice-kitten-mini",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",

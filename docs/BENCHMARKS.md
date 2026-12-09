@@ -1230,6 +1230,7 @@ Measured on 2026-11-06 on the Windows 11 reference laptop with a debug build, th
 | hibiki, cloud | cpu | not in this build |
 | moss | cpu | not measured: the MOSS-TTS-Nano package is not installed on this machine |
 | supertonic | cpu | not measured: the Supertonic package and its weights are not installed on this machine |
+| kitten | cpu | not measured: the kittenml package and its weights are not installed on this machine |
 | qwen3, omnivoice, fish | gpu | not measured: this machine has no gpu and their weights are not installed |
 | parlo-v1 | cpu, gpu | not measured: no checkpoint is published, so there is nothing to run |
 

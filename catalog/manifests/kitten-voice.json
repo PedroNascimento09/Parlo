@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "kitten-voice",
+  "name": "KittenTTS 2 Mini",
+  "version": "0.8.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "KittenML/kitten-tts-2-mini",
+  "url": "https://huggingface.co/KittenML/kitten-tts-2-mini/resolve/main/config.json",
+  "files": [
+    {
+      "name": "kitten/config.json",
+      "bytes": 0
+    }
+  ]
+}

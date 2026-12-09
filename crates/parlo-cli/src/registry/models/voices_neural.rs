@@ -369,4 +369,21 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         source: Source::Voice("supertonic/config.json"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-kitten-mini",
+        name: "KittenTTS 2 Mini, sixteen languages",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages: &[
+            "en", "de", "es", "it", "pt", "ru", "hi", "da", "fi", "fr", "ja", "ko", "nl", "sv",
+            "sw", "tr",
+        ],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak"],
+        source: Source::Voice("kitten/config.json"),
+        default: false,
+    },
 ];
