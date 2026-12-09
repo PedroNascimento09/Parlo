@@ -113,11 +113,12 @@ pub fn audiobook(id: &str) -> Result<(PathBuf, String), String> {
         .ok_or_else(|| "the story has no render to package".to_string())?;
     let (source, _) = crate::batch::download(batch, "story")?;
     let directory = directory(id)?;
-    let target = directory.join("story.m4b");
+    let name = format!("{}.m4b", crate::dub::safe_name(&story.title));
+    let target = directory.join(&name);
     let metadata = directory.join("story.ffmeta");
     crate::audiobook::package(&story, &source, &metadata, &target)?;
     fs::remove_file(&metadata).ok();
-    Ok((target, "story.m4b".to_string()))
+    Ok((target, name))
 }
 
 pub fn take_audio(id: &str, line_id: &str, index: usize) -> Result<(PathBuf, String), String> {

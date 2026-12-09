@@ -26,11 +26,19 @@ pub struct Inspection {
     pub chapter_track: bool,
 }
 
+/// What the book measures before it is published, so the second pass can bring
+/// it to one level instead of the level of its loudest chapter.
 pub struct Loudness {
     pub integrated_lufs: f64,
     pub true_peak_dbtp: f64,
     pub lra_lu: f64,
+    pub threshold: f64,
+    pub offset: f64,
 }
+
+pub const TARGET_LUFS: f64 = -18.0;
+pub const TARGET_PEAK: f64 = -2.0;
+pub const TARGET_LRA: f64 = 11.0;
 
 fn escape(value: &str) -> String {
     value
@@ -112,6 +120,8 @@ pub fn measure(source: &Path) -> Result<Loudness, String> {
         integrated_lufs: number("input_i")?,
         true_peak_dbtp: number("input_tp")?,
         lra_lu: number("input_lra")?,
+        threshold: number("input_thresh")?,
+        offset: number("target_offset")?,
     })
 }
 
@@ -169,7 +179,7 @@ pub fn package(story: &Story, source: &Path, metadata: &Path, target: &Path) -> 
     }
     let loudness = measure(source)?;
     let description = format!(
-        "LUFS={:.2} TRUE_PEAK={:.2} dBTP LRA={:.2} LU",
+        "NORMALIZED {TARGET_LUFS:.0} LUFS {TARGET_PEAK:.0} DBTP, MEASURED {:.2} LUFS {:.2} DBTP {:.2} LU",
         loudness.integrated_lufs, loudness.true_peak_dbtp, loudness.lra_lu
     );
     let chapters = chapter_metadata(story, Some(&description))?;
@@ -177,6 +187,14 @@ pub fn package(story: &Story, source: &Path, metadata: &Path, target: &Path) -> 
         .map_err(|error| format!("cannot write {}: {error}", metadata.display()))?;
     let cover = metadata.with_file_name("story-cover.png");
     write_cover(&cover)?;
+    let level = format!(
+        "loudnorm=I={TARGET_LUFS}:TP={TARGET_PEAK}:LRA={TARGET_LRA}:measured_I={:.2}:measured_TP={:.2}:measured_LRA={:.2}:measured_thresh={:.2}:offset={:.2}:linear=true",
+        loudness.integrated_lufs,
+        loudness.true_peak_dbtp,
+        loudness.lra_lu,
+        loudness.threshold,
+        loudness.offset
+    );
     let status = Command::new("ffmpeg")
         .args([
             "-nostdin",
@@ -201,6 +219,9 @@ pub fn package(story: &Story, source: &Path, metadata: &Path, target: &Path) -> 
             "1",
             "-map_chapters",
             "1",
+        ])
+        .args(["-af", &level])
+        .args([
             "-c:a",
             "aac",
             "-b:a",
@@ -476,7 +497,7 @@ mod tests {
         assert_eq!(result.series.as_deref(), Some("The Series"));
         assert_eq!(result.comment.as_deref(), Some("Recorded locally"));
         let description = format!(
-            "LUFS={:.2} TRUE_PEAK={:.2} dBTP LRA={:.2} LU",
+            "NORMALIZED {TARGET_LUFS:.0} LUFS {TARGET_PEAK:.0} DBTP, MEASURED {:.2} LUFS {:.2} DBTP {:.2} LU",
             expected.integrated_lufs, expected.true_peak_dbtp, expected.lra_lu
         );
         assert_eq!(result.description.as_deref(), Some(description.as_str()));
