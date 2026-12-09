@@ -21,6 +21,10 @@ struct Preset {
     voice: String,
     #[serde(default)]
     speed: Option<f32>,
+    #[serde(default)]
+    instruction: String,
+    #[serde(default)]
+    language: String,
 }
 
 #[derive(serde::Deserialize)]
@@ -135,7 +139,13 @@ fn handle(
         ("POST", "/voices/presets") => match read::<Preset>(body) {
             Ok(request) => {
                 let speed = request.speed.unwrap_or(1.0);
-                match voices::create_preset(&request.name, &request.voice, speed) {
+                match voices::create_preset(
+                    &request.name,
+                    &request.voice,
+                    speed,
+                    &request.instruction,
+                    &request.language,
+                ) {
                     Ok(preset) => respond_json(stream, "201 Created", &preset.value().to_string())
                         .map(|()| Flow::Serve),
                     Err(error) => bad(stream, "400 Bad Request", &error),

@@ -7,6 +7,10 @@ pub struct Preset {
     pub engine: String,
     pub voice: String,
     pub speed: f32,
+    #[serde(default)]
+    pub instruction: String,
+    #[serde(default)]
+    pub language: String,
     pub at: u64,
 }
 
@@ -18,6 +22,8 @@ impl Preset {
             "engine": self.engine,
             "voice": self.voice,
             "speed": self.speed,
+            "instruction": self.instruction,
+            "language": self.language,
             "at": self.at,
         })
     }
@@ -47,7 +53,13 @@ pub(crate) fn slug(name: &str) -> String {
     out.trim_matches('-').to_string()
 }
 
-pub fn create_preset(name: &str, voice: &str, speed: f32) -> Result<Preset, String> {
+pub fn create_preset(
+    name: &str,
+    voice: &str,
+    speed: f32,
+    instruction: &str,
+    language: &str,
+) -> Result<Preset, String> {
     let name = name.trim();
     if name.is_empty() {
         return Err("a preset needs a name".to_string());
@@ -57,6 +69,14 @@ pub fn create_preset(name: &str, voice: &str, speed: f32) -> Result<Preset, Stri
     }
     if !(0.5..=2.0).contains(&speed) {
         return Err("a preset speed is between 0.5 and 2".to_string());
+    }
+    let instruction = instruction.trim();
+    if instruction.chars().count() > 300 {
+        return Err("a preset description is at most 300 characters".to_string());
+    }
+    let language = language.trim();
+    if language.chars().count() > 20 {
+        return Err("a preset language is at most 20 characters".to_string());
     }
     let Some(engine) = active() else {
         return Err("this build has no speech engine to keep a preset for".to_string());
@@ -87,6 +107,8 @@ pub fn create_preset(name: &str, voice: &str, speed: f32) -> Result<Preset, Stri
         engine: engine.id.to_string(),
         voice: choice.model.id.to_string(),
         speed,
+        instruction: instruction.to_string(),
+        language: language.to_string(),
         at: now_seconds(),
     };
     list.push(preset.clone());

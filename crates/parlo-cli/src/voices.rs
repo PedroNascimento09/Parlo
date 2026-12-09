@@ -87,11 +87,17 @@ mod tests {
     fn a_preset_is_kept_listed_and_removed() {
         let (_guard, dir) = sandbox("presets");
         select("espeak-ng").unwrap();
-        let preset = create_preset("Slow Portuguese", "voice-espeak-ng-pt", 0.9).unwrap();
+        let preset = create_preset("Slow Portuguese", "voice-espeak-ng-pt", 0.9, "A calm voice.", "pt").unwrap();
         assert_eq!(preset.id, "slow-portuguese");
-        assert_eq!(presets().len(), 1);
-        assert!(create_preset("Slow Portuguese", "voice-espeak-ng-pt", 0.9).is_err());
-        assert!(create_preset("Elsewhere", "voice-piper-pt", 1.0).is_err());
+        assert_eq!(preset.instruction, "A calm voice.");
+        assert_eq!(preset.language, "pt");
+        let kept = presets();
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].instruction, "A calm voice.");
+        assert_eq!(kept[0].language, "pt");
+        assert_eq!(kept[0].value()["instruction"], "A calm voice.");
+        assert!(create_preset("Slow Portuguese", "voice-espeak-ng-pt", 0.9, "A calm voice.", "pt").is_err());
+        assert!(create_preset("Elsewhere", "voice-piper-pt", 1.0, "", "").is_err());
         assert!(remove_preset(&preset.id).unwrap());
         assert!(!remove_preset(&preset.id).unwrap());
         assert!(presets().is_empty());
