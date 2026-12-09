@@ -103,21 +103,23 @@
     );
   }
 
-  function choiceCard(title, body, need, state, act, label) {
+  function choiceCard(seed, title, body, need, state, act, label) {
     return (
-      '<div class="panel" style="gap:var(--s-3);padding:var(--s-5)">' +
+      '<div class="panel" style="display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-5);min-block-size:330px">' +
       '<span class="panel-title" style="font-size:var(--t-lg)">' + esc(title) + "</span>" +
       '<p class="field-hint">' + esc(body) + "</p>" +
+      '<div style="display:flex;justify-content:center;padding:var(--s-2) 0">' + voiceOrb(seed, 84, title) + "</div>" +
       '<div class="kv"><span class="kv-key">You need</span><span class="kv-value">' + esc(need) + "</span></div>" +
       '<p class="field-hint">' + esc(state) + "</p>" +
-      '<div class="row-gap"><button class="btn btn-primary" data-act="' + act + '">' + esc(label) + "</button></div></div>"
+      '<div style="margin-top:auto"><button class="btn btn-primary" data-act="' + act + '" style="inline-size:100%">' + esc(label) + "</button></div></div>"
     );
   }
 
   function choiceHtml(usable) {
     return (
-      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4)">' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s-4)">' +
       choiceCard(
+        "cloning",
         "Cloning",
         "Learn a voice from recordings, then read any text with it. The voice stays on this computer.",
         "10 to 90 seconds of clear speech",
@@ -128,6 +130,7 @@
         "Start cloning"
       ) +
       choiceCard(
+        "design",
         "Design",
         "Describe the voice you want, hear a line, and keep the brief. No recording is needed.",
         "A short description and a line of text",
@@ -137,6 +140,41 @@
       ) +
       "</div>"
     );
+  }
+
+  function cloneTermsAgree() {
+    var box = document.getElementById("clone-terms-box");
+    if (!box || !box.checked) return toast("Tick the box to agree to the terms.", "warn");
+    state.cloneDraft = state.cloneDraft || {};
+    state.cloneDraft.terms = true;
+    state.cloneDraft.step = 2;
+    saveCloneDraft(state.cloneDraft);
+    pageVoiceCloning();
+  }
+
+  function cloneSummaryHtml(draft, samples, quality) {
+    if (!draft.profileId && !samples.length) return "";
+    var parts = [];
+    if (draft.label) parts.push(draft.label);
+    if (draft.language) parts.push(languageName(draft.language));
+    if (quality && quality.clips) parts.push(quality.clips + (quality.clips === 1 ? " clip" : " clips"));
+    else if (samples.length) parts.push(samples.length + (samples.length === 1 ? " clip" : " clips"));
+    if (quality && quality.enough) parts.push("Enough audio");
+    return (
+      '<div class="notice" style="margin-bottom:var(--s-3)"><span>' +
+      icon("mic", 16) +
+      esc(parts.join(" · ")) +
+      "</span></div>"
+    );
+  }
+
+  function plainCloneError(message) {
+    var said = String(message || "");
+    if (/wav/i.test(said)) return "That file is not a WAV Parlo can read.";
+    if (/sample is/i.test(said)) return "That sample is too short or too long. Use 10 to 90 seconds.";
+    if (/duplicate|already/i.test(said)) return "That voice name is already used. Pick another one.";
+    if (/engine|model/i.test(said)) return "The cloning engine is not ready. Open Models to set it up.";
+    return said || "That did not work. Try again.";
   }
 
   function pickCloneSamples() {

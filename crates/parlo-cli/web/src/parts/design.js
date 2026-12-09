@@ -27,6 +27,11 @@
       '<textarea class="textarea" id="design-text" rows="3" placeholder="Write what the voice should read."></textarea></label>' +
       '<label class="field"><span class="field-label">How it sounds</span>' +
       '<input class="input" id="design-instruction" placeholder="An older, clear voice at a steady pace." autocomplete="off" /></label>' +
+      '<div class="row-gap" style="gap:var(--s-2)">' +
+      DESIGN_QUICK.map(function (quick) {
+        return '<button class="chip" data-act="design-quick" data-word="' + esc(quick) + '">' + esc(quick) + "</button>";
+      }).join("") +
+      "</div>" +
       '<div class="row-gap"><label class="field" style="flex:1"><span class="field-label">Language</span>' +
       '<select class="select" id="design-language">' +
       languageOptions((state.settings && state.settings.to) || "pt") +
@@ -43,31 +48,39 @@
       '<section class="section"><div class="section-head"><h2>Saved briefs</h2>' +
       '<span class="counter">' + presets.length + "</span></div>" +
       (presets.length
-        ? '<div class="rows">' +
+        ? '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-3)">' +
           presets
             .map(function (preset) {
               return (
-                '<div class="row"><div class="row-main"><p class="row-title">' +
-                esc(preset.name) +
-                '</p><p class="row-meta">' +
-                esc(preset.instruction || preset.voice || "") +
-                '</p></div><div class="row-when">' +
-                esc(preset.language || "") +
-                '</div><div class="row-actions">' +
-                '<button class="btn btn-sm" data-act="design-use" data-name="' +
-                esc(preset.name) +
-                '">Use</button>' +
-                '<button class="btn btn-sm" data-act="design-preset" data-name="' +
-                esc(preset.name) +
-                '">Hear it</button>' +
+                '<div class="panel" style="display:flex;flex-direction:column;gap:var(--s-2)">' +
+                '<span class="panel-title">' + esc(preset.name) + "</span>" +
+                '<p class="field-hint">' + esc(preset.instruction || preset.voice || "") + "</p>" +
+                '<p class="field-hint">' + esc(languageName(preset.language || "") || "Any language") + "</p>" +
+                '<div class="row-gap" style="margin-top:auto">' +
+                '<button class="voice-play" data-act="design-preset" data-name="' + esc(preset.name) + '" aria-label="Play ' + esc(preset.name) + '">' + icon("play", 14) + "</button>" +
+                '<button class="btn btn-sm" data-act="design-use" data-name="' + esc(preset.name) + '">Use</button>' +
+                '<button class="btn btn-sm" data-act="design-preset" data-name="' + esc(preset.name) + '">Hear it</button>' +
                 "</div></div>"
               );
             })
             .join("") +
           "</div>"
-        : empty("Nothing saved yet", "A brief you like is saved from Voices → Workbench.")) +
+        : empty("Nothing saved yet", "A brief you like is saved from Voices \u2192 Workbench.")) +
       "</section>";
   }
+
+  var DESIGN_QUICK = [
+    "calm tone",
+    "energetic tone",
+    "serious tone",
+    "friendly tone",
+    "young voice",
+    "older voice",
+    "slow pace",
+    "quick pace",
+    "light accent",
+    "neutral accent"
+  ];
 
   var DESIGN_EXAMPLES = [
     { name: "Warm narrator", instruction: "A warm, low voice at a calm pace.", line: "The fire had burned all night, and the house was still." },
@@ -75,6 +88,14 @@
     { name: "Friendly teacher", instruction: "A bright, patient voice that explains slowly.", line: "Let us take this one step at a time." },
     { name: "Movie trailer", instruction: "A deep voice, slow and heavy, with long pauses.", line: "In a world that forgot the stars." }
   ];
+
+  function designQuick(node) {
+    var said = document.getElementById("design-instruction");
+    if (!said) return;
+    var word = node.dataset.word || "";
+    said.value = said.value.trim() ? said.value.trim().replace(/\.$/, "") + ", " + word + "." : word + ".";
+    said.focus();
+  }
 
   function designBrief(instruction, line) {
     var said = document.getElementById("design-instruction");

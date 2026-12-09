@@ -246,9 +246,14 @@
     }
     if (act === "story-wizard-next") {
       var nextDraft = readWizardText(wizardDraft());
+      if (nextDraft.step === 1 && nextDraft.story) {
+        nextDraft.step = 2;
+        pageBookWizard();
+        return;
+      }
       if (nextDraft.step === 1) {
         if (nextDraft.mode === "text" && !nextDraft.text.trim()) return toast("Paste some text first.", "warn");
-        if (nextDraft.mode !== "text" && !nextDraft.path.trim()) return toast("Write the path of the file first.", "warn");
+        if (nextDraft.mode !== "text" && !nextDraft.path.trim()) return toast("Choose a file or write its path.", "warn");
         node.disabled = true;
         try {
           nextDraft.story = await api("/stories/inspect", {
@@ -278,9 +283,7 @@
     if (act === "story-wizard-create") {
       var ready = readWizardText(wizardDraft());
       if (!ready.story) return toast("Read the text first.", "warn");
-      var rules = (ready.rules || []).filter(function (rule) {
-        return rule.written.trim() && rule.spoken.trim();
-      });
+      var rules = (ready.rules || []).filter(function (rule) { return rule.written.trim() && rule.spoken.trim(); });
       node.disabled = true;
       try {
         var book = await api("/stories", {

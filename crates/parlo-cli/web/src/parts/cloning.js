@@ -63,6 +63,8 @@
         "<li>The voice, the samples and the consent stay on this computer.</li>" +
         "<li>You can revoke or delete the voice at any time. The samples go with it.</li>" +
         "<li>You are responsible for how the voice is used.</li></ul>" +
+        '<label class="switch"><input type="checkbox" id="clone-terms-box" /><span class="switch-track"></span>I read the terms and I agree.</label>' +
+        '<p class="field-hint">You can open this step again at any time to read the terms.</p>' +
         '<div class="row-gap" style="justify-content:space-between"><button class="btn" data-act="clone-back">Back</button>' +
         '<button class="btn btn-primary" data-act="clone-terms">' + icon("check", 16) + "I agree, continue</button></div>";
     } else if (draft.step === 2) {
@@ -118,6 +120,7 @@
         );
       }).join("") +
       "</div>" +
+      cloneSummaryHtml(draft, state.cloneSamples || [], state.cloneQuality) +
       '<div class="panel" style="gap:var(--s-3);margin-top:var(--s-3)">' + stepView + "</div>" +
       '<section class="section"><div class="section-head"><h2>Profiles</h2></div>' +
       (profiles.length
@@ -200,7 +203,7 @@
       toast("Sample added.");
       pageVoiceCloning();
     } catch (error) {
-      failed(error);
+      toast(plainCloneError(error.message), "warn");
     }
   }
 

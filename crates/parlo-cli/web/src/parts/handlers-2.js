@@ -50,11 +50,7 @@
       return;
     }
     if (action === "clone-terms") {
-      state.cloneDraft = state.cloneDraft || {};
-      state.cloneDraft.terms = true;
-      state.cloneDraft.step = 2;
-      saveCloneDraft(state.cloneDraft);
-      pageVoiceCloning();
+      cloneTermsAgree();
       return;
     }
     if (action === "clone-to") {
@@ -232,6 +228,10 @@
     }
     if (action === "design-say") {
       designLine();
+      return;
+    }
+    if (action === "design-quick") {
+      designQuick(node);
       return;
     }
     if (action === "design-example") {
