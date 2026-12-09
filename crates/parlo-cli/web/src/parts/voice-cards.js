@@ -22,7 +22,7 @@
   function flagSvg(code) {
     var s = ' style="width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.08);display:block"';
     var flags = {
-      US: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#fff"/><g fill="#B22234"><rect y="0" width="24" height="1.23"/><rect y="2.46" width="24" height="1.23"/><rect y="4.92" width="24" height="1.23"/><rect y="7.38" width="24" height="1.23"/><rect y="9.85" width="24" height="1.23"/><rect y="12.31" width="24" height="1.23"/><rect y="14.77" width="24" height="1.23"/></g><rect width="9.6" height="8.62" fill="#3C3B6E"/></svg>',
+      US: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#fff"/><g fill="#B22234"><rect y="0" width="24" height="1.23"/><rect y="2.46" width="24" height="1.23"/><rect y="4.92" width="24" height="1.23"/><rect y="7.38" width="24" height="1.23"/><rect y="9.85" width="24" height="1.23"/><rect y="12.31" width="24" height="1.23"/><rect y="14.77" width="24" height="1.23"/></g><rect width="9.6" height="8.62" fill="#3C3B6E"/><g fill="#fff"><circle cx="1.8" cy="1.6" r=".35"/><circle cx="3.8" cy="1.6" r=".35"/><circle cx="5.8" cy="1.6" r=".35"/><circle cx="7.8" cy="1.6" r=".35"/><circle cx="2.8" cy="3.2" r=".35"/><circle cx="4.8" cy="3.2" r=".35"/><circle cx="6.8" cy="3.2" r=".35"/><circle cx="1.8" cy="4.8" r=".35"/><circle cx="3.8" cy="4.8" r=".35"/><circle cx="5.8" cy="4.8" r=".35"/><circle cx="7.8" cy="4.8" r=".35"/></g></svg>',
       GB: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#012169"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#fff" stroke-width="3"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#C8102E" stroke-width="1.6"/><rect x="9.6" width="4.8" height="16" fill="#fff"/><rect y="5.6" width="24" height="4.8" fill="#fff"/><rect x="10.8" width="2.4" height="16" fill="#C8102E"/><rect y="6.8" width="24" height="2.4" fill="#C8102E"/></svg>',
       AU: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#012169"/><path d="M0 0 L12 8 M12 0 L0 8" stroke="#fff" stroke-width="2"/><path d="M0 0 L12 8 M12 0 L0 8" stroke="#C8102E" stroke-width="1"/><rect x="4.8" width="2.4" height="8" fill="#fff"/><rect y="2.8" width="12" height="2.4" fill="#fff"/><rect x="5.4" width="1.2" height="8" fill="#C8102E"/><rect y="3.4" width="12" height="1.2" fill="#C8102E"/><circle cx="18" cy="4" r="1.2" fill="#fff"/><circle cx="20" cy="8" r="1.2" fill="#fff"/><circle cx="16" cy="10" r="1.2" fill="#fff"/><circle cx="18" cy="13" r="1.2" fill="#fff"/></svg>',
       CA: '<svg viewBox="0 0 24 16"' + s + '><rect width="6" height="16" fill="#D52B1E"/><rect x="6" width="12" height="16" fill="#fff"/><rect x="18" width="6" height="16" fill="#D52B1E"/><path d="M12 3 L13.5 7 L17 7 L14.2 9.2 L15.3 13 L12 10.8 L8.7 13 L9.8 9.2 L7 7 L10.5 7 Z" fill="#D52B1E"/></svg>',
@@ -110,7 +110,7 @@
       (selected
         ? '<span class="voice-inuse">' + icon("check", 12) + " In use</span>"
         : '<button class="btn btn-sm" data-act="voice-use" data-voice="' + id + '">Use</button>') +
-      '<span class="voice-flag" aria-hidden="true" style="margin-left:6px;display:inline-flex;align-items:center">' + voiceFlag(voice) + '</span>' +
+      '<span class="voice-flag" aria-hidden="true" style="margin-left:6px;display:inline-flex;align-items:center;gap:3px">' + voiceFlag(voice) + '<span style="font-size:.62rem;font-weight:600;opacity:.7;letter-spacing:.04em">' + countryCode(voice) + '</span></span>' +
       "</div></article>"
     );
   }

@@ -63,8 +63,11 @@
       '<svg viewBox="0 0 100 100" width="100%" height="100%" style="overflow:visible">' +
       '<defs>' +
       '<linearGradient id="' + vid + '-g" x1="0%" y1="0%" x2="100%" y2="100%">' + stops + '</linearGradient>' +
+      '<radialGradient id="' + vid + '-h" cx="30%" cy="25%" r="70%"><stop offset="0%" stop-color="#FFFFFF" stop-opacity=".6" /><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" /></radialGradient>' +
       '</defs>' +
-      '<g fill="url(#' + vid + '-g)" stroke="rgba(255,255,255,.35)" stroke-width="0.8" stroke-linejoin="round">' + shape + '</g>' +
+      '<g fill="url(#' + vid + '-g)" stroke="rgba(255,255,255,.4)" stroke-width="0.7" stroke-linejoin="round">' + shape + '</g>' +
+      '<g fill="url(#' + vid + '-h)" opacity=".55">' + shape + '</g>' +
+      '<ellipse cx="36" cy="26" rx="16" ry="7" fill="white" opacity=".35" transform="rotate(-28 36 26)" />' +
       '</svg></span>'
     );
   }
