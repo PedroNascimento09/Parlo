@@ -163,6 +163,17 @@ def install_ming() -> None:
     install_repo("inclusionAI/Ming-3.0-tts-0.5B", MODELS / "ming")
 
 
+def install_confucius() -> None:
+    install_repo("netease-youdao/Confucius4-TTS", MODELS / "confucius")
+    missing = [
+        name for name in CONFUCIUS_FILES if not (MODELS / "confucius" / name).is_file()
+    ]
+    if missing:
+        raise SystemExit(
+            f"the Confucius4-TTS download is incomplete: {', '.join(missing)} is missing"
+        )
+
+
 def install_fish(accept: bool) -> None:
     gated("Fish S2-Pro", FISH_TERMS, accept)
     install_repo(FISH_REPO, MODELS / "fish")
@@ -309,6 +320,7 @@ UNITS = (
     "voice-dots-clone",
     "voice-indextts-clone",
     "voice-ming-clone",
+    "voice-confucius-clone",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",

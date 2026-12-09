@@ -1,0 +1,2 @@
+# Confucius4-TTS runs from its own repository checkout, so the engine installs
+# nothing here. See docs/ENGINES.md for the repository and its weights.

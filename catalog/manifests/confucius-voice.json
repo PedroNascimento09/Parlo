@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "confucius-voice",
+  "name": "Confucius4-TTS, clones a reference",
+  "version": "4.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "netease-youdao/Confucius4-TTS",
+  "url": "https://huggingface.co/netease-youdao/Confucius4-TTS/resolve/main/config/inference_config.yaml",
+  "files": [
+    {
+      "name": "confucius/config/inference_config.yaml",
+      "bytes": 0
+    }
+  ]
+}

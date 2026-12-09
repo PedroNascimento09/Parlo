@@ -445,4 +445,20 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         source: Source::Voice("ming/config.json"),
         default: false,
     },
+    ModelSpec {
+        id: "voice-confucius-clone",
+        name: "Confucius4-TTS, clones a reference",
+        kind: "voice",
+        feature: "Read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages: &[
+            "zh", "en", "ja", "ko", "de", "fr", "es", "id", "it", "th", "pt", "ru", "ms", "vi",
+        ],
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak", "clone"],
+        source: Source::Voice("confucius/config/inference_config.yaml"),
+        default: false,
+    },
 ];

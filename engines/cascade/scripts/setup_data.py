@@ -275,6 +275,10 @@ OPUS_MUL_EN_REPO = "Helsinki-NLP/opus-mt-mul-en"
 FISH_REPO = "fishaudio/s2-pro"
 FISH_TERMS = "https://huggingface.co/fishaudio/s2-pro"
 INDEXTTS_TERMS = "https://huggingface.co/IndexTeam/IndexTTS-2/blob/main/LICENSE.txt"
+CONFUCIUS_FILES = (
+    "config/inference_config.yaml",
+    "example.py",
+)
 INDEXTTS_FILES = (
     "config.yaml",
     "bpe.model",

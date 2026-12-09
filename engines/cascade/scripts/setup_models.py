@@ -137,6 +137,9 @@ def main(argv=None) -> int:
     if only and "voice-ming-clone" in only:
         install_ming()
 
+    if only and "voice-confucius-clone" in only:
+        install_confucius()
+
     if only and "mt-nllb-200" in only:
         install_nllb(args.accept_non_commercial)
 
