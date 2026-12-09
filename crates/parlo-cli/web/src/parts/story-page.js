@@ -145,8 +145,8 @@
       ? characters
           .map(function (character) {
             return (
-              '<div class="rail-field"><div class="rail-field-head">' +
-              '<input class="input cast-name" data-char-name="' + esc(character.id) + '" value="' + esc(character.name) + '" aria-label="Character name" autocomplete="off" />' +
+              '<div class="rail-field"><div class="row-gap">' +
+              '<input class="input cast-name" style="flex:1;min-inline-size:0" data-char-name="' + esc(character.id) + '" value="' + esc(character.name) + '" aria-label="Character name" autocomplete="off" />' +
               (characters.length > 1
                 ? '<button class="icon-button" data-act="story-cast-drop" data-char="' + esc(character.id) + '" title="Remove ' + esc(character.name) + '" aria-label="Remove ' + esc(character.name) + '">' + icon("trash", 14) + "</button>"
                 : "") +
@@ -164,8 +164,8 @@
         ? rules
             .map(function (rule, index) {
               return (
-                '<div class="rule-row"><input class="input rule-written" data-rule="' + index + '" value="' + esc(rule.written) + '" placeholder="Written" aria-label="Written word" autocomplete="off" />' +
-                '<span class="rule-arrow" aria-hidden="true">' + icon("arrow", 14) + "</span>" +
+                '<div class="row-gap" style="display:grid;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) 28px;align-items:center;gap:var(--s-1)"><input class="input rule-written" data-rule="' + index + '" value="' + esc(rule.written) + '" placeholder="Written" aria-label="Written word" autocomplete="off" />' +
+                '<span class="dim" aria-hidden="true">' + icon("arrow", 14) + "</span>" +
                 '<input class="input rule-spoken" data-rule="' + index + '" value="' + esc(rule.spoken) + '" placeholder="Say it as" aria-label="How it sounds" autocomplete="off" />' +
                 '<button class="icon-button" data-act="story-rule-drop" data-rule="' + index + '" title="Remove rule" aria-label="Remove rule">' + icon("trash", 14) + "</button></div>"
               );

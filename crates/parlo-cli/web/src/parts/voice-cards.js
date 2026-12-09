@@ -165,9 +165,9 @@
       '" title="' +
       esc(voice.name) +
       '">' +
-      '<div class="voice-card-top">' +
-      voiceOrb(voice.id, 52, voice.name) +
-      '<div class="voice-copy"><p class="voice-name">' +
+      '<div class="voice-card-top" style="align-items:flex-start">' +
+      voiceOrb(voice.id, 58, voice.name) +
+      '<div class="voice-copy" style="gap:2px"><p class="voice-name" style="font-size:15.5px">' +
       esc(voice.name) +
       '</p>' +
       (voice.character ? '<p class="voice-character">' + esc(voice.character) + '</p>' : '') +
@@ -176,20 +176,10 @@
       voiceFlag(voice) +
       "</span>" +
       esc(voiceDescriptor(voice)) +
-      "</p></div>" +
-      '<button class="voice-play" data-act="design-hear" data-voice="' +
-      id +
-      '" data-tags="' +
-      esc(voice.tags || "") +
-      '" data-label="Hear" aria-label="Hear ' +
-      esc(voice.name) +
-      '" title="Hear ' +
-      esc(voice.name) +
-      '" style="margin-inline-start:auto;flex:none;inline-size:38px;block-size:38px;border:1px solid rgba(0,0,0,.12);background:#f4f2ec;color:#20241e">' +
-      icon("play", 15) +
-      "</button></div>" +
+      "</p></div></div>" +
+      '<div class="voice-actions" style="margin-top:auto;gap:8px;padding-block-start:12px;border-block-start:1px solid var(--line)">' +
       voiceTags(voice) +
-      '<div class="voice-actions" style="justify-content:space-between">' +
+      '<div style="margin-inline-start:auto;display:flex;align-items:center;gap:8px">' +
       '<button class="icon-button voice-star" data-act="voice-favourite" data-voice="' +
       id +
       '" aria-pressed="' +
@@ -204,6 +194,16 @@
       (selected
         ? '<span class="voice-inuse">' + icon("check", 12) + " In use</span>"
         : '<button class="btn btn-sm" data-act="voice-use" data-voice="' + id + '">Use</button>') +
-      "</div></article>"
+      '<button class="voice-play" data-act="design-hear" data-voice="' +
+      id +
+      '" data-tags="' +
+      esc(voice.tags || "") +
+      '" data-label="Hear" aria-label="Hear ' +
+      esc(voice.name) +
+      '" title="Hear ' +
+      esc(voice.name) +
+      '" style="flex:none;inline-size:36px;block-size:36px;border:0;background:#f4f2ec;color:#191d17">' +
+      icon("play", 14) +
+      "</button></div></div></article>"
     );
   }

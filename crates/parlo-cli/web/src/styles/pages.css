@@ -44,10 +44,6 @@
 .rail-group[data-open="false"] .rail-group-body {display: none;}
 .rail-group-body {display: flex; flex-direction: column; gap: var(--s-3); padding: 0 var(--s-4) var(--s-4);}
 .rail-field {display: flex; flex-direction: column; gap: var(--s-1);}
-.rail-field-head {display: flex; align-items: center; gap: var(--s-1);}
-.rail-field-head .input {flex: 1; min-inline-size: 0;}
-.rule-row {display: grid; grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 28px; align-items: center; gap: var(--s-1);}
-.rule-arrow {display: grid; place-items: center; color: var(--ink-3);}
 .queue-row {display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-block-end: 1px solid var(--line);}
 .queue-row:last-child {border-block-end: 0;}
 .queue-row[data-state="running"] {background: var(--surface-2);}
