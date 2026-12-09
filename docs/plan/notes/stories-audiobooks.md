@@ -70,6 +70,15 @@ words this book says its own way. A bar fills as the steps pass, each step is a
 chip somebody can go back to, and Back never loses a typed answer. Nothing is
 written until the last button, so a cancelled wizard leaves no book behind.
 
+The file is dropped on the page or picked from a file chooser, and the browser sends
+its bytes to `POST /stories/inspect` with the name in `x-parlo-filename` and the
+language in `x-parlo-language`. The server writes the bytes to a temporary folder,
+reads the manuscript there so the extension still says EPUB or PDF, and removes the
+folder as soon as the book is judged. An EPUB answers the title and the author its
+package names, so a book brought in from a file keeps the name the publisher gave
+it, and the file name is only the fallback. Picking a file goes straight to the
+chapters, because the promise of the step is that Parlo reads it.
+
 The file is read by `POST /stories/inspect`, which parses and judges a manuscript
 and answers the book that would be created without saving it. The same parser
 serves the pasted text, so a pasted heading starts a chapter in the same way it

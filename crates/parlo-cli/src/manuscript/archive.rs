@@ -26,6 +26,20 @@ pub fn read(path: &Path) -> Result<String, String> {
         )),
     }
 }
+/// The title and the author the file itself names, when it names them.
+pub fn names(path: &Path) -> (Option<String>, Option<String>) {
+    let epub = path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("epub"));
+    if !epub {
+        return (None, None);
+    }
+    match fs::read(path) {
+        Ok(data) => package_names(&data),
+        Err(_) => (None, None),
+    }
+}
 pub(crate) fn bytes(path: &Path) -> Result<Vec<u8>, String> {
     fs::read(path).map_err(|error| format!("cannot read {}: {error}", path.display()))
 }

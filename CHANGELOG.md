@@ -16,6 +16,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   book says its own way. A bar fills as the steps pass, every step is a chip you
   can return to, and nothing is written until the last button, so a cancelled
   book leaves nothing behind. The shelf is now one button and the books it holds.
+- A book comes in from a file you drop on the page or pick from a file chooser, and
+  Parlo reads it at once: the chapters, the lines and the people it found show on
+  the next step, with the first lines there to read. An EPUB keeps the title and
+  the author its package names.
 - A book keeps the audio it already has when it is saved. A line holds its take,
   its takes and its times while the engine would read the same words in the same
   voice at the same pace, so changing the cast, a paragraph or the cover of the

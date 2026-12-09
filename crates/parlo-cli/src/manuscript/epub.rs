@@ -42,6 +42,26 @@ pub fn from_epub(data: &[u8]) -> Result<String, String> {
     }
     Ok(body)
 }
+/// The title and the author an EPUB declares in its package, so a book brought
+/// in from a file keeps the name the publisher gave it.
+pub fn package_names(data: &[u8]) -> (Option<String>, Option<String>) {
+    (
+        package_field(data, "dc:title"),
+        package_field(data, "dc:creator"),
+    )
+}
+fn package_field(data: &[u8], field: &str) -> Option<String> {
+    let entries = entries(data).ok()?;
+    let package = entries
+        .iter()
+        .find(|entry| entry.name.to_ascii_lowercase().ends_with(".opf"))?;
+    let xml = String::from_utf8_lossy(&unpack(data, package).ok()?).to_string();
+    let start = xml.find(&format!("<{field}"))?;
+    let rest = &xml[start..];
+    let body = &rest[rest.find('>')? + 1..];
+    let text = body[..body.find('<')?].trim();
+    (!text.is_empty()).then(|| text.to_string())
+}
 pub(crate) fn tag_name(tag: &str) -> String {
     tag.trim_start_matches('/')
         .chars()

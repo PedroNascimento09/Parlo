@@ -120,6 +120,28 @@ pub(crate) fn a_heading_becomes_the_line_the_parser_reads_as_a_chapter() {
     assert_eq!(chapters[0].lines.len(), 2, "{text}");
     assert_eq!(chapters[0].lines[1].text, "Fim.");
 }
+#[test]
+pub(crate) fn a_book_answers_the_title_and_author_its_package_names() {
+    let package = "<?xml version=\"1.0\"?><package><metadata><dc:title>O Livro</dc:title>\
+<dc:creator>Ana Silva</dc:creator></metadata><manifest>\
+<item id=\"one\" href=\"one.xhtml\" media-type=\"application/xhtml+xml\"/></manifest>\
+<spine><itemref idref=\"one\"/></spine></package>";
+    let data = zipped(&[
+        ("mimetype", "application/epub+zip", false),
+        ("OEBPS/content.opf", package, true),
+        (
+            "OEBPS/one.xhtml",
+            "<html><body><h1>Um</h1><p>Texto.</p></body></html>",
+            true,
+        ),
+    ]);
+    let (title, author) = package_names(&data);
+    assert_eq!(title.as_deref(), Some("O Livro"));
+    assert_eq!(author.as_deref(), Some("Ana Silva"));
+    let (quiet, unknown) = package_names(&book(&["one", "two"]));
+    assert_eq!(quiet, None, "a package that names nothing says nothing");
+    assert_eq!(unknown, None);
+}
 pub(crate) fn pdf(content: &[u8]) -> Vec<u8> {
     let packed = pack(content);
     let mut file = Vec::new();

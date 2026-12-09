@@ -290,7 +290,7 @@
           method: "POST",
           body: JSON.stringify({
             title: ready.title.trim() || ready.story.title,
-            author: ready.author.trim() || null,
+            author: ready.author.trim() || ready.story.author || null,
             year: null,
             series: null,
             comment: null,

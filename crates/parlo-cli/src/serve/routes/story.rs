@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use super::super::auth::authorised;
-use super::super::http::{error_json, respond_json};
+use super::super::http::{error_json, header, percent_decode, respond_json};
 use super::super::{respond_file, Flow};
 use crate::serve::http::Stream;
 use crate::story;
@@ -75,6 +75,9 @@ fn handle(
         };
     }
     if method == "POST" && path == "/stories/inspect" {
+        if let Some(name) = header(headers, "x-parlo-filename") {
+            return inspect_upload(stream, &percent_decode(&name), headers, body);
+        }
         let request: serde_json::Value = match serde_json::from_slice(body) {
             Ok(value) => value,
             Err(error) => {
@@ -288,6 +291,49 @@ fn handle(
         };
     }
     missing(stream)
+}
+
+fn inspect_upload(
+    stream: &mut dyn Stream,
+    name: &str,
+    headers: &[(String, String)],
+    body: &[u8],
+) -> Result<Flow, String> {
+    if body.is_empty() {
+        return failure(stream, "400 Bad Request", "that file is empty");
+    }
+    let book = std::path::Path::new(name)
+        .file_name()
+        .map(|part| part.to_string_lossy().to_string())
+        .unwrap_or_else(|| "book.txt".to_string());
+    let language = header(headers, "x-parlo-language")
+        .map(|value| percent_decode(&value))
+        .filter(|value| !value.trim().is_empty())
+        .unwrap_or_else(|| "pt".to_string());
+    let folder = std::env::temp_dir().join(format!("parlo-book-{}", std::process::id()));
+    let temporary = folder.join(&book);
+    let ready = std::fs::create_dir_all(&folder).and_then(|()| std::fs::write(&temporary, body));
+    if let Err(error) = ready {
+        return failure(
+            stream,
+            "500 Internal Server Error",
+            &format!("that file could not be read: {error}"),
+        );
+    }
+    let outcome = crate::story::preview(Some(&temporary), None, None, None, &language);
+    let _ = std::fs::remove_dir_all(&folder);
+    match outcome {
+        Ok(mut story) => {
+            story.comment = Some(format!("imported from {book}"));
+            respond_json(
+                stream,
+                "200 OK",
+                &serde_json::to_string(&story).unwrap_or_default(),
+            )
+            .map(|()| Flow::Serve)
+        }
+        Err(error) => failure(stream, "400 Bad Request", &error),
+    }
 }
 
 fn failure(stream: &mut dyn Stream, status: &str, error: &str) -> Result<Flow, String> {

@@ -621,6 +621,11 @@ pub fn preview(
         .map(|stem| stem.to_string_lossy().to_string())
         .unwrap_or_else(|| "Untitled".to_string());
     let comment = path.map(|path| format!("imported from {}", path.display()));
+    let (named_title, named_author) = path.map(crate::manuscript::names).unwrap_or_default();
+    let title = title
+        .filter(|title| !title.trim().is_empty())
+        .or(named_title.as_deref());
+    let author = author.or(named_author.as_deref());
     manuscript(&body, &stem, title, author, language, comment)
 }
 
