@@ -360,6 +360,27 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
     format!("{what}, and this machine has {machine}")
 }
 
+fn source_of(id: &str) -> String {
+    match crate::registry::model(id).map(|spec| spec.source) {
+        Some(crate::registry::Source::Parakeet) => {
+            "Parakeet TDT 0.6B v3 int8, through sherpa-onnx".to_string()
+        }
+        Some(crate::registry::Source::Whisper(size)) => {
+            format!("Systran/faster-whisper-{size}")
+        }
+        Some(crate::registry::Source::Stream(name)) => {
+            format!("streaming recogniser {name}")
+        }
+        Some(crate::registry::Source::Voice(file)) => file.to_string(),
+        Some(crate::registry::Source::Preset(file, speaker)) => format!("{file} · {speaker}"),
+        Some(crate::registry::Source::Translation(source, target)) => {
+            format!("OPUS-MT {source} to {target}, converted for CTranslate2")
+        }
+        Some(crate::registry::Source::Speaker(file)) => file.to_string(),
+        Some(crate::registry::Source::Builtin) | None => "ships in this build".to_string(),
+    }
+}
+
 fn quality_for(model: &Model) -> &'static str {
     match model.id {
         "parakeet" => "word error 0.24 on 20 European Portuguese sentences, Windows 11, 4 threads",
@@ -506,6 +527,7 @@ pub fn as_json(models: &[Model], lifecycle: &Lifecycle, pair: &str, working: boo
                 "policy_origin": state.map(|state| state.policy_origin.clone()),
                 "bytes": model.bytes,
                 "licence": crate::registry::model(model.id).map(|spec| spec.licence).unwrap_or_default(),
+                "source": source_of(model.id),
                 "reason": reason_for(model, &described),
                 "engine": crate::registry::engine_of(model.id).map(|engine| engine.id),
                 "tune": crate::registry::engine_of(model.id)

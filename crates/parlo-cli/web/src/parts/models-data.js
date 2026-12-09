@@ -224,15 +224,47 @@
   function shortLicence(licence) {
     return String(licence || "local").split(/[,;]/)[0].trim();
   }
+  function recommendedIds(models) {
+    var ids = [];
+    ((models && models.recommendations) || []).forEach(function (row) {
+      (row.picks || []).forEach(function (pick) {
+        if (pick.model) ids.push(pick.model);
+      });
+    });
+    return ids;
+  }
+
+  function recommendedTag(unit) {
+    var ids = recommendedIds(state.models);
+    return ids.indexOf(unit.id) === -1 ? "" : '<span class="chip-tag">' + icon("check", 12) + " Recommended</span>";
+  }
+
   function modelActionHtml(unit) {
     if (unit.tune) return '<span class="chip-tag">Checkpoint private</span>';
+    var engine = (unit.engine && engineOf(unit)) || null;
+    var select =
+      engine && unit.kind === "voice" && engine.state !== "installed"
+        ? '<button class="btn btn-sm" data-act="models-select" data-engine="' + esc(engine.id) + '" data-name="' + esc(engine.name) + '">Select</button>'
+        : "";
     if (unit.installed) {
       return (
+        select +
         (unit.state === "in use" ? "" : '<button class="btn btn-sm btn-primary" data-act="models-use" data-id="' + esc(unit.id) + '">Use</button>') +
         '<button class="btn btn-sm" data-act="models-remove" data-id="' + esc(unit.id) + '">' + icon("trash", 14) + "Remove</button>"
       );
     }
-    return '<button class="btn btn-sm btn-primary" data-act="models-install" data-id="' + esc(unit.id) + '" data-noncommercial="' + String(/non.commercial/i.test(unit.licence || "")) + '">Download</button>';
+    return (
+      select +
+      '<button class="btn btn-sm btn-primary" data-act="models-install" data-id="' +
+      esc(unit.id) +
+      '" data-engine="' +
+      esc(unit.engine || "") +
+      '" data-noncommercial="' +
+      String(/non.commercial/i.test(unit.licence || "")) +
+      '">' +
+      icon("download", 14) +
+      "Download</button>"
+    );
   }
   var KIND_HINT = {
     recogniser: "Turns speech into text, on this computer.",

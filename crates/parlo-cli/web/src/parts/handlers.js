@@ -167,14 +167,11 @@
       return;
     }
     if (action === "models-install") {
-      var unitId = node.dataset.id;
-      if (node.dataset.noncommercial === "true") {
-        showLicenceDialog(unitId, "Non-commercial", function () {
-          modelAction("/models/download", { units: [unitId] }, "Downloading " + unitId + ".");
-        });
-      } else {
-        modelAction("/models/download", { units: [unitId] }, "Downloading " + unitId + ".");
-      }
+      downloadModel(node);
+      return;
+    }
+    if (action === "models-select") {
+      selectEngine(node.dataset.engine, node.dataset.name);
       return;
     }
     if (action === "models-remove") {

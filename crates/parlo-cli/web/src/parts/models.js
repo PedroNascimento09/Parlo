@@ -13,8 +13,9 @@
     return (
       '<article class="model-card"><div class="model-card-head"><span class="model-ico">' + icon(KIND_ICON[unit.kind], 18) +
       '</span><div class="model-card-title"><h3>' + esc(unit.name || unit.id) +
-      "</h3><p>" + esc(engineLabel(unit)) + "</p></div>" +
+      "</h3><p>" + esc(unit.source || engineLabel(unit)) + "</p></div>" +
       (unit.installed ? '<span class="chip-tag">On disk</span>' : "") +
+      recommendedTag(unit) +
       '</div><p class="model-card-meta"><span>' +
       (unit.bytes ? fmtBytes(unit.bytes) : "Size known when it lands") +
       "</span>" + licenceTag(unit.licence) +
@@ -79,10 +80,11 @@
   function modelRow(unit) {
     var state = unit.state === "in use" ? "In use" : unit.installed ? "On disk" : "";
     return (
-      '<div class="model-row" data-search="' + esc(((unit.name || "") + " " + (unit.id || "") + " " + engineLabel(unit)).toLowerCase()) + '">' +
+      '<div class="model-row" data-search="' + esc(((unit.name || "") + " " + (unit.id || "") + " " + (unit.source || "") + " " + engineLabel(unit)).toLowerCase()) + '">' +
       '<span class="model-ico">' + icon(KIND_ICON[unit.kind], 17) + "</span>" +
       '<div class="model-row-text"><p><strong>' + esc(unit.name || unit.id) + "</strong>" +
-      (state ? '<span class="chip-tag">' + state + "</span>" : "") + licenceTag(unit.licence) + "</p><span>" +
+      (state ? '<span class="chip-tag">' + state + "</span>" : "") + recommendedTag(unit) + licenceTag(unit.licence) + "</p><span>" +
+      esc(unit.source || engineLabel(unit)) + "</span><span>" +
       (unit.bytes ? fmtBytes(unit.bytes) : "Size known when it lands") + " · " + esc(shortLicence(unit.licence)) + "</span>" +
       (unit.reason && !unit.installed ? '<span class="model-row-note">' + esc(unit.reason) + "</span>" : "") +
       "</div>" + modelActionHtml(unit) + "</div>"
@@ -284,6 +286,43 @@
       close();
       onAccept();
     });
+  }
+
+  function modelUnit(id) {
+    return ((state.models && state.models.models) || []).filter(function (unit) {
+      return unit.id === id;
+    })[0];
+  }
+
+  function downloadModel(button) {
+    var id = button.dataset.id;
+    var engine = button.dataset.engine || "";
+    var unit = modelUnit(id);
+    var start = function () {
+      modelAction("/models/download", { units: [id] }, "Downloading " + ((unit && unit.name) || id) + ".");
+    };
+    if (button.dataset.noncommercial !== "true" || !engine || licenceGiven(engine)) return start();
+    showLicenceDialog((unit && unit.name) || id, shortLicence((unit && unit.licence) || "Non-commercial"), function () {
+      api("/voices/engines/licence", { method: "POST", body: JSON.stringify({ id: engine, accept: true }) })
+        .then(function () {
+          licenceGive(engine);
+          start();
+        })
+        .catch(function (failure) {
+          toast(failure.message, "warn");
+        });
+    });
+  }
+
+  async function selectEngine(engine, name) {
+    if (!engine) return;
+    try {
+      await api("/voices/engines/select", { method: "POST", body: JSON.stringify({ id: engine }) });
+      toast((name || engine) + " is the engine that reads for you now.");
+      pageModelsV2(currentRoute());
+    } catch (failure) {
+      failed(failure);
+    }
   }
 
   async function modelAction(path, body, message) {
