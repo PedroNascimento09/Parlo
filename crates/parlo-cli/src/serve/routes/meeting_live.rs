@@ -255,13 +255,14 @@ fn handle(
         };
 
         if path == "/meeting/import" {
-            let meeting = match crate::meeting::import(&field("title"), &field("text")) {
+            let mut meeting = match crate::meeting::import(&field("title"), &field("text")) {
                 Ok(meeting) => meeting,
                 Err(error) => {
                     return respond_json(stream, "400 Bad Request", &error_json(&error))
                         .map(|()| Flow::Serve);
                 }
             };
+            crate::meeting::infer_names(&mut meeting);
             if let Err(error) = crate::meeting::save(&meeting) {
                 return respond_json(stream, "500 Internal Server Error", &error_json(&error))
                     .map(|()| Flow::Serve);
@@ -403,6 +404,7 @@ fn handle(
             return respond_json(stream, "400 Bad Request", &error_json(&error))
                 .map(|()| Flow::Serve);
         }
+        crate::meeting::infer_names(&mut meeting);
         return match crate::meeting::save(&meeting) {
             Ok(()) => respond_json(stream, "200 OK", &meeting_json(meeting).to_string())
                 .map(|()| Flow::Serve),

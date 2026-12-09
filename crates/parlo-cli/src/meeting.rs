@@ -148,6 +148,332 @@ pub fn name_speaker(
     Ok(touched)
 }
 
+const REPLY_WINDOW_MS: u64 = 8_000;
+
+const NOT_A_NAME: &[&str] = &[
+    "a",
+    "an",
+    "the",
+    "o",
+    "os",
+    "as",
+    "um",
+    "uma",
+    "e",
+    "and",
+    "or",
+    "but",
+    "de",
+    "do",
+    "da",
+    "dos",
+    "das",
+    "em",
+    "no",
+    "na",
+    "para",
+    "com",
+    "sem",
+    "por",
+    "que",
+    "this",
+    "that",
+    "these",
+    "those",
+    "it",
+    "its",
+    "it's",
+    "is",
+    "are",
+    "was",
+    "were",
+    "be",
+    "been",
+    "to",
+    "of",
+    "in",
+    "on",
+    "at",
+    "for",
+    "with",
+    "from",
+    "by",
+    "as",
+    "there",
+    "here",
+    "aqui",
+    "what",
+    "when",
+    "where",
+    "who",
+    "why",
+    "how",
+    "como",
+    "quando",
+    "onde",
+    "quem",
+    "eu",
+    "tu",
+    "ele",
+    "ela",
+    "nós",
+    "nos",
+    "você",
+    "voce",
+    "vocês",
+    "voces",
+    "me",
+    "te",
+    "se",
+    "lhe",
+    "sim",
+    "não",
+    "nao",
+    "yes",
+    "no",
+    "ok",
+    "okay",
+    "yes",
+    "yeah",
+    "yep",
+    "right",
+    "sure",
+    "thanks",
+    "thank",
+    "please",
+    "well",
+    "bem",
+    "now",
+    "agora",
+    "then",
+    "depois",
+    "hoje",
+    "amanhã",
+    "amanha",
+    "então",
+    "entao",
+    "também",
+    "tambem",
+    "mas",
+    "porque",
+    "sobre",
+    "entre",
+    "muito",
+    "pouco",
+    "mais",
+    "menos",
+    "já",
+    "ja",
+    "só",
+    "so",
+    "tudo",
+    "todos",
+    "está",
+    "esta",
+    "vamos",
+    "let's",
+    "i'll",
+    "we'll",
+    "you're",
+    "we're",
+    "don't",
+    "can't",
+    "won't",
+    "just",
+    "very",
+    "really",
+    "maybe",
+    "like",
+    "think",
+    "know",
+    "said",
+    "say",
+    "good",
+    "great",
+    "morning",
+    "afternoon",
+    "evening",
+    "night",
+    "bye",
+    "hello",
+    "hi",
+    "hey",
+    "everyone",
+    "everybody",
+    "guys",
+    "team",
+    "people",
+    "one",
+    "two",
+    "first",
+    "next",
+    "last",
+    "ótimo",
+    "otimo",
+    "excelente",
+    "perfeito",
+    "certo",
+    "claro",
+    "fixe",
+    "top",
+    "nice",
+    "cool",
+    "perfect",
+    "fine",
+    "deal",
+    "ola",
+    "olá",
+    "oi",
+    "dia",
+    "tarde",
+    "noite",
+];
+
+const INTROS: &[&[&str]] = &[
+    &["i'm"],
+    &["i", "am"],
+    &["my", "name", "is"],
+    &["call", "me"],
+    &["sou"],
+    &["eu", "sou"],
+    &["meu", "nome", "é"],
+    &["meu", "nome", "e"],
+    &["me", "chamo"],
+    &["chamo-me"],
+    &["aqui", "fala"],
+    &["aqui", "é", "o"],
+    &["aqui", "e", "o"],
+];
+
+fn clean_word(word: &str) -> String {
+    word.trim_matches(|character: char| {
+        !character.is_alphanumeric() && character != '\'' && character != '-' && character != '’'
+    })
+    .to_lowercase()
+}
+
+fn tidy_name(word: &str) -> Option<String> {
+    if word.split_whitespace().count() != 1 {
+        return None;
+    }
+    let trimmed = word.trim_matches(|character: char| {
+        !character.is_alphanumeric() && character != '\'' && character != '-' && character != '’'
+    });
+    if !(2..=20).contains(&trimmed.chars().count()) {
+        return None;
+    }
+    if !trimmed.chars().next()?.is_alphabetic() {
+        return None;
+    }
+    if NOT_A_NAME.contains(&trimmed.to_lowercase().as_str()) {
+        return None;
+    }
+    Some(trimmed.to_string())
+}
+
+fn introduced(text: &str) -> Option<String> {
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let plain: Vec<String> = words.iter().map(|word| clean_word(word)).collect();
+    for phrase in INTROS {
+        for start in 0..plain.len() {
+            if start + phrase.len() >= plain.len() {
+                break;
+            }
+            let matches = phrase
+                .iter()
+                .enumerate()
+                .all(|(step, part)| plain[start + step] == *part);
+            if !matches {
+                continue;
+            }
+            let mut at = start + phrase.len();
+            if at < plain.len() && matches!(plain[at].as_str(), "o" | "a" | "the") {
+                at += 1;
+            }
+            if let Some(name) = words.get(at).and_then(|word| tidy_name(word)) {
+                return Some(name);
+            }
+        }
+    }
+    None
+}
+
+fn addressed(text: &str) -> Option<String> {
+    let clean = text.trim();
+    if let Some((first, rest)) = clean.split_once(',') {
+        let words: Vec<&str> = first.split_whitespace().collect();
+        if !rest.trim().is_empty() && (1..=2).contains(&words.len()) {
+            if let Some(name) = tidy_name(words[words.len() - 1]) {
+                return Some(name);
+            }
+        }
+    }
+    let stopped = clean
+        .trim_end_matches(|character: char| matches!(character, '?' | '.' | '!'))
+        .trim_end();
+    if let Some((before, last)) = stopped.rsplit_once(',') {
+        if !before.trim().is_empty() {
+            if let Some(name) = tidy_name(last) {
+                return Some(name);
+            }
+        }
+    }
+    None
+}
+
+fn near(first: u64, second: u64) -> bool {
+    (first == 0 && second == 0) || second.saturating_sub(first) <= REPLY_WINDOW_MS
+}
+
+pub fn infer_names(meeting: &mut Meeting) -> usize {
+    let segments = meeting.segments.clone();
+    let mut names: Vec<String> = segments
+        .iter()
+        .filter_map(|segment| segment.name.as_ref().map(|name| name.name.clone()))
+        .collect();
+    let mut found: Vec<(String, String, String)> = Vec::new();
+    for (index, segment) in segments.iter().enumerate() {
+        if segment.name.is_some() {
+            continue;
+        }
+        if found.iter().any(|(owner, _, _)| owner == &segment.speaker) {
+            continue;
+        }
+        let evidence = segment.text.trim().to_string();
+        if let Some(name) = introduced(&segment.text) {
+            if !names.contains(&name) {
+                names.push(name.clone());
+                found.push((segment.speaker.clone(), name, evidence));
+            }
+            continue;
+        }
+        let Some(called) = addressed(&segment.text) else {
+            continue;
+        };
+        if names.contains(&called) {
+            continue;
+        }
+        let answer = segments[index + 1..].iter().find(|other| {
+            other.speaker != segment.speaker
+                && other.name.is_none()
+                && near(segment.at_ms, other.at_ms)
+        });
+        let Some(answer) = answer else {
+            continue;
+        };
+        if found.iter().any(|(owner, _, _)| owner == &answer.speaker) {
+            continue;
+        }
+        names.push(called.clone());
+        found.push((answer.speaker.clone(), called, evidence));
+    }
+    let mut touched = 0;
+    for (speaker, name, evidence) in found {
+        touched += name_speaker(meeting, &speaker, Some(&name), &evidence).unwrap_or(0);
+    }
+    touched
+}
+
 pub fn import(title: &str, text: &str) -> Result<Meeting, String> {
     let segments = parse(text);
     if segments.is_empty() {
@@ -198,6 +524,12 @@ pub fn append(
         return Err("a segment needs a sentence".to_string());
     }
     let label = speaker.trim();
+    let name = meeting
+        .segments
+        .iter()
+        .rev()
+        .find(|segment| segment.speaker == label)
+        .and_then(|segment| segment.name.clone());
     meeting.segments.push(Segment {
         at_ms,
         speaker: if label.is_empty() {
@@ -206,9 +538,36 @@ pub fn append(
             label.to_string()
         },
         text: spoken.to_string(),
-        name: None,
+        name,
     });
     Ok(meeting.segments.len())
+}
+
+fn stamp_ms(stamp: &str) -> Option<u64> {
+    let parts: Vec<u64> = stamp
+        .split(':')
+        .map(|part| part.trim().parse::<u64>().ok())
+        .collect::<Option<Vec<u64>>>()?;
+    match parts.as_slice() {
+        [minutes, seconds] if *seconds < 60 => Some(minutes * 60 + seconds),
+        [hours, minutes, seconds] if *seconds < 60 && *minutes < 60 => {
+            Some(hours * 3600 + minutes * 60 + seconds)
+        }
+        _ => None,
+    }
+}
+
+fn leading_time(text: &str) -> (u64, &str) {
+    let Some(rest) = text.strip_prefix('[') else {
+        return (0, text);
+    };
+    let Some((stamp, after)) = rest.split_once(']') else {
+        return (0, text);
+    };
+    match stamp_ms(stamp) {
+        Some(seconds) => (seconds * 1000, after.trim()),
+        None => (0, text),
+    }
 }
 
 fn parse(text: &str) -> Vec<Segment> {
@@ -219,6 +578,7 @@ fn parse(text: &str) -> Vec<Segment> {
         if clean.is_empty() {
             continue;
         }
+        let (leading, clean) = leading_time(clean);
         let (speaker, rest) = match clean.split_once(':') {
             Some((speaker, rest)) if !speaker.trim().is_empty() && speaker.trim().len() <= 40 => {
                 (speaker.trim().to_string(), rest.trim())
@@ -228,39 +588,16 @@ fn parse(text: &str) -> Vec<Segment> {
                 clean,
             ),
         };
-        let (at_ms, spoken) = split_time(rest);
+        let (inside, spoken) = leading_time(rest);
         last = Some(speaker.clone());
         segments.push(Segment {
-            at_ms,
+            at_ms: if inside > 0 { inside } else { leading },
             speaker,
-            text: spoken,
+            text: spoken.to_string(),
             name: None,
         });
     }
     segments
-}
-
-fn split_time(text: &str) -> (u64, String) {
-    let Some(rest) = text.strip_prefix('[') else {
-        return (0, text.to_string());
-    };
-    let Some((stamp, spoken)) = rest.split_once(']') else {
-        return (0, text.to_string());
-    };
-    let parts: Vec<u64> = stamp
-        .split(':')
-        .map(|part| part.trim().parse::<u64>())
-        .map(|part| part.map_err(|_| ()))
-        .collect::<Result<Vec<u64>, ()>>()
-        .unwrap_or_default();
-    let total = match parts.as_slice() {
-        [minutes, seconds] if *seconds < 60 => minutes * 60 + seconds,
-        [hours, minutes, seconds] if *seconds < 60 && *minutes < 60 => {
-            hours * 3600 + minutes * 60 + seconds
-        }
-        _ => return (0, text.to_string()),
-    };
-    (total * 1000, spoken.trim().to_string())
 }
 
 fn save_in(folder: &Path, meeting: &Meeting) -> Result<(), String> {
@@ -477,6 +814,111 @@ mod tests {
         assert_eq!(kept.segments.len(), 1);
         assert_eq!(kept.segments[0].text, "Fica para sexta.");
         fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_person_who_answers_by_name_takes_the_name() {
+        let mut meeting = start_with("Call", None).unwrap();
+        append(&mut meeting, "Me", "Bruno, vens amanhã?", 1000).unwrap();
+        append(&mut meeting, "Speaker 2", "Venho.", 2500).unwrap();
+        append(&mut meeting, "Speaker 2", "Até amanhã.", 4000).unwrap();
+        assert_eq!(infer_names(&mut meeting), 2);
+        assert_eq!(meeting.speakers(), vec!["Me", "Bruno"]);
+        assert_eq!(
+            meeting.segments[1].name.as_ref().unwrap().evidence,
+            "Bruno, vens amanhã?"
+        );
+    }
+
+    #[test]
+    fn a_self_introduction_names_the_speaker() {
+        let mut meeting = start_with("Call", None).unwrap();
+        append(&mut meeting, "Me", "Hi, I'm Ana, from support.", 1000).unwrap();
+        append(&mut meeting, "Me", "The refund is approved.", 3000).unwrap();
+        assert_eq!(infer_names(&mut meeting), 2);
+        assert_eq!(meeting.speakers(), vec!["Ana"]);
+    }
+
+    #[test]
+    fn a_late_answer_does_not_take_the_name() {
+        let mut meeting = start_with("Call", None).unwrap();
+        append(&mut meeting, "Me", "Bruno, tudo bem?", 1000).unwrap();
+        append(&mut meeting, "Speaker 2", "Tudo.", 30_000).unwrap();
+        assert_eq!(infer_names(&mut meeting), 0);
+        assert_eq!(meeting.speakers(), vec!["Me", "Speaker 2"]);
+    }
+
+    #[test]
+    fn one_name_belongs_to_one_speaker() {
+        let mut meeting = start_with("Call", None).unwrap();
+        append(&mut meeting, "Me", "I'm Ana.", 0).unwrap();
+        append(&mut meeting, "Speaker 2", "Ana, e o relatório?", 0).unwrap();
+        append(&mut meeting, "Speaker 3", "Já está feito.", 0).unwrap();
+        infer_names(&mut meeting);
+        assert_eq!(meeting.speakers(), vec!["Ana", "Speaker 2", "Speaker 3"]);
+    }
+
+    #[test]
+    fn a_new_line_keeps_the_name_of_its_speaker() {
+        let mut meeting = start_with("Call", None).unwrap();
+        append(&mut meeting, "Me", "I'm Ana.", 0).unwrap();
+        infer_names(&mut meeting);
+        append(&mut meeting, "Me", "Second line.", 5000).unwrap();
+        assert_eq!(meeting.segments[1].spoken_by(), "Ana");
+        assert_eq!(meeting.speakers(), vec!["Ana"]);
+    }
+
+    #[test]
+    fn an_article_after_the_introduction_is_skipped() {
+        let mut meeting = start_with("Call", None).unwrap();
+        append(
+            &mut meeting,
+            "Speaker 1",
+            "Eu trato da fatura, sou o Bruno aliás.",
+            0,
+        )
+        .unwrap();
+        infer_names(&mut meeting);
+        assert_eq!(meeting.speakers(), vec!["Bruno"]);
+    }
+
+    #[test]
+    fn a_phrase_with_a_comma_is_not_a_name() {
+        let mut meeting = start_with("Call", None).unwrap();
+        append(
+            &mut meeting,
+            "Speaker 1",
+            "Bom dia a todos, vamos começar.",
+            0,
+        )
+        .unwrap();
+        append(
+            &mut meeting,
+            "Speaker 2",
+            "Ótimo, e a fatura, quem trata?",
+            0,
+        )
+        .unwrap();
+        append(&mut meeting, "Speaker 3", "Eu trato.", 0).unwrap();
+        assert_eq!(infer_names(&mut meeting), 0);
+        assert_eq!(
+            meeting.speakers(),
+            vec!["Speaker 1", "Speaker 2", "Speaker 3"]
+        );
+    }
+
+    #[test]
+    fn a_leading_timestamp_keeps_the_speaker_and_the_name() {
+        let mut meeting = import(
+            "Sync",
+            "[00:09] Ana: Bruno, consegues fechar isto?\n[00:14] Speaker 2: Consigo.",
+        )
+        .unwrap();
+        assert_eq!(meeting.segments[0].speaker, "Ana");
+        assert_eq!(meeting.segments[0].at_ms, 9_000);
+        assert_eq!(meeting.segments[0].text, "Bruno, consegues fechar isto?");
+        infer_names(&mut meeting);
+        assert_eq!(meeting.segments[1].spoken_by(), "Bruno");
     }
 
     #[test]
