@@ -21,6 +21,19 @@
     ["#1f1206", "#7a4210", "#e0873a", "#ffd9b6"]
   ];
 
+  var ORB_SHAPES = [
+    '<circle cx="50" cy="50" r="46"/>',
+    '<path d="M46 5c24-3 49 14 49 43 0 29-20 48-47 48S4 77 4 47 25 8 46 5Z"/>',
+    '<rect x="6" y="6" width="88" height="88" rx="28"/>',
+    '<path d="M50 4 92 27v46L50 96 8 73V27Z"/>',
+    '<path d="M50 3c12 20 35 26 35 50a35 35 0 0 1-70 0C15 29 38 23 50 3Z"/>',
+    '<path d="M50 4c21 11 31 32 31 48S67 96 50 96 19 68 19 52 29 15 50 4Z"/>',
+    '<path d="M50 5a46 46 0 0 1 46 46v45H4V51A46 46 0 0 1 50 5Z"/>',
+    '<path d="M50 8c5 0 7 3 10 8l32 61c3 7 0 12-8 12H16c-8 0-11-5-8-12l32-61c3-5 5-8 10-8Z"/>',
+    '<path d="M28 6h44l22 26v36L72 94H28L6 68V32Z"/>',
+    '<path d="M50 6c18 0 26 14 26 26 0 8 5 12 13 16 9 4 9 18 0 22-8 4-13 8-13 16 0 12-8 18-26 18s-26-6-26-18c0-8-5-12-13-16-9-4-9-18 0-22 8-4 13-8 13-16C24 20 32 6 50 6Z"/>'
+  ];
+
   var ORB_SERIAL = 0;
 
   function orbSeed(id) {
@@ -36,19 +49,21 @@
   function voiceOrb(id, size, name) {
     var hash = orbSeed(id);
     var colours = ORB_PALETTES[hash % ORB_PALETTES.length];
+    var shape = ORB_SHAPES[(hash >>> 3) % ORB_SHAPES.length];
     var key = "orb" + (ORB_SERIAL += 1);
-    var blobX = 30 + ((hash >>> 4) % 40);
-    var blobY = 24 + ((hash >>> 9) % 40);
-    var stretch = 26 + ((hash >>> 13) % 18);
+    var blobX = 26 + ((hash >>> 5) % 46);
+    var blobY = 22 + ((hash >>> 9) % 42);
+    var stretch = 28 + ((hash >>> 13) % 20);
     var tilt = (hash >>> 17) % 360;
-    var glowX = 24 + ((hash >>> 21) % 20);
-    var glowY = 20 + ((hash >>> 25) % 18);
+    var glowX = 22 + ((hash >>> 21) % 22);
+    var glowY = 18 + ((hash >>> 25) % 20);
+    var spin = (hash >>> 7) % 360;
     var px = size || 44;
     var label = name ? ' role="img" aria-label="' + name + '"' : ' aria-hidden="true"';
     return (
       '<span class="voice-orb" style="--size:' +
       px +
-      'px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border-radius:0;filter:drop-shadow(0 10px 22px rgba(0,0,0,.3))">' +
+      'px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border-radius:0;filter:drop-shadow(0 10px 20px rgba(0,0,0,.32))">' +
       '<svg viewBox="0 0 100 100" width="100%" height="100%"' +
       label +
       ' style="overflow:visible">' +
@@ -59,9 +74,9 @@
       glowX +
       '%" cy="' +
       glowY +
-      '%" r="88%"><stop offset="0%" stop-color="' +
+      '%" r="90%"><stop offset="0%" stop-color="' +
       colours[3] +
-      '"/><stop offset="42%" stop-color="' +
+      '"/><stop offset="40%" stop-color="' +
       colours[2] +
       '"/><stop offset="100%" stop-color="' +
       colours[0] +
@@ -75,25 +90,29 @@
       '" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="' +
       key +
-      '-rim" x1="12%" y1="6%" x2="88%" y2="96%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".55"/><stop offset="46%" stop-color="#ffffff" stop-opacity="0"/><stop offset="100%" stop-color="' +
+      '-rim" x1="12%" y1="6%" x2="88%" y2="96%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".5"/><stop offset="48%" stop-color="#ffffff" stop-opacity="0"/><stop offset="100%" stop-color="' +
       colours[3] +
-      '" stop-opacity=".38"/></linearGradient>' +
+      '" stop-opacity=".42"/></linearGradient>' +
       '<radialGradient id="' +
       key +
-      '-shine" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".72"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>' +
+      '-shine" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity=".78"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></radialGradient>' +
       '<clipPath id="' +
       key +
-      '-clip"><circle cx="50" cy="50" r="47"/></clipPath>' +
+      '-clip">' +
+      shape +
+      "</clipPath>" +
       '<filter id="' +
       key +
       '-soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>' +
       "</defs>" +
-      '<circle cx="50" cy="50" r="47" fill="url(#' +
-      key +
-      '-base)"/>' +
       '<g clip-path="url(#' +
       key +
-      '-clip)">' +
+      '-clip)"><g transform="rotate(' +
+      spin +
+      ' 50 50)">' +
+      '<rect width="100" height="100" fill="url(#' +
+      key +
+      '-base)"/>' +
       '<ellipse cx="' +
       blobX +
       '" cy="' +
@@ -121,19 +140,23 @@
       -tilt / 2 +
       ' 50 50)" fill="' +
       colours[3] +
-      '" opacity=".16" filter="url(#' +
+      '" opacity=".18" filter="url(#' +
       key +
       '-soft)"/>' +
-      '<circle cx="50" cy="50" r="47" fill="url(#' +
+      '<rect width="100" height="100" fill="url(#' +
       key +
       '-rim)"/>' +
-      "</g>" +
       '<ellipse cx="35" cy="27" rx="16" ry="10" transform="rotate(-26 35 27)" fill="url(#' +
       key +
       '-shine)" filter="url(#' +
       key +
       '-soft)"/>' +
-      '<circle cx="50" cy="50" r="46.5" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="1"/>' +
+      "</g></g>" +
+      '<g transform="rotate(' +
+      spin +
+      ' 50 50)" fill="none" stroke="#ffffff" stroke-opacity=".2" stroke-width="1">' +
+      shape +
+      "</g>" +
       "</svg></span>"
     );
   }

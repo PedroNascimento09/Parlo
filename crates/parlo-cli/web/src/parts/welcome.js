@@ -107,7 +107,7 @@
 
   function welcomeFoot(stage, primary, next) {
     return (
-      '<div class="row-gap" style="justify-content:space-between;margin-top:var(--s-5)">' +
+      '<div class="welcome-foot">' +
       '<button class="btn" data-act="' + (stage > 1 ? "welcome-back" : "welcome-skip") + '">' + (stage > 1 ? "Back" : "Skip setup") + "</button>" +
       (next === false ? "" : '<button class="btn btn-primary" data-act="welcome-next"' + (next && next.disabled ? " disabled" : "") + ">" + primary + "</button>") +
       "</div>"
@@ -239,16 +239,18 @@
     }
 
     page.innerHTML =
-      '<div class="welcome-top"><div class="welcome-brand" role="img" aria-label="Parlo"><span class="welcome-mark" aria-hidden="true">' +
+      '<div class="welcome-frame">' +
+      '<div class="welcome-brand" role="img" aria-label="Parlo"><span class="welcome-mark" aria-hidden="true">' +
       '<svg viewBox="0 0 24 24"><rect x="1" y="9" width="2.6" height="6" rx="1.3"/><rect x="6" y="5" width="2.6" height="14" rx="1.3"/><rect x="11" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16" y="6.5" width="2.6" height="11" rx="1.3"/><rect x="20.6" y="10" width="2.4" height="4" rx="1.2"/></svg></span>' +
       '<span class="welcome-name" aria-hidden="true">parlo</span></div>' +
+      welcomeProgress(stage) +
       '<span class="counter">Step ' +
       stage +
       " of " +
       WELCOME_STEPS +
-      "</span></div>" +
-      welcomeProgress(stage) +
-      body;
+      '</span><div class="welcome-body">' +
+      body +
+      "</div></div>";
   }
 
   async function welcomeCheck() {
