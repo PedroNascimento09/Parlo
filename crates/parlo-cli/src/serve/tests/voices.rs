@@ -288,7 +288,8 @@ fn the_catalogue_offers_only_the_designed_voices() {
         .iter()
         .find(|voice| voice["accent"] == "British accent")
         .expect("a British voice is in the catalogue");
-    assert!(british["name"].as_str().unwrap().contains("British"));
+    assert!(!british["name"].as_str().unwrap().is_empty());
+    assert!(!british["character"].as_str().unwrap().is_empty());
     let whisper = voices
         .iter()
         .find(|voice| voice["whisper"] == true)

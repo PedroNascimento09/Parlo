@@ -75,22 +75,69 @@ fn accent_name(accent: &str) -> &str {
     accent.strip_suffix(" accent").unwrap_or("")
 }
 
-fn person(gender: &str) -> &'static str {
-    if gender == "male" {
-        "man"
-    } else {
-        "woman"
-    }
-}
-
 fn pitch_name(pitch: &str) -> &str {
     pitch.strip_suffix(" pitch").unwrap_or(pitch)
+}
+
+const MALE_NAMES: &[&str] = &[
+    "Aaron", "Adam", "Adrian", "Alex", "Ben", "Caleb", "Daniel", "David", "Eli", "Ethan", "Felix",
+    "Gabriel", "Henry", "Isaac", "Jack", "Jacob", "James", "Leo", "Liam", "Lucas", "Marcus",
+    "Mason", "Nathan", "Noah", "Oliver", "Owen", "Ryan", "Samuel", "Theo", "William",
+];
+const FEMALE_NAMES: &[&str] = &[
+    "Abby", "Amelia", "Aria", "Ava", "Bella", "Chloe", "Clara", "Daisy", "Ella", "Emma", "Grace",
+    "Hannah", "Isla", "Jade", "Lauren", "Lily", "Lucy", "Mia", "Nora", "Olivia", "Ruby", "Sarah",
+    "Sophia", "Stella", "Violet", "Zoe", "Maya", "Nina", "Eva", "Leah",
+];
+
+fn fnv(text: &str) -> u64 {
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for byte in text.bytes() {
+        hash ^= byte as u64;
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    hash
+}
+
+fn personal_name(gender: &str, seed: &str) -> String {
+    let pool = if gender == "female" {
+        FEMALE_NAMES
+    } else {
+        MALE_NAMES
+    };
+    let index = (fnv(seed) as usize) % pool.len();
+    pool[index].to_string()
+}
+
+fn character_phrase(age: &str, pitch: &str, whisper: bool) -> String {
+    let tone = match age {
+        "child" => "Youthful",
+        "teenager" => "Fresh",
+        "young adult" => "Bright",
+        "middle-aged" => "Steady",
+        "elderly" => "Warm",
+        _ => "Calm",
+    };
+    let pitch_word = match pitch {
+        "very low pitch" => "deep",
+        "low pitch" => "low",
+        "moderate pitch" => "balanced",
+        "high pitch" => "bright",
+        "very high pitch" => "airy",
+        _ => "natural",
+    };
+    if whisper {
+        format!("{tone}, soft-spoken")
+    } else {
+        format!("{tone} and {pitch_word}")
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Designed {
     pub id: String,
     pub name: String,
+    pub character: String,
     pub tags: String,
     pub language: &'static str,
     pub gender: String,
@@ -132,7 +179,7 @@ fn build(parts: Parts<'_>) -> Designed {
     if whisper {
         id.push_str("-whisper");
     }
-    let place = match dialect {
+    let _place = match dialect {
         Some((name, tag)) => {
             tags.push(tag.to_string());
             id.push('-');
@@ -151,23 +198,12 @@ fn build(parts: Parts<'_>) -> Designed {
             name.to_string()
         }
     };
-    let mut name = if place.is_empty() {
-        format!("Neutral {}, {}, {}", person(gender), age, pitch_name(pitch))
-    } else {
-        format!(
-            "{} {}, {}, {}",
-            label(&place),
-            person(gender),
-            age,
-            pitch_name(pitch)
-        )
-    };
-    if whisper {
-        name.push_str(", whisper");
-    }
+    let character = character_phrase(age, pitch, whisper);
+    let name = personal_name(gender, &id);
     Designed {
         id: id.to_lowercase(),
         name,
+        character,
         tags: tags.join(", "),
         language: if dialect.is_some() { "zh" } else { "en" },
         gender: gender.to_string(),

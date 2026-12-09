@@ -112,7 +112,7 @@
       '<button class="dialogue-speaker" data-act="dialogue-speaker" data-name="' +
       esc(name) +
       '" title="Pick a voice for #' + esc(name) + '">' +
-      (voice ? voiceOrb(voice.id, 28) : '<span class="dialogue-speaker-orb"></span>') +
+      (voice ? voiceOrb(voice.id, 28, voice.name) : '<span class="dialogue-speaker-orb"></span>') +
       '<span class="dialogue-speaker-text"><span class="dialogue-speaker-name">#' + esc(name) + "</span>" +
       '<span class="dialogue-speaker-voice">' + esc(voice ? voice.name : "No voice") + "</span></span>" +
       '<span class="counter">' + count + (count === 1 ? " turn" : " turns") + "</span></button>"
@@ -142,7 +142,7 @@
             '" aria-pressed="' +
             String(Boolean(chosen && chosen.id === voice.id)) +
             '">' +
-            voiceOrb(voice.id, 30) +
+            voiceOrb(voice.id, 30, voice.name) +
             '<span><span class="voice-name">' +
             esc(voice.name) +
             '</span><span class="voice-desc">' +

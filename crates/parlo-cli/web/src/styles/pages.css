@@ -250,6 +250,7 @@
 .voice-copy {flex: 1 1 auto; min-inline-size: 0;}
 .voice-name {display: flex; align-items: center; gap: 8px; font-size: var(--t-body-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .voice-desc {margin-top: 2px; color: var(--ink-3); font-size: var(--t-caption);}
+.voice-character {margin-top: 2px; color: var(--ink-2); font-size: var(--t-small); font-style: italic;}
 .voice-best {flex: none; padding: 1px 6px; border: 1px solid color-mix(in srgb, #b8901b 34%, transparent); border-radius: 5px; background: color-mix(in srgb, #e8c14a 18%, transparent); color: #7a5c00; font-size: 10px; font-weight: 600;}
 [data-theme="dark"] .voice-best {border-color: color-mix(in srgb, #ffe14a 32%, transparent); background: color-mix(in srgb, #ffe14a 14%, transparent); color: #ffe14a;}
 .voice-star {inline-size: 28px; block-size: 28px; color: var(--ink-3);}

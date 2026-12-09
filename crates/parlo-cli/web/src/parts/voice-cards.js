@@ -44,10 +44,12 @@
       esc(voice.name) +
       '">' +
       '<div class="voice-card-top">' +
-      voiceOrb(voice.id, 46) +
+      voiceOrb(voice.id, 46, voice.name) +
       '<div class="voice-copy"><p class="voice-name">' +
       esc(voice.name) +
-      '</p><p class="voice-desc">' +
+      '</p>' +
+      (voice.character ? '<p class="voice-character">' + esc(voice.character) + '</p>' : '') +
+      '<p class="voice-desc">' +
       esc(voiceDescriptor(voice)) +
       "</p></div></div>" +
       voiceTags(voice) +

@@ -92,6 +92,7 @@ pub fn catalogue() -> Value {
                 json!({
                     "id": voice.id,
                     "name": voice.name,
+                    "character": voice.character,
                     "tags": voice.tags,
                     "engine": voice_model.map(|spec| spec.id).unwrap_or("omnivoice"),
                     "tier": voice_model.map(crate::registry::tier).unwrap_or("read"),

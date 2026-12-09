@@ -209,7 +209,7 @@
       '<div class="panel read-side" style="gap:var(--s-4)"><div class="panel-head"><span class="panel-title">Voice</span><span class="counter">' +
       voices.length +
       " installed</span></div>" +
-      (voice ? '<div class="read-portrait">' + voiceOrb(voice.id, 104) + "</div>" : "") +
+      (voice ? '<div class="read-portrait">' + voiceOrb(voice.id, 104, voice.name) + "</div>" : "") +
       '<label class="field read-voice-field"><span class="field-label">Reads with</span><select class="select read-voice-select" id="read-voice"' + (voices.length ? "" : " disabled") + ">" +
       (voices.length ? readVoiceOptions(voices, voice) : "<option>No voice installed</option>") +
       "</select></label>" +
@@ -250,7 +250,10 @@
     document.getElementById("read-voice").addEventListener("change", function (event) {
       state.readVoice = event.target.value;
       var portrait = document.querySelector(".read-portrait");
-      if (portrait) portrait.innerHTML = voiceOrb(event.target.value, 104);
+      var chosen = voices.filter(function (v) {
+        return v.id === event.target.value;
+      })[0];
+      if (portrait) portrait.innerHTML = voiceOrb(event.target.value, 104, chosen ? chosen.name : "");
     });
     document.getElementById("read-tag").addEventListener("change", function (event) {
       if (!event.target.value) return;
