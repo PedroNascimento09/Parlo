@@ -124,54 +124,6 @@
     });
   }
 
-  function readVoiceOptions(voices, chosen) {
-    var best = (state.catalogue && state.catalogue.best) || {};
-    var here = (state.settings && state.settings.to) || "";
-    var groups = [];
-    voices.forEach(function (voice) {
-      var language = (voice.languages || [""])[0] || "";
-      var group = groups.filter(function (item) {
-        return item.language === language;
-      })[0];
-      if (!group) {
-        group = { language: language, voices: [] };
-        groups.push(group);
-      }
-      group.voices.push(voice);
-    });
-    groups.sort(function (a, b) {
-      var rank = function (group) {
-        return group.language === here ? 0 : 1;
-      };
-      if (rank(a) !== rank(b)) return rank(a) - rank(b);
-      return a.language.localeCompare(b.language);
-    });
-    return groups
-      .map(function (group) {
-        return (
-          '<optgroup label="' +
-          esc((languageName(group.language) || group.language) + (group.language === here ? " · this language" : "")) +
-          '">' +
-          group.voices
-            .map(function (item) {
-              return (
-                '<option value="' +
-                esc(item.id) +
-                '"' +
-                (chosen && chosen.id === item.id ? " selected" : "") +
-                ">" +
-                esc(item.name) +
-                (item.id === best[group.language] ? " · recommended" : "") +
-                "</option>"
-              );
-            })
-            .join("") +
-          "</optgroup>"
-        );
-      })
-      .join("");
-  }
-
   function readVoice() {
     var voices = readVoices();
     var wanted = state.readVoice || "";
@@ -210,9 +162,19 @@
       voices.length +
       " installed</span></div>" +
       (voice ? '<div class="read-portrait">' + voiceOrb(voice.id, 104, voice.name) + "</div>" : "") +
-      '<label class="field read-voice-field"><span class="field-label">Reads with</span><select class="select read-voice-select" id="read-voice"' + (voices.length ? "" : " disabled") + ">" +
-      (voices.length ? readVoiceOptions(voices, voice) : "<option>No voice installed</option>") +
-      "</select></label>" +
+      '<div class="field read-voice-field"><span class="field-label" id="read-voice-label">Reads with</span>' +
+      (voice
+        ? '<button class="voice-field" type="button" id="read-voice" data-act="read-voice-open" aria-haspopup="dialog" aria-labelledby="read-voice-label" title="Choose another voice">' +
+          voiceOrb(voice.id, 28, voice.name) +
+          '<span class="voice-field-copy"><span class="voice-field-name">' +
+          esc(voice.name) +
+          '</span><span class="voice-field-meta">' +
+          esc(voiceDescriptor(voice)) +
+          "</span></span>" +
+          icon("chevron", 16) +
+          "</button>"
+        : '<button class="voice-field" type="button" id="read-voice" disabled>No voice installed</button>') +
+      "</div>" +
       '<div class="read-dials">' +
       readDials() +
       "</div>" +
@@ -246,14 +208,6 @@
         event.preventDefault();
         readAloud();
       }
-    });
-    document.getElementById("read-voice").addEventListener("change", function (event) {
-      state.readVoice = event.target.value;
-      var portrait = document.querySelector(".read-portrait");
-      var chosen = voices.filter(function (v) {
-        return v.id === event.target.value;
-      })[0];
-      if (portrait) portrait.innerHTML = voiceOrb(event.target.value, 104, chosen ? chosen.name : "");
     });
     document.getElementById("read-tag").addEventListener("change", function (event) {
       if (!event.target.value) return;
@@ -383,7 +337,8 @@
     var node = event.target.closest("[data-act]");
     if (!node) return;
     var act = node.dataset.act;
-    if (act === "read-help") readHelp(node);
+    if (act === "read-voice-open") openVoiceDialog(node);
+    else if (act === "read-help") readHelp(node);
     else if (act === "read-example") {
       state.readText = READ_EXAMPLE;
       pageRead();
