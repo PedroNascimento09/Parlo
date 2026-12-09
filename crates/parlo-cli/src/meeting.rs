@@ -59,6 +59,9 @@ impl Meeting {
 }
 
 pub fn folder() -> PathBuf {
+    if let Ok(folder) = std::env::var("PARLO_MEETINGS_DIR") {
+        return PathBuf::from(folder);
+    }
     crate::config::data_root().join("meetings")
 }
 

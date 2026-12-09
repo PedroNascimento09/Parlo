@@ -212,6 +212,13 @@ fn ask(port: u16, request: &str) -> String {
 }
 
 fn start_server_with(session: Session) -> (u16, Arc<AtomicBool>) {
+    static SANDBOX: std::sync::Once = std::sync::Once::new();
+    SANDBOX.call_once(|| {
+        let meetings = std::env::temp_dir().join("parlo-meeting-tests");
+        let _ = std::fs::remove_dir_all(&meetings);
+        let _ = std::fs::create_dir_all(&meetings);
+        std::env::set_var("PARLO_MEETINGS_DIR", meetings);
+    });
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let port = listener.local_addr().unwrap().port();
     let accepting = Arc::new(AtomicBool::new(true));
