@@ -29,6 +29,7 @@ STT_BACKENDS = (
     "moonshine",
     "sensevoice",
     "torch-whisper",
+    "whisperx",
     "whisper",
     "stream",
 )
@@ -36,6 +37,7 @@ STT_DEVICES = {
     "parakeet": ("cuda", "directml"),
     "parakeet-v2": ("cuda", "directml"),
     "torch-whisper": ("cuda",),
+    "whisperx": ("cuda",),
     "whisper": ("cuda",),
 }
 INFERENCE_BACKENDS = ("cpu", "cuda", "directml", "vulkan")
@@ -67,6 +69,14 @@ TORCH_WHISPER_FILES = (
     "preprocessor_config.json",
     "tokenizer.json",
     "model.safetensors",
+)
+WHISPERX_ALIGN_DIR = MODEL_DIR / "whisperx-align"
+WHISPERX_ALIGN_FILES = (
+    "config.json",
+    "preprocessor_config.json",
+    "model.safetensors",
+    "vocab.json",
+    "special_tokens_map.json",
 )
 PARAKEET_FILES = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
 VOICES = {
@@ -259,6 +269,7 @@ class CascadeEngine:
         self._buffer = bytearray()
         self._ready = available()
         self._stt = None
+        self._aligner = None
         self._tts = None
         self._translator = None
         self._writers: dict[str, object] = {}
@@ -400,6 +411,32 @@ class CascadeEngine:
                 language="auto",
                 use_itn=True,
                 provider=backend,
+            )
+        if self.stt == "whisperx":
+            try:
+                import whisperx
+            except ImportError as error:
+                raise EngineUnavailable(
+                    "whisperx is not installed; run pip install whisperx"
+                ) from error
+            align = WHISPERX_ALIGN_DIR / self.source
+            missing = [
+                name for name in WHISPERX_ALIGN_FILES if not (align / name).is_file()
+            ]
+            if missing:
+                raise EngineUnavailable(
+                    f"missing whisperx alignment files {missing}; run engines/cascade/scripts/setup_models.py"
+                )
+            device = "cuda" if backend != "cpu" else "cpu"
+            self._aligner = whisperx.load_align_model(
+                language_code=self.source,
+                device=device,
+                model_name=str(align),
+            )
+            return whisperx.load_model(
+                self.model_name,
+                device,
+                compute_type="int8" if device == "cpu" else "float16",
             )
         if self.stt == "torch-whisper":
             import torch
@@ -843,7 +880,7 @@ class CascadeEngine:
     def _transcribe_timed(self, samples) -> tuple[str, list[dict]]:
         import numpy as np
 
-        from .words import from_chunks, from_whisper, merge
+        from .words import from_aligned, from_chunks, from_whisper, merge
 
         samples = np.asarray(samples, dtype="float32")
         samples = self._voice_gate().trim(samples)
@@ -851,6 +888,24 @@ class CascadeEngine:
             return "", []
         model = self._load_stt()
         self._touch("recognition")
+        if self.stt == "whisperx":
+            import whisperx
+
+            result = model.transcribe(samples, batch_size=8, language=self.source)
+            aligned = whisperx.align(
+                result["segments"],
+                self._aligner[0],
+                self._aligner[1],
+                samples,
+                self.device,
+                return_char_alignments=False,
+            )
+            text = " ".join(
+                str(segment.get("text", "")).strip()
+                for segment in aligned["segments"]
+            ).strip()
+            words = from_aligned(aligned["segments"])
+            return apply_glossary(text, self.glossary), words
         if self.stt == "torch-whisper":
             result = model(
                 samples,

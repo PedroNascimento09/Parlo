@@ -34,6 +34,13 @@ const TORCH_WHISPER_FILES: &[&str] = &[
     "tokenizer.json",
     "model.safetensors",
 ];
+const WHISPERX_ALIGN_FILES: &[&str] = &[
+    "config.json",
+    "preprocessor_config.json",
+    "model.safetensors",
+    "vocab.json",
+    "special_tokens_map.json",
+];
 fn folder_size(folder: &std::path::Path) -> (bool, u64) {
     let Ok(entries) = std::fs::read_dir(folder) else {
         return (false, 0);
@@ -211,6 +218,16 @@ pub fn status() -> Vec<Model> {
                     crate::registry::Source::Torch(name) => {
                         size(&root.join("torch-whisper").join(name), TORCH_WHISPER_FILES)
                     }
+                    crate::registry::Source::WhisperX(name) => {
+                        let weights = whisper_cache()
+                            .and_then(|cache| whisper_installed(&cache, name))
+                            .unwrap_or(0);
+                        let (aligned, aligned_bytes) = size(
+                            &root.join("whisperx-align").join("en"),
+                            WHISPERX_ALIGN_FILES,
+                        );
+                        (weights > 0 && aligned, weights + aligned_bytes)
+                    }
                     crate::registry::Source::Whisper(size) => {
                         match whisper_cache().and_then(|cache| whisper_installed(&cache, size)) {
                             Some(bytes) => (true, bytes),
@@ -309,6 +326,13 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
         crate::registry::Source::Moonshine(name) => vec![root.join("moonshine").join(name)],
         crate::registry::Source::SenseVoice => vec![root.join("sensevoice")],
         crate::registry::Source::Torch(name) => vec![root.join("torch-whisper").join(name)],
+        crate::registry::Source::WhisperX(name) => {
+            let mut paths = vec![root.join("whisperx-align").join("en")];
+            if let Some(cache) = whisper_cache() {
+                paths.push(cache.join(format!("models--Systran--faster-whisper-{name}")));
+            }
+            paths
+        }
         crate::registry::Source::Voice(file) | crate::registry::Source::Preset(file, _) => {
             match file.split_once('/') {
                 Some((folder, _)) => vec![root.join(folder)],
@@ -353,6 +377,7 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "sensevoice" => "the fast recogniser for Chinese, English, Japanese, Korean and Cantonese",
         "whisper-torch-large-v3-turbo" => "the GPU path for AMD and ROCm cards",
         "whisper-torch-large-v3" => "the most accurate GPU path for AMD and ROCm cards",
+        "whisperx" => "the dictation model with word level time alignment",
         "voice-pt" => "the Portuguese voice for read aloud",
         "mt-pt-en" => "the Portuguese to English translation pack",
         "mt-en-pt" => "the English to Portuguese translation pack",
@@ -390,6 +415,9 @@ pub fn source_of(id: &str) -> String {
         }
         Some(crate::registry::Source::Torch(name)) => {
             format!("openai/whisper-{name}, through transformers")
+        }
+        Some(crate::registry::Source::WhisperX(name)) => {
+            format!("faster-whisper {name} plus wav2vec2 alignment")
         }
         Some(crate::registry::Source::Whisper(size)) => {
             format!("Systran/faster-whisper-{size}")

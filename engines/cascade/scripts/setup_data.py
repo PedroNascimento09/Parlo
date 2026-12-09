@@ -22,6 +22,14 @@ TORCH_WHISPER_REPOS = {
     "large-v3-turbo": "openai/whisper-large-v3-turbo",
     "large-v3": "openai/whisper-large-v3",
 }
+WHISPERX_ALIGN_REPO = "jonatasgrosman/wav2vec2-large-xlsr-53-english"
+WHISPERX_ALIGN_FILES = (
+    "config.json",
+    "preprocessor_config.json",
+    "model.safetensors",
+    "vocab.json",
+    "special_tokens_map.json",
+)
 VOICE_REPO = "rhasspy/piper-voices"
 VOICES = {
     "pt_BR-faber-medium": (

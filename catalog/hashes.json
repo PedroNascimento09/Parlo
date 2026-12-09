@@ -72,6 +72,11 @@
         "sha256": "ad0e8d1e46f4d01f7861a21509e5d0f977d6cc1f367a370603c92541d819807b",
         "bytes": 1272,
         "manifest": "whisper-torch-large-v3"
+      },
+      {
+        "sha256": "ffcc5c417fe11433447975d5053b2279fbeafd6bca03dd2753082e72ad2d36b7",
+        "bytes": 1531,
+        "manifest": "whisperx"
       }
     ],
     "cs_CZ-jirka-medium.onnx": [
@@ -286,6 +291,11 @@
         "sha256": "a8e94b85976e5864ba3e9525c7e6c83b2a1eca42d4b797a0c7c24d778e40fd95",
         "bytes": 3087130976,
         "manifest": "whisper-torch-large-v3"
+      },
+      {
+        "sha256": "6144f8464c6aaa220dd57c5a2ad4039b5710dcf8ee6e67057675f76597c19875",
+        "bytes": 1261942732,
+        "manifest": "whisperx"
       }
     ],
     "nl_NL-mls-medium.onnx": [
@@ -338,6 +348,11 @@
         "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
         "bytes": 340,
         "manifest": "whisper-torch-large-v3"
+      },
+      {
+        "sha256": "ca5999a45e98bb76ea87a461ba28a23ad32a5bb9f733b8e0f6546ff38b6c612d",
+        "bytes": 262,
+        "manifest": "whisperx"
       }
     ],
     "pt_BR-faber-medium.onnx": [
@@ -460,6 +475,13 @@
         "sha256": "7a7fcf812cf03a5785daa35d4932bbbe69e7e605c0fe56fce5a3f731d6c355aa",
         "bytes": 802741,
         "manifest": "opus-mt-tc-big-en-pt"
+      }
+    ],
+    "special_tokens_map.json": [
+      {
+        "sha256": "bb7068de1150661a10b55f9e4b12a0e77af8bf91f5e45e1b58afaf1d0e17f675",
+        "bytes": 85,
+        "manifest": "whisperx"
       }
     ],
     "stream/en/decoder.int8.onnx": [
@@ -621,6 +643,13 @@
         "sha256": "216737000dd5881a17aa043f6bbd286add33e4c3b0ae257153e2ec15438bdc41",
         "bytes": 53216096,
         "manifest": "moonshine-tiny"
+      }
+    ],
+    "vocab.json": [
+      {
+        "sha256": "1ec5eeced764da0e4a4d2e95c1c3470c3235222db0182088beac3e7c67eda8ff",
+        "bytes": 300,
+        "manifest": "whisperx"
       }
     ],
     "voices-v1.0.bin": [

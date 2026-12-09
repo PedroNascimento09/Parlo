@@ -14,17 +14,17 @@ that puts the files where the sidecar looks.
 |---|---|---|---|
 | Faster-Whisper, six sizes | CTranslate2 | Windows, Linux, macOS | Six rows, `whisper-tiny` to `whisper-distil-large-v3` |
 | Faster-Whisper, crash-isolated subprocess | CTranslate2 in a child | Windows, Linux, macOS | Same weights and rows; the child is how the sidecar already runs |
-| WhisperX | faster-whisper plus wav2vec2 alignment | Windows, Linux, macOS | Missing |
+| WhisperX | faster-whisper plus wav2vec2 alignment | Windows, Linux, macOS | Added, English alignment only |
 | PyTorch Whisper large-v3 and turbo | transformers | Windows, Linux, macOS | Both added, CPU or CUDA |
 | Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming only (`sherpa-stream-en`, `sherpa-stream-zh-en`); offline missing |
 | Moonshine base and tiny | ONNX | Windows, Linux, macOS | Both added |
 | FunASR SenseVoice | FunASR | Windows, Linux, macOS | Added, five languages only |
 | OpenAI-compatible | remote HTTP | any | Missing |
 | whisper.cpp | GGML binary | Windows, Linux, macOS | Missing |
-| MLX Whisper, three sizes | MLX | Apple Silicon only | Missing, and cannot run here |
+| MLX Whisper, three sizes | MLX | Apple Silicon only | Listed in the library, not installable here |
 | Parakeet TDT v3 | sherpa-onnx | Windows, Linux, macOS | `parakeet`, the default |
 | Parakeet TDT v2 | sherpa-onnx | Windows, Linux, macOS | Missing |
-| Parakeet TDT v3, MLX | MLX | Apple Silicon only | Missing, and cannot run here |
+| Parakeet TDT v3, MLX | MLX | Apple Silicon only | Listed in the library, not installable here |
 
 The six Whisper sizes, the two Whisper transports (in process and isolated),
 Parakeet v3 and the two streaming recognisers are therefore already covered. A
@@ -60,17 +60,18 @@ hidden behind a switch they do not need.
    Done.
 4. PyTorch Whisper large-v3-turbo and large-v3: the transformers path, which
    gives AMD and ROCm cards a GPU route. Done.
-5. WhisperX: alignment over faster-whisper, one size first. It needs a wav2vec2
-   alignment model per language, and that download has no path yet, so it waits
-   until the download and the per-language check are designed.
-6. Sherpa-ONNX offline: a non-streaming file recogniser beside the streams.
+5. WhisperX base: faster-whisper base plus one English wav2vec2 alignment
+   model, downloaded by the installer. The whisperx package is installed
+   separately. Done.
+6. Sherpa-ONNX offline: already covered. Parakeet, Moonshine and SenseVoice are
+   non-streaming sherpa-onnx recognisers; the streaming rows are the extra.
 7. OpenAI-compatible remote: configuration, not weights, and audio leaves the
    machine only when the person sets it up. It needs its own settings and app
    screen, so it is not a model row.
 8. whisper.cpp: a second CPU path that needs no Python package, which means a
    binary per platform and a GGML model download.
-9. MLX Whisper and Parakeet MLX: Apple Silicon only. They are recorded in the
-   library as unavailable on this machine, not downloaded.
+9. MLX Whisper and Parakeet MLX: Apple Silicon only. Their catalogue entries
+   say so; this build does not offer them for install on Windows or Linux.
 
 Crash isolation for faster-whisper is a control over an existing row, so it
 gets its own round after the models, not a duplicate row.

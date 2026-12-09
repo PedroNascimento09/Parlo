@@ -676,6 +676,11 @@ from the original source and each one keeps its own licence.
 | sensevoice | asr | FunASR Model License 1.1 | verified | https://huggingface.co/FunAudioLLM/SenseVoiceSmall |
 | whisper-torch-large-v3-turbo | asr | MIT | verified | https://huggingface.co/openai/whisper-large-v3-turbo |
 | whisper-torch-large-v3 | asr | MIT | verified | https://huggingface.co/openai/whisper-large-v3 |
+| whisperx | asr | MIT weights, Apache-2.0 alignment | verified | https://github.com/m-bain/whisperX |
+| whisper-mlx-large-v3 | asr | MIT | verified | https://huggingface.co/mlx-community/whisper-large-v3-mlx |
+| whisper-mlx-large-v3-turbo | asr | MIT | verified | https://huggingface.co/mlx-community/whisper-large-v3-turbo |
+| whisper-mlx-tiny | asr | MIT | verified | https://huggingface.co/mlx-community/whisper-tiny-mlx |
+| parakeet-mlx | asr | CC-BY-4.0 | verified | https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v3 |
 | piper-voice-es-es-davefx | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices |
 | piper-voice-it-it-riccardo | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices |
 | opus-mt-en-de | mt | MIT | verified | https://huggingface.co/Helsinki-NLP/opus-mt-en-de |

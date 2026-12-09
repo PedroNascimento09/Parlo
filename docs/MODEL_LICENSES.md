@@ -29,6 +29,7 @@ The single source of truth is [`catalog/models.json`](../catalog/models.json). T
 | SenseVoice Small | asr | FunASR Model License 1.1 | Verified | Required: SenseVoice, FunASR Model License 1.1, attribution required |
 | Whisper large-v3 Turbo (PyTorch) | asr | MIT | Verified | Required: Whisper large-v3 Turbo, MIT |
 | Whisper large-v3 (PyTorch) | asr | MIT | Verified | Required: Whisper large-v3, MIT |
+| WhisperX base | asr | MIT weights, Apache-2.0 alignment | Verified | Required: WhisperX, MIT code; Whisper base, MIT; wav2vec2 alignment, Apache-2.0 |
 | Whisper large-v3 | asr | MIT | Verified | Not required |
 | Kokoro-82M | tts | Apache-2.0 | Verified | Notices only |
 | Piper voices (`pt_PT-tugão`, `pt_BR-faber`, `en_US-lessac`) | voice | MIT, as declared by the `rhasspy/piper-voices` repository | Verified | Voice from `rhasspy/piper-voices`, repository declared MIT |

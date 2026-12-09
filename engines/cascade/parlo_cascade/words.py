@@ -37,6 +37,19 @@ def merge(tokens, starts, durations=None):
     return words
 
 
+def from_aligned(segments):
+    words = []
+    for segment in segments:
+        for word in segment.get("words") or []:
+            text = str(word.get("word", "")).strip()
+            if not text:
+                continue
+            start = float(word.get("start", 0.0) or 0.0)
+            end = float(word.get("end", start) or start)
+            words.append({"word": text, "start": round(start, 3), "end": round(max(end, start), 3)})
+    return words
+
+
 def from_chunks(chunks):
     words = []
     for chunk in chunks:

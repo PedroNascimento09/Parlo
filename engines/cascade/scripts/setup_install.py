@@ -62,6 +62,19 @@ def install_sensevoice() -> None:
         download(f"{SENSEVOICE_BASE}/{name}", target, digest, size)
 
 
+def install_whisperx() -> None:
+    warm_whisper("base")
+    for path, digest, size in repo_files(WHISPERX_ALIGN_REPO):
+        if path not in WHISPERX_ALIGN_FILES:
+            continue
+        download(
+            mirrored(f"https://huggingface.co/{WHISPERX_ALIGN_REPO}/resolve/main/{path}"),
+            MODELS / "whisperx-align" / "en" / path,
+            digest,
+            size or None,
+        )
+
+
 def install_torch_whisper(name: str) -> None:
     repo = TORCH_WHISPER_REPOS[name]
     for path, digest, size in repo_files(repo):
@@ -381,6 +394,7 @@ UNITS = (
     "sensevoice",
     "whisper-torch-large-v3-turbo",
     "whisper-torch-large-v3",
+    "whisperx",
     "voice-pt",
     "voice-br",
     "voice-en",

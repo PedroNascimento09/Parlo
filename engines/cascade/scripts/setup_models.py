@@ -105,6 +105,9 @@ def main(argv=None) -> int:
         if only and f"whisper-torch-{name}" in only:
             install_torch_whisper(name)
 
+    if only and "whisperx" in only:
+        install_whisperx()
+
     streams = [unit for unit in (only or ()) if unit.startswith("stream-")]
     if streams:
         install_stream(streams)

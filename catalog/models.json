@@ -2582,6 +2582,97 @@
       "note": "The accurate transformers path, for AMD and ROCm cards."
     },
     {
+      "id": "whisperx",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "WhisperX base",
+      "purpose": "Speech to text",
+      "version": "base",
+      "license": "MIT",
+      "status": "verified",
+      "source": "https://github.com/m-bain/whisperX",
+      "attribution": "WhisperX, MIT code; Whisper base, MIT weights; wav2vec2 alignment, Apache-2.0",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 1400,
+      "unit": "whisperx",
+      "quality": "word level times from forced alignment, no word error measured in this build",
+      "note": "English alignment only in this build; the whisperx package must be installed."
+    },
+    {
+      "id": "whisper-mlx-large-v3",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Whisper large-v3 (MLX)",
+      "purpose": "Speech to text",
+      "version": "large-v3",
+      "license": "MIT",
+      "status": "verified",
+      "source": "https://huggingface.co/mlx-community/whisper-large-v3-mlx",
+      "attribution": "Whisper large-v3, MLX build, MIT",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 3000,
+      "unit": null,
+      "note": "Apple Silicon only. This build cannot run it on Windows or Linux."
+    },
+    {
+      "id": "whisper-mlx-large-v3-turbo",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Whisper large-v3 Turbo (MLX)",
+      "purpose": "Speech to text",
+      "version": "turbo",
+      "license": "MIT",
+      "status": "verified",
+      "source": "https://huggingface.co/mlx-community/whisper-large-v3-turbo",
+      "attribution": "Whisper large-v3 Turbo, MLX build, MIT",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 1600,
+      "unit": null,
+      "note": "Apple Silicon only. This build cannot run it on Windows or Linux."
+    },
+    {
+      "id": "whisper-mlx-tiny",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Whisper tiny (MLX)",
+      "purpose": "Speech to text",
+      "version": "tiny",
+      "license": "MIT",
+      "status": "verified",
+      "source": "https://huggingface.co/mlx-community/whisper-tiny-mlx",
+      "attribution": "Whisper tiny, MLX build, MIT",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 82,
+      "unit": null,
+      "note": "Apple Silicon only. This build cannot run it on Windows or Linux."
+    },
+    {
+      "id": "parakeet-mlx",
+      "kind": "asr",
+      "category": "dictation",
+      "name": "Parakeet TDT v3 (MLX)",
+      "purpose": "Speech to text",
+      "version": "3",
+      "license": "CC-BY-4.0",
+      "status": "verified",
+      "source": "https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v3",
+      "attribution": "NVIDIA Parakeet TDT 0.6B v3, MLX build, CC BY 4.0",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 1200,
+      "unit": null,
+      "note": "Apple Silicon only. This build cannot run it on Windows or Linux."
+    },
+    {
       "id": "piper-voice-es-es-davefx",
       "kind": "voice",
       "category": "voice",
