@@ -8,16 +8,36 @@
   function pitchLabel(pitch) {
     return capitalise(String(pitch || "").replace(" pitch", ""));
   }
-  function voiceFlag(voice) {
-    if (voice.dialect) return "🇨🇳";
+  function countryCode(voice) {
+    if (voice.dialect) return "CN";
     var map = {
-      american: "🇺🇸", australian: "🇦🇺", british: "🇬🇧", canadian: "🇨🇦",
-      chinese: "🇨🇳", indian: "🇮🇳", japanese: "🇯🇵", korean: "🇰🇷",
-      portuguese: "🇵🇹", russian: "🇷🇺",
+      american: "US", australian: "AU", british: "GB", canadian: "CA",
+      chinese: "CN", indian: "IN", japanese: "JP", korean: "KR",
+      portuguese: "PT", russian: "RU",
     };
     var key = String(voice.accent || "").replace(" accent", "").toLowerCase();
     if (map[key]) return map[key];
-    return voice.language === "zh" ? "🇨🇳" : "🌐";
+    return voice.language === "zh" ? "CN" : "UN";
+  }
+  function flagSvg(code) {
+    var s = ' style="width:22px;height:15px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.08);display:block"';
+    var flags = {
+      US: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#fff"/><g fill="#B22234"><rect y="0" width="24" height="1.23"/><rect y="2.46" width="24" height="1.23"/><rect y="4.92" width="24" height="1.23"/><rect y="7.38" width="24" height="1.23"/><rect y="9.85" width="24" height="1.23"/><rect y="12.31" width="24" height="1.23"/><rect y="14.77" width="24" height="1.23"/></g><rect width="9.6" height="8.62" fill="#3C3B6E"/></svg>',
+      GB: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#012169"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#fff" stroke-width="3"/><path d="M0 0 L24 16 M24 0 L0 16" stroke="#C8102E" stroke-width="1.6"/><rect x="9.6" width="4.8" height="16" fill="#fff"/><rect y="5.6" width="24" height="4.8" fill="#fff"/><rect x="10.8" width="2.4" height="16" fill="#C8102E"/><rect y="6.8" width="24" height="2.4" fill="#C8102E"/></svg>',
+      AU: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#012169"/><path d="M0 0 L12 8 M12 0 L0 8" stroke="#fff" stroke-width="2"/><path d="M0 0 L12 8 M12 0 L0 8" stroke="#C8102E" stroke-width="1"/><rect x="4.8" width="2.4" height="8" fill="#fff"/><rect y="2.8" width="12" height="2.4" fill="#fff"/><rect x="5.4" width="1.2" height="8" fill="#C8102E"/><rect y="3.4" width="12" height="1.2" fill="#C8102E"/><circle cx="18" cy="4" r="1.2" fill="#fff"/><circle cx="20" cy="8" r="1.2" fill="#fff"/><circle cx="16" cy="10" r="1.2" fill="#fff"/><circle cx="18" cy="13" r="1.2" fill="#fff"/></svg>',
+      CA: '<svg viewBox="0 0 24 16"' + s + '><rect width="6" height="16" fill="#D52B1E"/><rect x="6" width="12" height="16" fill="#fff"/><rect x="18" width="6" height="16" fill="#D52B1E"/><path d="M12 3 L13.5 7 L17 7 L14.2 9.2 L15.3 13 L12 10.8 L8.7 13 L9.8 9.2 L7 7 L10.5 7 Z" fill="#D52B1E"/></svg>',
+      CN: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#DE2910"/><polygon points="4,2 4.6,3.8 6.5,3.8 5,5 5.6,6.8 4,5.7 2.4,6.8 3,5 1.5,3.8 3.4,3.8" fill="#FFDE00"/><circle cx="8.5" cy="2.5" r=".7" fill="#FFDE00"/><circle cx="9.5" cy="4.5" r=".7" fill="#FFDE00"/><circle cx="9.5" cy="7" r=".7" fill="#FFDE00"/><circle cx="8.5" cy="9" r=".7" fill="#FFDE00"/></svg>',
+      IN: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="5.33" fill="#FF9933"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.67" width="24" height="5.33" fill="#138808"/><circle cx="12" cy="8" r="2" fill="none" stroke="#000080" stroke-width=".4"/><circle cx="12" cy="8" r=".4" fill="#000080"/></svg>',
+      JP: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4" fill="#BC002D"/></svg>',
+      KR: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#fff"/><circle cx="12" cy="8" r="4" fill="#C60C30"/><path d="M12 4 A4 4 0 0 1 12 12 A2 2 0 0 1 12 8 A2 2 0 0 0 12 4" fill="#003478"/><circle cx="12" cy="6" r="1" fill="#C60C30"/><circle cx="12" cy="10" r="1" fill="#003478"/></svg>',
+      PT: '<svg viewBox="0 0 24 16"' + s + '><rect width="9" height="16" fill="#006600"/><rect x="9" width="15" height="16" fill="#FF0000"/><circle cx="9" cy="8" r="3" fill="#FFD700" stroke="#000" stroke-width=".3"/></svg>',
+      RU: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="5.33" fill="#fff"/><rect y="5.33" width="24" height="5.34" fill="#0039A6"/><rect y="10.67" width="24" height="5.33" fill="#D52B1E"/></svg>',
+      UN: '<svg viewBox="0 0 24 16"' + s + '><rect width="24" height="16" fill="#888"/><circle cx="12" cy="8" r="4" fill="none" stroke="#fff" stroke-width=".8"/></svg>'
+    };
+    return flags[code] || flags.UN;
+  }
+  function voiceFlag(voice) {
+    return flagSvg(countryCode(voice));
   }
   function voicePlace(voice) {
     if (voice.dialect) return capitalise(voice.dialect) + " dialect";
@@ -90,7 +110,7 @@
       (selected
         ? '<span class="voice-inuse">' + icon("check", 12) + " In use</span>"
         : '<button class="btn btn-sm" data-act="voice-use" data-voice="' + id + '">Use</button>') +
-      '<span class="voice-flag" aria-hidden="true" style="margin-left:6px;font-size:1.25rem;line-height:1;font-family:Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif">' + voiceFlag(voice) + '</span>' +
+      '<span class="voice-flag" aria-hidden="true" style="margin-left:6px;display:inline-flex;align-items:center">' + voiceFlag(voice) + '</span>' +
       "</div></article>"
     );
   }
