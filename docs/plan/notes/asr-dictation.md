@@ -16,14 +16,14 @@ that puts the files where the sidecar looks.
 | Faster-Whisper, crash-isolated subprocess | CTranslate2 in a child | Windows, Linux, macOS | Same weights and rows; the child is how the sidecar already runs |
 | WhisperX | faster-whisper plus wav2vec2 alignment | Windows, Linux, macOS | Added, English alignment only |
 | PyTorch Whisper large-v3 and turbo | transformers | Windows, Linux, macOS | Both added, CPU or CUDA |
-| Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming only (`sherpa-stream-en`, `sherpa-stream-zh-en`); offline missing |
+| Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming (`sherpa-stream-en`, `sherpa-stream-zh-en`) and offline (Parakeet v2, Moonshine, SenseVoice) |
 | Moonshine base and tiny | ONNX | Windows, Linux, macOS | Both added |
 | FunASR SenseVoice | FunASR | Windows, Linux, macOS | Added, five languages only |
 | OpenAI-compatible | remote HTTP | any | Added, opt in |
 | whisper.cpp | GGML binary | Windows, Linux, macOS | Added on Windows x64; other systems need the binary on PATH |
 | MLX Whisper, three sizes | MLX | Apple Silicon only | Listed in the library, not installable here |
 | Parakeet TDT v3 | sherpa-onnx | Windows, Linux, macOS | `parakeet`, the default |
-| Parakeet TDT v2 | sherpa-onnx | Windows, Linux, macOS | Missing |
+| Parakeet TDT v2 | sherpa-onnx | Windows, Linux, macOS | Added, `parakeet-v2` |
 | Parakeet TDT v3, MLX | MLX | Apple Silicon only | Listed in the library, not installable here |
 
 The six Whisper sizes, the two Whisper transports (in process and isolated),
