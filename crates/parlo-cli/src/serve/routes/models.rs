@@ -97,7 +97,12 @@ pub(crate) fn route(
     }
 
     if method == "GET" && path == "/models/packs" {
-        let payload = serde_json::json!({ "packs": models::packs::list() });
+        let chosen = session.chosen();
+        let payload = serde_json::json!({
+            "packs": models::packs::list(&chosen.from, &chosen.to),
+            "from": chosen.from,
+            "to": chosen.to,
+        });
         return Some(respond_json(stream, "200 OK", &payload.to_string()).map(|()| Flow::Serve));
     }
     if method == "GET" && path == "/models" {
@@ -211,7 +216,8 @@ fn handle_action(
             )
             .map(|()| Flow::Serve);
         };
-        let missing = models::packs::missing(pack, &models::status());
+        let chosen = session.chosen();
+        let missing = models::packs::missing(pack, &models::status(), &chosen.from, &chosen.to);
         if missing.is_empty() {
             return respond_json(
                 stream,

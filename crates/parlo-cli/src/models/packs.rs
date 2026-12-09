@@ -93,17 +93,61 @@ pub const PACKS: &[Pack] = &[
     },
 ];
 
+const DEFAULT_PAIR: (&str, &str) = ("pt", "en");
+
+/// The translation pairs a pack installs for the pair the person chose, in the
+/// order they are listed: the direction they picked, then the way back. With
+/// nothing chosen the Portuguese pair stays the default. A direction the
+/// registry does not carry is left out, so a pack never claims a model it
+/// cannot install.
+pub fn directions(from: &str, to: &str) -> Vec<&'static str> {
+    let (from, to) = match (language(from), language(to)) {
+        (Some(from), Some(to)) => (from, to),
+        _ => DEFAULT_PAIR,
+    };
+    let Some(forward) = crate::registry::model(&format!("mt-{from}-{to}")) else {
+        return Vec::new();
+    };
+    let mut out = vec![forward.id];
+    if let Some(back) = crate::registry::model(&format!("mt-{to}-{from}")) {
+        out.push(back.id);
+    }
+    out
+}
+
+fn language(code: &str) -> Option<&str> {
+    let code = code.trim();
+    (!code.is_empty()).then_some(code)
+}
+
 pub fn find(id: &str) -> Option<&'static Pack> {
     PACKS.iter().find(|pack| pack.id == id)
+}
+
+/// The models a pack installs for a chosen pair, with each translation entry
+/// replaced by the direction the person picked.
+pub fn units(pack: &Pack, from: &str, to: &str) -> Vec<&'static str> {
+    let directions = directions(from, to);
+    let mut at = 0;
+    pack.models
+        .iter()
+        .filter_map(|id| {
+            if !id.starts_with("mt-") {
+                return Some(*id);
+            }
+            let replaced = directions.get(at).copied();
+            at += 1;
+            replaced
+        })
+        .collect()
 }
 
 /// The models of the pack that are not installed yet, in the order the pack
 /// lists them. An id the registry does not know is treated as missing, so a
 /// stale pack cannot claim to be complete.
-pub fn missing(pack: &Pack, status: &[Model]) -> Vec<&'static str> {
-    pack.models
-        .iter()
-        .copied()
+pub fn missing(pack: &Pack, status: &[Model], from: &str, to: &str) -> Vec<&'static str> {
+    units(pack, from, to)
+        .into_iter()
         .filter(|id| {
             !status
                 .iter()
@@ -112,9 +156,9 @@ pub fn missing(pack: &Pack, status: &[Model]) -> Vec<&'static str> {
         .collect()
 }
 
-pub fn as_json(pack: &Pack, status: &[Model]) -> serde_json::Value {
-    let models: Vec<serde_json::Value> = pack
-        .models
+pub fn as_json(pack: &Pack, status: &[Model], from: &str, to: &str) -> serde_json::Value {
+    let listed = units(pack, from, to);
+    let models: Vec<serde_json::Value> = listed
         .iter()
         .map(|id| {
             let found = status.iter().find(|model| model.id == *id);
@@ -127,9 +171,8 @@ pub fn as_json(pack: &Pack, status: &[Model]) -> serde_json::Value {
             })
         })
         .collect();
-    let missing = missing(pack, status);
-    let bytes: u64 = pack
-        .models
+    let missing = missing(pack, status, from, to);
+    let bytes: u64 = listed
         .iter()
         .filter_map(|id| status.iter().find(|model| model.id == *id))
         .map(|model| model.bytes)
@@ -140,6 +183,7 @@ pub fn as_json(pack: &Pack, status: &[Model]) -> serde_json::Value {
         "purpose": pack.purpose,
         "models": models,
         "voice": voice_json(pack.voice),
+        "directions": directions(from, to),
         "missing": missing,
         "bytes": bytes,
         "complete": missing.is_empty(),
@@ -166,9 +210,12 @@ fn voice_json(id: Option<&str>) -> serde_json::Value {
     })
 }
 
-pub fn list() -> Vec<serde_json::Value> {
+pub fn list(from: &str, to: &str) -> Vec<serde_json::Value> {
     let status = status();
-    PACKS.iter().map(|pack| as_json(pack, &status)).collect()
+    PACKS
+        .iter()
+        .map(|pack| as_json(pack, &status, from, to))
+        .collect()
 }
 
 #[cfg(test)]
@@ -216,7 +263,7 @@ mod tests {
             let pack = find(id).expect("a level");
             assert_eq!(pack.voice, Some("omnivoice"), "{id} recommends OmniVoice");
         }
-        let voice = as_json(find("equilibrado").unwrap(), &[])["voice"].clone();
+        let voice = as_json(find("equilibrado").unwrap(), &[], "", "")["voice"].clone();
         assert_eq!(voice["id"], "omnivoice");
         assert_eq!(voice["commercial"], false);
     }
@@ -226,10 +273,10 @@ mod tests {
         let status = carried(&[("voice-kokoro-en", false), ("voice-omnivoice", false)]);
         let pack = find("narracao").expect("the reading pack");
         assert_eq!(
-            missing(pack, &status),
+            missing(pack, &status, "", ""),
             ["voice-kokoro-en", "voice-omnivoice"]
         );
-        let json = as_json(pack, &status);
+        let json = as_json(pack, &status, "", "");
         assert_eq!(json["complete"], false);
         assert_eq!(json["bytes"], 20);
         assert_eq!(json["models"][0]["installed"], false);
@@ -244,10 +291,49 @@ mod tests {
             ("whisper", true),
             ("voice-omnivoice", true),
         ]);
-        assert!(missing(pack, &status).is_empty());
-        assert_eq!(as_json(pack, &status)["complete"], true);
+        assert!(missing(pack, &status, "", "").is_empty());
+        assert_eq!(as_json(pack, &status, "", "")["complete"], true);
         let half_known = carried(&[("parakeet", true)]);
-        assert_eq!(missing(pack, &half_known), ["whisper", "voice-omnivoice"]);
+        assert_eq!(
+            missing(pack, &half_known, "", ""),
+            ["whisper", "voice-omnivoice"]
+        );
         assert!(find("nada").is_none());
+    }
+
+    #[test]
+    fn a_pack_installs_the_translation_pair_the_person_chose() {
+        assert_eq!(directions("", ""), ["mt-pt-en", "mt-en-pt"]);
+        assert_eq!(directions("pt", "en"), ["mt-pt-en", "mt-en-pt"]);
+        assert_eq!(directions("en", "fr"), ["mt-en-fr"]);
+        assert!(
+            directions("fr", "en").is_empty(),
+            "a missing direction is not replaced by the way back"
+        );
+        assert!(
+            directions("pt", "pt").is_empty(),
+            "a language is not translated into itself"
+        );
+        assert!(
+            directions("pt", "xx").is_empty(),
+            "a pair with no model installs no translation"
+        );
+        let pack = find("qualidade").expect("the rich level");
+        let chosen = units(pack, "es", "pt");
+        assert!(chosen.contains(&"mt-es-pt"), "{chosen:?}");
+        assert!(chosen.contains(&"mt-pt-es"), "{chosen:?}");
+        assert!(!chosen.contains(&"mt-pt-en"), "{chosen:?}");
+        assert!(!chosen.contains(&"mt-en-pt"), "{chosen:?}");
+        let unfilled = units(pack, "", "");
+        assert!(unfilled.contains(&"mt-pt-en") && unfilled.contains(&"mt-en-pt"));
+    }
+
+    #[test]
+    fn a_level_leaves_out_a_direction_the_registry_does_not_carry() {
+        let pack = find("qualidade").expect("the rich level");
+        let chosen = units(pack, "pt", "de");
+        assert!(!chosen.iter().any(|id| id.starts_with("mt-")), "{chosen:?}");
+        let json = as_json(pack, &[], "pt", "de");
+        assert_eq!(json["directions"], serde_json::json!([]));
     }
 }
