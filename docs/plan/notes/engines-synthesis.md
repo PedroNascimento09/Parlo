@@ -136,6 +136,11 @@ it with a small model.
 
 What this means for Parlo:
 
+- The pack that carries the catalogue is Parlo v1, the fine-tune of OmniVoice
+that `docs/FINETUNE.md` describes. One row in the model manager says "Parlo
+v1, fine-tuned from OmniVoice, 600+ languages", and every designed voice
+below it reads with that one checkpoint. The tune adds the thing the
+reference does not have: the same speaker in every language.
 - The catalogue already carries this shape. The 54 Kokoro rows share one
 weight, and a row can hold accent, gender, tone and variant. A designed
 voice is a row too, but nothing generates rows from axes yet.
