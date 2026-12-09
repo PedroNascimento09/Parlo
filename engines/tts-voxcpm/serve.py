@@ -17,6 +17,8 @@ import os
 import sys
 import threading
 
+import numpy as np
+
 PROTOCOL = 1
 MAX_TEXT = 1_500
 MAX_DESIGN = 600
@@ -62,10 +64,15 @@ class Engine:
         self.model = None
         self.model_folder = ""
         self.synthesize_lock = threading.Lock()
+        self.references = {}
+        for entry in declared():
+            reference = entry.get("reference") or ""
+            if reference and os.path.isfile(reference):
+                self.references[entry["id"]] = reference
 
     def folder(self) -> str:
         if self.directory:
-            return self.directory
+            return os.path.join(self.directory, "voxcpm")
         for entry in declared():
             file = entry.get("file") or ""
             if file:
@@ -90,30 +97,43 @@ class Engine:
         return self.model
 
     def capabilities(self) -> list:
-        return ["speak", "design"]
+        return ["speak", "design", "clone"]
+
+    def listed(self) -> list:
+        return [
+            {"id": voice, "installed": True, "cloned": True}
+            for voice in sorted(self.references)
+        ]
 
     def rate(self) -> int:
         model = self.load()
         return int(getattr(model, "tts_model", model).sample_rate)
 
-    def speak(self, text: str, design: str):
+    def speak(self, text: str, design: str, reference: str = ""):
         model = self.load()
-        # The description is the voice: VoxCPM2 reads it in parentheses before
-        # the text, and there is no reference clip to name instead.
-        prompt = f"({design}){text}"
         with contextlib.redirect_stdout(sys.stderr):
-            audio = model.generate(text=prompt, cfg_value=2.0, inference_timesteps=10)
-        import numpy as np
-
+            if reference:
+                audio = model.generate(
+                    text=text,
+                    reference_wav_path=reference,
+                    cfg_value=2.0,
+                    inference_timesteps=10,
+                )
+            else:
+                audio = model.generate(
+                    text=f"({design}){text}",
+                    cfg_value=2.0,
+                    inference_timesteps=10,
+                )
         samples = np.asarray(audio, dtype=np.float32).reshape(-1)
         pcm16 = (samples.clip(-1.0, 1.0) * 32767).astype("<i2").tobytes()
         return pcm16, self.rate()
 
 
-def speak_job(engine: Engine, request_id: int, text: str, design: str, done) -> None:
+def speak_job(engine: Engine, request_id: int, text: str, design: str, reference: str, done) -> None:
     try:
         with engine.synthesize_lock:
-            pcm16, rate = engine.speak(text, design)
+            pcm16, rate = engine.speak(text, design, reference)
         reply(
             {
                 "op": "speak",
@@ -156,12 +176,21 @@ def speed_of(request: dict) -> float:
     return float(speed)
 
 
-def design_of(request: dict) -> str:
+def design_of(request: dict, reference: bool) -> str:
     design = request.get("design")
+    if reference:
+        if design is None:
+            return ""
+        if not isinstance(design, str):
+            raise EngineError("bad_design", "design must be a string")
+        design = design.strip()
+        if len(design) > MAX_DESIGN:
+            raise EngineError("design_too_long", f"design is longer than {MAX_DESIGN} characters")
+        return design
     if not isinstance(design, str) or not design.strip():
         raise EngineError(
             "bad_design",
-            "this engine builds its voice from a description, so a speak needs design",
+            "this engine builds its voice from a description or a reference, so a speak needs one",
         )
     design = design.strip()
     if len(design) > MAX_DESIGN:
@@ -181,7 +210,7 @@ def main() -> int:
             "op": "hello",
             "protocol": PROTOCOL,
             "engine": "voxcpm",
-            "voices": [],
+            "voices": engine.listed(),
             "capabilities": engine.capabilities(),
             "detail": detail,
         }
@@ -221,7 +250,17 @@ def main() -> int:
                 raise EngineError("bad_text", "text must be a non empty string")
             if len(text) > MAX_TEXT:
                 raise EngineError("text_too_long", f"text is longer than {MAX_TEXT} characters")
-            design = design_of(request)
+            voice = request.get("voice") or ""
+            if not isinstance(voice, str):
+                raise EngineError("bad_voice", "voice must be a string")
+            reference = engine.references.get(voice, "")
+            if voice and voice not in engine.references:
+                known = ", ".join(["", *sorted(engine.references)]).strip()
+                raise EngineError(
+                    "unknown_voice",
+                    f"the engine has no reference recording named {voice}; known voices: {known or 'none'}",
+                )
+            design = design_of(request, bool(reference))
             speed_of(request)
             if not done.is_set():
                 done.wait(timeout=BUSY_WAIT)
@@ -231,7 +270,7 @@ def main() -> int:
             done = threading.Event()
             worker = threading.Thread(
                 target=speak_job,
-                args=(engine, request["id"], text.strip(), design, done),
+                args=(engine, request["id"], text.strip(), design, reference, done),
                 daemon=True,
             )
             worker.start()

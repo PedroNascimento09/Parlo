@@ -1,0 +1,4 @@
+voxcpm
+torch
+numpy
+soundfile

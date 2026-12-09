@@ -149,6 +149,8 @@ fn a_cloning_engine_declares_it_and_the_others_do_not() {
             "indextts",
             "ming",
             "confucius",
+            "outetts",
+            "voxcpm",
             "qwen3",
             "omnivoice",
             "parlo-v1",
@@ -337,7 +339,7 @@ fn the_remaining_units_cover_voices_and_speakers_but_no_translator() {
 }
 
 #[test]
-fn two_engines_build_a_voice_from_words_under_a_permissive_licence() {
+fn three_engines_build_a_voice_from_words_under_a_permissive_licence() {
     let designing: Vec<&str> = SYNTHESIS
         .iter()
         .filter(|engine| engine.design)
@@ -348,11 +350,15 @@ fn two_engines_build_a_voice_from_words_under_a_permissive_licence() {
         .iter()
         .filter(|engine| engine.design && engine.commercial)
     {
-        assert!(
-            engine.voices.is_empty(),
-            "{} designs its voice, so it declares none",
-            engine.id
-        );
+        for voice in engine.voices {
+            let spec = model(voice).unwrap_or_else(|| panic!("{voice} is not a model"));
+            assert_eq!(
+                spec.capabilities,
+                &["clone"],
+                "{} designs its own voice, so {voice} is only a reference to clone",
+                engine.id
+            );
+        }
         assert!(
             engine.design && !engine.default,
             "{} designs and is never the default reader",

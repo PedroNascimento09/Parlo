@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "voxcpm-voice",
+  "name": "VoxCPM2, clones a reference",
+  "version": "2.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "openbmb/VoxCPM2",
+  "url": "https://huggingface.co/openbmb/VoxCPM2/resolve/main/config.json",
+  "files": [
+    {
+      "name": "voxcpm/config.json",
+      "bytes": 0
+    }
+  ]
+}

@@ -286,7 +286,9 @@ mod tests {
                 "ming",
                 "moss",
                 "omnivoice",
+                "outetts",
                 "qwen3",
+                "voxcpm",
                 "xtts"
             ]
         );

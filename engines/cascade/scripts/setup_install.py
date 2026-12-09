@@ -87,10 +87,16 @@ def repo_files(repo: str) -> list:
         if entry.get("type") != "file":
             continue
         lfs = entry.get("lfs") or {}
+        digest = lfs.get("oid")
+        if digest is not None and (
+            len(digest) != 64
+            or any(character not in "0123456789abcdef" for character in digest)
+        ):
+            digest = None
         files.append(
             (
                 entry["path"],
-                lfs.get("oid"),
+                digest,
                 int(lfs.get("size") or entry.get("size") or 0),
             )
         )
@@ -180,6 +186,54 @@ def install_moss_v15() -> None:
 
 def install_dia() -> None:
     install_repo("nari-labs/Dia-1.6B-0626", MODELS / "dia")
+
+
+def install_csm() -> None:
+    try:
+        from huggingface_hub import snapshot_download
+    except Exception as error:
+        raise SystemExit(
+            "the CSM-1B weights are gated and need huggingface_hub to fetch them: "
+            f"pip install huggingface_hub ({error})"
+        )
+    try:
+        snapshot_download(
+            repo_id=CSM_REPO,
+            local_dir=str(MODELS / "csm"),
+            ignore_patterns=["ckpt.pt"],
+        )
+    except Exception as error:
+        raise SystemExit(
+            "the CSM-1B weights are gated: accept the card at "
+            "https://huggingface.co/sesame/csm-1b and sign in with `hf auth login`, "
+            f"then run again ({error})"
+        )
+    if not (MODELS / "csm" / "config.json").is_file():
+        raise SystemExit("the CSM-1B download is incomplete: config.json is missing")
+
+
+def install_melotts() -> None:
+    for repo, code in MELOTTS_REPOS:
+        install_repo(repo, MODELS / "melotts" / code)
+    missing = [
+        f"{code}/{name}"
+        for _, code in MELOTTS_REPOS
+        for name in ("config.json", "checkpoint.pth")
+        if not (MODELS / "melotts" / code / name).is_file()
+    ]
+    if missing:
+        raise SystemExit(
+            f"the MeloTTS download is incomplete: {', '.join(missing)} is missing"
+        )
+
+
+def install_outetts(accept: bool) -> None:
+    gated("OuteTTS 1.0", OUTETTS_TERMS, accept)
+    install_repo(OUTETTS_REPO, MODELS / "outetts")
+
+
+def install_voxcpm() -> None:
+    install_repo(VOXCPM_REPO, MODELS / "voxcpm")
 
 
 def install_fish(accept: bool) -> None:
@@ -331,6 +385,10 @@ UNITS = (
     "voice-confucius-clone",
     "voice-moss-v15",
     "voice-dia-en",
+    "voice-csm-1b",
+    "voice-melotts-multi",
+    "voice-outetts-clone",
+    "voice-voxcpm-clone",
     "voice-sherpa-pt",
     "voice-sherpa-en",
     "mt-nllb-200",

@@ -55,14 +55,26 @@ class SpeakTest(unittest.TestCase):
         self.assertGreater(len(pcm16), 0)
         self.assertEqual(model.calls[0]["text"], "(warm elderly storyteller)Bom dia.")
 
-    def test_the_engine_offers_design_and_no_voice_of_its_own(self):
+    def test_the_engine_offers_design_and_a_clone_from_a_reference(self):
         module = load()
-        self.assertEqual(module.Engine().capabilities(), ["speak", "design"])
+        self.assertEqual(
+            module.Engine().capabilities(), ["speak", "design", "clone"]
+        )
+
+    def test_a_reference_is_read_before_the_text(self):
+        module = load()
+        model = Model()
+        engine = self.engine(module, model)
+        pcm16, rate = engine.speak("Bom dia.", "", "reference.wav")
+        self.assertEqual(rate, 48_000)
+        self.assertGreater(len(pcm16), 0)
+        self.assertEqual(model.calls[0]["text"], "Bom dia.")
+        self.assertEqual(model.calls[0]["reference_wav_path"], "reference.wav")
 
     def test_a_speak_without_a_description_is_refused(self):
         module = load()
         with self.assertRaises(module.EngineError) as caught:
-            module.design_of({"text": "Bom dia."})
+            module.design_of({"text": "Bom dia."}, False)
         self.assertEqual(caught.exception.code, "bad_design")
 
     def test_a_pace_is_refused_because_the_model_has_none(self):

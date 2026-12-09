@@ -179,6 +179,9 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `confucius` | Apache-2.0 weights and runtime | [`engines/tts-confucius`](../engines/tts-confucius) |
 | `moss-v15` | Apache-2.0 weights and runtime | [`engines/tts-moss-v15`](../engines/tts-moss-v15) |
 | `dia` | Apache-2.0 weights and runtime | [`engines/tts-dia`](../engines/tts-dia) |
+| `csm` | Apache-2.0 weights and runtime | [`engines/tts-csm`](../engines/tts-csm) |
+| `melotts` | MIT weights and runtime | [`engines/tts-melotts`](../engines/tts-melotts) |
+| `outetts` | CC-BY-NC-SA-4.0 weights, non commercial | [`engines/tts-outetts`](../engines/tts-outetts) |
 | `voxcpm` | Apache-2.0 weights and runtime | [`engines/tts-voxcpm`](../engines/tts-voxcpm) |
 | `cosyvoice` | Apache-2.0 weights and runtime | [`engines/tts-cosyvoice`](../engines/tts-cosyvoice) |
 | `native` | AGPL-3.0-only, Parlo's own code, no model weights | [`engines/tts-native`](../engines/tts-native) |
@@ -213,6 +216,15 @@ are Apache-2.0 on weights and runtime, so a designed voice may be sold;
 both declare no voice of their own, because the words are the voice. They
 are switched on with `PARLO_TTS_DESIGN=1`, the way the expressive and
 multilingual engines keep behind their own switches.
+
+Three engines read text with their own weights and no reference first. `csm`
+(CSM-1B) reads English at 24 kHz through the transformers build of the same
+weights; its repository is gated, so the installer asks for a signed in Hugging
+Face account. `melotts` (MeloTTS) reads six languages on the processor at
+44.1 kHz and keeps the pace it is given. `outetts` (OuteTTS 1.0) reads at
+24 kHz, and a profile makes it clone the speaker; a Whisper reader writes the
+transcript of the reference once per profile. Its weights may not be sold, so
+the installer asks for the terms first.
 
 Three more engines read text with a reference recording held in a voice profile.
 `qwen3` (Qwen3-TTS 0.6B) also carries nine preset speakers, so it can read

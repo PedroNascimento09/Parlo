@@ -275,6 +275,18 @@ OPUS_MUL_EN_REPO = "Helsinki-NLP/opus-mt-mul-en"
 FISH_REPO = "fishaudio/s2-pro"
 FISH_TERMS = "https://huggingface.co/fishaudio/s2-pro"
 INDEXTTS_TERMS = "https://huggingface.co/IndexTeam/IndexTTS-2/blob/main/LICENSE.txt"
+CSM_REPO = "sesame/csm-1b"
+MELOTTS_REPOS = (
+    ("myshell-ai/MeloTTS-English", "en"),
+    ("myshell-ai/MeloTTS-Spanish", "es"),
+    ("myshell-ai/MeloTTS-French", "fr"),
+    ("myshell-ai/MeloTTS-Chinese", "zh"),
+    ("myshell-ai/MeloTTS-Japanese", "ja"),
+    ("myshell-ai/MeloTTS-Korean", "ko"),
+)
+OUTETTS_REPO = "OuteAI/Llama-OuteTTS-1.0-1B"
+OUTETTS_TERMS = "https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B"
+VOXCPM_REPO = "openbmb/VoxCPM2"
 CONFUCIUS_FILES = (
     "config/inference_config.yaml",
     "example.py",

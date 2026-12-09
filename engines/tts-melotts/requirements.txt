@@ -1,0 +1,2 @@
+melo @ git+https://github.com/myshell-ai/MeloTTS.git
+unidic-lite

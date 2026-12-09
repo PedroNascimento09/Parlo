@@ -19,21 +19,36 @@ installer download unit, library row, docs and the guard lists.
 | 9 | MOSS-TTS-v1.5 | `moss-v15` | `voice-moss-v15` | Apache-2.0 | done |
 | 10 | no new model | - | - | - | the TTS list I quoted was read as exhausted, wrongly, because `mlx-audio` was counted as a runtime only |
 | 11 | Dia-1.6B | `dia` | `voice-dia-en` | Apache-2.0 | done |
+| 12 | CSM-1B (Sesame) | `csm` | `voice-csm-1b` | Apache-2.0 | done |
+| 13 | MeloTTS | `melotts` | `voice-melotts-multi` | MIT | done |
+| 14 | OuteTTS 1.0 | `outetts` | `voice-outetts-clone` | CC-BY-NC-SA-4.0 | done |
+| 15 | VoxCPM2 voice | `voxcpm` | `voice-voxcpm-clone` | Apache-2.0 | done |
 
 ## Still to wire
 
-| Model | Where it sits | Note |
-|---|---|---|
-| CSM-1B (Sesame) | `mlx-audio` key `csm`, weights `mlx-community/csm-1b-8bit` | English; voice cloning |
-| MeloTTS | `mlx-audio` key `melotts`, weights `mlx-community/MeloTTS-English-v3-MLX` | English; lightweight VITS |
-| OuteTTS | `mlx-audio` key `outetts`, weights `mlx-community/Llama-OuteTTS-1.0-1B-4bit` | cloning needs a Whisper reader |
-| VoxCPM2 voice | engine `voxcpm` exists | the engine declares no voice row yet |
+None. The list from the VoiceStudio page is now the set the registry declares.
 
 ## Notes
 
 - Dia-1.6B reads English only, at 44.1 kHz, with `[S1]` and `[S2]` speaker tags.
   Its upstream package is `dia` from github.com/nari-labs/dia. On Apple
   Silicon the same weights are served by `mlx-audio` as `mlx-community/Dia-1.6B`.
+- CSM-1B reads English at 24 kHz through `transformers` 4.52.1 or newer, the
+  build Sesame names on its own card. Its weights are gated: the installer
+  downloads them only for a signed in account that accepted the card, and it
+  skips the duplicate `ckpt.pt` because the transformer build reads the
+  safetensors.
+- MeloTTS reads English, Spanish, French, Chinese, Japanese and Korean at
+  44.1 kHz on the processor. The installer fetches the six official checkpoints,
+  not the Apple only `mlx-audio` conversion. Japanese needs
+  `python -m unidic download`.
+- OuteTTS 1.0 is the 1B Llama checkpoint at 24 kHz, under CC-BY-NC-SA-4.0, so
+  the library marks it non commercial and the installer asks for the terms.
+  A cloned profile needs a transcript, and the adapter lets the package's
+  Whisper reader write it once per reference.
+- VoxCPM2 already had a design engine. This round adds the voice it clones from
+  a reference, `voice-voxcpm-clone`, so the engine no longer appears with zero
+  voices. The design path is unchanged and still needs `PARLO_TTS_DESIGN=1`.
 - No engine claims a sample rate or a language that its upstream card does not
   state. A model that needs a reference recording is listed as cloning; a model
   that reads text alone is not.

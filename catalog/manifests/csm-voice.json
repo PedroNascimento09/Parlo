@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "csm-voice",
+  "name": "CSM-1B, English",
+  "version": "1.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "sesame/csm-1b",
+  "url": "https://huggingface.co/sesame/csm-1b/resolve/main/config.json",
+  "files": [
+    {
+      "name": "csm/config.json",
+      "bytes": 3280
+    }
+  ]
+}

@@ -146,6 +146,18 @@ def main(argv=None) -> int:
     if only and "voice-dia-en" in only:
         install_dia()
 
+    if only and "voice-csm-1b" in only:
+        install_csm()
+
+    if only and "voice-melotts-multi" in only:
+        install_melotts()
+
+    if only and "voice-outetts-clone" in only:
+        install_outetts(args.accept_non_commercial)
+
+    if only and "voice-voxcpm-clone" in only:
+        install_voxcpm()
+
     if only and "mt-nllb-200" in only:
         install_nllb(args.accept_non_commercial)
 

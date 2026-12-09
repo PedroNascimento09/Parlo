@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "outetts-voice",
+  "name": "OuteTTS 1.0, clones a reference",
+  "version": "1.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "OuteAI/Llama-OuteTTS-1.0-1B",
+  "url": "https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B/resolve/main/config.json",
+  "files": [
+    {
+      "name": "outetts/config.json",
+      "bytes": 838
+    }
+  ]
+}

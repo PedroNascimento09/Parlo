@@ -175,6 +175,33 @@ pub const SHEETS: &[Sheet] = &[
         components: &[],
     },
     Sheet {
+        id: "outetts",
+        code: "CC-BY-NC-SA-4.0",
+        rights: "OuteAI, the OuteTTS authors",
+        licence_url: "https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B",
+        model_url: "https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B",
+        notice: "OuteTTS 1.0 weights are CC BY-NC-SA 4.0. They may not be used for commercial purposes, and a work built from them carries the same licence. Accepting these terms lets you read and clone voices for your own non commercial work. It does not make a commercial use allowed, and the responsibility for the use is yours, not the maintainer's.",
+        model_use: Verdict::NotAllowed,
+        audio_use: Verdict::Unverified,
+        sharing: Verdict::WithTerms,
+        consent: Verdict::Yours,
+        notes: &[
+            "The ShareAlike clause reaches a model built from this one; the licence does not say plainly whether plain audio counts as such a work.",
+            "Cloning needs the recorded permission of the person the voice belongs to. Parlo asks for it in Cloning and keeps the note beside the profile.",
+            "Parlo reads the terms from the checkpoint page and does not republish them. If the authors change the page, the page is the newer text.",
+        ],
+        technical: &[
+            "Engine id outetts, sidecar engines/tts-outetts, runs on the processor and asks for a gpu.",
+            "It reads 23 languages and clones voice-outetts-clone from a reference recording.",
+            "A Whisper reader writes the transcript of the reference once per profile, and the recording stays on this computer.",
+        ],
+        install: &[
+            "Parlo fetches the repository OuteAI/Llama-OuteTTS-1.0-1B into the models folder, under outetts.",
+            "The download starts only after the terms are accepted, and the receipt records the terms you read.",
+        ],
+        components: &[],
+    },
+    Sheet {
         id: "xtts",
         code: "CPML, Coqui Public Model License",
         rights: "Coqui",

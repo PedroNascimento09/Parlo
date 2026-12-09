@@ -1,0 +1,17 @@
+{
+  "manifest_version": 1,
+  "id": "melotts-voice",
+  "name": "MeloTTS, six languages",
+  "version": "1.0.0",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "myshell-ai/MeloTTS-English",
+  "url": "https://huggingface.co/myshell-ai/MeloTTS-English/resolve/main/config.json",
+  "files": [
+    {
+      "name": "melotts/en/config.json",
+      "bytes": 3409
+    }
+  ]
+}
