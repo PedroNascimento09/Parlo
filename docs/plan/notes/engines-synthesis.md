@@ -98,6 +98,73 @@ Limits, stated plainly:
 - Cloning engines (Chatterbox, XTTS, VoxCPM, CosyVoice) wait behind a
   switch in the app; Pocket does not clone.
 
+## How a small set of models gives a large voice catalogue
+
+VoiceStudio 0.5.8 installs three to five models per level and still offers
+a gallery of more than a thousand voices. The gallery is not a set of
+weights: it is a list of descriptions that one zero-shot model reads.
+Read from its voice-design taxonomy and its gallery client (AGPL, read
+only, noted in our words).
+
+- A voice is a short instruct string, one tag per category: gender (two),
+age (five), pitch (five), whisper (one), English accent (ten) and
+Chinese dialect (twelve). The engine takes the instruct and the text and
+returns audio; no weights belong to a voice.
+- Language is not a tag. The instruct carries no language, and the model
+reads the sample text in any language it knows. An accent tag exists only
+for English and a dialect tag only for Chinese; any other pairing is
+refused before synthesis.
+- The list is the product of the axes, pruned of pairs a person cannot
+have: no child with a very low pitch, no teenager with a very low pitch,
+no elderly with a very high pitch, and whisper only for adult voices at
+low or moderate pitch.
+- Measured with that module run on this machine: 1 126 voices in total,
+51 curated and named across seven use-case categories, 595 English, 504
+Chinese and 27 across nine more languages (Spanish, French, German,
+Italian, Portuguese, Russian, Hindi, Japanese, Korean). The curated set
+is listed first and the generated set fills "browse all".
+- The id is a digest of the instruct and the language, so the list is the
+same on every machine and needs no file per voice.
+- Previews are rendered once, then published as a signed set of small
+files, one per voice, so a first run plays every voice before the 2.4 GB
+model is loaded.
+
+The other engines use fewer axes for the same result: Kokoro 82M reads 54
+speakers from one 310 MB file, and Qwen3-TTS carries nine preset speakers
+in one checkpoint. Piper ships one small model per voice and makes up for
+it with a small model.
+
+What this means for Parlo:
+
+- The catalogue already carries this shape. The 54 Kokoro rows share one
+weight, and a row can hold accent, gender, tone and variant. A designed
+voice is a row too, but nothing generates rows from axes yet.
+- `catalogue()` in `crates/parlo-cli/src/voices/catalogue.rs` hides every
+engine that clones, so the largest model in the build has no voice in the
+list. That filter is the first thing the change removes.
+- `engines/tts-omnivoice/serve.py` accepts a reference recording and no
+instruct, so OmniVoice can only copy a voice a user already recorded.
+- The design path in `crates/parlo-cli/src/design.rs` has four axes (age,
+gender, pace, timbre) plus a free accent, and its words reach only VoxCPM
+or CosyVoice when `PARLO_TTS_DESIGN=1`. Pitch and whisper are missing
+from the axes, and pace is ours, not a tag the model reads.
+
+Three steps, in this order:
+
+1. OmniVoice takes `instruct` on the wire beside `ref_audio`, with the
+tag whitelist the model itself validates, so one request can design a
+voice or clone one.
+2. The design axes gain pitch and whisper, and the catalogue gains a
+generated section built from those axes, pruned, with ids derived from
+the instruct and the language.
+3. The gallery lists the curated set first, one preview each, and a search
+over the whole list.
+
+Not done, and why: OmniVoice is not installed on this machine (no module,
+no weights under `models/omnivoice`), so no designed voice can be measured
+here yet. No voice enters the catalogue before it reads on this machine,
+and the note then names its languages and its result.
+
 The full parity method (`docs/plan/STUDY_METHOD.md`) does not exist yet;
 this note records measured facts so synthesis work has a floor to stand
 on, not a finished study.
