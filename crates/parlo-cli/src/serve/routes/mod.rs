@@ -23,6 +23,7 @@ pub(super) mod meetings;
 pub(super) mod models;
 pub(super) mod onboarding;
 pub(super) mod pages;
+pub(super) mod pick;
 pub(super) mod profiles_history;
 pub(super) mod projects;
 pub(super) mod retention;

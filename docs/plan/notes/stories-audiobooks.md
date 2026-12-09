@@ -70,6 +70,13 @@ words this book says its own way. A bar fills as the steps pass, each step is a
 chip somebody can go back to, and Back never loses a typed answer. Nothing is
 written until the last button, so a cancelled wizard leaves no book behind.
 
+There is no path to type. A person drops the file on the page or picks it in the
+file window the system already has, and the app never asks for a folder written by
+hand. The models folder in Setup is chosen the same way, through `POST /pick`,
+which opens the native window on its own thread and answers the path the person
+chose, or nothing when they cancel. A slash path stays a developer tool in the
+CLI, not something a person using the app has to know.
+
 The file is dropped on the page or picked from a file chooser, and the browser sends
 its bytes to `POST /stories/inspect` with the name in `x-parlo-filename` and the
 language in `x-parlo-language`. The server writes the bytes to a temporary folder,

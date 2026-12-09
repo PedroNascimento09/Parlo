@@ -386,6 +386,10 @@ fn handle(
         return answer;
     }
 
+    if let Some(answer) = routes::pick::route(method, path, stream, &headers, token, &body) {
+        return answer;
+    }
+
     if let Some(answer) = routes::discovery::route(method, path, stream, session, started) {
         return answer;
     }

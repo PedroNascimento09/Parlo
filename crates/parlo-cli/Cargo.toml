@@ -24,6 +24,7 @@ path = "src/main.rs"
 [dependencies]
 parlo-core.workspace = true
 arboard = "3"
+rfd = "0.15"
 base64 = "0.22"
 rusqlite = { version = "0.32", features = ["bundled"] }
 cpal = "0.15"
