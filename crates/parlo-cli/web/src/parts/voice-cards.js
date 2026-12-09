@@ -157,7 +157,6 @@
     var id = esc(voice.id);
     var selected = Boolean(current && current.id === voice.id);
     var favourite = isFavourite(voice.id);
-    var tint = voiceOrbTint(voice.id);
     return (
       '<article class="voice-card" data-voice="' +
       id +
@@ -165,11 +164,7 @@
       String(selected) +
       '" title="' +
       esc(voice.name) +
-      '" style="border-color:color-mix(in oklab,' +
-      tint[1] +
-      ' 28%,var(--line));background:radial-gradient(130% 100% at 6% 0%,color-mix(in oklab,' +
-      tint[0] +
-      ' 28%,var(--surface)),var(--surface) 66%)">' +
+      '">' +
       '<div class="voice-card-top">' +
       voiceOrb(voice.id, 52, voice.name) +
       '<div class="voice-copy"><p class="voice-name">' +
@@ -181,9 +176,20 @@
       voiceFlag(voice) +
       "</span>" +
       esc(voiceDescriptor(voice)) +
-      "</p></div></div>" +
+      "</p></div>" +
+      '<button class="voice-play" data-act="design-hear" data-voice="' +
+      id +
+      '" data-tags="' +
+      esc(voice.tags || "") +
+      '" data-label="Hear" aria-label="Hear ' +
+      esc(voice.name) +
+      '" title="Hear ' +
+      esc(voice.name) +
+      '" style="margin-inline-start:auto;flex:none;inline-size:44px;block-size:44px;border:0;background:var(--accent);color:var(--on-accent);box-shadow:0 12px 24px -12px rgba(0,0,0,.75)">' +
+      icon("play", 17) +
+      "</button></div>" +
       voiceTags(voice) +
-      '<div class="voice-actions">' +
+      '<div class="voice-actions" style="justify-content:space-between">' +
       '<button class="icon-button voice-star" data-act="voice-favourite" data-voice="' +
       id +
       '" aria-pressed="' +
@@ -194,17 +200,6 @@
       (favourite ? " from favourites" : " to favourites") +
       '" title="Favourites stay at the top">' +
       icon("star", 15) +
-      "</button>" +
-      '<button class="voice-play" data-act="design-hear" data-voice="' +
-      id +
-      '" data-tags="' +
-      esc(voice.tags || "") +
-      '" data-label="Hear" aria-label="Hear ' +
-      esc(voice.name) +
-      '" title="Hear ' +
-      esc(voice.name) +
-      '">' +
-      icon("play", 14) +
       "</button>" +
       (selected
         ? '<span class="voice-inuse">' + icon("check", 12) + " In use</span>"

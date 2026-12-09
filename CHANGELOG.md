@@ -13,8 +13,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   inside the setup, so the app cannot be reached by accident.
 - Every voice is a small character of its own: nine bodies, six gazes, six
   mouths and thirteen hats drawn from its name, in one of twelve colours. The
-  flag beside each voice covers forty-six countries, and each card takes the
-  colour of its character.
+  flag beside each voice covers forty-six countries. Every card keeps a quiet
+  surface, and the round play button in one colour is the first thing the eye
+  finds on it.
 - The Read page picks its voice in a window of its own: a language list and
   chips for voice, age and accent on the left, a search field and the installed
   voices on the right, with a preview button on every row. Each row shows the
