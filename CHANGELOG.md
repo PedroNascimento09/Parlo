@@ -4,7 +4,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
-- The app icon is a black P on a white tile, in the same Palatino bold used
+- The app icon is a lowercase p on a white tile, in the same Palatino bold used
   by the Parlo wordmark. It is the same at every size from the taskbar to
   the installer.
 

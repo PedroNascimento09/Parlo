@@ -21,7 +21,7 @@ RENDER = 1200
 def glyph(cap):
     font = ImageFont.truetype(str(FONT), RENDER)
     image = Image.new("L", (RENDER * 2, RENDER * 2), 0)
-    ImageDraw.Draw(image).text((RENDER // 2, RENDER // 2), "P", font=font, fill=255)
+    ImageDraw.Draw(image).text((RENDER // 2, RENDER // 2), "p", font=font, fill=255)
     ink = image.getbbox()
     letter = image.crop(ink)
     scale = cap / letter.height
@@ -53,7 +53,7 @@ def mark_svg():
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}" role="img" aria-label="Parlo">\n'
         f' <rect width="{SIZE}" height="{SIZE}" rx="{RADIUS}" fill="{paper}"/>\n'
         f' <text x="{SIZE // 2}" y="{SIZE // 2}" fill="{ink}" font-family="Palatino Linotype, Palatino, Georgia, serif" '
-        f'font-size="{CAP * 1.6:.0f}" font-weight="700" text-anchor="middle" dominant-baseline="central">P</text>\n'
+        f'font-size="{CAP * 1.6:.0f}" font-weight="700" text-anchor="middle" dominant-baseline="central">p</text>\n'
         "</svg>\n"
     )
 

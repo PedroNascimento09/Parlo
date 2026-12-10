@@ -37,7 +37,7 @@ test("the glyph colours used by voice marks exist", () => {
 test("the mark is a black P on white in the wordmark face", () => {
   const mark = readFileSync(join(web, "..", "..", "..", "assets", "parlo-mark.svg"), "utf8");
   assert.match(mark, /<rect[^>]*fill="#ffffff"/, "the tile is white");
-  assert.match(mark, /<text[^>]*fill="#141414"[^>]*font-family="Palatino Linotype[^"]*"[^>]*>P<\/text>/, "the P is black in the wordmark face");
+  assert.match(mark, /<text[^>]*fill="#141414"[^>]*font-family="Palatino Linotype[^"]*"[^>]*>p<\/text>/, "the P is black in the wordmark face");
   assert.ok(!mark.includes("<rect x="), "the waveform bars are gone");
   assert.ok(!index.includes('id="i-mark"'), "the four-square mark is gone from the sprite");
 });
