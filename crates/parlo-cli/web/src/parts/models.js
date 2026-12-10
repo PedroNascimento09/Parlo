@@ -7,7 +7,7 @@
     stream: "Live captions",
     score: "Text editing"
   };
-  var MODEL_KINDS = ["recogniser", "voice", "translation", "diariser", "stream", "score"];
+  var MODEL_KINDS = ["recogniser", "voice", "translation", "diariser", "stream"];
   var MODES = ["rapido", "equilibrado", "qualidade", "maximo", "estudio"];
   var MODE_NAMES = { rapido: "Light", equilibrado: "Balanced", qualidade: "Rich", maximo: "Complete", estudio: "Studio" };
   function modeSkips(packId) {
@@ -82,8 +82,10 @@
   }
   function kindUnits(units, kind) {
     return units.filter(function (unit) {
-      if (kind === "diariser") return (unit.kind === "diariser" || unit.kind === "speaker") && !unit.tune;
-      return unit.kind === kind && !unit.tune;
+      if (unit.tune) return false;
+      if (kind === "diariser") return unit.kind === "diariser" || unit.kind === "speaker";
+      if (kind === "stream") return (unit.capabilities || []).indexOf("stream") !== -1;
+      return unit.kind === kind;
     });
   }
   function modelRow(unit) {

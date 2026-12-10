@@ -679,6 +679,7 @@ pub fn as_json(models: &[Model], lifecycle: &Lifecycle, working: bool, chosen: &
                     crate::registry::model(model.id).map(|spec| spec.bytes).unwrap_or(0)
                 },
                 "licence": crate::registry::model(model.id).map(|spec| spec.licence).unwrap_or_default(),
+                "capabilities": crate::registry::model(model.id).map(|spec| spec.capabilities).unwrap_or(&[]),
                 "source": source_of(model.id),
                 "reason": reason_for(model, &described),
                 "engine": crate::registry::engine_of(model.id).map(|engine| engine.id),
