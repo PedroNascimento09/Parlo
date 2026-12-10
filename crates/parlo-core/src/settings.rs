@@ -45,8 +45,19 @@ pub struct Config {
     #[serde(default)]
     pub translation_provider: String,
     /// The key that online translator needs, empty for one that needs none.
+    /// Superseded by `translation_keys`, one entry per engine id; read as a
+    /// fallback until the map has an entry for a picked engine.
     #[serde(default)]
     pub translation_key: String,
+    /// One saved key per online translator engine, by engine id
+    /// (`google-cloud`, `deepl`, `microsoft`, `amazon`). Stored only on this
+    /// computer, shipped to the engine and to nobody else.
+    #[serde(default)]
+    pub translation_keys: BTreeMap<String, String>,
+    /// One extra setting per online translator engine that needs one, by
+    /// engine id. Only `amazon` uses it, for its region.
+    #[serde(default)]
+    pub translation_regions: BTreeMap<String, String>,
     /// The address an OpenAI compatible translator asks, empty for none; the
     /// language model row is the only engine that uses it.
     #[serde(default)]
@@ -312,6 +323,8 @@ impl Default for Config {
             translation: String::new(),
             translation_provider: String::new(),
             translation_key: String::new(),
+            translation_keys: BTreeMap::new(),
+            translation_regions: BTreeMap::new(),
             translation_url: String::new(),
             translation_model: String::new(),
             translation_online: false,

@@ -28,7 +28,7 @@ fn test_engine(
             "Turn online engines on first, because the text leaves this computer.".to_string(),
         );
     }
-    if needs_key(id) && config.translation_key.trim().is_empty() {
+    if needs_key(id) && crate::models::translate::key_for(config, id).is_none() {
         return (false, "Save the key for that engine first.".to_string());
     }
     if id == "llm" && config.translation_url.trim().is_empty() {
@@ -39,12 +39,13 @@ fn test_engine(
     }
     let from = config.from.trim();
     let to = config.to.trim();
+    let key = crate::models::translate::key_for(config, id).unwrap_or_default();
     let probe = parlo_core::engine::TextProbe {
         provider,
         source: from,
         target: to,
         text: probe_sentence(from),
-        key: &config.translation_key,
+        key: &key,
         url: &config.translation_url,
         model: &config.translation_model,
     };
@@ -173,7 +174,7 @@ fn state(id: &str, config: &parlo_core::settings::Config) -> (&'static str, &'st
     match id {
         "argos" | "mymemory" | "google-translate" => ("ready", "use"),
         "deepl" | "google-cloud" | "microsoft" | "amazon" | "llm" => {
-            if config.translation_key.trim().is_empty() {
+            if crate::models::translate::key_for(config, id).is_none() {
                 ("needs-key", "key")
             } else {
                 ("ready", "use")
@@ -211,11 +212,18 @@ fn body() -> String {
             })
         })
         .collect();
+    let saved_keys: Vec<&str> = ENGINES
+        .iter()
+        .filter(|engine| needs_key(engine.id))
+        .filter(|engine| crate::models::translate::key_for(&config, engine.id).is_some())
+        .map(|engine| engine.id)
+        .collect();
     json!({
         "engines": engines,
         "chosen": here,
         "online": config.translation_online,
-        "key_saved": !config.translation_key.trim().is_empty(),
+        "saved_keys": saved_keys,
+        "region": config.translation_regions.get("amazon").cloned().unwrap_or_default(),
         "url": config.translation_url,
         "model": config.translation_model,
     })
@@ -268,8 +276,31 @@ pub(crate) fn post(
         }
     }
     if refusal.is_none() {
-        if let Some(key) = request.get("key").and_then(Value::as_str) {
-            config.translation_key = key.trim().to_string();
+        if let Some(keys) = request.get("keys").and_then(Value::as_object) {
+            for (id, key) in keys {
+                if let Some(key) = key.as_str() {
+                    if key.trim().is_empty() {
+                        config.translation_keys.remove(id);
+                    } else {
+                        config
+                            .translation_keys
+                            .insert(id.to_string(), key.trim().to_string());
+                    }
+                }
+            }
+        }
+        if let Some(regions) = request.get("regions").and_then(Value::as_object) {
+            for (id, region) in regions {
+                if let Some(region) = region.as_str() {
+                    if region.trim().is_empty() {
+                        config.translation_regions.remove(id);
+                    } else {
+                        config
+                            .translation_regions
+                            .insert(id.to_string(), region.trim().to_string());
+                    }
+                }
+            }
         }
         if let Some(url) = request.get("url").and_then(Value::as_str) {
             config.translation_url = url.trim().to_string();
@@ -336,7 +367,9 @@ fn pick(config: &mut parlo_core::settings::Config, engine: &str) -> Option<&'sta
         if !config.translation_online {
             return Some("Turn online engines on first, because the text leaves this computer.");
         }
-        if needs_key(engine) && config.translation_key.trim().is_empty() {
+        if needs_key(engine)
+            && crate::models::translate::key_for(config, engine).is_none()
+        {
             return Some("Save the key for that engine first.");
         }
         config.translation.clear();

@@ -25,11 +25,7 @@
       return chips + '<a class="btn btn-sm" href="#/models">Read terms</a>';
     }
     if (unit.action === "key") {
-      return (
-        chips +
-        '<input class="input" id="translate-key" type="password" placeholder="DeepL key" aria-label="DeepL key" autocomplete="off" style="max-inline-size:200px" />' +
-        '<button class="btn btn-sm" data-act="translate-key" data-id="' + esc(unit.id) + '">Save key</button>'
-      );
+      return chips;
     }
     if (unit.action === "use") {
       return chips + '<button class="btn btn-sm" data-act="translate-use" data-id="' + esc(unit.id) + '">Use</button>';
@@ -53,6 +49,48 @@
     return (
       '<button class="btn btn-sm" data-act="translate-test" data-id="' + esc(unit.id) + '">Test</button>' +
       '<span class="try-heard" id="translate-test-' + esc(unit.id) + '" aria-live="polite"></span>'
+    );
+  }
+
+  var TRANSLATE_KEY_ENGINES = [
+    { id: "google-cloud", name: "Google Cloud", placeholder: "Google Cloud key" },
+    { id: "deepl", name: "DeepL", placeholder: "DeepL key" },
+    { id: "microsoft", name: "Microsoft", placeholder: "Microsoft key" },
+    { id: "amazon", name: "Amazon", placeholder: "Access key and secret, as access:secret" },
+    { id: "llm", name: "Language model", placeholder: "Language model key" }
+  ];
+
+  function translateKeysSection(answer) {
+    var saved = answer.saved_keys || [];
+    var cards = TRANSLATE_KEY_ENGINES.map(function (entry) {
+      var has = saved.indexOf(entry.id) !== -1;
+      var field =
+        '<label class="field" style="flex:1;min-inline-size:180px"><span class="field-label">' +
+        entry.name +
+        ' key</span>' +
+        '<input class="input" id="translate-key-field-' + entry.id + '" type="password" placeholder="' +
+        (has ? "Saved on this computer" : entry.placeholder) +
+        '" aria-label="' + entry.name + ' key" autocomplete="off" spellcheck="false" /></label>';
+      var region =
+        entry.id === "amazon"
+          ? '<label class="field" style="flex:1;min-inline-size:120px"><span class="field-label">Region</span>' +
+            '<input class="input" id="translate-region-field" value="' +
+            esc(answer.region || "") +
+            '" placeholder="eu-west-1" autocomplete="off" spellcheck="false" /></label>'
+          : "";
+      var remove = has
+        ? '<button class="btn btn-sm" data-act="translate-key-clear" data-id="' + entry.id + '">Remove saved key</button>'
+        : "";
+      return '<div class="row-gap" style="align-items:flex-end;flex-wrap:wrap">' + field + region + remove + "</div>";
+    }).join("");
+    return (
+      '<section class="section"><div class="section-head"><h2>Keys</h2><span class="counter">' +
+      saved.length +
+      ' saved</span></div><div class="stack">' +
+      cards +
+      '<div class="row-gap"><button class="btn btn-primary btn-sm" data-act="translate-keys-save">Save keys</button></div>' +
+      '<p class="field-hint">Parlo keeps these keys only on this computer, hands each one to its own engine, and never shows them again. A saved key is replaced by typing a new one in its field.</p>' +
+      "</div></section>"
     );
   }
 
@@ -97,9 +135,6 @@
       '">' +
       (answer.online ? "Turn online engines off" : "Turn online engines on") +
       "</button>" +
-      (answer.key_saved
-        ? '<button class="btn" data-act="translate-key" data-id="deepl" data-clear="1">Remove the saved key</button>'
-        : "") +
       "</div>";
     page.innerHTML =
       header(
@@ -119,8 +154,9 @@
       '<div class="rows">' +
       online.map(translateRow).join("") +
       "</div>" +
-      '<p class="field-hint">Parlo keeps the key on this computer, hands it to the engine that translates, and never shows it again. DeepL keys end with :fx on the free plan.</p>' +
-      "</div></section>";
+      '<p class="field-hint">DeepL keys end with :fx on the free plan.</p>' +
+      "</div></section>" +
+      translateKeysSection(answer);
   }
 
   document.addEventListener("click", function (event) {
@@ -190,22 +226,34 @@
         .catch(failed);
       return;
     }
-    if (act === "translate-key") {
-      if (node.dataset.clear === "1") {
-        api("/translate/engines", { method: "POST", body: JSON.stringify({ key: "" }) })
-          .then(function () {
-            toast("Key removed.");
-            pageTranslate();
-          })
-          .catch(failed);
-        return;
-      }
-      var field = document.getElementById("translate-key");
-      var value = field ? field.value.trim() : "";
-      if (!value) return toast("Paste the key first.", "warn");
-      api("/translate/engines", { method: "POST", body: JSON.stringify({ key: value }) })
+    if (act === "translate-key-clear") {
+      var clear = {};
+      clear[node.dataset.id] = "";
+      api("/translate/engines", { method: "POST", body: JSON.stringify({ keys: clear }) })
         .then(function () {
-          toast("Key saved. Parlo never shows it again.");
+          toast("Key removed.");
+          pageTranslate();
+        })
+        .catch(failed);
+      return;
+    }
+    if (act === "translate-keys-save") {
+      var keys = {};
+      var changed = false;
+      TRANSLATE_KEY_ENGINES.forEach(function (entry) {
+        var field = document.getElementById("translate-key-field-" + entry.id);
+        if (field && field.value.trim()) {
+          keys[entry.id] = field.value.trim();
+          changed = true;
+        }
+      });
+      var regionField = document.getElementById("translate-region-field");
+      if (!changed && !(regionField && regionField.value.trim()))
+        return toast("Paste a key first.", "warn");
+      var payload = { keys: keys, regions: { amazon: regionField ? regionField.value.trim() : "" } };
+      api("/translate/engines", { method: "POST", body: JSON.stringify(payload) })
+        .then(function () {
+          toast("Keys saved. Parlo never shows them again.");
           pageTranslate();
         })
         .catch(failed);

@@ -55,10 +55,39 @@ pub fn provider() -> Option<&'static str> {
     engine_name(config.translation_provider.trim())
 }
 
-/// The key an online engine needs, handed to the engine and to nobody else.
+/// The key a specific online engine needs. A per engine key wins; the older
+/// shared one stands in for an engine until that engine has a key of its own.
+pub fn key_for(config: &parlo_core::settings::Config, id: &str) -> Option<String> {
+    if let Some(key) = config.translation_keys.get(id) {
+        let key = key.trim().to_string();
+        if !key.is_empty() {
+            return Some(key);
+        }
+    }
+    let key = config.translation_key.trim().to_string();
+    if !key.is_empty() {
+        return Some(key);
+    }
+    None
+}
+
+/// The key the picked online engine needs, handed to the engine and to nobody
+/// else.
 pub fn key() -> Option<String> {
-    let key = crate::config::load().translation_key.trim().to_string();
-    (!key.is_empty()).then_some(key)
+    let config = crate::config::load();
+    match provider() {
+        Some(name) => key_for(&config, name),
+        None => None,
+    }
+}
+
+/// The region an online engine needs, when its card saved one.
+pub fn region_for(config: &parlo_core::settings::Config, id: &str) -> Option<String> {
+    config
+        .translation_regions
+        .get(id)
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty())
 }
 
 /// The address an OpenAI compatible translator asks, when the person saved
@@ -114,6 +143,11 @@ pub fn apply(command: &mut std::process::Command) {
     if let Some(key) = key() {
         command.env("PARLO_MT_KEY", key);
     }
+    if let Some(name) = provider() {
+        if let Some(region) = region_for(&crate::config::load(), name) {
+            command.env("PARLO_AWS_REGION", region);
+        }
+    }
     if let Some(url) = url() {
         command.env("PARLO_LLM_URL", url);
     }
@@ -166,6 +200,40 @@ mod tests {
     fn the_order_puts_the_commercial_model_first() {
         assert_eq!(ORDER[0].1, "m2m100");
         assert!(!crate::registry::non_commercial(ORDER[0].0));
+    }
+
+    #[test]
+    fn a_saved_key_belongs_to_its_own_engine() {
+        let mut config = parlo_core::settings::Config::default();
+        config
+            .translation_keys
+            .insert("deepl".to_string(), "deepl-key".to_string());
+        assert_eq!(key_for(&config, "deepl").as_deref(), Some("deepl-key"));
+        assert_eq!(key_for(&config, "amazon"), None);
+    }
+
+    #[test]
+    fn a_per_engine_key_replaces_the_older_shared_one() {
+        let mut config = parlo_core::settings::Config::default();
+        config.translation_key = "shared-key".to_string();
+        config
+            .translation_keys
+            .insert("amazon".to_string(), "amazon-key".to_string());
+        assert_eq!(key_for(&config, "amazon").as_deref(), Some("amazon-key"));
+        assert_eq!(key_for(&config, "deepl").as_deref(), Some("shared-key"));
+    }
+
+    #[test]
+    fn the_amazon_region_is_saved_alongside_its_key() {
+        let mut config = parlo_core::settings::Config::default();
+        config
+            .translation_regions
+            .insert("amazon".to_string(), "us-east-1".to_string());
+        assert_eq!(
+            region_for(&config, "amazon").as_deref(),
+            Some("us-east-1")
+        );
+        assert_eq!(region_for(&config, "deepl"), None);
     }
 
     #[test]

@@ -70,6 +70,34 @@ until a key exists, and no key exists here.
 - The local path still carries every measured claim. The provider path adds a
   choice, not a better translation.
 
+## Keys, one per provider
+
+One saved key used to serve every provider, so saving a Google key erased the
+DeepL one and the next user picked the wrong engine and got a refusal. Better
+than the reference, which keeps one field per provider on its own page without
+saying they changed together: Parlo keeps one card per keyed provider inside
+the Online section of the Translation page, and the cards change together
+with one save.
+
+- Keys live in `translation_keys` in `config.json`, one entry per engine id
+  (`google-cloud`, `deepl`, `microsoft`, `amazon`, `llm`), never shown back
+  after the save, and handed to the engine as `PARLO_MT_KEY` only for the
+  engine that is picked and switched on.
+- A pre-existing single `translation_key` is the picked engine's key until
+  the map has an entry for it, so old saves keep translation working.
+- Amazon carries one extra field, the region, saved in
+  `translation_regions`, honored as `PARLO_AWS_REGION` and defaulting to
+  `eu-west-1`. There is no profile field because the SigV4 signer here needs
+  the access key and secret together, written as `access:secret`.
+- DeepL free versus paid is still the key's `:fx` suffix, and a base URL
+  override stays an environment variable (`PARLO_MT_URL`), not a user field,
+  because no typed URL is ever used by default anywhere.
+- Microsoft carries no region field: Parlo's Microsoft endpoint is global and
+  asks only for the subscription key.
+- Test buttons stay with their engine rows: a key card never invents a second
+  test, and the inline key input in the engine row is gone because it shared
+  the one placeholder (`DeepL key`) for every provider.
+
 ## 10 December 2026, evening — address, model, test
 
 - The language model row now carries its address and model in the app

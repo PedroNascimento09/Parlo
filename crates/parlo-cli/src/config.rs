@@ -273,6 +273,8 @@ mod tests {
             translation: String::new(),
             translation_provider: String::new(),
             translation_key: String::new(),
+            translation_keys: Default::default(),
+            translation_regions: Default::default(),
             translation_url: String::new(),
             translation_model: String::new(),
             translation_online: false,
