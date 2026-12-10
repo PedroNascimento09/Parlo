@@ -433,6 +433,9 @@ fn every_row_states_a_number_or_says_there_is_none() {
 
 #[test]
 fn a_non_commercial_voice_needs_an_explicit_acceptance_before_it_downloads() {
+    let mut config = crate::config::load();
+    config.acceptances.remove("xtts");
+    crate::config::save(&config).expect("the config saves");
     let refused = install::accept(&["voice-xtts-multi"], false).unwrap_err();
     assert!(refused.contains("non commercial"), "{refused}");
     assert!(refused.contains("coqui.ai/cpml"), "{refused}");

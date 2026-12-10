@@ -33,7 +33,7 @@
     var job = MODEL_PURPOSE[kind];
     return '<div class="model-row" data-skipped="' + String(skipped) + '"><span class="model-ico">' + icon(KIND_ICON[kind], 17) +
       '</span><div class="model-row-text"><p><strong>' + esc(row.name || row.id) + "</strong>" + (row.installed ? '<span class="chip-tag">On disk</span>' : "") +
-      licenceTag(row.licence) + "</p><span>" + esc(job) + "</span><span>" + (row.bytes ? fmtBytes(row.bytes) : "Size known when it lands") +
+      licenceTag(row) + "</p><span>" + esc(job) + "</span><span>" + (row.bytes ? fmtBytes(row.bytes) : "Size known when it lands") +
       " · " + esc(shortLicence(row.licence)) + "</span></div>" +
       '<div class="model-row-actions"><button class="btn btn-sm" data-act="mode-swap" data-kind="' + kind + '" aria-label="Choose another model for ' + esc(job) +
       '" title="Choose another model">' + icon("swap", 15) + "</button>" + modeDropButton(pack, row, skipped) + "</div></div>";
@@ -94,7 +94,7 @@
       '<div class="model-row" data-search="' + esc(((unit.name || "") + " " + (unit.id || "") + " " + (unit.source || "") + " " + engineLabel(unit)).toLowerCase()) + '">' +
       '<span class="model-ico">' + icon(KIND_ICON[unit.kind], 17) + "</span>" +
       '<div class="model-row-text"><p><strong>' + esc(unit.name || unit.id) + "</strong>" +
-      (state && unit.state !== "in use" ? '<span class="chip-tag">' + state + "</span>" : "") + recommendedTag(unit) + licenceTag(unit.licence) + "</p><span>" +
+      (state && unit.state !== "in use" ? '<span class="chip-tag">' + state + "</span>" : "") + recommendedTag(unit) + licenceTag(unit) + "</p><span>" +
       esc(unit.source || engineLabel(unit)) + "</span><span>" +
       (unit.bytes ? fmtBytes(unit.bytes) : "Size known when it lands") + " · " + esc(shortLicence(unit.licence)) + "</span>" +
       (unit.reason && !unit.installed ? '<span class="model-row-note">' + esc(unit.reason) + "</span>" : "") +

@@ -274,17 +274,22 @@
         route();
       });
   }
-  function licenceKind(licence) {
+  function licenceKind(unit) {
+    // The red tag follows the registry, not the text: a model whose engine or
+    // terms are gated is non commercial even when its licence line does not
+    // say so. The text is only a fallback for rows the registry does not
+    // know, where an honest "Check the terms" is better than a guess.
+    if (unit && typeof unit === "object" && unit.commercial === false) return "no";
+    var licence = typeof unit === "string" ? unit : unit && unit.licence;
     var text = String(licence || "").toLowerCase();
-    var text2 = text;
     if (!text || text === "local") return "unknown";
-    if (/(non.?commercial|\bnc\b|cc-by-nc|research only|research licence)/.test(text2)) return "no";
-    if (/(apache|mit|bsd|cc-by-4\.0|cc0|public domain)/.test(text2)) return "yes";
+    if (/(non.?commercial|\bnc\b|cc-by-nc|research only|research licence)/.test(text)) return "no";
+    if (/(apache|mit|bsd|cc-by-4\.0|cc0|public domain)/.test(text)) return "yes";
     return "unknown";
   }
 
-  function licenceTag(licence) {
-    var kind = licenceKind(licence);
+  function licenceTag(unit) {
+    var kind = licenceKind(unit);
     if (kind === "yes") return '<span class="licence-tag licence-yes">' + icon("check", 13) + "Commercial OK</span>";
     if (kind === "no") return '<span class="licence-tag licence-no">' + icon("close", 13) + "Non-commercial</span>";
     return '<span class="licence-tag licence-unknown">' + icon("alert", 13) + "Check the terms</span>";
