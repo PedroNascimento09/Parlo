@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- Dictation settings split into three short pages: Dictation (keys,
+  language, on/off), Text (how text arrives, cleaning, listening) and Words
+  (snippets, vocabulary, try a phrase), each with a back link to Dictation.
+
 - The Dubbing page drops the version tag and fills the screen with project
   counts, the four steps of a dub, and the facts worth knowing: files stay
   on this computer, one file can go to several languages, and a failed
