@@ -338,8 +338,9 @@
 .cymatic.cymatic-square{border-radius:11px;}
 .cymatic svg{display:block;transition:filter .25s ease,transform .25s ease;}
 .cymatic .cymatic-alt{transition:opacity .4s ease;}
-.cymatic .cymatic-main{transition:opacity .35s ease;}
-.cymatic .cymatic-spokes,.cymatic .cymatic-nodes{opacity:.25;transition:opacity .35s ease;}
+.cymatic .cymatic-main{opacity:.9;}
+.cymatic .cymatic-spokes{opacity:.15;}
+.cymatic .cymatic-nodes{opacity:0;}
 .voice-card:hover .cymatic .cymatic-main,.voice-card:focus-within .cymatic .cymatic-main,.cymatic.is-playing .cymatic-main{opacity:1;}
 .voice-card:hover .cymatic .cymatic-spokes,.voice-card:focus-within .cymatic .cymatic-spokes,.cymatic.is-playing .cymatic-spokes{opacity:.6;}
 .voice-card:hover .cymatic .cymatic-nodes,.voice-card:focus-within .cymatic .cymatic-nodes,.cymatic.is-playing .cymatic-nodes{opacity:1;}

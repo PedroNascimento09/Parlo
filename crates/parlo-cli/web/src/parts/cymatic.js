@@ -16,9 +16,9 @@ function cymaticEnsurePalettes() {
     var h2 = (h1 + 40 + (i % 3) * 20) % 360;
     var h3 = (h1 + 200 + (i % 5) * 15) % 360;
     CYMATIC_PALETTES.push([
-      hslToHex(h1, 80 + (i % 20), 60 + (i % 25)),
-      hslToHex(h2, 70 + (i % 25), 45 + (i % 20)),
-      hslToHex(h3, 85 + (i % 15), 80 + (i % 15))
+      hslToHex(h1, 92 + (i % 8), 62 + (i % 22)),
+      hslToHex(h2, 82 + (i % 18), 48 + (i % 18)),
+      hslToHex(h3, 90 + (i % 10), 82 + (i % 12))
     ]);
   }
 }
@@ -129,7 +129,7 @@ function cymaticEnsurePalettes() {
     var mainPath = cymaticPath(params, radius, cx, cy, 1, 0);
     var innerPath = cymaticPath(params, radius, cx, cy, params.inner, 1);
 
-    var main = '<path class="cymatic-main" d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')" opacity="0.55"/>';
+    var main = '<path class="cymatic-main" d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')" opacity="1"/>';
     var inner = '<path d="' + innerPath + '" fill="none" stroke="' + c1 + '" stroke-width="0.9" opacity="0.5"/>';
 
     var spokes = '<g class="cymatic-spokes">';
