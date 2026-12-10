@@ -114,7 +114,9 @@
     var profiles = answers[0].profiles || [];
     var packs = answers[1].packs || [];
     var engines = answers[2].engines || [];
-    var all = (state.catalogue && state.catalogue.voices) || [];
+    var all = (((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
+      return voice.installed !== false;
+    }));
     var notice = (state.catalogue && state.catalogue.notice) || "";
     var choices = voiceChoices(all);
     var picked = pickedDesigns();
@@ -127,7 +129,7 @@
     page.innerHTML =
       header(
         "Voices",
-        "Every voice is built from words by one model, so it reads anything you write, offline.",
+        "The voices installed on this computer. They read anything you write, offline.",
         '<button class="btn btn-sm" data-act="mode-picker">' +
           icon("sliders", 14) +
           " Mode" +

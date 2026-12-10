@@ -83,9 +83,12 @@ where
     let spec = match engine.map(str::trim).filter(|id| !id.is_empty()) {
         Some(id) => crate::registry::engine(id)
             .ok_or_else(|| format!("this build has no {id} speech engine; it offers {}", ids()))?,
-        None => {
-            active().ok_or_else(|| "this build has no speech engine to read with".to_string())?
-        }
+        None => voice
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+            .and_then(crate::voice::engine_for)
+            .or_else(active)
+            .ok_or_else(|| "this build has no speech engine to read with".to_string())?,
     };
     let voice = match voice.map(str::trim).filter(|id| !id.is_empty()) {
         Some(id) => id.to_string(),

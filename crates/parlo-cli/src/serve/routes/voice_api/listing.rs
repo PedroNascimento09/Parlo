@@ -53,13 +53,15 @@ pub(crate) fn voice_row(id: &str) -> Option<serde_json::Value> {
         .find(|row| row["voice_id"].as_str() == Some(id))
 }
 
-/// The voices a person can ask for by name. The older engine voices stay on
-/// disk as an internal fallback and are not named in an answer.
 pub(crate) fn voices_here() -> String {
-    let mut ids: Vec<String> = crate::design::all()
-        .iter()
-        .map(|voice| voice.id.clone())
-        .collect();
+    let mut ids: Vec<String> = crate::voices::catalogue()["voices"]
+        .as_array()
+        .map(|rows| {
+            rows.iter()
+                .filter_map(|v| v.get("id")?.as_str().map(|s| s.to_string()))
+                .collect()
+        })
+        .unwrap_or_default();
     ids.sort_unstable();
     ids.dedup();
     ids.join(", ")

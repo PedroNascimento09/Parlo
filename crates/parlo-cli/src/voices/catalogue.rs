@@ -76,26 +76,66 @@ pub fn accept_licence(id: &str) -> Result<Value, String> {
     }))
 }
 
-/// The voices the design engine builds from tags, listed only once its weights
-/// are on disk: a row the engine cannot read is not a voice, it is a promise.
-/// These are the only voices Parlo offers. The older engine voices stay on disk
-/// as the internal fallback and never appear in a list a person can choose from.
 pub fn catalogue() -> Value {
     let engine = active();
     let design = crate::voice::design_engine();
     let ready = weights_on_disk();
-    let voice_model = crate::registry::engine("omnivoice").filter(|spec| spec.design);
-    let voices: Vec<Value> = if voice_model.is_some() {
-        crate::design::all()
+    let installed = crate::models::status();
+    let on_disk = |id: &str| {
+        installed
             .iter()
-            .map(|voice| {
-                json!({
+            .any(|model| model.id == id && model.installed)
+    };
+    let mut voices = std::collections::HashSet::<String>::new();
+    let mut rows = Vec::new();
+    for spec in crate::registry::SYNTHESIS
+        .iter()
+        .filter(|spec| !spec.design)
+    {
+        for id in spec.voices {
+            let Some(model) = crate::registry::model(id) else {
+                continue;
+            };
+            if model.unit.is_none() || !on_disk(model.id) {
+                continue;
+            };
+            if !voices.insert(model.id.to_string()) {
+                continue;
+            };
+            let language = model.languages.first().copied().unwrap_or("").to_string();
+            rows.push(json!({
+                "id": model.id,
+                "name": model.name,
+                "character": "",
+                "tags": "",
+                "engine": spec.id,
+                "tier": crate::registry::tier(spec),
+                "gender": "",
+                "age": "",
+                "pitch": "",
+                "accent": "",
+                "dialect": "",
+                "whisper": false,
+                "languages": model.languages,
+                "language": language,
+                "licence": model.licence,
+                "installed": true,
+            }));
+        }
+    }
+    if ready {
+        if let Some(spec) = crate::registry::engine("omnivoice").filter(|spec| spec.design) {
+            for voice in crate::design::all() {
+                if !voices.insert(voice.id.clone()) {
+                    continue;
+                };
+                rows.push(json!({
                     "id": voice.id,
                     "name": voice.name,
                     "character": voice.character,
                     "tags": voice.tags,
-                    "engine": voice_model.map(|spec| spec.id).unwrap_or("omnivoice"),
-                    "tier": voice_model.map(crate::registry::tier).unwrap_or("read"),
+                    "engine": spec.id,
+                    "tier": crate::registry::tier(spec),
                     "gender": voice.gender,
                     "age": voice.age,
                     "pitch": voice.pitch,
@@ -103,13 +143,30 @@ pub fn catalogue() -> Value {
                     "dialect": voice.dialect,
                     "whisper": voice.whisper,
                     "languages": [voice.language],
-                    "licence": voice_model.map(|spec| spec.licence).unwrap_or("CC-BY-NC-4.0"),
-                    "installed": ready,
-                })
-            })
-            .collect()
+                    "language": voice.language,
+                    "licence": spec.licence,
+                    "installed": true,
+                }));
+            }
+        }
+    }
+    let mut best = serde_json::Map::new();
+    for voice in &rows {
+        let Some(langs) = voice.get("languages").and_then(|l| l.as_array()) else {
+            continue;
+        };
+        for lang in langs {
+            let Some(code) = lang.as_str() else { continue };
+            best.entry(code.to_string())
+                .or_insert_with(|| voice["id"].clone());
+        }
+    }
+    let notice = if rows.is_empty() {
+        "No voice is installed yet. Choose a mode in Models and Parlo installs it."
+    } else if ready {
+        "Parlo builds each of these from words with one voice model. A row speaks any language you give it."
     } else {
-        Vec::new()
+        "Parlo reads with the voices installed on this computer."
     };
     json!({
         "engine": engine.map(|spec| json!({
@@ -124,14 +181,10 @@ pub fn catalogue() -> Value {
             "licence": spec.licence,
             "commercial": spec.commercial,
         })),
-        "voices": voices,
-        "best": {},
+        "voices": rows,
+        "best": best,
         "presets": presets().iter().map(Preset::value).collect::<Vec<_>>(),
-        "notice": if ready {
-            "Parlo builds each of these from words with one voice model. A row speaks any language you give it."
-        } else {
-            "The voice model is not installed yet, so Parlo reads with the last voice on disk."
-        },
+        "notice": notice,
     })
 }
 

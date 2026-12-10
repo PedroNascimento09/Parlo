@@ -59,7 +59,7 @@
       return (
         '<div class="notice">' +
         icon("box", 16) +
-        "<span>Parlo needs the voice model before it can show its voices. " +
+        "<span>No voice is installed yet. Choose a mode to install one. " +
         (notice ? esc(notice) + " " : "") +
         '<button class="btn btn-sm" data-act="mode-picker">Choose a mode</button> and Parlo installs it.</span></div>'
       );
@@ -138,18 +138,31 @@
     var card = node.closest ? node.closest(".voice-card") : null;
     var cymatic = card ? card.querySelector(".cymatic") : null;
     if (cymatic) cymatic.classList.add("is-playing");
-    toast("Parlo builds this voice now. It takes a moment.");
+    var voiceId = node.dataset.voice || "";
+    var designed = voiceId.indexOf("design-") === 0;
+    toast(designed ? "Parlo builds this voice now. It takes a moment." : "Parlo reads a line now.");
     try {
-      var answer = await api("/voice/design", {
-        method: "POST",
-        body: JSON.stringify({
-          text: DESIGN_PREVIEW,
-          instruction: node.dataset.tags || "",
-          language: (state.settings && state.settings.to) || "en",
-        }),
-      });
-      var blob = await (await fetch(base64Audio(answer.audio, answer.rate))).blob();
-      await playBlob(blob, { button: node, onEnd: function () { if (cymatic) cymatic.classList.remove("is-playing"); } });
+      if (designed) {
+        var answer = await api("/voice/design", {
+          method: "POST",
+          body: JSON.stringify({
+            text: DESIGN_PREVIEW,
+            instruction: node.dataset.tags || "",
+            language: (state.settings && state.settings.to) || "en",
+          }),
+        });
+        var blob = await (await fetch(base64Audio(answer.audio, answer.rate))).blob();
+        await playBlob(blob, { button: node, onEnd: function () { if (cymatic) cymatic.classList.remove("is-playing"); } });
+      } else {
+        var said = await api("/voices/say", {
+          method: "POST",
+          body: JSON.stringify({ text: DESIGN_PREVIEW, voice: voiceId }),
+        });
+        var clip = (said.spoken && (said.spoken.id || said.spoken.file)) || "";
+        if (!clip) throw new Error("The voice answered without a file.");
+        var audio = await apiBlob("/voices/audio/" + encodeURIComponent(clip));
+        await playBlob(audio, { button: node, onEnd: function () { if (cymatic) cymatic.classList.remove("is-playing"); } });
+      }
     } catch (error) {
       if (cymatic) cymatic.classList.remove("is-playing");
       toast(error.message, "warn");

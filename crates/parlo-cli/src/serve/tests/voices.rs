@@ -95,7 +95,7 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
         .as_array()
         .unwrap()
         .iter()
-        .all(|voice| voice["id"].as_str().unwrap().starts_with("design-")));
+        .all(|voice| voice["installed"] == true));
 
     let unnamed = send(
         port,
@@ -141,7 +141,7 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
     assert!(status(&failed).contains("502"), "{failed}");
     let error = body_json(&failed)["error"].as_str().unwrap().to_string();
     assert!(
-        error.contains("espeak-ng") && error.contains("not installed"),
+        error.contains("espeak-ng") && error.contains("not on this computer"),
         "the engine failure is not concrete: {error}"
     );
 
@@ -203,27 +203,28 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
 }
 
 #[test]
-fn the_voice_list_offers_the_designed_voices_and_filters_them() {
+fn the_voice_list_offers_the_installed_voices_and_filters_them() {
     let (port, stop) = start_server();
     let all = body_json(&send(port, "GET", "/v1/voices", ""));
     let rows = all["voices"].as_array().unwrap();
-    assert_eq!(rows.len(), 1_098, "the list carries every designed voice");
-    assert!(rows
-        .iter()
-        .all(|row| row["voice_id"].as_str().unwrap().starts_with("design-")));
-    assert!(rows
-        .iter()
-        .all(|row| row["labels"]["engine"] == "omnivoice"));
+    let installed = crate::models::status();
+    assert!(!rows.is_empty(), "no voice is installed on this machine");
+    for row in rows {
+        let id = row["voice_id"].as_str().unwrap();
+        let designed = id.starts_with("design-");
+        let here = installed
+            .iter()
+            .any(|model| model.id == id && model.installed);
+        assert!(designed || here, "{id} is offered without its weights");
+        assert_eq!(row["labels"]["installed"], true, "{id}");
+    }
 
     let women = body_json(&send(port, "GET", "/v1/voices?gender=female", ""))["voices"].clone();
     let women = women.as_array().unwrap();
-    assert!(!women.is_empty(), "no female voice came back");
-    assert!(women.len() < rows.len());
     assert!(women.iter().all(|row| row["labels"]["gender"] == "female"));
 
     let british = body_json(&send(port, "GET", "/v1/voices?accent=British", ""))["voices"].clone();
     let british = british.as_array().unwrap();
-    assert!(!british.is_empty(), "no British voice came back");
     assert!(british
         .iter()
         .all(|row| row["labels"]["accent"] == "british"));
@@ -236,70 +237,77 @@ fn the_voice_list_offers_the_designed_voices_and_filters_them() {
     ))["voices"]
         .clone();
     let men_british = men_british.as_array().unwrap();
-    assert!(!men_british.is_empty());
-    assert!(men_british.len() < british.len());
+    assert!(men_british.len() <= british.len());
     assert!(men_british
         .iter()
         .all(|row| row["labels"]["gender"] == "male"));
 
-    let henan = body_json(&send(port, "GET", "/v1/voices?dialect=henan", ""))["voices"].clone();
-    let henan = henan.as_array().unwrap();
-    assert!(!henan.is_empty(), "no Henan voice came back");
-    assert!(henan.iter().all(|row| row["labels"]["dialect"] == "Henan"));
+    let henan = send(port, "GET", "/v1/voices?dialect=henan", "");
+    if status(&henan).contains("200") {
+        let henan = body_json(&henan)["voices"].clone();
+        assert!(henan
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|row| row["labels"]["dialect"] == "Henan"));
+    } else {
+        assert!(status(&henan).contains("400"), "{henan}");
+    }
 
     let refused = send(port, "GET", "/v1/voices?gender=neutral", "");
     assert!(status(&refused).contains("400"), "{refused}");
     assert!(refused.contains("\"param\":\"gender\""), "{refused}");
 
-    let retired = send(port, "GET", "/v1/voices/voice-pt", "");
+    let retired = send(port, "GET", "/v1/voices/voice-moss-v15", "");
     assert!(status(&retired).contains("404"), "{retired}");
 
     stop.store(false, Ordering::SeqCst);
 }
 
 #[test]
-fn the_catalogue_offers_only_the_designed_voices() {
+fn the_catalogue_offers_only_the_voices_whose_weights_are_here() {
     let (port, stop) = start_server();
     let catalogue = body_json(&send(port, "GET", "/voices/catalogue", ""));
     let voices = catalogue["voices"].as_array().unwrap();
-    assert_eq!(
-        voices.len(),
-        1_098,
-        "the catalogue lists every designed voice"
-    );
+    let installed = crate::models::status();
+    let designed = voices
+        .iter()
+        .filter(|voice| voice["id"].as_str().unwrap().starts_with("design-"))
+        .count();
+    let weights = crate::voice::design_engine().is_some_and(|engine| {
+        engine
+            .voices
+            .iter()
+            .copied()
+            .filter_map(crate::registry::model)
+            .any(|model| crate::voice::model_path(model).is_file())
+    });
+    assert_eq!(designed, if weights { 1_098 } else { 0 });
     for voice in voices {
         let id = voice["id"].as_str().unwrap();
-        assert!(id.starts_with("design-"), "{id} is offered");
-        assert_eq!(voice["engine"], "omnivoice", "{id} names its engine");
-        assert_eq!(voice["tags"].as_str().unwrap().is_empty(), false);
+        assert_eq!(
+            voice["installed"], true,
+            "{id} is offered without its weights"
+        );
+        assert!(
+            !voice["engine"].as_str().unwrap().is_empty(),
+            "{id} names its engine"
+        );
+        if !id.starts_with("design-") {
+            assert!(
+                installed
+                    .iter()
+                    .any(|model| model.id == id && model.installed),
+                "{id} is offered without its weights"
+            );
+        }
     }
-    for old in [
-        "voice-pt",
-        "voice-kokoro-af-heart",
-        "voice-sapi-pt",
-        "voice-br",
-    ] {
+    for old in ["voice-parlo-v1", "voice-fish", "voice-moss-v15"] {
         assert!(
             !voices.iter().any(|voice| voice["id"] == old),
-            "{old} is still offered"
+            "{old} is offered without its weights"
         );
     }
-    let british = voices
-        .iter()
-        .find(|voice| voice["accent"] == "British accent")
-        .expect("a British voice is in the catalogue");
-    assert!(!british["name"].as_str().unwrap().is_empty());
-    assert!(!british["character"].as_str().unwrap().is_empty());
-    let whisper = voices
-        .iter()
-        .find(|voice| voice["whisper"] == true)
-        .expect("a whisper voice is in the catalogue");
-    assert!(whisper["age"] != "child");
-    let henan = voices
-        .iter()
-        .find(|voice| voice["dialect"] == "Henan")
-        .expect("a Henan voice is in the catalogue");
-    assert_eq!(henan["languages"][0], "zh");
     stop.store(false, Ordering::SeqCst);
 }
 

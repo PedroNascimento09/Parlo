@@ -133,6 +133,7 @@
   function voicePlace(voice) {
     if (voice.dialect) return capitalise(voice.dialect) + " dialect";
     if (voice.accent) return accentLabel(voice.accent);
+    if (!voice.character) return voiceEngineLabel(voice.engine);
     return voice.language === "zh" ? "Mandarin" : "Neutral";
   }
   function voiceDescriptor(voice) {
