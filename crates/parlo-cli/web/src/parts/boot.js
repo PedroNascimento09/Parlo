@@ -1,6 +1,5 @@
   var tauriWindow = window.__TAURI__ && window.__TAURI__.window;
   if (tauriWindow && tauriWindow.getCurrentWindow) {
-    document.body.classList.add("in-tauri");
     var currentWindow = tauriWindow.getCurrentWindow();
     document.addEventListener("click", function (event) {
       var node = event.target.closest("[data-act]");
@@ -15,6 +14,13 @@
       }
       if (action === "tb-close") { currentWindow.close(); return; }
     });
+    var titlebar = document.querySelector(".titlebar");
+    if (titlebar) {
+      titlebar.addEventListener("mousedown", function (event) {
+        if (event.target.closest(".titlebar-controls")) return;
+        if (currentWindow.startDragging) currentWindow.startDragging();
+      });
+    }
   }
 
   window.addEventListener("hashchange", function () {
