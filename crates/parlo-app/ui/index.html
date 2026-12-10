@@ -183,23 +183,23 @@
         window.addEventListener("resize", resize);
 
         var t = 0;
-        // Head outline points (softer shape)
+        // Head outline
         var headOutline = [];
-        for (var i = 0; i <= 90; i++) {
-          var a = (i / 90) * Math.PI * 2;
-          var r = 72 + Math.sin(a * 2) * 5 + Math.cos(a * 3) * 3;
+        for (var i = 0; i <= 100; i++) {
+          var a = (i / 100) * Math.PI * 2;
+          var r = 70 + Math.sin(a * 2) * 4 + Math.cos(a * 4) * 2.5;
           headOutline.push({ a: a, r: r });
         }
 
-        // Floating particles (subtle)
+        // Floating particles
         var particles = [];
-        for (var i = 0; i < 40; i++) {
+        for (var i = 0; i < 30; i++) {
           particles.push({
             x: Math.random(),
             y: Math.random(),
-            vx: (Math.random() - 0.5) * 0.0002,
-            vy: (Math.random() - 0.5) * 0.0002,
-            size: 0.6 + Math.random() * 1.2,
+            vx: (Math.random() - 0.5) * 0.00015,
+            vy: (Math.random() - 0.5) * 0.00015,
+            size: 0.5 + Math.random() * 1.0,
             phase: Math.random() * Math.PI * 2,
           });
         }
@@ -209,16 +209,16 @@
           var h = canvas.height / (window.devicePixelRatio || 1);
           ctx.clearRect(0, 0, w, h);
 
-          t += 0.005;
+          t += 0.004;
 
           var cx = w / 2;
           var cy = h / 2 - 5;
 
-          // Fluid wave layers (gentle)
+          // Fluid wave layers
           var layers = [
-            { amp: 0.36, freq: 1.2, speed: 0.65, color: "rgba(185,210,178,0.85)", width: 2.0 },
-            { amp: 0.22, freq: 1.9, speed: 1.1, color: "rgba(185,210,178,0.45)", width: 1.5 },
-            { amp: 0.12, freq: 3.1, speed: 1.7, color: "rgba(185,210,178,0.25)", width: 1.2 },
+            { amp: 0.34, freq: 1.15, speed: 0.6, color: "rgba(185,210,178,0.80)", width: 1.8 },
+            { amp: 0.20, freq: 1.85, speed: 1.0, color: "rgba(185,210,178,0.40)", width: 1.4 },
+            { amp: 0.10, freq: 3.0, speed: 1.6, color: "rgba(185,210,178,0.22)", width: 1.1 },
           ];
 
           layers.forEach(function (l) {
@@ -235,39 +235,39 @@
                 Math.sin(nx * Math.PI * 2 * l.freq + t * l.speed * 2 * Math.PI) *
                   (h * l.amp * env) +
                 Math.sin(nx * Math.PI * 4 * l.freq + t * l.speed * 1.3 * Math.PI) *
-                  (h * l.amp * 0.2 * env);
+                  (h * l.amp * 0.18 * env);
               if (x === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             }
             ctx.stroke();
           });
 
-          // Head outline: slow fade
-          var headAlpha = 0.4 + 0.35 * Math.sin(t * 0.45);
+          // Head outline: very slow fade
+          var headAlpha = 0.35 + 0.25 * Math.sin(t * 0.35);
           ctx.save();
           ctx.globalAlpha = headAlpha;
-          ctx.strokeStyle = "rgba(185,210,178,0.8)";
-          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = "rgba(185,210,178,0.75)";
+          ctx.lineWidth = 1.2;
           ctx.beginPath();
           headOutline.forEach(function (p, i) {
-            var a = p.a + Math.sin(t * 0.25) * 0.04;
-            var r = p.r + Math.sin(t * 1.0 + p.a * 1.5) * 4;
+            var a = p.a + Math.sin(t * 0.2) * 0.03;
+            var r = p.r + Math.sin(t * 0.9 + p.a * 1.2) * 3;
             var x = cx + Math.cos(a) * r;
-            var y = cy + Math.sin(a) * r * 0.9;
+            var y = cy + Math.sin(a) * r * 0.88;
             if (i === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           });
           ctx.closePath();
           ctx.stroke();
 
-          // Soft glow inside
-          ctx.globalAlpha = headAlpha * 0.15;
-          var grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 80);
-          grad.addColorStop(0, "rgba(185,210,178,0.4)");
+          // Glow
+          ctx.globalAlpha = headAlpha * 0.12;
+          var grad = ctx.createRadialGradient(cx, cy, 5, cx, cy, 90);
+          grad.addColorStop(0, "rgba(185,210,178,0.35)");
           grad.addColorStop(1, "rgba(185,210,178,0)");
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(cx, cy, 80, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 90, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
@@ -281,7 +281,7 @@
             if (p.y > 1) p.y = 0;
             var px = p.x * w;
             var py = p.y * h;
-            var alpha = 0.15 + 0.25 * Math.sin(t * 1.2 + p.phase);
+            var alpha = 0.1 + 0.2 * Math.sin(t * 1.0 + p.phase);
             ctx.beginPath();
             ctx.fillStyle = "rgba(185,210,178," + alpha + ")";
             ctx.arc(px, py, p.size, 0, Math.PI * 2);
@@ -290,7 +290,7 @@
 
           // Center line
           ctx.beginPath();
-          ctx.strokeStyle = "rgba(255,255,255,0.03)";
+          ctx.strokeStyle = "rgba(255,255,255,0.025)";
           ctx.lineWidth = 1;
           ctx.moveTo(0, h / 2);
           ctx.lineTo(w, h / 2);
