@@ -410,7 +410,11 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "whisperx" => "the dictation model with word level time alignment",
         "whispercpp" => "the small dictation model that runs without Python",
         "sherpa-whisper-tiny" => "the tiny Whisper that reads many languages through sherpa-onnx",
-        "pyannote-3.1" => "the diarisation pipeline that finds speaker turns in a recording",
+        "pyannote-3.1" => {
+            "the diarisation pipeline that finds speaker turns in a recording, whose card at \
+             https://huggingface.co/pyannote/speaker-diarization-3.1 has to be accepted before \
+             a saved read token fetches it"
+        }
         "sortformer-v1" => "the streaming diariser that needs the audio.cpp runtime",
         "voice-pt" => "the Portuguese voice for read aloud",
         "mt-pt-en" => "the Portuguese to English translation pack",
@@ -418,6 +422,11 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "voice-en" => "the English voice for read aloud",
         "voice-de" => "the German voice for read aloud",
         "voice-fr" => "the French voice for read aloud",
+        "voice-csm-1b" => {
+            "the English read aloud model, whose card at \
+             https://huggingface.co/sesame/csm-1b has to be accepted before a saved read \
+             token fetches it"
+        }
         "voice-chatterbox-en" => "the expressive English voice, off until its switch is on",
         "voice-parlo-v1" => "the Parlo v1 voice, whose checkpoint is private",
         "voice-xtts-multi" => "the many language voice for cloning, off until its switch is on",

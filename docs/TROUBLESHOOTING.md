@@ -1,5 +1,13 @@
 # Troubleshooting
 
+## A model says it needs a Hugging Face token
+
+The publisher gated that model. Accept its card on huggingface.co with your own
+account, create a read token at huggingface.co/settings/tokens, and paste it in
+**Settings**, **Licences**, **Hugging Face**. Press **Save token**, then
+**Download** again. [Hugging Face access](HUGGINGFACE.md) lists the cards for
+every gated model and what each refusal means.
+
 ## `cargo` is not installed
 
 Install Rust from [rustup.rs](https://rustup.rs). Parlo needs 1.83 or newer:

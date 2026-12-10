@@ -40,7 +40,8 @@ def install_pyannote() -> None:
     if not token:
         raise SystemExit(
             "the pyannote weights are gated: accept the terms at "
-            f"{PYANNOTE_TERMS} and save a read token in Settings, Licences"
+            f"{PYANNOTE_TERMS} and save a read token in Settings, Licences "
+            "(docs/HUGGINGFACE.md shows how)"
         )
     folder = MODELS / "pyannote"
     auth = {"Authorization": f"Bearer {token}"}
@@ -324,8 +325,8 @@ def install_csm() -> None:
     except Exception as error:
         raise SystemExit(
             "the CSM-1B weights are gated: accept the card at "
-            "https://huggingface.co/sesame/csm-1b and sign in with `hf auth login`, "
-            f"then run again ({error})"
+            "https://huggingface.co/sesame/csm-1b and save a read token in "
+            f"Settings, Licences (docs/HUGGINGFACE.md shows how) ({error})"
         )
     if not (MODELS / "csm" / "config.json").is_file():
         raise SystemExit("the CSM-1B download is incomplete: config.json is missing")

@@ -24,6 +24,21 @@ irm https://github.com/PedroNascimento09/Parlo/raw/main/scripts/install.ps1|iex
 
 That is the whole installation. The script downloads the Windows archive straight from the latest release with `curl`, unpacks it into `%LOCALAPPDATA%\Programs\Parlo` and adds the Start menu entry. To read it before running it, open [scripts/install.ps1](../scripts/install.ps1); it downloads and unpacks, nothing else.
 
+## A model that asks for a Hugging Face token
+
+Two of the models Parlo offers are gated by their publisher: pyannote 3.1 for
+Diarisation and CSM-1B for Read aloud. They need a free Hugging Face account and
+a read token. The steps are:
+
+1. Accept the model card on huggingface.co with your account.
+2. Create a read token at huggingface.co/settings/tokens.
+3. Paste it in **Settings**, **Licences**, **Hugging Face** and press **Save
+token**.
+4. Press **Download** on the model row.
+
+[Hugging Face access](HUGGINGFACE.md) walks through each step, shows every card
+that has to be accepted, and explains each error the download can print.
+
 Measured on the reference machine (Windows 11, no administrator rights): the installer is **44.8 MB** and installs **175 MB**; a silent install took **19 seconds**, and the window does the same work with a progress bar. The earlier **37 seconds** figure was measured when the package was 220 MB, so it is now a fifth of the bytes. No terminal stays open, nothing is installed system-wide, and **Apps and Features** removes it.
 
 The wait people notice is afterwards, on the first start: about **800 MB of models**, once, from the Models panel.

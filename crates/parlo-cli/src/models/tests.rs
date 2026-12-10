@@ -259,6 +259,22 @@ fn every_model_says_why_it_is_the_one_offered() {
 }
 
 #[test]
+fn a_gated_model_names_the_card_to_accept() {
+    let models = status();
+    for id in ["pyannote-3.1", "voice-csm-1b"] {
+        let row = models
+            .iter()
+            .find(|row| row.id == id)
+            .unwrap_or_else(|| panic!("{id} is listed"));
+        let reason = reason_for(row, "8 GB");
+        assert!(
+            reason.contains("https://huggingface.co/") && reason.contains("read token"),
+            "{reason}"
+        );
+    }
+}
+
+#[test]
 fn installed_models_are_never_downloading() {
     let models = vec![Model {
         id: "voice-omnivoice",
