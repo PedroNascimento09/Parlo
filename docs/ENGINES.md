@@ -423,14 +423,26 @@ All must be checked for license, quality, and speed in v0.2. This is an evaluati
 
 ## Online translators
 
-DeepL and MyMemory are implemented in
+DeepL, MyMemory, Google Translate, Google Cloud Translation, Microsoft
+Translator, Amazon Translate and an OpenAI compatible language model are
+implemented in
 [../engines/cascade/parlo_cascade/remote_mt.py](../engines/cascade/parlo_cascade/remote_mt.py)
 and are never used unless the run asks for one:
 
 ```bash
 PARLO_CASCADE_MT=deepl PARLO_MT_KEY=your-deepl-key parlo translate --from pt --to en in.wav out.wav
 PARLO_CASCADE_MT=mymemory parlo translate --from pt --to en in.wav out.wav
+PARLO_CASCADE_MT=google-free parlo translate --from pt --to en in.wav out.wav
+PARLO_CASCADE_MT=google-cloud PARLO_MT_KEY=your-api-key parlo translate --from pt --to en in.wav out.wav
+PARLO_CASCADE_MT=microsoft PARLO_MT_KEY=your-subscription-key parlo translate --from pt --to en in.wav out.wav
+PARLO_CASCADE_MT=amazon PARLO_MT_KEY=access:secret PARLO_AWS_REGION=eu-west-1 parlo translate --from pt --to en in.wav out.wav
+PARLO_CASCADE_MT=llm PARLO_MT_KEY=sk-... PARLO_LLM_URL=https://api.example/v1 PARLO_LLM_MODEL=small parlo translate --from pt --to en in.wav out.wav
 ```
+
+The Google Translate row uses the free endpoint, for which Google publishes no
+terms; the row says so. Amazon signs its request with SigV4 from the access key
+and the secret. The language model receives a system sentence that asks for the
+translation only.
 
 The text leaves the computer when one of them is on. A refusal is a sentence:
 a key the provider rejected, a rate limit, a plan with no characters left, or

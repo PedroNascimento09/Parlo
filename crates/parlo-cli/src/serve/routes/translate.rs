@@ -43,38 +43,38 @@ const ENGINES: &[Engine] = &[
         licence: "MyMemory terms",
     },
     Engine {
-        id: "amazon",
-        name: "Amazon Translate",
-        kind: "online",
-        note: "Not in this build yet. Pick a local engine or DeepL.",
-        licence: "Amazon terms",
-    },
-    Engine {
         id: "google-translate",
         name: "Google Translate",
         kind: "online",
-        note: "Not in this build yet. Its free endpoint has no terms Parlo can stand behind.",
+        note: "Sends the text to Google's free endpoint. No key, and Google publishes no terms for it.",
         licence: "Google terms",
     },
     Engine {
         id: "google-cloud",
         name: "Google Cloud Translation",
         kind: "online",
-        note: "Not in this build yet. Pick a local engine or DeepL.",
+        note: "Sends the text to Google Cloud. Needs an API key.",
         licence: "Google terms",
     },
     Engine {
         id: "microsoft",
         name: "Microsoft Translator",
         kind: "online",
-        note: "Not in this build yet. Pick a local engine or DeepL.",
+        note: "Sends the text to Microsoft. Needs a subscription key.",
         licence: "Microsoft terms",
+    },
+    Engine {
+        id: "amazon",
+        name: "Amazon Translate",
+        kind: "online",
+        note: "Sends the text to AWS. One key, written as access:secret, from the region in PARLO_AWS_REGION.",
+        licence: "Amazon terms",
     },
     Engine {
         id: "llm",
         name: "Language model",
         kind: "online",
-        note: "Not in this build yet. The Intelligence endpoint will serve it.",
+        note: "An OpenAI compatible address. The address and model come from PARLO_LLM_URL and PARLO_LLM_MODEL.",
         licence: "Your provider",
     },
 ];
@@ -83,8 +83,20 @@ fn online_name(id: &str) -> Option<&'static str> {
     match id {
         "deepl" => Some("deepl"),
         "mymemory" => Some("mymemory"),
+        "google-translate" => Some("google-free"),
+        "google-cloud" => Some("google-cloud"),
+        "microsoft" => Some("microsoft"),
+        "amazon" => Some("amazon"),
+        "llm" => Some("llm"),
         _ => None,
     }
+}
+
+fn needs_key(id: &str) -> bool {
+    matches!(
+        id,
+        "deepl" | "google-cloud" | "microsoft" | "amazon" | "llm"
+    )
 }
 
 fn installed(id: &str) -> bool {
@@ -108,8 +120,8 @@ fn chosen(config: &parlo_core::settings::Config) -> String {
 
 fn state(id: &str, config: &parlo_core::settings::Config) -> (&'static str, &'static str) {
     match id {
-        "argos" | "mymemory" => ("ready", "use"),
-        "deepl" => {
+        "argos" | "mymemory" | "google-translate" => ("ready", "use"),
+        "deepl" | "google-cloud" | "microsoft" | "amazon" | "llm" => {
             if config.translation_key.trim().is_empty() {
                 ("needs-key", "key")
             } else {
@@ -242,12 +254,12 @@ fn pick(config: &mut parlo_core::settings::Config, engine: &str) -> Option<&'sta
         config.translation_provider.clear();
         return None;
     }
-    if let Some(name) = online_name(engine) {
+    if online_name(engine).is_some() {
         if !config.translation_online {
             return Some("Turn online engines on first, because the text leaves this computer.");
         }
-        if name == "deepl" && config.translation_key.trim().is_empty() {
-            return Some("Save a DeepL key first.");
+        if needs_key(engine) && config.translation_key.trim().is_empty() {
+            return Some("Save the key for that engine first.");
         }
         config.translation.clear();
         config.translation_provider = engine.to_string();
@@ -271,10 +283,16 @@ mod tests {
     }
 
     #[test]
-    fn the_two_online_engines_this_build_has_are_named() {
+    fn every_online_row_names_the_engine_behind_it() {
         assert_eq!(online_name("deepl"), Some("deepl"));
         assert_eq!(online_name("mymemory"), Some("mymemory"));
-        assert_eq!(online_name("amazon"), None);
+        assert_eq!(online_name("google-translate"), Some("google-free"));
+        assert_eq!(online_name("google-cloud"), Some("google-cloud"));
+        assert_eq!(online_name("microsoft"), Some("microsoft"));
+        assert_eq!(online_name("amazon"), Some("amazon"));
+        assert_eq!(online_name("llm"), Some("llm"));
+        assert!(!needs_key("google-translate"));
+        assert!(needs_key("google-cloud"));
         assert!(crate::models::translate::languages("deepl")
             .unwrap()
             .contains(&"pt"));
@@ -305,7 +323,10 @@ mod tests {
             Some("Turn online engines on first, because the text leaves this computer.")
         );
         config.translation_online = true;
-        assert_eq!(pick(&mut config, "deepl"), Some("Save a DeepL key first."));
+        assert_eq!(
+            pick(&mut config, "deepl"),
+            Some("Save the key for that engine first.")
+        );
         config.translation_key = "abc".to_string();
         assert_eq!(pick(&mut config, "deepl"), None);
         assert_eq!(config.translation_provider, "deepl");
@@ -314,9 +335,29 @@ mod tests {
     #[test]
     fn an_engine_this_build_does_not_run_is_refused_in_a_sentence() {
         let mut config = parlo_core::settings::Config::default();
+        config.translation_online = true;
+        config.translation_key = "abc:def".to_string();
         assert_eq!(
-            pick(&mut config, "amazon"),
+            pick(&mut config, "something-else"),
             Some("That engine is not in this build yet. Choose another one.")
         );
+    }
+
+    #[test]
+    fn the_free_google_endpoint_needs_no_key_but_does_need_consent() {
+        let mut config = parlo_core::settings::Config::default();
+        assert_eq!(state("google-translate", &config), ("ready", "use"));
+        config.translation_online = true;
+        assert_eq!(pick(&mut config, "google-translate"), None);
+        assert_eq!(config.translation_provider, "google-translate");
+        assert_eq!(state("microsoft", &config), ("needs-key", "key"));
+    }
+
+    #[test]
+    fn a_keyed_engine_becomes_ready_once_a_key_is_saved() {
+        let mut config = parlo_core::settings::Config::default();
+        config.translation_key = "abc".to_string();
+        assert_eq!(state("amazon", &config), ("ready", "use"));
+        assert_eq!(state("llm", &config), ("ready", "use"));
     }
 }

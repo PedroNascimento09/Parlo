@@ -4,6 +4,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+- All nine translators now exist. Microsoft, Google Cloud, Google Translate,
+  Amazon and an OpenAI compatible language model join DeepL and MyMemory, and
+  the Translation page shows a key field for the ones that need it. MyMemory
+  and the free Google endpoint were run here against their real servers.
+
 - Opening Parlo opens one window and no terminal. The engine's helper
   processes run without a console window, and a second launch lifts the
   window that is already open instead of starting a second copy and a second

@@ -26,7 +26,22 @@ const MYMEMORY: &[&str] = &[
 pub fn languages(id: &str) -> Option<&'static [&'static str]> {
     match id {
         "deepl" => Some(DEEPL),
-        "mymemory" => Some(MYMEMORY),
+        "mymemory" | "google-free" | "google-cloud" | "microsoft" | "amazon" | "llm" => {
+            Some(MYMEMORY)
+        }
+        _ => None,
+    }
+}
+
+fn engine_name(id: &str) -> Option<&'static str> {
+    match id {
+        "deepl" => Some("deepl"),
+        "mymemory" => Some("mymemory"),
+        "google-translate" => Some("google-free"),
+        "google-cloud" => Some("google-cloud"),
+        "microsoft" => Some("microsoft"),
+        "amazon" => Some("amazon"),
+        "llm" => Some("llm"),
         _ => None,
     }
 }
@@ -37,11 +52,7 @@ pub fn provider() -> Option<&'static str> {
     if !config.translation_online {
         return None;
     }
-    let chosen = config.translation_provider.trim();
-    languages(chosen).map(|_| match chosen {
-        "deepl" => "deepl",
-        _ => "mymemory",
-    })
+    engine_name(config.translation_provider.trim())
 }
 
 /// The key an online engine needs, handed to the engine and to nobody else.
@@ -126,8 +137,25 @@ mod tests {
     }
 
     #[test]
+    fn every_row_names_its_engine() {
+        for (row, engine) in [
+            ("deepl", "deepl"),
+            ("mymemory", "mymemory"),
+            ("google-translate", "google-free"),
+            ("google-cloud", "google-cloud"),
+            ("microsoft", "microsoft"),
+            ("amazon", "amazon"),
+            ("llm", "llm"),
+        ] {
+            assert_eq!(engine_name(row), Some(engine));
+            assert!(languages(engine).is_some(), "{row}");
+        }
+        assert_eq!(engine_name("nllb"), None);
+    }
+
+    #[test]
     fn an_unknown_provider_carries_no_languages() {
-        assert!(languages("amazon").is_none());
+        assert!(languages("nllb").is_none());
         assert!(languages("deepl").unwrap().contains(&"pt"));
         assert!(!languages("deepl").unwrap().contains(&"hi"));
         assert!(languages("mymemory").unwrap().contains(&"hi"));

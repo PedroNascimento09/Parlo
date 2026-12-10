@@ -78,7 +78,7 @@
     page.innerHTML =
       header(
         "Translation",
-        "The engines that move text between languages. Five are not in this build yet, and their rows say so.",
+        "The engines that move text between languages. Local engines never send anything; online engines send the text they translate.",
         '<span class="counter">' + engines.length + " engines</span>"
       ) +
       '<section class="section"><div class="section-head"><h2>On this computer</h2><span class="counter">' +

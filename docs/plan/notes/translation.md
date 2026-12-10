@@ -13,13 +13,13 @@ was added for this area, and what is still missing.
 |---|---|---|
 | Argos | Local, fast | OPUS-MT packs through CTranslate2. Measured PT↔EN; eleven more pairs marked experimental. |
 | NLLB-200 | Local, heavy | `facebook/nllb-200-distilled-600M` through `transformers`, 24 languages, CC-BY-NC-4.0, accepted in the app before download. Measured PT→EN and EN→FR on one sentence each. |
-| Amazon Translate | Online | Not implemented. |
-| Google Translate | Online, free | Not implemented. |
-| DeepL | Online, key | `parlo_cascade/remote_mt.py`, switched on with `PARLO_CASCADE_MT=deepl` and keyed with `PARLO_MT_KEY`. |
-| Microsoft Translator | Online, key | Not implemented. |
-| Google Cloud Translation | Online, key | Not implemented. |
-| MyMemory | Online, no key | `parlo_cascade/remote_mt.py`, switched on with `PARLO_CASCADE_MT=mymemory`. |
-| LLM, OpenAI-compatible | Online, key | Not implemented. The key and endpoint already exist for the Intelligence feature and can be reused. |
+| Amazon Translate | Online, key | `PARLO_CASCADE_MT=amazon`, key `access:secret`, region from `PARLO_AWS_REGION` (default `eu-west-1`). SigV4 is signed here. |
+| Google Translate | Online, free | `PARLO_CASCADE_MT=google-free`, no key. It uses the free endpoint, for which Google publishes no terms. |
+| DeepL | Online, key | `PARLO_CASCADE_MT=deepl`, key `PARLO_MT_KEY`. |
+| Microsoft Translator | Online, key | `PARLO_CASCADE_MT=microsoft`, subscription key in `PARLO_MT_KEY`. |
+| Google Cloud Translation | Online, key | `PARLO_CASCADE_MT=google-cloud`, API key in `PARLO_MT_KEY`. |
+| MyMemory | Online, no key | `PARLO_CASCADE_MT=mymemory`. |
+| LLM, OpenAI-compatible | Online, key | `PARLO_CASCADE_MT=llm`, key in `PARLO_MT_KEY`, address in `PARLO_LLM_URL`, model in `PARLO_LLM_MODEL`; it asks for the translation only. |
 
 ## What the remote translator does
 
@@ -44,6 +44,15 @@ the packs and NLLB already return, so nothing above the engine changes.
 The text leaves the machine when a provider is on. That is the whole point of
 an online engine, and the app has to say it before the key is saved.
 
+## Measured live
+
+On 10 December 2026, from this machine, on the sentence "Bom dia, o comboio
+parte às oito.": MyMemory answered "Good morning. The train leaves at eight."
+and the free Google endpoint answered "Good morning, the train leaves at
+eight." Both runs took under the twenty second timeout. Nothing else was
+called: DeepL, Google Cloud, Microsoft, Amazon and the language model refuse
+until a key exists, and no key exists here.
+
 ## Limits
 
 - The Translation page lists all nine engines with their state, the action
@@ -51,17 +60,21 @@ an online engine, and the app has to say it before the key is saved.
   computer. `GET /translate` and `POST /translate` carry the same state to any
   client, and `parlo serve` hands the saved key to the engine as
   `PARLO_MT_KEY`.
-- Amazon, Google Translate, Google Cloud, Microsoft and the LLM row are not
-  written. Each needs its own request shape and its own key field.
-- No online provider is measured here. A number for DeepL or MyMemory would
-  describe their servers on one day, not this build, so none is published.
+- All nine rows exist now and every one answers from this build. Two of them
+  were run for real here; the keyed ones were checked only against a local
+  server that speaks their protocol.
+- The keys are not measured. A number for a provider would describe its
+  servers on one day, not this build, so none is published.
+- Amazon needs the access key and the secret together, written as
+  `access:secret` in the one key field.
 - The local path still carries every measured claim. The provider path adds a
   choice, not a better translation.
 
 ## Next, in this order
 
-1. The Translation list in the app: one row per engine, local or online, with
-   the action that fits it and the sentence about text leaving the machine.
-2. Keys in settings, stored like the Hugging Face token and never shown again.
-3. Microsoft and Google Cloud, whose request shape is a key plus a region.
-4. Amazon Translate and the LLM row, which can reuse the Intelligence endpoint.
+1. Measure one paragraph per online engine, with its conditions, and publish
+   only what was run here.
+2. One test button per keyed engine, so a wrong key is a sentence on the page
+   and not a failed translation.
+3. Give the language model row its address and model fields in the app instead
+   of the two environment variables.
