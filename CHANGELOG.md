@@ -4,9 +4,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
-- The app icon is two solid shapes on a white tile, a pill and a
-  semicircle, read as a voice mark. It is the same at every size from the
-  taskbar to the installer.
+- The app icon is two solid bars of different heights on a white tile,
+  in the ElevenLabs style of two strokes. It is the same at every size from
+  the taskbar to the installer.
 
 - Settings pages drop the duplicate back link, use plain names in the sidebar,
   and keep the dictation switches with the card they belong to.

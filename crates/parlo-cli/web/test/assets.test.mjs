@@ -34,10 +34,10 @@ test("the glyph colours used by voice marks exist", () => {
   }
 });
 
-test("the mark is two solid shapes on white", () => {
+test("the mark is two bars on white", () => {
   const mark = readFileSync(join(web, "..", "..", "..", "assets", "parlo-mark.svg"), "utf8");
   assert.match(mark, /<rect[^>]*fill="#ffffff"/, "the tile is white");
-  assert.ok(mark.includes("<path d="), "the mark has a curved shape");
-  assert.ok(mark.includes("<rect x="), "the mark has a bar");
+  const bars = Array.from(mark.matchAll(/<rect x="\d+" y="\d+" width="\d+" height="\d+" rx="\d+"\/>/g));
+  assert.equal(bars.length, 2, "the mark has two bars");
   assert.ok(!index.includes('id="i-mark"'), "the four-square mark is gone from the sprite");
 });

@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-import math
 import struct
 import sys
 from io import BytesIO
@@ -11,10 +10,9 @@ SIZE = 1024
 PAPER = (255, 255, 255)
 INK = (20, 20, 20)
 RADIUS = 224
-BAR = (280, 220, 400, 800)
-CHORD = (520, 352, 840, 672)
+LEFT = (340, 380, 460, 800)
+RIGHT = (560, 220, 680, 800)
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
-DETAILED_FROM = 48
 
 
 def tile():
@@ -29,8 +27,8 @@ def mark():
     image, _ = tile()
     layer = Image.new("L", (SIZE, SIZE), 0)
     draw = ImageDraw.Draw(layer)
-    draw.rounded_rectangle(BAR, radius=(BAR[2] - BAR[0]) // 2, fill=255)
-    draw.chord(CHORD, start=270, end=90, fill=255)
+    draw.rounded_rectangle(LEFT, radius=(LEFT[2] - LEFT[0]) // 2, fill=255)
+    draw.rounded_rectangle(RIGHT, radius=(RIGHT[2] - RIGHT[0]) // 2, fill=255)
     image.paste(Image.new("RGBA", (SIZE, SIZE), INK + (255,)), (0, 0), layer)
     return image
 
@@ -38,19 +36,14 @@ def mark():
 def mark_svg():
     ink = "#%02x%02x%02x" % INK
     paper = "#%02x%02x%02x" % PAPER
-    cx = (CHORD[0] + CHORD[2]) / 2
-    cy = (CHORD[1] + CHORD[3]) / 2
-    r = (CHORD[2] - CHORD[0]) / 2
-    x1 = cx
-    y1 = cy - r
-    x2 = cx
-    y2 = cy + r
+    def rect(box):
+        return f'<rect x="{box[0]}" y="{box[1]}" width="{box[2] - box[0]}" height="{box[3] - box[1]}" rx="{(box[2] - box[0]) // 2}"/>'
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}" role="img" aria-label="Parlo">\n'
         f' <rect width="{SIZE}" height="{SIZE}" rx="{RADIUS}" fill="{paper}"/>\n'
         f' <g fill="{ink}">\n'
-        f'  <rect x="{BAR[0]}" y="{BAR[1]}" width="{BAR[2] - BAR[0]}" height="{BAR[3] - BAR[1]}" rx="{(BAR[2] - BAR[0]) // 2}"/>\n'
-        f'  <path d="M{x1:.1f} {y1:.1f} A{r:.1f} {r:.1f} 0 0 1 {x2:.1f} {y2:.1f} Z"/>\n'
+        f'  {rect(LEFT)}\n'
+        f'  {rect(RIGHT)}\n'
         f" </g>\n</svg>\n"
     )
 
