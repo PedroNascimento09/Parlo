@@ -593,7 +593,7 @@ pub fn listen(handle: AppHandle) {
         );
         let mut seen_hold = (stored.hold_threshold_ms, stored.tap_records);
         loop {
-            std::thread::sleep(Duration::from_millis(750));
+            std::thread::sleep(Duration::from_millis(2000));
             let latest = settings::load();
             let now = (
                 latest.shortcut.clone(),

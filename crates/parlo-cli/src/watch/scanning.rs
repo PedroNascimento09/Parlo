@@ -47,7 +47,7 @@ pub fn start() {
                 }
                 last.retain(|id, _| config.folders.iter().any(|folder| folder.id == *id));
             }
-            std::thread::sleep(Duration::from_millis(500));
+            std::thread::sleep(Duration::from_millis(2000));
         }
     });
 }
