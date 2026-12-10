@@ -4,6 +4,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Every speaker in a Dialogue has a panel of its own: the same voice menu
+  as Read, its own speed and voice style sliders, and a Hear button. The
+  page sliders stay as the default for a new speaker, and the server reads
+  each turn at its own pace and style.
+
 ### Changed
 
 - Dictation settings split into three short pages: Dictation (keys,
