@@ -52,6 +52,7 @@ impl Session {
     }
 
     pub(crate) fn clean_text(&self, text: &str, clean: Option<&str>) -> Result<String, String> {
+        crate::serve::power::touch();
         let _working = self.working();
         let cleaned = self
             .pipeline()
@@ -73,6 +74,7 @@ impl Session {
                 return Ok((text, Vec::new()));
             }
         }
+        crate::serve::power::touch();
         let _working = self.working();
         self.pipeline()
             .dictate_timed(pcm16)
@@ -80,6 +82,7 @@ impl Session {
     }
 
     pub(crate) fn embed(&self, pcm16: &[u8]) -> Result<Vec<f32>, String> {
+        crate::serve::power::touch();
         let _working = self.working();
         self.pipeline()
             .embed(pcm16)
@@ -87,6 +90,7 @@ impl Session {
     }
 
     pub(crate) fn translate_audio(&self, pcm16: &[u8]) -> Result<String, String> {
+        crate::serve::power::touch();
         let _working = self.working();
         let (_, translation) = self
             .pipeline()
