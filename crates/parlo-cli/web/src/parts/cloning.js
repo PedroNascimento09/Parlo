@@ -77,7 +77,7 @@
     } else if (draft.step === 3) {
       stepView =
         '<div class="panel-head"><span class="panel-title">Step 3 of 4 · Voice samples (10–90 s)</span></div>' +
-        '<p class="field-hint">Add one or more WAV files from a quiet room. Each file is checked as you add it.</p>' +
+        '<p class="field-hint">Add one or more WAV files from a quiet room. Each file is checked as you add it. Cloning on this computer is slow: allow about ten times the length of the sentence you ask it to read.</p>' +
         cloneQualityHtml() +
         cloneSamplesHtml() +
         (state.cloneScript

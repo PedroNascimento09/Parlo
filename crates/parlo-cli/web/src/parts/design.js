@@ -272,14 +272,7 @@
       designResult(audio);
       await playBlob(audio, null);
     } catch (error) {
-      try {
-        var fallback = await designAudio({ text: text.trim(), mode: "catalogue", language: language, speed: speed });
-        designResult(fallback);
-        await playBlob(fallback, null);
-        toast("No design engine in this build; the installed voice read it.");
-      } catch (second) {
-        failed(error);
-      }
+      failed(error);
     }
   }
 
