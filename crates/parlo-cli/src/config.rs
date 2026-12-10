@@ -322,7 +322,7 @@ mod tests {
 
             vad: "silero".to_string(),
             engine_devices: Default::default(),
-            unload: 15,
+            unload: 5,
             chunk: 10,
             manage_memory: true,
             policies: Default::default(),
