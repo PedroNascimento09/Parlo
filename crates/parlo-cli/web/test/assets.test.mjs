@@ -34,11 +34,10 @@ test("the glyph colours used by voice marks exist", () => {
   }
 });
 
-test("the mark is a P drawn in two strokes", () => {
+test("the mark is a black P on white in the wordmark face", () => {
   const mark = readFileSync(join(web, "..", "..", "..", "assets", "parlo-mark.svg"), "utf8");
-  const strokes = Array.from(mark.matchAll(/<path d="M[^"]+" stroke="(#[0-9a-f]{6})"/g), (hit) => hit[1]);
-  assert.equal(strokes.length, 2, "the mark has a stem and a bowl");
-  assert.notEqual(strokes[0], strokes[1], "the two strokes differ in colour");
+  assert.match(mark, /<rect[^>]*fill="#ffffff"/, "the tile is white");
+  assert.match(mark, /<text[^>]*fill="#141414"[^>]*font-family="Palatino Linotype[^"]*"[^>]*>P<\/text>/, "the P is black in the wordmark face");
   assert.ok(!mark.includes("<rect x="), "the waveform bars are gone");
   assert.ok(!index.includes('id="i-mark"'), "the four-square mark is gone from the sprite");
 });
