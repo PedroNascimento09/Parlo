@@ -2,11 +2,12 @@
     recogniser: "Speech to text",
     voice: "Text to speech",
     translation: "Translation",
-    speaker: "Who spoke",
+    speaker: "Speaker diarisation",
+    diariser: "Speaker diarisation",
     stream: "Live captions",
-    score: "Writing"
+    score: "Text editing"
   };
-  var MODEL_KINDS = ["recogniser", "voice", "translation", "speaker", "stream", "score"];
+  var MODEL_KINDS = ["recogniser", "voice", "translation", "diariser", "stream", "score"];
   var MODES = ["rapido", "equilibrado", "qualidade", "maximo", "estudio"];
   var MODE_NAMES = { rapido: "Light", equilibrado: "Balanced", qualidade: "Rich", maximo: "Complete", estudio: "Studio" };
   function modeSkips(packId) {
@@ -81,6 +82,7 @@
   }
   function kindUnits(units, kind) {
     return units.filter(function (unit) {
+      if (kind === "diariser") return (unit.kind === "diariser" || unit.kind === "speaker") && !unit.tune;
       return unit.kind === kind && !unit.tune;
     });
   }
@@ -142,14 +144,14 @@
   function typeGrid(units) {
     return MODEL_KINDS.map(function (kind) {
       var list = kindUnits(units, kind);
-      if (!list.length) return "";
       var here = list.filter(function (unit) {
         return unit.installed;
       }).length;
+      var state = list.length ? here + " of " + list.length + " installed" : "No model in this build yet";
       return (
         '<a class="type-card" href="#/models/' + kind + '"><span class="type-ico">' + icon(KIND_ICON[kind], 18) +
         '</span><span class="type-copy"><strong>' + esc(MODEL_PURPOSE[kind]) + "</strong><span>" +
-        here + " of " + list.length + ' installed</span></span>' + icon("arrow", 16) + "</a>"
+        state + '</span></span>' + icon("arrow", 16) + "</a>"
       );
     }).join("");
   }
@@ -193,6 +195,7 @@
   async function pageModelsV2(here) {
     page.innerHTML = header("Models", "Nothing here leaves this computer.") + skeleton(5);
     var part = (here && here.parts && here.parts[1]) || "";
+    if (part === "speaker") part = "diariser";
     var answers = await Promise.all([
       api("/models").catch(function () {
         return null;
