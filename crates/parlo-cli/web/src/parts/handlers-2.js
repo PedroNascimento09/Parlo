@@ -240,6 +240,18 @@
       }
       return;
     }
+    if (action === "update-install") {
+      node.textContent = "Downloading…";
+      try {
+        await api("/update", { method: "POST", body: "{}" });
+        toast("Downloading. The restart happens when you press the button.");
+        pageSettingsUpdates();
+      } catch (error) {
+        failed(error);
+        pageSettingsUpdates();
+      }
+      return;
+    }
     if (action === "update-restart") {
       showConfirmDialog(
         "Restart Parlo?",

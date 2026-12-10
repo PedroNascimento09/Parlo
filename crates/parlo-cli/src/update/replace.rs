@@ -85,10 +85,5 @@ pub fn schedule_replacement(staging: &Path) -> Result<PathBuf, String> {
     Ok(script)
 }
 pub fn restart() -> Result<(), String> {
-    let current = std::env::current_exe().map_err(|error| error.to_string())?;
-    crate::quiet::command(&current)
-        .arg("app")
-        .spawn()
-        .map_err(|error| format!("Parlo could not start again: {error}"))?;
     Ok(())
 }

@@ -74,6 +74,14 @@
           if (setup && setup.first_run && !setup.done && currentRoute().id === "home") location.hash = "#/welcome";
         })
         .catch(function () {});
+      api("/update")
+        .then(function (answer) {
+          state.update = answer;
+          if (answer && answer.available) {
+            toast("Parlo " + answer.latest + " is ready. Open Settings, Updates to install it and read what changed.", "warn");
+          }
+        })
+        .catch(function () {});
     })
     .catch(function (error) {
       failed(error);

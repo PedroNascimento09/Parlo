@@ -108,31 +108,22 @@ fn handle(
             return respond_json(stream, "409 Conflict", "{\"error\":\"already up to date\"}")
                 .map(|()| Flow::Serve);
         }
-        let staging = match update::install(&latest) {
-            Ok(staging) => staging,
-            Err(error) => {
-                return respond_json(
-                    stream,
-                    "500 Internal Server Error",
-                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-                )
-                .map(|()| Flow::Serve)
+        let version = latest.version.clone();
+        let thread_version = version.clone();
+        std::thread::spawn(move || {
+            let version = thread_version;
+            let done =
+                update::install(&latest).and_then(|staging| update::schedule_replacement(&staging));
+            if let Err(error) = done {
+                update::report(false, "error", 0, &version);
+                eprintln!("update: {error}");
             }
-        };
-        if let Err(error) = update::schedule_replacement(&staging) {
-            return respond_json(
-                stream,
-                "500 Internal Server Error",
-                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-            )
-            .map(|()| Flow::Serve);
-        }
+        });
         let body = format!(
-            "{{\"installed\":true,\"version\":\"{}\"}}",
-            json_string(&latest.version)
+            "{{\"updating\":true,\"version\":\"{}\"}}",
+            json_string(&version)
         );
-        respond_json(stream, "200 OK", &body)?;
-        return Ok(Flow::Stop);
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }
 
     respond_json(stream, "404 Not Found", &error_json("unknown update route")).map(|()| Flow::Serve)
