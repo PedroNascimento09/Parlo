@@ -378,7 +378,8 @@ fn model_document(model: &'static registry::ModelSpec) -> serde_json::Value {
             None => model.licence.to_string(),
         }),
         "commercial": !gated,
-        "can_accept": gated && engine.is_none(),
+        "engine": engine.map(|spec| spec.id),
+        "can_accept": gated,
         "can_withdraw": gated && accepted && engine.is_none(),
         "source": crate::models::source_of(model.id),
         "bytes": model.bytes,
@@ -595,6 +596,9 @@ mod tests {
 
     #[test]
     fn a_non_commercial_reader_is_refused_until_the_licence_is_accepted() {
+        let mut config = crate::config::load();
+        config.acceptances.remove("omnivoice");
+        crate::config::save(&config).expect("the config saves");
         let omnivoice = engine("omnivoice");
         let refused = demand(omnivoice).expect("nothing was accepted yet");
         assert_eq!(refused["licence_required"], true);
@@ -785,6 +789,9 @@ mod tests {
 
     #[test]
     fn a_sheet_says_what_the_terms_allow_and_what_the_install_does() {
+        let mut config = crate::config::load();
+        config.acceptances.remove("omnivoice");
+        crate::config::save(&config).expect("the config saves");
         let sheet = document("omnivoice").expect("the engine has a sheet");
         assert_eq!(sheet["kind"], "engine");
         assert_eq!(sheet["code"], "CC-BY-NC-4.0");

@@ -35,7 +35,7 @@
       '</span><div class="model-row-text"><p><strong>' + esc(row.name || row.id) + "</strong>" + (row.installed ? '<span class="chip-tag">On disk</span>' : "") +
       licenceTag(row) + "</p><span>" + esc(job) + "</span><span>" + (row.bytes ? fmtBytes(row.bytes) : "Size known when it lands") +
       " · " + esc(shortLicence(row.licence)) + "</span></div>" +
-      '<div class="model-row-actions"><button class="btn btn-sm" data-act="licence-view" data-id="' + esc(row.id) + '" data-name="' + esc(row.name || row.id) + '" data-lic="' + esc(row.licence || "") + '">Licence</button>' +
+      '<div class="model-row-actions"><button class="btn btn-sm" data-act="licence-view" data-id="' + esc(row.id) + '" data-engine="' + esc(row.engine || "") + '" data-name="' + esc(row.name || row.id) + '" data-lic="' + esc(row.licence || "") + '">Licence</button>' +
       '<button class="btn btn-sm" data-act="mode-swap" data-kind="' + kind + '" aria-label="Choose another model for ' + esc(job) +
       '" title="Choose another model">' + icon("swap", 15) + "</button>" + modeDropButton(pack, row, skipped) + "</div></div>";
   }
@@ -101,7 +101,7 @@
       (unit.reason && !unit.installed ? '<span class="model-row-note">' + esc(unit.reason) + "</span>" : "") +
       "</div>" +
       '<div class="model-row-actions">' +
-      '<button class="btn btn-sm" data-act="licence-view" data-id="' + esc(unit.id) + '" data-name="' + esc(unit.name || unit.id) + '" data-lic="' + esc(unit.licence || "") + '">Licence</button>' +
+      '<button class="btn btn-sm" data-act="licence-view" data-id="' + esc(unit.id) + '" data-engine="' + esc(unit.engine || "") + '" data-name="' + esc(unit.name || unit.id) + '" data-lic="' + esc(unit.licence || "") + '">Licence</button>' +
       modelActionHtml(unit) + "</div></div>"
     );
   }
@@ -397,7 +397,22 @@
     var node = event.target.closest("[data-act]");
     if (!node) return;
     if (node.dataset.act === "licence-view") {
-      showLicenceDialog(node.dataset.id, { name: node.dataset.name, licence: node.dataset.lic });
+      var acceptId = node.dataset.engine || node.dataset.id;
+      showLicenceDialog(node.dataset.id, {
+        name: node.dataset.name,
+        licence: node.dataset.lic,
+        onAccept: function () {
+          acceptLicence(acceptId)
+            .then(function () {
+              licenceGive(node.dataset.engine || node.dataset.id);
+              toast("Licence accepted.");
+              pageModelsV2(currentRoute());
+            })
+            .catch(function (failure) {
+              toast(failure.message, "warn");
+            });
+        }
+      });
     } else if (node.dataset.act === "mode-picker") {
       event.stopPropagation();
       openModePicker(node);
