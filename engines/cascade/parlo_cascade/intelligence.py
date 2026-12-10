@@ -236,11 +236,13 @@ def _value(stored: dict, key: str, variable: str, default: str) -> str:
     return saved.strip() if isinstance(saved, str) and saved.strip() else default
 
 
-def settings_from_config(default_clean: str = "light") -> Settings:
+def settings_from_config(default_clean: str = "light", feature: str = "") -> Settings:
     stored = stored_settings()
     mode = _value(stored, "mode", "PARLO_INTELLIGENCE_MODE", "auto").lower()
     if mode not in MODES:
         mode = "auto"
+    if feature == "cleanup" and stored.get("cleanup_llm") is False:
+        mode = "off"
     clean_mode = _value(stored, "clean", "PARLO_CASCADE_CLEAN", default_clean).lower()
     if clean_mode not in CLEAN_MODES:
         clean_mode = default_clean if default_clean in CLEAN_MODES else "light"

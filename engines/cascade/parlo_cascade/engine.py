@@ -693,7 +693,7 @@ class CascadeEngine:
             return Translation(b"", None, 0)
         if self.dictate:
             self.intelligence = Intelligence(
-                settings_from_config(self.clean_mode), self.source
+                settings_from_config(self.clean_mode, "cleanup"), self.source
             )
             edit = self.intelligence.edit(text)
             self.last_original = edit.original
@@ -736,7 +736,7 @@ class CascadeEngine:
 
         if self.dictate:
             self.intelligence = Intelligence(
-                settings_from_config(self.clean_mode), self.source
+                settings_from_config(self.clean_mode, "cleanup"), self.source
             )
             edited = []
             for text in texts:
@@ -775,7 +775,7 @@ class CascadeEngine:
         spoken = text.strip()
         if not spoken:
             return ""
-        settings = settings_from_config(self.clean_mode)
+        settings = settings_from_config(self.clean_mode, "cleanup")
         if mode in CLEAN_MODES:
             settings = replace(settings, clean=mode)
         edit = Intelligence(settings, self.source).edit(spoken)
@@ -831,7 +831,7 @@ class CascadeEngine:
             return "", ""
         mode = clean_mode if clean_mode in CLEAN_MODES else self.clean_mode
         if mode in CLEAN_MODES:
-            settings = settings_from_config(self.clean_mode)
+            settings = settings_from_config(self.clean_mode, "cleanup")
             if clean_mode in CLEAN_MODES:
                 settings = replace(settings, clean=clean_mode)
             self.intelligence = Intelligence(settings, self.source)

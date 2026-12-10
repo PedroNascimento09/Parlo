@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
+import json
 import os
 import tempfile
 import unittest
@@ -21,6 +22,7 @@ from parlo_cascade.intelligence import (
     custom_prompt,
     is_loopback,
     requires_secure_transport,
+    settings_from_config,
     settings_from_environment,
     validate,
 )
@@ -76,6 +78,26 @@ class RoutingTests(unittest.TestCase):
     def test_an_unknown_provider_is_refused(self):
         with self.assertRaises(ValueError):
             Settings(provider="someone")
+
+
+class FeatureTests(unittest.TestCase):
+    def stored(self, **section):
+        handle, path = tempfile.mkstemp(suffix=".json")
+        with os.fdopen(handle, "w", encoding="utf-8") as file:
+            json.dump({"intelligence": section}, file)
+        self.addCleanup(lambda: os.path.exists(path) and os.remove(path))
+        patcher = mock.patch.dict(os.environ, {"PARLO_CONFIG": path})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_cleanup_off_falls_back_to_rules(self):
+        self.stored(mode="cloud", allow_cloud=True, provider="openai", cleanup_llm=False)
+        self.assertEqual(settings_from_config("light", "cleanup").mode, "off")
+        self.assertEqual(settings_from_config("light", "").mode, "cloud")
+
+    def test_absent_abilities_stay_enabled(self):
+        self.stored(mode="cloud", allow_cloud=True, provider="openai")
+        self.assertEqual(settings_from_config("light", "cleanup").mode, "cloud")
 
 
 class ValidationTests(unittest.TestCase):

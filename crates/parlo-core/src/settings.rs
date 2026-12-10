@@ -273,6 +273,15 @@ pub struct Intelligence {
     pub local_url: String,
     pub local_model: String,
     pub prompt: String,
+    /// Dictation cleanup may use the provider above; when off, cleanup falls
+    /// back to local rules.
+    #[serde(default = "default_enabled")]
+    pub cleanup_llm: bool,
+    /// Dubbed translation may use the provider picked on the Translation
+    /// page, online ones included; when off, dubbed lines use the local
+    /// translator.
+    #[serde(default = "default_enabled")]
+    pub dubbed_llm: bool,
 }
 
 impl Default for Intelligence {
@@ -287,6 +296,8 @@ impl Default for Intelligence {
             local_url: String::new(),
             local_model: String::new(),
             prompt: String::new(),
+            cleanup_llm: true,
+            dubbed_llm: true,
         }
     }
 }

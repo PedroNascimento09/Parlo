@@ -239,6 +239,14 @@
       '<label class="field"><span class="field-label">Local model</span><input class="input" id="int-local-model" value="' +
       esc(settings.local_model || "") +
       '" placeholder="llama3.2" autocomplete="off" /></label>' +
+      '<div class="panel-head" style="margin-top:var(--s-4)"><span class="panel-title">Abilities</span></div>' +
+      '<p class="field-hint">Each worker names its own language model. A worker with no model behind it falls back to its local road: rules for cleanup, the local translator for dubbing.</p>' +
+      '<label class="switch"><input type="checkbox" id="int-cleanup-llm"' +
+      (settings.cleanup_llm !== false ? " checked" : "") +
+      ' /><span class="switch-track"></span>Dictation cleanup</label>' +
+      '<label class="switch"><input type="checkbox" id="int-dubbed-llm"' +
+      (settings.dubbed_llm !== false ? " checked" : "") +
+      ' /><span class="switch-track"></span>Dubbed translation</label>' +
       '<div class="row-gap"><button class="btn btn-primary btn-sm" data-act="int-save">Save settings</button>' +
       '<button class="btn btn-sm" data-act="int-test">Test</button></div>' +
       '<div class="panel-head" style="margin-top:var(--s-4)"><span class="panel-title">Key</span></div>' +

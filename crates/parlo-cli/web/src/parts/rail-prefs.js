@@ -257,7 +257,9 @@
           model: document.getElementById("int-model").value.trim(),
           base_url: document.getElementById("int-base").value.trim(),
           local_url: document.getElementById("int-local").value.trim(),
-          local_model: document.getElementById("int-local-model").value.trim()
+          local_model: document.getElementById("int-local-model").value.trim(),
+          cleanup_llm: document.getElementById("int-cleanup-llm").checked,
+          dubbed_llm: document.getElementById("int-dubbed-llm").checked
         });
         await api("/intelligence", { method: "POST", body: JSON.stringify(next) });
         toast("Saved.");

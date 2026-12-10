@@ -51,6 +51,9 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     let slowest = request.slowest.to_string();
     let mut command = crate::quiet::command(&python);
     crate::config::apply_huggingface(&mut command);
+    if crate::config::load().intelligence.dubbed_llm {
+        crate::models::translate::apply(&mut command);
+    }
     command
         .arg(&script)
         .arg(&source)
