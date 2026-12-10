@@ -21,7 +21,7 @@
     powerWarmTimer = setTimeout(function () {
       if (powerQuiet()) return;
       api("/warm", { method: "POST", body: "{}" }).catch(function () {});
-    }, 1200);
+    }, 300);
   }
 
   function powerApply(next) {
