@@ -498,15 +498,15 @@ fn fresh_token() -> String {
 fn ready(port: u16) -> bool {
     let deadline = Instant::now() + READY_TIMEOUT;
     while Instant::now() < deadline {
-        if replies(port) {
+        if health_ready(port) {
             return true;
         }
-        std::thread::sleep(Duration::from_millis(300));
+        std::thread::sleep(Duration::from_millis(200));
     }
     false
 }
 
-fn replies(port: u16) -> bool {
+fn health_ready(port: u16) -> bool {
     let mut stream = match TcpStream::connect(("127.0.0.1", port)) {
         Ok(stream) => stream,
         Err(_) => return false,
@@ -516,11 +516,11 @@ fn replies(port: u16) -> bool {
     if stream.write_all(request.as_bytes()).is_err() {
         return false;
     }
-    let mut head = [0u8; 16];
-    match stream.read(&mut head) {
-        Ok(read) => String::from_utf8_lossy(&head[..read]).starts_with("HTTP/1.1 200"),
-        Err(_) => false,
+    let mut response = String::new();
+    if stream.read_to_string(&mut response).is_err() {
+        return false;
     }
+    response.starts_with("HTTP/1.1 200") && response.contains("\"ready\":true")
 }
 
 #[tauri::command]

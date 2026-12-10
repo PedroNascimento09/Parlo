@@ -26,12 +26,12 @@
         if (health && health.ready) warmSettled();
         else {
           warmMark(true);
-          setTimeout(warmPoll, 250);
+          setTimeout(warmPoll, 150);
         }
       })
       .catch(function () {
         warm.polling = false;
-        setTimeout(warmPoll, 800);
+        setTimeout(warmPoll, 400);
       });
   }
 

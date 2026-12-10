@@ -4,6 +4,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+- The window's starting screen now shows the Parlo wordmark building letter by
+  letter with an elapsed timer, a progress bar and status lines, and waits until
+  the speech voice is ready before the app opens, so the app is never entered half
+  loaded.
+
 - All nine translators now exist. Microsoft, Google Cloud, Google Translate,
   Amazon and an OpenAI compatible language model join DeepL and MyMemory, and
   the Translation page shows a key field for the ones that need it. MyMemory
