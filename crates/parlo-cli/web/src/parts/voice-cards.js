@@ -153,6 +153,36 @@
       "</div>"
     );
   }
+  function voiceAvatar(id, size, name) {
+    var letters = String(name || "?")
+      .trim()
+      .split(/\s+/)
+      .map(function (word) {
+        return word.charAt(0);
+      })
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+    if (!letters) letters = "?";
+    var base = ORB_PALETTES[orbSeed(id) % ORB_PALETTES.length][1];
+    var px = size || 44;
+    return (
+      '<span style="display:inline-grid;place-items:center;flex:none;inline-size:' +
+      px +
+      'px;block-size:' +
+      px +
+      'px;border-radius:50%;background:linear-gradient(145deg,color-mix(in oklab,' +
+      base +
+      " 22%,var(--surface)),var(--surface-2));color:" +
+      base +
+      ';font-family:var(--font-display);font-size:' +
+      Math.round(px * 0.34) +
+      'px;font-weight:600;letter-spacing:-0.02em;border:1px solid var(--line)">' +
+      esc(letters) +
+      "</span>"
+    );
+  }
+
   function voiceCard(voice, current) {
     var id = esc(voice.id);
     var selected = Boolean(current && current.id === voice.id);
@@ -166,7 +196,7 @@
       esc(voice.name) +
       '">' +
       '<div class="voice-card-top" style="align-items:flex-start">' +
-      voiceOrb(voice.id, 58, voice.name) +
+      voiceAvatar(voice.id, 58, voice.name) +
       '<div class="voice-copy" style="gap:2px"><p class="voice-name" style="font-size:15.5px">' +
       esc(voice.name) +
       '</p>' +
