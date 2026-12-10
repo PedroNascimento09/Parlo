@@ -69,8 +69,19 @@ var TITLES = {
   meetings: "Meetings"
 };
 
+var lastSection = "";
+
+function resetScroll() {
+  var previous = page.style.scrollBehavior;
+  page.style.scrollBehavior = "auto";
+  page.scrollTop = 0;
+  page.style.scrollBehavior = previous;
+}
+
 async function route() {
   var here = currentRoute();
+  var sameSection = lastSection === here.id;
+  lastSection = here.id;
   document.documentElement.dataset.section = here.id;
   setActive(here.id);
   var section =
@@ -83,7 +94,7 @@ async function route() {
   }
   document.title = (section || TITLES[here.id] || "Parlo") + " · Parlo";
   closePopovers();
-  page.scrollTop = 0;
+  resetScroll();
   var draw = PAGES[here.id];
   if (here.id === "settings" && here.parts[1] && SETTINGS_PAGES[here.parts[1]]) {
     draw = SETTINGS_PAGES[here.parts[1]];
@@ -96,7 +107,8 @@ async function route() {
     try {
       await draw(here);
       wrapSettingsBody();
-      page.scrollTop = 0;
+      resetScroll();
+      if (sameSection) page.classList.remove("page-enter");
     } catch (error) {
       pageError(error);
     }
@@ -108,7 +120,7 @@ async function route() {
 }
 
 function wrapSettingsBody() {
-  var tabs = page.querySelector(":scope > :is(#settings-tabs, #voice-tabs)");
+  var tabs = page.querySelector(":scope > #settings-tabs");
   if (!tabs || page.querySelector(":scope > .settings-body")) return;
   var body = document.createElement("div");
   body.className = "settings-body";
