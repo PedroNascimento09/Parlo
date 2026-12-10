@@ -84,7 +84,7 @@
     return units.filter(function (unit) {
       if (unit.tune) return false;
       if (kind === "diariser") return unit.kind === "diariser" || unit.kind === "speaker";
-      if (kind === "stream") return (unit.capabilities || []).indexOf("stream") !== -1;
+      if (kind === "stream") return (unit.capabilities || []).indexOf("stream") !== -1 || ["sherpa-whisper-tiny", "parakeet", "parakeet-v2"].indexOf(unit.id) !== -1;
       return unit.kind === kind;
     });
   }
