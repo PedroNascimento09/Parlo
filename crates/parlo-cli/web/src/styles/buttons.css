@@ -3,7 +3,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  block-size: 32px;
+  block-size: 36px;
   padding: 0 var(--s-3);
   border: 1px solid var(--line-2);
   border-radius: var(--r-md);
@@ -17,8 +17,8 @@
 }
 
 .btn svg {
-  inline-size: 16px;
-  block-size: 16px;
+  inline-size: 18px;
+  block-size: 18px;
 }
 
 .btn:hover {
@@ -63,13 +63,13 @@
 }
 
 .btn-sm {
-  block-size: 28px;
+  block-size: 32px;
   padding: 0 10px;
   font-size: var(--t-caption);
 }
 
 .btn-lg {
-  block-size: 36px;
+  block-size: 40px;
   padding: 0 var(--s-4);
 }
 

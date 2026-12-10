@@ -150,6 +150,7 @@
 
   function choiceCard(seed, title, body, need, state, act, label, min, best) {
     var tint = seed === "cloning" ? "var(--accent)" : "var(--listen)";
+    var soft = seed === "cloning" ? "var(--speak-soft)" : "var(--listen-soft)";
     var badge = seed === "cloning" ? "From audio" : "From words";
     var buttonIcon = seed === "cloning" ? "mic" : "sliders";
     var cardIcon = seed === "cloning" ? "mic" : "sliders";
@@ -158,27 +159,27 @@
         ? ["Record or upload WAV files", "10 s minimum, 90 s best", "Stays on this computer"]
         : ["Describe the voice in words", "Hear it read a line", "Save the briefs you like"];
     return (
-      '<div class="panel voice-create-card" style="display:flex;flex-direction:column;gap:0;padding:0;min-block-size:360px;overflow:hidden">' +
-      '<div style="padding:var(--s-5) var(--s-6);display:flex;flex-direction:column;gap:var(--s-3);border-bottom:1px solid var(--line)">' +
+      '<div class="panel voice-create-card" style="display:flex;flex-direction:column;gap:0;padding:0;min-block-size:420px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in oklab,' + tint + ' 6%,var(--surface)),var(--surface));box-shadow:var(--shadow-pop)">' +
+      '<div style="padding:var(--s-6) var(--s-6);display:flex;flex-direction:column;gap:var(--s-4);border-bottom:1px solid var(--line);background:linear-gradient(135deg,' + soft + ',transparent)">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)">' +
-      '<div style="display:flex;align-items:center;gap:var(--s-3)">' +
-      '<span style="display:grid;place-items:center;inline-size:40px;block-size:40px;border-radius:var(--r-md);background:' + tint + ';color:var(--on-accent)">' +
-      icon(cardIcon, 18) +
+      '<div style="display:flex;align-items:center;gap:var(--s-4)">' +
+      '<span style="display:grid;place-items:center;inline-size:52px;block-size:52px;border-radius:var(--r-lg);background:' + tint + ';color:var(--on-accent);box-shadow:0 12px 24px -12px ' + tint + '">' +
+      icon(cardIcon, 22) +
       '</span>' +
-      '<span class="panel-title" style="font-size:var(--t-h3);font-weight:600">' + esc(title) + '</span>' +
+      '<div style="display:grid;gap:2px"><span class="panel-title" style="font-size:var(--t-h2);font-weight:600;line-height:1.1">' + esc(title) + '</span>' +
+      '<span class="field-hint" style="margin:0;font-size:var(--t-body-2)">' + esc(body) + '</span></div>' +
       '</div>' +
-      '<span class="chip-tag" style="background:var(--surface-2);color:' + tint + '">' + esc(badge) + '</span>' +
+      '<span class="chip-tag" style="background:var(--surface);color:' + tint + ';border:1px solid var(--line)">' + esc(badge) + '</span>' +
       '</div>' +
-      '<p class="field-hint" style="margin:0;font-size:var(--t-body);color:var(--ink-2)">' + esc(body) + '</p>' +
       '</div>' +
       '<div style="padding:var(--s-5) var(--s-6);display:flex;flex-direction:column;gap:var(--s-4);flex:1">' +
       '<ul style="margin:0;padding:0;list-style:none;display:grid;gap:var(--s-2)">' +
       features
         .map(function (feature) {
           return (
-            '<li style="display:flex;align-items:center;gap:8px;font-size:var(--t-body-2);color:var(--ink-2)">' +
-            icon("check", 14) +
-            '<span style="color:' + tint + '">' + esc(feature) + '</span>' +
+            '<li style="display:flex;align-items:center;gap:10px;font-size:var(--t-body-2);color:var(--ink-2)">' +
+            '<span style="display:grid;place-items:center;inline-size:18px;block-size:18px;border-radius:50%;background:' + soft + ';color:' + tint + '">' + icon("check", 11) + '</span>' +
+            '<span>' + esc(feature) + '</span>' +
             '</li>'
           );
         })
@@ -196,7 +197,7 @@
       '<p class="field-hint" style="display:flex;align-items:center;gap:6px;margin:0">' + icon("waves", 14) + esc(state) + '</p>' +
       '</div>' +
       '<div style="margin-top:auto;padding-top:var(--s-2)">' +
-      '<button class="btn btn-primary" data-act="' + act + '" style="inline-size:100%;block-size:40px">' +
+      '<button class="btn btn-primary" data-act="' + act + '" style="inline-size:100%;block-size:44px;box-shadow:0 14px 28px -16px ' + tint + '">' +
       icon(buttonIcon, 16) + esc(label) +
       '</button>' +
       '</div>' +
@@ -208,17 +209,22 @@
 
   function choiceHtml(usable) {
     return (
-      '<div class="voice-create-hero" style="margin-bottom:var(--s-5)">' +
-      '<div style="display:grid;gap:var(--s-3)">' +
+      '<div class="voice-create-hero" style="position:relative;overflow:hidden;margin-bottom:var(--s-6);padding:var(--s-7) var(--s-8);background:radial-gradient(circle at 12% 18%,color-mix(in oklab,var(--accent) 18%,transparent),transparent 42%),radial-gradient(circle at 88% 82%,color-mix(in oklab,var(--listen) 16%,transparent),transparent 46%),var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-pop)">' +
+      '<div style="position:relative;z-index:1;display:grid;gap:var(--s-4);max-inline-size:760px">' +
       '<span class="home-eyebrow" style="margin:0">Voice Creation</span>' +
-      '<h2 class="home-display" style="font-size:clamp(1.3rem,1rem+1vw,1.7rem);margin:0">Make a voice that sounds like you, or like the one in your head.</h2>' +
-      '<p class="home-lead" style="margin:0;max-inline-size:62ch">Clone from a quiet recording, or describe a voice and hear it read a line. Everything stays on this computer.</p>' +
+      '<h2 class="home-display" style="font-size:clamp(2rem,1.4rem+2vw,3rem);margin:0;line-height:1.05;letter-spacing:-0.03em">Make a voice that sounds like you, or like the one in your head.</h2>' +
+      '<p class="home-lead" style="margin:0;max-inline-size:62ch;font-size:var(--t-body)">Clone from a quiet recording, or describe a voice and hear it read a line. Everything stays on this computer.</p>' +
       '</div>' +
-      '<div style="display:flex;gap:var(--s-3);align-items:center;margin-top:var(--s-3)">' +
-      voiceOrb("cloning", 48, "Cloning") +
-      voiceOrb("design", 48, "Design") +
+      '<div style="position:relative;z-index:1;display:flex;gap:var(--s-4);align-items:center;margin-top:var(--s-5)">' +
+      voiceOrb("cloning", 64, "Cloning") +
+      voiceOrb("design", 64, "Design") +
+      '<div style="display:grid;gap:2px;margin-inline-start:var(--s-2)">' +
+      '<span class="field-hint" style="margin:0;font-size:var(--t-body-2)">Two ways to start.</span>' +
+      '<span class="field-hint" style="margin:0;font-size:var(--t-body-2)">Pick one below.</span>' +
       '</div></div>' +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--s-4)">' +
+      '<svg aria-hidden="true" viewBox="0 0 600 120" style="position:absolute;inset-inline-end:-40px;inset-block-end:-20px;width:46%;opacity:.18;pointer-events:none"><path d="M0 60 C60 20,120 100,180 60 S300 20,360 60 S480 100,540 60 S600 20,660 60" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M0 72 C60 32,120 112,180 72 S300 32,360 72 S480 112,540 72 S600 32,660 72" fill="none" stroke="var(--listen)" stroke-width="1.4"/></svg>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--s-5)">' +
       choiceCard(
         "cloning",
         "Cloning",

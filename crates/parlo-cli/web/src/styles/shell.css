@@ -28,9 +28,9 @@
 .group-label:hover {color: var(--ink-2);}
 .group[data-collapsed="true"] .item:not([aria-current="page"]) {display: none;}
 .group-separator {block-size: 1px; margin: var(--s-2) 6px; background: var(--line);}
-.item {position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 10px; block-size: 32px; padding: 0 8px; border-radius: 7px; color: var(--ink-2); font-size: var(--t-body-2); text-align: start; transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
+.item {position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 12px; block-size: 36px; padding: 0 10px; border-radius: 7px; color: var(--ink-2); font-size: var(--t-body-2); text-align: start; transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
 .nav-ico {display: grid; place-items: center; inline-size: 20px; block-size: 20px; background: none; color: var(--ink-3);}
-.item svg {inline-size: 16px; block-size: 16px; color: inherit; transition: color var(--dur-fast) var(--ease-soft);}
+.item svg {inline-size: 18px; block-size: 18px; color: inherit; transition: color var(--dur-fast) var(--ease-soft);}
 .item:hover {background: var(--surface-2); color: var(--ink);}
 .item:hover .nav-ico {color: var(--ink);}
 .item[aria-current="page"] {background: color-mix(in oklab, var(--accent) 12%, var(--rail)); color: var(--ink); font-weight: 600; box-shadow: none;}
@@ -46,7 +46,7 @@
 .voice-meta {display: block; font-size: var(--t-caption); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .voice-block .icon-button {inline-size: 22px; block-size: 22px; opacity: 0; transition: opacity var(--dur-fast) var(--ease-soft);}
 .voice-block:hover .icon-button, .voice-block:focus-within .icon-button {opacity: 1;}
-.icon-button {display: grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: var(--r-sm); color: var(--ink-2); transition: background-color var(--dur-fast) var(--ease-soft);}
+.icon-button {display: grid; place-items: center; inline-size: 34px; block-size: 34px; border-radius: var(--r-sm); color: var(--ink-2); transition: background-color var(--dur-fast) var(--ease-soft);}
 .icon-button:hover {background: var(--surface-2); color: var(--ink);}
 .icon-button svg {inline-size: 15px; block-size: 15px;}
 .machine {display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-block-size: 26px; padding: 0 var(--s-2); border-radius: var(--r-sm); font-size: var(--t-caption); color: var(--ink-3); text-align: start;}

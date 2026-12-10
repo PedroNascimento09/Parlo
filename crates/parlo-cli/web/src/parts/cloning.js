@@ -164,7 +164,7 @@
       }).join("") +
       "</div>" +
       cloneSummaryHtml(draft, state.cloneSamples || [], state.cloneQuality) +
-      '<div class="panel" style="gap:var(--s-3);margin-top:var(--s-3)">' + stepView + "</div>" +
+      '<div class="panel" style="gap:var(--s-3);margin-top:var(--s-3);background:linear-gradient(180deg,var(--surface),color-mix(in oklab,var(--accent) 4%,var(--surface)));box-shadow:var(--shadow-pop);border:1px solid var(--line)">' + stepView + "</div>" +
       '<section class="section"><div class="section-head"><h2>Profiles</h2></div>' +
       (profiles.length
         ? '<div class="rows">' +

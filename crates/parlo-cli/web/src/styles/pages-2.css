@@ -1,21 +1,21 @@
-.meeting-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3);}
+.meeting-grid {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4);}
 .meeting-card {display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; transition: border-color var(--dur-fast) var(--ease-soft);}
 .meeting-card:hover {border-color: var(--line-2);}
-.meeting-card-main {display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; align-items: center; gap: var(--s-3); padding: var(--s-4);}
-.meeting-card-icon {display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 9px; color: var(--ink-2); background: var(--surface-2);}
+.meeting-card-main {display: grid; grid-template-columns: 40px minmax(0, 1fr) 18px; align-items: center; gap: var(--s-4); padding: var(--s-5);}
+.meeting-card-icon {display: grid; place-items: center; inline-size: 40px; block-size: 40px; border-radius: 10px; color: var(--ink-2); background: var(--surface-2);}
 .meeting-card-copy {display: flex; flex-direction: column; gap: 2px; min-inline-size: 0;}
-.meeting-card-copy strong {font-size: var(--t-body-2); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.meeting-card-copy strong {font-size: var(--t-body); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .meeting-card-copy span {font-size: var(--t-caption); color: var(--ink-3);}
 .meeting-card-arrow {color: var(--ink-3);}
 .meeting-card-actions {display: flex; gap: 6px; padding: 0 var(--s-4) var(--s-4); opacity: 0.7;}
 .meeting-card:hover .meeting-card-actions {opacity: 1;}
-.meeting-detail-grid {display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(290px, 0.6fr); gap: var(--s-4); align-items: start;}
+.meeting-detail-grid {display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.6fr); gap: var(--s-5); align-items: start;}
 .meeting-chat-panel {overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
 .meeting-chat-head {display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-block-end: 1px solid var(--line);}
 .meeting-chat-head div {display: flex; flex-direction: column; gap: 2px;}
 .meeting-chat-head strong {font-size: var(--t-body-2); font-weight: 600;}
 .meeting-chat-head span {font-size: var(--t-caption); color: var(--ink-3);}
-.meeting-chat {display: flex; flex-direction: column; gap: var(--s-3); max-block-size: 62vh; overflow-y: auto; padding: var(--s-4); background: var(--surface);}
+.meeting-chat {display: flex; flex-direction: column; gap: var(--s-4); max-block-size: 62vh; overflow-y: auto; padding: var(--s-5); background: var(--surface);}
 .chat-row {display: flex; align-items: flex-end; gap: var(--s-2); max-inline-size: 100%;}
 .chat-row[data-side="right"] {flex-direction: row-reverse;}
 .chat-avatar {display: grid; place-items: center; flex: none; inline-size: 26px; block-size: 26px; border-radius: 50%; color: var(--surface); font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em; background: var(--slate);}
@@ -45,12 +45,12 @@
 .meeting-intro-mark {display: grid; place-items: center; flex: none; inline-size: 32px; block-size: 32px; border-radius: 8px; color: var(--ink-2); background: var(--surface-2);}
 .meeting-intro strong {font-size: var(--t-body-2);}
 .meeting-intro p {margin-top: 2px; color: var(--ink-2); font-size: var(--t-body-2);}
-.meeting-stats {display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: var(--s-2); margin-bottom: var(--s-5);}
-.meeting-stat {display: grid; gap: 2px; padding: 10px var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
+.meeting-stats {display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s-3); margin-bottom: var(--s-5);}
+.meeting-stat {display: grid; gap: 4px; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
 .meeting-stat strong {font-family: var(--font-display); font-size: var(--t-h2); font-weight: 600; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .meeting-stat span {font-size: var(--t-caption); color: var(--ink-3);}
-.meeting-after {display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--s-3);}
-.meeting-point {display: flex; flex-direction: column; gap: 5px; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
+.meeting-after {display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-4);}
+.meeting-point {display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
 .meeting-point strong {font-size: var(--t-body-2); font-weight: 600;}
 .meeting-point span {color: var(--ink-2); font-size: var(--t-small); line-height: 1.55;}
 .dub-hero, .book-hero {display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--s-3); align-items: start; margin-bottom: var(--s-5);}
@@ -105,7 +105,7 @@
 .heat-source-icon {display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 7px; color: var(--ink-2); background: var(--surface-2);}
 .heat-source strong {font-variant-numeric: tabular-nums; font-weight: 600;}
 .meeting-intro .chip-tag {margin-inline-start: auto; white-space: nowrap;}
-.meeting-ask-row {display: flex; gap: var(--s-2); margin-top: var(--s-2);}
+.meeting-ask-row {display: flex; gap: var(--s-3); margin-top: var(--s-3);}
 .meeting-ask-row .input {flex: 1 1 auto; min-inline-size: 0;}
 .meeting-answer {margin-top: var(--s-2); font-size: var(--t-body-2); line-height: 1.55; color: var(--ink-2);}
 .meeting-answer p {margin: 0;}

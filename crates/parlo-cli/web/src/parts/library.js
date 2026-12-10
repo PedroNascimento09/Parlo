@@ -73,7 +73,7 @@
         filterChip("dictated", "Dictated") +
         filterChip("translated", "Translated") +
         filterChip("favourites", "Favourites") +
-        '</div><div class="row-gap"><label class="field" style="min-inline-size:150px"><span class="field-label">Project</span>' +
+        '</div><div class="row-gap"><label class="field" style="min-inline-size:200px"><span class="field-label">Project</span>' +
         '<select class="select" id="library-project"><option value="">All projects</option>' +
         (projects.indexOf(state.libraryProject) === -1 && state.libraryProject
           ? '<option value="' + esc(state.libraryProject) + '" selected>' + esc(state.libraryProject) + "</option>"

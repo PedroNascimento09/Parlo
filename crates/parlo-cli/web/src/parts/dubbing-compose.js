@@ -49,20 +49,20 @@
     var langs = dubLanguages();
     var level = dubSimilarity();
     return (
-      '<section class="panel" style="gap:14px;padding:16px">' +
-      '<div style="display:flex;gap:10px;align-items:center">' +
+      '<section class="panel" style="gap:20px;padding:24px;background:linear-gradient(180deg,var(--surface),color-mix(in oklab,var(--listen) 6%,var(--surface)))">' +
+      '<div style="display:flex;gap:12px;align-items:center;min-block-size:52px">' +
       '<span class="model-ico" style="flex:none">' + icon("globe", 17) + "</span>" +
-      '<input class="input" id="dub-link" style="flex:1;min-inline-size:0" placeholder="Paste a link to a video or an audio file" aria-label="Link to dub" />' +
-      '<button class="btn btn-sm" data-act="dub-files" style="flex:none">Select files</button>' +
+      '<input class="input" id="dub-link" style="flex:1;min-inline-size:0;block-size:48px;font-size:var(--t-body)" placeholder="Paste a link to a video or an audio file" aria-label="Link to dub" />' +
+      '<button class="btn btn-sm" data-act="dub-files" style="flex:none;block-size:48px;padding:0 16px">Select files</button>' +
       "</div>" +
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+      '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
       '<span class="chip-tag" style="flex:none">v2</span>' +
       '<button class="chip" data-act="dub-langs" aria-label="Choose languages">' + icon("globe", 13) + " Choose languages</button>" +
       '<button class="chip" data-act="dub-sim" aria-label="Speaker similarity">' + icon("sliders", 13) + " Speaker similarity · " + level + "/10</button>" +
       '<button class="btn btn-primary btn-sm" data-act="dub-send" style="margin-inline-start:auto;flex:none;inline-size:34px;block-size:34px;padding:0;justify-content:center" aria-label="Dub this file">' +
       icon("arrow", 16) + "</button>" +
       "</div>" +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
       langs
         .map(function (code) {
           return (
