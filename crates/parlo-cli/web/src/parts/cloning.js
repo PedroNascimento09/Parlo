@@ -149,7 +149,12 @@
         : !usable.length && engines.length
         ? '<div class="row-gap"><button class="btn btn-sm" data-act="clone-setup" data-engine="' + esc(engines[0].id) + '" data-name="' + esc(engines[0].name) + '" data-lic="' + esc(engines[0].licence || "CPML") + '">Set up the cloning engine</button></div>'
         : "") +
-      '<div class="row-gap" style="gap:var(--s-2);margin-top:var(--s-4)">' +
+      '<div style="display:flex;gap:4px;margin-top:var(--s-4);margin-bottom:var(--s-3)">' +
+      CLONE_STEPS.map(function (step, index) {
+        return '<div style="flex:1;height:4px;border-radius:var(--r-full);background:' + (index + 1 <= draft.step ? 'var(--accent)' : 'var(--line-2)') + '"></div>';
+      }).join("") +
+      "</div>" +
+      '<div class="row-gap" style="gap:var(--s-2)">' +
       CLONE_STEPS.map(function (step, index) {
         return (
           '<button class="chip" data-act="clone-to" data-step="' + (index + 1) + '" aria-pressed="' + String(draft.step === index + 1) + '">' +

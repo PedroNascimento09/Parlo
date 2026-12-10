@@ -149,26 +149,54 @@
   }
 
   function choiceCard(seed, title, body, need, state, act, label, min, best) {
+    var tint = seed === "cloning" ? "var(--accent)" : "var(--listen)";
+    var soft = seed === "cloning" ? "var(--speak-soft)" : "var(--listen-soft)";
+    var badge = seed === "cloning" ? "From audio" : "From words";
+    var buttonIcon = seed === "cloning" ? "mic" : "sliders";
     return (
-      '<div class="panel" style="display:flex;flex-direction:column;gap:var(--s-3);padding:var(--s-5);min-block-size:360px">' +
-      '<span class="panel-title" style="font-size:var(--t-lg)">' + esc(title) + "</span>" +
-      '<p class="field-hint">' + esc(body) + "</p>" +
-      '<div style="position:relative;display:grid;place-items:center;padding:var(--s-4) 0">' +
-      '<div aria-hidden="true" style="position:absolute;inline-size:170px;block-size:170px;border:1px dashed var(--line);border-radius:50%;border-block-end-color:transparent;border-inline-start-color:transparent;transform:rotate(45deg)"></div>' +
-      voiceOrb(seed, 104, title) +
+      '<div class="panel voice-create-card" style="display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-6);min-block-size:460px;border-top:3px solid ' +
+      tint +
+      '">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)">' +
+      '<span class="panel-title" style="font-size:var(--t-h3)">' + esc(title) + "</span>" +
+      '<span class="chip-tag" style="background:' + soft + ';color:' + tint + '">' + esc(badge) + "</span>" +
+      "</div>" +
+      '<p class="field-hint" style="font-size:var(--t-body)">' + esc(body) + "</p>" +
+      '<div style="position:relative;display:grid;place-items:center;padding:var(--s-5) 0">' +
+      '<div aria-hidden="true" class="voice-create-glow" style="inline-size:240px;block-size:240px;background:radial-gradient(circle,' + tint + ',transparent 70%)"></div>' +
+      voiceOrb(seed, 132, title) +
       "</div>" +
       (min
-        ? '<div class="row-gap" style="justify-content:space-between;color:var(--ink-3);font-size:var(--t-caption)"><span>Min<br /><strong>' + esc(min) + "</strong></span><span style=\"text-align:end\">Best<br /><strong>" + esc(best) + "</strong></span></div>"
+        ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)">' +
+          '<div class="voice-create-stat"><small>Minimum</small><strong>' + esc(min) + "</strong></div>" +
+          '<div class="voice-create-stat"><small>Best</small><strong>' + esc(best) + "</strong></div></div>"
         : "") +
-      '<p class="field-hint">' + esc(need) + "</p>" +
-      '<p class="field-hint">' + esc(state) + "</p>" +
-      '<div style="margin-top:auto"><button class="btn btn-primary" data-act="' + act + '" style="inline-size:100%">' + esc(label) + "</button></div></div>"
+      '<div style="display:grid;gap:4px">' +
+      '<p class="field-hint" style="display:flex;align-items:center;gap:6px">' + icon("lock", 14) + esc(need) + "</p>" +
+      '<p class="field-hint" style="display:flex;align-items:center;gap:6px">' + icon("waves", 14) + esc(state) + "</p></div>" +
+      '<div style="margin-top:auto"><button class="btn btn-primary" data-act="' +
+      act +
+      '" style="inline-size:100%;block-size:44px">' +
+      icon(buttonIcon, 16) +
+      esc(label) +
+      "</button></div></div>"
     );
   }
 
   function choiceHtml(usable) {
     return (
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--s-4)">' +
+      '<div class="voice-create-hero" style="margin-bottom:var(--s-5)">' +
+      '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s-5);align-items:center">' +
+      '<div style="display:grid;gap:var(--s-3)">' +
+      '<span class="home-eyebrow" style="margin:0">Voice Creation</span>' +
+      '<h2 class="home-display" style="font-size:clamp(1.6rem,1.3rem+1vw,2.2rem);margin:0">Make a voice that sounds like you, or like the one in your head.</h2>' +
+      '<p class="home-lead" style="margin:0;max-inline-size:62ch">Clone from a quiet recording, or describe a voice and hear it read a line. Everything stays on this computer.</p>' +
+      "</div>" +
+      '<div style="display:flex;gap:var(--s-3);align-items:center">' +
+      voiceOrb("cloning", 56, "Cloning") +
+      voiceOrb("design", 56, "Design") +
+      "</div></div></div>" +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--s-4)">' +
       choiceCard(
         "cloning",
         "Cloning",
