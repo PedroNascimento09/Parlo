@@ -420,6 +420,22 @@ All must be checked for license, quality, and speed in v0.2. This is an evaluati
 | Voice detection | Silero VAD, TEN VAD | Light, CPU friendly |
 | Speech recognition | Parakeet v3, chosen; whisper.cpp and sherpa-onnx streaming as alternatives | LocalAgreement streaming for stable text |
 | Translation | Opus-MT via CTranslate2, MADLAD-400, small quantised LLMs | Avoid non-commercial weights by default |
+
+## Online translators
+
+DeepL and MyMemory are implemented in
+[../engines/cascade/parlo_cascade/remote_mt.py](../engines/cascade/parlo_cascade/remote_mt.py)
+and are never used unless the run asks for one:
+
+```bash
+PARLO_CASCADE_MT=deepl PARLO_MT_KEY=your-deepl-key parlo translate --from pt --to en in.wav out.wav
+PARLO_CASCADE_MT=mymemory parlo translate --from pt --to en in.wav out.wav
+```
+
+The text leaves the computer when one of them is on. A refusal is a sentence:
+a key the provider rejected, a rate limit, a plan with no characters left, or
+a host that cannot be reached. The app does not list these two rows yet; the
+[note](plan/notes/translation.md) records what is left.
 | Speech synthesis | Kokoro, Piper, Chatterbox, OpenVoice, Pocket TTS | Cloning on CPU is the hard part |
 | Voice conversion | OpenVoice, kNN-VC | Fast TTS, then match the timbre |
 

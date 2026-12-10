@@ -218,6 +218,11 @@ def is_onnx_folder(folder):
 def from_environment(source=None, target=None):
     wanted = (os.environ.get("PARLO_CASCADE_MT") or "").strip()
     if wanted and source and target:
+        from . import remote_mt
+
+        remote = remote_mt.from_environment(wanted, source, target)
+        if remote is not None:
+            return remote
         from . import transformers_mt
 
         translator = transformers_mt.from_environment(wanted, source, target)
