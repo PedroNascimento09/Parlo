@@ -22,6 +22,9 @@ const TICK: Duration = Duration::from_secs(2);
 /// A hidden window with no input for this long is probably coming back, so
 /// the speech voice loads while the user is still looking away.
 const PREWARM_AFTER: Duration = Duration::from_secs(15);
+/// A hidden window with no input for this long is probably coming back
+/// soon, so the recogniser also loads in the background.
+const PREWARM_MODELS_AFTER: Duration = Duration::from_secs(60);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
@@ -167,6 +170,20 @@ fn should_prewarm(stage: Stage, idle: u64, working: bool, engines_empty: bool) -
     stage == Stage::Hidden && !working && engines_empty && idle >= PREWARM_AFTER.as_secs()
 }
 
+fn should_prewarm_models(
+    stage: Stage,
+    idle: u64,
+    working: bool,
+    speech_resident: bool,
+    units_empty: bool,
+) -> bool {
+    stage == Stage::Hidden
+        && !working
+        && speech_resident
+        && units_empty
+        && idle >= PREWARM_MODELS_AFTER.as_secs()
+}
+
 /// Nothing is freed while a job runs: the idle clock already protects a unit
 /// that was just used.
 pub fn sweep(session: &Session) -> (Vec<String>, Vec<String>) {
@@ -233,6 +250,19 @@ pub fn spawn(session: Arc<Session>) {
         ) {
             let speech = Arc::clone(&session);
             std::thread::spawn(move || speech.warm_speech());
+        } else if should_prewarm_models(
+            settle(),
+            idle_seconds(),
+            session.is_working(),
+            !crate::synth::resident_report().is_empty(),
+            session
+                .lifecycle_snapshot()
+                .units
+                .iter()
+                .all(|unit| !unit.loaded),
+        ) {
+            let models = Arc::clone(&session);
+            std::thread::spawn(move || models.warm());
         }
         sweep(&session);
     });
@@ -374,6 +404,34 @@ mod tests {
         assert!(!should_prewarm(Stage::Hidden, 15, false, false));
         assert!(!should_prewarm(Stage::Paused, 300, false, true));
         assert!(!should_prewarm(Stage::Active, 300, false, true));
+    }
+
+    #[test]
+    fn model_prewarm_only_while_hidden_and_speech_ready() {
+        assert!(should_prewarm_models(Stage::Hidden, 60, false, true, true));
+        assert!(!should_prewarm_models(Stage::Hidden, 59, false, true, true));
+        assert!(!should_prewarm_models(Stage::Hidden, 60, true, true, true));
+        assert!(!should_prewarm_models(
+            Stage::Hidden,
+            60,
+            false,
+            false,
+            true
+        ));
+        assert!(!should_prewarm_models(
+            Stage::Hidden,
+            60,
+            false,
+            true,
+            false
+        ));
+        assert!(!should_prewarm_models(
+            Stage::Paused,
+            600,
+            false,
+            true,
+            true
+        ));
     }
 
     #[test]
