@@ -58,6 +58,10 @@
 .rail-toggle {display: grid; place-items: center; flex: none; inline-size: 26px; block-size: 26px; border-radius: var(--r-sm); color: var(--ink-3); transition: color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft);}
 .rail-toggle:hover {color: var(--ink); background: var(--surface-2);}
 .rail-toggle svg {inline-size: 14px; block-size: 14px; transform: rotate(-90deg);}
+.app[data-rail="full"] .rail {padding-top: 4px;}
+.app[data-rail="full"] .brand {justify-content: flex-start; padding: 0 2px 8px;}
+.app[data-rail="full"] .brand-main {flex: none; justify-content: flex-start;}
+.app[data-rail="full"] .brand-mark {display: none;}
 .app[data-rail="full"] .rail-toggle svg {transform: rotate(90deg);}
 .app[data-rail="line"] {grid-template-columns: var(--rail-line) minmax(0, 1fr);}
 .app[data-rail="line"] .rail {padding-inline: var(--s-2);}
