@@ -153,18 +153,6 @@
       "</div>"
     );
   }
-  function mineralPoints(hash, sides) {
-    var points = [];
-    for (var i = 0; i < sides; i += 1) {
-      var angle = (i / sides) * Math.PI * 2;
-      var radius = 16 + ((hash >>> (i * 3 + 1)) % 9);
-      var x = 24 + Math.cos(angle) * radius;
-      var y = 24 + Math.sin(angle) * radius;
-      points.push(x.toFixed(1) + "," + y.toFixed(1));
-    }
-    return points.join(" ");
-  }
-
   function mineralFamily(voice, hash) {
     var pitch = String((voice && voice.pitch) || "").toLowerCase();
     if (pitch.indexOf("high") !== -1) return "quartz";
@@ -183,89 +171,44 @@
     var deep = palette[2];
     var px = size || 44;
     var family = mineralFamily(voice, hash);
-    var sides = 5 + (hash % 5);
-    var points = mineralPoints(hash, sides);
-    var shell =
-      'display:inline-block;flex:none;inline-size:' +
+    var glow = 'drop-shadow(0 0 6px ' + light + ') drop-shadow(0 0 12px ' + base + ')';
+    var svg = '';
+    if (family === "quartz") {
+      svg =
+        '<defs><linearGradient id="q-' + hash + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + light + '"/><stop offset="100%" stop-color="' + deep + '"/></linearGradient></defs>' +
+        '<polygon points="24,4 30,18 28,44 20,44 18,18" fill="url(#q-' + hash + ')" stroke="' + light + '" stroke-width="1.4"/>' +
+        '<polygon points="24,4 30,18 24,22 18,18" fill="rgba(255,255,255,.35)"/>';
+    } else if (family === "mercury") {
+      svg =
+        '<defs><radialGradient id="m-' + hash + '"><stop offset="0%" stop-color="' + light + '"/><stop offset="100%" stop-color="' + deep + '"/></radialGradient></defs>' +
+        '<path d="M24,6 C34,8 40,20 36,32 C32,42 16,44 12,32 C8,20 14,8 24,6 Z" fill="url(#m-' + hash + ')" stroke="' + light + '" stroke-width="1.2"/>' +
+        '<ellipse cx="18" cy="16" rx="4" ry="2.5" fill="rgba(255,255,255,.45)"/>';
+    } else if (family === "amber") {
+      svg =
+        '<defs><linearGradient id="a-' + hash + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + light + '"/><stop offset="100%" stop-color="' + deep + '"/></linearGradient></defs>' +
+        '<polygon points="10,8 38,12 34,40 14,36" fill="url(#a-' + hash + ')" stroke="' + light + '" stroke-width="1.4"/>' +
+        '<circle cx="22" cy="22" r="3" fill="' + light + '" opacity=".8"/>' +
+        '<circle cx="28" cy="28" r="2" fill="' + light + '" opacity=".6"/>';
+    } else if (family === "obsidian") {
+      svg =
+        '<polygon points="14,6 36,10 32,42 12,38" fill="' + deep + '" stroke="' + base + '" stroke-width="1.2"/>' +
+        '<path d="M16,10 L30,38" stroke="' + light + '" stroke-width="1.6" opacity=".9"/>' +
+        '<path d="M20,8 L26,40" stroke="' + light + '" stroke-width="1" opacity=".6"/>';
+    } else {
+      svg =
+        '<defs><radialGradient id="o-' + hash + '"><stop offset="0%" stop-color="' + light + '"/><stop offset="50%" stop-color="' + base + '"/><stop offset="100%" stop-color="' + deep + '"/></radialGradient></defs>' +
+        '<circle cx="24" cy="24" r="18" fill="none" stroke="url(#o-' + hash + ')" stroke-width="3"/>' +
+        '<circle cx="24" cy="24" r="8" fill="' + light + '" opacity=".85"/>';
+    }
+    return (
+      '<span style="display:inline-block;flex:none;inline-size:' +
       px +
       'px;block-size:' +
       px +
-      'px;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in oklab,' +
-      light +
-      " 28%,var(--surface)),var(--surface-2));box-shadow:inset 0 0 0 1px color-mix(in oklab," +
-      base +
-      " 24%,transparent),0 8px 18px -12px color-mix(in oklab," +
-      deep +
-      " 50%,transparent)";
-    var inner = "";
-    if (family === "quartz") {
-      inner =
-        '<polygon points="' +
-        points +
-        '" fill="color-mix(in oklab,' +
-        light +
-        ' 34%,transparent)" stroke="' +
-        base +
-        '" stroke-width="1.2"/>';
-    } else if (family === "mercury") {
-      inner =
-        '<circle cx="24" cy="24" r="16" fill="url(#mg-' +
-        hash +
-        ')"/>' +
-        '<defs><radialGradient id="mg-' +
-        hash +
-        '"><stop offset="0%" stop-color="' +
-        light +
-        '"/><stop offset="100%" stop-color="' +
-        deep +
-        '"/></radialGradient></defs>';
-    } else if (family === "amber") {
-      inner =
-        '<polygon points="' +
-        points +
-        '" fill="color-mix(in oklab,' +
-        base +
-        " 26%,transparent)" + ' stroke="' +
-        light +
-        '" stroke-width="1"/>' +
-        '<circle cx="20" cy="20" r="2.2" fill="' +
-        light +
-        '" opacity=".7"/>' +
-        '<circle cx="29" cy="26" r="1.6" fill="' +
-        light +
-        '" opacity=".6"/>';
-    } else if (family === "obsidian") {
-      inner =
-        '<polygon points="' +
-        points +
-        '" fill="color-mix(in oklab,' +
-        deep +
-        " 70%,var(--surface))" + ' stroke="' +
-        base +
-        '" stroke-width="1"/>' +
-        '<path d="M12 14 L30 32" stroke="' +
-        light +
-        '" stroke-width="1" opacity=".6"/>';
-    } else {
-      inner =
-        '<circle cx="24" cy="24" r="17" fill="url(#op-' +
-        hash +
-        ')"/>' +
-        '<defs><radialGradient id="op-' +
-        hash +
-        '"><stop offset="0%" stop-color="' +
-        light +
-        '"/><stop offset="50%" stop-color="' +
-        base +
-        '"/><stop offset="100%" stop-color="' +
-        deep +
-        '"/></radialGradient></defs>';
-    }
-    return (
-      '<span class="mineral-fragment" style="' +
-      shell +
-      '"><svg viewBox="0 0 48 48" width="72%" height="72%" aria-hidden="true" style="animation:mineral-spin 14s linear infinite">' +
-      inner +
+      'px;filter:' +
+      glow +
+      '"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true" style="animation:mineral-spin 12s linear infinite;transform-origin:center">' +
+      svg +
       "</svg></span>"
     );
   }
