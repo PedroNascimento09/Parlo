@@ -47,7 +47,7 @@
     document.addEventListener("visibilitychange", powerCheck);
     window.addEventListener("focus", powerTouch);
     window.addEventListener("blur", powerCheck);
-    ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (name) {
+    ["pointerdown", "keydown", "wheel", "touchstart", "mouseover", "focusin"].forEach(function (name) {
       document.addEventListener(name, powerTouch, { passive: true });
     });
     setInterval(powerCheck, POWER_CHECK_MS);
