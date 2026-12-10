@@ -9,8 +9,9 @@
         --bg: #121213;
         --ink: #e8ebe2;
         --ink-2: #9ba294;
-        --accent: #b9d2b2;
-        --line: rgb(255 255 255 / 0.1);
+        --accent: #e8a87c;
+        --accent-2: #f2c6a0;
+        --line: rgb(255 255 255 / 0.08);
       }
       html,
       body {
@@ -29,52 +30,74 @@
       .splash {
         display: grid;
         justify-items: center;
-        gap: 26px;
+        gap: 30px;
         width: min(360px, 82vw);
       }
-      .wordmark {
+      .mark {
+        position: relative;
         display: flex;
-        align-items: baseline;
-        gap: 2px;
-        font-size: 52px;
-        font-weight: 600;
-        letter-spacing: -0.03em;
-        line-height: 1;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 64px;
       }
-      .wordmark span {
-        display: inline-block;
-        opacity: 0;
-        transform: translateY(16px);
-        animation: letterIn 640ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+      .mark span {
+        display: block;
+        width: 6px;
+        height: 36px;
+        border-radius: 3px;
+        background: linear-gradient(180deg, var(--accent-2), var(--accent));
+        transform-origin: center;
+        animation: wave 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        box-shadow: 0 0 18px -4px var(--accent);
       }
-      .wordmark span:nth-child(1) { animation-delay: 0ms; }
-      .wordmark span:nth-child(2) { animation-delay: 70ms; }
-      .wordmark span:nth-child(3) { animation-delay: 140ms; }
-      .wordmark span:nth-child(4) { animation-delay: 210ms; }
-      .wordmark span:nth-child(5) { animation-delay: 280ms; }
-      .dot {
-        display: inline-block;
+      .mark span:nth-child(1) { animation-delay: 0ms; height: 28px; }
+      .mark span:nth-child(2) { animation-delay: 120ms; height: 44px; }
+      .mark span:nth-child(3) { animation-delay: 240ms; height: 20px; }
+      .mark span:nth-child(4) { animation-delay: 360ms; height: 36px; }
+      .mark span:nth-child(5) { animation-delay: 480ms; height: 24px; }
+      .orbit {
+        position: absolute;
+        inset: -14px;
+        border-radius: 50%;
+        border: 1px solid rgb(232 168 124 / 0.25);
+        animation: spin 4s linear infinite;
+      }
+      .orbit::after {
+        content: "";
+        position: absolute;
+        top: -4px;
+        left: 50%;
         width: 8px;
         height: 8px;
-        margin-left: 8px;
+        margin-left: -4px;
         border-radius: 50%;
         background: var(--accent);
+        box-shadow: 0 0 12px var(--accent);
+      }
+      .wordmark {
+        font-size: 40px;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink);
         opacity: 0;
-        transform: scale(0);
-        animation: dotIn 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 420ms forwards,
-          dotPulse 2s ease-in-out 940ms infinite;
+        animation: fadeUp 700ms cubic-bezier(0.22, 0.61, 0.36, 1) 200ms forwards;
       }
       .meta {
         display: grid;
         justify-items: center;
-        gap: 10px;
+        gap: 12px;
         width: 100%;
       }
       .status {
         margin: 0;
         font-size: 13px;
         color: var(--ink-2);
-        letter-spacing: 0.01em;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
       .timer {
         font-variant-numeric: tabular-nums;
@@ -95,8 +118,9 @@
         left: 0;
         width: 0%;
         border-radius: 3px;
-        background: linear-gradient(90deg, var(--accent), #d6e6cf);
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
         transition: width 250ms linear;
+        box-shadow: 0 0 10px rgb(232 168 124 / 0.5);
       }
       .note {
         margin: 0;
@@ -104,39 +128,26 @@
         color: var(--ink-2);
         text-align: center;
       }
-      @keyframes letterIn {
-        from {
-          opacity: 0;
-          transform: translateY(16px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
+      @keyframes wave {
+        0%, 100% { transform: scaleY(0.35); }
+        50% { transform: scaleY(1); }
       }
-      @keyframes dotIn {
-        from {
-          opacity: 0;
-          transform: scale(0);
-        }
-        to {
-          opacity: 1;
-          transform: scale(1);
-        }
+      @keyframes spin {
+        to { transform: rotate(360deg); }
       }
-      @keyframes dotPulse {
-        0%, 100% {
-          opacity: 1;
-          transform: scale(1);
-        }
-        50% {
-          opacity: 0.55;
-          transform: scale(0.75);
-        }
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .wordmark span,
-        .dot {
+        .mark span,
+        .orbit {
+          animation: none;
+        }
+        .mark span {
+          transform: scaleY(0.7);
+        }
+        .wordmark {
           animation: none;
           opacity: 1;
           transform: none;
@@ -149,11 +160,13 @@
   </head>
   <body>
     <div class="splash">
-      <div class="wordmark" aria-label="Parlo">
-        <span>P</span><span>a</span><span>r</span><span>l</span><span>o</span><span class="dot" aria-hidden="true"></span>
+      <div class="mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <div class="orbit"></div>
       </div>
+      <div class="wordmark">Parlo</div>
       <div class="meta">
-        <p class="status"><span id="status">Starting Parlo</span> <span class="timer" id="elapsed">0s</span></p>
+        <p class="status"><span id="status">Starting</span> <span class="timer" id="elapsed">0s</span></p>
         <div class="track"><span id="bar"></span></div>
         <p class="note">Your models stay on this computer.</p>
       </div>
