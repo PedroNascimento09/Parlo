@@ -2,7 +2,6 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use super::*;
 pub fn replacement_script(pid: u32, staging: &Path, install: &Path, restart: &Path) -> String {
@@ -73,12 +72,12 @@ pub fn schedule_replacement(staging: &Path) -> Result<PathBuf, String> {
     };
     fs::write(&script, body).map_err(|error| error.to_string())?;
     if cfg!(target_os = "windows") {
-        Command::new("cmd")
+        crate::quiet::command("cmd")
             .args(["/c", "start", "", &script.display().to_string()])
             .spawn()
             .map_err(|error| format!("cannot start the replacement: {error}"))?;
     } else {
-        Command::new("sh")
+        crate::quiet::command("sh")
             .arg(&script)
             .spawn()
             .map_err(|error| format!("cannot start the replacement: {error}"))?;
@@ -87,7 +86,7 @@ pub fn schedule_replacement(staging: &Path) -> Result<PathBuf, String> {
 }
 pub fn restart() -> Result<(), String> {
     let current = std::env::current_exe().map_err(|error| error.to_string())?;
-    Command::new(&current)
+    crate::quiet::command(&current)
         .arg("app")
         .spawn()
         .map_err(|error| format!("Parlo could not start again: {error}"))?;

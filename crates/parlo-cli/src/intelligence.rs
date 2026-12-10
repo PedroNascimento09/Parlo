@@ -166,7 +166,7 @@ fn engine() -> Result<Command, String> {
     let configured = crate::sidecar::python_for(&directory);
     let python =
         std::path::absolute(&configured).unwrap_or_else(|_| std::path::PathBuf::from(configured));
-    let mut command = Command::new(python);
+    let mut command = crate::quiet::command(python);
     command
         .arg("-c")
         .arg("import sys; sys.path.insert(0, sys.argv[1]); from parlo_cascade import admin; raise SystemExit(admin.main())")

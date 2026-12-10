@@ -32,7 +32,7 @@ pub fn apply(wav: &[u8], name: &str) -> Result<Vec<u8>, String> {
         let _ = std::fs::remove_file(&source);
         return Err(format!("the effect could not read the audio: {error}"));
     }
-    let output = std::process::Command::new("ffmpeg")
+    let output = crate::quiet::command("ffmpeg")
         .args(["-hide_banner", "-loglevel", "error", "-y", "-i"])
         .arg(&source)
         .args(["-af", chain, "-f", "wav"])

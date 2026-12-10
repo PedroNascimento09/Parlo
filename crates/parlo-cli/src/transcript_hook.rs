@@ -8,7 +8,7 @@
 
 use std::io::Write;
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
@@ -42,7 +42,7 @@ pub fn apply(text: &str) -> String {
 }
 
 fn run_hook(hook: &std::path::Path, text: &str) -> Option<String> {
-    let mut child = Command::new(hook)
+    let mut child = crate::quiet::command(hook)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())

@@ -81,15 +81,20 @@ fn escape(text: &str) -> String {
 
 #[cfg(target_os = "windows")]
 mod platform {
+    use std::os::windows::process::CommandExt;
     use std::process::Command;
 
     const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    fn reg(args: &[&str]) -> Command {
+        let mut command = Command::new("reg");
+        command.args(args).creation_flags(CREATE_NO_WINDOW);
+        command
+    }
 
     pub fn entry() -> Option<String> {
-        let output = Command::new("reg")
-            .args(["query", RUN_KEY, "/v", super::NAME])
-            .output()
-            .ok()?;
+        let output = reg(&["query", RUN_KEY, "/v", super::NAME]).output().ok()?;
         if !output.status.success() {
             return None;
         }
@@ -115,8 +120,7 @@ mod platform {
     }
 
     fn run(args: &[&str]) -> Result<(), String> {
-        let output = Command::new("reg")
-            .args(args)
+        let output = reg(args)
             .output()
             .map_err(|error| format!("reg: {error}"))?;
         if output.status.success() {

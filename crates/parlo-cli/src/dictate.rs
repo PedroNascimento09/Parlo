@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use std::env;
 use std::io::Write;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 pub fn copy_tool() -> Option<(&'static str, Vec<&'static str>)> {
     if cfg!(target_os = "windows") {
@@ -20,7 +20,7 @@ pub fn copy_tool() -> Option<(&'static str, Vec<&'static str>)> {
 pub fn copy(text: &str) -> Result<String, String> {
     let (program, args) = copy_tool()
         .ok_or("no clipboard tool found, install wl-clipboard or xclip, or pass --no-copy")?;
-    let mut child = Command::new(program)
+    let mut child = crate::quiet::command(program)
         .args(&args)
         .stdin(Stdio::piped())
         .stdout(Stdio::null())

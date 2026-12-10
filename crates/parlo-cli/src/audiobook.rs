@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use std::fs;
 use std::path::Path;
-use std::process::Command;
 
 use crate::story::Story;
 
@@ -50,7 +49,7 @@ fn escape(value: &str) -> String {
 }
 
 fn write_cover(path: &Path) -> Result<(), String> {
-    let status = Command::new("ffmpeg")
+    let status = crate::quiet::command("ffmpeg")
         .args([
             "-nostdin",
             "-y",
@@ -77,7 +76,7 @@ fn write_cover(path: &Path) -> Result<(), String> {
 }
 
 pub fn measure(source: &Path) -> Result<Loudness, String> {
-    let output = Command::new("ffmpeg")
+    let output = crate::quiet::command("ffmpeg")
         .args([
             "-nostdin",
             "-hide_banner",
@@ -195,7 +194,7 @@ pub fn package(story: &Story, source: &Path, metadata: &Path, target: &Path) -> 
         loudness.threshold,
         loudness.offset
     );
-    let status = Command::new("ffmpeg")
+    let status = crate::quiet::command("ffmpeg")
         .args([
             "-nostdin",
             "-y",
@@ -249,7 +248,7 @@ pub fn package(story: &Story, source: &Path, metadata: &Path, target: &Path) -> 
 
 #[cfg(test)]
 pub fn inspect(path: &Path) -> Result<Inspection, String> {
-    let output = Command::new("ffprobe")
+    let output = crate::quiet::command("ffprobe")
         .args([
             "-v",
             "error",
@@ -450,7 +449,11 @@ mod tests {
 
     #[test]
     fn a_real_m4b_carries_chapters_and_audiobook_tags() {
-        if Command::new("ffmpeg").arg("-version").output().is_err() {
+        if crate::quiet::command("ffmpeg")
+            .arg("-version")
+            .output()
+            .is_err()
+        {
             return;
         }
         let directory =
@@ -479,7 +482,11 @@ mod tests {
 
     #[test]
     fn a_real_m4b_carries_measured_loudness_and_book_metadata() {
-        if Command::new("ffmpeg").arg("-version").output().is_err() {
+        if crate::quiet::command("ffmpeg")
+            .arg("-version")
+            .output()
+            .is_err()
+        {
             return;
         }
         let directory =

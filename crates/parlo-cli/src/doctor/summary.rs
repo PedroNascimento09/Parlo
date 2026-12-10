@@ -28,7 +28,7 @@ pub(crate) fn config_summary() -> String {
 }
 
 pub(crate) fn ffmpeg_version() -> String {
-    let output = Command::new("ffmpeg").arg("-version").output();
+    let output = crate::quiet::command("ffmpeg").arg("-version").output();
     match output {
         Ok(output) if output.status.success() => String::from_utf8_lossy(&output.stdout)
             .lines()

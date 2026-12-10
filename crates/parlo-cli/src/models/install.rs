@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use std::fs;
 use std::path::Path;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Stdio};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -35,7 +35,7 @@ pub fn install_visible(units: &[&str], accepted: bool) -> Result<(), String> {
 /// A step the setup runs in the foreground -- the packages, before the weights --
 /// watched the same way, so the stop button reaches whichever step is running.
 pub fn run_visible(program: &std::path::Path, args: &[String]) -> Result<(), String> {
-    let child = Command::new(program)
+    let child = crate::quiet::command(program)
         .args(args)
         .spawn()
         .map_err(|error| format!("{} could not start: {error}", program.display()))?;
@@ -132,7 +132,7 @@ fn spawn(units: &[&str], accepted: bool, quiet: bool) -> Result<Child, String> {
     }
     let mut command = match crate::sidecar::bundled_engine() {
         Some(engine) => {
-            let mut command = Command::new(&engine);
+            let mut command = crate::quiet::command(&engine);
             command.arg("--download-models");
             if !units.is_empty() {
                 command.arg("--only").args(units);
@@ -147,7 +147,7 @@ fn spawn(units: &[&str], accepted: bool, quiet: bool) -> Result<Child, String> {
                     script.display()
                 ));
             }
-            let mut command = Command::new(python());
+            let mut command = crate::quiet::command(python());
             command.arg(&script);
             let normalised: Vec<&str> = units
                 .iter()

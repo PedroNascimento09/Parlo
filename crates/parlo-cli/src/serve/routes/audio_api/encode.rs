@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub(crate) fn encode_mp3(wav: &[u8]) -> Result<Vec<u8>, String> {
@@ -15,7 +14,7 @@ pub(crate) fn encode_mp3(wav: &[u8]) -> Result<Vec<u8>, String> {
         let _ = std::fs::remove_file(&source);
         return Err(format!("the mp3 encoder could not read the audio: {error}"));
     }
-    let output = Command::new("ffmpeg")
+    let output = crate::quiet::command("ffmpeg")
         .args(["-hide_banner", "-loglevel", "error", "-y", "-i"])
         .arg(&source)
         .args([

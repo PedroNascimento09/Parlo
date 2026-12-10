@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use std::env;
-use std::process::Command;
 
 use parlo_core::{AudioFormat, LatencyBudget};
 

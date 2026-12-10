@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use std::io::{Read, Write};
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::sync::mpsc;
 use std::thread;
 use std::time::Duration;
@@ -33,7 +33,10 @@ mod tests {
 
     fn python() -> Option<String> {
         let program = std::env::var("PARLO_PYTHON").unwrap_or_else(|_| "python".to_string());
-        let ready = Command::new(&program).arg("--version").output().is_ok();
+        let ready = crate::quiet::command(&program)
+            .arg("--version")
+            .output()
+            .is_ok();
         if ready {
             Some(program)
         } else {

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use std::env;
-use std::process::Command;
 
 use crate::playback;
 pub const SINK_NAME: &str = "parlo";
@@ -14,7 +13,7 @@ pub struct MicCommand {
 
 impl MicCommand {
     pub fn run(&self) -> Result<String, String> {
-        let output = Command::new(self.program)
+        let output = crate::quiet::command(self.program)
             .args(&self.args)
             .output()
             .map_err(|error| format!("{}: {error}", self.program))?;

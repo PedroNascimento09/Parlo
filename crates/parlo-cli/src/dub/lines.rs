@@ -47,7 +47,7 @@ pub fn run_lines(request: &LinesRequest) -> Result<LinesReport, String> {
     let report = absolute(&request.report);
     let lines_dir = absolute(&request.lines_dir);
     let python = crate::sidecar::python_for(&engine_dir);
-    let status = Command::new(&python)
+    let status = crate::quiet::command(&python)
         .arg(&script)
         .arg("--render-lines")
         .arg(&input)

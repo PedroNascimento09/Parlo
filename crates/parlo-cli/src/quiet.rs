@@ -14,3 +14,10 @@ pub fn hide(command: &mut std::process::Command) {
         let _ = command;
     }
 }
+
+/// A command that starts hidden, for every tool the app runs on its own.
+pub fn command<P: AsRef<std::ffi::OsStr>>(program: P) -> std::process::Command {
+    let mut command = std::process::Command::new(program);
+    hide(&mut command);
+    command
+}

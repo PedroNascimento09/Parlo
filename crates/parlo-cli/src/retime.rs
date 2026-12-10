@@ -9,7 +9,6 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use serde::{Deserialize, Serialize};
 
@@ -193,7 +192,7 @@ mod tests {
         }
         let work = folder();
         let video = work.join("clip.mp4");
-        let made = Command::new("ffmpeg")
+        let made = crate::quiet::command("ffmpeg")
             .args([
                 "-nostdin",
                 "-y",

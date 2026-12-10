@@ -206,7 +206,7 @@ fn start_record_job(seconds: u64) -> Result<String, String> {
 fn start_job(kind: &str, seconds: u64) -> Result<String, String> {
     let executable = std::env::current_exe().map_err(|error| error.to_string())?;
     let report = std::env::temp_dir().join(format!("parlo-soak-report-{}.json", millis()));
-    let mut command = std::process::Command::new(executable);
+    let mut command = crate::quiet::command(executable);
     match kind {
         "bench" => {
             command.args(["bench", "--json"]);

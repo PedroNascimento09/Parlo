@@ -3,7 +3,7 @@ use super::*;
 pub fn run(text: &str, command: &str, timeout: Duration) -> Option<String> {
     let mut parts = command.split_whitespace();
     let program = parts.next()?;
-    let mut child = Command::new(program)
+    let mut child = crate::quiet::command(program)
         .args(parts)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

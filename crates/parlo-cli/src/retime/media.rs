@@ -1,11 +1,9 @@
-use super::*;
-
 pub(crate) fn run(args: &[String]) -> Result<(), String> {
     crate::media::run(args)
 }
 
 pub(crate) fn present(tool: &str) -> bool {
-    Command::new(tool)
+    crate::quiet::command(tool)
         .arg("-version")
         .output()
         .map(|output| output.status.success())

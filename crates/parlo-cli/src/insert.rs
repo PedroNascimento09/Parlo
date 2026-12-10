@@ -506,7 +506,7 @@ mod x11 {
     use std::process::Command;
 
     pub fn run(program: &str, arguments: &[&OsStr]) -> Result<String, String> {
-        let output = Command::new(program)
+        let output = crate::quiet::command(program)
             .args(arguments)
             .output()
             .map_err(|error| match error.kind() {
@@ -582,7 +582,7 @@ mod mac {
     use std::process::Command;
 
     pub fn run(script: &str) -> Result<String, String> {
-        let output = Command::new("osascript")
+        let output = crate::quiet::command("osascript")
             .args([OsStr::new("-e"), OsStr::new(script)])
             .output()
             .map_err(|error| format!("osascript could not run: {error}"))?;

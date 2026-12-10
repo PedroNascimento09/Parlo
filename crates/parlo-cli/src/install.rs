@@ -2,7 +2,6 @@
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use crate::config;
 use crate::sidecar;
@@ -179,7 +178,7 @@ pub fn uninstall(purge: bool) -> Result<Vec<String>, String> {
             "ping -n 3 127.0.0.1 > nul & rmdir /s /q \"{}\"",
             dir.display()
         );
-        Command::new("cmd")
+        crate::quiet::command("cmd")
             .args(["/c", &script])
             .spawn()
             .map_err(|error| format!("cannot schedule the removal: {error}"))?;
@@ -265,7 +264,7 @@ fn write_shortcut(binary: &Path, dir: &Path) -> Result<Option<PathBuf>, String> 
             dir.display(),
             icon.display()
         );
-        let status = Command::new("powershell")
+        let status = crate::quiet::command("powershell")
             .args(["-NoProfile", "-NonInteractive", "-Command", &script])
             .status()
             .map_err(|error| error.to_string())?;

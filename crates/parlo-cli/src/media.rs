@@ -5,7 +5,6 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use crate::provenance;
 
@@ -47,7 +46,7 @@ fn codec(format: &str) -> Result<(&'static str, &'static str), String> {
 }
 
 pub(crate) fn run(args: &[String]) -> Result<(), String> {
-    let output = Command::new("ffmpeg")
+    let output = crate::quiet::command("ffmpeg")
         .args(args)
         .output()
         .map_err(|error| format!("cannot start ffmpeg: {error}"))?;
@@ -257,7 +256,7 @@ pub fn separate_in(engine_dir: &Path, source: &Path, out_dir: &Path) -> Result<S
         .canonicalize()
         .map_err(|error| format!("{}: {error}", engine_dir.display()))?;
     let python = crate::sidecar::python_for(&engine_dir);
-    let output = Command::new(&python)
+    let output = crate::quiet::command(&python)
         .arg(&script)
         .arg(source)
         .arg("--vocals")
@@ -337,7 +336,11 @@ mod tests {
         // A stand-in separator covers the contract with the engine: the two
         // arguments, the note it answers and the files the route will serve.
         // The weights are what this cannot cover.
-        if Command::new("python").arg("--version").output().is_err() {
+        if crate::quiet::command("python")
+            .arg("--version")
+            .output()
+            .is_err()
+        {
             return;
         }
         let directory = scratch("stems");

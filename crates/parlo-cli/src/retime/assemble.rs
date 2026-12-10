@@ -40,7 +40,7 @@ pub(crate) fn assemble(
 }
 
 pub(crate) fn probe_seconds(path: &Path) -> Result<f64, String> {
-    let output = Command::new("ffprobe")
+    let output = crate::quiet::command("ffprobe")
         .args([
             "-v",
             "error",
@@ -66,7 +66,7 @@ pub(crate) fn probe_seconds(path: &Path) -> Result<f64, String> {
 }
 
 pub(crate) fn has_video(path: &Path) -> bool {
-    Command::new("ffprobe")
+    crate::quiet::command("ffprobe")
         .args([
             "-v",
             "error",

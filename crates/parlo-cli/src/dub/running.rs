@@ -49,7 +49,7 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     let python = crate::sidecar::python_for(&engine_dir);
     let fastest = request.fastest.to_string();
     let slowest = request.slowest.to_string();
-    let mut command = Command::new(&python);
+    let mut command = crate::quiet::command(&python);
     crate::config::apply_huggingface(&mut command);
     command
         .arg(&script)

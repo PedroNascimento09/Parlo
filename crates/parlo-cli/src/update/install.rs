@@ -3,11 +3,11 @@
 use std::fs;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use super::*;
 pub(crate) fn download(url: &str, archive: &Path, version: &str) -> Result<(), String> {
-    let mut child = Command::new("curl")
+    let mut child = crate::quiet::command("curl")
         .args([
             "--fail",
             "-L",
@@ -116,7 +116,7 @@ pub(crate) fn checksum_for(sums: &str, name: &str) -> Result<String, String> {
 }
 pub(crate) fn verify_archive(path: &Path, expected: &str) -> Result<(), String> {
     let output = if cfg!(windows) {
-        Command::new("powershell")
+        crate::quiet::command("powershell")
             .args([
                 "-NoProfile",
                 "-Command",
@@ -125,12 +125,12 @@ pub(crate) fn verify_archive(path: &Path, expected: &str) -> Result<(), String> 
             .env("PARLO_UPDATE_ARCHIVE", path)
             .output()
     } else if cfg!(target_os = "macos") {
-        Command::new("shasum")
+        crate::quiet::command("shasum")
             .args(["-a", "256"])
             .arg(path)
             .output()
     } else {
-        Command::new("sha256sum").arg(path).output()
+        crate::quiet::command("sha256sum").arg(path).output()
     }
     .map_err(|error| format!("cannot verify the downloaded update: {error}"))?;
     if !output.status.success() {

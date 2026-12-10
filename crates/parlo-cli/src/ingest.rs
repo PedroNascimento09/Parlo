@@ -3,7 +3,7 @@ use std::env;
 use std::fs;
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 const DEFAULT_ENGINE_DIR: &str = "engines/cascade";
 const MAX_URL: usize = 2_048;
@@ -41,7 +41,7 @@ fn download_in(
         )));
     }
     let python = crate::sidecar::python_for(engine_dir);
-    let mut command = Command::new(&python);
+    let mut command = crate::quiet::command(&python);
     command
         .arg(&script)
         .args(["--url", url])
@@ -75,7 +75,7 @@ fn download_in(
 }
 
 pub fn probe(path: &Path) -> Result<(), String> {
-    let output = match Command::new("ffprobe")
+    let output = match crate::quiet::command("ffprobe")
         .args([
             "-v",
             "error",
@@ -102,7 +102,7 @@ pub fn probe(path: &Path) -> Result<(), String> {
     }
 }
 pub fn has_video(path: &Path) -> Result<bool, String> {
-    let output = Command::new("ffprobe")
+    let output = crate::quiet::command("ffprobe")
         .args([
             "-v",
             "error",

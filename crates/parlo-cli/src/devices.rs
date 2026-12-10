@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use std::path::Path;
-use std::process::Command;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -114,7 +113,7 @@ pub fn memory_label(bytes: u64) -> String {
 }
 
 fn run(command: &str, args: &[&str]) -> Option<String> {
-    let output = Command::new(command).args(args).output().ok()?;
+    let output = crate::quiet::command(command).args(args).output().ok()?;
     if !output.status.success() {
         return None;
     }

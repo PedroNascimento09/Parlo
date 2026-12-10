@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-use std::process::Command;
-
 pub(crate) fn fetch(url: &str) -> Result<String, String> {
     let output = if cfg!(target_os = "windows") {
-        Command::new("powershell")
+        crate::quiet::command("powershell")
             .args([
                 "-NoProfile",
                 "-Command",
@@ -13,7 +11,7 @@ pub(crate) fn fetch(url: &str) -> Result<String, String> {
             .env("PARLO_RELEASE_URL", url)
             .output()
     } else {
-        Command::new("curl").args(["-fsSL", url]).output()
+        crate::quiet::command("curl").args(["-fsSL", url]).output()
     }
     .map_err(|error| format!("cannot reach the release feed: {error}"))?;
     if !output.status.success() {
@@ -25,7 +23,7 @@ pub(crate) fn fetch(url: &str) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 pub(crate) fn run(program: &str, args: &[&str]) -> Result<(), String> {
-    let output = Command::new(program)
+    let output = crate::quiet::command(program)
         .args(args)
         .output()
         .map_err(|error| format!("cannot run {program}: {error}"))?;

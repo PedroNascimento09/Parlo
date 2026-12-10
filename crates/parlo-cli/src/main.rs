@@ -3,7 +3,7 @@
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::process::ExitCode;
 
 use parlo_core::gain::{normalize, peak as peak_amplitude};
 use parlo_core::wav::write_pcm16;
@@ -739,7 +739,7 @@ fn app_command(args: &[String]) -> Result<(), String> {
     let window = install::window_binary().ok_or_else(|| {
         "the Parlo window is not beside this program; install the latest release".to_string()
     })?;
-    let mut command = Command::new(&window);
+    let mut command = crate::quiet::command(&window);
     if hidden || stored.start_hidden {
         command.arg("--hidden");
     }
