@@ -7,6 +7,7 @@
         ["dictation", "Dictation", "keyboard"],
         ["dictation-text", "Text", "edit"],
         ["dictation-words", "Words", "book"],
+        ["pronunciation", "Pronunciation", "edit"],
         ["style", "Style", "edit"],
         ["voice", "Voice", "speaker"],
         ["sound", "Sound", "waves"]
@@ -20,6 +21,7 @@
         ["data", "Data", "folder"],
         ["keys", "Keys", "keyboard"],
         ["api", "API", "sliders"],
+        ["privacy", "Privacy", "lock"],
         ["about", "About", "circle"]
       ]
     ],
@@ -244,6 +246,86 @@
       }
     });
   }
+  async function pageSettingsPrivacy() {
+    page.innerHTML = header("Privacy", "What leaves this machine, and what does not.") + skeleton(3);
+    if (!state.settings) await loadBase();
+    var settings = state.settings || {};
+    var translate = await api("/translate/engines").catch(function () {
+      return null;
+    });
+    var online = translate && translate.online ? "On, only when you switch it on" : "Off";
+    var remote = settings.stt === "remote" ? "On, audio goes to the server you saved" : "Off";
+    page.innerHTML =
+      header("Privacy", "What leaves this machine, and what does not.") +
+      settingsTabs("privacy") +
+      '<div class="grid-2">' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">What leaves this machine</span></div>' +
+      kv("Model downloads", "Only when you press download, from the authors\u2019 page") +
+      kv("Online translation", online) +
+      kv("Remote speech", remote) +
+      kv("Update check", "On start. Sends no audio and no identifiers") +
+      kv("Everything else", "Nothing") +
+      '<p class="field-hint">Local mode sends nothing. If a feature says it can leave the machine, it says so on its screen before you turn it on.</p>' +
+      '<div class="row-gap"><a class="btn btn-sm" href="#/settings/keys">Keys ' + icon("arrow", 14) + '</a>' +
+      '<a class="btn btn-sm" href="#/translate">Translation ' + icon("arrow", 14) + "</a></div></div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">What Parlo keeps</span></div>' +
+      kv("Lines and audio", "On this computer, in the data folder") +
+      kv("Voice consent", "Beside each voice profile") +
+      kv("Licence receipts", "The terms, their fingerprint and the date") +
+      kv("Telemetry", "None, ever") +
+      '<div class="row-gap"><a class="btn btn-sm" href="#/settings/data">Data ' + icon("arrow", 14) + "</a>" +
+      '<a class="btn btn-sm" href="#/settings/licences">Licences ' + icon("arrow", 14) + "</a></div></div>" +
+      "</div>";
+  }
+
+  async function pageSettingsPronunciation() {
+    page.innerHTML = header("Pronunciation", "How Parlo reads the words you say it should.") + skeleton(3);
+    var answer = await api("/pronounce-rules").catch(function () {
+      return { rules: [] };
+    });
+    var rules = (answer && answer.rules) || [];
+    page.innerHTML =
+      header("Pronunciation", "How Parlo reads the words you say it should.") +
+      settingsTabs("pronunciation") +
+      '<div class="grid-2">' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Add a word</span></div>' +
+      '<p class="field-hint">Teach Parlo how a word should sound. It applies to everything Parlo reads aloud, on this machine only.</p>' +
+      '<label class="field"><span class="field-label">The word</span><input class="input" id="pronounce-word" placeholder="Parlo" autocomplete="off" /></label>' +
+      '<label class="field"><span class="field-label">How it should sound</span><input class="input" id="pronounce-sounds" placeholder="par-loh" autocomplete="off" /></label>' +
+      '<div class="row-gap"><button class="btn btn-primary btn-sm" data-act="pronounce-save">Save</button></div></div>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Your words</span><span class="counter">' + rules.length + " rules</span></div>" +
+      (rules.length
+        ? '<div class="rows">' + rules.map(function (rule) {
+            return rowHtml(esc(rule.word), esc(rule.respell), "", '<button class="btn btn-sm btn-trash" data-act="pronounce-remove" data-word="' + esc(rule.word) + '" aria-label="Remove ' + esc(rule.word) + '">' + icon("trash", 15) + "</button>");
+          }).join("") + "</div>"
+        : '<p class="field-hint">No words yet. Add one on the left.</p>') +
+      "</div></div>";
+    var save = page.querySelector('[data-act="pronounce-save"]');
+    save.addEventListener("click", async function () {
+      var word = document.getElementById("pronounce-word").value.trim();
+      var respell = document.getElementById("pronounce-sounds").value.trim();
+      if (!word || !respell) return toast("Write both the word and how it should sound.", "warn");
+      try {
+        await api("/pronounce", { method: "POST", body: JSON.stringify({ word: word, respell: respell }) });
+        toast("Saved. Parlo will read it that way.");
+        pageSettingsPronunciation();
+      } catch (error) {
+        toast(error.message, "warn");
+      }
+    });
+    Array.prototype.forEach.call(page.querySelectorAll("[data-act='pronounce-remove']"), function (button) {
+      button.addEventListener("click", async function () {
+        try {
+          await api("/pronounce", { method: "POST", body: JSON.stringify({ word: button.dataset.word, respell: "" }) });
+          toast("Removed.");
+          pageSettingsPronunciation();
+        } catch (error) {
+          toast(error.message, "warn");
+        }
+      });
+    });
+  }
+
   function backTo(label, href) {
     return (
       '<a class="section-link" href="' +

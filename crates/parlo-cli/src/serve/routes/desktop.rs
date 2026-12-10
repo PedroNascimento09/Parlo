@@ -14,7 +14,9 @@ pub(crate) fn route(
 ) -> Option<Result<Flow, String>> {
     if !matches!(
         (method, path),
-        ("GET", "/call") | ("GET" | "POST", "/pronounce")
+        ("GET", "/call")
+            | ("GET" | "POST", "/pronounce")
+            | ("GET", "/pronounce-rules")
     ) {
         return None;
     }
@@ -44,6 +46,18 @@ fn handle(
         return respond_json(stream, "200 OK", &answer.to_string()).map(|()| Flow::Serve);
     }
 
+    if path == "/pronounce-rules" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let rules: Vec<serde_json::Value> = crate::pronounce_store::load()
+            .into_iter()
+            .map(|(word, respell)| serde_json::json!({ "word": word, "respell": respell }))
+            .collect();
+        return respond_json(stream, "200 OK", &serde_json::json!({ "rules": rules }).to_string())
+            .map(|()| Flow::Serve);
+    }
     let text = parameter(query, "text");
     let text = if text.trim().is_empty() {
         parameter(query, "word")
