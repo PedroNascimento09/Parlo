@@ -153,6 +153,13 @@ impl Pipeline {
         self.engine.clean_text(text, clean)
     }
 
+    pub fn translate_text(
+        &mut self,
+        probe: &crate::engine::TextProbe,
+    ) -> Result<String, EngineError> {
+        self.engine.translate_text(probe)
+    }
+
     pub fn set_languages(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
         self.engine.set_languages(from, to)
     }

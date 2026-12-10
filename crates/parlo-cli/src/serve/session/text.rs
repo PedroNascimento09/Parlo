@@ -41,6 +41,16 @@ impl Session {
         Ok(())
     }
 
+    pub(crate) fn translate_probe(
+        &self,
+        probe: &parlo_core::engine::TextProbe,
+    ) -> Result<String, String> {
+        let _working = self.working();
+        self.pipeline()
+            .translate_text(probe)
+            .map_err(|error| error.to_string())
+    }
+
     pub(crate) fn clean_text(&self, text: &str, clean: Option<&str>) -> Result<String, String> {
         let _working = self.working();
         let cleaned = self

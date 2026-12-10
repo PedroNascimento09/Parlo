@@ -217,6 +217,25 @@ class RemoteTest(unittest.TestCase):
             remote_mt.from_environment("llm", "pt", "en")
         self.assertIn("needs an address", str(raised.exception))
 
+    def test_a_plain_http_language_model_address_refuses_a_public_host(self):
+        self.assertTrue(remote_mt._is_private("192.168.1.20"))
+        self.assertFalse(remote_mt._is_private("models.example"))
+        os.environ["PARLO_LLM_URL"] = "http://models.example/v1"
+        os.environ["PARLO_MT_KEY"] = "sk-test"
+        translator = remote_mt.from_environment("llm", "pt", "en")
+        with self.assertRaises(remote_mt.RemoteRefused) as raised:
+            translator("Bom dia")
+        self.assertIn("own private network", str(raised.exception))
+
+    def test_a_plain_http_language_model_address_allows_a_private_host(self):
+        self.assertTrue(remote_mt._is_private("127.0.0.1"))
+        self.assertTrue(remote_mt._is_private("10.0.0.2"))
+        fake = self.serve(200, {"choices": [{"message": {"content": "Good morning"}}]})
+        os.environ["PARLO_MT_KEY"] = "sk-test"
+        os.environ["PARLO_LLM_URL"] = "http://192.168.1.20/v1"
+        translator = remote_mt.from_environment("llm", "pt", "en")
+        self.assertEqual(translator("Bom dia"), "Good morning")
+
     def test_the_language_model_asks_for_a_translation(self):
         os.environ["PARLO_LLM_URL"] = "http://127.0.0.1:1/v1"
         os.environ["PARLO_MT_URL"] = "https://api.example/v1"

@@ -64,6 +64,7 @@ fn hello_request_only_carries_the_op() {
         pcm16: None,
         target: None,
         clean: None,
+    ..Default::default()
     })
     .unwrap();
     assert_eq!(line, "{\"op\":\"hello\"}");
@@ -92,6 +93,7 @@ fn a_write_request_carries_its_target() {
         pcm16: Some("AAA=".to_string()),
         target: Some("en"),
         clean: None,
+    ..Default::default()
     })
     .unwrap();
     assert!(line.contains("\"target\":\"en\""));

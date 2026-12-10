@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import urllib.error
@@ -114,6 +115,13 @@ LLM_PROMPT = (
 
 class RemoteRefused(RuntimeError):
     pass
+
+
+def _is_private(host):
+    try:
+        return ipaddress.ip_address(host).is_private
+    except ValueError:
+        return False
 
 
 def speaks(name, source, target):
@@ -350,6 +358,12 @@ class RemoteTranslator:
             raise RemoteRefused("Amazon Translate answered without a translation")
 
     def _llm(self, text):
+        parsed = urllib.parse.urlparse(self.url)
+        host = (parsed.hostname or "").strip().lower()
+        if parsed.scheme == "http" and host not in ("localhost",) and not _is_private(host):
+            raise RemoteRefused(
+                "a language model address without encryption only works on this computer or your own private network; use https, or name that host by its private address"
+            )
         body = json.dumps(
             {
                 "model": (os.environ.get(LLM_MODEL_VARIABLE) or "").strip(),

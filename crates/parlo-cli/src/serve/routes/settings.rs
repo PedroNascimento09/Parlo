@@ -64,7 +64,7 @@ fn handle(
     }
 
     if method == "POST" && path == "/translate/engines" {
-        return crate::serve::routes::translate::post(stream, headers, token, body);
+        return crate::serve::routes::translate::post(stream, headers, token, body, session);
     }
 
     if method == "GET" && path == "/huggingface" {

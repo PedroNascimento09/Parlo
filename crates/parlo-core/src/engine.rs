@@ -4,6 +4,16 @@ use std::fmt;
 
 use crate::audio::Frame;
 
+pub struct TextProbe<'a> {
+    pub provider: &'a str,
+    pub source: &'a str,
+    pub target: &'a str,
+    pub text: &'a str,
+    pub key: &'a str,
+    pub url: &'a str,
+    pub model: &'a str,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DiarisedTurn {
     pub start: u64,
@@ -135,6 +145,12 @@ pub trait Engine: Send {
     fn clean_text(&mut self, _text: &str, _clean: Option<&str>) -> Result<String, EngineError> {
         Err(EngineError::Rejected(
             "this engine cannot clean text".to_string(),
+        ))
+    }
+
+    fn translate_text(&mut self, _probe: &TextProbe) -> Result<String, EngineError> {
+        Err(EngineError::Rejected(
+            "this engine cannot translate text on its own".to_string(),
         ))
     }
 

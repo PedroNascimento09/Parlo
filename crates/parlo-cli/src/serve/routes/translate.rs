@@ -1,8 +1,59 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use crate::serve::auth::authorised;
 use crate::serve::http::{respond_json, Stream};
-use crate::serve::{json_string, Flow};
+use crate::serve::{json_string, Flow, Session};
 use serde_json::{json, Value};
+
+fn probe_sentence(from: &str) -> &'static str {
+    match from {
+        "pt" => "Bom dia, o comboio parte às oito.",
+        _ => "Good morning, the train leaves at eight.",
+    }
+}
+
+fn test_engine(
+    session: &Session,
+    id: &str,
+    config: &parlo_core::settings::Config,
+) -> (bool, String) {
+    let Some(provider) = online_name(id) else {
+        return (
+            false,
+            "That translator is not in this build. Choose another one.".to_string(),
+        );
+    };
+    if !config.translation_online {
+        return (
+            false,
+            "Turn online engines on first, because the text leaves this computer.".to_string(),
+        );
+    }
+    if needs_key(id) && config.translation_key.trim().is_empty() {
+        return (false, "Save the key for that engine first.".to_string());
+    }
+    if id == "llm" && config.translation_url.trim().is_empty() {
+        return (
+            false,
+            "Save the address for the language model first.".to_string(),
+        );
+    }
+    let from = config.from.trim();
+    let to = config.to.trim();
+    let probe = parlo_core::engine::TextProbe {
+        provider,
+        source: from,
+        target: to,
+        text: probe_sentence(from),
+        key: &config.translation_key,
+        url: &config.translation_url,
+        model: &config.translation_model,
+    };
+    match session.translate_probe(&probe) {
+        Ok(text) if !text.trim().is_empty() => (true, text.trim().to_string()),
+        Ok(_) => (false, "The translator answered with nothing.".to_string()),
+        Err(sentence) => (false, sentence),
+    }
+}
 
 struct Engine {
     id: &'static str,
@@ -165,6 +216,8 @@ fn body() -> String {
         "chosen": here,
         "online": config.translation_online,
         "key_saved": !config.translation_key.trim().is_empty(),
+        "url": config.translation_url,
+        "model": config.translation_model,
     })
     .to_string()
 }
@@ -186,6 +239,7 @@ pub(crate) fn post(
     headers: &[(String, String)],
     token: &str,
     body_bytes: &[u8],
+    session: &Session,
 ) -> Result<Flow, String> {
     if !authorised(headers, token) {
         return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
@@ -202,14 +256,26 @@ pub(crate) fn post(
             .map(|()| Flow::Serve)
         }
     };
+    let testing = request
+        .get("test")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     let mut config = crate::config::load();
     let mut refusal = None;
-    if let Some(engine) = request.get("engine").and_then(Value::as_str) {
-        refusal = pick(&mut config, engine.trim());
+    if !testing {
+        if let Some(engine) = request.get("engine").and_then(Value::as_str) {
+            refusal = pick(&mut config, engine.trim());
+        }
     }
     if refusal.is_none() {
         if let Some(key) = request.get("key").and_then(Value::as_str) {
             config.translation_key = key.trim().to_string();
+        }
+        if let Some(url) = request.get("url").and_then(Value::as_str) {
+            config.translation_url = url.trim().to_string();
+        }
+        if let Some(model) = request.get("model").and_then(Value::as_str) {
+            config.translation_model = model.trim().to_string();
         }
         if let Some(online) = request.get("online").and_then(Value::as_bool) {
             config.translation_online = online;
@@ -234,7 +300,19 @@ pub(crate) fn post(
         )
         .map(|()| Flow::Serve);
     }
-    respond_json(stream, "200 OK", &body()).map(|()| Flow::Serve)
+    let mut rendered = body();
+    if testing {
+        let id = request
+            .get("engine")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .trim();
+        let (ok, text) = test_engine(session, id, &config);
+        let mut parsed: Value = serde_json::from_str(&rendered).unwrap_or(Value::Null);
+        parsed["test"] = json!({ "ok": ok, "text": text });
+        rendered = parsed.to_string();
+    }
+    respond_json(stream, "200 OK", &rendered).map(|()| Flow::Serve)
 }
 
 fn pick(config: &mut parlo_core::settings::Config, engine: &str) -> Option<&'static str> {

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 const DECLARED_LATENCY_MS: u32 = 1_500;
 
-#[derive(Serialize)]
+#[derive(Serialize, Default)]
 struct Request<'a> {
     op: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -23,6 +23,18 @@ struct Request<'a> {
     target: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     clean: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    provider: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    text: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    key: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    url: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    model: Option<&'a str>,
 }
 
 #[derive(Serialize)]
@@ -301,6 +313,7 @@ impl SidecarEngine {
             pcm16: None,
             target: None,
             clean: None,
+            ..Default::default()
         })?;
         if hello.op == "error" {
             return Err(EngineError::Unavailable(
@@ -364,6 +377,7 @@ impl SidecarEngine {
             pcm16: Some(BASE64.encode(pcm16)),
             target: None,
             clean: None,
+            ..Default::default()
         })?;
         if response.op == "error" {
             return Err(EngineError::Unavailable(
@@ -388,6 +402,7 @@ impl SidecarEngine {
             pcm16: Some(BASE64.encode(pcm16)),
             target,
             clean,
+            ..Default::default()
         })?;
         if response.op == "error" {
             return Err(EngineError::Unavailable(
@@ -492,6 +507,7 @@ impl SidecarEngine {
             pcm16: Some(BASE64.encode(pcm16)),
             target: None,
             clean: None,
+            ..Default::default()
         })?;
         if response.op == "error" {
             return Err(EngineError::Unavailable(
@@ -554,6 +570,7 @@ impl SidecarEngine {
             pcm16: None,
             target: None,
             clean: None,
+            ..Default::default()
         })?;
         if response.op == "error" {
             return Err(EngineError::Unavailable(response.error.unwrap_or_else(
@@ -574,6 +591,7 @@ impl SidecarEngine {
             pcm16: None,
             target: None,
             clean: None,
+            ..Default::default()
         })?;
         if response.op == "error" {
             return Err(EngineError::Unavailable(response.error.unwrap_or_else(
@@ -620,6 +638,7 @@ impl SidecarEngine {
             pcm16,
             target: None,
             clean: None,
+            ..Default::default()
         })?;
         if response.op == "error" {
             return Err(EngineError::Unavailable(
@@ -772,6 +791,7 @@ impl Engine for SidecarEngine {
             pcm16: None,
             target: None,
             clean: None,
+            ..Default::default()
         })?;
 
         if response.op == "error" {
@@ -788,6 +808,34 @@ impl Engine for SidecarEngine {
         })
     }
 
+    fn translate_text(
+        &mut self,
+        probe: &parlo_core::engine::TextProbe,
+    ) -> Result<String, EngineError> {
+        self.seq += 1;
+        let response = self.request(&Request {
+            op: "translate_text",
+            seq: Some(self.seq),
+            pcm16: None,
+            target: Some(probe.target),
+            clean: None,
+            provider: Some(probe.provider),
+            source: Some(probe.source),
+            text: Some(probe.text),
+            key: Some(probe.key),
+            url: Some(probe.url),
+            model: Some(probe.model),
+        })?;
+        if response.op == "error" {
+            return Err(EngineError::Unavailable(
+                response
+                    .error
+                    .unwrap_or_else(|| "sidecar reported an error".to_string()),
+            ));
+        }
+        Ok(response.text.unwrap_or_default())
+    }
+
     fn translate_file(&mut self, frame: &Frame) -> Result<EngineOutput, EngineError> {
         self.seq += 1;
         let response = self.request(&Request {
@@ -796,6 +844,7 @@ impl Engine for SidecarEngine {
             pcm16: Some(encode_pcm16(frame.samples())),
             target: None,
             clean: None,
+            ..Default::default()
         })?;
 
         if response.op == "unsupported" {
@@ -824,6 +873,7 @@ impl Engine for SidecarEngine {
             pcm16: Some(encode_pcm16(input.samples())),
             target: None,
             clean: None,
+            ..Default::default()
         })?;
 
         if response.op == "error" {
@@ -888,7 +938,10 @@ fn recogniser_environment() -> Vec<(&'static str, String)> {
     if config.stt == "remote" {
         pairs.extend(crate::config::remote_variables(&config));
     }
-    pairs.push(("PARLO_CASCADE_REMOVE_FILLERS", on_off(config.remove_fillers)));
+    pairs.push((
+        "PARLO_CASCADE_REMOVE_FILLERS",
+        on_off(config.remove_fillers),
+    ));
     pairs.push((
         "PARLO_CASCADE_APPLY_CORRECTIONS",
         on_off(config.apply_corrections),
@@ -901,7 +954,11 @@ fn recogniser_environment() -> Vec<(&'static str, String)> {
 }
 
 fn on_off(enabled: bool) -> String {
-    if enabled { "1".into() } else { "0".into() }
+    if enabled {
+        "1".into()
+    } else {
+        "0".into()
+    }
 }
 
 #[cfg(test)]

@@ -47,6 +47,13 @@ pub struct Config {
     /// The key that online translator needs, empty for one that needs none.
     #[serde(default)]
     pub translation_key: String,
+    /// The address an OpenAI compatible translator asks, empty for none; the
+    /// language model row is the only engine that uses it.
+    #[serde(default)]
+    pub translation_url: String,
+    /// The model an OpenAI compatible translator names, empty for none.
+    #[serde(default)]
+    pub translation_model: String,
     /// Whether the person agreed that translated text may leave this machine.
     #[serde(default)]
     pub translation_online: bool,
@@ -294,6 +301,8 @@ impl Default for Config {
             translation: String::new(),
             translation_provider: String::new(),
             translation_key: String::new(),
+            translation_url: String::new(),
+            translation_model: String::new(),
             translation_online: false,
             write: String::new(),
             style: String::new(),

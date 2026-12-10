@@ -1125,6 +1125,31 @@ class CascadeEngine:
         ).strip()
         return apply_glossary(text, self.glossary), []
 
+    def translate_text(self, provider: str, source: str, target: str, text: str, key: str = "", url: str = "", model: str = "") -> str:
+        from . import remote_mt
+
+        wanted = (provider or "").strip() or (os.environ.get("PARLO_CASCADE_MT") or "").strip()
+        if not wanted:
+            raise EngineUnavailable("no translator is picked")
+        changed = {}
+        for variable, value in (("PARLO_MT_KEY", key), ("PARLO_LLM_URL", url), ("PARLO_LLM_MODEL", model)):
+            changed[variable] = os.environ.get(variable)
+            if value:
+                os.environ[variable] = value
+            elif variable in os.environ:
+                del os.environ[variable]
+        try:
+            translator = remote_mt.from_environment(wanted, source, target)
+            if translator is None:
+                raise EngineUnavailable("that translator cannot answer for this pair")
+            return translator(text)
+        finally:
+            for variable, previous in changed.items():
+                if previous is None:
+                    os.environ.pop(variable, None)
+                else:
+                    os.environ[variable] = previous
+
     def _translate(self, text: str) -> str:
         self._touch("translation")
         return self._load_translation()(text)

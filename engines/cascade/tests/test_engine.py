@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 import importlib.util
+import os
 import unittest
 from unittest.mock import patch
 
@@ -416,3 +417,38 @@ class PairSwitchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TranslateTextTest(unittest.TestCase):
+    def engine(self):
+        engine = CascadeEngine.__new__(CascadeEngine)
+        engine.source = "pt"
+        engine.target = "en"
+        return engine
+
+    def test_a_probe_uses_the_provider_it_is_given_and_restores_the_environment(self):
+        from parlo_cascade import remote_mt
+
+        engine = self.engine()
+        seen = {}
+
+        def fake_from_environment(provider, source, target):
+            seen["provider"] = provider
+            seen["key"] = os.environ.get("PARLO_MT_KEY")
+            return lambda text: "Good morning"
+
+        with patch.object(remote_mt, "from_environment", fake_from_environment):
+            os.environ["PARLO_MT_KEY"] = "old"
+            result = engine.translate_text("mymemory", "pt", "en", "Bom dia", key="new-key")
+            self.assertEqual(result, "Good morning")
+
+        self.assertEqual(seen["provider"], "mymemory")
+        self.assertEqual(seen["key"], "new-key")
+        self.assertEqual(os.environ["PARLO_MT_KEY"], "old")
+        del os.environ["PARLO_MT_KEY"]
+
+    def test_a_probe_outside_a_provider_says_there_is_none(self):
+        engine = self.engine()
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaises(Exception):
+                engine.translate_text("", "pt", "en", "Bom dia")

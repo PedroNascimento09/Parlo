@@ -37,12 +37,36 @@
     return chips;
   }
 
+  function translateLlmExtras() {
+    return (
+      '<div class="row-gap" style="align-items:flex-end;flex-wrap:wrap">' +
+      '<label class="field" style="flex:1;min-inline-size:180px"><span class="field-label">Language model address</span>' +
+      '<input class="input" id="translate-url" value="' + esc(state.savedUrl || "") + '" placeholder="http://localhost:11434/v1" autocomplete="off" spellcheck="false" /></label>' +
+      '<label class="field" style="flex:1;min-inline-size:120px"><span class="field-label">Language model</span>' +
+      '<input class="input" id="translate-model" value="' + esc(state.savedModel || "") + '" placeholder="llama3.1" autocomplete="off" spellcheck="false" /></label>' +
+      '<button class="btn btn-sm" data-act="translate-llm">Save address and model</button></div>' +
+      '<p class="field-hint">A plain-HTTP address only works on this computer or your own private network. Public hosts need https.</p>'
+    );
+  }
+
+  function translateTest(unit) {
+    return (
+      '<button class="btn btn-sm" data-act="translate-test" data-id="' + esc(unit.id) + '">Test</button>' +
+      '<span class="try-heard" id="translate-test-' + esc(unit.id) + '" aria-live="polite"></span>'
+    );
+  }
+
   function translateRow(unit) {
+    var actions =
+      unit.kind === "online" && unit.action !== "none"
+        ? translateActions(unit) + translateTest(unit)
+        : translateActions(unit);
+    var extra = unit.id === "llm" ? translateLlmExtras() : "";
     return rowHtml(
       esc(unit.name),
       esc(unit.note),
       '<span class="chip-tag">' + esc(translateState(unit)) + "</span>",
-      translateActions(unit)
+      '<div class="stack">' + actions + extra + "</div>"
     );
   }
 
@@ -50,6 +74,8 @@
     page.innerHTML =
       header("Translation", "The engines that move text between languages.") + skeleton(5);
     var answer = await api("/translate/engines");
+    state.savedUrl = answer.url || "";
+    state.savedModel = answer.model || "";
     var engines = answer.engines || [];
     var local = engines.filter(function (unit) {
       return unit.kind === "local";
@@ -117,6 +143,39 @@
           pageTranslate();
         })
         .catch(failed);
+      return;
+    }
+    if (act === "translate-llm") {
+      var urlField = document.getElementById("translate-url");
+      var modelField = document.getElementById("translate-model");
+      var payload = {
+        url: urlField ? urlField.value.trim() : "",
+        model: modelField ? modelField.value.trim() : ""
+      };
+      api("/translate/engines", { method: "POST", body: JSON.stringify(payload) })
+        .then(function () {
+          toast("Address and model saved.");
+          pageTranslate();
+        })
+        .catch(failed);
+      return;
+    }
+    if (act === "translate-test") {
+      var slot = document.getElementById("translate-test-" + node.dataset.id);
+      if (slot) slot.textContent = "Asking\u2026";
+      api("/translate/engines", {
+        method: "POST",
+        body: JSON.stringify({ engine: node.dataset.id, test: true })
+      })
+        .then(function (answer) {
+          document.getElementById("translate-test-" + node.dataset.id) &&
+            (document.getElementById("translate-test-" + node.dataset.id).textContent =
+              (answer.test && answer.test.text) || "");
+        })
+        .catch(function (error) {
+          var element = document.getElementById("translate-test-" + node.dataset.id);
+          if (element) element.textContent = String((error && error.message) || "Not heard.");
+        });
       return;
     }
     if (act === "translate-online") {

@@ -86,6 +86,8 @@ def handle_line(line: str, engine) -> dict:
         return loaded(engine)
     if op == "lifecycle":
         return lifecycle(engine)
+    if op == "translate_text":
+        return translate_text(request, engine)
     if op in ("load", "unload"):
         return switch_unit(request, engine)
     if op == "pair":
@@ -129,6 +131,26 @@ def decode_audio(request: dict):
     if len(pcm16) % 2 != 0:
         return None, {"op": "error", "seq": seq, "error": "pcm16 must hold 16 bit samples"}
     return pcm16, None
+
+
+def translate_text(request: dict, engine) -> dict:
+    seq = request.get("seq", 0)
+    handler = getattr(engine, "translate_text", None)
+    if handler is None:
+        return {"op": "unsupported", "seq": seq, "error": "engine cannot translate text"}
+    try:
+        text = handler(
+            str(request.get("provider") or ""),
+            str(request.get("source") or getattr(engine, "source", "pt")),
+            str(request.get("target") or getattr(engine, "target", "en")),
+            str(request.get("text") or ""),
+            str(request.get("key") or ""),
+            str(request.get("url") or ""),
+            str(request.get("model") or ""),
+        )
+    except Exception as failure:
+        return {"op": "error", "seq": seq, "error": str(failure)}
+    return {"op": "translated_text", "seq": seq, "text": text}
 
 
 def translate(request: dict, engine) -> dict:

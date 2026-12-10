@@ -70,11 +70,23 @@ until a key exists, and no key exists here.
 - The local path still carries every measured claim. The provider path adds a
   choice, not a better translation.
 
+## 10 December 2026, evening — address, model, test
+
+- The language model row now carries its address and model in the app
+  (`translation_url`, `translation_model`), saved through `POST /translate`
+  and handed to the engine as `PARLO_LLM_URL` / `PARLO_LLM_MODEL`. The two
+  environment variables still win when set by hand.
+- A plain-HTTP language model address is accepted only on this computer or a
+  private address; a public host without encryption is refused with a
+  sentence. Two tests pin both halves of that rule.
+- Every online row carries a Test button. The probe translates one sentence
+  with the saved key and answers with the translation, or with the same
+  refusal a translation would give. New op `translate_text` on the sidecar,
+  restore of the environment after the call, two tests. Live check: MyMemory
+  answered "Good morning, the train leaves at eight." and Google free
+  answered the same.
+
 ## Next, in this order
 
 1. Measure one paragraph per online engine, with its conditions, and publish
    only what was run here.
-2. One test button per keyed engine, so a wrong key is a sentence on the page
-   and not a failed translation.
-3. Give the language model row its address and model fields in the app instead
-   of the two environment variables.

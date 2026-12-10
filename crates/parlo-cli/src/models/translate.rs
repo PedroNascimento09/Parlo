@@ -61,6 +61,32 @@ pub fn key() -> Option<String> {
     (!key.is_empty()).then_some(key)
 }
 
+/// The address an OpenAI compatible translator asks, when the person saved
+/// one in settings; the environment variable, set by hand, still wins.
+pub fn url() -> Option<String> {
+    if std::env::var("PARLO_LLM_URL")
+        .map(|value| !value.trim().is_empty())
+        .unwrap_or(false)
+    {
+        return None;
+    }
+    let url = crate::config::load().translation_url.trim().to_string();
+    (!url.is_empty()).then_some(url)
+}
+
+/// The model an OpenAI compatible translator names, when the person saved
+/// one in settings.
+pub fn model() -> Option<String> {
+    if std::env::var("PARLO_LLM_MODEL")
+        .map(|value| !value.trim().is_empty())
+        .unwrap_or(false)
+    {
+        return None;
+    }
+    let model = crate::config::load().translation_model.trim().to_string();
+    (!model.is_empty()).then_some(model)
+}
+
 fn answers(id: &str, target: &str) -> bool {
     id != "mt-opus-mul-en" || target == "en"
 }
@@ -87,6 +113,12 @@ pub fn apply(command: &mut std::process::Command) {
     }
     if let Some(key) = key() {
         command.env("PARLO_MT_KEY", key);
+    }
+    if let Some(url) = url() {
+        command.env("PARLO_LLM_URL", url);
+    }
+    if let Some(model) = model() {
+        command.env("PARLO_LLM_MODEL", model);
     }
 }
 
