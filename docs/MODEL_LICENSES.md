@@ -2,7 +2,7 @@
 
 Weights, voices and translation packages carry their own licences. None of them follows the licence of the code that loads it, and none of them is shipped in a release archive: the user downloads them from the original source.
 
-The single source of truth is [`catalog/models.json`](../catalog/models.json). This page explains it and records what is still unverified.
+The single source of truth is [`catalog/models.json`](../catalog/models.json). This page explains it and records what is still unverified. The app reads the same file for Settings, Credits, so every artefact shows the credit line the catalogue records for it.
 
 ## What a catalogue entry says
 

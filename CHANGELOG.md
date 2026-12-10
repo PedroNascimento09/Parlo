@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Settings gains Credits, under Rules. Every model Parlo offers sits on a
+  card with the source it comes from, the licence line that source asks to
+  be repeated, whether that licence keeps commercial use open, and a link to
+  the page it came from. The cards filter by what the model does, and one
+  button copies the whole list, licences included.
+
 - Every speaker in a Dialogue has a panel of its own: the same voice menu
   as Read, its own speed and voice style sliders, and a Hear button. The
   page sliders stay as the default for a new speaker, and the server reads
