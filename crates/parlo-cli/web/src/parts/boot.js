@@ -30,6 +30,7 @@
   window.addEventListener("hashchange", function () {
     drawerSet(false);
     railSheetSet(false);
+    try { localStorage.setItem("parlo.lastRoute", location.hash || "#/"); } catch (e) {}
     route();
   });
 
@@ -40,6 +41,10 @@
 
   applyRail();
   renderRail();
+  try {
+    var savedRoute = localStorage.getItem("parlo.lastRoute");
+    if (savedRoute && (!location.hash || location.hash === "#" || location.hash === "#/")) location.hash = savedRoute;
+  } catch (e) {}
   route();
   loadBase()
     .then(function () {

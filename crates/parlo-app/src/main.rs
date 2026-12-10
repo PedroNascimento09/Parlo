@@ -329,21 +329,18 @@ fn create_surface_window(handle: &tauri::AppHandle, label: &str) -> Option<Webvi
         }
     };
     let url = Url::parse("about:blank").ok()?;
-    let mut builder = tauri::WebviewWindowBuilder::new(
-        handle,
-        label,
-        tauri::WebviewUrl::External(url),
-    )
-    .title(title)
-    .inner_size(width, height)
-    .min_inner_size(min_w, min_h)
-    .resizable(true)
-    .decorations(false)
-    .shadow(false)
-    .always_on_top(true)
-    .skip_taskbar(true)
-    .visible(false)
-    .focused(false);
+    let mut builder =
+        tauri::WebviewWindowBuilder::new(handle, label, tauri::WebviewUrl::External(url))
+            .title(title)
+            .inner_size(width, height)
+            .min_inner_size(min_w, min_h)
+            .resizable(true)
+            .decorations(false)
+            .shadow(false)
+            .always_on_top(true)
+            .skip_taskbar(true)
+            .visible(false)
+            .focused(false);
     if transparent {
         builder = builder
             .transparent(true)
