@@ -1,8 +1,6 @@
 
   var VOICE_PAGES = {
-    design: pageVoiceDesign,
-    workbench: pageVoiceWorkbench,
-    tools: pageVoiceTools
+    design: pageVoiceDesign
   };
 
   SETTINGS_PAGES.keys = pageShortcuts;

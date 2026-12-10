@@ -13,6 +13,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- Voices loses the Workbench and Tools tabs. Compare, pronunciation, voice
+  packs and Move are sections of the Voices page, one scroll below the
+  grid, so every tool keeps one place to live.
+
+- The mode slider in the menu is easier to grab: a bigger thumb, a thicker
+  track and a taller hit area, and the thumb grows as the pointer presses
+  it.
+
 - Dictation settings split into three short pages: Dictation (keys,
   language, on/off), Text (how text arrives, cleaning, listening) and Words
   (snippets, vocabulary, try a phrase), each with a back link to Dictation.
@@ -23,6 +31,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   segment stays editable on the project page.
 
 ### Fixed
+
+- Switching page in Voices no longer lifts the screen: pages scroll to the
+  top at once instead of gliding, a tab change in the same section does not
+  replay the entrance animation, and the page buttons keep the grid where it
+  was.
 
 - Voice Design no longer reads a line with a different installed voice when
   no design engine is installed: the error says so, and the cloning steps

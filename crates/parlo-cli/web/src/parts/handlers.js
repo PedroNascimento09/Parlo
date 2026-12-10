@@ -197,28 +197,6 @@
 
 
 
-  function voiceTabs(active) {
-    var tabs = [
-      ["", "Installed", "box"],
-      ["workbench", "Workbench", "sliders"],
-      ["tools", "Tools", "star"]
-    ];
-    return (
-      '<nav class="tabs" id="voice-tabs" aria-label="Voices">' +
-      tabs
-        .map(function (tab) {
-          var href = "#/voices" + (tab[0] ? "/" + tab[0] : "");
-          return (
-            '<a class="tab" href="' +
-            href +
-            '" title="' + esc(tab[1]) + '" aria-selected="' + String(active === tab[0]) + '"><span class="tab-icon">' + icon(tab[2], 16) + "</span><span>" + esc(tab[1]) + "</span></a>"
-          );
-        })
-        .join("") +
-      "</nav>"
-    );
-  }
-
   async function rawPost(path, body, headers) {
     var all = Object.assign({ "x-parlo-token": token }, headers || {});
     var answer = await fetch(path, { method: "POST", headers: all, body: body });

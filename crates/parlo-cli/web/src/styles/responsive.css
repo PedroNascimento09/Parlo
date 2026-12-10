@@ -19,11 +19,11 @@
 .app[data-rail="line"] .search-trigger {grid-template-columns: 1fr; justify-items: center; padding: 0;}
 
 @media (max-width: 1099px) {
-  .page:has(> #settings-tabs), .page:has(> #voice-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
-  .page:has(> #settings-tabs) > *, .page:has(> #voice-tabs) > * {flex: none; min-inline-size: 0; margin-inline: 0; max-inline-size: none;}
-  .page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {position: static; flex-direction: row; flex-wrap: wrap; align-items: center; block-size: auto; max-block-size: none; gap: 6px var(--s-4); margin: 0; padding: 0; overflow: visible; border-block-end: 1px solid var(--line); scrollbar-width: none;}
-  .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar, .page:has(> #voice-tabs) > #voice-tabs::-webkit-scrollbar {display: none;}
-  .page:has(> #settings-tabs) > #settings-tabs .tab, .page:has(> #voice-tabs) > #voice-tabs .tab {flex: 0 0 auto;}
+  .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
+  .page:has(> #settings-tabs) > * {flex: none; min-inline-size: 0; margin-inline: 0; max-inline-size: none;}
+  .page:has(> #settings-tabs) > #settings-tabs {position: static; flex-direction: row; flex-wrap: wrap; align-items: center; block-size: auto; max-block-size: none; gap: 6px var(--s-4); margin: 0; padding: 0; overflow: visible; border-block-end: 1px solid var(--line); scrollbar-width: none;}
+  .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar {display: none;}
+  .page:has(> #settings-tabs) > #settings-tabs .tab {flex: 0 0 auto;}
   .settings-nav-search {flex: 1 1 100%; padding: 0;}
   .settings-nav-group {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
   .settings-nav-label {padding: 0 4px;}
@@ -67,9 +67,9 @@
   .home-hero {grid-template-columns: minmax(0, 1fr); gap: var(--s-5);}
   .home-first {grid-template-columns: minmax(0, 1fr);}
   .home-second {grid-template-columns: minmax(0, 1fr);}
-  .page:has(> #settings-tabs), .page:has(> #voice-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
-  .page:has(> #settings-tabs) > *, .page:has(> #voice-tabs) > * {flex: none; min-inline-size: 0;}
-  .page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {position: static; flex-direction: row; flex-wrap: wrap; overflow: visible; block-size: auto; margin-bottom: var(--s-2);}
+  .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
+  .page:has(> #settings-tabs) > * {flex: none; min-inline-size: 0;}
+  .page:has(> #settings-tabs) > #settings-tabs {position: static; flex-direction: row; flex-wrap: wrap; overflow: visible; block-size: auto; margin-bottom: var(--s-2);}
   .settings-nav-search {flex: 1 1 100%; padding: 0;}
   .settings-nav-group {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
   .settings-nav-label {padding: 0 4px;}
@@ -99,8 +99,8 @@
   .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
   .page:has(> #settings-tabs) > * {flex: none;}
   .page:has(> #settings-tabs) > #settings-tabs {grid-column: 1; grid-row: auto; position: static; flex-direction: row; flex-wrap: wrap; overflow: visible; block-size: auto; margin-bottom: var(--s-2); scrollbar-width: none;}
-  .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar, .page:has(> #voice-tabs) > #voice-tabs::-webkit-scrollbar {display: none;}
-  .page:has(> #settings-tabs) > :not(.page-head):not(#settings-tabs), .page:has(> #voice-tabs) > :not(.page-head):not(#voice-tabs) {grid-column: 1;}
+  .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar {display: none;}
+  .page:has(> #settings-tabs) > :not(.page-head):not(#settings-tabs) {grid-column: 1;}
   #settings-tabs .tab {flex: 0 0 auto; justify-content: center; padding: 0 9px;}
   #settings-tabs .tab .tab-icon {inline-size: 26px; block-size: 26px;}
 }

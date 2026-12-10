@@ -100,10 +100,20 @@
   async function pageVoices() {
     page.innerHTML = header("Voices", "The voices on this computer. They read anything you write, offline.") + skeleton(4);
     if (!state.catalogue) await loadBase();
-    var profilesAnswer = await api("/voice").catch(function () {
-      return { profiles: [] };
-    });
-    var profiles = profilesAnswer.profiles || [];
+    var answers = await Promise.all([
+      api("/voice").catch(function () {
+        return { profiles: [] };
+      }),
+      api("/voice/packs").catch(function () {
+        return { packs: [] };
+      }),
+      api("/voice/engines").catch(function () {
+        return { engines: [] };
+      })
+    ]);
+    var profiles = answers[0].profiles || [];
+    var packs = answers[1].packs || [];
+    var engines = answers[2].engines || [];
     var all = (state.catalogue && state.catalogue.voices) || [];
     var notice = (state.catalogue && state.catalogue.notice) || "";
     var choices = voiceChoices(all);
@@ -126,7 +136,6 @@
           all.length +
           " voices</span>"
       ) +
-      voiceTabs("") +
       '<div class="toolbar"><div class="search">' +
       icon("search", 16) +
       '<input class="input" id="voice-search" placeholder="Search voices…" aria-label="Search voices" value="' +
@@ -158,7 +167,15 @@
             })
             .join("") +
           "</div></section>"
-        : "");
+        : "") +
+      voiceExtrasHtml(
+        all.filter(function (voice) {
+          return voice.installed !== false;
+        }),
+        profiles,
+        packs,
+        engines
+      );
 
     Array.prototype.forEach.call(page.querySelectorAll("[data-design]"), function (select) {
       select.addEventListener("change", function () {
@@ -202,7 +219,14 @@
       state.voicePage = 1;
       pageVoices();
     } else if (act === "design-page") {
+      var gallery = document.getElementById("voice-gallery");
+      var anchor = gallery ? gallery.offsetTop : page.scrollTop;
       state.voicePage = parseInt(node.dataset.page, 10) || 1;
-      pageVoices();
+      pageVoices().then(function () {
+        var previous = page.style.scrollBehavior;
+        page.style.scrollBehavior = "auto";
+        page.scrollTop = anchor;
+        page.style.scrollBehavior = previous;
+      });
     }
   });

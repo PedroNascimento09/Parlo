@@ -83,32 +83,6 @@
     );
   }
 
-  async function pageVoiceTools() {
-    page.innerHTML = header("Voice tools", "Reading the tools…") + skeleton(4);
-    if (!state.catalogue) await loadBase();
-    var answers = await Promise.all([
-      api("/voice").catch(function () {
-        return { profiles: [] };
-      }),
-      api("/voice/packs").catch(function () {
-        return { packs: [] };
-      }),
-      api("/voice/engines").catch(function () {
-        return { engines: [] };
-      })
-    ]);
-    var profiles = (answers[0] && answers[0].profiles) || [];
-    var packs = (answers[1] && answers[1].packs) || [];
-    var engines = (answers[2] && answers[2].engines) || [];
-    var voices = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
-      return voice.installed !== false;
-    });
-    page.innerHTML =
-      header("Voice tools", "Compare voices, check a pronunciation, move a voice.") +
-      voiceTabs("tools") +
-      voiceExtrasHtml(voices, profiles, packs, engines);
-  }
-
   function base64Audio(base64, rate) {
     var binary = atob(base64);
     var bytes = new Uint8Array(binary.length);

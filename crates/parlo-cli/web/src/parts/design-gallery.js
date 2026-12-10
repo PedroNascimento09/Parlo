@@ -117,7 +117,7 @@
       esc(notice || "") +
       "</p>" +
       designSelects(picked, choices) +
-      '<div class="voice-grid" style="margin-top:var(--s-4)">' +
+      '<div class="voice-grid" id="voice-gallery" style="margin-top:var(--s-4)">' +
       shown
         .map(function (voice) {
           return voiceCard(voice, current);

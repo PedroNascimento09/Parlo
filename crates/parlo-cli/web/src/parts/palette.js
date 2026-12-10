@@ -102,7 +102,6 @@
   function palettePlaces() {
     return [
       { label: "Voice Creation", hint: "Workspace", href: "#/clone", icon: "mic", words: "clone design voice sample" },
-            { label: "Workbench", hint: "Voices", href: "#/voices/workbench", icon: "waves", words: "workbench takes preset" },
       { label: "Clips", hint: "Library", href: "#/library/clips", icon: "audio-file", words: "clips recordings" },
       { label: "Dictation", hint: "Settings", href: "#/settings/dictation", icon: "mic", words: "dictation shortcut snippets" },
       { label: "Advanced", hint: "Settings", href: "#/settings/advanced", icon: "keyboard", words: "advanced api tokens" },

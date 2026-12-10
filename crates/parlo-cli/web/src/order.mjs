@@ -55,7 +55,6 @@ export const jsParts = [
   "cloning",
   "voice-creation",
   "design",
-  "workbench",
   "welcome",
   "welcome-modes",
   "licences",

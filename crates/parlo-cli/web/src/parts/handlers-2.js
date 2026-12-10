@@ -171,48 +171,6 @@
       }
       return;
     }
-    if (action === "wb-sample") {
-      var box = document.getElementById("wb-sentence");
-      if (box) box.value = node.dataset.text || "";
-      state.wbSentence = node.dataset.text || "";
-      return;
-    }
-    if (action === "wb-toggle") {
-      var list = (state.wbVoices || []).slice();
-      var at = list.indexOf(node.dataset.id);
-      if (at !== -1) list.splice(at, 1);
-      else if (list.length < 4) list.push(node.dataset.id);
-      else return toast("Choose up to four voices.", "warn");
-      state.wbVoices = list;
-      pageVoiceWorkbench();
-      return;
-    }
-    if (action === "wb-blind") {
-      state.wbBlind = !state.wbBlind;
-      state.wbRevealed = false;
-      pageVoiceWorkbench();
-      return;
-    }
-    if (action === "wb-run") {
-      runWorkbench();
-      return;
-    }
-    if (action === "wb-play") {
-      var item = (state.wbResults || [])[Number(node.dataset.idx)];
-      if (item && item.blob) playBlob(item.blob, null);
-      return;
-    }
-    if (action === "wb-pick") {
-      state.wbPref = node.dataset.id;
-      if (state.wbBlind) state.wbRevealed = true;
-      pageVoiceWorkbench();
-      return;
-    }
-    if (action === "wb-reveal") {
-      state.wbRevealed = true;
-      pageVoiceWorkbench();
-      return;
-    }
     if (action === "hear-url") {
       try {
         await playBlob(await (await fetch(node.dataset.url)).blob(), null);
@@ -250,48 +208,6 @@
       var field = document.getElementById("design-text");
       if (!field.value.trim()) field.value = "This is the voice, reading a line.";
       designLine(instruction);
-      return;
-    }
-    if (action === "preset-save") {
-      var name = (document.getElementById("preset-name") || {}).value || "";
-      var voice = (document.getElementById("preset-voice") || {}).value || "";
-      var speed = Number((document.getElementById("preset-speed") || {}).value || 1);
-      if (!name.trim()) return toast("Name the voice first.", "warn");
-      try {
-        await api("/voices/presets", { method: "POST", body: JSON.stringify({ name: name.trim(), voice: voice, speed: speed }) });
-        toast("Saved.");
-        pageVoiceWorkbench();
-      } catch (error) {
-        failed(error);
-      }
-      return;
-    }
-    if (action === "preset-delete") {
-      try {
-        await api("/voices/presets/delete", { method: "POST", body: JSON.stringify({ name: node.dataset.name }) });
-        toast("Removed.");
-        pageVoiceWorkbench();
-      } catch (error) {
-        failed(error);
-      }
-      return;
-    }
-    if (action === "take-hear") {
-      try {
-        await playBlob(await apiBlob("/voice/takes/" + encodeURIComponent(node.dataset.id)), null);
-      } catch (error) {
-        failed(error);
-      }
-      return;
-    }
-    if (action === "take-delete") {
-      try {
-        await api("/voice/takes/" + encodeURIComponent(node.dataset.id) + "/delete", { method: "POST", body: "{}" });
-        toast("Removed.");
-        pageVoiceWorkbench();
-      } catch (error) {
-        failed(error);
-      }
       return;
     }
     if (action === "welcome-skip") {
