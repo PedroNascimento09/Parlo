@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-pub const AXES: &str = "age, gender, pace and timbre";
+pub const AXES: &str = "age, gender, pace, timbre, pitch and whisper";
 
 /// The most an engine that designs a voice accepts as a description.
 pub const MAX_INSTRUCTION: usize = 600;
@@ -11,6 +11,8 @@ const AGES: &[&str] = &["young", "adult", "older"];
 const GENDERS: &[&str] = &["low", "middle", "high"];
 const PACES: &[&str] = &["slow", "steady", "brisk"];
 const TIMBRES: &[&str] = &["warm", "clear", "bright"];
+const PITCHES: &[&str] = &["very low", "low", "middle", "high", "very high"];
+const WHISPERS: &[&str] = &["no", "soft", "yes"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Words {
@@ -20,6 +22,10 @@ pub struct Words {
     pub timbre: String,
     #[serde(default)]
     pub accent: String,
+    #[serde(default)]
+    pub pitch: String,
+    #[serde(default)]
+    pub whisper: String,
 }
 
 impl Default for Words {
@@ -30,6 +36,8 @@ impl Default for Words {
             pace: "steady".to_string(),
             timbre: "clear".to_string(),
             accent: String::new(),
+            pitch: String::new(),
+            whisper: String::new(),
         }
     }
 }
@@ -49,6 +57,8 @@ impl Words {
             "gender" => (&mut self.gender, GENDERS),
             "pace" => (&mut self.pace, PACES),
             "timbre" => (&mut self.timbre, TIMBRES),
+            "pitch" => (&mut self.pitch, PITCHES),
+            "whisper" => (&mut self.whisper, WHISPERS),
             _ => {
                 return Err(format!(
                     "there is no {axis} to choose; the words are {AXES} and accent"
@@ -107,6 +117,14 @@ impl Words {
         );
         if !self.accent.is_empty() {
             sentence.push_str(&format!(", with a {} accent", self.accent));
+        }
+        if !self.pitch.is_empty() {
+            sentence.push_str(&format!(", with a {} pitch", self.pitch));
+        }
+        match self.whisper.as_str() {
+            "yes" => sentence.push_str(", whispering"),
+            "soft" => sentence.push_str(", in a soft whisper"),
+            _ => {}
         }
         sentence.push('.');
         sentence
