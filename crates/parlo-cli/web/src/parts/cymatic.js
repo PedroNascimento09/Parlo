@@ -23,10 +23,17 @@ function cymaticEnsurePalettes() {
   }
 }
 
+  function cymaticMix(x) {
+    x = (x + 0x9e3779b9) >>> 0;
+    x = Math.imul(x ^ (x >>> 16), 0x21f0aaad) >>> 0;
+    x = Math.imul(x ^ (x >>> 15), 0x735a2d97) >>> 0;
+    return (x ^ (x >>> 15)) >>> 0;
+  }
   function cymaticParams(voice) {
     cymaticEnsurePalettes();
     var id = (voice && voice.id) || (voice && voice.name) || "voice";
     var hash = orbSeed(id);
+    var styleHash = cymaticMix(hash);
     var tagText = String((voice && voice.tags) || "").toLowerCase() + " " +
       String((voice && voice.age) || "").toLowerCase() + " " +
       String((voice && voice.pitch) || "").toLowerCase() + " " +
@@ -45,7 +52,7 @@ function cymaticEnsurePalettes() {
     var phase = ((hash >>> 18) % 360) * Math.PI / 180;
     var phase2 = phase + 0.9 + ((hash >>> 20) % 30) / 10;
     var phase3 = phase + 2.1 + ((hash >>> 22) % 20) / 10;
-    var style = hash % CYMATIC_PALETTES.length;
+    var style = styleHash % CYMATIC_PALETTES.length;
     var steps = high ? 256 : 192;
     var inner = 0.38 + ((hash >>> 24) % 18) / 100;
     var outer = 0.88 + ((hash >>> 27) % 7) / 100;
