@@ -21,7 +21,7 @@ pub const PAUSE_AFTER: Duration = Duration::from_secs(5 * 60);
 const TICK: Duration = Duration::from_secs(2);
 /// A hidden window with no input for this long is probably coming back, so
 /// the speech voice loads while the user is still looking away.
-const PREWARM_AFTER: Duration = Duration::from_secs(30);
+const PREWARM_AFTER: Duration = Duration::from_secs(15);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
@@ -368,10 +368,10 @@ mod tests {
 
     #[test]
     fn prewarm_only_while_hidden_and_idle_and_empty() {
-        assert!(should_prewarm(Stage::Hidden, 30, false, true));
-        assert!(!should_prewarm(Stage::Hidden, 29, false, true));
-        assert!(!should_prewarm(Stage::Hidden, 30, true, true));
-        assert!(!should_prewarm(Stage::Hidden, 30, false, false));
+        assert!(should_prewarm(Stage::Hidden, 15, false, true));
+        assert!(!should_prewarm(Stage::Hidden, 14, false, true));
+        assert!(!should_prewarm(Stage::Hidden, 15, true, true));
+        assert!(!should_prewarm(Stage::Hidden, 15, false, false));
         assert!(!should_prewarm(Stage::Paused, 300, false, true));
         assert!(!should_prewarm(Stage::Active, 300, false, true));
     }
