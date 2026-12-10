@@ -231,7 +231,8 @@ impl SidecarEngine {
         models: &Path,
         warmup: bool,
     ) -> Result<Self, EngineError> {
-        let mut command = Command::new(python);
+        let python = discovery::quiet_python(python);
+        let mut command = Command::new(&python);
         command
             .arg("serve.py")
             .env("PARLO_MODELS_DIR", models)

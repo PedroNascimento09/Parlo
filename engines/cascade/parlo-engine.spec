@@ -104,7 +104,6 @@ analysis = Analysis(
         "rich",
         "pygments",
         "click",
-        "setuptools",
         "jinja2",
         "safetensors",
         "google",

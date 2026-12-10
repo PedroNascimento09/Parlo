@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-use super::discovery::find_venv_python;
+use super::discovery::{find_venv_python, quiet_python};
 use super::*;
 
 #[test]
@@ -19,6 +19,22 @@ fn finds_a_project_venv() {
     std::fs::create_dir_all(expected.parent().unwrap()).unwrap();
     std::fs::write(&expected, b"").unwrap();
     assert_eq!(find_venv_python(&engine_dir), Some(expected.clone()));
+    std::fs::remove_dir_all(&root).ok();
+}
+
+#[test]
+fn a_virtualenv_python_gets_its_windowless_twin() {
+    let root = std::env::temp_dir().join(format!("parlo-quiet-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    let plain = root.join("python.exe");
+    std::fs::write(&plain, b"").unwrap();
+    let plain_text = plain.to_string_lossy().into_owned();
+    assert_eq!(quiet_python(&plain_text), plain_text);
+
+    if cfg!(windows) {
+        std::fs::write(root.join("pythonw.exe"), b"").unwrap();
+        assert!(quiet_python(&plain_text).ends_with("pythonw.exe"));
+    }
     std::fs::remove_dir_all(&root).ok();
 }
 

@@ -10,6 +10,22 @@ pub fn python_for(script_dir: &Path) -> String {
         .unwrap_or_else(|| "python".to_string())
 }
 
+pub fn quiet_python(python: &str) -> String {
+    if !cfg!(windows) {
+        return python.to_string();
+    }
+    let path = Path::new(python);
+    if path.file_name().and_then(|name| name.to_str()) != Some("python.exe") {
+        return python.to_string();
+    }
+    let windowed = path.with_file_name("pythonw.exe");
+    if windowed.is_file() {
+        windowed.to_string_lossy().into_owned()
+    } else {
+        python.to_string()
+    }
+}
+
 pub(super) fn find_venv_python(script_dir: &Path) -> Option<PathBuf> {
     let executable = if cfg!(windows) {
         "Scripts/python.exe"
