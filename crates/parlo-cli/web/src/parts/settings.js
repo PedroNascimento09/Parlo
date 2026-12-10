@@ -23,7 +23,7 @@
         ["about", "About", "circle"]
       ]
     ],
-    ["Rules", [["licences", "Licences", "book"], ["updates", "Updates", "download"]]]
+    ["Rules", [["licences", "Licences", "book"], ["credits", "Credits", "star"], ["updates", "Updates", "download"]]]
   ];
 
   function settingsTabs(active) {

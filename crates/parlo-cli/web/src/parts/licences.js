@@ -276,7 +276,7 @@
       hugging +
       remotePanel +
       body +
-      '<p class="field-hint">Parlo is AGPL-3.0-only. The models are not Parlo, and each keeps its own licence.</p></div>';
+      '<p class="field-hint">Parlo is AGPL-3.0-only. The models are not Parlo, and each keeps its own licence. <a class="section-link" href="#/settings/credits">Every model and who made it ' + icon("arrow", 14) + "</a></p></div>";
   }
 
   document.addEventListener("click", function (event) {

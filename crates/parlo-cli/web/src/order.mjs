@@ -58,6 +58,7 @@ export const jsParts = [
   "welcome",
   "welcome-modes",
   "licences",
+  "credits",
   "updates",
   "shortcuts",
   "settings-split",

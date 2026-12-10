@@ -9,6 +9,7 @@
   SETTINGS_PAGES.sound = pageSettingsSound;
   SETTINGS_PAGES.about = pageSettingsAbout;
   SETTINGS_PAGES.licences = pageSettingsLicences;
+  SETTINGS_PAGES.credits = pageSettingsCredits;
   SETTINGS_PAGES.updates = pageSettingsUpdates;
   PAGES.welcome = pageWelcome;
   TITLES.welcome = "Welcome";

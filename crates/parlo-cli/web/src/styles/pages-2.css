@@ -117,3 +117,8 @@
 .meeting-cite span {font-size: var(--t-caption); color: var(--ink-2);}
 @media (max-width: 1000px) {.meeting-detail-grid {grid-template-columns: minmax(0, 1fr);} .meeting-chat {max-block-size: 52vh;} .meeting-grid {grid-template-columns: minmax(0, 1fr);} .activity-hero {grid-template-columns: repeat(2, minmax(0, 1fr));}}
 @media (max-width: 700px) {.meeting-chat {padding: var(--s-3);} .chat-bubble {max-inline-size: 86%;} .meeting-chat-head {padding: var(--s-3);}}
+.credits-grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s-3); align-items: start;}
+.credits-grid .card {min-block-size: 0; gap: var(--s-2); padding: var(--s-4);}
+.credit-line {margin: 0; font-size: var(--t-body-2); line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere;}
+.chip-tag[data-tone="yes"] {background: color-mix(in oklab, var(--moss) 16%, var(--surface-2)); color: var(--moss);}
+.chip-tag[data-tone="no"] {background: color-mix(in oklab, var(--danger) 14%, var(--surface-2)); color: var(--danger);}
