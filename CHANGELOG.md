@@ -4,8 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
-- The app icon is an arch on a white tile: a P merged with a lowercase l,
-  forming an A with a rounded top. It is the same at every size from the
+- The app icon is three solid bars of increasing height on a white tile,
+  in the ElevenLabs style of strokes. It is the same at every size from the
   taskbar to the installer.
 
 - Settings pages drop the duplicate back link, use plain names in the sidebar,

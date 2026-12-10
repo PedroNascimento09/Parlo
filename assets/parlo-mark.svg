@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Parlo">
  <rect width="1024" height="1024" rx="224" fill="#ffffff"/>
  <g fill="#141414">
-  <path d="M280.0 340.0 A232.0 232.0 0 0 0 744.0 340.0 Z"/>
-  <rect x="280" y="300" width="120" height="500" rx="60"/>
-  <rect x="624" y="300" width="120" height="500" rx="60"/>
+  <rect x="300" y="500" width="120" height="300" rx="60"/>
+  <rect x="470" y="350" width="120" height="450" rx="60"/>
+  <rect x="640" y="200" width="120" height="600" rx="60"/>
  </g>
 </svg>

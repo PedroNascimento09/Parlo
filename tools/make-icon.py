@@ -10,9 +10,7 @@ SIZE = 1024
 PAPER = (255, 255, 255)
 INK = (20, 20, 20)
 RADIUS = 224
-LEFT = (280, 300, 400, 800)
-RIGHT = (624, 300, 744, 800)
-ARCH = (280, 120, 744, 560)
+BARS = ((300, 500, 420, 800), (470, 350, 590, 800), (640, 200, 760, 800))
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
 
 
@@ -28,9 +26,8 @@ def mark():
     image, _ = tile()
     layer = Image.new("L", (SIZE, SIZE), 0)
     draw = ImageDraw.Draw(layer)
-    draw.chord(ARCH, start=180, end=0, fill=255)
-    draw.rounded_rectangle(LEFT, radius=(LEFT[2] - LEFT[0]) // 2, fill=255)
-    draw.rounded_rectangle(RIGHT, radius=(RIGHT[2] - RIGHT[0]) // 2, fill=255)
+    for box in BARS:
+        draw.rounded_rectangle(box, radius=(box[2] - box[0]) // 2, fill=255)
     image.paste(Image.new("RGBA", (SIZE, SIZE), INK + (255,)), (0, 0), layer)
     return image
 
@@ -38,21 +35,14 @@ def mark():
 def mark_svg():
     ink = "#%02x%02x%02x" % INK
     paper = "#%02x%02x%02x" % PAPER
-    cx = (ARCH[0] + ARCH[2]) / 2
-    cy = (ARCH[1] + ARCH[3]) / 2
-    r = (ARCH[2] - ARCH[0]) / 2
-    x1 = cx - r
-    y1 = cy
-    x2 = cx + r
-    y2 = cy
+    rects = "".join(
+        f'  <rect x="{b[0]}" y="{b[1]}" width="{b[2] - b[0]}" height="{b[3] - b[1]}" rx="{(b[2] - b[0]) // 2}"/>\n'
+        for b in BARS
+    )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}" role="img" aria-label="Parlo">\n'
         f' <rect width="{SIZE}" height="{SIZE}" rx="{RADIUS}" fill="{paper}"/>\n'
-        f' <g fill="{ink}">\n'
-        f'  <path d="M{x1:.1f} {y1:.1f} A{r:.1f} {r:.1f} 0 0 0 {x2:.1f} {y2:.1f} Z"/>\n'
-        f'  <rect x="{LEFT[0]}" y="{LEFT[1]}" width="{LEFT[2] - LEFT[0]}" height="{LEFT[3] - LEFT[1]}" rx="{(LEFT[2] - LEFT[0]) // 2}"/>\n'
-        f'  <rect x="{RIGHT[0]}" y="{RIGHT[1]}" width="{RIGHT[2] - RIGHT[0]}" height="{RIGHT[3] - RIGHT[1]}" rx="{(RIGHT[2] - RIGHT[0]) // 2}"/>\n'
-        f" </g>\n</svg>\n"
+        f' <g fill="{ink}">\n{rects} </g>\n</svg>\n'
     )
 
 
