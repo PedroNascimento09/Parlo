@@ -243,9 +243,15 @@ fn post(port: u16, token: &str, path: &str) -> Result<String, String> {
 }
 
 pub fn meeting_toggle(handle: &tauri::AppHandle) {
-    let Some(window) = handle.get_webview_window("meeting") else {
-        note("the meeting pad is missing from the window list");
-        return;
+    let window = match handle.get_webview_window("meeting") {
+        Some(window) => window,
+        None => match create_surface_window(handle, "meeting") {
+            Some(window) => window,
+            None => {
+                note("the meeting pad could not be created");
+                return;
+            }
+        },
     };
     if window.is_visible().unwrap_or(false) {
         let _ = window.eval("window.__parloPadEnd && window.__parloPadEnd()");
@@ -312,12 +318,59 @@ pub fn live_toggle(handle: &tauri::AppHandle) {
     surface_toggle(handle, "live", "/live");
 }
 
+fn create_surface_window(handle: &tauri::AppHandle, label: &str) -> Option<WebviewWindow> {
+    let (title, width, height, min_w, min_h, transparent) = match label {
+        "captions" => ("Parlo Captions", 720.0, 240.0, 320.0, 140.0, true),
+        "live" => ("Parlo Live", 860.0, 460.0, 480.0, 260.0, true),
+        "meeting" => ("Parlo Meeting", 420.0, 300.0, 320.0, 200.0, true),
+        _ => {
+            note(&format!("unknown surface window: {label}"));
+            return None;
+        }
+    };
+    let url = Url::parse("about:blank").ok()?;
+    let mut builder = tauri::WebviewWindowBuilder::new(
+        handle,
+        label,
+        tauri::WebviewUrl::External(url),
+    )
+    .title(title)
+    .inner_size(width, height)
+    .min_inner_size(min_w, min_h)
+    .resizable(true)
+    .decorations(false)
+    .shadow(false)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .visible(false)
+    .focused(false);
+    if transparent {
+        builder = builder
+            .transparent(true)
+            .background_color(tauri::window::Color(0, 0, 0, 0));
+    }
+    if label == "meeting" {
+        builder = builder.maximizable(false);
+    }
+    match builder.build() {
+        Ok(window) => Some(window),
+        Err(error) => {
+            note(&format!("cannot create the {label} window: {error}"));
+            None
+        }
+    }
+}
+
 fn surface_toggle(handle: &tauri::AppHandle, label: &str, page: &str) {
-    let Some(window) = handle.get_webview_window(label) else {
-        note(&format!(
-            "the {label} window is missing from the window list"
-        ));
-        return;
+    let window = match handle.get_webview_window(label) {
+        Some(window) => window,
+        None => match create_surface_window(handle, label) {
+            Some(window) => window,
+            None => {
+                note(&format!("the {label} window could not be created"));
+                return;
+            }
+        },
     };
     if window.is_visible().unwrap_or(false) {
         let _ = window.hide();

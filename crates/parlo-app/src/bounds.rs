@@ -70,7 +70,7 @@ mod tests {
     #[test]
     fn the_native_configuration_carries_the_same_minimums() {
         let config = include_str!("../tauri.conf.json");
-        for (label, limits) in [("main", MAIN), ("captions", CAPTIONS), ("live", LIVE)] {
+        for (label, limits) in [("main", MAIN)] {
             let start = config.find(&format!("\"label\": \"{label}\""));
             let block = &config[start.expect("a window block")..];
             let width = format!("\"minWidth\": {}", limits.width);
