@@ -296,7 +296,6 @@
       tabs +
       hugging +
       remotePanel +
-      body +
       (tab === "models"
         ? '<div class="panel"><div class="panel-head"><span class="panel-title">How Parlo handles licences</span><span class="chip-tag">Read this first</span></div>' +
           '<p class="field-hint">Parlo itself is AGPL-3.0-only. Every model keeps its own licence, and Parlo never changes what it allows.</p>' +
@@ -305,8 +304,9 @@
           '<p class="field-hint">Accepting does not turn a commercial use into an allowed one. The responsibility for what you make with a model is yours, not the maintainer\u2019s.</p>' +
           '<p class="field-hint">Parlo does not ship or resell the weights: downloads go from the authors\u2019 page to your machine. No audio and no text leave this machine, and Parlo keeps no telemetry.</p>' +
           '<p class="field-hint">Cloning a voice needs the recorded permission of the person the voice belongs to; Parlo asks for it before it clones.</p>' +
-          '<p class="field-hint">When Parlo cannot verify a licence (MBROLA, the system voices), it says so in the terms instead of guessing. Every row above opens its terms, and the Credits page names every model and who made it.</p></div>'
+          '<p class="field-hint">When Parlo cannot verify a licence (MBROLA, the system voices), it says so in the terms instead of guessing. Every row here opens its terms, and the Credits page names every model and who made it.</p></div>'
         : "") +
+      body +
       '<p class="field-hint">Parlo is AGPL-3.0-only. The models are not Parlo, and each keeps its own licence. <a class="section-link" href="#/settings/credits">Every model and who made it ' + icon("arrow", 14) + "</a></p></div>";
   }
 

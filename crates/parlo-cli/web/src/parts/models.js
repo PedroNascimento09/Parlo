@@ -35,7 +35,8 @@
       '</span><div class="model-row-text"><p><strong>' + esc(row.name || row.id) + "</strong>" + (row.installed ? '<span class="chip-tag">On disk</span>' : "") +
       licenceTag(row) + "</p><span>" + esc(job) + "</span><span>" + (row.bytes ? fmtBytes(row.bytes) : "Size known when it lands") +
       " · " + esc(shortLicence(row.licence)) + "</span></div>" +
-      '<div class="model-row-actions"><button class="btn btn-sm" data-act="mode-swap" data-kind="' + kind + '" aria-label="Choose another model for ' + esc(job) +
+      '<div class="model-row-actions"><button class="btn btn-sm" data-act="licence-view" data-id="' + esc(row.id) + '" data-name="' + esc(row.name || row.id) + '" data-lic="' + esc(row.licence || "") + '">Licence</button>' +
+      '<button class="btn btn-sm" data-act="mode-swap" data-kind="' + kind + '" aria-label="Choose another model for ' + esc(job) +
       '" title="Choose another model">' + icon("swap", 15) + "</button>" + modeDropButton(pack, row, skipped) + "</div></div>";
   }
   function modeBarHtml(packs, selected) {
@@ -75,7 +76,7 @@
       '<button class="btn btn-primary" data-act="mode-choose" data-id="' + esc(pack.id) + '"' + (need.length ? "" : " disabled") + ">" +
       (need.length ? "Install " + need.length + " · " + fmtBytes(bytes) : "Everything is here") + "</button></div>" +
       '<div class="mode-picks">' + rows.map(function (row) { return modePickRow(pack, row); }).join("") + "</div>" +
-      '<div class="mode-more"><p class="field-hint">One model for each job. The bin leaves a model out or removes it, and the swap button opens that job in the library so you can choose another one.</p><div class="row-gap">' +
+      '<div class="mode-more"><p class="field-hint">One model for each job. The bin leaves a model out or removes it, and the swap button opens that job in the library so you can choose another one. A red tag means the model asks for its licence to be accepted first; the Licence button opens the full terms.</p><div class="row-gap">' +
       MODEL_KINDS.map(function (kind) {
         return '<a class="chip" href="#/models/' + kind + '">' + icon(KIND_ICON[kind], 13) + " " + esc(MODEL_PURPOSE[kind]) + "</a>";
       }).join("") + "</div></div></div>";
@@ -179,6 +180,7 @@
         ? '<div class="toolbar"><div class="search">' + icon("search", 16) +
           '<input class="input" id="model-search" placeholder="Search these models" aria-label="Search these models" value="' +
           esc(state.modelQuery || "") + '" /></div><span class="counter">' + there + " to download</span></div>" +
+          '<p class="field-hint">Red means the model needs its terms accepted before it downloads. Green means commercial use is fine. Nothing leaves this machine.</p>' +
           modelGroupsHtml(list) + downloadingNotice(models)
         : empty("Nothing here yet", "This build carries no model for this job.", '<a class="btn" href="#/models">Back to Models</a>', "models"));
     bindModelSearch();
