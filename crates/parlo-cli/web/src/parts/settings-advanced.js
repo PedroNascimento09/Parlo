@@ -53,6 +53,8 @@
 
   var SETTINGS_PAGES = {
     dictation: pageSettingsDictation,
+    "dictation-text": pageSettingsDictationText,
+    "dictation-words": pageSettingsDictationWords,
     data: pageSettingsData,
     system: pageSettingsSystem,
     advanced: pageSettingsAdvanced,

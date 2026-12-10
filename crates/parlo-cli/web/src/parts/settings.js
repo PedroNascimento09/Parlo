@@ -5,6 +5,8 @@
       [
         ["mic", "Mic", "mic"],
         ["dictation", "Dictation", "keyboard"],
+        ["dictation-text", "Text", "edit"],
+        ["dictation-words", "Words", "book"],
         ["style", "Style", "edit"],
         ["voice", "Voice", "speaker"],
         ["sound", "Sound", "waves"]

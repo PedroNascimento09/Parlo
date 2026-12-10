@@ -55,8 +55,9 @@
     });
 
     page.innerHTML =
-      header("Dictation", "The key, the language and the few habits that change how text arrives.") +
+      header("Dictation", "The key, the language and whether dictation is on.") +
       settingsTabs("dictation") +
+      backTo("Dictation", "#/settings/dictation") +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Keys</span></div>' +
       [
@@ -83,6 +84,35 @@
       '<select class="select" id="set-to">' + languageOptions(settings.to || "en") + "</select></label></div>" +
       '<div class="kv"><span class="kv-key">Engine</span><span class="kv-value">' + esc((settings.stt || "") + " · " + (settings.engine || "")) + "</span></div>" +
       "</div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">On or off</span></div>' +
+      '<label class="switch"><input type="checkbox" id="set-dictation-enabled"' + (settings.dictation_enabled !== false ? " checked" : "") + ' /><span class="switch-track"></span>Enable dictation</label>' +
+      '<p class="field-hint">When off, the dictation routes refuse and nothing is inserted.</p></div>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">More dictation settings</span></div>' +
+      '<p class="field-hint">How the text arrives, which words get cleaned, and the words Parlo learns.</p>' +
+      '<div class="row-gap"><a class="btn btn-sm" href="#/settings/dictation-text">Text ' + icon("arrow", 14) + '</a>' +
+      '<a class="btn btn-sm" href="#/settings/dictation-words">Words ' + icon("arrow", 14) + "</a></div></div>" +
+      "</div>";
+
+    Array.prototype.forEach.call(page.querySelectorAll("[data-key]"), function (button) {
+      var field = button.dataset.key;
+      keyRecorder(button, settings[field] || "", function (value) {
+        saveSettings({ [field]: value });
+      });
+    });
+    bindSelect("set-from", "from");
+    bindSelect("set-to", "to");
+    bindToggle("set-dictation-enabled", "dictation_enabled");
+  }
+
+  async function pageSettingsDictationText() {
+    page.innerHTML = header("Text", "How the text arrives, and which words get cleaned.") + skeleton(3);
+    if (!state.settings) await loadBase();
+    var settings = state.settings || {};
+    page.innerHTML =
+      header("Text", "How the text arrives, and which words get cleaned.") +
+      settingsTabs("dictation-text") +
+      backTo("Dictation", "#/settings/dictation") +
+      '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">How text arrives</span></div>' +
       '<label class="field"><span class="field-label">Insert by</span>' +
       '<select class="select" id="set-insert">' +
@@ -95,22 +125,18 @@
       '<label class="switch"><input type="checkbox" id="set-space"' + (settings.trailing_space ? " checked" : "") + ' /><span class="switch-track"></span>Trailing space</label>' +
       '<label class="switch"><input type="checkbox" id="set-submit"' + (settings.submit ? " checked" : "") + ' /><span class="switch-track"></span>Press Enter after inserting</label>' +
       '<label class="switch"><input type="checkbox" id="set-sounds"' + (settings.sounds ? " checked" : "") + ' /><span class="switch-track"></span>Chime when it starts and stops</label>' +
-      '<label class="switch"><input type="checkbox" id="set-mute-playing"' + (settings.mute_playing ? " checked" : "") + ' /><span class="switch-track"></span>Mute playback while Parlo records</label>' +
-      '<p class="field-hint">While the live stream runs, the speakers stay silent, so the microphone does not hear them. Dictate while a VoiceStudio preview, dub or video plays without transcribing the app audio.</p></div>' +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Dictation</span></div>' +
-      '<label class="switch"><input type="checkbox" id="set-dictation-enabled"' + (settings.dictation_enabled !== false ? " checked" : "") + ' /><span class="switch-track"></span>Enable dictation</label>' +
-      '<p class="field-hint">When off, the dictation routes refuse and nothing is inserted.</p>' +
+      "</div>" +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Clean the text</span></div>' +
       '<label class="switch"><input type="checkbox" id="set-remove-fillers"' + (settings.remove_fillers !== false ? " checked" : "") + ' /><span class="switch-track"></span>Remove filler words</label>' +
       '<label class="switch"><input type="checkbox" id="set-apply-corrections"' + (settings.apply_corrections !== false ? " checked" : "") + ' /><span class="switch-track"></span>Apply self-corrections</label>' +
       '<label class="switch"><input type="checkbox" id="set-preserve-technical"' + (settings.preserve_technical ? " checked" : "") + ' /><span class="switch-track"></span>Preserve technical terms</label>' +
-      '<p class="field-hint">Decided with rules, on this computer. Nothing leaves the machine.</p>' +
+      '<p class="field-hint">Decided with rules, on this computer. Nothing leaves the machine.</p></div>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">While listening</span></div>' +
+      '<label class="switch"><input type="checkbox" id="set-mute-playing"' + (settings.mute_playing ? " checked" : "") + ' /><span class="switch-track"></span>Mute playback while Parlo records</label>' +
       '<label class="switch"><input type="checkbox" id="set-echo-cancel"' + (settings.echo_cancel ? " checked" : "") + ' /><span class="switch-track"></span>Enable echo cancellation</label>' +
-      '<p class="field-hint">While the dictation window listens, the browser takes the computer\u2019s own audio out of the microphone signal. Helpful when dictating while a preview or dub plays.</p>' +
+      '<p class="field-hint">While the live stream runs, the speakers stay silent, so the microphone does not hear them.</p>' +
       '<label class="switch"><input type="checkbox" id="set-compact-island"' + (settings.compact_island ? " checked" : "") + ' /><span class="switch-track"></span>Compact island</label>' +
-      '<p class="field-hint">While the key is held, the island shows only the live level and the elapsed seconds, no live text.</p>' +
-      "</div>" +
-      tryPhrasesPanel() +
-      wordsPanel(words) +
+      '<p class="field-hint">While the key is held, the island shows only the live level and the elapsed seconds, no live text.</p></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Filler words</span><span class="counter">' +
       (settings.fillers || []).length +
       "</span></div>" +
@@ -130,42 +156,48 @@
       '<input class="input" id="filler-word" placeholder="basically" autocomplete="off" /></label>' +
       '<button class="btn btn-sm btn-primary" data-act="filler-add">Add</button></div></div>' +
       "</div>";
-
-    Array.prototype.forEach.call(page.querySelectorAll("[data-key]"), function (button) {
-      var field = button.dataset.key;
-      keyRecorder(button, settings[field] || "", function (value) {
-        saveSettings({ [field]: value });
-      });
-    });
-    bindSelect("set-from", "from");
-    bindSelect("set-to", "to");
     bindSelect("set-insert", "insert_mode");
     bindToggle("set-space", "trailing_space");
     bindToggle("set-submit", "submit");
     bindToggle("set-sounds", "sounds");
     bindToggle("set-mute-playing", "mute_playing");
-    bindToggle("set-dictation-enabled", "dictation_enabled");
     bindToggle("set-remove-fillers", "remove_fillers");
     bindToggle("set-apply-corrections", "apply_corrections");
     bindToggle("set-preserve-technical", "preserve_technical");
     bindToggle("set-echo-cancel", "echo_cancel");
     bindToggle("set-compact-island", "compact_island");
-    page.querySelectorAll("[data-act='try-phrase']").forEach(function (button) {
-      button.addEventListener("click", async function () {
-        tryPhrase(button.dataset.phrase, button.closest(".try-row"));
-      });
-    });
     var addFiller = page.querySelector("[data-act='filler-add']");
     if (addFiller) addFiller.addEventListener("click", function () {
       var input = document.getElementById("filler-word");
       var word = (input.value || "").trim();
       if (!word) return;
-      saveSettings({ fillers: (settings.fillers || []).concat(word) }).then(function () { pageSettingsDictation(); });
+      saveSettings({ fillers: (settings.fillers || []).concat(word) }).then(function () { pageSettingsDictationText(); });
     });
     Array.prototype.forEach.call(page.querySelectorAll("[data-act='filler-remove']"), function (button) {
       button.addEventListener("click", function () {
         var fillers = (settings.fillers || []).filter(function (word) { return word !== button.dataset.word; });
-        saveSettings({ fillers: fillers }).then(function () { pageSettingsDictation(); });
+        saveSettings({ fillers: fillers }).then(function () { pageSettingsDictationText(); });
+      });
+    });
+  }
+
+  async function pageSettingsDictationWords() {
+    page.innerHTML = header("Words", "Snippets, vocabulary and a phrase to try.") + skeleton(3);
+    if (!state.settings) await loadBase();
+    var words = await api("/vocabulary").catch(function () {
+      return null;
+    });
+    page.innerHTML =
+      header("Words", "Snippets, vocabulary and a phrase to try.") +
+      settingsTabs("dictation-words") +
+      backTo("Dictation", "#/settings/dictation") +
+      '<div class="grid-2">' +
+      wordsPanel(words) +
+      tryPhrasesPanel() +
+      "</div>";
+    page.querySelectorAll("[data-act='try-phrase']").forEach(function (button) {
+      button.addEventListener("click", async function () {
+        tryPhrase(button.dataset.phrase, button.closest(".try-row"));
       });
     });
   }
