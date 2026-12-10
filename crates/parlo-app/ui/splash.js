@@ -7,5 +7,5 @@
     if (elapsedEl) elapsedEl.textContent = seconds + "s";
   }
   tick();
-  setInterval(tick, 250);
+  setInterval(tick, 1000);
 })();

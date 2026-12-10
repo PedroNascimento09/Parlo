@@ -199,7 +199,12 @@
           });
         }
 
+        var rafId = 0;
         function draw() {
+          if (document.hidden) {
+            rafId = requestAnimationFrame(draw);
+            return;
+          }
           var w = canvas.width / (window.devicePixelRatio || 1);
           var h = canvas.height / (window.devicePixelRatio || 1);
           ctx.clearRect(0, 0, w, h);
@@ -262,6 +267,9 @@
           requestAnimationFrame(draw);
         }
         draw();
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) draw();
+        });
       })();
     </script>
     <script src="splash.js" defer></script>

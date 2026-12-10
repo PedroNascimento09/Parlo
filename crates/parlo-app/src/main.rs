@@ -347,7 +347,7 @@ fn surface_toggle(handle: &tauri::AppHandle, label: &str, page: &str) {
 fn watch_island(handle: tauri::AppHandle, port: u16, token: String) {
     let mut quiet = 0;
     loop {
-        std::thread::sleep(Duration::from_millis(500));
+        std::thread::sleep(Duration::from_millis(1000));
         let state = island_state(port, &token);
         if let Some(name) = state.as_deref() {
             presence::set_status(&handle, &format!("Parlo · {name}"));
