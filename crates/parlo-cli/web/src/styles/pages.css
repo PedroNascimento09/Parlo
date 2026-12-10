@@ -334,6 +334,9 @@
 .voice-create-stat small{font-size:var(--t-caption);color:var(--ink-3);}
 .voice-create-stat strong{font-size:var(--t-body-2);font-weight:600;}
 
-.mineral-fragment svg{animation:mineral-spin 14s linear infinite;transform-origin:center;}
-.voice-card:hover .mineral-fragment svg{animation-duration:6s;}
-@keyframes mineral-spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.cymatic{display:inline-flex;align-items:center;justify-content:center;background:#0A0A0C;border:1px solid rgba(255,255,255,0.08);border-radius:50%;overflow:hidden;position:relative;flex:none;}
+.cymatic.cymatic-square{border-radius:10px;}
+.cymatic svg{display:block;transition:filter .2s ease;}
+.voice-card:hover .cymatic svg,.voice-card:focus-within .cymatic svg,.cymatic.is-playing svg{animation:cymatic-spin 5s linear infinite;}
+.cymatic.is-playing{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 12px rgba(45,212,191,.25);}
+@keyframes cymatic-spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}

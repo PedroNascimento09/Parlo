@@ -2,6 +2,7 @@ export const jsParts = [
   "state",
   "format",
   "orb",
+  "cymatic",
   "icons",
   "format-2",
   "api",

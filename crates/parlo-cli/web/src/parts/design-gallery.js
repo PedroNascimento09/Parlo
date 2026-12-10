@@ -135,6 +135,9 @@
     if (node.dataset.busy === "1") return;
     node.dataset.busy = "1";
     node.disabled = true;
+    var card = node.closest ? node.closest(".voice-card") : null;
+    var cymatic = card ? card.querySelector(".cymatic") : null;
+    if (cymatic) cymatic.classList.add("is-playing");
     toast("Parlo builds this voice now. It takes a moment.");
     try {
       var answer = await api("/voice/design", {
@@ -146,8 +149,9 @@
         }),
       });
       var blob = await (await fetch(base64Audio(answer.audio, answer.rate))).blob();
-      await playBlob(blob, { button: node });
+      await playBlob(blob, { button: node, onEnd: function () { if (cymatic) cymatic.classList.remove("is-playing"); } });
     } catch (error) {
+      if (cymatic) cymatic.classList.remove("is-playing");
       toast(error.message, "warn");
     } finally {
       delete node.dataset.busy;
