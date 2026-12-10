@@ -56,7 +56,7 @@
         state: "Not chosen",
         note: settings.microphone ? settings.microphone : "Parlo records from the system default until you pick a device.",
         fix: "Pick a device",
-        href: "#/settings/general"
+        href: "#/settings/mic"
       },
       {
         icon: "folder",
@@ -74,7 +74,7 @@
         state: "Not set",
         note: settings.shortcut ? "Press " + settings.shortcut + " anywhere to dictate." : "No shortcut is set, so dictation needs the window.",
         fix: "Set one",
-        href: "#/settings/general"
+        href: "#/settings/dictation"
       }
     ];
     var ready = checks.filter(function (check) {

@@ -186,7 +186,7 @@
   }
 
   async function pageSettingsIntelligence() {
-    page.innerHTML = header("Intelligence", "The optional layer, and the key it uses.") + skeleton(3);
+    page.innerHTML = header("Intelligence", "Clean text and answer questions with a language model. Only when you allow it.") + skeleton(3);
     var layer = await api("/intelligence").catch(function () {
       return null;
     });
@@ -208,7 +208,7 @@
         "</select>"
       : '<input class="input" id="int-provider" value="' + esc(provider) + '" placeholder="openai" autocomplete="off" />';
     page.innerHTML =
-      header("Intelligence", "The optional layer, and the key it uses.") +
+      header("Intelligence", "Clean text and answer questions with a language model. Only when you allow it.") +
       settingsTabs("intelligence") +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Intelligence</span><span class="chip-tag">' +
       esc(mode) +

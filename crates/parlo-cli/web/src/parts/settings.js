@@ -176,7 +176,7 @@
     bindSelect("data-days", "history_days", true);
   }
   async function pageSettingsSystem() {
-    page.innerHTML = header("System", "Start with Windows, and what this server is doing right now.") + skeleton(4);
+    page.innerHTML = header("Startup", "Start Parlo with Windows, and see what it is doing now.") + skeleton(4);
     var answers = await Promise.all([
       api("/autostart").catch(function () {
         return null;
@@ -193,7 +193,7 @@
     var logs = (answers[2] && answers[2].entries) || [];
 
     page.innerHTML =
-      header("System", "Start with Windows, and what this server is doing right now.") +
+      header("Startup", "Start Parlo with Windows, and see what it is doing now.") +
       settingsTabs("system") +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Startup</span></div>' +
@@ -222,12 +222,12 @@
             .join("")
         : '<p class="field-hint">Nothing logged yet.</p>') +
       "</div></div>" +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">This server</span></div>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">This copy</span></div>' +
       kv("Version", diagnostics ? diagnostics.version : VERSION) +
       kv("Port", diagnostics ? String(diagnostics.port) : "—") +
       kv("Uptime", diagnostics ? fmtDuration(diagnostics.uptime_seconds) : "—") +
-      kv("Routes", diagnostics ? String(diagnostics.routes) : "—") +
-      kv("Tokens", diagnostics ? String(diagnostics.tokens) : "—") +
+      kv("API routes", diagnostics ? String(diagnostics.routes) : "—") +
+      kv("API tokens", diagnostics ? String(diagnostics.tokens) : "—") +
       "</div>" +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Requests</span></div>' +
       kv("Answered", diagnostics ? String(diagnostics.requests) : "—") +

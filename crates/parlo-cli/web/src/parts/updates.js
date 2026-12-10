@@ -1,13 +1,13 @@
 
   async function pageSettingsUpdates() {
-    page.innerHTML = header("Updates", "One signed package, and Parlo restarts itself.") + skeleton(3);
+    page.innerHTML = header("Updates", "Check for a new version and install it over this copy.") + skeleton(3);
     var latest = state.update || null;
     var progress = await api("/update/progress").catch(function () {
       return null;
     });
 
     page.innerHTML =
-      header("Updates", "One signed package, and Parlo restarts itself.", '<span class="counter">Parlo ' + esc(VERSION) + "</span>") +
+      header("Updates", "Check for a new version and install it over this copy.", '<span class="counter">Parlo ' + esc(VERSION) + "</span>") +
       settingsTabs("updates") +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">This copy</span></div>' +
