@@ -42,9 +42,14 @@ first sentence waits. The warm costs one check if the models are still there.
 The dictation pill also calls `POST /warm` the moment it starts listening, so
 the load overlaps with the user speaking instead of waiting for the release.
 
+Every job the server runs, dictation, cleanup, embedding and translation,
+resets the idle clock, so a model that the atalho just used is not counted as
+idle while the window is hidden.
+
 While the window is hidden and nothing has moved for fifteen seconds, the
-server loads the speech voice in the background. A user who comes back then
-finds the voice ready. A user who stays away still loses it at the three
+server loads the speech voice in the background. After a minute, if the voice
+is ready and no model is loaded, it also loads the recogniser, so a dictation
+is ready too. A user who stays away still loses everything at the three
 minute mark like any other model.
 
 ## The numbers
@@ -55,6 +60,7 @@ minute mark like any other model.
   than speed.
 - Pause after five minutes without input.
 - Speech pre-loads after fifteen seconds of a hidden window.
+- The recogniser pre-loads after one minute, only if the voice is ready.
 - The window warms about three hundred milliseconds after coming back.
 - The janitor looks at the clock every two seconds.
 - The window checks its own state every ten seconds.
