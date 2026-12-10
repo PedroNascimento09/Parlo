@@ -15,6 +15,7 @@ mod dub_project;
 pub(crate) mod http;
 pub(crate) mod inventory;
 mod multipart;
+mod power;
 mod record;
 mod routes;
 pub(crate) mod tokens;
@@ -377,6 +378,10 @@ fn handle(
     if let Some(answer) =
         routes::session_state::route(method, path, stream, &headers, token, &body, session)
     {
+        return answer;
+    }
+
+    if let Some(answer) = power::route(method, path, stream, &headers, token, &body, session) {
         return answer;
     }
 

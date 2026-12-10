@@ -241,6 +241,85 @@ pub(crate) fn release_for(
     Ok(())
 }
 
+/// Releases every speech engine unused for `limit` and names the ones it let
+/// go. A read aloud holds the slot lock while it runs, so this waits for it and
+/// never stops an engine mid-sentence.
+pub fn release_older_than(limit: Duration) -> Vec<String> {
+    let Ok(mut slots) = engines().lock() else {
+        return Vec::new();
+    };
+    let now = Instant::now();
+    let mut released = Vec::new();
+    for (id, slot) in slots.iter_mut() {
+        if slot.synth.is_none() {
+            continue;
+        }
+        let idle = slot.used.map(|used| now.duration_since(used));
+        let past = idle.is_none_or(|idle| idle >= limit);
+        if !past {
+            continue;
+        }
+        slot.synth = None;
+        slot.used = None;
+        slot.declared = None;
+        released.push(id.to_string());
+    }
+    released
+}
+
+/// Keeps the `keep` most recently used speech engines and lets the rest go.
+pub fn release_beyond(keep: usize) -> Vec<String> {
+    let Ok(mut slots) = engines().lock() else {
+        return Vec::new();
+    };
+    let mut residents: Vec<(Instant, &'static str)> = slots
+        .iter()
+        .filter(|(_, slot)| slot.synth.is_some())
+        .map(|(id, slot)| (slot.used.unwrap_or_else(Instant::now), *id))
+        .collect();
+    residents.sort_by_key(|resident| std::cmp::Reverse(resident.0));
+    let mut released = Vec::new();
+    for (_, id) in residents.into_iter().skip(keep) {
+        if let Some(slot) = slots.get_mut(id) {
+            slot.synth = None;
+            slot.used = None;
+            slot.declared = None;
+        }
+        released.push(id.to_string());
+    }
+    released
+}
+
+/// The speech engines that sit in memory now, oldest first.
+pub fn resident_report() -> Vec<String> {
+    let Ok(slots) = engines().lock() else {
+        return Vec::new();
+    };
+    let mut rows: Vec<(Instant, String)> = slots
+        .iter()
+        .filter(|(_, slot)| slot.synth.is_some())
+        .map(|(id, slot)| (slot.used.unwrap_or_else(Instant::now), id.to_string()))
+        .collect();
+    rows.sort_by_key(|row| row.0);
+    rows.into_iter().map(|row| row.1).collect()
+}
+
+/// The bytes the resident speech engines hold, as their installed weights.
+pub fn resident_bytes() -> u64 {
+    let Ok(slots) = engines().lock() else {
+        return 0;
+    };
+    let models = crate::models::status();
+    slots
+        .iter()
+        .filter_map(|(id, slot)| {
+            slot.synth.as_ref()?;
+            let engine = crate::registry::engine(id)?;
+            Some(weight_of(engine, &models))
+        })
+        .sum()
+}
+
 /// The same read aloud, told which language to read in.
 pub fn speak_as_in(
     engine: &str,

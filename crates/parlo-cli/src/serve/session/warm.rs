@@ -72,4 +72,19 @@ impl Session {
             .unload_unit(unit)
             .map_err(|error| error.to_string())
     }
+
+    /// Lets go of every loaded unit unused for `limit`. The pipeline lock is
+    /// held for the whole sweep, so a job that starts now waits for it and a
+    /// unit it just used reads as idle for zero seconds.
+    pub(crate) fn release_idle(&self, limit: std::time::Duration) -> Vec<String> {
+        let mut pipeline = self.pipeline();
+        let units = pipeline.lifecycle().unwrap_or_default();
+        let mut released = Vec::new();
+        for unit in crate::serve::power::plan(&units, limit) {
+            if pipeline.unload_unit(&unit).is_ok() {
+                released.push(unit);
+            }
+        }
+        released
+    }
 }

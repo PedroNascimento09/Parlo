@@ -43,21 +43,28 @@ fn write_address(port: u16, token: &str) {
     }
 }
 
-fn warm_dictation(session: &Arc<Session>) -> std::thread::JoinHandle<()> {
+/// Loads a speech voice before the first sentence, unless the window starts
+/// hidden: a machine that opens Parlo in the background should not pay for a
+/// model nobody asked for yet.
+fn early_speech(language: String) -> Option<std::thread::JoinHandle<()>> {
+    if crate::config::load().start_hidden {
+        return None;
+    }
+    Some(std::thread::spawn(move || {
+        super::session::warm_speech_for(&language)
+    }))
+}
+
+/// The window is answerable at once; the models load behind it.
+fn warm(session: &Arc<Session>, speech: Option<std::thread::JoinHandle<()>>) {
+    session.mark_ready();
     let session = Arc::clone(session);
     std::thread::spawn(move || {
+        if let Some(speech) = speech {
+            let _ = speech.join();
+        }
         session.warm();
-    })
-}
-
-fn early_speech(language: String) -> std::thread::JoinHandle<()> {
-    std::thread::spawn(move || super::session::warm_speech_for(&language))
-}
-
-fn warm(session: &Arc<Session>, speech: std::thread::JoinHandle<()>) {
-    let _ = speech.join();
-    session.mark_ready();
-    warm_dictation(session);
+    });
 }
 
 pub fn start(
@@ -78,6 +85,7 @@ pub fn start(
     let address = format!("http://127.0.0.1:{port}");
     let accepting = Arc::new(AtomicBool::new(true));
     crate::watch::start();
+    super::power::spawn(Arc::clone(&session));
     {
         let shared = token.clone();
         let listening = Arc::clone(&session);
@@ -151,6 +159,7 @@ pub fn start_tls(
         .map_err(|error| format!("cannot bind 0.0.0.0:{port}: {error}"))?;
     let config = Arc::new(tls_server_config(&files.certificate, &files.key)?);
     crate::watch::start();
+    super::power::spawn(Arc::clone(&session));
     let accepting = Arc::new(AtomicBool::new(true));
     let shared = token.clone();
     let listening = Arc::clone(&session);
