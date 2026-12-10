@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![windows_subsystem = "windows"]
 
 use std::collections::hash_map::RandomState;
 use std::fs::OpenOptions;
@@ -384,7 +384,7 @@ fn launch() -> Result<(Child, u16, String), String> {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        command.creation_flags(0x0800_0000);
+        command.creation_flags(0x0800_0000 | 0x0000_0008);
     }
 
     command
