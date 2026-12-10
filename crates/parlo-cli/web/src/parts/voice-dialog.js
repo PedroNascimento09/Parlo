@@ -74,7 +74,7 @@
     );
   }
 
-  function openVoiceDialog(anchor) {
+  function openVoiceDialog(anchor, onPick, currentId) {
     if (!state.catalogue) return;
     var voices = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
       return voice.installed !== false;
@@ -82,7 +82,7 @@
     if (!voices.length) return toast("Install a voice in Models first.", "warn");
     var best = (state.catalogue && state.catalogue.best) || {};
     var here = (state.settings && state.settings.to) || "";
-    var current = readVoice();
+    var current = currentId ? voices.filter(function (voice) { return voice.id === currentId; })[0] : readVoice();
     var picked = { language: "", gender: "", age: "", accent: "" };
     var query = "";
     closePopovers();
@@ -210,8 +210,12 @@
     }
 
     function choose(id) {
-      state.readVoice = id;
       close();
+      if (onPick) {
+        onPick(id);
+        return;
+      }
+      state.readVoice = id;
       pageRead().then(function () {
         var field = document.getElementById("read-voice");
         if (field) field.focus();

@@ -78,6 +78,7 @@
     return { voice_settings: { speed: dialogueSpeed(), style_exaggeration: dialogueStyle() } };
   }
 
+
   function dialogueSpeedLabel(value) {
     return value === 1 ? "Normal" : value < 1 ? "Slower" : "Faster";
   }
@@ -119,41 +120,6 @@
     );
   }
 
-  function dialogueDrawer(names) {
-    if (!state.dialogueOpen || names.indexOf(state.dialogueOpen) === -1) return "";
-    var name = state.dialogueOpen;
-    var voices = readVoices();
-    return (
-      '<aside class="dialogue-drawer" id="dialogue-drawer" aria-label="Voice for ' +
-      esc(name) +
-      '"><div class="dialogue-drawer-head"><strong>Voice for #' +
-      esc(name) +
-      '</strong><button class="icon-button" data-act="dialogue-drawer-close" aria-label="Close the voice picker">' +
-      icon("close", 14) +
-      "</button></div>" +
-      voices
-        .map(function (voice) {
-          var chosen = dialogueVoice(name);
-          return (
-            '<button class="dialogue-voice" data-act="dialogue-voice" data-name="' +
-            esc(name) +
-            '" data-voice="' +
-            esc(voice.id) +
-            '" aria-pressed="' +
-            String(Boolean(chosen && chosen.id === voice.id)) +
-            '">' +
-            voiceOrb(voice.id, 30, voice.name) +
-            '<span><span class="voice-name">' +
-            esc(voice.name) +
-            '</span><span class="voice-desc">' +
-            esc(voiceDescriptor(voice)) +
-            "</span></span></button>"
-          );
-        })
-        .join("") +
-      "</aside>"
-    );
-  }
 
   function pageDialogue() {
     if (!state.catalogue) {
@@ -215,7 +181,7 @@
       ">" +
       icon("play", 16) +
       " Read the dialogue</button>" +
-      '<p class="field-hint">Pick a speaker to give that person a voice. Every #name keeps it. Speed and voice style apply to every turn.</p>' +
+      '<p class="field-hint">Pick a speaker to give that person a voice, speed and style of their own. Every #name keeps it.</p>' +
       '<div class="read-progress" id="dialogue-progress" hidden aria-live="polite"><span class="field-hint" id="dialogue-status">Making the voices…</span><span class="read-progress-bar"></span></div>' +
       "</div></div>" +
       '<section class="panel read-result" id="dialogue-result" hidden><div class="panel-head"><span class="panel-title">Result</span><span class="counter" id="dialogue-meta"></span></div>' +
@@ -249,6 +215,7 @@
         if (label) label.textContent = dialogueSpeedLabel(value);
       });
     }
+    bindDialogueTuning();
     var style = document.getElementById("dlg-style");
     if (style) {
       style.addEventListener("input", function (event) {
@@ -279,7 +246,7 @@
     for (var i = 0; i < parsed.turns.length; i++) {
       var voice = dialogueVoice(parsed.turns[i].name);
       if (!voice) return toast("Install a voice in Models first.", "warn");
-      inputs.push({ text: parsed.turns[i].text, voice_id: voice.id });
+      inputs.push(Object.assign({ text: parsed.turns[i].text, voice_id: voice.id }, dialogueTurnSettings(parsed.turns[i].name)));
     }
     var button = document.getElementById("dialogue-play");
     var progress = document.getElementById("dialogue-progress");
@@ -346,13 +313,14 @@
     } else if (node.dataset.act === "dialogue-drawer-close") {
       state.dialogueOpen = "";
       pageDialogue();
-    } else if (node.dataset.act === "dialogue-voice") {
-      state.dialogueVoices = state.dialogueVoices || {};
-      state.dialogueVoices[node.dataset.name] = node.dataset.voice;
-      Promise.resolve(pageDialogue()).then(function () {
-        var next = document.querySelector('.dialogue-voice[data-voice="' + node.dataset.voice + '"]');
-        if (next) next.focus();
-      });
+    } else if (node.dataset.act === "dialogue-pick") {
+      var speaker = node.dataset.name || state.dialogueOpen;
+      var current = dialogueVoice(speaker);
+      openVoiceDialog(node, function (id) {
+        state.dialogueVoices = state.dialogueVoices || {};
+        state.dialogueVoices[speaker] = id;
+        pageDialogue();
+      }, current ? current.id : "");
     }
   });
 

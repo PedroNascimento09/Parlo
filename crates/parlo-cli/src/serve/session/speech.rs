@@ -152,14 +152,14 @@ impl Session {
 
     pub(crate) fn speak_dialogue(
         &self,
-        turns: &[(String, String)],
+        turns: &[(String, String, Option<f32>, Option<f32>)],
         speed: Option<f32>,
         emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let mut audio: Vec<u8> = Vec::new();
         let mut rate = 0;
-        for (position, (voice, text)) in turns.iter().enumerate() {
-            let segments = crate::directive::parse(text, speed, emotion);
+        for (position, (voice, text, turn_speed, turn_emotion)) in turns.iter().enumerate() {
+            let segments = crate::directive::parse(text, turn_speed.or(speed), turn_emotion.or(emotion));
             if segments.is_empty() {
                 return Err(format!("turn {} has nothing to speak", position + 1));
             }

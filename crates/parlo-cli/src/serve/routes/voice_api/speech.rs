@@ -315,7 +315,7 @@ pub(crate) fn dialogue(
             )
         }
     };
-    let mut turns: Vec<(String, String)> = Vec::new();
+    let mut turns: Vec<(String, String, Option<f32>, Option<f32>)> = Vec::new();
     for (position, input) in inputs.iter().enumerate() {
         let text = match input.get("text").and_then(|value| value.as_str()) {
             Some(text) if !text.trim().is_empty() => text.trim().to_string(),
@@ -351,7 +351,18 @@ pub(crate) fn dialogue(
                 ),
             );
         }
-        turns.push((voice, text));
+        let (turn_speed, turn_emotion) = match voice_settings(input) {
+            Ok(settings) => settings,
+            Err(error) => {
+                return refuse(
+                    stream,
+                    "400 Bad Request",
+                    error.param,
+                    &format!("turn {}: {}", position + 1, error.message),
+                )
+            }
+        };
+        turns.push((voice, text, turn_speed, turn_emotion));
     }
     let format = format_of(ask.query, &request);
     if !FORMATS.contains(&format.as_str()) {

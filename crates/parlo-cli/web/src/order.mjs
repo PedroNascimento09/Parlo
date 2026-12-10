@@ -24,6 +24,7 @@ export const jsParts = [
   "read-tags",
   "voice-dialog",
   "dialogue",
+  "dialogue-speaker",
   "design-gallery",
   "voices",
   "voice-cards",
