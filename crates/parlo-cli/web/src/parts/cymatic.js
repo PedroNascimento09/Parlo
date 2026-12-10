@@ -95,11 +95,15 @@
         '<path d="' + pathA + '" fill="none" stroke="' + style.color + '" stroke-width="1.3" ' + glow + '/>' +
         '<path d="' + pathB + '" fill="none" stroke="' + style.accent + '" stroke-width="1.0" opacity="0.85" ' + glow + '/>';
     }
+    var altParams = { hash: params.hash, n: params.n + 1, m: params.m + 1, b: params.b * 0.85, c: params.c, phase: params.phase + 0.7, style: params.style, steps: params.steps, inner: params.inner, outer: params.outer, low: params.low, high: params.high };
+    var altPath = cymaticPolarPath(altParams, radius, cx, cy, 1);
+    var altStroke = params.style === 1 ? style.color : (params.style === 2 ? style.accent : style.color);
+    var alt = '<path class="cymatic-alt" d="' + altPath + '" fill="none" stroke="' + altStroke + '" stroke-width="1.0" opacity="0"/>';
     var nodeMark = params.style === 3 ? '<circle class="cymatic-node" cx="' + cx + '" cy="' + cy + '" r="1.6" fill="' + style.accent + '"/>' : "";
     return (
       '<span class="' + containerClass + '" style="inline-size:' + px + 'px;block-size:' + px + 'px" aria-hidden="true">' +
       '<svg viewBox="0 0 ' + view + ' ' + view + '" width="100%" height="100%" style="transform-box:fill-box;transform-origin:center">' +
-      svg + nodeMark +
+      svg + alt + nodeMark +
       '</svg></span>'
     );
   }
