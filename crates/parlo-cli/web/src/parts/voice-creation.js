@@ -153,35 +153,65 @@
     var soft = seed === "cloning" ? "var(--speak-soft)" : "var(--listen-soft)";
     var badge = seed === "cloning" ? "From audio" : "From words";
     var buttonIcon = seed === "cloning" ? "mic" : "sliders";
+    var cardIcon = seed === "cloning" ? "mic" : "sliders";
+    var features =
+      seed === "cloning"
+        ? ["Record or upload WAV files", "10 s minimum, 90 s best", "Stays on this computer"]
+        : ["Describe the voice in words", "Hear it read a line", "Save the briefs you like"];
     return (
-      '<div class="panel voice-create-card" style="display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-6);min-block-size:460px;border-top:3px solid ' +
+      '<div class="panel voice-create-card" style="display:flex;flex-direction:column;gap:0;padding:0;min-block-size:480px;overflow:hidden;border-top:3px solid ' +
+      tint +
+      '"><div style="padding:var(--s-5) var(--s-6);background:linear-gradient(135deg,' +
+      soft +
+      ',var(--surface));display:flex;flex-direction:column;gap:var(--s-3)"><div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)"><div style="display:flex;align-items:center;gap:var(--s-3)"><span style="display:grid;place-items:center;inline-size:44px;block-size:44px;border-radius:var(--r-lg);background:' +
+      tint +
+      ';color:var(--on-accent)">' +
+      icon(cardIcon, 20) +
+      '</span><span class="panel-title" style="font-size:var(--t-h2)">' +
+      esc(title) +
+      '</span></div><span class="chip-tag" style="background:var(--surface);color:' +
       tint +
       '">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;gap:var(--s-3)">' +
-      '<span class="panel-title" style="font-size:var(--t-h3)">' + esc(title) + "</span>" +
-      '<span class="chip-tag" style="background:' + soft + ';color:' + tint + '">' + esc(badge) + "</span>" +
-      "</div>" +
-      '<p class="field-hint" style="font-size:var(--t-body)">' + esc(body) + "</p>" +
-      '<div style="position:relative;display:grid;place-items:center;padding:var(--s-5) 0">' +
-      '<div aria-hidden="true" class="voice-create-glow" style="inline-size:240px;block-size:240px;background:radial-gradient(circle,' + tint + ',transparent 70%)"></div>' +
-      voiceOrb(seed, 132, title) +
-      "</div>" +
+      esc(badge) +
+      '</span></div><p class="field-hint" style="font-size:var(--t-body);color:var(--ink-2)">' +
+      esc(body) +
+      '</p></div><div style="padding:var(--s-5) var(--s-6);display:flex;flex-direction:column;gap:var(--s-4);flex:1"><ul style="margin:0;padding:0;list-style:none;display:grid;gap:var(--s-2)">' +
+      features
+        .map(function (feature) {
+          return (
+            '<li style="display:flex;align-items:center;gap:8px;font-size:var(--t-body-2);color:var(--ink-2)">' +
+            icon("check", 14) +
+            '<span style="color:' +
+            tint +
+            '">' +
+            esc(feature) +
+            "</span></li>"
+          );
+        })
+        .join("") +
+      '</ul>' +
       (min
-        ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)">' +
-          '<div class="voice-create-stat"><small>Minimum</small><strong>' + esc(min) + "</strong></div>" +
-          '<div class="voice-create-stat"><small>Best</small><strong>' + esc(best) + "</strong></div></div>"
+        ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--s-2)"><div class="voice-create-stat"><small>Minimum</small><strong>' +
+          esc(min) +
+          '</strong></div><div class="voice-create-stat"><small>Best</small><strong>' +
+          esc(best) +
+          "</strong></div></div>"
         : "") +
-      '<div style="display:grid;gap:4px">' +
-      '<p class="field-hint" style="display:flex;align-items:center;gap:6px">' + icon("lock", 14) + esc(need) + "</p>" +
-      '<p class="field-hint" style="display:flex;align-items:center;gap:6px">' + icon("waves", 14) + esc(state) + "</p></div>" +
-      '<div style="margin-top:auto"><button class="btn btn-primary" data-act="' +
+      '<div style="display:grid;gap:4px"><p class="field-hint" style="display:flex;align-items:center;gap:6px">' +
+      icon("lock", 14) +
+      esc(need) +
+      '</p><p class="field-hint" style="display:flex;align-items:center;gap:6px">' +
+      icon("waves", 14) +
+      esc(state) +
+      '</p></div><div style="margin-top:auto"><button class="btn btn-primary" data-act="' +
       act +
       '" style="inline-size:100%;block-size:44px">' +
       icon(buttonIcon, 16) +
       esc(label) +
-      "</button></div></div>"
+      "</button></div></div></div>"
     );
   }
+
 
   function choiceHtml(usable) {
     return (
