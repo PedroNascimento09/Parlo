@@ -16,11 +16,24 @@
     return "active";
   }
 
+  var powerWarmTimer = 0;
+
+  function powerScheduleWarm() {
+    clearTimeout(powerWarmTimer);
+    powerWarmTimer = setTimeout(function () {
+      if (powerQuiet()) return;
+      api("/warm", { method: "POST", body: "{}" }).catch(function () {});
+    }, 3000);
+  }
+
   function powerApply(next) {
     if (state.power === next) return;
+    var before = powerStage();
     state.power = next;
     document.documentElement.dataset.power = next;
     api("/power", { method: "POST", body: JSON.stringify({ stage: next }) }).catch(function () {});
+    if (next === "active" && before !== "active") powerScheduleWarm();
+    else clearTimeout(powerWarmTimer);
   }
 
   function powerCheck() {
