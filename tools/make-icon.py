@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-import math
 import struct
 import sys
 from io import BytesIO
@@ -11,41 +10,10 @@ SIZE = 1024
 PAPER = (255, 255, 255)
 INK = (20, 20, 20)
 RADIUS = 224
-WAVE_HEIGHT = 116
-WAVE_BARS = 74
-WAVE_BAR = 3
-WAVE_GAP = 3.3
-STRIDE = 14
-THICKNESS = 80
-GAP = 20
+LEFT = (280, 300, 400, 800)
+RIGHT = (624, 300, 744, 800)
+ARCH = (280, 120, 744, 560)
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
-
-
-def wave_height(at):
-    words = math.pow(abs(math.sin(at * math.pi * 2.7 + 0.55)), 0.62)
-    syllables = 0.6 + 0.4 * abs(math.sin(at * math.pi * 9.1 + 1.1))
-    grain = 0.9 + 0.1 * math.sin(at * 143.7) * math.sin(at * 57.3 + 0.9)
-    edge = min(1.0, at / 0.05, (1.0 - at) / 0.05)
-    return max(0.012, words * syllables * grain * max(0.0, edge))
-
-
-def wave_reaches():
-    middle = WAVE_HEIGHT / 2
-    reaches = []
-    for index in range(WAVE_BARS):
-        at = (index + 0.5) / WAVE_BARS
-        jitter = 0.84 + 0.16 * abs(math.sin(index * 12.9898 + 4.1) * math.sin(index * 4.7 + 1.3))
-        reach = max(3.0, math.pow(wave_height(at) * jitter, 1.05) * middle * 1.62)
-        reaches.append(reach)
-    return reaches
-
-
-def selected_bars():
-    reaches = wave_reaches()
-    chosen = list(range(0, WAVE_BARS, STRIDE))
-    if chosen[-1] != WAVE_BARS - 1:
-        chosen.append(WAVE_BARS - 1)
-    return [reaches[i] for i in chosen if reaches[i] >= 8]
 
 
 def tile():
@@ -58,19 +26,11 @@ def tile():
 
 def mark():
     image, _ = tile()
-    reaches = selected_bars()
-    count = len(reaches)
-    total = count * THICKNESS + (count - 1) * GAP
-    start_y = (SIZE - total) // 2
     layer = Image.new("L", (SIZE, SIZE), 0)
     draw = ImageDraw.Draw(layer)
-    scale = (SIZE * 0.72) / WAVE_HEIGHT
-    for i, reach in enumerate(reaches):
-        y = start_y + i * (THICKNESS + GAP)
-        half = int(reach * scale)
-        x1 = (SIZE // 2) - half
-        x2 = (SIZE // 2) + half
-        draw.rounded_rectangle((x1, y, x2, y + THICKNESS), radius=THICKNESS // 2, fill=255)
+    draw.chord(ARCH, start=180, end=0, fill=255)
+    draw.rounded_rectangle(LEFT, radius=(LEFT[2] - LEFT[0]) // 2, fill=255)
+    draw.rounded_rectangle(RIGHT, radius=(RIGHT[2] - RIGHT[0]) // 2, fill=255)
     image.paste(Image.new("RGBA", (SIZE, SIZE), INK + (255,)), (0, 0), layer)
     return image
 
@@ -78,22 +38,21 @@ def mark():
 def mark_svg():
     ink = "#%02x%02x%02x" % INK
     paper = "#%02x%02x%02x" % PAPER
-    reaches = selected_bars()
-    count = len(reaches)
-    total = count * THICKNESS + (count - 1) * GAP
-    start_y = (SIZE - total) // 2
-    scale = (SIZE * 0.72) / WAVE_HEIGHT
-    rects = ""
-    for i, reach in enumerate(reaches):
-        y = start_y + i * (THICKNESS + GAP)
-        half = int(reach * scale)
-        x1 = (SIZE // 2) - half
-        x2 = (SIZE // 2) + half
-        rects += f'  <rect x="{x1}" y="{y}" width="{x2 - x1}" height="{THICKNESS}" rx="{THICKNESS // 2}"/>\n'
+    cx = (ARCH[0] + ARCH[2]) / 2
+    cy = (ARCH[1] + ARCH[3]) / 2
+    r = (ARCH[2] - ARCH[0]) / 2
+    x1 = cx - r
+    y1 = cy
+    x2 = cx + r
+    y2 = cy
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}" role="img" aria-label="Parlo">\n'
         f' <rect width="{SIZE}" height="{SIZE}" rx="{RADIUS}" fill="{paper}"/>\n'
-        f' <g fill="{ink}">\n{rects} </g>\n</svg>\n'
+        f' <g fill="{ink}">\n'
+        f'  <path d="M{x1:.1f} {y1:.1f} A{r:.1f} {r:.1f} 0 0 0 {x2:.1f} {y2:.1f} Z"/>\n'
+        f'  <rect x="{LEFT[0]}" y="{LEFT[1]}" width="{LEFT[2] - LEFT[0]}" height="{LEFT[3] - LEFT[1]}" rx="{(LEFT[2] - LEFT[0]) // 2}"/>\n'
+        f'  <rect x="{RIGHT[0]}" y="{RIGHT[1]}" width="{RIGHT[2] - RIGHT[0]}" height="{RIGHT[3] - RIGHT[1]}" rx="{(RIGHT[2] - RIGHT[0]) // 2}"/>\n'
+        f" </g>\n</svg>\n"
     )
 
 
