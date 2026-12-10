@@ -649,6 +649,8 @@ from the original source and each one keeps its own licence.
 | kokoro-voice-zm-yunyang | voice | Apache-2.0 | documented | https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0 |
 | chatterbox-voice-en | voice | MIT | documented | https://huggingface.co/ResembleAI/chatterbox |
 | speaker-separation | speaker | Apache-2.0 | verified | https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models |
+| pyannote-3.1 | diariser | MIT | documented | https://huggingface.co/pyannote/speaker-diarization-3.1 |
+| sortformer-v1 | diariser | CC-BY-NC-4.0 | documented | https://huggingface.co/nvidia/diar_sortformer_4spk-v1 |
 | whisper-base | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-base |
 | piper-voice-pt-pt-tugao | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_PT/tug%C3%A3o/medium |
 | piper-voice-pt-br-faber | voice | MIT | documented | https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium |

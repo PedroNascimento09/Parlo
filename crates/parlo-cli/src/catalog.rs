@@ -66,7 +66,14 @@ mod tests {
 
     #[test]
     fn every_artifact_belongs_to_a_known_category() {
-        let known = ["dictation", "voice", "translation", "text", "speakers"];
+        let known = [
+            "dictation",
+            "voice",
+            "translation",
+            "text",
+            "speakers",
+            "diarisation",
+        ];
         for artifact in artifacts() {
             let category = artifact
                 .get("category")
@@ -85,6 +92,7 @@ mod tests {
             "text",
             "speakers",
             "meetings",
+            "diarisation",
         ];
         for artifact in artifacts() {
             let Some(also) = artifact.get("also").and_then(|value| value.as_array()) else {

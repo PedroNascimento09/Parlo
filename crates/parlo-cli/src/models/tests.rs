@@ -2,6 +2,22 @@
 use super::*;
 
 #[test]
+fn a_model_that_is_not_installed_here_is_never_ready_and_says_where_to_go() {
+    for id in ["pyannote-3.1", "sortformer-v1"] {
+        let row = status()
+            .into_iter()
+            .find(|model| model.id == id)
+            .expect("a listed diariser");
+        assert!(!row.installed, "{id} is not in this build");
+        assert_eq!(row.bytes, 0);
+        assert!(
+            gate_of(id).is_some_and(|link| link.starts_with("https://")),
+            "{id} gives no address"
+        );
+    }
+}
+
+#[test]
 fn every_voice_model_is_listed_under_the_engine_that_offers_it() {
     let models = vec![
         Model {

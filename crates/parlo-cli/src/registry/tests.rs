@@ -13,6 +13,26 @@ fn every_model_has_a_unique_id_and_a_licence() {
 }
 
 #[test]
+fn every_model_this_build_does_not_install_names_where_to_go() {
+    let gated: Vec<&ModelSpec> = MODELS
+        .iter()
+        .filter(|spec| matches!(spec.source, Source::Gated(_)))
+        .collect();
+    assert_eq!(gated.len(), 2);
+    for spec in gated {
+        let Source::Gated(link) = spec.source else {
+            continue;
+        };
+        assert!(
+            link.starts_with("https://"),
+            "{} has no address to reach",
+            spec.id
+        );
+        assert_eq!(spec.bytes, 0, "{} says it has bytes to fetch", spec.id);
+    }
+}
+
+#[test]
 fn every_translator_covers_more_than_one_language() {
     for spec in MODELS.iter().filter(|spec| spec.kind == "translation") {
         assert!(spec.languages.len() > 1, "{} translates nothing", spec.id);

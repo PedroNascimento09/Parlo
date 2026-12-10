@@ -300,6 +300,17 @@ Parakeet is the default because it measured both faster and more accurate on the
 
 Both run on 4 threads unless `PARLO_CASCADE_THREADS` says otherwise.
 
+## Diarisation models
+
+The Diarisation list carries the two models this build does not install, with the reason and the address that changes it. Neither is used by a meeting today: a meeting tells people apart with the speaker embedding model above.
+
+| Model | Licence | Why it is not installed |
+|---|---|---|
+| `pyannote-3.1` | MIT | Its weights are gated and need Hugging Face access |
+| `sortformer-v1` | CC-BY-NC-4.0 | It needs audio.cpp, and its licence forbids commercial use |
+
+The Diarisation list is visible in the app and reaches `GET /models`.
+
 An unknown `PARLO_CASCADE_MODEL` fails at startup with an error that lists the supported sizes, instead of handing the name to faster-whisper and downloading something unexpected. The cascade server refuses to start rather than run a model nobody asked for.
 
 Fetch what you need before the first run, because the engine does not download models by itself:

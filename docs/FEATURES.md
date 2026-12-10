@@ -11,6 +11,7 @@ a hand edit, so the generator is its own check.
 | Feature | Models |
 |---|---|
 | Dictation | parakeet, parakeet-v2, moonshine-base, moonshine-tiny, sensevoice, whisper-torch-large-v3-turbo, whisper-torch-large-v3, whisperx, whispercpp, sherpa-whisper-tiny, whisper, whisper-tiny, whisper-small, whisper-medium, whisper-large-v2, whisper-large-v3, whisper-large-v3-turbo, whisper-distil-large-v3, sherpa-stream-en, sherpa-stream-paraformer, sherpa-stream-zh, sherpa-stream-zh-en |
+| Diarisation | pyannote-3.1, sortformer-v1 |
 | Expressive read aloud | voice-chatterbox-en |
 | Meetings | speakers |
 | Voice cloning | voice-fish, voice-omnivoice, voice-qwen3-base, voice-voxcpm-clone |

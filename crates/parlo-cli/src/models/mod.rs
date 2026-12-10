@@ -243,6 +243,7 @@ pub fn status() -> Vec<Model> {
                             None => (false, 0),
                         }
                     }
+                    crate::registry::Source::Gated(_) => (false, 0),
                     crate::registry::Source::Stream(name) => {
                         if name == "whisper-tiny" {
                             size(&root.join("stream").join(name), SHERPA_WHISPER_FILES)
@@ -287,6 +288,8 @@ pub fn ready(models: &[Model]) -> bool {
                 && model.id != "moonshine-tiny"
                 && model.id != "sensevoice"
                 && model.id != "sherpa-whisper-tiny"
+                && model.id != "pyannote-3.1"
+                && model.id != "sortformer-v1"
         })
         .all(|model| model.installed)
 }
@@ -356,6 +359,7 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
         }
         crate::registry::Source::Multilingual(folder) => vec![root.join(folder)],
         crate::registry::Source::Stream(name) => vec![root.join("stream").join(name)],
+        crate::registry::Source::Gated(_) => Vec::new(),
         crate::registry::Source::Speaker(file) => vec![root.join(file)],
         crate::registry::Source::Builtin => Vec::new(),
         crate::registry::Source::Whisper(size) => whisper_cache()
@@ -395,6 +399,8 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "whisperx" => "the dictation model with word level time alignment",
         "whispercpp" => "the small dictation model that runs without Python",
         "sherpa-whisper-tiny" => "the tiny Whisper that reads many languages through sherpa-onnx",
+        "pyannote-3.1" => "the diarisation pipeline whose weights are gated on Hugging Face access",
+        "sortformer-v1" => "the streaming diariser that needs the audio.cpp runtime",
         "voice-pt" => "the Portuguese voice for read aloud",
         "mt-pt-en" => "the Portuguese to English translation pack",
         "mt-en-pt" => "the English to Portuguese translation pack",
@@ -442,6 +448,9 @@ pub fn source_of(id: &str) -> String {
         Some(crate::registry::Source::Whisper(size)) => {
             format!("Systran/faster-whisper-{size}")
         }
+        Some(crate::registry::Source::Gated(link)) => {
+            format!("listed with the reference, not installed by this build; see {link}")
+        }
         Some(crate::registry::Source::Stream(name)) => {
             if name == "whisper-tiny" {
                 "Whisper tiny int8, through sherpa-onnx".to_string()
@@ -458,6 +467,13 @@ pub fn source_of(id: &str) -> String {
         },
         Some(crate::registry::Source::Speaker(file)) => file.to_string(),
         Some(crate::registry::Source::Builtin) | None => "ships in this build".to_string(),
+    }
+}
+
+fn gate_of(id: &str) -> Option<&'static str> {
+    match crate::registry::model(id).map(|spec| spec.source) {
+        Some(crate::registry::Source::Gated(link)) => Some(link),
+        _ => None,
     }
 }
 
@@ -654,6 +670,7 @@ pub fn as_json(models: &[Model], lifecycle: &Lifecycle, working: bool, chosen: &
                             "licence": tune.licence,
                         })
                     }),
+                "gate": gate_of(model.id),
                 "quality": quality_for(model),
                 "previous": has_previous(model.id),
             })

@@ -1006,6 +1006,42 @@
       "note": "Optional. Until it is installed, a meeting records as one voice."
     },
     {
+      "id": "pyannote-3.1",
+      "kind": "diariser",
+      "category": "diarisation",
+      "version": "3.1",
+      "license": "MIT",
+      "status": "documented",
+      "source": "https://huggingface.co/pyannote/speaker-diarization-3.1",
+      "attribution": "pyannote speaker diarization 3.1, MIT, by pyannote",
+      "name": "pyannote 3.1",
+      "purpose": "Tells the people in a recording apart, with their turns",
+      "languages": [
+        "mul"
+      ],
+      "size_mb": 0,
+      "unit": "pyannote-3.1",
+      "note": "Not installed by this build. Its weights are gated: sign in at https://huggingface.co/settings/tokens first."
+    },
+    {
+      "id": "sortformer-v1",
+      "kind": "diariser",
+      "category": "diarisation",
+      "version": "1",
+      "license": "CC-BY-NC-4.0",
+      "status": "documented",
+      "source": "https://huggingface.co/nvidia/diar_sortformer_4spk-v1",
+      "attribution": "NVIDIA Sortformer 4 speaker diarization v1, CC BY-NC 4.0",
+      "name": "Sortformer v1",
+      "purpose": "Tells up to four people in a recording apart as it plays",
+      "languages": [
+        "en"
+      ],
+      "size_mb": 0,
+      "unit": "sortformer-v1",
+      "note": "Not installed by this build. It needs the audio.cpp runtime: https://github.com/ggml-org/audio.cpp. Non commercial use only."
+    },
+    {
       "id": "whisper-base",
       "kind": "asr",
       "version": "base",
