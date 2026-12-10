@@ -1,4 +1,3 @@
-  var POWER_PAUSE_MS = 5 * 60 * 1000;
   var POWER_CHECK_MS = 30 * 1000;
 
   function powerStage() {
@@ -12,7 +11,6 @@
   function powerWanted() {
     if (document.visibilityState === "hidden") return "hidden";
     if (!document.hasFocus()) return "hidden";
-    if (Date.now() - (state.powerTouched || 0) >= POWER_PAUSE_MS) return "paused";
     return "active";
   }
 
@@ -41,12 +39,11 @@
   }
 
   function powerTouch() {
-    state.powerTouched = Date.now();
+    if (document.visibilityState === "hidden") return;
     if (state.power !== "active") powerApply("active");
   }
 
   function powerStart() {
-    state.powerTouched = Date.now();
     document.addEventListener("visibilitychange", powerCheck);
     window.addEventListener("focus", powerTouch);
     window.addEventListener("blur", powerCheck);
