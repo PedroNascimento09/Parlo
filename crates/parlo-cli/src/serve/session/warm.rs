@@ -5,14 +5,28 @@ use crate::models;
 use parlo_core::AudioFormat;
 
 impl Session {
+    /// Warms the pipeline unless a unit is already in memory, so a window that
+    /// comes back from a pause pays for one check instead of a load.
     pub(crate) fn warm(&self) {
-        static WARM: std::sync::Once = std::sync::Once::new();
-        WARM.call_once(|| self.do_warm());
+        let loaded = {
+            let mut pipeline = self.pipeline();
+            pipeline
+                .lifecycle()
+                .unwrap_or_default()
+                .iter()
+                .any(|unit| unit.loaded)
+        };
+        if loaded {
+            return;
+        }
+        self.do_warm();
     }
 
     pub(crate) fn warm_speech(&self) {
-        static WARM: std::sync::Once = std::sync::Once::new();
-        WARM.call_once(|| self.do_warm_speech());
+        if !crate::synth::resident_report().is_empty() {
+            return;
+        }
+        self.do_warm_speech();
     }
 
     pub(crate) fn do_warm_speech(&self) {
@@ -73,14 +87,17 @@ impl Session {
             .map_err(|error| error.to_string())
     }
 
-    /// Lets go of every loaded unit unused for `limit`. The pipeline lock is
-    /// held for the whole sweep, so a job that starts now waits for it and a
-    /// unit it just used reads as idle for zero seconds.
+    /// Lets go of every loaded unit unused for `limit`. A pipeline busy with a
+    /// load or a sentence is left alone: a sweep during one would stop it
+    /// halfway, and its units read as fresh anyway.
     pub(crate) fn release_idle(&self, limit: std::time::Duration) -> Vec<String> {
-        let mut pipeline = self.pipeline();
+        let Ok(mut pipeline) = self.pipeline.try_lock() else {
+            return Vec::new();
+        };
         let units = pipeline.lifecycle().unwrap_or_default();
+        let silence = crate::serve::power::idle_seconds();
         let mut released = Vec::new();
-        for unit in crate::serve::power::plan(&units, limit) {
+        for unit in crate::serve::power::plan(&units, limit, silence) {
             if pipeline.unload_unit(&unit).is_ok() {
                 released.push(unit);
             }

@@ -123,12 +123,14 @@ pub fn settle() -> Stage {
     current
 }
 
-/// The units a stage lets go of: every loaded unit unused for the stage's limit.
-pub fn plan(units: &[parlo_core::UnitState], limit: Duration) -> Vec<String> {
+/// The units a stage lets go of: every loaded unit unused for the stage's
+/// limit. A unit that does not know its own age borrows the server's silence,
+/// which is the time since the window last spoke.
+pub fn plan(units: &[parlo_core::UnitState], limit: Duration, silence: u64) -> Vec<String> {
     units
         .iter()
         .filter(|unit| unit.loaded)
-        .filter(|unit| unit.idle_seconds.unwrap_or(0) >= limit.as_secs())
+        .filter(|unit| unit.idle_seconds.unwrap_or(silence) >= limit.as_secs())
         .map(|unit| unit.unit.clone())
         .collect()
 }
@@ -312,11 +314,15 @@ mod tests {
             unit("unknown", true, None),
         ];
         assert_eq!(
-            plan(&units, Duration::from_secs(30)),
+            plan(&units, Duration::from_secs(30), 0),
             vec!["idle".to_string()]
         );
         assert_eq!(
-            plan(&units, Duration::ZERO),
+            plan(&units, Duration::from_secs(30), 90),
+            vec!["idle".to_string(), "unknown".to_string()]
+        );
+        assert_eq!(
+            plan(&units, Duration::ZERO, 0),
             vec![
                 "warm".to_string(),
                 "idle".to_string(),
