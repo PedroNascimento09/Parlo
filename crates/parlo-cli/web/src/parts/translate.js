@@ -81,7 +81,6 @@
         "The engines that move text between languages. Five are not in this build yet, and their rows say so.",
         '<span class="counter">' + engines.length + " engines</span>"
       ) +
-      '<div class="settings-body">' +
       '<section class="section"><div class="section-head"><h2>On this computer</h2><span class="counter">' +
       local.length +
       ' local</span></div><div class="rows">' +
@@ -89,13 +88,13 @@
       "</div></section>" +
       '<section class="section"><div class="section-head"><h2>Online</h2><span class="counter">' +
       online.length +
-      ' online</span></div>' +
+      ' online</span></div><div class="stack">' +
       consent +
       '<div class="rows">' +
       online.map(translateRow).join("") +
-      "</div></section>" +
+      "</div>" +
       '<p class="field-hint">Parlo keeps the key on this computer, hands it to the engine that translates, and never shows it again. DeepL keys end with :fx on the free plan.</p>' +
-      "</div>";
+      "</div></section>";
   }
 
   document.addEventListener("click", function (event) {
