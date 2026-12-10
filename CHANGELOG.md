@@ -4,6 +4,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- The Dubbing page drops the version tag and fills the screen with project
+  counts, the four steps of a dub, and the facts worth knowing: files stay
+  on this computer, one file can go to several languages, and a failed
+  segment stays editable on the project page.
+
 ### Fixed
 
 - Voice Design no longer reads a line with a different installed voice when
