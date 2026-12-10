@@ -65,37 +65,80 @@
         background: var(--line);
         color: var(--ink);
       }
-      .titlebar-btn:focus-visible {
-        outline: 2px solid var(--accent);
-        outline-offset: 2px;
-      }
       .splash {
         display: grid;
         justify-items: center;
-        gap: 24px;
-        width: min(340px, 82vw);
+        gap: 28px;
+        width: min(520px, 92vw);
         user-select: none;
         padding-top: 24px;
       }
-      .mark {
-        display: inline-flex;
+      .wave {
+        display: flex;
         align-items: center;
-        gap: 6px;
+        justify-content: center;
+        gap: 3px;
+        height: 120px;
+        width: 100%;
       }
-      .mark svg {
-        inline-size: 44px;
-        block-size: 44px;
-        fill: var(--accent);
-        animation: waveCycle 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      .wave span {
+        display: block;
+        width: 4px;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--accent);
+        animation: waveGrow 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        transform-origin: center;
       }
-      @keyframes waveCycle {
-        0% { opacity: 0; transform: scaleX(0.3); }
-        30% { opacity: 1; transform: scaleX(1); }
-        70% { opacity: 1; transform: scaleX(1); }
-        100% { opacity: 0; transform: scaleX(0.3); }
+      .wave span:nth-child(1) { animation-delay: 0ms; }
+      .wave span:nth-child(2) { animation-delay: 40ms; }
+      .wave span:nth-child(3) { animation-delay: 80ms; }
+      .wave span:nth-child(4) { animation-delay: 120ms; }
+      .wave span:nth-child(5) { animation-delay: 160ms; }
+      .wave span:nth-child(6) { animation-delay: 200ms; }
+      .wave span:nth-child(7) { animation-delay: 240ms; }
+      .wave span:nth-child(8) { animation-delay: 280ms; }
+      .wave span:nth-child(9) { animation-delay: 320ms; }
+      .wave span:nth-child(10) { animation-delay: 360ms; }
+      .wave span:nth-child(11) { animation-delay: 400ms; }
+      .wave span:nth-child(12) { animation-delay: 440ms; }
+      .wave span:nth-child(13) { animation-delay: 480ms; }
+      .wave span:nth-child(14) { animation-delay: 520ms; }
+      .wave span:nth-child(15) { animation-delay: 560ms; }
+      .wave span:nth-child(16) { animation-delay: 600ms; }
+      .wave span:nth-child(17) { animation-delay: 640ms; }
+      .wave span:nth-child(18) { animation-delay: 680ms; }
+      .wave span:nth-child(19) { animation-delay: 720ms; }
+      .wave span:nth-child(20) { animation-delay: 760ms; }
+      .wave span:nth-child(21) { animation-delay: 800ms; }
+      .wave span:nth-child(22) { animation-delay: 840ms; }
+      .wave span:nth-child(23) { animation-delay: 880ms; }
+      .wave span:nth-child(24) { animation-delay: 920ms; }
+      .wave span:nth-child(25) { animation-delay: 960ms; }
+      .wave span:nth-child(26) { animation-delay: 1000ms; }
+      .wave span:nth-child(27) { animation-delay: 1040ms; }
+      .wave span:nth-child(28) { animation-delay: 1080ms; }
+      .wave span:nth-child(29) { animation-delay: 1120ms; }
+      .wave span:nth-child(30) { animation-delay: 1160ms; }
+      .wave span:nth-child(31) { animation-delay: 1200ms; }
+      .wave span:nth-child(32) { animation-delay: 1240ms; }
+      .wave span:nth-child(33) { animation-delay: 1280ms; }
+      .wave span:nth-child(34) { animation-delay: 1320ms; }
+      .wave span:nth-child(35) { animation-delay: 1360ms; }
+      .wave span:nth-child(36) { animation-delay: 1400ms; }
+      .wave span:nth-child(37) { animation-delay: 1440ms; }
+      .wave span:nth-child(38) { animation-delay: 1480ms; }
+      .wave span:nth-child(39) { animation-delay: 1520ms; }
+      .wave span:nth-child(40) { animation-delay: 1560ms; }
+      @keyframes waveGrow {
+        0% { height: 4px; opacity: 0.3; }
+        25% { height: 80px; opacity: 1; }
+        50% { height: 40px; opacity: 0.8; }
+        75% { height: 100px; opacity: 1; }
+        100% { height: 4px; opacity: 0.3; }
       }
       .wordmark {
-        font-size: 28px;
+        font-size: 32px;
         font-weight: 550;
         letter-spacing: -0.01em;
         color: var(--ink);
@@ -121,9 +164,10 @@
         opacity: 0.7;
       }
       @media (prefers-reduced-motion: reduce) {
-        .mark svg {
+        .wave span {
           animation: none;
-          opacity: 0.8;
+          height: 40px;
+          opacity: 0.6;
         }
       }
     </style>
@@ -138,14 +182,15 @@
       </div>
     </div>
     <div class="splash">
-      <div class="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <rect x="1" y="9" width="2.6" height="6" rx="1.3" />
-          <rect x="6" y="5" width="2.6" height="14" rx="1.3" />
-          <rect x="11" y="2.5" width="2.6" height="19" rx="1.3" />
-          <rect x="16" y="6.5" width="2.6" height="11" rx="1.3" />
-          <rect x="20.6" y="10" width="2.4" height="4" rx="1.2" />
-        </svg>
+      <div class="wave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span>
       </div>
       <p class="wordmark">Parlo</p>
       <p class="status">Loading <span class="timer" id="elapsed">0s</span></p>
