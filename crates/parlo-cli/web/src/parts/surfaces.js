@@ -36,8 +36,28 @@
     if (tauri && tauri.getCurrentWindow) tauri.getCurrentWindow().hide();
   }
 
+  var surfaceSettings = null;
+  var surfaceSettingsBusy = false;
+  var surfaceSettingsWaiters = [];
+  async function surfacePrefs() {
+    if (surfaceSettings) return surfaceSettings;
+    if (surfaceSettingsBusy) return new Promise(function (resolve) { surfaceSettingsWaiters.push(resolve); });
+    surfaceSettingsBusy = true;
+    try {
+      surfaceSettings = await api("/settings");
+    } catch (error) {
+      surfaceSettings = {};
+    }
+    surfaceSettingsWaiters.forEach(function (resolve) { resolve(surfaceSettings); });
+    surfaceSettingsWaiters = [];
+    return surfaceSettings;
+  }
+
   async function surfaceListen(seconds, handle, keep) {
-    var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    var prefs = await surfacePrefs();
+    var stream = await navigator.mediaDevices.getUserMedia(
+      prefs && prefs.echo_cancel ? { audio: { echoCancellation: true } } : { audio: true }
+    );
     var context = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
     var source = context.createMediaStreamSource(stream);
     var moduleUrl = URL.createObjectURL(
@@ -163,10 +183,19 @@
     });
   }
 
+  var islandStarted = 0;
+  var islandTimer = 0;
+  function islandTick() {
+    var timer = document.getElementById("island-timer");
+    if (timer) timer.textContent = ((islandStarted ? performance.now() - islandStarted : 0) / 1000).toFixed(1) + "s";
+  }
   async function islandBegin() {
     if (surfaceMic || surfaceBusy) return;
     surfaceBusy = true;
     islandPaint("listening", "Listening");
+    islandStarted = performance.now();
+    islandTick();
+    islandTimer = setInterval(islandTick, 250);
     try {
       surfaceMic = await surfaceListen(2, function (frame) {
         if (frame.level !== undefined) islandDraw();
@@ -204,6 +233,10 @@
   function islandHide() {
     islandSay("");
     islandPaint("idle", "");
+    if (islandTimer) clearInterval(islandTimer);
+    islandTimer = 0;
+    var timer = document.getElementById("island-timer");
+    if (timer) timer.textContent = "";
     surfaceHide();
   }
 
@@ -222,6 +255,7 @@
       '<span class="island-copy"><span class="island-label" id="island-label">Listening</span>' +
       '<span class="island-text" id="island-text"></span></span>' +
       '<canvas class="island-wave" id="island-wave" width="47" height="20" aria-hidden="true"></canvas>' +
+      '<span class="island-timer" id="island-timer" aria-hidden="true"></span>' +
       '<button class="island-stop" id="island-stop" data-act="island-write" aria-label="Stop and write" title="Stop and write">' +
       icon("check", 14) +
       "</button></div></div>";
@@ -236,6 +270,10 @@
       if (event.key !== "Escape") return;
       event.preventDefault();
       islandCancel();
+    });
+    surfacePrefs().then(function (prefs) {
+      var pill = document.getElementById("island-pill");
+      if (pill && prefs && prefs.compact_island) pill.classList.add("island-compact");
     });
     window.parloArm = function () {
       islandPaint("idle", "");

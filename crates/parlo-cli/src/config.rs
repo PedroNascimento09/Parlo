@@ -322,6 +322,8 @@ mod tests {
             remove_fillers: false,
             apply_corrections: false,
             preserve_technical: false,
+            echo_cancel: false,
+            compact_island: false,
             whats_new_seen: "0.8.0".to_string(),
 
             vad: "silero".to_string(),

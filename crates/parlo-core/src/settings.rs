@@ -137,6 +137,14 @@ pub struct Config {
     pub apply_corrections: bool,
     #[serde(default)]
     pub preserve_technical: bool,
+    /// The browser cancels the computer's own audio out of the microphone
+    /// signal while dictating, only the web capture hears it.
+    #[serde(default)]
+    pub echo_cancel: bool,
+    /// The island shows only the sound level and the elapsed seconds, no live
+    /// text, while the key is held.
+    #[serde(default)]
+    pub compact_island: bool,
     /// The version whose release notes were already shown once, empty before
     /// the first update this install saw.
     #[serde(default)]
@@ -336,6 +344,8 @@ impl Default for Config {
             remove_fillers: true,
             apply_corrections: true,
             preserve_technical: false,
+            echo_cancel: false,
+            compact_island: false,
             whats_new_seen: String::new(),
             engine_devices: BTreeMap::new(),
             unload: 30,

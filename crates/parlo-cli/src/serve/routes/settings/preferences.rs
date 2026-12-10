@@ -273,6 +273,8 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         || requested.remove_fillers.is_some()
         || requested.apply_corrections.is_some()
         || requested.preserve_technical.is_some()
+        || requested.echo_cancel.is_some()
+        || requested.compact_island.is_some()
         || requested.hold_threshold_ms.is_some()
         || requested.tap_records.is_some()
         || requested.start_hidden.is_some()
@@ -298,6 +300,12 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         }
         if let Some(on) = requested.preserve_technical {
             config.preserve_technical = on;
+        }
+        if let Some(on) = requested.echo_cancel {
+            config.echo_cancel = on;
+        }
+        if let Some(on) = requested.compact_island {
+            config.compact_island = on;
         }
         if let Some(ms) = requested.hold_threshold_ms {
             config.hold_threshold_ms = ms;

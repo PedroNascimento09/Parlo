@@ -122,6 +122,10 @@ struct Settings {
     #[serde(default)]
     preserve_technical: Option<bool>,
     #[serde(default)]
+    echo_cancel: Option<bool>,
+    #[serde(default)]
+    compact_island: Option<bool>,
+    #[serde(default)]
     hold_threshold_ms: Option<u32>,
     #[serde(default)]
     tap_records: Option<bool>,

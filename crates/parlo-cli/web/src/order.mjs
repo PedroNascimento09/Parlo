@@ -40,6 +40,7 @@ export const jsParts = [
   "models-data",
   "models",
   "settings",
+  "settings-try",
   "settings-home",
   "settings-advanced",
   "settings-look",

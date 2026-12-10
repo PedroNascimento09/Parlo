@@ -77,6 +77,20 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
                     _ => return Err("keeping technical terms is either on or off".to_string()),
                 }
             }
+            "--echo-cancel" => {
+                config.echo_cancel = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("echo cancellation is either on or off".to_string()),
+                }
+            }
+            "--compact-island" => {
+                config.compact_island = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("a compact island is either on or off".to_string()),
+                }
+            }
             "--hold-threshold" => {
                 let ms: u32 = value
                     .trim_end_matches("ms")
@@ -223,11 +237,25 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
         if config.mute_playing { "on" } else { "off" }
     );
     println!(
-        "  dictate  {} (fillers {}, corrections {}, terms {})",
-        if config.dictation_enabled { "on" } else { "off" },
+        "  dictate  {} (fillers {}, corrections {}, terms {}, compact island {}, echo-cancel {})",
+        if config.dictation_enabled {
+            "on"
+        } else {
+            "off"
+        },
         if config.remove_fillers { "on" } else { "off" },
-        if config.apply_corrections { "on" } else { "off" },
-        if config.preserve_technical { "on" } else { "off" },
+        if config.apply_corrections {
+            "on"
+        } else {
+            "off"
+        },
+        if config.preserve_technical {
+            "on"
+        } else {
+            "off"
+        },
+        if config.compact_island { "on" } else { "off" },
+        if config.echo_cancel { "on" } else { "off" },
     );
     if config.hold_threshold_ms == 0 {
         println!("  tap      off");

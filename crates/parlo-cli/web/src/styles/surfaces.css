@@ -130,6 +130,11 @@ html[data-surface="island"] .toasts {
 .island-text { display: none; color: var(--ink); }
 .island-text:not(:empty) { display: block; }
 
+.island-timer { display: none; font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.island-pill.island-compact { grid-template-columns: 8px 47px minmax(0, 1fr) 26px; }
+.island-pill.island-compact .island-copy { display: none; }
+.island-pill.island-compact .island-timer { display: inline; }
+
 .island-wave {
   inline-size: 47px;
   block-size: 20px;
