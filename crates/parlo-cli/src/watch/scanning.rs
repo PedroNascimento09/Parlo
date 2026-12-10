@@ -34,19 +34,28 @@ pub fn start() {
     std::thread::spawn(|| {
         let mut last: HashMap<String, Instant> = HashMap::new();
         loop {
-            if let Ok(config) = load() {
-                for folder in &config.folders {
-                    let due = last
-                        .get(&folder.id)
-                        .map(|at| at.elapsed() >= Duration::from_secs(folder.interval_seconds))
-                        .unwrap_or(true);
-                    if due {
-                        let _ = scan_folder(folder);
-                        last.insert(folder.id.clone(), Instant::now());
-                    }
+            let config = match load() {
+                Ok(config) => config,
+                Err(_) => {
+                    std::thread::sleep(Duration::from_secs(5));
+                    continue;
                 }
-                last.retain(|id, _| config.folders.iter().any(|folder| folder.id == *id));
+            };
+            if config.folders.is_empty() {
+                std::thread::sleep(Duration::from_secs(10));
+                continue;
             }
+            for folder in &config.folders {
+                let due = last
+                    .get(&folder.id)
+                    .map(|at| at.elapsed() >= Duration::from_secs(folder.interval_seconds))
+                    .unwrap_or(true);
+                if due {
+                    let _ = scan_folder(folder);
+                    last.insert(folder.id.clone(), Instant::now());
+                }
+            }
+            last.retain(|id, _| config.folders.iter().any(|folder| folder.id == *id));
             std::thread::sleep(Duration::from_millis(2000));
         }
     });
