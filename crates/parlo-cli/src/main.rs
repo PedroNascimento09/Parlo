@@ -80,6 +80,7 @@ mod project;
 mod pronounce;
 mod pronounce_store;
 mod provenance;
+mod quiet;
 mod recommend;
 mod record;
 mod refine;

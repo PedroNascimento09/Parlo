@@ -4,6 +4,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+- Opening Parlo opens one window and no terminal. The engine's helper
+  processes run without a console window, and a second launch lifts the
+  window that is already open instead of starting a second copy and a second
+  engine.
+
 - Translation has a page of its own: the nine engines the reference lists,
   each saying whether it runs here or online, what it needs, and the one
   action that fits. DeepL and MyMemory translate over the network once the

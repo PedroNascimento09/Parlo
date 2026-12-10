@@ -218,6 +218,7 @@ impl SidecarEngine {
                 command.env("PARLO_ESPEAK_DATA", data);
             }
         }
+        crate::quiet::hide(&mut command);
         let child = command.spawn().map_err(|error| {
             EngineError::Unavailable(format!("cannot start {}: {error}", engine.display()))
         })?;
@@ -245,6 +246,7 @@ impl SidecarEngine {
             command.env(name, value);
         }
         crate::models::translate::apply(&mut command);
+        crate::quiet::hide(&mut command);
         let child = command.spawn().map_err(|error| {
             EngineError::Unavailable(format!(
                 "cannot start {python} in {}: {error}",

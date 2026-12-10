@@ -8,7 +8,7 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use tauri::webview::{PermissionKind, PermissionResponse};
@@ -18,6 +18,10 @@ mod island;
 mod presence;
 
 const READY_TIMEOUT: Duration = Duration::from_secs(240);
+const INSTANCE_PORT: u16 = 47_911;
+const WAKE: &[u8] = b"parlo-show\n";
+
+static INSTANCE: OnceLock<TcpListener> = OnceLock::new();
 const ISLAND_WIDTH: f64 = 420.0;
 const ISLAND_HEIGHT: f64 = 64.0;
 const ISLAND_MARGIN: f64 = 24.0;
@@ -30,6 +34,14 @@ struct Engine(Mutex<Option<Child>>);
 struct Address(Mutex<Option<(u16, String)>>);
 
 fn main() {
+    let listener = match claim_instance() {
+        Some(listener) => listener,
+        None => {
+            wake_running();
+            return;
+        }
+    };
+    let _ = INSTANCE.set(listener);
     let app = tauri::Builder::default()
         .on_permission_request(|_webview, kind| match kind {
             PermissionKind::Microphone => PermissionResponse::Allow,
@@ -48,6 +60,7 @@ fn main() {
                 note(&format!("the tray presence is not available: {error}"));
             }
             island::listen(app.handle().clone());
+            lift_on_wake(app.handle().clone());
             let handle = app.handle().clone();
             std::thread::spawn(move || serve(handle, window));
             Ok(())
@@ -63,6 +76,47 @@ fn main() {
     app.run(|handle, event| {
         if let RunEvent::Exit = event {
             stop(handle);
+        }
+    });
+}
+
+fn claim_instance() -> Option<TcpListener> {
+    TcpListener::bind(("127.0.0.1", INSTANCE_PORT)).ok()
+}
+
+fn wake_running() -> bool {
+    TcpStream::connect(("127.0.0.1", INSTANCE_PORT))
+        .and_then(|mut stream| stream.write_all(WAKE))
+        .is_ok()
+}
+
+fn lift_on_wake(handle: tauri::AppHandle) {
+    let Some(listener) = INSTANCE.get() else {
+        return;
+    };
+    let Ok(listener) = listener.try_clone() else {
+        note(
+            "the instance listener cannot be shared, so a second launch will not lift this window",
+        );
+        return;
+    };
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let Ok(mut stream) = stream else {
+                continue;
+            };
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+            let mut line = String::new();
+            let _ = stream.read_to_string(&mut line);
+            if !line.starts_with("parlo-show") {
+                continue;
+            }
+            let _ = stream.write_all(b"ok\n");
+            if let Some(window) = handle.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
         }
     });
 }
