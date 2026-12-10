@@ -129,18 +129,19 @@ function cymaticEnsurePalettes() {
     var mainPath = cymaticPath(params, radius, cx, cy, 1, 0);
     var innerPath = cymaticPath(params, radius, cx, cy, params.inner, 1);
 
-    var main = '<path d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')"/>';
+    var main = '<path class="cymatic-main" d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')" opacity="0.55"/>';
     var inner = '<path d="' + innerPath + '" fill="none" stroke="' + c1 + '" stroke-width="0.9" opacity="0.5"/>';
 
-    var spokes = "";
+    var spokes = '<g class="cymatic-spokes">';
     for (var s = 0; s < params.spokes; s += 1) {
       var ang = (s / params.spokes) * Math.PI * 2 + params.phase * 0.2;
       var r1 = radius * 0.12;
       var r2 = radius * 0.95;
       spokes += '<line x1="' + (cx + r1 * Math.cos(ang)).toFixed(2) + '" y1="' + (cy + r1 * Math.sin(ang)).toFixed(2) + '" x2="' + (cx + r2 * Math.cos(ang)).toFixed(2) + '" y2="' + (cy + r2 * Math.sin(ang)).toFixed(2) + '" stroke="' + c0 + '" stroke-width="0.35" opacity="0.12"/>';
     }
+    spokes += '</g>';
 
-    var nodeDots = "";
+    var nodeDots = '<g class="cymatic-nodes">';
     var nodeCount = params.high ? 22 : 16;
     for (var i = 0; i < nodeCount; i += 1) {
       var theta = (i / nodeCount) * Math.PI * 2 + params.phase * 0.25;
@@ -148,6 +149,7 @@ function cymaticEnsurePalettes() {
       var nr = 1.6 + (i % 4) * 0.4;
       nodeDots += '<circle cx="' + (cx + rr * Math.cos(theta)).toFixed(2) + '" cy="' + (cy + rr * Math.sin(theta)).toFixed(2) + '" r="' + nr.toFixed(2) + '" fill="' + c0 + '" opacity="0.98" filter="url(#' + glowId + ')"/>';
     }
+    nodeDots += '</g>';
 
     var altPath = cymaticPath(params, radius, cx, cy, 1, 1);
     var alt = '<path class="cymatic-alt" d="' + altPath + '" fill="none" stroke="' + c1 + '" stroke-width="1.3" opacity="0" stroke-linecap="round" filter="url(#' + glowId + ')"/>';
