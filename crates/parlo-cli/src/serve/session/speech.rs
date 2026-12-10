@@ -159,7 +159,8 @@ impl Session {
         let mut audio: Vec<u8> = Vec::new();
         let mut rate = 0;
         for (position, (voice, text, turn_speed, turn_emotion)) in turns.iter().enumerate() {
-            let segments = crate::directive::parse(text, turn_speed.or(speed), turn_emotion.or(emotion));
+            let segments =
+                crate::directive::parse(text, turn_speed.or(speed), turn_emotion.or(emotion));
             if segments.is_empty() {
                 return Err(format!("turn {} has nothing to speak", position + 1));
             }
