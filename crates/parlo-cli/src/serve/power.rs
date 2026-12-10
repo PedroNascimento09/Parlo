@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -19,6 +19,9 @@ pub const PAUSED_KEEP: Duration = Duration::from_secs(30);
 pub const PAUSE_AFTER: Duration = Duration::from_secs(5 * 60);
 /// How often the janitor looks at the clock.
 const TICK: Duration = Duration::from_secs(5);
+/// A hidden window with no input for this long is probably coming back, so
+/// the speech voice loads while the user is still looking away.
+const PREWARM_AFTER: Duration = Duration::from_secs(30);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
@@ -78,6 +81,7 @@ impl Stage {
 static STAGE: AtomicU8 = AtomicU8::new(ACTIVE);
 static SINCE: AtomicU64 = AtomicU64::new(0);
 static LAST: AtomicU64 = AtomicU64::new(0);
+static RETURN: AtomicBool = AtomicBool::new(false);
 
 fn now() -> u64 {
     SystemTime::now()
@@ -159,10 +163,22 @@ pub fn snapshot(session: &Session) -> serde_json::Value {
     })
 }
 
+fn should_prewarm(stage: Stage, idle: u64, working: bool, engines_empty: bool) -> bool {
+    stage == Stage::Hidden && !working && engines_empty && idle >= PREWARM_AFTER.as_secs()
+}
+
 /// Nothing is freed while a job runs: the idle clock already protects a unit
 /// that was just used.
 pub fn sweep(session: &Session) -> (Vec<String>, Vec<String>) {
     let stage = settle();
+    if should_prewarm(
+        stage,
+        idle_seconds(),
+        session.is_working(),
+        crate::synth::resident_report().is_empty(),
+    ) {
+        session.warm_speech();
+    }
     if !stage.quiet() || session.is_working() {
         return (Vec::new(), Vec::new());
     }
@@ -212,6 +228,14 @@ pub fn free(session: &Session) -> serde_json::Value {
 pub fn spawn(session: Arc<Session>) {
     std::thread::spawn(move || loop {
         std::thread::sleep(TICK);
+        if RETURN.swap(false, Ordering::Relaxed) && !session.is_working() {
+            let speech = Arc::clone(&session);
+            let models = Arc::clone(&session);
+            std::thread::spawn(move || {
+                speech.warm_speech();
+                models.warm();
+            });
+        }
         sweep(&session);
     });
 }
@@ -275,10 +299,15 @@ pub(crate) fn route(
             .map(|()| Flow::Serve),
         );
     }
+    let before = stage();
     if let Err(error) = request(method, body) {
         return Some(
             respond_json(stream, "400 Bad Request", &error_json(&error)).map(|()| Flow::Serve),
         );
+    }
+    let after = stage();
+    if before.quiet() && !after.quiet() {
+        RETURN.store(true, Ordering::Relaxed);
     }
     let answer = snapshot(session).to_string();
     Some(respond_json(stream, "200 OK", &answer).map(|()| Flow::Serve))
@@ -337,6 +366,16 @@ mod tests {
             assert_eq!(Stage::parse(stage.as_str()), Some(stage));
         }
         assert_eq!(Stage::parse("sleeping"), None);
+    }
+
+    #[test]
+    fn prewarm_only_while_hidden_and_idle_and_empty() {
+        assert!(should_prewarm(Stage::Hidden, 30, false, true));
+        assert!(!should_prewarm(Stage::Hidden, 29, false, true));
+        assert!(!should_prewarm(Stage::Hidden, 30, true, true));
+        assert!(!should_prewarm(Stage::Hidden, 30, false, false));
+        assert!(!should_prewarm(Stage::Paused, 300, false, true));
+        assert!(!should_prewarm(Stage::Active, 300, false, true));
     }
 
     #[test]
