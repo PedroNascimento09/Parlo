@@ -192,6 +192,7 @@
   async function islandBegin() {
     if (surfaceMic || surfaceBusy) return;
     surfaceBusy = true;
+    api("/warm", { method: "POST", body: "{}" }).catch(function () {});
     islandPaint("listening", "Listening");
     islandStarted = performance.now();
     islandTick();
