@@ -1,7 +1,7 @@
-.mode-block {display: grid; grid-template-columns: 26px minmax(0, 1fr) 16px; align-items: center; gap: var(--s-2); block-size: 40px; padding: 0 6px; border-radius: 7px; color: var(--ink-2); text-align: start; transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
+.mode-block {display: grid; grid-template-columns: 30px minmax(0, 1fr) 18px; align-items: center; gap: var(--s-3); block-size: 44px; padding: 0 var(--s-2); border-radius: 7px; color: var(--ink-2); text-align: start; transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
 .mode-block:hover {background: var(--surface-2); color: var(--ink);}
 .mode-block .nav-ico {background: color-mix(in oklab, var(--ink-3) 13%, transparent);}
-.mode-block > svg {inline-size: 14px; block-size: 14px; color: var(--ink-3);}
+.mode-block > svg {inline-size: 16px; block-size: 16px; color: var(--ink-3);}
 .mode-text {display: grid; gap: 1px; min-inline-size: 0;}
 .mode-name {font-size: var(--t-caption); color: var(--ink-3); line-height: 1.1;}
 .mode-value {font-size: var(--t-small); font-weight: 550; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}

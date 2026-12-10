@@ -4,12 +4,12 @@
 .titlebar-drag:hover {background: var(--surface-2);}
 .drag-dot {inline-size: 3px; block-size: 3px; border-radius: 50%; background: var(--ink-3);}
 .titlebar-controls {display: flex; gap: 2px;}
-.titlebar-btn {display: grid; place-items: center; inline-size: 28px; block-size: 22px; border-radius: 4px; color: var(--ink-2);}
+.titlebar-btn {display: grid; place-items: center; inline-size: 32px; block-size: 26px; border-radius: 4px; color: var(--ink-2);}
 .titlebar-btn:hover {background: var(--surface-2); color: var(--ink);}
 .titlebar-close:hover {background: #c93f32; color: #fff;}
-.titlebar-btn svg {inline-size: 12px; block-size: 12px;}
+.titlebar-btn svg {inline-size: 14px; block-size: 14px;}
 .app {display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); height: calc(100vh - 32px); height: calc(100dvh - 32px); background: var(--bg);}
-.titlebar-btn svg {inline-size: 12px; block-size: 12px;}
+.titlebar-btn svg {inline-size: 14px; block-size: 14px;}
 .app {display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); height: calc(100vh - 32px); height: calc(100dvh - 32px); background: var(--bg);}
 .rail {display: flex; flex-direction: column; min-height: 0; padding: 12px 10px 8px; border-inline-end: 1px solid var(--line); background: var(--rail); overflow: hidden; z-index: var(--z-sidebar);}
 .rail-sheet-button, .rail-sheet, .rail-sheet-veil {display: none;}
@@ -19,17 +19,17 @@
 .brand-mark {display: grid; place-items: center; flex: none; inline-size: 22px; block-size: 22px; color: var(--logo);}
 .brand-mark svg {inline-size: 22px; block-size: 22px; fill: currentColor; stroke: none;}
 .brand-name {font-family: var(--font-display); font-size: 25px; font-weight: 700; letter-spacing: -0.025em; line-height: 1; color: var(--logo);}
-.rail-create {display: flex; align-items: center; justify-content: center; gap: 8px; block-size: 40px; margin-bottom: 14px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: var(--t-small); font-weight: 600; letter-spacing: -0.005em; box-shadow: var(--shadow-1); transition: background-color var(--dur-fast) var(--ease-soft);}
+.rail-create {display: flex; align-items: center; justify-content: center; gap: 8px; block-size: 44px; margin-bottom: var(--s-4); border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: var(--t-small); font-weight: 600; letter-spacing: -0.005em; box-shadow: var(--shadow-1); transition: background-color var(--dur-fast) var(--ease-soft);}
 .rail-create:hover {background: color-mix(in srgb, var(--accent) 86%, var(--on-accent));}
-.rail-create svg {inline-size: 15px; block-size: 15px;}
+.rail-create svg {inline-size: 16px; block-size: 16px;}
 .nav {flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: var(--s-2); scrollbar-gutter: stable;}
 .group {display: flex; flex-direction: column; gap: 1px;}
-.group-label {display: flex; align-items: center; inline-size: 100%; block-size: 24px; padding: 0 var(--s-2); margin-top: var(--s-4); border-radius: var(--r-sm); font-size: 10.5px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); text-align: start;}
+.group-label {display: flex; align-items: center; inline-size: 100%; block-size: 28px; padding: 0 var(--s-2); margin-top: var(--s-4); border-radius: var(--r-sm); font-size: 11px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); text-align: start;}
 .group-label:hover {color: var(--ink-2);}
 .group[data-collapsed="true"] .item:not([aria-current="page"]) {display: none;}
 .group-separator {block-size: 1px; margin: var(--s-2) 6px; background: var(--line);}
 .item {position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 12px; block-size: 36px; padding: 0 10px; border-radius: 7px; color: var(--ink-2); font-size: var(--t-body-2); text-align: start; transition: background-color var(--dur-fast) var(--ease-soft), color var(--dur-fast) var(--ease-soft);}
-.nav-ico {display: grid; place-items: center; inline-size: 20px; block-size: 20px; background: none; color: var(--ink-3);}
+.nav-ico {display: grid; place-items: center; inline-size: 22px; block-size: 22px; background: none; color: var(--ink-3);}
 .item svg {inline-size: 18px; block-size: 18px; color: inherit; transition: color var(--dur-fast) var(--ease-soft);}
 .item:hover {background: var(--surface-2); color: var(--ink);}
 .item:hover .nav-ico {color: var(--ink);}
@@ -44,7 +44,7 @@
 .voice-mark svg {inline-size: 16px; block-size: 16px;}
 .voice-name {display: block; font-size: var(--t-small); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .voice-meta {display: block; font-size: var(--t-caption); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
-.voice-block .icon-button {inline-size: 22px; block-size: 22px; opacity: 0; transition: opacity var(--dur-fast) var(--ease-soft);}
+.voice-block .icon-button {inline-size: 26px; block-size: 26px; opacity: 0; transition: opacity var(--dur-fast) var(--ease-soft);}
 .voice-block:hover .icon-button, .voice-block:focus-within .icon-button {opacity: 1;}
 .icon-button {display: grid; place-items: center; inline-size: 34px; block-size: 34px; border-radius: var(--r-sm); color: var(--ink-2); transition: background-color var(--dur-fast) var(--ease-soft);}
 .icon-button:hover {background: var(--surface-2); color: var(--ink);}
@@ -52,8 +52,8 @@
 .machine {display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-block-size: 26px; padding: 0 var(--s-2); border-radius: var(--r-sm); font-size: var(--t-caption); color: var(--ink-3); text-align: start;}
 .machine:hover {color: var(--ink-2); background: var(--surface-2);}
 .machine-text {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
-.rail-line {display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-block-size: 26px; padding: 0 var(--s-2); font-size: var(--t-caption); color: var(--ink-3);}
-.rail-toggle {display: grid; place-items: center; flex: none; inline-size: 22px; block-size: 22px; border-radius: var(--r-sm); color: var(--ink-3); transition: color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft);}
+.rail-line {display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-block-size: 30px; padding: 0 var(--s-2); font-size: var(--t-caption); color: var(--ink-3);}
+.rail-toggle {display: grid; place-items: center; flex: none; inline-size: 26px; block-size: 26px; border-radius: var(--r-sm); color: var(--ink-3); transition: color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft);}
 .rail-toggle:hover {color: var(--ink); background: var(--surface-2);}
 .rail-toggle svg {inline-size: 14px; block-size: 14px; transform: rotate(-90deg);}
 .app[data-rail="full"] .rail-toggle svg {transform: rotate(90deg);}

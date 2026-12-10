@@ -18,18 +18,18 @@
 .meeting-chat {display: flex; flex-direction: column; gap: var(--s-4); max-block-size: 62vh; overflow-y: auto; padding: var(--s-5); background: var(--surface);}
 .chat-row {display: flex; align-items: flex-end; gap: var(--s-2); max-inline-size: 100%;}
 .chat-row[data-side="right"] {flex-direction: row-reverse;}
-.chat-avatar {display: grid; place-items: center; flex: none; inline-size: 26px; block-size: 26px; border-radius: 50%; color: var(--surface); font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em; background: var(--slate);}
+.chat-avatar {display: grid; place-items: center; flex: none; inline-size: 30px; block-size: 30px; border-radius: 50%; color: var(--surface); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; background: var(--slate);}
 .chat-row[data-tone="1"] .chat-avatar {background: var(--clay);}
 .chat-row[data-tone="2"] .chat-avatar {background: var(--moss);}
 .chat-row[data-tone="3"] .chat-avatar {background: var(--indigo);}
 .chat-row[data-tone="4"] .chat-avatar {background: var(--plum);}
-.chat-bubble {position: relative; max-inline-size: min(78%, 580px); padding: 9px 12px 7px; border: 1px solid var(--line); border-radius: 12px 12px 12px 3px; background: var(--surface-2);}
+.chat-bubble {position: relative; max-inline-size: min(78%, 580px); padding: var(--s-3) var(--s-4) var(--s-3); border: 1px solid var(--line); border-radius: 12px 12px 12px 3px; background: var(--surface-2);}
 .chat-row[data-side="right"] .chat-bubble {border-radius: 12px 12px 3px 12px;}
 .chat-meta {display: flex; align-items: baseline; gap: 9px; margin-bottom: 2px;}
 .chat-meta strong {font-size: var(--t-caption); font-weight: 600; color: var(--ink);}
 .chat-meta time {font-family: var(--font-mono); font-size: 10px; color: var(--ink-3);}
 .chat-bubble p {font-size: var(--t-body-2); line-height: 1.55; white-space: pre-wrap;}
-.chat-copy {position: absolute; inset-block-start: 4px; inset-inline-end: 4px; display: grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 5px; color: var(--ink-3); opacity: 0; transition: opacity var(--dur-fast) var(--ease-soft);}
+.chat-copy {position: absolute; inset-block-start: 6px; inset-inline-end: 6px; display: grid; place-items: center; inline-size: 26px; block-size: 26px; border-radius: 5px; color: var(--ink-3); opacity: 0; transition: opacity var(--dur-fast) var(--ease-soft);}
 .chat-bubble:hover .chat-copy {opacity: 1;}
 .chat-copy:hover {background: var(--surface-3); color: var(--ink);}
 .meeting-side {display: flex; flex-direction: column; gap: var(--s-4);}
@@ -37,7 +37,7 @@
 .meeting-notes pre {max-block-size: 280px; overflow: auto; white-space: pre-wrap; font-size: var(--t-body-2); color: var(--ink-2); margin-bottom: var(--s-3);}
 .activity-hero {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); margin-bottom: var(--s-5);}
 .activity-stat {display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);}
-.activity-stat-icon {display: grid; place-items: center; inline-size: 30px; block-size: 30px; border-radius: 8px; color: var(--ink-2); background: var(--surface-2);}
+.activity-stat-icon {display: grid; place-items: center; inline-size: 34px; block-size: 34px; border-radius: 8px; color: var(--ink-2); background: var(--surface-2);}
 .activity-stat strong {font-size: 1.375rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;}
 .activity-stat span {font-size: var(--t-caption); color: var(--ink-3);}
 .activity-lead {display: inline-grid; place-items: center; inline-size: 26px; block-size: 26px; margin-inline-end: var(--s-2); border-radius: 7px; color: var(--ink-2); background: var(--surface-2); vertical-align: -7px;}

@@ -88,11 +88,11 @@ html[data-motion="reduced"] .page-enter {
 }
 
 .page-actions [data-act="learn"] {
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 24px;
+  block-size: 24px;
   border: 1px solid var(--line);
   border-radius: var(--r-full);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-3);
   line-height: 1;
 }
@@ -129,17 +129,17 @@ html[data-motion="reduced"] .page-enter {
 
 .section-head h2 {
   font-family: var(--font-display);
-  font-size: 0.9375rem;
+  font-size: var(--t-h3);
   font-weight: 600;
   letter-spacing: -0.012em;
 }
 
 .section-link {
-  font-size: var(--t-small);
+  font-size: var(--t-body-2);
   color: var(--ink-3);
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--s-2);
   transition: color var(--dur-fast) var(--ease-soft);
 }
 
