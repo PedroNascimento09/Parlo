@@ -77,7 +77,10 @@ class Engine:
             file = entry.get("file") or ""
             if file:
                 return os.path.dirname(file) or "."
-        return "openbmb/VoxCPM2"
+        raise EngineError(
+            "no_model_folder",
+            "VoxCPM2 weights are not in the models folder; run parlo voice setup voxcpm",
+        )
 
     def load(self):
         if self.model is not None:

@@ -11,6 +11,8 @@ rather than ignored.
 import importlib.util
 import sys
 import types
+import os
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -44,6 +46,10 @@ class SpeakTest(unittest.TestCase):
         patcher = mock.patch.dict(sys.modules, {"voxcpm": package})
         patcher.start()
         self.addCleanup(patcher.stop)
+        folder = tempfile.mkdtemp()
+        env = mock.patch.dict(os.environ, {"PARLO_TTS_MODELS_DIR": folder})
+        env.start()
+        self.addCleanup(env.stop)
         return module.Engine()
 
     def test_the_description_is_read_before_the_text(self):

@@ -1,0 +1,6 @@
+torch
+torchaudio
+numpy
+librosa
+soundfile
+transformers

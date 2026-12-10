@@ -432,7 +432,7 @@ pub const SYNTHESIS: &[SynthSpec] = &[
     },
     SynthSpec {
         id: "cosyvoice",
-        name: "CosyVoice 2 Instruct",
+        name: "CosyVoice-300M-Instruct",
         licence: "Apache-2.0 weights and runtime",
         terms: "",
         commercial: true,
