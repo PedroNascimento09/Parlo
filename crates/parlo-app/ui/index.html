@@ -6,11 +6,11 @@
     <style>
       :root {
         color-scheme: dark;
-        --bg: #131210;
-        --ink: #ecefe6;
-        --ink-2: #9aa08f;
-        --accent: #e8a87c;
-        --line: rgb(255 255 255 / 0.06);
+        --bg: #121213;
+        --ink: #e8ebe2;
+        --ink-2: #9ba294;
+        --accent: #b9d2b2;
+        --line: rgb(255 255 255 / 0.1);
       }
       html,
       body {
@@ -22,38 +22,82 @@
         place-items: center;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
         font-size: 14px;
         overflow: hidden;
+      }
+      .titlebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        padding: 0 8px;
+        -webkit-app-region: drag;
+        app-region: drag;
+        z-index: 100;
+      }
+      .titlebar-drag {
+        flex: 1;
+        height: 100%;
+      }
+      .titlebar-controls {
+        display: flex;
+        gap: 4px;
+        -webkit-app-region: no-drag;
+        app-region: no-drag;
+      }
+      .titlebar-btn {
+        width: 28px;
+        height: 28px;
+        border: none;
+        background: transparent;
+        color: var(--ink-2);
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 4px;
+        display: grid;
+        place-items: center;
+      }
+      .titlebar-btn:hover {
+        background: var(--line);
+        color: var(--ink);
+      }
+      .titlebar-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
       }
       .splash {
         display: grid;
         justify-items: center;
-        gap: 20px;
-        width: min(300px, 82vw);
+        gap: 24px;
+        width: min(340px, 82vw);
+        user-select: none;
+        padding-top: 24px;
       }
       .mark {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 5px;
-        height: 32px;
+        gap: 6px;
       }
-      .mark span {
-        display: block;
-        width: 4px;
-        height: 24px;
-        border-radius: 2px;
-        background: var(--accent);
-        transform-origin: center;
-        animation: breathe 1.6s ease-in-out infinite;
+      .mark svg {
+        inline-size: 44px;
+        block-size: 44px;
+        fill: var(--accent);
+        animation: waveCycle 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
       }
-      .mark span:nth-child(1) { animation-delay: 0ms; }
-      .mark span:nth-child(2) { animation-delay: 200ms; }
-      .mark span:nth-child(3) { animation-delay: 400ms; }
+      @keyframes waveCycle {
+        0% { opacity: 0; transform: scaleX(0.3); }
+        30% { opacity: 1; transform: scaleX(1); }
+        70% { opacity: 1; transform: scaleX(1); }
+        100% { opacity: 0; transform: scaleX(0.3); }
+      }
       .wordmark {
-        font-size: 22px;
-        font-weight: 500;
-        letter-spacing: 0.01em;
+        font-size: 28px;
+        font-weight: 550;
+        letter-spacing: -0.01em;
         color: var(--ink);
       }
       .status {
@@ -66,8 +110,8 @@
       }
       .timer {
         font-variant-numeric: tabular-nums;
-        color: var(--ink-2);
-        font-size: 12px;
+        color: var(--ink);
+        font-weight: 550;
       }
       .note {
         margin: 0;
@@ -76,28 +120,70 @@
         text-align: center;
         opacity: 0.7;
       }
-      @keyframes breathe {
-        0%, 100% { transform: scaleY(0.55); opacity: 0.6; }
-        50% { transform: scaleY(1); opacity: 1; }
-      }
       @media (prefers-reduced-motion: reduce) {
-        .mark span {
+        .mark svg {
           animation: none;
-          transform: scaleY(0.8);
           opacity: 0.8;
         }
       }
     </style>
   </head>
   <body>
+    <div class="titlebar" data-tauri-drag-region>
+      <div class="titlebar-drag"></div>
+      <div class="titlebar-controls" data-tauri-drag-region="false">
+        <button class="titlebar-btn" data-act="tb-min" aria-label="Minimize" title="Minimize">−</button>
+        <button class="titlebar-btn" data-act="tb-max" aria-label="Maximize" title="Maximize">□</button>
+        <button class="titlebar-btn" data-act="tb-close" aria-label="Close" title="Close">×</button>
+      </div>
+    </div>
     <div class="splash">
       <div class="mark" aria-hidden="true">
-        <span></span><span></span><span></span>
+        <svg viewBox="0 0 24 24">
+          <rect x="1" y="9" width="2.6" height="6" rx="1.3" />
+          <rect x="6" y="5" width="2.6" height="14" rx="1.3" />
+          <rect x="11" y="2.5" width="2.6" height="19" rx="1.3" />
+          <rect x="16" y="6.5" width="2.6" height="11" rx="1.3" />
+          <rect x="20.6" y="10" width="2.4" height="4" rx="1.2" />
+        </svg>
       </div>
-      <div class="wordmark">Parlo</div>
+      <p class="wordmark">Parlo</p>
       <p class="status">Loading <span class="timer" id="elapsed">0s</span></p>
       <p class="note">Your models stay on this computer.</p>
     </div>
+
+    <script>
+      (function () {
+        var tauri = window.__TAURI__ && window.__TAURI__.window;
+        function getWindow() {
+          return tauri && tauri.getCurrentWindow ? tauri.getCurrentWindow() : null;
+        }
+        document.addEventListener("click", function (event) {
+          var node = event.target.closest("[data-act]");
+          if (!node) return;
+          var action = node.dataset.act;
+          if (action !== "tb-min" && action !== "tb-max" && action !== "tb-close") return;
+          var w = getWindow();
+          if (!w) return;
+          if (action === "tb-min") { w.minimize(); return; }
+          if (action === "tb-max") {
+            w.isMaximized().then(function (maximized) {
+              if (maximized) w.unmaximize(); else w.maximize();
+            });
+            return;
+          }
+          if (action === "tb-close") { w.close(); return; }
+        });
+        var titlebar = document.querySelector(".titlebar");
+        if (titlebar) {
+          titlebar.addEventListener("mousedown", function (event) {
+            if (event.target.closest(".titlebar-controls")) return;
+            var w = getWindow();
+            if (w && w.startDragging) w.startDragging();
+          });
+        }
+      })();
+    </script>
     <script src="splash.js" defer></script>
   </body>
 </html>
