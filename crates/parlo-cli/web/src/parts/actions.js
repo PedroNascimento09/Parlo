@@ -363,6 +363,7 @@
 
   function refreshed(id, delay) {
     setTimeout(function () {
+      if (powerQuiet()) return;
       if (currentRoute().id === id) route();
     }, delay || 3000);
   }

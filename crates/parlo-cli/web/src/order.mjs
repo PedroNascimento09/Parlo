@@ -8,6 +8,7 @@ export const jsParts = [
   "api",
   "toast",
   "warming",
+  "power",
   "audio",
   "waveform",
   "popovers",

@@ -122,3 +122,4 @@
 .credit-line {margin: 0; font-size: var(--t-body-2); line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere;}
 .chip-tag[data-tone="yes"] {background: color-mix(in oklab, var(--moss) 16%, var(--surface-2)); color: var(--moss);}
 .chip-tag[data-tone="no"] {background: color-mix(in oklab, var(--danger) 14%, var(--surface-2)); color: var(--danger);}
+html[data-power="hidden"] *, html[data-power="paused"] * {animation-play-state: paused !important; transition: none !important;}

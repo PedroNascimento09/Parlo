@@ -118,12 +118,16 @@
       }),
       api("/hardware").catch(function () {
         return null;
+      }),
+      api("/power").catch(function () {
+        return null;
       })
     ]);
     var retention = answers[0];
     var diagnostics = answers[1];
     var models = answers[2];
     var hardware = answers[3];
+    var power = answers[4];
 
     page.innerHTML =
       header("Data", "What is kept, for how long, and where it lives.") +
@@ -150,6 +154,7 @@
       kv("Models folder", models && models.folder ? models.folder.replace(/^\\\\\?\\/, "") : "—") +
       kv("Disk free", hardware ? fmtBytes(hardware.free_disk_mb * 1048576) : "—") +
       '<div class="row-gap"><button class="btn btn-sm" data-act="export">Export the lines</button></div></div>' +
+      powerPanelHtml(power) +
       "</div>";
 
     if (retention && retention.meetings && retention.meetings.length) {

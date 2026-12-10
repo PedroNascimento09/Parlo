@@ -25,6 +25,7 @@ var PREFETCH = {
 var prefetched = {};
 
 function prefetchRoute(href) {
+  if (powerQuiet()) return;
   var id = String(href || "").replace(/^#\/?/, "").split("/")[0] || "home";
   if (prefetched[id]) return;
   prefetched[id] = true;
