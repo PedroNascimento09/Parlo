@@ -35,6 +35,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- While the window is hidden and nothing moved for thirty seconds, the server loads the speech voice in the background, so coming back finds it ready; the voice still leaves at the three minute mark when nobody returns.
+
 - Library stops being one list with two tabs. It opens on a shelf of six
   cards — Lines, Clips, Books, Dubs, Meetings and Projects — each with its
   count and the time of its newest item. Every card, and a strip of chips on
