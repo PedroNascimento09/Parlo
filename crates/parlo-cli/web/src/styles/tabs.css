@@ -1,8 +1,9 @@
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-5);
-  block-size: 40px;
+  min-block-size: 40px;
   border-block-end: 1px solid var(--line);
   margin-bottom: var(--s-4);
 }

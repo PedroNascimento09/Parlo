@@ -105,6 +105,10 @@
       "<span>New dictation</span></a>" +
       '<div class="nav">' +
       nav +
+      '<button class="item rail-sheet-button" type="button" data-act="rail-sheet" aria-haspopup="dialog" aria-expanded="false">' +
+      '<span class="nav-ico">' +
+      icon("more", 17) +
+      "</span><span>More</span></button>" +
       "</div>" +
       '<div class="rail-foot">' +
       '<button class="mode-block" data-act="mode-picker" aria-haspopup="dialog" title="Choose a mode">' +
@@ -164,7 +168,14 @@
               "</div>"
             );
           })
-          .join("");
+          .join("") +
+        '<div class="rail-sheet-group"><div class="rail-sheet-label">This app</div>' +
+        '<button class="sheet-item" type="button" data-act="mode-picker">' +
+        '<span class="nav-ico">' +
+        icon("sliders", 17) +
+        "</span><span>Mode: " +
+        esc(modeLabel() || "Not chosen") +
+        "</span></button></div>";
       sheet.hidden = true;
       appNode.appendChild(sheet);
       var veil = document.createElement("div");
@@ -192,6 +203,12 @@
       if (id && node.dataset.nav === id) node.dataset.current = "true";
       else delete node.dataset.current;
     });
+    var more = rail.querySelector(".rail-sheet-button");
+    if (more) {
+      var hidden = id && !NAV.some(function (item) { return item.id === id && item.primary; });
+      if (hidden) more.setAttribute("aria-current", "page");
+      else more.removeAttribute("aria-current");
+    }
     Array.prototype.forEach.call(rail.querySelectorAll(".group"), function (group) {
       var hit = id && group.querySelector('[data-nav="' + id + '"]');
       if (hit) group.setAttribute("data-active", "true");

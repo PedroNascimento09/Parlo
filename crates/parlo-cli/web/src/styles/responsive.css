@@ -21,9 +21,12 @@
 @media (max-width: 1099px) {
   .page:has(> #settings-tabs), .page:has(> #voice-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
   .page:has(> #settings-tabs) > *, .page:has(> #voice-tabs) > * {flex: none; min-inline-size: 0; margin-inline: 0; max-inline-size: none;}
-  .page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {position: static; flex-direction: row; flex-wrap: nowrap; align-items: center; block-size: auto; max-block-size: none; gap: var(--s-4); margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; border-block-end: 1px solid var(--line); scrollbar-width: none;}
+  .page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {position: static; flex-direction: row; flex-wrap: wrap; align-items: center; block-size: auto; max-block-size: none; gap: 6px var(--s-4); margin: 0; padding: 0; overflow: visible; border-block-end: 1px solid var(--line); scrollbar-width: none;}
   .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar, .page:has(> #voice-tabs) > #voice-tabs::-webkit-scrollbar {display: none;}
   .page:has(> #settings-tabs) > #settings-tabs .tab, .page:has(> #voice-tabs) > #voice-tabs .tab {flex: 0 0 auto;}
+  .settings-nav-search {flex: 1 1 100%; padding: 0;}
+  .settings-nav-group {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
+  .settings-nav-label {padding: 0 4px;}
   .settings-body {gap: var(--s-3);}
 }
 
@@ -48,7 +51,8 @@
   .app.app[data-rail] .nav {flex: 1 1 auto; flex-direction: row; align-items: stretch; inline-size: auto; overflow: visible; padding: 0; scrollbar-gutter: auto;}
   .app.app[data-rail] .group {display: contents;}
   .app.app[data-rail] .item {display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-inline-size: 0; inline-size: auto; block-size: 54px; margin: 0; padding: 6px 0; background: none; font-size: 10.5px; line-height: 1.2; white-space: nowrap; border-radius: 8px;}
-  .app.app[data-rail] .item:not([data-primary]) {display: none;}
+  .app.app[data-rail] .item:not([data-primary]):not(.rail-sheet-button) {display: none;}
+  .app.app[data-rail] .rail-sheet-button {display: flex;}
   .app.app[data-rail] .item > span:not(.nav-ico) {display: block; position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none;}
   .app.app[data-rail] .item .nav-ico {inline-size: 22px; block-size: 22px;}
   .app.app[data-rail] .item[aria-current="page"] {color: var(--ink); font-weight: 560;}
@@ -65,7 +69,10 @@
   .home-second {grid-template-columns: minmax(0, 1fr);}
   .page:has(> #settings-tabs), .page:has(> #voice-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
   .page:has(> #settings-tabs) > *, .page:has(> #voice-tabs) > * {flex: none; min-inline-size: 0;}
-  .page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; block-size: auto; margin-bottom: var(--s-2);}
+  .page:has(> #settings-tabs) > #settings-tabs, .page:has(> #voice-tabs) > #voice-tabs {position: static; flex-direction: row; flex-wrap: wrap; overflow: visible; block-size: auto; margin-bottom: var(--s-2);}
+  .settings-nav-search {flex: 1 1 100%; padding: 0;}
+  .settings-nav-group {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
+  .settings-nav-label {padding: 0 4px;}
   #settings-tabs .tab {flex: 0 0 auto; justify-content: center; padding: 0 9px;}
   #settings-tabs .tab .tab-icon {inline-size: 26px; block-size: 26px;}
   .rail-sheet {display: block; position: fixed; inset: 0 auto 0 0; z-index: var(--z-sheet); inline-size: min(320px, calc(100vw - 56px)); max-block-size: 100dvh; overflow-y: auto; padding: var(--s-3) var(--s-4) var(--s-5); background: var(--surface); border-inline-end: 1px solid var(--line); box-shadow: var(--shadow-pop);}
@@ -91,7 +98,7 @@
   .home-hero {padding: var(--s-5);}
   .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
   .page:has(> #settings-tabs) > * {flex: none;}
-  .page:has(> #settings-tabs) > #settings-tabs {grid-column: 1; grid-row: auto; position: static; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; block-size: auto; margin-bottom: var(--s-2); scrollbar-width: none;}
+  .page:has(> #settings-tabs) > #settings-tabs {grid-column: 1; grid-row: auto; position: static; flex-direction: row; flex-wrap: wrap; overflow: visible; block-size: auto; margin-bottom: var(--s-2); scrollbar-width: none;}
   .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar, .page:has(> #voice-tabs) > #voice-tabs::-webkit-scrollbar {display: none;}
   .page:has(> #settings-tabs) > :not(.page-head):not(#settings-tabs), .page:has(> #voice-tabs) > :not(.page-head):not(#voice-tabs) {grid-column: 1;}
   #settings-tabs .tab {flex: 0 0 auto; justify-content: center; padding: 0 9px;}
