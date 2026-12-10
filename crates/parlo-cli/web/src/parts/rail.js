@@ -94,11 +94,9 @@
       '<button class="brand-main" data-act="brand" aria-haspopup="dialog" aria-label="Parlo on this computer">' +
       '<span class="brand-mark" aria-hidden="true">' +
       '<svg viewBox="0 0 24 24">' +
-      '<rect x="1" y="9" width="2.6" height="6" rx="1.3"/>' +
-      '<rect x="6" y="5" width="2.6" height="14" rx="1.3"/>' +
-      '<rect x="11" y="2.5" width="2.6" height="19" rx="1.3"/>' +
-      '<rect x="16" y="6.5" width="2.6" height="11" rx="1.3"/>' +
-      '<rect x="20.6" y="10" width="2.4" height="4" rx="1.2"/>' +
+      '<rect x="7" y="11.7" width="2.8" height="7" rx="1.4"/>' +
+      '<rect x="11" y="8.2" width="2.8" height="10.5" rx="1.4"/>' +
+      '<rect x="15" y="4.7" width="2.8" height="14" rx="1.4"/>' +
       "</svg></span>" +
       '<span class="brand-name" aria-hidden="true">parlo</span></button>' +
       "</div>" +

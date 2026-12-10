@@ -209,7 +209,7 @@
     page.innerHTML =
       '<div class="welcome-frame">' +
       '<div class="welcome-brand" role="img" aria-label="Parlo"><span class="welcome-mark" aria-hidden="true">' +
-      '<svg viewBox="0 0 24 24"><rect x="1" y="9" width="2.6" height="6" rx="1.3"/><rect x="6" y="5" width="2.6" height="14" rx="1.3"/><rect x="11" y="2.5" width="2.6" height="19" rx="1.3"/><rect x="16" y="6.5" width="2.6" height="11" rx="1.3"/><rect x="20.6" y="10" width="2.4" height="4" rx="1.2"/></svg></span>' +
+      '<svg viewBox="0 0 24 24"><rect x="7" y="11.7" width="2.8" height="7" rx="1.4"/><rect x="11" y="8.2" width="2.8" height="10.5" rx="1.4"/><rect x="15" y="4.7" width="2.8" height="14" rx="1.4"/></svg></span>' +
       '<span class="welcome-name" aria-hidden="true">parlo</span></div>' +
       welcomeProgress(stage) +
       '<span class="counter">Step ' +
