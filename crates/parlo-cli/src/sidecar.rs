@@ -244,9 +244,7 @@ impl SidecarEngine {
         for (name, value) in recogniser_environment() {
             command.env(name, value);
         }
-        if let Some(translator) = crate::models::translate::switch() {
-            command.env("PARLO_CASCADE_MT", translator);
-        }
+        crate::models::translate::apply(&mut command);
         let child = command.spawn().map_err(|error| {
             EngineError::Unavailable(format!(
                 "cannot start {python} in {}: {error}",

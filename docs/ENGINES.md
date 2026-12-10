@@ -434,7 +434,9 @@ PARLO_CASCADE_MT=mymemory parlo translate --from pt --to en in.wav out.wav
 
 The text leaves the computer when one of them is on. A refusal is a sentence:
 a key the provider rejected, a rate limit, a plan with no characters left, or
-a host that cannot be reached. The app does not list these two rows yet; the
+a host that cannot be reached. The Translation page in the app lists all nine
+engines, turns online ones on or off, and stores the key; `GET /translate` and
+`POST /translate` are the same state in JSON. The
 [note](plan/notes/translation.md) records what is left.
 | Speech synthesis | Kokoro, Piper, Chatterbox, OpenVoice, Pocket TTS | Cloning on CPU is the hard part |
 | Voice conversion | OpenVoice, kNN-VC | Fast TTS, then match the timbre |

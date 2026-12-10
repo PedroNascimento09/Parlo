@@ -32,6 +32,7 @@ pub(super) mod settings;
 pub(super) mod settings_style;
 pub(super) mod story;
 pub(super) mod stream;
+pub(super) mod translate;
 pub(super) mod update;
 pub(super) mod vocabulary;
 pub(super) mod voice;

@@ -46,9 +46,11 @@ an online engine, and the app has to say it before the key is saved.
 
 ## Limits
 
-- The app does not offer these two rows yet. They are reachable from the engine
-  and from `PARLO_CASCADE_MT` only, and the next change adds the list, the key
-  fields and the sentence that text leaves the computer.
+- The Translation page lists all nine engines with their state, the action
+  that fits each one, the key field and the sentence about text leaving the
+  computer. `GET /translate` and `POST /translate` carry the same state to any
+  client, and `parlo serve` hands the saved key to the engine as
+  `PARLO_MT_KEY`.
 - Amazon, Google Translate, Google Cloud, Microsoft and the LLM row are not
   written. Each needs its own request shape and its own key field.
 - No online provider is measured here. A number for DeepL or MyMemory would

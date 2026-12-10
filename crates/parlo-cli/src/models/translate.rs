@@ -3,13 +3,52 @@
 //! answer every pair, so it wins over the packs when its files are there and
 //! its terms allow the use. M2M100 comes first because it allows commercial
 //! use and covers every language the app lists. NLLB-200 follows, and Opus-MT
-//! many to English last, because it only reaches English.
+//! many to English last, because it only reaches English. An online engine the
+//! person switched on wins over all of them.
 
 const ORDER: &[(&str, &str)] = &[
     ("mt-m2m100-418m", "m2m100"),
     ("mt-nllb-200", "nllb"),
     ("mt-opus-mul-en", "opus-mul-en"),
 ];
+
+const DEEPL: &[&str] = &[
+    "ar", "cs", "da", "de", "el", "en", "es", "fi", "fr", "hu", "it", "ja", "ko", "nl", "pl", "pt",
+    "ro", "ru", "sv", "tr", "uk", "zh",
+];
+const MYMEMORY: &[&str] = &[
+    "ar", "ca", "cs", "da", "de", "el", "en", "es", "fi", "fr", "hi", "hu", "it", "ja", "ko", "nl",
+    "pl", "pt", "ro", "ru", "sv", "tr", "uk", "zh",
+];
+
+/// The languages an online engine answers, or none when this build does not
+/// carry that engine.
+pub fn languages(id: &str) -> Option<&'static [&'static str]> {
+    match id {
+        "deepl" => Some(DEEPL),
+        "mymemory" => Some(MYMEMORY),
+        _ => None,
+    }
+}
+
+/// The online engine the person chose and turned on, if any.
+pub fn provider() -> Option<&'static str> {
+    let config = crate::config::load();
+    if !config.translation_online {
+        return None;
+    }
+    let chosen = config.translation_provider.trim();
+    languages(chosen).map(|_| match chosen {
+        "deepl" => "deepl",
+        _ => "mymemory",
+    })
+}
+
+/// The key an online engine needs, handed to the engine and to nobody else.
+pub fn key() -> Option<String> {
+    let key = crate::config::load().translation_key.trim().to_string();
+    (!key.is_empty()).then_some(key)
+}
 
 fn answers(id: &str, target: &str) -> bool {
     id != "mt-opus-mul-en" || target == "en"
@@ -18,6 +57,9 @@ fn answers(id: &str, target: &str) -> bool {
 /// Whether Parlo carries a translator for this pair, so a request outside the
 /// languages of every translator is refused before any audio is written.
 pub fn covers(source: &str, target: &str) -> bool {
+    if let Some(name) = provider() {
+        return languages(name).is_some_and(|all| all.contains(&source) && all.contains(&target));
+    }
     ORDER.iter().any(|(id, _)| {
         answers(id, target)
             && crate::registry::model(id).is_some_and(|spec| {
@@ -26,7 +68,21 @@ pub fn covers(source: &str, target: &str) -> bool {
     })
 }
 
+/// Names the translator the engine should run and hands it the key an online
+/// engine needs, if the person saved one.
+pub fn apply(command: &mut std::process::Command) {
+    if let Some(name) = switch() {
+        command.env("PARLO_CASCADE_MT", name);
+    }
+    if let Some(key) = key() {
+        command.env("PARLO_MT_KEY", key);
+    }
+}
+
 pub fn switch() -> Option<&'static str> {
+    if let Some(name) = provider() {
+        return Some(name);
+    }
     let status = crate::models::status();
     let installed = |id: &str| {
         status.iter().any(|model| model.id == id && model.installed)
@@ -67,5 +123,13 @@ mod tests {
     fn the_order_puts_the_commercial_model_first() {
         assert_eq!(ORDER[0].1, "m2m100");
         assert!(!crate::registry::non_commercial(ORDER[0].0));
+    }
+
+    #[test]
+    fn an_unknown_provider_carries_no_languages() {
+        assert!(languages("amazon").is_none());
+        assert!(languages("deepl").unwrap().contains(&"pt"));
+        assert!(!languages("deepl").unwrap().contains(&"hi"));
+        assert!(languages("mymemory").unwrap().contains(&"hi"));
     }
 }

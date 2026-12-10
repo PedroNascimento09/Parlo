@@ -4,10 +4,6 @@ use super::*;
 #[test]
 fn a_diariser_is_either_installed_or_says_where_to_go() {
     let rows = status();
-    let pyannote = rows
-        .iter()
-        .find(|model| model.id == "pyannote-3.1")
-        .expect("the pyannote row");
     assert!(
         crate::registry::model("pyannote-3.1").is_some_and(|spec| spec.bytes > 0),
         "pyannote has a download"

@@ -41,6 +41,15 @@ pub struct Config {
     /// The translator the person picked, empty to let Parlo choose.
     #[serde(default)]
     pub translation: String,
+    /// The online translator the person picked, empty for a local one.
+    #[serde(default)]
+    pub translation_provider: String,
+    /// The key that online translator needs, empty for one that needs none.
+    #[serde(default)]
+    pub translation_key: String,
+    /// Whether the person agreed that translated text may leave this machine.
+    #[serde(default)]
+    pub translation_online: bool,
     pub history_days: u32,
     /// How many dictations to keep at most; 0 keeps every one still in
     /// `history_days`.
@@ -267,6 +276,9 @@ impl Default for Config {
             from: "en".to_string(),
             to: "pt".to_string(),
             translation: String::new(),
+            translation_provider: String::new(),
+            translation_key: String::new(),
+            translation_online: false,
             write: String::new(),
             style: String::new(),
             profiles: BTreeMap::new(),

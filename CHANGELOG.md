@@ -4,6 +4,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+- Translation has a page of its own: the nine engines the reference lists,
+  each saying whether it runs here or online, what it needs, and the one
+  action that fits. DeepL and MyMemory translate over the network once the
+  switch is on, the key stays on this computer, and the page says that text
+  leaves it before a key is saved.
+
 - The app icon is three solid bars of increasing height on a white tile,
   in the ElevenLabs style of strokes. It is the same at every size from the
   taskbar to the installer.

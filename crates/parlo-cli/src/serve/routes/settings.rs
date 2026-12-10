@@ -30,6 +30,7 @@ pub(crate) fn route(
             | "/intelligence/test"
             | "/autostart"
             | "/huggingface"
+            | "/translate/engines"
             | "/remote"
     ) {
         return None;
@@ -56,6 +57,14 @@ fn handle(
 
     if method == "GET" && path == "/autostart" {
         return access::get_autostart(stream, headers, token);
+    }
+
+    if method == "GET" && path == "/translate/engines" {
+        return crate::serve::routes::translate::get(stream, headers, token);
+    }
+
+    if method == "POST" && path == "/translate/engines" {
+        return crate::serve::routes::translate::post(stream, headers, token, body);
     }
 
     if method == "GET" && path == "/huggingface" {

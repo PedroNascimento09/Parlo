@@ -12,6 +12,7 @@ var PREFETCH = {
   library: ["/history", "/voices/history", "/projects"],
   voices: ["/voice", "/voice/packs", "/voice/engines", "/voices/catalogue"],
   models: ["/models", "/models/packs"],
+  translate: ["/translate", "/models"],
   read: ["/voices/catalogue", "/voice"],
   speak: ["/settings", "/models", "/history"],
   dubbing: ["/dub/projects", "/models"],
