@@ -6,6 +6,22 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Parlo knows three states and acts on them. With the window in front it is
+  active and keeps the models warm. When the window loses focus it is hidden,
+  and a model unused for three minutes leaves memory. Five minutes of no input
+  while hidden makes it paused: a model unused for thirty seconds leaves, one
+  speech engine stays at most, and the next sentence loads what it needs. A
+  window that closes or crashes still ends paused, because the server counts
+  the silence itself.
+
+- Settings, Data, Power shows the state, the models and the speech engines in
+  memory, how long since the last input, and a button that frees everything at
+  once.
+
+- The window answers before the models load: the speech voice is warmed first
+  only when it starts visible, so a copy that opens in the background pays for
+  no model until someone asks for one.
+
 - Settings gains Credits, under Rules. Every model Parlo offers sits on a
   card with the source it comes from, the licence line that source asks to
   be repeated, whether that licence keeps commercial use open, and a link to

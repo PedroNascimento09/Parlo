@@ -11,6 +11,7 @@ release notes under [releases/](releases/).
 | The window, the bar, live mode, dubbing | [App guide](APP.md), [Dubbing](DUB.md) |
 | Local API and automation | [API](API.md), [Intelligence](INTELLIGENCE.md), [Plugins](PLUGIN_DEVELOPMENT.md) |
 | How the pieces fit | [Architecture](ARCHITECTURE.md), [Engines](ENGINES.md), [Virtual microphone](VIRTUAL_MIC.md) |
+| Memory and the three states | [Power](POWER.md) |
 | Models, languages, quality | [Model manager](MODEL_MANAGER.md), [Model policy](MODEL_POLICY.md), [Model licences](MODEL_LICENSES.md), [Languages](LANGUAGES.md), [Licences](LICENSES.md) |
 | A model that asks for a Hugging Face token | [Hugging Face access](HUGGINGFACE.md) |
 | Features, voices and their licences | [Features](FEATURES.md), the checked inventory the build compares with the code |
