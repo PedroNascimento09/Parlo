@@ -148,8 +148,28 @@
       '<label class="switch"><input type="checkbox" id="set-space"' + (settings.trailing_space ? " checked" : "") + ' /><span class="switch-track"></span>Trailing space</label>' +
       '<label class="switch"><input type="checkbox" id="set-submit"' + (settings.submit ? " checked" : "") + ' /><span class="switch-track"></span>Press Enter after inserting</label>' +
       '<label class="switch"><input type="checkbox" id="set-sounds"' + (settings.sounds ? " checked" : "") + ' /><span class="switch-track"></span>Chime when it starts and stops</label>' +
+      '<label class="switch"><input type="checkbox" id="set-mute-playing"' + (settings.mute_playing ? " checked" : "") + ' /><span class="switch-track"></span>Mute playback while Parlo records</label>' +
+      '<p class="field-hint">While the live stream runs, the speakers stay silent, so the microphone does not hear them. Dictate while a VoiceStudio preview, dub or video plays without transcribing the app audio.</p>' +
       "</div>" +
       wordsPanel(words) +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Filler words</span><span class="counter">' +
+      (settings.fillers || []).length +
+      "</span></div>" +
+      '<p class="field-hint">Parlo removes these words from the end of a dictation, before the text arrives.</p>' +
+      '<div class="row-gap">' +
+      (settings.fillers || [])
+        .map(function (word) {
+          return(
+            '<span class="chip-tag">' + esc(word) +
+            ' <button class="icon-button" data-act="filler-remove" data-word="' + esc(word) + '" aria-label="Remove ' + esc(word) + '">' + icon("trash", 14) + "</button></span>"
+          );
+        })
+        .join("") +
+      "</div>" +
+      '<div class="pop-sep"></div>' +
+      '<div class="row-gap" style="align-items:flex-end"><label class="field" style="flex:1"><span class="field-label">Add a word</span>' +
+      '<input class="input" id="filler-word" placeholder="basically" autocomplete="off" /></label>' +
+      '<button class="btn btn-sm btn-primary" data-act="filler-add">Add</button></div></div>' +
       "</div>";
 
     Array.prototype.forEach.call(page.querySelectorAll("[data-key]"), function (button) {
@@ -164,6 +184,20 @@
     bindToggle("set-space", "trailing_space");
     bindToggle("set-submit", "submit");
     bindToggle("set-sounds", "sounds");
+    bindToggle("set-mute-playing", "mute_playing");
+    var addFiller = page.querySelector("[data-act='filler-add']");
+    if (addFiller) addFiller.addEventListener("click", function () {
+      var input = document.getElementById("filler-word");
+      var word = (input.value || "").trim();
+      if (!word) return;
+      saveSettings({ fillers: (settings.fillers || []).concat(word) }).then(function () { pageSettingsDictation(); });
+    });
+    Array.prototype.forEach.call(page.querySelectorAll("[data-act='filler-remove']"), function (button) {
+      button.addEventListener("click", function () {
+        var fillers = (settings.fillers || []).filter(function (word) { return word !== button.dataset.word; });
+        saveSettings({ fillers: fillers }).then(function () { pageSettingsDictation(); });
+      });
+    });
   }
   async function pageSettingsData() {
     page.innerHTML = header("Data", "What is kept, for how long, and where it lives.") + skeleton(4);

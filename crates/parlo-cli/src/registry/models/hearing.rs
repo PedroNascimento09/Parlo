@@ -260,7 +260,7 @@ pub(crate) const HEARING: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "sherpa-stream-en",
-        name: "Streaming English",
+        name: "Zipformer Streaming EN",
         kind: "recogniser",
         feature: "Dictation",
         unit: Some("stream-en"),
@@ -274,7 +274,7 @@ pub(crate) const HEARING: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "sherpa-stream-paraformer",
-        name: "Streaming Paraformer Chinese and English",
+        name: "Paraformer Bilingual",
         kind: "recogniser",
         feature: "Dictation",
         unit: Some("stream-paraformer"),
@@ -288,7 +288,7 @@ pub(crate) const HEARING: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "sherpa-stream-zh",
-        name: "Streaming Chinese",
+        name: "Zipformer Streaming ZH",
         kind: "recogniser",
         feature: "Dictation",
         unit: Some("stream-zh"),
@@ -302,7 +302,7 @@ pub(crate) const HEARING: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "sherpa-stream-zh-en",
-        name: "Streaming Chinese and English",
+        name: "Zipformer Bilingual",
         kind: "recogniser",
         feature: "Dictation",
         unit: Some("stream-zh-en"),
