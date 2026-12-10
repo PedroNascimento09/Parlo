@@ -6,7 +6,15 @@
     { key: "prism", colors: ["#FF6B9D", "#C44DFF", "#4D79FF"], square: true },
     { key: "aurora", colors: ["#7C8CFF", "#5EF0D0", "#C4B5FD"], square: false },
     { key: "neon", colors: ["#00E5FF", "#FF2D75", "#FF9F43"], square: true },
-    { key: "crystal", colors: ["#E8F0FF", "#9BB8FF", "#FFFFFF"], square: false }
+    { key: "crystal", colors: ["#E8F0FF", "#9BB8FF", "#FFFFFF"], square: false },
+    { key: "lightning", colors: ["#FFF176", "#FFD600", "#FFFFFF"], square: true },
+    { key: "galaxy", colors: ["#B388FF", "#7C4DFF", "#E1BEE7"], square: false },
+    { key: "ripple", colors: ["#4DD0E1", "#00BCD4", "#B2EBF2"], square: false },
+    { key: "flame", colors: ["#FF6E40", "#FF3D00", "#FFAB40"], square: true },
+    { key: "coral", colors: ["#FF8A80", "#FF5252", "#FFCDD2"], square: false },
+    { key: "supernova", colors: ["#FFFFFF", "#FFD740", "#FFAB00"], square: true },
+    { key: "vortex", colors: ["#18FFFF", "#00BFA5", "#84FFFF"], square: false },
+    { key: "nebula", colors: ["#CE93D8", "#90CAF9", "#F48FB1"], square: false }
   ];
 
   function cymaticParams(voice) {
@@ -40,11 +48,10 @@
   }
 
   function cymaticR(params, theta) {
-    var r = 1 + params.b1 * Math.cos(params.n * theta + params.phase) +
+    return 1 + params.b1 * Math.cos(params.n * theta + params.phase) +
       params.b2 * Math.cos(params.p * theta + params.phase2) +
       params.b3 * Math.cos(params.q * theta + params.phase3) +
       params.c * Math.sin(params.m * theta);
-    return r;
   }
 
   function cymaticPath(params, radius, cx, cy, scale, shift) {
@@ -52,13 +59,14 @@
     var parts = [];
     for (var i = 0; i <= params.steps; i += 1) {
       var theta = (i / params.steps) * Math.PI * 2;
-      var r = cymaticR(params, theta + sh * 0.3) * radius * scale;
-      // apply shift to frequency by recompute with n+sh
+      var r;
       if (sh) {
         r = (1 + params.b1 * Math.cos((params.n + sh) * theta + params.phase) +
           params.b2 * Math.cos((params.p + sh * 2) * theta + params.phase2) +
           params.b3 * Math.cos((params.q + sh) * theta + params.phase3) +
           params.c * Math.sin((params.m + sh) * theta)) * radius * scale;
+      } else {
+        r = cymaticR(params, theta) * radius * scale;
       }
       var x = cx + r * Math.cos(theta);
       var y = cy + r * Math.sin(theta);
@@ -66,6 +74,145 @@
     }
     parts.push("Z");
     return parts.join("");
+  }
+
+  function buildLightning(cx, cy, radius, c0, c1, glowId, hash) {
+    var pts = [];
+    var segs = 7;
+    var x = cx;
+    var y = 4;
+    pts.push(x.toFixed(1) + "," + y.toFixed(1));
+    for (var i = 1; i <= segs; i++) {
+      x += ((hash >> (i * 3)) % 7) - 3;
+      if (x < 6) x = 6;
+      if (x > 42) x = 42;
+      y = 4 + (i / segs) * (40);
+      pts.push(x.toFixed(1) + "," + y.toFixed(1));
+    }
+    var bolt = '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + c0 + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')"/>';
+    var branches = "";
+    for (var b = 0; b < 3; b++) {
+      var idx = 2 + b * 2;
+      var px = parseFloat(pts[idx].split(",")[0]);
+      var py = parseFloat(pts[idx].split(",")[1]);
+      var dx = (b % 2 === 0 ? -1 : 1) * (4 + ((hash >> (b * 4)) % 4));
+      var dy = 6 + ((hash >> (b * 5)) % 4);
+      branches += '<line x1="' + px + '" y1="' + py + '" x2="' + (px + dx).toFixed(1) + '" y2="' + (py + dy).toFixed(1) + '" stroke="' + c1 + '" stroke-width="1.1" opacity="0.9" filter="url(#' + glowId + ')"/>';
+    }
+    return bolt + branches;
+  }
+
+  function buildGalaxy(cx, cy, radius, c0, c1, glowId, gradId) {
+    var turns = 2.5;
+    var steps = 120;
+    var pts = [];
+    for (var i = 0; i <= steps; i++) {
+      var t = (i / steps) * turns * Math.PI * 2;
+      var r = (i / steps) * radius * 0.95;
+      pts.push((cx + r * Math.cos(t)).toFixed(2) + "," + (cy + r * Math.sin(t)).toFixed(2));
+    }
+    var spiral = '<polyline points="' + pts.join(" ") + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.4" opacity="0.85" filter="url(#' + glowId + ')"/>';
+    var dots = "";
+    for (var d = 0; d < 24; d++) {
+      var ti = Math.floor((d / 24) * steps);
+      var t = (ti / steps) * turns * Math.PI * 2;
+      var r = (ti / steps) * radius * 0.95;
+      dots += '<circle cx="' + (cx + r * Math.cos(t)).toFixed(2) + '" cy="' + (cy + r * Math.sin(t)).toFixed(2) + '" r="1.3" fill="' + c0 + '" opacity="0.9" filter="url(#' + glowId + ')"/>';
+    }
+    var core = '<circle cx="' + cx + '" cy="' + cy + '" r="3.2" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
+    return spiral + dots + core;
+  }
+
+  function buildRipple(cx, cy, radius, c0, c1, glowId) {
+    var rings = "";
+    for (var i = 1; i <= 6; i++) {
+      var r = radius * (i / 6) * 0.95;
+      rings += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + (i % 2 === 0 ? c0 : c1) + '" stroke-width="0.9" opacity="' + (0.92 - i * 0.12).toFixed(2) + '"/>';
+    }
+    var drop = '<ellipse cx="' + cx + '" cy="' + (cy - radius * 0.88).toFixed(2) + '" rx="1.7" ry="2.6" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
+    return rings + drop;
+  }
+
+  function buildFlame(cx, cy, radius, c0, c1, c2, glowId, gradId) {
+    var path = 'M' + cx + ',' + (cy - radius * 0.9).toFixed(2) +
+      ' C' + (cx + radius * 0.5).toFixed(2) + ',' + (cy - radius * 0.3).toFixed(2) +
+      ' ' + (cx + radius * 0.45).toFixed(2) + ',' + (cy + radius * 0.6).toFixed(2) +
+      ' ' + cx + ',' + (cy + radius * 0.85).toFixed(2) +
+      ' C' + (cx - radius * 0.45).toFixed(2) + ',' + (cy + radius * 0.6).toFixed(2) +
+      ' ' + (cx - radius * 0.5).toFixed(2) + ',' + (cy - radius * 0.3).toFixed(2) +
+      ' ' + cx + ',' + (cy - radius * 0.9).toFixed(2) + ' Z';
+    var flame = '<path d="' + path + '" fill="url(#' + gradId + ')" opacity="0.92" filter="url(#' + glowId + ')"/>';
+    var sparks = "";
+    for (var i = 0; i < 6; i++) {
+      var x = cx + (i % 2 === 0 ? -1 : 1) * (2 + i * 1.1);
+      var y = cy - radius * 0.45 + i * 3.2;
+      sparks += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="0.9" fill="' + c2 + '" opacity="0.85" filter="url(#' + glowId + ')"/>';
+    }
+    return flame + sparks;
+  }
+
+  function buildCoral(cx, cy, radius, c0, c1, glowId) {
+    var lines = "";
+    function branch(x, y, angle, len, depth) {
+      if (depth <= 0 || len < 2) return;
+      var x2 = x + Math.cos(angle) * len;
+      var y2 = y - Math.sin(angle) * len;
+      lines += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (depth % 2 === 0 ? c0 : c1) + '" stroke-width="' + (0.6 + depth * 0.3).toFixed(1) + '" stroke-linecap="round" opacity="0.9" filter="url(#' + glowId + ')"/>';
+      branch(x2, y2, angle - 0.55, len * 0.72, depth - 1);
+      branch(x2, y2, angle + 0.55, len * 0.72, depth - 1);
+    }
+    branch(cx, cy + radius * 0.85, Math.PI / 2, radius * 0.45, 4);
+    return lines;
+  }
+
+  function buildSupernova(cx, cy, radius, c0, c1, glowId, hash) {
+    var rays = "";
+    var count = 16;
+    for (var i = 0; i < count; i++) {
+      var ang = (i / count) * Math.PI * 2;
+      var len = radius * (0.65 + ((hash >> (i * 2)) % 30) / 100);
+      var x2 = cx + Math.cos(ang) * len;
+      var y2 = cy + Math.sin(ang) * len;
+      rays += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '" stroke="' + (i % 2 === 0 ? c0 : c1) + '" stroke-width="' + (i % 3 === 0 ? 1.5 : 0.8) + '" opacity="0.85" filter="url(#' + glowId + ')"/>';
+    }
+    var ring = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.35).toFixed(2) + '" fill="none" stroke="' + c1 + '" stroke-width="0.8" opacity="0.5"/>';
+    var core = '<circle cx="' + cx + '" cy="' + cy + '" r="4.2" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
+    return rays + ring + core;
+  }
+
+  function buildVortex(cx, cy, radius, c0, c1, glowId, gradId) {
+    var turns = 3;
+    var steps = 100;
+    var pts = [];
+    for (var i = 0; i <= steps; i++) {
+      var t = (i / steps) * turns * Math.PI * 2;
+      var r = radius * 0.95 * (1 - i / steps) + 2;
+      pts.push((cx + r * Math.cos(t)).toFixed(2) + "," + (cy + r * Math.sin(t)).toFixed(2));
+    }
+    var spiral = '<polyline points="' + pts.join(" ") + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.5" opacity="0.9" filter="url(#' + glowId + ')"/>';
+    var core = '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
+    return spiral + core;
+  }
+
+  function buildNebula(cx, cy, radius, c0, c1, c2, glowId, hash) {
+    var clouds = "";
+    var count = 7;
+    for (var i = 0; i < count; i++) {
+      var ang = (i / count) * Math.PI * 2 + ((hash >> (i * 3)) % 6);
+      var r = radius * (0.15 + (i / count) * 0.55);
+      var x = cx + Math.cos(ang) * r * 0.6;
+      var y = cy + Math.sin(ang) * r * 0.6;
+      var rr = radius * (0.18 + (i % 3) * 0.1);
+      var color = i % 3 === 0 ? c0 : (i % 3 === 1 ? c1 : c2);
+      clouds += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + rr.toFixed(2) + '" fill="' + color + '" opacity="0.38" filter="url(#' + glowId + ')"/>';
+    }
+    var stars = "";
+    for (var s = 0; s < 12; s++) {
+      var a = (s / 12) * Math.PI * 2;
+      var rr2 = radius * (0.3 + (s % 4) * 0.2);
+      stars += '<circle cx="' + (cx + Math.cos(a) * rr2).toFixed(2) + '" cy="' + (cy + Math.sin(a) * rr2).toFixed(2) + '" r="0.6" fill="#FFFFFF" opacity="0.85"/>';
+    }
+    return clouds + stars;
   }
 
   function cymaticAvatar(voice, size) {
@@ -83,69 +230,69 @@
     var c2 = colors.length > 2 ? colors[2] : c1;
     var gradId = "cg" + params.style;
     var glowId = "cglow" + params.style;
+    var natureGrad = "ng" + params.style;
 
     var defs = '<defs>' +
       '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0%" stop-color="' + c0 + '"/>' +
-      '<stop offset="50%" stop-color="' + c1 + '"/>' +
-      '<stop offset="100%" stop-color="' + c2 + '"/>' +
+      '<stop offset="0%" stop-color="' + c0 + '"/><stop offset="50%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + natureGrad + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + c0 + '"/><stop offset="100%" stop-color="' + c2 + '"/>' +
       '</linearGradient>' +
       '<radialGradient id="' + gradId + 'core" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0%" stop-color="' + c0 + '" stop-opacity="0.9"/>' +
-      '<stop offset="100%" stop-color="' + c1 + '" stop-opacity="0"/>' +
+      '<stop offset="0%" stop-color="' + c0 + '" stop-opacity="0.9"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0"/>' +
       '</radialGradient>' +
       '<filter id="' + glowId + '" x="-60%" y="-60%" width="220%" height="220%">' +
-      '<feGaussianBlur stdDeviation="1.6" result="b"/>' +
-      '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+      '<feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
       '</filter>' +
       '</defs>';
 
-    var outerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.outer).toFixed(2) + '" fill="none" stroke="' + c0 + '" stroke-width="0.8" opacity="0.25"/>';
-    var midRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.inner).toFixed(2) + '" fill="none" stroke="' + c1 + '" stroke-width="0.6" opacity="0.2"/>';
-    var innerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.18).toFixed(2) + '" fill="url(#' + gradId + 'core)" opacity="0.9"/>';
-
-    var mainPath = cymaticPath(params, radius, cx, cy, 1, 0);
-    var innerPath = cymaticPath(params, radius, cx, cy, params.inner, 1);
-
-    var main = '<path d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')"/>';
-    var inner = '<path d="' + innerPath + '" fill="none" stroke="' + c1 + '" stroke-width="0.9" opacity="0.5"/>';
-
-    var spokes = "";
-    for (var s = 0; s < params.spokes; s += 1) {
-      var ang = (s / params.spokes) * Math.PI * 2 + params.phase * 0.2;
-      var r1 = radius * 0.12;
-      var r2 = radius * 0.95;
-      var x1 = cx + r1 * Math.cos(ang);
-      var y1 = cy + r1 * Math.sin(ang);
-      var x2 = cx + r2 * Math.cos(ang);
-      var y2 = cy + r2 * Math.sin(ang);
-      spokes += '<line x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '" stroke="' + c0 + '" stroke-width="0.35" opacity="0.12"/>';
-    }
-
-    var nodeDots = "";
-    var nodeCount = params.high ? 18 : 12;
-    for (var i = 0; i < nodeCount; i += 1) {
-      var theta = (i / nodeCount) * Math.PI * 2 + params.phase * 0.25;
-      var rr = cymaticR(params, theta) * radius * 1.03;
-      var x = cx + rr * Math.cos(theta);
-      var y = cy + rr * Math.sin(theta);
-      var nr = 1.4 + (i % 4) * 0.35;
-      nodeDots += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + nr.toFixed(2) + '" fill="' + c0 + '" opacity="0.95" filter="url(#' + glowId + ')"/>';
-    }
-
-    var altPath = cymaticPath(params, radius, cx, cy, 1, 1);
-    var alt = '<path class="cymatic-alt" d="' + altPath + '" fill="none" stroke="' + c1 + '" stroke-width="1.3" opacity="0" stroke-linecap="round" filter="url(#' + glowId + ')"/>';
-
-    var focal = "";
-    if (params.style % 2 === 0) {
-      focal = '<circle cx="' + cx + '" cy="' + cy + '" r="2.2" fill="' + c0 + '" filter="url(#' + glowId + ')"/>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="4.6" fill="none" stroke="' + c1 + '" stroke-width="0.7" opacity="0.45"/>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="none" stroke="' + c2 + '" stroke-width="0.4" opacity="0.25"/>';
+    var content = "";
+    if (params.style >= 8) {
+      if (params.style === 8) content = buildLightning(cx, cy, radius, c0, c1, glowId, params.hash);
+      else if (params.style === 9) content = buildGalaxy(cx, cy, radius, c0, c1, glowId, gradId);
+      else if (params.style === 10) content = buildRipple(cx, cy, radius, c0, c1, glowId);
+      else if (params.style === 11) content = buildFlame(cx, cy, radius, c0, c1, c2, glowId, natureGrad);
+      else if (params.style === 12) content = buildCoral(cx, cy, radius, c0, c1, glowId);
+      else if (params.style === 13) content = buildSupernova(cx, cy, radius, c0, c1, glowId, params.hash);
+      else if (params.style === 14) content = buildVortex(cx, cy, radius, c0, c1, glowId, natureGrad);
+      else content = buildNebula(cx, cy, radius, c0, c1, c2, glowId, params.hash);
     } else {
-      focal = '<circle cx="' + cx + '" cy="' + cy + '" r="1.8" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
+      var outerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.outer).toFixed(2) + '" fill="none" stroke="' + c0 + '" stroke-width="0.8" opacity="0.25"/>';
+      var midRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.inner).toFixed(2) + '" fill="none" stroke="' + c1 + '" stroke-width="0.6" opacity="0.2"/>';
+      var innerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.18).toFixed(2) + '" fill="url(#' + gradId + 'core)" opacity="0.9"/>';
+      var mainPath = cymaticPath(params, radius, cx, cy, 1, 0);
+      var innerPath = cymaticPath(params, radius, cx, cy, params.inner, 1);
+      var main = '<path d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')"/>';
+      var inner = '<path d="' + innerPath + '" fill="none" stroke="' + c1 + '" stroke-width="0.9" opacity="0.5"/>';
+      var spokes = "";
+      for (var s = 0; s < params.spokes; s += 1) {
+        var ang = (s / params.spokes) * Math.PI * 2 + params.phase * 0.2;
+        var r1 = radius * 0.12;
+        var r2 = radius * 0.95;
+        spokes += '<line x1="' + (cx + r1 * Math.cos(ang)).toFixed(2) + '" y1="' + (cy + r1 * Math.sin(ang)).toFixed(2) + '" x2="' + (cx + r2 * Math.cos(ang)).toFixed(2) + '" y2="' + (cy + r2 * Math.sin(ang)).toFixed(2) + '" stroke="' + c0 + '" stroke-width="0.35" opacity="0.12"/>';
+      }
+      var nodeDots = "";
+      var nodeCount = params.high ? 18 : 12;
+      for (var i = 0; i < nodeCount; i += 1) {
+        var theta = (i / nodeCount) * Math.PI * 2 + params.phase * 0.25;
+        var rr = cymaticR(params, theta) * radius * 1.03;
+        nodeDots += '<circle cx="' + (cx + rr * Math.cos(theta)).toFixed(2) + '" cy="' + (cy + rr * Math.sin(theta)).toFixed(2) + '" r="' + (1.4 + (i % 4) * 0.35).toFixed(2) + '" fill="' + c0 + '" opacity="0.95" filter="url(#' + glowId + ')"/>';
+      }
+      var altPath = cymaticPath(params, radius, cx, cy, 1, 1);
+      var alt = '<path class="cymatic-alt" d="' + altPath + '" fill="none" stroke="' + c1 + '" stroke-width="1.3" opacity="0" stroke-linecap="round" filter="url(#' + glowId + ')"/>';
+      var focal = "";
+      if (params.style % 2 === 0) {
+        focal = '<circle cx="' + cx + '" cy="' + cy + '" r="2.2" fill="' + c0 + '" filter="url(#' + glowId + ')"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="4.6" fill="none" stroke="' + c1 + '" stroke-width="0.7" opacity="0.45"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="none" stroke="' + c2 + '" stroke-width="0.4" opacity="0.25"/>';
+      } else {
+        focal = '<circle cx="' + cx + '" cy="' + cy + '" r="1.8" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
+      }
+      content = outerRing + spokes + midRing + inner + innerRing + main + nodeDots + alt + focal;
     }
 
-    var svg = defs + outerRing + spokes + midRing + inner + innerRing + main + nodeDots + alt + focal;
+    var svg = defs + content;
 
     return (
       '<span class="' + containerClass + '" style="inline-size:' + px + 'px;block-size:' + px + 'px" aria-hidden="true">' +
