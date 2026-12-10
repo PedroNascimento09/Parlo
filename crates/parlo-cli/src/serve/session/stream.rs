@@ -22,6 +22,23 @@ impl Session {
             return Err("speaker separation needs at least a second of audio".to_string());
         }
         let mut pipeline = self.pipeline();
+        if let Ok(turns) = pipeline.diarize(pcm16, hint) {
+            if !turns.is_empty() {
+                let speakers = turns.iter().map(|turn| turn.speaker).max().unwrap_or(0);
+                return Ok(crate::diarize::Diarization {
+                    speakers,
+                    hint,
+                    turns: turns
+                        .into_iter()
+                        .map(|turn| crate::diarize::Turn {
+                            start: turn.start,
+                            end: turn.end,
+                            speaker: turn.speaker,
+                        })
+                        .collect(),
+                });
+            }
+        }
         let mut vectors = Vec::new();
         let mut starts = Vec::new();
         let mut ends = Vec::new();

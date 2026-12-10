@@ -35,6 +35,13 @@ const TORCH_WHISPER_FILES: &[&str] = &[
     "model.safetensors",
 ];
 const WHISPERCPP_FILES: &[&str] = &["ggml-base.bin", "bin/Release/whisper-cli.exe"];
+const PYANNOTE_FILES: &[&str] = &[
+    "config.yaml",
+    "segmentation/config.yaml",
+    "segmentation/pytorch_model.bin",
+    "embedding/config.yaml",
+    "embedding/pytorch_model.bin",
+];
 const SHERPA_WHISPER_FILES: &[&str] = &[
     "tiny-encoder.int8.onnx",
     "tiny-decoder.int8.onnx",
@@ -244,6 +251,9 @@ pub fn status() -> Vec<Model> {
                         }
                     }
                     crate::registry::Source::Gated(_) => (false, 0),
+                    crate::registry::Source::Pyannote => {
+                        size(&root.join("pyannote"), PYANNOTE_FILES)
+                    }
                     crate::registry::Source::Stream(name) => {
                         if name == "whisper-tiny" {
                             size(&root.join("stream").join(name), SHERPA_WHISPER_FILES)
@@ -360,6 +370,7 @@ fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
         crate::registry::Source::Multilingual(folder) => vec![root.join(folder)],
         crate::registry::Source::Stream(name) => vec![root.join("stream").join(name)],
         crate::registry::Source::Gated(_) => Vec::new(),
+        crate::registry::Source::Pyannote => vec![root.join("pyannote")],
         crate::registry::Source::Speaker(file) => vec![root.join(file)],
         crate::registry::Source::Builtin => Vec::new(),
         crate::registry::Source::Whisper(size) => whisper_cache()
@@ -399,7 +410,7 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "whisperx" => "the dictation model with word level time alignment",
         "whispercpp" => "the small dictation model that runs without Python",
         "sherpa-whisper-tiny" => "the tiny Whisper that reads many languages through sherpa-onnx",
-        "pyannote-3.1" => "the diarisation pipeline whose weights are gated on Hugging Face access",
+        "pyannote-3.1" => "the diarisation pipeline that finds speaker turns in a recording",
         "sortformer-v1" => "the streaming diariser that needs the audio.cpp runtime",
         "voice-pt" => "the Portuguese voice for read aloud",
         "mt-pt-en" => "the Portuguese to English translation pack",
@@ -448,6 +459,7 @@ pub fn source_of(id: &str) -> String {
         Some(crate::registry::Source::Whisper(size)) => {
             format!("Systran/faster-whisper-{size}")
         }
+        Some(crate::registry::Source::Pyannote) => "pyannote/speaker-diarization-3.1".to_string(),
         Some(crate::registry::Source::Gated(link)) => {
             format!("listed with the reference, not installed by this build; see {link}")
         }

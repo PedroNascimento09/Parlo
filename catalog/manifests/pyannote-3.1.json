@@ -1,0 +1,83 @@
+{
+  "manifest_version": 1,
+  "id": "pyannote-3.1",
+  "name": "pyannote speaker diarization 3.1",
+  "version": "3.1",
+  "task": "diarisation",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "pyannote",
+  "url": "https://huggingface.co/pyannote/speaker-diarization-3.1",
+  "checksum": "sha256:da85c29829d4002daedd676e012936488234d9255e65e86dfab9bec6b1729298",
+  "files": [
+    {
+      "name": "pyannote/segmentation/pytorch_model.bin",
+      "sha256": "da85c29829d4002daedd676e012936488234d9255e65e86dfab9bec6b1729298",
+      "bytes": 5905440
+    },
+    {
+      "name": "pyannote/embedding/pytorch_model.bin",
+      "sha256": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56",
+      "bytes": 26645418
+    }
+  ],
+  "license": {
+    "code": "MIT",
+    "weights": "MIT, embeddings CC-BY-4.0",
+    "weights_verified": true,
+    "attribution": "pyannote speaker diarization 3.1, MIT; WeSpeaker VoxCeleb ResNet34 embeddings, CC BY 4.0",
+    "data": null
+  },
+  "languages": {
+    "declared": [
+      "mul"
+    ],
+    "validated": []
+  },
+  "runtime": {
+    "engine": "pyannote.audio",
+    "min_version": "3.1.0",
+    "formats": [
+      "pytorch"
+    ]
+  },
+  "platforms": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ],
+    "arch": [
+      "x86_64",
+      "arm64"
+    ],
+    "backends": [
+      "cpu"
+    ]
+  },
+  "resources": {
+    "ram_gb": 2.0,
+    "disk_gb": 0.04,
+    "vram_gb": 0,
+    "quantization": "none"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": false,
+    "timestamps": true,
+    "language_detection": false,
+    "cloning": false,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "The weights are gated: the installer needs the read token saved in Settings",
+    "The pipeline and segmentation configurations are fetched from the same gated repositories and carry no published digest",
+    "Quality not measured by this project"
+  ],
+  "benchmarks": {},
+  "maintenance": "active"
+}

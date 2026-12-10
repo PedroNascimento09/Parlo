@@ -302,6 +302,7 @@ class CascadeEngine:
         self.stream_mode = "online" if self.stt == "stream" else "reprocess"
         self._silent_seconds = 0.0
         self._embedder = None
+        self._diariser = None
 
     @property
     def available(self) -> bool:
@@ -794,6 +795,16 @@ class CascadeEngine:
             return self._synthesize(spoken)
         except VoiceUnavailable as failure:
             raise EngineUnavailable(str(failure)) from failure
+
+    def diarize(self, pcm16: bytes, speakers: int | None = None) -> list[dict]:
+        from .diarisation import Diariser, MissingDiariser
+
+        if self._diariser is None:
+            try:
+                self._diariser = Diariser()
+            except MissingDiariser as failure:
+                raise EngineUnavailable(str(failure)) from failure
+        return self._diariser(pcm16_to_float(pcm16), speakers)
 
     def embed(self, pcm16: bytes) -> list[float]:
         from .speakers import Embedder, MissingSpeakerModel

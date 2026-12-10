@@ -306,10 +306,10 @@ The Diarisation list carries the two models this build does not install, with th
 
 | Model | Licence | Why it is not installed |
 |---|---|---|
-| `pyannote-3.1` | MIT | Its weights are gated and need Hugging Face access |
+| `pyannote-3.1` | MIT | Installable once the gated weights are accepted and a read token is saved in Settings, Licences; it also needs `pip install pyannote.audio` |
 | `sortformer-v1` | CC-BY-NC-4.0 | It needs audio.cpp, and its licence forbids commercial use |
 
-The Diarisation list is visible in the app and reaches `GET /models`.
+The Diarisation list is visible in the app and reaches `GET /models`. `POST /models/download/pyannote-3.1` fetches the five files with the saved token and writes absolute paths into the pipeline configuration, so pyannote opens the local weights and not a Hub address. `/meeting/diarize` uses pyannote when it is installed and falls back to the speaker embedding path when it is not.
 
 An unknown `PARLO_CASCADE_MODEL` fails at startup with an error that lists the supported sizes, instead of handing the name to faster-whisper and downloading something unexpected. The cascade server refuses to start rather than run a model nobody asked for.
 

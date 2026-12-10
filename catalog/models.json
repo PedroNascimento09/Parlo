@@ -1019,9 +1019,9 @@
       "languages": [
         "mul"
       ],
-      "size_mb": 0,
+      "size_mb": 33,
       "unit": "pyannote-3.1",
-      "note": "Not installed by this build. Its weights are gated: sign in at https://huggingface.co/settings/tokens first."
+      "note": "Gated weights: accept the terms at https://huggingface.co/pyannote/speaker-diarization-3.1 and save a read token in Settings, Licences. Needs the pyannote.audio package."
     },
     {
       "id": "sortformer-v1",

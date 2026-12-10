@@ -174,6 +174,14 @@ impl Pipeline {
         self.engine.embed(pcm16)
     }
 
+    pub fn diarize(
+        &mut self,
+        pcm16: &[u8],
+        speakers: Option<usize>,
+    ) -> Result<Vec<crate::engine::DiarisedTurn>, EngineError> {
+        self.engine.diarize(pcm16, speakers)
+    }
+
     pub fn stream(
         &mut self,
         samples: &[f32],

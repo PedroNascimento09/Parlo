@@ -24,6 +24,8 @@ pub enum Source {
     /// A model the reference lists and this build does not install: the string
     /// is the address a person has to reach before it can work here.
     Gated(&'static str),
+    /// A pyannote diarisation pipeline, named by its folder under the models folder.
+    Pyannote,
     Voice(&'static str),
     Preset(&'static str, &'static str),
     /// One multilingual translator, named by the folder its weights live in.

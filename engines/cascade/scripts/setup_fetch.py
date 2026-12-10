@@ -67,7 +67,13 @@ def progress(target: Path, written: int, size: int | None, done: bool = False) -
         pass
 
 
-def download(url: str, target: Path, sha256: str | None = None, size: int | None = None) -> None:
+def download(
+    url: str,
+    target: Path,
+    sha256: str | None = None,
+    size: int | None = None,
+    headers: dict | None = None,
+) -> None:
     if target.exists() and target.stat().st_size > 0:
         if size is None or target.stat().st_size == size:
             print(f"present   {target.name}")
@@ -89,10 +95,12 @@ def download(url: str, target: Path, sha256: str | None = None, size: int | None
         with part.open("rb") as existing:
             for block in iter(lambda: existing.read(CHUNK), b""):
                 digest.update(block)
-    headers = {"Range": f"bytes={held}-"} if held else {}
+    request_headers = dict(headers or {})
+    if held:
+        request_headers["Range"] = f"bytes={held}-"
     written = held
     try:
-        request = urllib.request.Request(url, headers=headers)
+        request = urllib.request.Request(url, headers=request_headers)
         with urllib.request.urlopen(request, timeout=60) as response:
             resumed = held > 0 and getattr(response, "status", None) == 206
             if held and not resumed:

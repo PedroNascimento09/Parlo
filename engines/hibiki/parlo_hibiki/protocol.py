@@ -106,6 +106,8 @@ def handle_line(line: str, engine) -> dict:
         return speak(request, engine)
     if op == "embed":
         return embed(request, engine)
+    if op == "diarize":
+        return diarize(request, engine)
     if op == "stream":
         return stream(request, engine)
     if op == "stream_close":
@@ -297,6 +299,36 @@ def embed(request: dict, engine) -> dict:
         "op": "embedded",
         "seq": seq,
         "embedding": [float(value) for value in vector],
+    }
+
+
+def diarize(request: dict, engine) -> dict:
+    seq = request.get("seq", 0)
+    if not hasattr(engine, "diarize"):
+        return {"op": "error", "seq": seq, "error": "engine cannot tell speaker turns"}
+    pcm16, error = decode_audio(request)
+    if error is not None:
+        return error
+    speakers = request.get("speakers")
+    if speakers is not None and (
+        isinstance(speakers, bool) or not isinstance(speakers, int) or not 1 <= speakers <= 20
+    ):
+        return {"op": "error", "seq": seq, "error": "speakers must be between 1 and 20"}
+    try:
+        turns = engine.diarize(pcm16, speakers)
+    except (RuntimeError, ValueError) as failure:
+        return {"op": "error", "seq": seq, "error": str(failure)}
+    return {
+        "op": "diarised",
+        "seq": seq,
+        "turns": [
+            {
+                "start": int(turn.get("start", 0)),
+                "end": int(turn.get("end", 0)),
+                "speaker": int(turn.get("speaker", 1)),
+            }
+            for turn in turns
+        ],
     }
 
 

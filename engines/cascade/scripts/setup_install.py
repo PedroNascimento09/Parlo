@@ -30,6 +30,44 @@ def install_sherpa_whisper() -> None:
         )
 
 
+def install_pyannote() -> None:
+    import os
+    import urllib.error
+
+    token = os.environ.get("HF_TOKEN", "").strip() or os.environ.get(
+        "HUGGING_FACE_HUB_TOKEN", ""
+    ).strip()
+    if not token:
+        raise SystemExit(
+            "the pyannote weights are gated: accept the terms at "
+            f"{PYANNOTE_TERMS} and save a read token in Settings, Licences"
+        )
+    folder = MODELS / "pyannote"
+    auth = {"Authorization": f"Bearer {token}"}
+    for repo, remote, local, digest, size in PYANNOTE_FILES:
+        try:
+            download(
+                mirrored(f"https://huggingface.co/{repo}/resolve/main/{remote}"),
+                folder / local,
+                digest,
+                size,
+                auth,
+            )
+        except urllib.error.HTTPError as error:
+            if error.code in (401, 403):
+                raise SystemExit(
+                    "Hugging Face refused this token: accept the terms at "
+                    f"{PYANNOTE_TERMS} and use a read token with access to it"
+                ) from error
+            raise
+    config = folder / "config.yaml"
+    text = config.read_text(encoding="utf-8")
+    text = text.replace(PYANNOTE_SEGMENTATION_REPO, str((folder / "segmentation").resolve()))
+    text = text.replace(PYANNOTE_EMBEDDING_REPO, str((folder / "embedding").resolve()))
+    config.write_text(text, encoding="utf-8")
+    print(f"installed pyannote 3.1 in {folder}")
+
+
 def install_voices(names=None) -> None:
     for name in DEFAULT_VOICES if names is None else names:
         url, path = VOICES[name]
@@ -485,6 +523,7 @@ UNITS = (
     "mt-m2m100-418m",
     "mt-opus-mul-en",
     "speakers",
+    "pyannote-3.1",
     "whisper",
     "stream-en",
     "stream-paraformer",

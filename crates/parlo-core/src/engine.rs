@@ -4,6 +4,13 @@ use std::fmt;
 
 use crate::audio::Frame;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DiarisedTurn {
+    pub start: u64,
+    pub end: u64,
+    pub speaker: usize,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct EngineOutput {
     pub audio: Option<Frame>,
@@ -140,6 +147,16 @@ pub trait Engine: Send {
     fn embed(&mut self, _pcm16: &[u8]) -> Result<Vec<f32>, EngineError> {
         Err(EngineError::Rejected(
             "this engine cannot tell voices apart".to_string(),
+        ))
+    }
+
+    fn diarize(
+        &mut self,
+        _pcm16: &[u8],
+        _speakers: Option<usize>,
+    ) -> Result<Vec<DiarisedTurn>, EngineError> {
+        Err(EngineError::Rejected(
+            "this engine cannot tell speaker turns".to_string(),
         ))
     }
 

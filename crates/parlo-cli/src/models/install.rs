@@ -176,6 +176,7 @@ fn spawn(units: &[&str], accepted: bool, quiet: bool) -> Result<Child, String> {
             command
         }
     };
+    crate::config::apply_huggingface(&mut command);
     command
         .env("PARLO_MODELS_DIR", models_root())
         .stdout(if quiet {

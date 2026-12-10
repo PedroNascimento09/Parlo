@@ -18,7 +18,7 @@ fn every_model_this_build_does_not_install_names_where_to_go() {
         .iter()
         .filter(|spec| matches!(spec.source, Source::Gated(_)))
         .collect();
-    assert_eq!(gated.len(), 2);
+    assert_eq!(gated.len(), 1);
     for spec in gated {
         let Source::Gated(link) = spec.source else {
             continue;

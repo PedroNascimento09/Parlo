@@ -121,6 +121,9 @@ def main(argv=None) -> int:
     if only and "speakers" in only:
         install_speakers()
 
+    if only and "pyannote-3.1" in only:
+        install_pyannote()
+
     if only and "voice-kokoro-en" in only:
         install_kokoro()
 

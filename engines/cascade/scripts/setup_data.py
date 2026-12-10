@@ -239,6 +239,29 @@ SPEAKER_URL = (
     "https://github.com/k2-fsa/sherpa-onnx/releases/download/"
     "speaker-recongition-models/" + SPEAKER_FILE
 )
+PYANNOTE_REPO = "pyannote/speaker-diarization-3.1"
+PYANNOTE_SEGMENTATION_REPO = "pyannote/segmentation-3.0"
+PYANNOTE_EMBEDDING_REPO = "pyannote/wespeaker-voxceleb-resnet34-LM"
+PYANNOTE_TERMS = f"https://huggingface.co/{PYANNOTE_REPO}"
+PYANNOTE_FILES = (
+    (PYANNOTE_REPO, "config.yaml", "config.yaml", None, 469),
+    (PYANNOTE_SEGMENTATION_REPO, "config.yaml", "segmentation/config.yaml", None, 399),
+    (
+        PYANNOTE_SEGMENTATION_REPO,
+        "pytorch_model.bin",
+        "segmentation/pytorch_model.bin",
+        "da85c29829d4002daedd676e012936488234d9255e65e86dfab9bec6b1729298",
+        5905440,
+    ),
+    (PYANNOTE_EMBEDDING_REPO, "config.yaml", "embedding/config.yaml", None, 221),
+    (
+        PYANNOTE_EMBEDDING_REPO,
+        "pytorch_model.bin",
+        "embedding/pytorch_model.bin",
+        "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56",
+        26645418,
+    ),
+)
 SHERPA_BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
 SHERPA_BUNDLES = {
     "voice-sherpa-pt": (

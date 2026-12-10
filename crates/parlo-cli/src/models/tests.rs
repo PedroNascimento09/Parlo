@@ -2,19 +2,27 @@
 use super::*;
 
 #[test]
-fn a_model_that_is_not_installed_here_is_never_ready_and_says_where_to_go() {
-    for id in ["pyannote-3.1", "sortformer-v1"] {
-        let row = status()
-            .into_iter()
-            .find(|model| model.id == id)
-            .expect("a listed diariser");
-        assert!(!row.installed, "{id} is not in this build");
-        assert_eq!(row.bytes, 0);
-        assert!(
-            gate_of(id).is_some_and(|link| link.starts_with("https://")),
-            "{id} gives no address"
-        );
-    }
+fn a_diariser_is_either_installed_or_says_where_to_go() {
+    let rows = status();
+    let pyannote = rows
+        .iter()
+        .find(|model| model.id == "pyannote-3.1")
+        .expect("the pyannote row");
+    assert!(
+        crate::registry::model("pyannote-3.1").is_some_and(|spec| spec.bytes > 0),
+        "pyannote has a download"
+    );
+    assert_eq!(gate_of("pyannote-3.1"), None, "pyannote is installable");
+    let sortformer = rows
+        .iter()
+        .find(|model| model.id == "sortformer-v1")
+        .expect("the sortformer row");
+    assert!(!sortformer.installed);
+    assert_eq!(sortformer.bytes, 0);
+    assert!(
+        gate_of("sortformer-v1").is_some_and(|link| link.starts_with("https://")),
+        "sortformer gives no address"
+    );
 }
 
 #[test]

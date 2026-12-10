@@ -48,6 +48,15 @@ struct WindowRequest {
 }
 
 #[derive(Serialize)]
+struct DiariseRequest {
+    op: &'static str,
+    seq: u64,
+    pcm16: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    speakers: Option<usize>,
+}
+
+#[derive(Serialize)]
 struct CleanRequest<'a> {
     op: &'a str,
     seq: u64,
@@ -108,6 +117,15 @@ struct Response {
     embedding: Vec<f32>,
     #[serde(default)]
     words: Vec<Word>,
+    #[serde(default)]
+    turns: Vec<WireTurn>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct WireTurn {
+    pub start: u64,
+    pub end: u64,
+    pub speaker: usize,
 }
 
 #[derive(Deserialize)]
@@ -489,6 +507,41 @@ impl SidecarEngine {
         Ok(response.embedding)
     }
 
+    pub fn diarize(
+        &mut self,
+        pcm16: &[u8],
+        speakers: Option<usize>,
+    ) -> Result<Vec<parlo_core::engine::DiarisedTurn>, EngineError> {
+        self.seq += 1;
+        let response = self.request(&DiariseRequest {
+            op: "diarize",
+            seq: self.seq,
+            pcm16: BASE64.encode(pcm16),
+            speakers,
+        })?;
+        if response.op == "error" {
+            return Err(EngineError::Unavailable(
+                response
+                    .error
+                    .unwrap_or_else(|| "sidecar reported an error".to_string()),
+            ));
+        }
+        if response.turns.is_empty() {
+            return Err(EngineError::Rejected(
+                "the engine found no speaker turn in that recording".to_string(),
+            ));
+        }
+        Ok(response
+            .turns
+            .iter()
+            .map(|turn| parlo_core::engine::DiarisedTurn {
+                start: turn.start,
+                end: turn.end,
+                speaker: turn.speaker,
+            })
+            .collect())
+    }
+
     pub fn stream_mode(&self) -> &str {
         &self.stream_mode
     }
@@ -684,6 +737,14 @@ impl Engine for SidecarEngine {
 
     fn embed(&mut self, pcm16: &[u8]) -> Result<Vec<f32>, EngineError> {
         SidecarEngine::embed(self, pcm16)
+    }
+
+    fn diarize(
+        &mut self,
+        pcm16: &[u8],
+        speakers: Option<usize>,
+    ) -> Result<Vec<parlo_core::engine::DiarisedTurn>, EngineError> {
+        SidecarEngine::diarize(self, pcm16, speakers)
     }
 
     fn loaded_units(&mut self) -> Option<Vec<String>> {
