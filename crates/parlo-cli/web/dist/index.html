@@ -6,7 +6,7 @@
     <meta name="parlo-version" content="__PARLO_VERSION__" />
     <title>Parlo</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/app.css?v=e4ee86fb" />
+    <link rel="stylesheet" href="/app.css?v=ceab94ae" />
     <script>
       (function () {
         var stored = null;
@@ -223,6 +223,9 @@
       <div class="titlebar" data-tauri-drag-region>
         <span class="titlebar-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="12" width="3" height="7" rx="1.5"/><rect x="10.5" y="8" width="3" height="11" rx="1.5"/><rect x="16" y="4" width="3" height="15" rx="1.5"/></svg></span>
         <span class="titlebar-title">Parlo</span>
+        <div class="titlebar-drag" data-tauri-drag-region aria-hidden="true">
+          <span class="drag-dot"></span><span class="drag-dot"></span><span class="drag-dot"></span><span class="drag-dot"></span><span class="drag-dot"></span><span class="drag-dot"></span>
+        </div>
         <div class="titlebar-controls" data-tauri-drag-region="false">
           <button class="titlebar-btn" data-act="tb-min" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
           <button class="titlebar-btn" data-act="tb-max" aria-label="Maximize" title="Maximize"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
@@ -234,6 +237,6 @@
       <main class="page" id="page" tabindex="-1"></main>
     </div>
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-    <script src="/app.js?v=e4ee86fb" defer></script>
+    <script src="/app.js?v=ceab94ae" defer></script>
   </body>
 </html>

@@ -1,16 +1,17 @@
 [hidden] {display: none !important;}
-.titlebar {display: none;}
-body.in-tauri .titlebar {display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--rail); user-select: none;}
-.titlebar-mark {display: grid; place-items: center; inline-size: 16px; block-size: 16px; color: var(--logo);}
+.titlebar {display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--rail); user-select: none;}
+.titlebar-mark {display: grid; place-items: center; flex: none; inline-size: 16px; block-size: 16px; color: var(--logo);}
 .titlebar-mark svg {inline-size: 16px; block-size: 16px; fill: currentColor;}
 .titlebar-title {font-size: 12px; font-weight: 600; color: var(--ink-2);}
-.titlebar-controls {margin-inline-start: auto; display: flex; gap: 2px;}
+.titlebar-drag {display: flex; align-items: center; justify-content: center; gap: 4px; flex: 1 1 auto; max-inline-size: 160px; margin-inline: auto; height: 20px; border-radius: 4px; cursor: grab;}
+.titlebar-drag:hover {background: var(--surface-2);}
+.drag-dot {inline-size: 3px; block-size: 3px; border-radius: 50%; background: var(--ink-3);}
+.titlebar-controls {display: flex; gap: 2px;}
 .titlebar-btn {display: grid; place-items: center; inline-size: 28px; block-size: 22px; border-radius: 4px; color: var(--ink-2);}
 .titlebar-btn:hover {background: var(--surface-2); color: var(--ink);}
 .titlebar-close:hover {background: #c93f32; color: #fff;}
 .titlebar-btn svg {inline-size: 12px; block-size: 12px;}
-.app {display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); height: 100vh; height: 100dvh; background: var(--bg);}
-body.in-tauri .app {height: calc(100vh - 32px); height: calc(100dvh - 32px); margin-top: 32px;}
+.app {display: grid; grid-template-columns: var(--sidebar) minmax(0, 1fr); height: calc(100vh - 32px); height: calc(100dvh - 32px); background: var(--bg);}
 .rail {display: flex; flex-direction: column; min-height: 0; padding: 12px 10px 8px; border-inline-end: 1px solid var(--line); background: var(--rail); overflow: hidden; z-index: var(--z-sidebar);}
 .rail-sheet-button, .rail-sheet, .rail-sheet-veil {display: none;}
 .brand {display: flex; align-items: center; padding: 0 2px 12px;}
