@@ -1,4 +1,4 @@
-  var POWER_CHECK_MS = 30 * 1000;
+  var POWER_CHECK_MS = 10 * 1000;
 
   function powerStage() {
     return state.power || "active";
@@ -21,7 +21,7 @@
     powerWarmTimer = setTimeout(function () {
       if (powerQuiet()) return;
       api("/warm", { method: "POST", body: "{}" }).catch(function () {});
-    }, 3000);
+    }, 1200);
   }
 
   function powerApply(next) {
