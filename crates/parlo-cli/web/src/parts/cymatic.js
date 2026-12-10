@@ -1,105 +1,205 @@
   var CYMATIC_PALETTES = [
-    ["#eb6347", "#c3a822", "#a1ccf7"],
-    ["#ecc94b", "#46c922", "#c3a5f8"],
-    ["#aeee4f", "#22cea0", "#f9a9e6"],
-    ["#52ef55", "#21d49b", "#fab5ae"],
-    ["#56f0b8", "#2064d9", "#fbf8b2"],
-    ["#5accf2", "#8f20df", "#fbdeb6"],
-    ["#5e72f3", "#8823e1", "#dffcbb"],
-    ["#a862f4", "#e32688", "#bffcd3"],
-    ["#f566e7", "#e57b2a", "#c4f2fd"],
-    ["#f66a91", "#e6742d", "#cbc9fd"],
-    ["#f79c6e", "#abe830", "#cdddfe"],
-    ["#f8f272", "#34ea67", "#ead2fe"],
-    ["#aff976", "#37eb61", "#fed7ef"],
-    ["#7afa92", "#3bcced", "#ffe5dc"],
-    ["#7efbe2", "#563fee", "#fbffe1"],
-    ["#83c9fc", "#5142f0", "#f7e2a1"],
-    ["#8b87fd", "#f146eb", "#c5f8a5"],
-    ["#d58bfd", "#f24a4d", "#a9f9d0"],
-    ["#fe90e1", "#f44e59", "#aedffa"],
-    ["#fe94a1", "#f5e251", "#c2b2fb"],
-    ["#f5cca3", "#2eda0b", "#b6c2fb"],
-    ["#edf6a7", "#39e00b", "#e8bbfc"],
-    ["#c0f7ab", "#0ae6ab", "#fcbfda"],
-    ["#b0f8c9", "#0951ec", "#fdddc4"],
-    ["#b4f8f6", "#075ef2", "#edfdc9"],
-    ["#428bf0", "#8e26d9", "#fefacd"],
-    ["#6846f1", "#db297c", "#dcfed2"],
-    ["#d34af2", "#dd2c88", "#d7fef1"],
-    ["#f44eac", "#df7b30", "#dcedff"],
-    ["#f55a51", "#9ee133", "#ece1ff"],
-    ["#f6c155", "#a9e236", "#a1a1f7"],
-    ["#caf759", "#3ae46a", "#eda5f8"],
-    ["#6df85d", "#3dbee6", "#f9a9be"],
-    ["#62f9b0", "#40c9e7", "#fadbae"],
-    ["#66e6fa", "#5a44e9", "#d9fbb2"],
-    ["#6a8efb", "#eb47dd", "#f5fbb6"],
-    ["#a26efc", "#ec4be7", "#befcbb"],
-    ["#fb72fd", "#ee4f51", "#bffcf1"],
-    ["#fe77ad", "#efe552", "#c4d6fd"],
-    ["#fe987b", "#f0de56", "#e6c9fd"],
-    ["#f2e18c", "#32d411", "#d5cdfe"],
-    ["#c7f390", "#10daae", "#fed2fd"],
-    ["#94f49b", "#10e0a9", "#fed7db"],
-    ["#98f5d8", "#0f53e6", "#fff6dc"],
-    ["#9cdbf6", "#9b0eec", "#ecffe1"],
-    ["#a1a8f7", "#930df2", "#e2f7a1"],
-    ["#d1a5f8", "#f4107a", "#a5f8af"],
-    ["#f9a9ed", "#f58114", "#a9f9f8"],
-    ["#faaebf", "#f77818", "#aeb9fa"],
-    ["#fbceb2", "#a3f81b", "#e6b2fb"],
-    ["#f5f53d", "#3cdd71", "#cdb6fb"],
-    ["#86f641", "#3fde6c", "#fcbbef"],
-    ["#45f76f", "#42bbe0", "#fcc3bf"],
-    ["#49f8de", "#6246e2", "#fdf9c4"],
-    ["#4da9f9", "#5e49e4", "#d3fdc9"],
-    ["#5f51fb", "#e64cd9", "#eafecd"],
-    ["#ca55fc", "#e75550", "#d2fedf"],
-    ["#fc59c9", "#e95356", "#d7f8fe"],
-    ["#fd5d68", "#eae057", "#dcdcff"],
-    ["#feb862", "#6cec5b", "#fbe1ff"],
-    ["#dbf075", "#36cf17", "#cca1f7"],
-    ["#93f179", "#16d4ab", "#f8a5da"],
-    ["#7df2ac", "#164ada", "#f9bca9"],
-    ["#81f1f3", "#1555e0", "#f2faae"],
-    ["#85aef4", "#9914e6", "#b4fbb2"],
-    ["#a489f5", "#ec136d", "#d3fbb6"],
-    ["#e88df6", "#ee177b", "#bbfcd8"],
-    ["#f791c6", "#ef811a", "#bfe9fc"],
-    ["#f89f96", "#95f11e", "#cec4fd"],
-    ["#f9de9a", "#a2f221", "#fdc9fb"],
-    ["#dbfa9e", "#25f46a", "#eecdfe"],
-    ["#a7fba2", "#29bbf5", "#fed2e7"],
-    ["#a7fbd7", "#2cc7f6", "#fee7d7"],
-    ["#abedfc", "#5530f8", "#f5ffdc"],
-    ["#b0bffd", "#f934df", "#e1ffe5"],
-    ["#8938fa", "#e052d5", "#b6f7a1"],
-    ["#fb3cf5", "#e25a55", "#a5f8d8"],
-    ["#fc4082", "#e4e258", "#a9d2f9"],
-    ["#fd7644", "#e6dc5c", "#c8aefa"],
-    ["#fee948", "#6fe75f", "#fbb2eb"],
-    ["#a6ed5e", "#1dc9ac", "#f0b6fb"],
-    ["#62ef72", "#1ccea8", "#fcbbce"],
-    ["#66f0cb", "#1c4dd4", "#fce2bf"],
-    ["#6ac2f1", "#9d1bda", "#e4fdc4"],
-    ["#6e72f2", "#971ae0", "#c9fdd8"],
-    ["#bd71f4", "#e6196f", "#d1fecd"],
-    ["#f575db", "#e7891d", "#d2fef5"],
-    ["#f67990", "#e98120", "#d7e5fe"],
-    ["#f7b27e", "#94eb24", "#eedcff"],
-    ["#f2f882", "#27ec73", "#ffe1f3"],
-    ["#acf986", "#2bee6c", "#f7a1f7"],
-    ["#8af9aa", "#2eb9ef", "#f8a5b0"],
-    ["#8efaf0", "#5e32f1", "#f9e4a9"],
-    ["#93c5fb", "#5836f2", "#ccfaae"],
-    ["#a597fc", "#f339db", "#b2fbd4"],
-    ["#e49cfc", "#f54c3d", "#b6fbbc"],
-    ["#fda0db", "#f64741", "#bbfcf9"],
-    ["#fea5a6", "#f7f445", "#bfcbfc"],
-    ["#fedca9", "#55f849", "#ebc4fd"],
-    ["#edffae", "#61f94d", "#fdc9e0"]
-  ];
+  ["#ee4b2b", "#b38019", "#1a5966"],
+  ["#efc52e", "#63b819", "#1a1b6b"],
+  ["#a4f132", "#19be5b", "#5e1a70"],
+  ["#36f239", "#1896c3", "#741a3d"],
+  ["#39f3af", "#18b1c9", "#79441b"],
+  ["#3dc7f5", "#1717cf", "#657e1b"],
+  ["#4159f6", "#bb16d4", "#83751b"],
+  ["#9b45f7", "#da164a", "#3e881b"],
+  ["#f849e7", "#e01566", "#1b8d54"],
+  ["#f94d7e", "#e67614", "#1b6d93"],
+  ["#fb8951", "#a4ec13", "#2b1b98"],
+  ["#fcf355", "#17ee42", "#961b9d"],
+  ["#a0fc59", "#1aef28", "#671aa2"],
+  ["#5dfd7b", "#1ef1e3", "#a81a71"],
+  ["#62fedf", "#214bf2", "#ad371a"],
+  ["#71bdf4", "#af25f4", "#6e7010"],
+  ["#7a75f5", "#9629f5", "#217510"],
+  ["#ca79f6", "#f62ca6", "#107a55"],
+  ["#f77ed6", "#f86530", "#107f2d"],
+  ["#f8828f", "#dff934", "#107b84"],
+  ["#f9bf86", "#b3b319", "#0f1c8a"],
+  ["#ecf98a", "#2eb819", "#6b0f8f"],
+  ["#abfa8e", "#19be92", "#950f4d"],
+  ["#93fbb7", "#185dc3", "#9a3f0e"],
+  ["#97fcf8", "#1876c9", "#a00e13"],
+  ["#1f7af9", "#5417cf", "#8f7824"],
+  ["#4e23fb", "#d416ae", "#519424"],
+  ["#d527fc", "#da2316", "#249955"],
+  ["#fd2ba2", "#e01522", "#24819e"],
+  ["#fe392f", "#e6bc14", "#2a24a3"],
+  ["#f0b642", "#5bec13", "#163269"],
+  ["#c1f146", "#17ee89", "#41176e"],
+  ["#5bf24a", "#1aef6f", "#731757"],
+  ["#4ef4a3", "#1eb8f1", "#782217"],
+  ["#51dff5", "#3d21f2", "#7d7617"],
+  ["#557ef6", "#f425f4", "#328217"],
+  ["#9359f7", "#da29f5", "#5e8717"],
+  ["#f65df8", "#f62c62", "#178c2c"],
+  ["#f9629e", "#f8a830", "#179292"],
+  ["#fa8666", "#9df934", "#172e97"],
+  ["#fbe36a", "#80b319", "#6b169c"],
+  ["#bcfc6e", "#19b839", "#a21663"],
+  ["#72fd7c", "#19b3be", "#a7169d"],
+  ["#77fed3", "#1824c3", "#ac1527"],
+  ["#7bd7fe", "#183bc9", "#b28315"],
+  ["#8992f5", "#9117cf", "#3e730d"],
+  ["#c58df6", "#d4166f", "#0d7830"],
+  ["#f791e8", "#da6416", "#0c6c7d"],
+  ["#f896ad", "#e04b15", "#0c8367"],
+  ["#f9be9a", "#cae614", "#0c4088"],
+  ["#f4f425", "#13ec13", "#431f7a"],
+  ["#77f529", "#17eed1", "#7f1f6a"],
+  ["#2cf65c", "#1aefb6", "#84221f"],
+  ["#30f8da", "#1e72f1", "#89791f"],
+  ["#349df9", "#8321f2", "#8e531f"],
+  ["#4838fa", "#f425af", "#72931f"],
+  ["#c23cfb", "#f529cc", "#1f982b"],
+  ["#fc40c1", "#f63a2c", "#1f9e93"],
+  ["#fd4451", "#f8ea30", "#1f42a3"],
+  ["#feac48", "#5bf934", "#6a1fa8"],
+  ["#d8f25a", "#4cb319", "#22136c"],
+  ["#7ef35e", "#19b86e", "#701371"],
+  ["#62f49c", "#197cbe", "#761327"],
+  ["#66f3f5", "#4618c3", "#7c5413"],
+  ["#6a9df6", "#2f18c9", "#518113"],
+  ["#906ef7", "#cf17cf", "#138630"],
+  ["#e672f8", "#d41630", "#238b13"],
+  ["#f976ba", "#daa616", "#139069"],
+  ["#fa877a", "#e08f15", "#135496"],
+  ["#fbd87e", "#84e614", "#3e129b"],
+  ["#d3fc83", "#13ec5b", "#a1128e"],
+  ["#8dfd87", "#17c3ee", "#a61119"],
+  ["#8bfdcc", "#1ae1ef", "#ac1154"],
+  ["#90eafe", "#1e2cf1", "#b14e10"],
+  ["#94aafe", "#c821f2", "#96b710"],
+  ["#7c2bee", "#f4256a", "#1a661b"],
+  ["#ef2ee9", "#f52988", "#1a6b5d"],
+  ["#f13275", "#f67d2c", "#1a3870"],
+  ["#f26836", "#c2f830", "#1a5c74"],
+  ["#f3de39", "#34f94e", "#231b79"],
+  ["#99f53d", "#19b319", "#741b7e"],
+  ["#41f656", "#19b8a3", "#831b38"],
+  ["#45f7c8", "#1945be", "#88551b"],
+  ["#49bbf8", "#7f18c3", "#658d1b"],
+  ["#4d53f9", "#6a18c9", "#938f1b"],
+  ["#b451fb", "#cf1791", "#36981b"],
+  ["#fc55da", "#d43c16", "#1b9d69"],
+  ["#fc5977", "#cdda16", "#1a6aa2"],
+  ["#fda35d", "#e0d215", "#3b1aa8"],
+  ["#f6fe62", "#3ee614", "#ad1aa6"],
+  ["#9df471", "#13eca4", "#501070"],
+  ["#75f599", "#177bee", "#751044"],
+  ["#79f6e9", "#1a9aef", "#7a3010"],
+  ["#7eb8f7", "#561ef1", "#727f10"],
+  ["#9182f8", "#f221d6", "#178410"],
+  ["#dc86f9", "#f42525", "#0f8a6b"],
+  ["#f98ad1", "#f52944", "#0f8f3e"],
+  ["#fa8e90", "#f6c02c", "#0f7c95"],
+  ["#fbd193", "#80f830", "#0e0e9a"],
+  ["#e6fc97", "#34f990", "#850ea0"],
+  ["#44f91f", "#19b34d", "#8f244b"],
+  ["#23fb84", "#1998b8", "#945624"],
+  ["#27eefc", "#2419be", "#992c24"],
+  ["#2b6dfd", "#b818c3", "#9e9024"],
+  ["#6d2ffe", "#a518c9", "#4aa324"],
+  ["#e142f0", "#cf1754", "#166941"],
+  ["#f14696", "#d47c16", "#17516e"],
+  ["#f2634a", "#8cda16", "#251773"],
+  ["#f4cd4e", "#aae015", "#172e78"],
+  ["#b6f551", "#14e630", "#52177d"],
+  ["#55f655", "#13ecec", "#821757"],
+  ["#59f7bb", "#1733ee", "#872f17"],
+  ["#5dd4f8", "#1a53ef", "#888c17"],
+  ["#6278f9", "#9c1ef1", "#299217"],
+  ["#ab66fa", "#f22191", "#5b9717"],
+  ["#fb6aef", "#f46a25", "#169c3c"],
+  ["#fc6e99", "#f55229", "#1694a2"],
+  ["#fd9e72", "#e9f62c", "#1622a7"],
+  ["#fef577", "#3ef830", "#8415ac"],
+  ["#b6fe7b", "#34f9d1", "#b2155c"],
+  ["#89f59b", "#19b37f", "#730d62"],
+  ["#8df6e0", "#1963b8", "#780d0e"],
+  ["#91cff7", "#5b19be", "#7d670c"],
+  ["#9796f8", "#c31896", "#3a830c"],
+  ["#d69af9", "#c918b1", "#0c8842"],
+  ["#f425c0", "#cf1717", "#1f637a"],
+  ["#f52944", "#d4bb16", "#1f7f72"],
+  ["#f68e2c", "#4ada16", "#1f3f84"],
+  ["#e4f830", "#66e015", "#541f89"],
+  ["#6cf934", "#14e676", "#8e1f6b"],
+  ["#38fa79", "#13a4ec", "#932f1f"],
+  ["#3cfbf1", "#4217ee", "#98921f"],
+  ["#4092fc", "#281aef", "#9e671f"],
+  ["#6644fd", "#e31ef1", "#70a31f"],
+  ["#da48fe", "#f2214b", "#1fa83a"],
+  ["#f25ab2", "#f4af25", "#136b6c"],
+  ["#f3635e", "#f59629", "#132371"],
+  ["#f4c162", "#a6f62c", "#541376"],
+  ["#cff566", "#30f865", "#2f137c"],
+  ["#7af66a", "#34dff9", "#811378"],
+  ["#6ef7b3", "#19b3b3", "#86131f"],
+  ["#72e9f8", "#192eb8", "#8b6913"],
+  ["#7699f9", "#9219be", "#4d9013"],
+  ["#a77afa", "#c3185d", "#139640"],
+  ["#f77efb", "#c91876", "#179b12"],
+  ["#fc83b5", "#cf5417", "#12a182"],
+  ["#fd9f87", "#aed416", "#114da6"],
+  ["#fde88b", "#16da23", "#5111ac"],
+  ["#cefe90", "#22e015", "#b1108c"],
+  ["#94fe9a", "#14e6bc", "#b71810"],
+  ["#2beead", "#135bec", "#661a33"],
+  ["#2eb9ef", "#8917ee", "#6b411a"],
+  ["#3245f1", "#6f1aef", "#56701a"],
+  ["#9736f2", "#f11eb8", "#1a7425"],
+  ["#f339db", "#f23d21", "#1b7973"],
+  ["#f53d6b", "#f4f425", "#1b347e"],
+  ["#f68341", "#f5da29", "#1b5d83"],
+  ["#f7f445", "#62f62c", "#2f1b88"],
+  ["#8ff849", "#30f8a8", "#8d1b8d"],
+  ["#4df972", "#349df9", "#931b31"],
+  ["#51fbde", "#197fb3", "#986a1b"],
+  ["#55b1fc", "#3919b8", "#629d1b"],
+  ["#6459fc", "#be19b3", "#99a21a"],
+  ["#cb5dfd", "#c31824", "#2ba81a"],
+  ["#fe62cf", "#c9183b", "#1aad81"],
+  ["#f4717c", "#cf9117", "#103e70"],
+  ["#f5b975", "#6fd416", "#321075"],
+  ["#e3f679", "#16da64", "#7a106a"],
+  ["#9af77e", "#15e04b", "#65107f"],
+  ["#82f8af", "#14cae6", "#841040"],
+  ["#86f9f9", "#1313ec", "#8a400f"],
+  ["#8ab5f9", "#d117ee", "#738f0f"],
+  ["#a88efa", "#b61aef", "#0f9513"],
+  ["#eb93fb", "#f11e72", "#0e9a85"],
+  ["#fc97cd", "#f28321", "#0ea052"],
+  ["#f9311f", "#aff425", "#24708f"],
+  ["#fbba23", "#ccf529", "#2f2494"],
+  ["#b8fc27", "#2cf63a", "#8f2499"],
+  ["#39fd2b", "#30f8ea", "#9e2444"],
+  ["#2ffea1", "#345bf9", "#a36a24"],
+  ["#42d3f0", "#194db3", "#692416"],
+  ["#466bf1", "#6e19b8", "#6e6d17"],
+  ["#8d4af2", "#be197c", "#297317"],
+  ["#f44ef1", "#c34618", "#177853"],
+  ["#f5518d", "#c92f18", "#17517d"],
+  ["#f67e55", "#cfcf17", "#321782"],
+  ["#f7e259", "#30d416", "#172687"],
+  ["#adf85d", "#16daa6", "#67178c"],
+  ["#62f971", "#15e08f", "#921754"],
+  ["#66fad0", "#1484e6", "#973f17"],
+  ["#6acbfb", "#5b13ec", "#8a9c16"],
+  ["#6e75fc", "#ee17c3", "#1da216"],
+  ["#c172fd", "#ef1ae1", "#55a716"],
+  ["#fe77e5", "#f11e2c", "#15ac4f"],
+  ["#fe7b95", "#f2c821", "#1593b2"],
+  ["#f5b689", "#6af425", "#0e0d73"],
+  ["#f3f68d", "#88f529", "#660d78"],
+  ["#b5f791", "#2cf67d", "#7d0c34"],
+  ["#96f8b0", "#30c2f8", "#830c63"],
+  ["#9af9ee", "#4e34f9", "#88160c"]
+];
 
   function cymaticParams(voice) {
     var id = (voice && voice.id) || (voice && voice.name) || "voice";
@@ -110,54 +210,14 @@
       String((voice && voice.character) || "").toLowerCase();
     var low = /low|deep|steady|mature|senior|elder|bass/.test(tagText);
     var high = /high|bright|airy|youth|young|energetic|sharp/.test(tagText);
-    var nOpts = low ? [3, 4, 5] : (high ? [8, 9, 10, 12, 14, 16] : [5, 6, 7, 9]);
-    var n = nOpts[hash % nOpts.length];
-    var m = n + 2 + ((hash >>> 5) % 5);
-    var p = n * 2 + 1 + ((hash >>> 9) % 4);
-    var q = Math.max(3, n - 2) + ((hash >>> 11) % 3);
-    var b1 = (low ? 0.20 : (high ? 0.28 : 0.24)) + ((hash >>> 8) % 14) / 100;
-    var b2 = 0.09 + ((hash >>> 12) % 12) / 100;
-    var b3 = 0.05 + ((hash >>> 14) % 8) / 100;
-    var c = 0.11 + ((hash >>> 16) % 13) / 100;
-    var phase = ((hash >>> 18) % 360) * Math.PI / 180;
-    var phase2 = phase + 0.9 + ((hash >>> 20) % 30) / 10;
-    var phase3 = phase + 2.1 + ((hash >>> 22) % 20) / 10;
     var style = hash % CYMATIC_PALETTES.length;
-    var steps = high ? 256 : 192;
-    var inner = 0.38 + ((hash >>> 24) % 18) / 100;
-    var outer = 0.88 + ((hash >>> 27) % 7) / 100;
+    var fiberCount = low ? 40 : (high ? 72 : 52);
+    var pupilSize = 0.26 + ((hash >>> 5) % 18) / 100;
+    var wobble = 0.04 + ((hash >>> 9) % 8) / 100;
+    var cryptCount = 3 + ((hash >>> 13) % 5);
     var rot = (hash >>> 3) % 360;
-    var spokes = low ? 6 : (high ? 12 : 8);
-    return { hash: hash, n: n, m: m, p: p, q: q, b1: b1, b2: b2, b3: b3, c: c, phase: phase, phase2: phase2, phase3: phase3, style: style, steps: steps, inner: inner, outer: outer, rot: rot, spokes: spokes, low: low, high: high };
-  }
-
-  function cymaticR(params, theta) {
-    return 1 + params.b1 * Math.cos(params.n * theta + params.phase) +
-      params.b2 * Math.cos(params.p * theta + params.phase2) +
-      params.b3 * Math.cos(params.q * theta + params.phase3) +
-      params.c * Math.sin(params.m * theta);
-  }
-
-  function cymaticPath(params, radius, cx, cy, scale, shift) {
-    var sh = shift || 0;
-    var parts = [];
-    for (var i = 0; i <= params.steps; i += 1) {
-      var theta = (i / params.steps) * Math.PI * 2;
-      var r;
-      if (sh) {
-        r = (1 + params.b1 * Math.cos((params.n + sh) * theta + params.phase) +
-          params.b2 * Math.cos((params.p + sh * 2) * theta + params.phase2) +
-          params.b3 * Math.cos((params.q + sh) * theta + params.phase3) +
-          params.c * Math.sin((params.m + sh) * theta)) * radius * scale;
-      } else {
-        r = cymaticR(params, theta) * radius * scale;
-      }
-      var x = cx + r * Math.cos(theta);
-      var y = cy + r * Math.sin(theta);
-      parts.push((i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2));
-    }
-    parts.push("Z");
-    return parts.join("");
+    var collarette = 0.52 + ((hash >>> 17) % 12) / 100;
+    return { hash: hash, style: style, fiberCount: fiberCount, pupilSize: pupilSize, wobble: wobble, cryptCount: cryptCount, rot: rot, collarette: collarette, low: low, high: high };
   }
 
   function cymaticAvatar(voice, size) {
@@ -167,72 +227,93 @@
     var view = 48;
     var cx = view / 2;
     var cy = view / 2;
-    var radius = view * 0.33;
-    var containerClass = "cymatic cymatic-circle";
+    var R = view * 0.42;
+    var pupilR = R * params.pupilSize;
+    var innerR = pupilR + 2.2;
+    var outerR = R - 1.6;
     var c0 = colors[0];
     var c1 = colors[1];
     var c2 = colors[2];
-    var gradId = "cg" + params.style;
-    var glowId = "cglow" + params.style;
+    var gradId = "ig" + params.style;
+    var glowId = "iglow" + params.style;
 
     var defs = '<defs>' +
-      '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0%" stop-color="' + c0 + '"/><stop offset="50%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/>' +
-      '</linearGradient>' +
-      '<radialGradient id="' + gradId + 'core" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0%" stop-color="' + c0 + '" stop-opacity="0.9"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0"/>' +
+      '<radialGradient id="' + gradId + '" cx="50%" cy="50%" r="50%">' +
+      '<stop offset="0%" stop-color="' + c1 + '"/>' +
+      '<stop offset="45%" stop-color="' + c0 + '"/>' +
+      '<stop offset="100%" stop-color="' + c2 + '"/>' +
       '</radialGradient>' +
-      '<filter id="' + glowId + '" x="-60%" y="-60%" width="220%" height="220%">' +
-      '<feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+      '<filter id="' + glowId + '" x="-40%" y="-40%" width="180%" height="180%">' +
+      '<feGaussianBlur stdDeviation="0.9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
       '</filter>' +
       '</defs>';
 
-    var outerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.outer).toFixed(2) + '" fill="none" stroke="' + c0 + '" stroke-width="0.8" opacity="0.25"/>';
-    var midRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.inner).toFixed(2) + '" fill="none" stroke="' + c1 + '" stroke-width="0.6" opacity="0.2"/>';
-    var innerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.18).toFixed(2) + '" fill="url(#' + gradId + 'core)" opacity="0.9"/>';
+    // limbal ring
+    var limbal = '<circle cx="' + cx + '" cy="' + cy + '" r="' + outerR.toFixed(2) + '" fill="none" stroke="' + c2 + '" stroke-width="1.6" opacity="0.85"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (outerR - 1.2).toFixed(2) + '" fill="none" stroke="' + c2 + '" stroke-width="0.4" opacity="0.4"/>';
 
-    var mainPath = cymaticPath(params, radius, cx, cy, 1, 0);
-    var innerPath = cymaticPath(params, radius, cx, cy, params.inner, 1);
-
-    var main = '<path d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')"/>';
-    var inner = '<path d="' + innerPath + '" fill="none" stroke="' + c1 + '" stroke-width="0.9" opacity="0.5"/>';
-
-    var spokes = "";
-    for (var s = 0; s < params.spokes; s += 1) {
-      var ang = (s / params.spokes) * Math.PI * 2 + params.phase * 0.2;
-      var r1 = radius * 0.12;
-      var r2 = radius * 0.95;
-      spokes += '<line x1="' + (cx + r1 * Math.cos(ang)).toFixed(2) + '" y1="' + (cy + r1 * Math.sin(ang)).toFixed(2) + '" x2="' + (cx + r2 * Math.cos(ang)).toFixed(2) + '" y2="' + (cy + r2 * Math.sin(ang)).toFixed(2) + '" stroke="' + c0 + '" stroke-width="0.35" opacity="0.12"/>';
+    // radial fibers
+    var fibers = "";
+    var count = params.fiberCount;
+    for (var i = 0; i < count; i++) {
+      var ang = (i / count) * Math.PI * 2 + params.rot * Math.PI / 180;
+      var wobble = (Math.sin(i * 1.7 + params.hash) * params.wobble) * R;
+      var x1 = cx + innerR * Math.cos(ang);
+      var y1 = cy + innerR * Math.sin(ang);
+      var x2 = cx + outerR * Math.cos(ang + wobble / R);
+      var y2 = cy + outerR * Math.sin(ang + wobble / R);
+      var cx1 = cx + (innerR + (outerR - innerR) * 0.35) * Math.cos(ang + wobble / (R * 2));
+      var cy1 = cy + (innerR + (outerR - innerR) * 0.35) * Math.sin(ang + wobble / (R * 2));
+      var cx2 = cx + (innerR + (outerR - innerR) * 0.75) * Math.cos(ang - wobble / (R * 2));
+      var cy2 = cy + (innerR + (outerR - innerR) * 0.75) * Math.sin(ang - wobble / (R * 2));
+      var opacity = 0.55 + (i % 5) * 0.08;
+      var width = 0.5 + (i % 3) * 0.25;
+      fibers += '<path d="M' + x1.toFixed(2) + ',' + y1.toFixed(2) +
+        ' C' + cx1.toFixed(2) + ',' + cy1.toFixed(2) + ' ' + cx2.toFixed(2) + ',' + cy2.toFixed(2) + ' ' + x2.toFixed(2) + ',' + y2.toFixed(2) + '"' +
+        ' fill="none" stroke="url(#' + gradId + ')" stroke-width="' + width.toFixed(2) + '" opacity="' + opacity.toFixed(2) + '" stroke-linecap="round"/>';
     }
 
-    var nodeDots = "";
-    var nodeCount = params.high ? 18 : 12;
-    for (var i = 0; i < nodeCount; i += 1) {
-      var theta = (i / nodeCount) * Math.PI * 2 + params.phase * 0.25;
-      var rr = cymaticR(params, theta) * radius * 1.03;
-      nodeDots += '<circle cx="' + (cx + rr * Math.cos(theta)).toFixed(2) + '" cy="' + (cy + rr * Math.sin(theta)).toFixed(2) + '" r="' + (1.4 + (i % 4) * 0.35).toFixed(2) + '" fill="' + c0 + '" opacity="0.95" filter="url(#' + glowId + ')"/>';
+    // collarette (inner ring of short fibers)
+    var collarette = "";
+    var collR = R * params.collarette;
+    var collCount = Math.floor(count / 2);
+    for (var j = 0; j < collCount; j++) {
+      var a = (j / collCount) * Math.PI * 2 + params.rot * Math.PI / 180 + Math.PI / collCount;
+      var x1 = cx + innerR * Math.cos(a);
+      var y1 = cy + innerR * Math.sin(a);
+      var x2 = cx + collR * Math.cos(a);
+      var y2 = cy + collR * Math.sin(a);
+      collarette += '<line x1="' + x1.toFixed(2) + '" y1="' + y1.toFixed(2) + '" x2="' + x2.toFixed(2) + '" y2="' + y2.toFixed(2) + '" stroke="' + c1 + '" stroke-width="0.6" opacity="0.35"/>';
     }
 
-    var altPath = cymaticPath(params, radius, cx, cy, 1, 1);
-    var alt = '<path class="cymatic-alt" d="' + altPath + '" fill="none" stroke="' + c1 + '" stroke-width="1.3" opacity="0" stroke-linecap="round" filter="url(#' + glowId + ')"/>';
-
-    var focal = "";
-    if (params.style % 2 === 0) {
-      focal = '<circle cx="' + cx + '" cy="' + cy + '" r="2.2" fill="' + c0 + '" filter="url(#' + glowId + ')"/>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="4.6" fill="none" stroke="' + c1 + '" stroke-width="0.7" opacity="0.45"/>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="none" stroke="' + c2 + '" stroke-width="0.4" opacity="0.25"/>';
-    } else {
-      focal = '<circle cx="' + cx + '" cy="' + cy + '" r="1.8" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
+    // crypts (small dark spots)
+    var crypts = "";
+    var cryptCount = params.cryptCount;
+    for (var k = 0; k < cryptCount; k++) {
+      var a = ((params.hash >> (k * 7)) % 360) * Math.PI / 180;
+      var r = innerR + (outerR - innerR) * (0.3 + ((params.hash >> (k * 11)) % 40) / 100);
+      var x = cx + r * Math.cos(a);
+      var y = cy + r * Math.sin(a);
+      var cr = 0.8 + ((params.hash >> (k * 13)) % 4) * 0.3;
+      crypts += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + cr.toFixed(2) + '" fill="' + c2 + '" opacity="0.55"/>';
     }
 
-    var content = outerRing + spokes + midRing + inner + innerRing + main + nodeDots + alt + focal;
+    // pupil
+    var pupil = '<circle cx="' + cx + '" cy="' + cy + '" r="' + pupilR.toFixed(2) + '" fill="#0A0A0C"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (pupilR + 0.6).toFixed(2) + '" fill="none" stroke="' + c2 + '" stroke-width="0.4" opacity="0.5"/>';
 
-    var svg = defs + content;
+    // reflection
+    var refX = cx - pupilR * 0.35;
+    var refY = cy - pupilR * 0.4;
+    var reflection = '<circle cx="' + refX.toFixed(2) + '" cy="' + refY.toFixed(2) + '" r="' + (pupilR * 0.28).toFixed(2) + '" fill="#FFFFFF" opacity="0.85" filter="url(#' + glowId + ')"/>' +
+      '<circle cx="' + (refX + 0.6).toFixed(2) + '" cy="' + (refY + 0.6).toFixed(2) + '" r="' + (pupilR * 0.12).toFixed(2) + '" fill="#FFFFFF" opacity="0.6"/>';
+
+    var content = limbal + fibers + collarette + crypts + pupil + reflection;
 
     return (
-      '<span class="' + containerClass + '" style="inline-size:' + px + 'px;block-size:' + px + 'px" aria-hidden="true">' +
+      '<span class="cymatic cymatic-circle" style="inline-size:' + px + 'px;block-size:' + px + 'px" aria-hidden="true">' +
       '<svg viewBox="0 0 ' + view + ' ' + view + '" width="100%" height="100%" style="transform:rotate(' + params.rot + 'deg);transform-box:fill-box;transform-origin:center">' +
-      svg +
+      defs + content +
       '</svg></span>'
     );
   }
