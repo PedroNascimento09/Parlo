@@ -92,8 +92,6 @@ async function route() {
     draw = VOICE_PAGES[here.parts[1]];
   }
   page.classList.remove("page-enter");
-  void page.offsetWidth;
-  page.classList.add("page-enter");
   if (draw) {
     try {
       await draw(here);
