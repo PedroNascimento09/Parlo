@@ -343,7 +343,7 @@
 .cymatic .cymatic-nodes{opacity:0;}
 .voice-card:hover .cymatic .cymatic-main,.voice-card:focus-within .cymatic .cymatic-main,.cymatic.is-playing .cymatic-main{opacity:1;}
 .voice-card:hover .cymatic .cymatic-spokes,.voice-card:focus-within .cymatic .cymatic-spokes,.cymatic.is-playing .cymatic-spokes{opacity:.6;}
-.voice-card:hover .cymatic .cymatic-nodes,.voice-card:focus-within .cymatic .cymatic-nodes,.cymatic.is-playing .cymatic-nodes{opacity:1;}
+.voice-card:hover .cymatic .cymatic-nodes,.voice-card:focus-within .cymatic .cymatic-nodes,.cymatic.is-playing .cymatic-nodes{opacity:0;}
 .voice-card:hover .cymatic,.voice-card:focus-within .cymatic{box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 0 18px rgba(255,255,255,0.08);}
 .voice-card:hover .cymatic .cymatic-alt,.voice-card:focus-within .cymatic .cymatic-alt,.cymatic.is-playing .cymatic-alt{opacity:.9;}
 .voice-card:hover .cymatic svg,.voice-card:focus-within .cymatic svg,.cymatic.is-playing svg{animation:cymatic-spin 6s linear infinite;}
