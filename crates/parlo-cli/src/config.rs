@@ -318,6 +318,10 @@ mod tests {
             insert_mode: "paste".to_string(),
             start_hidden: true,
             fillers: vec!["basically".to_string()],
+            dictation_enabled: false,
+            remove_fillers: false,
+            apply_corrections: false,
+            preserve_technical: false,
             whats_new_seen: "0.8.0".to_string(),
 
             vad: "silero".to_string(),

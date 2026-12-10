@@ -888,7 +888,20 @@ fn recogniser_environment() -> Vec<(&'static str, String)> {
     if config.stt == "remote" {
         pairs.extend(crate::config::remote_variables(&config));
     }
+    pairs.push(("PARLO_CASCADE_REMOVE_FILLERS", on_off(config.remove_fillers)));
+    pairs.push((
+        "PARLO_CASCADE_APPLY_CORRECTIONS",
+        on_off(config.apply_corrections),
+    ));
+    pairs.push((
+        "PARLO_CASCADE_PRESERVE_TECHNICAL",
+        on_off(config.preserve_technical),
+    ));
     pairs
+}
+
+fn on_off(enabled: bool) -> String {
+    if enabled { "1".into() } else { "0".into() }
 }
 
 #[cfg(test)]

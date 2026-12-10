@@ -138,7 +138,14 @@ class CleanResult:
         }
 
 
-def clean(text: str, mode: str = "light", language: str = "pt") -> CleanResult:
+def clean(
+    text: str,
+    mode: str = "light",
+    language: str = "pt",
+    remove_fillers: bool = True,
+    apply_corrections: bool = True,
+    preserve_technical: bool = False,
+) -> CleanResult:
     if mode not in CLEAN_MODES:
         raise ValueError(f"unknown cleanup mode {mode}, expected {CLEAN_MODES}")
     original = text
@@ -147,18 +154,21 @@ def clean(text: str, mode: str = "light", language: str = "pt") -> CleanResult:
 
     changes = []
     working = text.strip()
-    working, dropped = _drop_false_starts(working)
-    changes.extend(dropped)
-    for _ in range(4):
-        working, dropped = _merge_corrections(working, language)
+    if apply_corrections:
+        working, dropped = _drop_false_starts(working)
         changes.extend(dropped)
-        if not dropped:
-            break
-    working, dropped = _drop_fillers(working, language)
-    changes.extend(dropped)
-    working, dropped = _collapse_repeats(working)
-    changes.extend(dropped)
-    if mode == "intelligent":
+        for _ in range(4):
+            working, dropped = _merge_corrections(working, language)
+            changes.extend(dropped)
+            if not dropped:
+                break
+    if remove_fillers:
+        working, dropped = _drop_fillers(working, language)
+        changes.extend(dropped)
+    if apply_corrections:
+        working, dropped = _collapse_repeats(working)
+        changes.extend(dropped)
+    if mode == "intelligent" and not preserve_technical:
         working, dropped = _tidy(working)
         changes.extend(dropped)
     return CleanResult(original, working, tuple(changes))

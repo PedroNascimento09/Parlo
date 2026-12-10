@@ -49,6 +49,34 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
                     _ => return Err("muting while recording is either on or off".to_string()),
                 }
             }
+            "--dictate" => {
+                config.dictation_enabled = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("dictation is either on or off".to_string()),
+                }
+            }
+            "--remove-fillers" => {
+                config.remove_fillers = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("removing fillers is either on or off".to_string()),
+                }
+            }
+            "--corrections" => {
+                config.apply_corrections = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("applying corrections is either on or off".to_string()),
+                }
+            }
+            "--keep-terms" => {
+                config.preserve_technical = match value.as_str() {
+                    "on" | "true" | "yes" => true,
+                    "off" | "false" | "no" => false,
+                    _ => return Err("keeping technical terms is either on or off".to_string()),
+                }
+            }
             "--hold-threshold" => {
                 let ms: u32 = value
                     .trim_end_matches("ms")
@@ -193,6 +221,13 @@ pub(crate) fn command(args: &[String]) -> Result<(), String> {
     println!(
         "  mute     {}",
         if config.mute_playing { "on" } else { "off" }
+    );
+    println!(
+        "  dictate  {} (fillers {}, corrections {}, terms {})",
+        if config.dictation_enabled { "on" } else { "off" },
+        if config.remove_fillers { "on" } else { "off" },
+        if config.apply_corrections { "on" } else { "off" },
+        if config.preserve_technical { "on" } else { "off" },
     );
     if config.hold_threshold_ms == 0 {
         println!("  tap      off");

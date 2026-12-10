@@ -114,6 +114,14 @@ struct Settings {
     #[serde(default)]
     mute_playing: Option<bool>,
     #[serde(default)]
+    dictation_enabled: Option<bool>,
+    #[serde(default)]
+    remove_fillers: Option<bool>,
+    #[serde(default)]
+    apply_corrections: Option<bool>,
+    #[serde(default)]
+    preserve_technical: Option<bool>,
+    #[serde(default)]
     hold_threshold_ms: Option<u32>,
     #[serde(default)]
     tap_records: Option<bool>,

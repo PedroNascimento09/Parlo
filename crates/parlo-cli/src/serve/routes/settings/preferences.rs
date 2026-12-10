@@ -269,6 +269,10 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
     if requested.trailing_space.is_some()
         || requested.submit.is_some()
         || requested.mute_playing.is_some()
+        || requested.dictation_enabled.is_some()
+        || requested.remove_fillers.is_some()
+        || requested.apply_corrections.is_some()
+        || requested.preserve_technical.is_some()
         || requested.hold_threshold_ms.is_some()
         || requested.tap_records.is_some()
         || requested.start_hidden.is_some()
@@ -282,6 +286,18 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         }
         if let Some(on) = requested.mute_playing {
             config.mute_playing = on;
+        }
+        if let Some(on) = requested.dictation_enabled {
+            config.dictation_enabled = on;
+        }
+        if let Some(on) = requested.remove_fillers {
+            config.remove_fillers = on;
+        }
+        if let Some(on) = requested.apply_corrections {
+            config.apply_corrections = on;
+        }
+        if let Some(on) = requested.preserve_technical {
+            config.preserve_technical = on;
         }
         if let Some(ms) = requested.hold_threshold_ms {
             config.hold_threshold_ms = ms;

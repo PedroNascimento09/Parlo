@@ -207,6 +207,27 @@ def stored_settings() -> dict:
     return section if isinstance(section, dict) else {}
 
 
+def dictation_switches() -> tuple[bool, bool, bool]:
+    try:
+        payload = json.loads(config_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        payload = None
+
+    def flag(name: str, variable: str, default: bool) -> bool:
+        if isinstance(payload, dict) and payload.get(name) is not None:
+            return payload.get(name) is True
+        from_environment = os.environ.get(variable, "").strip()
+        if from_environment:
+            return from_environment in ("1", "true", "on")
+        return default
+
+    return (
+        flag("remove_fillers", "PARLO_CASCADE_REMOVE_FILLERS", True),
+        flag("apply_corrections", "PARLO_CASCADE_APPLY_CORRECTIONS", True),
+        flag("preserve_technical", "PARLO_CASCADE_PRESERVE_TECHNICAL", False),
+    )
+
+
 def _value(stored: dict, key: str, variable: str, default: str) -> str:
     from_environment = os.environ.get(variable, "").strip()
     if from_environment:
@@ -326,7 +347,15 @@ class Intelligence:
 
     def edit(self, text: str) -> Edit:
         started = time.perf_counter()
-        base = clean(text, self.settings.clean, self.language)
+        remove_fillers, apply_corrections, preserve_technical = dictation_switches()
+        base = clean(
+            text,
+            self.settings.clean,
+            self.language,
+            remove_fillers=remove_fillers,
+            apply_corrections=apply_corrections,
+            preserve_technical=preserve_technical,
+        )
         edited, personal = vocabulary.apply(base.cleaned)
         route = self.route()
         self.last_reason = route.reason

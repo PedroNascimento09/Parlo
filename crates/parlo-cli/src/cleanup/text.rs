@@ -15,16 +15,22 @@ pub fn check_filler(value: &str) -> Result<String, String> {
 }
 
 pub fn clean_more(text: &str, language: &str, punctuation: &str, fillers: &[String]) -> Cleaned {
+    let stored = crate::config::load();
     let base = language.split(['-', '_']).next().unwrap_or("");
     let english = base == "en";
     let mut changes = Vec::new();
-    let mut out = drop_hesitations(text, english, &mut changes);
-    out = drop_fillers(&out, fillers, &mut changes);
-    if english {
+    let mut out = text.to_string();
+    if stored.remove_fillers {
+        out = drop_hesitations(&out, english, &mut changes);
+        out = drop_fillers(&out, fillers, &mut changes);
+    }
+    if english && stored.apply_corrections {
         out = collapse_stutters(&out, &mut changes);
         out = fix_pronoun(&out, &mut changes);
     }
-    out = unshout(&out, english, &mut changes);
+    if !stored.preserve_technical {
+        out = unshout(&out, english, &mut changes);
+    }
     out = tidy_spaces(&out);
     if punctuation != "off" {
         out = tidy_punctuation(&out, base == "fr", &mut changes);

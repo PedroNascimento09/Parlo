@@ -149,7 +149,14 @@
       '<label class="switch"><input type="checkbox" id="set-submit"' + (settings.submit ? " checked" : "") + ' /><span class="switch-track"></span>Press Enter after inserting</label>' +
       '<label class="switch"><input type="checkbox" id="set-sounds"' + (settings.sounds ? " checked" : "") + ' /><span class="switch-track"></span>Chime when it starts and stops</label>' +
       '<label class="switch"><input type="checkbox" id="set-mute-playing"' + (settings.mute_playing ? " checked" : "") + ' /><span class="switch-track"></span>Mute playback while Parlo records</label>' +
-      '<p class="field-hint">While the live stream runs, the speakers stay silent, so the microphone does not hear them. Dictate while a VoiceStudio preview, dub or video plays without transcribing the app audio.</p>' +
+      '<p class="field-hint">While the live stream runs, the speakers stay silent, so the microphone does not hear them. Dictate while a VoiceStudio preview, dub or video plays without transcribing the app audio.</p></div>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Dictation</span></div>' +
+      '<label class="switch"><input type="checkbox" id="set-dictation-enabled"' + (settings.dictation_enabled !== false ? " checked" : "") + ' /><span class="switch-track"></span>Enable dictation</label>' +
+      '<p class="field-hint">When off, the dictation routes refuse and nothing is inserted.</p>' +
+      '<label class="switch"><input type="checkbox" id="set-remove-fillers"' + (settings.remove_fillers !== false ? " checked" : "") + ' /><span class="switch-track"></span>Remove filler words</label>' +
+      '<label class="switch"><input type="checkbox" id="set-apply-corrections"' + (settings.apply_corrections !== false ? " checked" : "") + ' /><span class="switch-track"></span>Apply self-corrections</label>' +
+      '<label class="switch"><input type="checkbox" id="set-preserve-technical"' + (settings.preserve_technical ? " checked" : "") + ' /><span class="switch-track"></span>Preserve technical terms</label>' +
+      '<p class="field-hint">Decided with rules, on this computer. Nothing leaves the machine.</p>' +
       "</div>" +
       wordsPanel(words) +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Filler words</span><span class="counter">' +
@@ -185,6 +192,10 @@
     bindToggle("set-submit", "submit");
     bindToggle("set-sounds", "sounds");
     bindToggle("set-mute-playing", "mute_playing");
+    bindToggle("set-dictation-enabled", "dictation_enabled");
+    bindToggle("set-remove-fillers", "remove_fillers");
+    bindToggle("set-apply-corrections", "apply_corrections");
+    bindToggle("set-preserve-technical", "preserve_technical");
     var addFiller = page.querySelector("[data-act='filler-add']");
     if (addFiller) addFiller.addEventListener("click", function () {
       var input = document.getElementById("filler-word");

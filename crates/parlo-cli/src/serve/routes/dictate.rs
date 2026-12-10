@@ -78,6 +78,16 @@ fn handle(
     body: &[u8],
     session: &Session,
 ) -> Result<Flow, String> {
+    if !crate::config::load().dictation_enabled
+        && matches!(path, "/dictate" | "/dictate/begin")
+    {
+        return respond_json(
+            stream,
+            "409 Conflict",
+            "{\"error\":\"dictation is off\"}",
+        )
+        .map(|()| Flow::Serve);
+    }
     if method == "POST" && path == "/dictate/begin" {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")

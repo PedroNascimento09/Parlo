@@ -329,6 +329,10 @@ pub fn listen(handle: AppHandle) {
 
     #[cfg(windows)]
     fn armed() {
+        if !settings::load().dictation_enabled {
+            crate::note("the dictation shortcut is on hold because dictation is off");
+            return;
+        }
         let press = PRESS.fetch_add(1, Ordering::Relaxed) + 1;
         if let Ok(mut slot) = PRESSED_AT.lock() {
             *slot = Some(Instant::now());

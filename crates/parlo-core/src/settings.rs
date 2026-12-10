@@ -129,6 +129,14 @@ pub struct Config {
     /// Words dropped from a dictation beside the built in hesitations.
     #[serde(default)]
     pub fillers: Vec<String>,
+    #[serde(default = "default_enabled")]
+    pub dictation_enabled: bool,
+    #[serde(default = "default_enabled")]
+    pub remove_fillers: bool,
+    #[serde(default = "default_enabled")]
+    pub apply_corrections: bool,
+    #[serde(default)]
+    pub preserve_technical: bool,
     /// The version whose release notes were already shown once, empty before
     /// the first update this install saw.
     #[serde(default)]
@@ -324,6 +332,10 @@ impl Default for Config {
             insert_mode: default_insert(),
             start_hidden: false,
             fillers: Vec::new(),
+            dictation_enabled: true,
+            remove_fillers: true,
+            apply_corrections: true,
+            preserve_technical: false,
             whats_new_seen: String::new(),
             engine_devices: BTreeMap::new(),
             unload: 30,
@@ -453,6 +465,10 @@ fn language_code(primary: u32) -> Option<&'static str> {
         0x1d => "sv",
         _ => return None,
     })
+}
+
+fn default_enabled() -> bool {
+    true
 }
 
 fn default_sounds() -> bool {
