@@ -16,9 +16,9 @@ Parlo ships neither the code nor the weights: the package comes from PyPI and th
 2.1 GB of weights come from `coqui/XTTS-v2` on huggingface.co, after their
 published digests are checked.
 
-From the app or the models page, the same download needs
-`PARLO_ACCEPT_NONCOMMERCIAL=1` in the environment; without it the installer
-answers with the licence and downloads nothing. This engine is never part of
+From the app or the models page, the same download needs the licence
+accepted on the copy of Parlo first; without it the installer answers with
+the licence and downloads nothing. This engine is never part of
 `download remaining`, because no one should pull 2.1 GB of non commercial
 weights by accident.
 

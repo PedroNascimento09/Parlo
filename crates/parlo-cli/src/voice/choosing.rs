@@ -68,9 +68,11 @@ pub fn resolve_in<'a>(
 /// weights are on disk first, then the first switched on engine, so a build
 /// with two of them installed never sends the words to the one that cannot read.
 pub fn design_engine() -> Option<&'static crate::registry::SynthSpec> {
-    let mut switched_on = crate::registry::SYNTHESIS
-        .iter()
-        .filter(|engine| engine.design && crate::registry::enabled(engine));
+    let mut switched_on = crate::registry::SYNTHESIS.iter().filter(|engine| {
+        engine.design
+            && crate::registry::enabled(engine)
+            && (engine.commercial || crate::licence::accepted(engine))
+    });
     let first = switched_on.clone().next();
     switched_on
         .find(|engine| {

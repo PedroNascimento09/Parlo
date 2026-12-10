@@ -20,8 +20,6 @@ pub(crate) fn post_voice_clone(
     struct CloneRequest {
         profile: String,
         text: String,
-        #[serde(default)]
-        accept_noncommercial: bool,
         /// 1.0 reads at the voice's own pace; a little under or over is
         /// how a slow take or a hurried one is asked for.
         #[serde(default = "one_speed")]
@@ -104,17 +102,19 @@ pub(crate) fn post_voice_clone(
                 .map(|()| Flow::Serve)
         }
     };
-    if !cloner.engine.commercial && !request.accept_noncommercial {
-        return respond_json(
-            stream,
-            "400 Bad Request",
-            &error_json(&format!(
-                "{} is non commercial: read {} and send accept_noncommercial with the request",
+    if !cloner.engine.commercial && !crate::licence::accepted(cloner.engine) {
+        let body = serde_json::json!({
+            "error": format!(
+                "{} is non commercial; accept its licence before it clones. Read {} and accept it in Parlo first.",
                 cloner.engine.name,
                 crate::licence::licence_text(cloner.engine)
-            )),
-        )
-        .map(|()| Flow::Serve);
+            ),
+            "licence_required": true,
+            "engine": cloner.engine.id,
+            "name": cloner.engine.name,
+            "licence": crate::licence::licence_text(cloner.engine),
+        });
+        return respond_json(stream, "403 Forbidden", &body.to_string()).map(|()| Flow::Serve);
     }
     let folder = std::env::temp_dir().join(format!(
         "parlo-clone-{}-{}",

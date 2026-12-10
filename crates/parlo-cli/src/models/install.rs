@@ -232,14 +232,17 @@ fn whisper_size(id: &str) -> Option<&'static str> {
 }
 
 fn accepted(units: &[&str]) -> bool {
-    let switched = std::env::var("PARLO_ACCEPT_NONCOMMERCIAL")
-        .map(|value| !value.is_empty() && value != "0")
-        .unwrap_or(false);
-    switched
-        || units
-            .iter()
-            .filter_map(|unit| crate::registry::engine_of(unit))
-            .all(|engine| engine.commercial || crate::licence::accepted(engine))
+    // Every non commercial unit needs its own receipt: a model owned by an
+    // engine is gated by that engine's receipt, and a model with no engine
+    // of its own (NLLB-200) is gated by its own. Nothing else counts, not
+    // even an environment variable.
+    units.iter().all(|unit| {
+        if let Some(engine) = crate::registry::engine_of(unit) {
+            engine.commercial || crate::licence::accepted(engine)
+        } else {
+            crate::licence::accepted_model(unit)
+        }
+    })
 }
 
 pub(super) fn accept(units: &[&str], accepted: bool) -> Result<(), String> {
@@ -257,7 +260,7 @@ pub(super) fn accept(units: &[&str], accepted: bool) -> Result<(), String> {
             return Ok(());
         }
         return Err(format!(
-            "the {} weights are non commercial, and their output carries the same limit.\n\n{}\n\nRead {}, then install again with PARLO_ACCEPT_NONCOMMERCIAL=1",
+            "the {} weights are non commercial, and their output carries the same limit.\n\n{}\n\nRead {}, then accept the licence in Parlo first and install again",
             engine.name,
             crate::licence::notice(engine).unwrap_or(""),
             crate::licence::licence_text(engine)
@@ -270,7 +273,7 @@ pub(super) fn accept(units: &[&str], accepted: bool) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "the {} weights are non commercial, and their output carries the same limit.\n\nRead {}, then install again with PARLO_ACCEPT_NONCOMMERCIAL=1",
+        "the {} weights are non commercial, and their output carries the same limit.\n\nRead {}, then accept the licence in Parlo first and install again",
         spec.name, spec.licence
     ))
 }

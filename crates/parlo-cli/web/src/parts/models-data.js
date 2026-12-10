@@ -14,17 +14,35 @@
     }
   }
 
+  function acceptLicence(id) {
+    // The receipt that counts is the one on the server, pinned to the terms
+    // shown. A request body is not a consent, and neither is this browser's
+    // local storage: both are checked against the server before anything
+    // reads or downloads.
+    return api("/voices/engines/licence", {
+      method: "POST",
+      body: JSON.stringify({ id: id, accept: true })
+    });
+  }
+
   function licenceConsent(failure) {
-    if (licenceGiven(failure.engine)) return Promise.resolve(true);
+    var id = failure.engine || failure.id || "omnivoice";
     return new Promise(function (resolve) {
-      showLicenceDialog(failure.engine || failure.id || "omnivoice", {
+      showLicenceDialog(id, {
         name: failure.name || failure.engine || "This voice",
         licence: failure.licence,
         note: "Read the rules before it reads for you.",
         button: "I agree, let it read",
         onAccept: function () {
-          licenceGive(failure.engine);
-          resolve(true);
+          acceptLicence(id)
+            .then(function () {
+              licenceGive(failure.engine);
+              resolve(true);
+            })
+            .catch(function (reason) {
+              toast(reason.message, "warn");
+              resolve(false);
+            });
         },
         onCancel: function () {
           resolve(false);
@@ -35,16 +53,8 @@
 
   async function readWithLicence(path, settings, failure) {
     if (!(await licenceConsent(failure))) throw failure;
-    var body = settings.body;
-    try {
-      var parsed = JSON.parse(body);
-      parsed.accept_noncommercial = true;
-      body = JSON.stringify(parsed);
-    } catch (error) {
-      void error;
-    }
     var headers = { "x-parlo-token": token, "content-type": "application/json" };
-    var response = await fetch(path, { method: settings.method || "POST", headers: headers, body: body });
+    var response = await fetch(path, { method: settings.method || "POST", headers: headers, body: settings.body });
     if (!response.ok) throw await failureOf(response, "That sound could not be made.");
     return response.blob();
   }

@@ -137,9 +137,7 @@ pub(crate) fn speech(
             .map(|()| Flow::Serve);
         }
     }
-    if let Some(refusal) = crate::licence::reader(asked, None).and_then(|spec| {
-        crate::licence::demand(spec, request.accept_noncommercial.unwrap_or(false))
-    }) {
+    if let Some(refusal) = crate::licence::reader(asked, None).and_then(crate::licence::demand) {
         return respond(
             stream,
             "403 Forbidden",

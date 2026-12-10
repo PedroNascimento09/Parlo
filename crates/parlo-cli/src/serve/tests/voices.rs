@@ -337,15 +337,33 @@ fn a_non_commercial_engine_asks_for_its_licence_before_it_reads() {
     assert!(status(&said).contains("403"), "{said}");
     assert_eq!(body_json(&said)["licence_required"], true);
 
-    let accepted = send(
+    let claimed = send(
         port,
         "POST",
         "/v1/audio/speech",
         &format!("{{\"input\":\"hello\",\"voice\":\"{voice}\",\"response_format\":\"wav\",\"accept_noncommercial\":true}}"),
     );
     assert!(
-        !status(&accepted).contains("403"),
-        "the request accepted the terms: {accepted}"
+        status(&claimed).contains("403"),
+        "a request may not accept the terms for the user: {claimed}"
+    );
+
+    let receipt = send(
+        port,
+        "POST",
+        "/voices/engines/licence",
+        &format!("{{\"id\":\"{}\",\"accept\":true}}", engine.id),
+    );
+    assert!(status(&receipt).contains("200"), "{receipt}");
+    let said = send(
+        port,
+        "POST",
+        "/v1/audio/speech",
+        &format!("{{\"input\":\"hello\",\"voice\":\"{voice}\",\"response_format\":\"wav\"}}"),
+    );
+    assert!(
+        !status(&said).contains("403"),
+        "the accepted licence lets it read: {said}"
     );
     stop.store(false, Ordering::SeqCst);
 }

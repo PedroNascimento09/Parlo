@@ -340,22 +340,34 @@
     var start = function () {
       modelAction("/models/download", { units: [id] }, "Downloading " + ((unit && unit.name) || id) + ".");
     };
-    if (button.dataset.noncommercial !== "true" || !engine || licenceGiven(engine)) return start();
-    showLicenceDialog(engine, {
-      name: (unit && unit.name) || id,
-      licence: (unit && unit.licence) || "Non-commercial",
-      button: "I agree, download it",
-      onAccept: function () {
-        api("/voices/engines/licence", { method: "POST", body: JSON.stringify({ id: engine, accept: true }) })
-          .then(function () {
-            licenceGive(engine);
-            start();
-          })
-          .catch(function (failure) {
-            toast(failure.message, "warn");
-          });
-      }
-    });
+    if (button.dataset.noncommercial !== "true") return start();
+    // A model with its own terms and no engine (NLLB-200) is gated by its own
+    // id, not by an engine's: ask about whichever one owns the terms.
+    var acceptId = engine || id;
+    api("/licences/" + encodeURIComponent(acceptId))
+      .then(function (doc) {
+        if (doc && doc.accepted) return start();
+        showLicenceDialog(acceptId, {
+          name: (unit && unit.name) || id,
+          licence: (unit && unit.licence) || "Non-commercial",
+          button: "I agree, download it",
+          onAccept: function () {
+            acceptLicence(acceptId)
+              .then(function () {
+                licenceGive(engine || id);
+                start();
+              })
+              .catch(function (failure) {
+                toast(failure.message, "warn");
+              });
+          }
+        });
+      })
+      .catch(function () {
+        // If the terms could not be read, let the server refuse rather than
+        // guess: it answers with the terms and the licence dialog.
+        start();
+      });
   }
 
   async function selectEngine(engine, name) {

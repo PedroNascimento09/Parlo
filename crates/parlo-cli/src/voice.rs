@@ -222,8 +222,13 @@ mod tests {
             engine("paid", false, "voice-xtts-multi"),
             engine("free", true, "voice-chatterbox-en"),
         ];
-        let chosen = cloner_in(&engines, "pt-BR").expect("Portuguese can be cloned");
-        assert_eq!(chosen.engine.id, "paid");
+        // A non commercial engine is never chosen without its licence being
+        // accepted, even when it is the only one that reads the language.
+        let refused = cloner_in(&engines, "pt-BR").unwrap_err();
+        assert!(
+            refused.contains("non commercial licence was not accepted"),
+            "{refused}"
+        );
         let chosen = cloner_in(&engines, "en-US").expect("English can be cloned");
         assert_eq!(chosen.engine.id, "free");
         assert!(chosen.engine.commercial);

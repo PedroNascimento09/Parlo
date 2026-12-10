@@ -41,8 +41,6 @@ struct Say {
     voice: Option<String>,
     #[serde(default)]
     speed: Option<f32>,
-    #[serde(default)]
-    accept_noncommercial: bool,
 }
 
 pub(crate) fn route(
@@ -169,9 +167,7 @@ fn handle(
             Ok(request) => {
                 let reader =
                     crate::licence::reader(request.voice.as_deref(), request.engine.as_deref());
-                if let Some(refusal) = reader
-                    .and_then(|spec| crate::licence::demand(spec, request.accept_noncommercial))
-                {
+                if let Some(refusal) = reader.and_then(crate::licence::demand) {
                     return respond_json(stream, "403 Forbidden", &refusal.to_string())
                         .map(|()| Flow::Serve);
                 }

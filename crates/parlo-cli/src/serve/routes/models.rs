@@ -345,6 +345,10 @@ fn handle_action(
             .map(|()| Flow::Serve);
         }
         let chosen: Vec<&str> = units.iter().map(String::as_str).collect();
+        if let Some(gate) = gated_engine(&chosen) {
+            return respond_json(stream, "403 Forbidden", &licence_json(&gate))
+                .map(|()| Flow::Serve);
+        }
         if let Err(error) = models::install(&chosen) {
             return respond_json(
                 stream,

@@ -94,11 +94,15 @@ The same two steps are on the local API, with the same acceptance:
 
 ```bash
 curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"engine":"xtts","accept_noncommercial":true}' \
+  -d '{"engine":"xtts"}' \
+  http://127.0.0.1:8787/voice/accept
+
+curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"engine":"xtts"}' \
   http://127.0.0.1:8787/voice/setup
 
 curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
-  -d '{"profile":"ana","text":"Olá.","accept_noncommercial":true}' \
+  -d '{"profile":"ana","text":"Olá."}' \
   http://127.0.0.1:8787/voice/clone -o clone.wav
 ```
 

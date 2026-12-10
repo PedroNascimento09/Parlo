@@ -57,10 +57,13 @@ pub fn reader(voice: Option<&str>, engine: Option<&str>) -> Option<&'static Synt
 }
 
 /// The refusal a request gets when the engine that will read is non commercial
-/// and the request did not say it accepts those terms. It carries the same
+/// and its licence was never accepted on this copy of Parlo. A request may not
+/// claim acceptance on its own: the only receipt that counts is the one the
+/// person accepted in the app (or with `parlo voice setup <engine>
+/// --accept-non-commercial`), pinned to the exact terms. It carries the same
 /// fields as the download gate, so one dialog serves both.
-pub fn demand(engine: &SynthSpec, accept: bool) -> Option<serde_json::Value> {
-    if accept || accepted(engine) {
+pub fn demand(engine: &SynthSpec) -> Option<serde_json::Value> {
+    if accepted(engine) {
         return None;
     }
     Some(serde_json::json!({
@@ -77,9 +80,6 @@ pub fn demand(engine: &SynthSpec, accept: bool) -> Option<serde_json::Value> {
 
 pub fn accepted_in(config: &Config, engine: &SynthSpec) -> bool {
     if engine.commercial {
-        return true;
-    }
-    if accepted_by_environment() {
         return true;
     }
     config
@@ -102,11 +102,10 @@ pub fn accepted_model_in(config: &Config, id: &str) -> bool {
     let Some(spec) = registry::model(id).filter(|_| registry::non_commercial(id)) else {
         return true;
     };
-    accepted_by_environment()
-        || config
-            .acceptances
-            .get(spec.id)
-            .is_some_and(|receipt| receipt.licence == spec.licence)
+    config
+        .acceptances
+        .get(spec.id)
+        .is_some_and(|receipt| receipt.licence == spec.licence)
 }
 
 pub fn accept_model(spec: &registry::ModelSpec) -> Result<Acceptance, String> {
@@ -396,12 +395,6 @@ pub fn document(id: &str) -> Option<serde_json::Value> {
     registry::model(id.trim()).map(model_document)
 }
 
-fn accepted_by_environment() -> bool {
-    std::env::var("PARLO_ACCEPT_NONCOMMERCIAL")
-        .map(|value| !value.is_empty() && value != "0")
-        .unwrap_or(false)
-}
-
 pub fn switch_on_in(config: &Config, engine: &str) -> bool {
     config.switches.get(engine).copied().unwrap_or(false)
 }
@@ -601,9 +594,9 @@ mod tests {
     }
 
     #[test]
-    fn a_non_commercial_reader_is_refused_until_the_request_accepts_it() {
+    fn a_non_commercial_reader_is_refused_until_the_licence_is_accepted() {
         let omnivoice = engine("omnivoice");
-        let refused = demand(omnivoice, false).expect("nothing was accepted yet");
+        let refused = demand(omnivoice).expect("nothing was accepted yet");
         assert_eq!(refused["licence_required"], true);
         assert_eq!(refused["engine"], "omnivoice");
         assert_eq!(refused["name"], omnivoice.name);
@@ -611,9 +604,8 @@ mod tests {
             .as_str()
             .unwrap()
             .contains("CC-BY-NC-4.0"));
-        assert!(demand(omnivoice, true).is_none(), "the request accepted it");
         assert!(
-            demand(engine("kokoro"), false).is_none(),
+            demand(engine("kokoro")).is_none(),
             "a commercial reader asks nothing"
         );
     }

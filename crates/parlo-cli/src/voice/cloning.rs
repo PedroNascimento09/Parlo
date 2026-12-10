@@ -48,6 +48,13 @@ pub fn cloner_in<'a>(engines: &'a [SynthSpec], language: &str) -> Result<Cloner<
         let Some(model) = matched else {
             continue;
         };
+        if !engine.commercial && !crate::licence::accepted(engine) {
+            switched_off.push(format!(
+                "{} reads {code} but its non commercial licence was not accepted on this machine: run `parlo voice setup {} --accept-non-commercial`, or accept it in Parlo",
+                engine.name, engine.id
+            ));
+            continue;
+        }
         if let Some(flag) = registry::flag_for(engine.id) {
             if !registry::enabled(engine) {
                 switched_off.push(format!(
@@ -59,13 +66,6 @@ pub fn cloner_in<'a>(engines: &'a [SynthSpec], language: &str) -> Result<Cloner<
                     } else {
                         "non commercial"
                     }
-                ));
-                continue;
-            }
-            if !engine.commercial && !crate::licence::accepted(engine) {
-                switched_off.push(format!(
-                    "{} reads {code} but its non commercial licence was not accepted on this machine: run `parlo voice setup {} --accept-non-commercial`, or accept it in Parlo",
-                    engine.name, engine.id
                 ));
                 continue;
             }

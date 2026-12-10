@@ -159,8 +159,6 @@ pub(crate) fn post_voice_setup(
     #[derive(serde::Deserialize)]
     struct SetupRequest {
         engine: String,
-        #[serde(default)]
-        accept_noncommercial: bool,
     }
     let request: SetupRequest = match serde_json::from_slice(body) {
         Ok(request) => request,
@@ -169,7 +167,10 @@ pub(crate) fn post_voice_setup(
                 .map(|()| Flow::Serve)
         }
     };
-    let plan = match crate::setup::plan(&request.engine, request.accept_noncommercial) {
+    let already = crate::registry::engine(&request.engine)
+        .map(crate::licence::accepted)
+        .unwrap_or(false);
+    let plan = match crate::setup::plan(&request.engine, already) {
         Ok(plan) => plan,
         Err(error) => {
             return respond_json(stream, "400 Bad Request", &error_json(&error))

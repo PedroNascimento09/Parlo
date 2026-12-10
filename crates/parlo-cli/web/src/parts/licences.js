@@ -169,7 +169,7 @@
     if (yes) {
       yes.addEventListener("click", function () {
         close();
-        wording.onAccept();
+        if (wording.onAccept) wording.onAccept();
       });
     }
     var copy = document.getElementById("lic-dlg-copy");
@@ -254,6 +254,9 @@
           }).join("") + "</div>"
         : empty("No accepted non-commercial receipts", "When you accept an engine licence, the receipt appears here.");
     } else {
+      var own = receipts.filter(function (e) {
+        return e.kind === "model";
+      });
       body =
         '<div class="rows">' +
         engines.map(function (engine) {
@@ -266,6 +269,24 @@
           );
         }).join("") +
         "</div>";
+      if (own.length) {
+        body +=
+          '<div class="panel"><div class="panel-head"><span class="panel-title">Models with their own terms</span><span class="counter">' +
+          own.length +
+          " models</span></div>" +
+          '<p class="field-hint">These carry non commercial terms of their own, with no engine to accept through. Accepting here is what lets them download and run.</p>' +
+          '<div class="rows">' +
+          own.map(function (model) {
+            return rowHtml(
+              esc(model.name),
+              esc(model.licence || "") + " · needs the licence accepted before it downloads",
+              model.accepted ? "Accepted " + esc(fmtWhen(model.accepted_at)) : "Not accepted",
+              '<button class="btn btn-sm" data-act="licence-open" data-id="' + esc(model.id) + '" data-name="' + esc(model.name) + '" data-lic="' + esc(model.licence || "") + '">Read terms</button>' +
+                (model.accepted ? '<span class="chip-tag">Accepted</span><button class="btn btn-sm" data-act="licence-withdraw" data-id="' + esc(model.id) + '">Withdraw</button>' : "")
+            );
+          }).join("") +
+          "</div></div>";
+      }
     }
 
     page.innerHTML =

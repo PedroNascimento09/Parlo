@@ -50,6 +50,28 @@ fn handle(
                 })
             })
             .collect();
+        // Models that carry their own non commercial terms with no engine of
+        // their own (NLLB-200) live here too, so the Licences page can list
+        // every term the download asks for, and withdraw its receipt.
+        let mut rows = rows;
+        for model in crate::registry::MODELS.iter().filter(|model| {
+            crate::registry::engine_of(model.id).is_none()
+                && crate::registry::non_commercial(model.id)
+        }) {
+            let receipt = config.acceptances.get(model.id);
+            rows.push(serde_json::json!({
+                "id": model.id,
+                "name": model.name,
+                "kind": "model",
+                "licence": model.licence,
+                "commercial": false,
+                "cloning": false,
+                "accepted": crate::licence::accepted_model_in(&config, model.id),
+                "accepted_at": receipt.map(|receipt| receipt.accepted_at),
+                "switch": false,
+                "tune": null,
+            }));
+        }
         let body = serde_json::json!({ "licences": rows }).to_string();
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }

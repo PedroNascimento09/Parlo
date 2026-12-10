@@ -69,7 +69,7 @@ pub fn plan(id: &str, accepted: bool) -> Result<Plan, String> {
         .ok_or_else(|| format!("{} declares no voice file", engine.name))?;
     if !engine.commercial && !accepted {
         return Err(format!(
-            "the {} weights are non commercial use only, and every voice cloned with them keeps that limit.\n\n{}\n\nRead {}, then run `parlo voice setup {} --accept-non-commercial`.",
+            "the {} weights are non commercial use only, and every voice cloned with them keeps that limit.\n\n{}\n\nRead {}, then accept the licence in Parlo first (or run `parlo voice setup {} --accept-non-commercial` in a terminal, which records the acceptance).",
             engine.name,
             crate::licence::notice(engine).unwrap_or(""),
             crate::licence::licence_text(engine),

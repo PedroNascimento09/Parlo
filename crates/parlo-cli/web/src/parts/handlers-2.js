@@ -115,10 +115,17 @@
         button: "I agree, set it up",
         onAccept: function () {
           rawPost(
-            "/voice/setup",
-            JSON.stringify({ engine: node.dataset.engine, accept_noncommercial: true }),
+            "/voice/accept",
+            JSON.stringify({ engine: node.dataset.engine }),
             { "content-type": "application/json" }
           )
+            .then(function () {
+              return rawPost(
+                "/voice/setup",
+                JSON.stringify({ engine: node.dataset.engine }),
+                { "content-type": "application/json" }
+              );
+            })
             .then(function () {
               toast("Setting up the cloning engine.");
               pageVoiceCloning();

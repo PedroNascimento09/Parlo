@@ -436,7 +436,7 @@ fn a_non_commercial_voice_needs_an_explicit_acceptance_before_it_downloads() {
     let refused = install::accept(&["voice-xtts-multi"], false).unwrap_err();
     assert!(refused.contains("non commercial"), "{refused}");
     assert!(refused.contains("coqui.ai/cpml"), "{refused}");
-    assert!(refused.contains("PARLO_ACCEPT_NONCOMMERCIAL"), "{refused}");
+    assert!(refused.contains("accept the licence in Parlo"), "{refused}");
     assert!(install::accept(&["voice-xtts-multi"], true).is_ok());
     assert!(install::accept(&["voice-pt"], false).is_ok());
     assert!(install::accept(&[], false).is_ok());
