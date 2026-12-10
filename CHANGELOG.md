@@ -19,6 +19,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- Library stops being one list with two tabs. It opens on a shelf of six
+  cards — Lines, Clips, Books, Dubs, Meetings and Projects — each with its
+  count and the time of its newest item. Every card, and a strip of chips on
+  every screen, opens a section of its own: the lines with their filters, the
+  clips with a player, the books as covers, the dubs with their exports, the
+  meetings with their speakers, and the projects with how many lines each one
+  keeps. A Recent list puts the last six items from every section together,
+  and an empty library says what fills it.
+
+- Library moves down the rail, below Voice Creation.
+
 - Voices loses the Workbench and Tools tabs. Compare, pronunciation, voice
   packs and Move are sections of the Voices page, one scroll below the
   grid, so every tool keeps one place to live.
