@@ -25,6 +25,7 @@
         ? '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" + esc(state.dubWarning) + "</span></div>"
         : "") +
       dubComposer() +
+      dubInfoHtml(projects) +
       dubQueueHtml() +
       (latest ? dubLatestPanel(latest) : "") +
       '<section class="section"><div class="section-head"><h2>Previous dubs</h2>' +

@@ -56,7 +56,6 @@
       '<button class="btn btn-sm" data-act="dub-files" style="flex:none;block-size:48px;padding:0 16px">Select files</button>' +
       "</div>" +
       '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">' +
-      '<span class="chip-tag" style="flex:none">v2</span>' +
       '<button class="chip" data-act="dub-langs" aria-label="Choose languages">' + icon("globe", 13) + " Choose languages</button>" +
       '<button class="chip" data-act="dub-sim" aria-label="Speaker similarity">' + icon("sliders", 13) + " Speaker similarity · " + level + "/10</button>" +
       '<button class="btn btn-primary btn-sm" data-act="dub-send" style="margin-inline-start:auto;flex:none;inline-size:34px;block-size:34px;padding:0;justify-content:center" aria-label="Dub this file">' +
@@ -76,6 +75,41 @@
       '<span class="field-hint" style="margin:0">' +
       (dubCleansAccent() ? "The source accent is cleared before it reads." : "The source accent is kept.") +
       "</span></div></section>"
+    );
+  }
+
+  function dubInfoHtml(projects) {
+    var total = projects.reduce(function (sum, project) { return sum + (project.segments || 0); }, 0);
+    var seen = {};
+    projects.forEach(function (project) { if (project.to) seen[project.to] = true; });
+    var languages = Object.keys(seen).length;
+    function stat(label, value, note) {
+      return '<div class="voice-create-stat"><small>' + label + '</small><strong>' + value + '</strong><span class="field-hint" style="margin:0">' + note + '</span></div>';
+    }
+    var steps = [
+      ["1", "Hears", "The speech is transcribed and split into segments."],
+      ["2", "Translates", "Each segment is translated into the chosen language."],
+      ["3", "Reads", "A voice reads each segment in the target language."],
+      ["4", "Fits", "Every line is retimed to its slot, so the picture stays in sync."]
+    ];
+    return (
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s-3);margin-block:var(--s-4)">' +
+      stat("Projects", projects.length, projects.length ? "dubs made here" : "nothing dubbed yet") +
+      stat("Segments", total, total ? "lines read aloud" : "finished dubs show here") +
+      stat("Languages", languages, languages ? "target languages used" : "pick one above") +
+      "</div>" +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-3);margin-block-end:var(--s-4)">' +
+      '<div class="panel" style="gap:var(--s-2)"><span class="panel-title">How it works</span>' +
+      steps.map(function (step) {
+        return '<div class="kv"><span class="kv-key" style="display:flex;gap:8px;align-items:baseline"><span class="dictate-number">' + step[0] + '</span><span><strong style="color:var(--ink)">' + step[1] + '</strong> · ' + step[2] + '</span></span></div>';
+      }).join("") +
+      '</div>' +
+      '<div class="panel" style="gap:var(--s-2)"><span class="panel-title">Good to know</span>' +
+      '<p class="field-hint" style="margin:0">Files and projects stay on this computer. Nothing is uploaded.</p>' +
+      '<p class="field-hint" style="margin:0">One file can go to several languages at once: the queue reads one file at a time.</p>' +
+      '<p class="field-hint" style="margin:0">Subtitles (.srt / .vtt) can be imported on the project page after the first render.</p>' +
+      '<p class="field-hint" style="margin:0">A segment that fails stays editable: open the project and fix the line.</p>' +
+      "</div></div>"
     );
   }
 
