@@ -18,7 +18,7 @@ pub const PAUSED_KEEP: Duration = Duration::from_secs(30);
 /// Silence on the input that turns a hidden window into a paused one.
 pub const PAUSE_AFTER: Duration = Duration::from_secs(5 * 60);
 /// How often the janitor looks at the clock.
-const TICK: Duration = Duration::from_secs(5);
+const TICK: Duration = Duration::from_secs(2);
 /// A hidden window with no input for this long is probably coming back, so
 /// the speech voice loads while the user is still looking away.
 const PREWARM_AFTER: Duration = Duration::from_secs(30);
