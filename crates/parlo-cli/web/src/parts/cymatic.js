@@ -1,18 +1,18 @@
   var CYMATIC_PALETTES = [
-    { key: "laser", colors: ["#FFFFFF", "#FF3B30", "#FF8A65"], square: true },
+    { key: "laser", colors: ["#FFFFFF", "#FF3B30", "#FF8A65"], square: false },
     { key: "sand", colors: ["#F5C26B", "#FFD27A", "#FFE9B3"], square: false },
     { key: "mercury", colors: ["#D8D8E4", "#FFFFFF", "#8B8FA8"], square: false },
-    { key: "scope", colors: ["#2DD4BF", "#34D399", "#A7F3D0"], square: true },
-    { key: "prism", colors: ["#FF6B9D", "#C44DFF", "#4D79FF"], square: true },
+    { key: "scope", colors: ["#2DD4BF", "#34D399", "#A7F3D0"], square: false },
+    { key: "prism", colors: ["#FF6B9D", "#C44DFF", "#4D79FF"], square: false },
     { key: "aurora", colors: ["#7C8CFF", "#5EF0D0", "#C4B5FD"], square: false },
-    { key: "neon", colors: ["#00E5FF", "#FF2D75", "#FF9F43"], square: true },
+    { key: "neon", colors: ["#00E5FF", "#FF2D75", "#FF9F43"], square: false },
     { key: "crystal", colors: ["#E8F0FF", "#9BB8FF", "#FFFFFF"], square: false },
-    { key: "lightning", colors: ["#FFF176", "#FFD600", "#FFFFFF"], square: true },
+    { key: "lightning", colors: ["#FFF176", "#FFD600", "#FFFFFF"], square: false },
     { key: "galaxy", colors: ["#B388FF", "#7C4DFF", "#E1BEE7"], square: false },
     { key: "ripple", colors: ["#4DD0E1", "#00BCD4", "#B2EBF2"], square: false },
-    { key: "flame", colors: ["#FF6E40", "#FF3D00", "#FFAB40"], square: true },
+    { key: "flame", colors: ["#FF6E40", "#FF3D00", "#FFAB40"], square: false },
     { key: "coral", colors: ["#FF8A80", "#FF5252", "#FFCDD2"], square: false },
-    { key: "supernova", colors: ["#FFFFFF", "#FFD740", "#FFAB00"], square: true },
+    { key: "supernova", colors: ["#FFFFFF", "#FFD740", "#FFAB00"], square: false },
     { key: "vortex", colors: ["#18FFFF", "#00BFA5", "#84FFFF"], square: false },
     { key: "nebula", colors: ["#CE93D8", "#90CAF9", "#F48FB1"], square: false }
   ];
@@ -77,29 +77,25 @@
   }
 
   function buildLightning(cx, cy, radius, c0, c1, glowId, hash) {
+    // full-circle spiky lightning crown
     var pts = [];
-    var segs = 7;
-    var x = cx;
-    var y = 4;
-    pts.push(x.toFixed(1) + "," + y.toFixed(1));
-    for (var i = 1; i <= segs; i++) {
-      x += ((hash >> (i * 3)) % 7) - 3;
-      if (x < 6) x = 6;
-      if (x > 42) x = 42;
-      y = 4 + (i / segs) * (40);
-      pts.push(x.toFixed(1) + "," + y.toFixed(1));
+    var n = 14;
+    for (var i = 0; i <= n; i++) {
+      var ang = (i / n) * Math.PI * 2;
+      var r = radius * (0.55 + (i % 2 === 0 ? 0.35 : 0.05) + (((hash >> (i * 2)) % 10) / 100));
+      pts.push((cx + r * Math.cos(ang)).toFixed(2) + "," + (cy + r * Math.sin(ang)).toFixed(2));
     }
-    var bolt = '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + c0 + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')"/>';
-    var branches = "";
-    for (var b = 0; b < 3; b++) {
-      var idx = 2 + b * 2;
-      var px = parseFloat(pts[idx].split(",")[0]);
-      var py = parseFloat(pts[idx].split(",")[1]);
-      var dx = (b % 2 === 0 ? -1 : 1) * (4 + ((hash >> (b * 4)) % 4));
-      var dy = 6 + ((hash >> (b * 5)) % 4);
-      branches += '<line x1="' + px + '" y1="' + py + '" x2="' + (px + dx).toFixed(1) + '" y2="' + (py + dy).toFixed(1) + '" stroke="' + c1 + '" stroke-width="1.1" opacity="0.9" filter="url(#' + glowId + ')"/>';
+    var ring = '<polygon points="' + pts.join(" ") + '" fill="none" stroke="' + c0 + '" stroke-width="1.6" stroke-linejoin="round" filter="url(#' + glowId + ')"/>';
+    // inner jagged ring
+    var pts2 = [];
+    for (var j = 0; j <= n; j++) {
+      var ang2 = (j / n) * Math.PI * 2 + Math.PI / n;
+      var r2 = radius * (0.3 + (j % 2 === 0 ? 0.15 : 0.02));
+      pts2.push((cx + r2 * Math.cos(ang2)).toFixed(2) + "," + (cy + r2 * Math.sin(ang2)).toFixed(2));
     }
-    return bolt + branches;
+    var inner = '<polygon points="' + pts2.join(" ") + '" fill="none" stroke="' + c1 + '" stroke-width="1.0" opacity="0.7" filter="url(#' + glowId + ')"/>';
+    var core = '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
+    return ring + inner + core;
   }
 
   function buildGalaxy(cx, cy, radius, c0, c1, glowId, gradId) {
@@ -134,35 +130,47 @@
   }
 
   function buildFlame(cx, cy, radius, c0, c1, c2, glowId, gradId) {
-    var path = 'M' + cx + ',' + (cy - radius * 0.9).toFixed(2) +
-      ' C' + (cx + radius * 0.5).toFixed(2) + ',' + (cy - radius * 0.3).toFixed(2) +
-      ' ' + (cx + radius * 0.45).toFixed(2) + ',' + (cy + radius * 0.6).toFixed(2) +
-      ' ' + cx + ',' + (cy + radius * 0.85).toFixed(2) +
-      ' C' + (cx - radius * 0.45).toFixed(2) + ',' + (cy + radius * 0.6).toFixed(2) +
-      ' ' + (cx - radius * 0.5).toFixed(2) + ',' + (cy - radius * 0.3).toFixed(2) +
-      ' ' + cx + ',' + (cy - radius * 0.9).toFixed(2) + ' Z';
-    var flame = '<path d="' + path + '" fill="url(#' + gradId + ')" opacity="0.92" filter="url(#' + glowId + ')"/>';
-    var sparks = "";
-    for (var i = 0; i < 6; i++) {
-      var x = cx + (i % 2 === 0 ? -1 : 1) * (2 + i * 1.1);
-      var y = cy - radius * 0.45 + i * 3.2;
-      sparks += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="0.9" fill="' + c2 + '" opacity="0.85" filter="url(#' + glowId + ')"/>';
+    // full-circle flame ring
+    var pts = [];
+    var n = 12;
+    for (var i = 0; i <= n; i++) {
+      var ang = (i / n) * Math.PI * 2;
+      var r = radius * (0.6 + 0.3 * Math.abs(Math.sin(ang * 3)));
+      pts.push((cx + r * Math.cos(ang)).toFixed(2) + "," + (cy + r * Math.sin(ang)).toFixed(2));
     }
-    return flame + sparks;
+    var ring = '<polygon points="' + pts.join(" ") + '" fill="url(#' + gradId + ')" opacity="0.85" filter="url(#' + glowId + ')"/>';
+    // inner core
+    var core = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.35).toFixed(2) + '" fill="url(#' + gradId + ')" opacity="0.9" filter="url(#' + glowId + ')"/>';
+    // sparks around
+    var sparks = "";
+    for (var s = 0; s < 10; s++) {
+      var a = (s / 10) * Math.PI * 2;
+      var rr = radius * 0.92;
+      sparks += '<circle cx="' + (cx + Math.cos(a) * rr).toFixed(2) + '" cy="' + (cy + Math.sin(a) * rr).toFixed(2) + '" r="1.1" fill="' + c2 + '" opacity="0.9" filter="url(#' + glowId + ')"/>';
+    }
+    return ring + core + sparks;
   }
 
   function buildCoral(cx, cy, radius, c0, c1, glowId) {
+    // full-circle branching ring
     var lines = "";
-    function branch(x, y, angle, len, depth) {
-      if (depth <= 0 || len < 2) return;
-      var x2 = x + Math.cos(angle) * len;
-      var y2 = y - Math.sin(angle) * len;
-      lines += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (depth % 2 === 0 ? c0 : c1) + '" stroke-width="' + (0.6 + depth * 0.3).toFixed(1) + '" stroke-linecap="round" opacity="0.9" filter="url(#' + glowId + ')"/>';
-      branch(x2, y2, angle - 0.55, len * 0.72, depth - 1);
-      branch(x2, y2, angle + 0.55, len * 0.72, depth - 1);
+    var branches = 10;
+    for (var b = 0; b < branches; b++) {
+      var ang = (b / branches) * Math.PI * 2;
+      function branch(x, y, a, len, depth) {
+        if (depth <= 0 || len < 1.5) return;
+        var x2 = x + Math.cos(a) * len;
+        var y2 = y + Math.sin(a) * len;
+        lines += '<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + (depth % 2 === 0 ? c0 : c1) + '" stroke-width="' + (0.5 + depth * 0.25).toFixed(1) + '" stroke-linecap="round" opacity="0.85" filter="url(#' + glowId + ')"/>';
+        branch(x2, y2, a - 0.5, len * 0.65, depth - 1);
+        branch(x2, y2, a + 0.5, len * 0.65, depth - 1);
+      }
+      var sx = cx + Math.cos(ang) * radius * 0.25;
+      var sy = cy + Math.sin(ang) * radius * 0.25;
+      branch(sx, sy, ang, radius * 0.35, 4);
     }
-    branch(cx, cy + radius * 0.85, Math.PI / 2, radius * 0.45, 4);
-    return lines;
+    var core = '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
+    return lines + core;
   }
 
   function buildSupernova(cx, cy, radius, c0, c1, glowId, hash) {
@@ -196,15 +204,15 @@
 
   function buildNebula(cx, cy, radius, c0, c1, c2, glowId, hash) {
     var clouds = "";
-    var count = 7;
+    var count = 9;
     for (var i = 0; i < count; i++) {
       var ang = (i / count) * Math.PI * 2 + ((hash >> (i * 3)) % 6);
-      var r = radius * (0.15 + (i / count) * 0.55);
-      var x = cx + Math.cos(ang) * r * 0.6;
-      var y = cy + Math.sin(ang) * r * 0.6;
-      var rr = radius * (0.18 + (i % 3) * 0.1);
+      var r = radius * (0.1 + (i / count) * 0.6);
+      var x = cx + Math.cos(ang) * r * 0.55;
+      var y = cy + Math.sin(ang) * r * 0.55;
+      var rr = radius * (0.22 + (i % 3) * 0.12);
       var color = i % 3 === 0 ? c0 : (i % 3 === 1 ? c1 : c2);
-      clouds += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + rr.toFixed(2) + '" fill="' + color + '" opacity="0.38" filter="url(#' + glowId + ')"/>';
+      clouds += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + rr.toFixed(2) + '" fill="' + color + '" opacity="0.42" filter="url(#' + glowId + ')"/>';
     }
     var stars = "";
     for (var s = 0; s < 12; s++) {
