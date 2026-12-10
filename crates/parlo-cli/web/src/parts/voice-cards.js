@@ -160,49 +160,53 @@
     var base = palette[1];
     var deep = palette[2];
     var px = size || 44;
-    var h1 = 12 + (hash % 9);
-    var h2 = 18 + ((hash >>> 4) % 11);
-    var h3 = 14 + ((hash >>> 9) % 9);
-    var y1 = Math.round((44 - h1) / 2);
-    var y2 = Math.round((44 - h2) / 2);
-    var y3 = Math.round((44 - h3) / 2);
+    var hx = 26 + (hash % 18);
+    var hy = 20 + ((hash >>> 4) % 16);
+    var count = 3 + (hash % 3);
+    var bokeh = "";
+    for (var i = 0; i < count; i += 1) {
+      var a = ((hash * (i + 3)) % 360) * (Math.PI / 180);
+      var r = 6 + ((hash >>> (i + 2)) % 9);
+      var cx = Math.round(24 + Math.cos(a) * r);
+      var cy = Math.round(24 + Math.sin(a) * r);
+      var rr = 5 + ((hash >>> (i + 5)) % 7);
+      bokeh +=
+        '<circle cx="' +
+        cx +
+        '" cy="' +
+        cy +
+        '" r="' +
+        rr +
+        '" fill="' +
+        (i % 2 === 0 ? light : deep) +
+        '" opacity="' +
+        (0.18 + (i % 3) * 0.06) +
+        '"/>';
+    }
     return (
-      '<span style="display:inline-grid;place-items:center;flex:none;inline-size:' +
+      '<span style="display:inline-block;position:relative;flex:none;inline-size:' +
       px +
       'px;block-size:' +
       px +
-      'px;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in oklab,' +
+      'px;border-radius:50%;background:' +
+      'radial-gradient(circle at ' +
+      hx +
+      '% ' +
+      hy +
+      '%,rgba(255,255,255,.46),transparent 40%),' +
+      'radial-gradient(circle at 50% 50%,color-mix(in oklab,' +
       light +
-      " 30%,var(--surface)),color-mix(in oklab," +
+      " 62%,transparent),color-mix(in oklab," +
       base +
-      " 14%,var(--surface-2)));box-shadow:inset 0 0 0 1px color-mix(in oklab," +
-      base +
-      " 26%,transparent),0 8px 20px -12px color-mix(in oklab," +
+      " 85%,transparent) 55%,color-mix(in oklab," +
+      deep +
+      " 92%,transparent) 100%);box-shadow:inset 0 -4px 10px color-mix(in oklab," +
+      deep +
+      " 30%,transparent),inset 0 2px 4px rgba(255,255,255,.18),0 10px 22px -12px color-mix(in oklab," +
       deep +
       " 60%,transparent)" +
-      '">' +
-      '<svg viewBox="0 0 44 44" width="62%" height="62%" aria-hidden="true">' +
-      '<rect x="8" y="' +
-      y1 +
-      '" width="6" height="' +
-      h1 +
-      '" rx="3" fill="' +
-      light +
-      '" opacity=".85"/>' +
-      '<rect x="19" y="' +
-      y2 +
-      '" width="6" height="' +
-      h2 +
-      '" rx="3" fill="' +
-      base +
-      '"/>' +
-      '<rect x="30" y="' +
-      y3 +
-      '" width="6" height="' +
-      h3 +
-      '" rx="3" fill="' +
-      deep +
-      '" opacity=".9"/>' +
+      '"><svg viewBox="0 0 48 48" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' +
+      bokeh +
       "</svg></span>"
     );
   }
