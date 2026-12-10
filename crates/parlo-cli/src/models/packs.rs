@@ -14,16 +14,16 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "rapido",
         name: "Light",
-        purpose: "Whisper tiny dictation and XTTS-v2, a voice for seventeen languages.",
-        models: &["voice-xtts-multi", "whisper-tiny"],
-        voice: Some("xtts"),
+        purpose: "Whisper tiny dictation, MOSS-TTS-Nano, and translation into English.",
+        models: &["voice-moss-nano", "whisper-tiny", "mt-opus-mul-en"],
+        voice: Some("moss"),
     },
     Pack {
         id: "equilibrado",
         name: "Balanced",
-        purpose: "Parakeet dictation, XTTS-v2, and translation into English.",
-        models: &["voice-xtts-multi", "parakeet", "mt-opus-mul-en"],
-        voice: Some("xtts"),
+        purpose: "Whisper base dictation, Supertonic-3, and translation between 100 languages.",
+        models: &["voice-supertonic-3", "whisper", "mt-m2m100-418m"],
+        voice: Some("supertonic"),
     },
     Pack {
         id: "qualidade",
@@ -35,8 +35,8 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "maximo",
         name: "Complete",
-        purpose: "Rich, plus who spoke in a meeting.",
-        models: &["voice-omnivoice", "parakeet", "mt-m2m100-418m", "speakers"],
+        purpose: "Parakeet dictation, the same voice, NLLB translation, and who spoke.",
+        models: &["voice-omnivoice", "parakeet", "mt-nllb-200", "speakers"],
         voice: Some("omnivoice"),
     },
     Pack {
@@ -88,12 +88,14 @@ pub fn as_json(pack: &Pack, status: &[Model]) -> serde_json::Value {
                 .filter(|bytes| *bytes > 0)
                 .or_else(|| spec.map(|spec| spec.bytes))
                 .unwrap_or(0);
+            let installed = found.map(|model| model.installed).unwrap_or(false);
             serde_json::json!({
                 "id": id,
                 "name": found.map(|model| model.name.clone()).unwrap_or_default(),
                 "kind": found.map(|model| model.kind).unwrap_or_default(),
                 "licence": spec.map(|spec| spec.licence).unwrap_or_default(),
-                "installed": found.map(|model| model.installed).unwrap_or(false),
+                "languages": spec.map(|spec| spec.languages.len()).unwrap_or(0),
+                "installed": installed,
                 "bytes": bytes,
                 "known": found.is_some(),
             })
@@ -104,6 +106,11 @@ pub fn as_json(pack: &Pack, status: &[Model]) -> serde_json::Value {
         .iter()
         .map(|entry| entry["bytes"].as_u64().unwrap_or(0))
         .sum();
+    let missing_bytes: u64 = entries
+        .iter()
+        .filter(|entry| !entry["installed"].as_bool().unwrap_or(false))
+        .map(|entry| entry["bytes"].as_u64().unwrap_or(0))
+        .sum();
     serde_json::json!({
         "id": pack.id,
         "name": pack.name,
@@ -112,6 +119,7 @@ pub fn as_json(pack: &Pack, status: &[Model]) -> serde_json::Value {
         "voice": voice_json(pack.voice),
         "missing": missing,
         "bytes": bytes,
+        "missing_bytes": missing_bytes,
         "complete": missing.is_empty(),
     })
 }

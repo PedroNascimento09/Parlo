@@ -158,10 +158,10 @@ pairs no person has, with whisper only for adult voices at low or moderate
 pitch. Language is not a tag: the engine reads the text it is given, so one row
 speaks every language the model knows.
 
-The Levels page recommends this voice for every level except the fastest one,
-which the app labels Light (id `rapido`). Balanced, Rich, Complete, Reading out
-loud, Dictation and Dubbing all name OmniVoice. Light keeps the small reader it
-always had, because a 3.1 GB model is not light.
+The Levels page recommends this voice for Rich, Complete, Reading out
+loud, Dictation and Dubbing. Light uses MOSS-TTS-Nano, with 20 languages,
+and Balanced uses Supertonic-3, with 31 languages. The 3.1 GB model stays
+out of the two lightest modes.
 
 These are the only voices Parlo offers. The voices of the older engines are not
 listed in the gallery, in a picker, in a preset list, in `/voices/catalogue` or

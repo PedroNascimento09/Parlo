@@ -120,5 +120,5 @@
     var panel = document.getElementById("welcome-mode-panel");
     if (panel) panel.outerHTML = welcomeModePanel(pack, state.welcomeById || {});
     var next = document.querySelector(".welcome-foot .btn-primary");
-    if (next) next.textContent = (pack.missing || []).length ? "Install " + (pack.name || "this mode") + " · " + fmtBytes(pack.bytes || 0) : "Next";
+    if (next) next.textContent = (pack.missing || []).length ? "Install " + (pack.name || "this mode") + " · " + fmtBytes(pack.missing_bytes ?? pack.bytes ?? 0) : "Next";
   });

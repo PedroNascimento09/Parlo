@@ -40,7 +40,11 @@
         var id = typeof entry === "string" ? entry : entry.id;
         var unit = byId[id];
         if (!unit) return null;
-        return Object.assign({}, unit, { bytes: unit.bytes || entry.bytes });
+        return Object.assign({}, unit, {
+          bytes: unit.bytes || entry.bytes,
+          languages: unit.languages || entry.languages,
+          installed: unit.installed || entry.installed
+        });
       })
       .filter(Boolean);
   }
@@ -62,6 +66,7 @@
           esc(MODEL_PURPOSE[kind] || "Model") +
           " · " +
           (unit.bytes ? fmtBytes(unit.bytes) : "size known when it lands") +
+          (unit.languages > 1 ? " · " + unit.languages + " languages" : "") +
           '</span></div><button class="btn btn-sm" data-act="welcome-model" data-kind="' +
           kind +
           '">Change</button></div>'
@@ -177,7 +182,7 @@
           welcomeModeBar(packs, shown.id) +
           welcomeModePanel(shown, byId) +
           "</div></div>" +
-          welcomeFoot(stage, missing ? "Install " + esc(shown.name) + " · " + fmtBytes(shown.bytes || 0) : "Next");
+          welcomeFoot(stage, missing ? "Install " + esc(shown.name) + " · " + fmtBytes(shown.missing_bytes ?? shown.bytes ?? 0) : "Next");
     } else {
       var ready = Boolean(shown.complete);
       var left = (shown.missing || []).length;
