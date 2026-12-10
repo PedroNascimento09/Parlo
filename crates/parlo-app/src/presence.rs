@@ -5,7 +5,7 @@ use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Manager, Wry};
 
-const ICON: &[u8] = include_bytes!("../../../assets/icons/parlo-48.png");
+const ICON: &[u8] = include_bytes!("../../../assets/parlo.ico");
 
 pub struct AutostartItem(Mutex<Option<CheckMenuItem<Wry>>>);
 
