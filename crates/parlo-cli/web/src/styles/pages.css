@@ -333,3 +333,7 @@
 .voice-create-stat{display:flex;flex-direction:column;gap:2px;padding:var(--s-2) var(--s-3);border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);}
 .voice-create-stat small{font-size:var(--t-caption);color:var(--ink-3);}
 .voice-create-stat strong{font-size:var(--t-body-2);font-weight:600;}
+
+.mineral-fragment svg{animation:mineral-spin 14s linear infinite;transform-origin:center;}
+.voice-card:hover .mineral-fragment svg{animation-duration:6s;}
+@keyframes mineral-spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}

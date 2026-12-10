@@ -153,60 +153,119 @@
       "</div>"
     );
   }
-  function voiceAvatar(id, size, name) {
-    var hash = orbSeed(id);
+  function mineralPoints(hash, sides) {
+    var points = [];
+    for (var i = 0; i < sides; i += 1) {
+      var angle = (i / sides) * Math.PI * 2;
+      var radius = 16 + ((hash >>> (i * 3 + 1)) % 9);
+      var x = 24 + Math.cos(angle) * radius;
+      var y = 24 + Math.sin(angle) * radius;
+      points.push(x.toFixed(1) + "," + y.toFixed(1));
+    }
+    return points.join(" ");
+  }
+
+  function mineralFamily(voice, hash) {
+    var pitch = String((voice && voice.pitch) || "").toLowerCase();
+    if (pitch.indexOf("high") !== -1) return "quartz";
+    if (pitch.indexOf("low") !== -1) return "mercury";
+    var families = ["quartz", "mercury", "amber", "obsidian", "opal"];
+    return families[hash % families.length];
+  }
+
+  function mineralFragment(voice, size) {
+    var id = (voice && voice.id) || "";
+    var name = (voice && voice.name) || "";
+    var hash = orbSeed(id || name);
     var palette = ORB_PALETTES[hash % ORB_PALETTES.length];
     var light = palette[0];
     var base = palette[1];
     var deep = palette[2];
     var px = size || 44;
-    var hx = 26 + (hash % 18);
-    var hy = 20 + ((hash >>> 4) % 16);
-    var count = 3 + (hash % 3);
-    var bokeh = "";
-    for (var i = 0; i < count; i += 1) {
-      var a = ((hash * (i + 3)) % 360) * (Math.PI / 180);
-      var r = 6 + ((hash >>> (i + 2)) % 9);
-      var cx = Math.round(24 + Math.cos(a) * r);
-      var cy = Math.round(24 + Math.sin(a) * r);
-      var rr = 5 + ((hash >>> (i + 5)) % 7);
-      bokeh +=
-        '<circle cx="' +
-        cx +
-        '" cy="' +
-        cy +
-        '" r="' +
-        rr +
-        '" fill="' +
-        (i % 2 === 0 ? light : deep) +
-        '" opacity="' +
-        (0.18 + (i % 3) * 0.06) +
-        '"/>';
-    }
-    return (
-      '<span style="display:inline-block;position:relative;flex:none;inline-size:' +
+    var family = mineralFamily(voice, hash);
+    var sides = 5 + (hash % 5);
+    var points = mineralPoints(hash, sides);
+    var shell =
+      'display:inline-block;flex:none;inline-size:' +
       px +
       'px;block-size:' +
       px +
-      'px;border-radius:50%;background:' +
-      'radial-gradient(circle at ' +
-      hx +
-      '% ' +
-      hy +
-      '%,rgba(255,255,255,.46),transparent 40%),' +
-      'radial-gradient(circle at 50% 50%,color-mix(in oklab,' +
+      'px;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in oklab,' +
       light +
-      " 62%,transparent),color-mix(in oklab," +
+      " 28%,var(--surface)),var(--surface-2));box-shadow:inset 0 0 0 1px color-mix(in oklab," +
       base +
-      " 85%,transparent) 55%,color-mix(in oklab," +
+      " 24%,transparent),0 8px 18px -12px color-mix(in oklab," +
       deep +
-      " 92%,transparent) 100%);box-shadow:inset 0 -4px 10px color-mix(in oklab," +
-      deep +
-      " 30%,transparent),inset 0 2px 4px rgba(255,255,255,.18),0 10px 22px -12px color-mix(in oklab," +
-      deep +
-      " 60%,transparent)" +
-      '"><svg viewBox="0 0 48 48" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">' +
-      bokeh +
+      " 50%,transparent)";
+    var inner = "";
+    if (family === "quartz") {
+      inner =
+        '<polygon points="' +
+        points +
+        '" fill="color-mix(in oklab,' +
+        light +
+        ' 34%,transparent)" stroke="' +
+        base +
+        '" stroke-width="1.2"/>';
+    } else if (family === "mercury") {
+      inner =
+        '<circle cx="24" cy="24" r="16" fill="url(#mg-' +
+        hash +
+        ')"/>' +
+        '<defs><radialGradient id="mg-' +
+        hash +
+        '"><stop offset="0%" stop-color="' +
+        light +
+        '"/><stop offset="100%" stop-color="' +
+        deep +
+        '"/></radialGradient></defs>';
+    } else if (family === "amber") {
+      inner =
+        '<polygon points="' +
+        points +
+        '" fill="color-mix(in oklab,' +
+        base +
+        " 26%,transparent)" + ' stroke="' +
+        light +
+        '" stroke-width="1"/>' +
+        '<circle cx="20" cy="20" r="2.2" fill="' +
+        light +
+        '" opacity=".7"/>' +
+        '<circle cx="29" cy="26" r="1.6" fill="' +
+        light +
+        '" opacity=".6"/>';
+    } else if (family === "obsidian") {
+      inner =
+        '<polygon points="' +
+        points +
+        '" fill="color-mix(in oklab,' +
+        deep +
+        " 70%,var(--surface))" + ' stroke="' +
+        base +
+        '" stroke-width="1"/>' +
+        '<path d="M12 14 L30 32" stroke="' +
+        light +
+        '" stroke-width="1" opacity=".6"/>';
+    } else {
+      inner =
+        '<circle cx="24" cy="24" r="17" fill="url(#op-' +
+        hash +
+        ')"/>' +
+        '<defs><radialGradient id="op-' +
+        hash +
+        '"><stop offset="0%" stop-color="' +
+        light +
+        '"/><stop offset="50%" stop-color="' +
+        base +
+        '"/><stop offset="100%" stop-color="' +
+        deep +
+        '"/></radialGradient></defs>';
+    }
+    return (
+      '<span class="mineral-fragment" style="' +
+      shell +
+      '"><svg viewBox="0 0 48 48" width="72%" height="72%" aria-hidden="true" style="animation:mineral-spin 14s linear infinite">' +
+      inner +
       "</svg></span>"
     );
   }
@@ -224,7 +283,7 @@
       esc(voice.name) +
       '">' +
       '<div class="voice-card-top" style="align-items:flex-start">' +
-      voiceAvatar(voice.id, 58, voice.name) +
+      mineralFragment(voice, 58) +
       '<div class="voice-copy" style="gap:2px"><p class="voice-name" style="font-size:15.5px">' +
       esc(voice.name) +
       '</p>' +
