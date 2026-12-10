@@ -35,7 +35,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
-- While the window is hidden and nothing moved for thirty seconds, the server loads the speech voice in the background, so coming back finds it ready; the voice still leaves at the three minute mark when nobody returns.
+- While the window is hidden and nothing moved for thirty seconds, the server loads the speech voice in the background, so coming back finds it ready; the voice still leaves at the three minute mark when nobody returns. Hover or keyboard focus wakes the warm before the first click, and the voice and the models load at the same time instead of one after the other.
 
 - Library stops being one list with two tabs. It opens on a shelf of six
   cards — Lines, Clips, Books, Dubs, Meetings and Projects — each with its

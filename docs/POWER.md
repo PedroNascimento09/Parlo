@@ -52,12 +52,13 @@ minute mark like any other model.
   than speed.
 - Pause after five minutes without input.
 - Speech pre-loads after thirty seconds of a hidden window.
-- The janitor looks at the clock every five seconds.
+- The janitor looks at the clock every two seconds.
 - The window checks its own state every ten seconds.
+- Hover or keyboard focus over the window counts as coming back, so the warm starts before the first click.
 
 ## What it costs
 
-The state is three atomics. The janitor wakes every five seconds and does
+The state is three atomics. The janitor wakes every two seconds and does
 nothing unless the state is quiet, a unit is past its limit and no job runs.
 
 ## Start-up
@@ -65,6 +66,8 @@ nothing unless the state is quiet, a unit is past its limit and no job runs.
 The window answers before the models load. The speech voice is warmed first
 only when the window starts visible: `start_hidden` skips it, because a machine
 that opens Parlo in the background should not pay for a model nobody asked for.
+At start and on return, the voice and the models warm at the same time, on
+separate threads, instead of one after the other.
 
 ## Not here yet
 
