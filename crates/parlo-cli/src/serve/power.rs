@@ -171,14 +171,6 @@ fn should_prewarm(stage: Stage, idle: u64, working: bool, engines_empty: bool) -
 /// that was just used.
 pub fn sweep(session: &Session) -> (Vec<String>, Vec<String>) {
     let stage = settle();
-    if should_prewarm(
-        stage,
-        idle_seconds(),
-        session.is_working(),
-        crate::synth::resident_report().is_empty(),
-    ) {
-        session.warm_speech();
-    }
     if !stage.quiet() || session.is_working() {
         return (Vec::new(), Vec::new());
     }
@@ -231,10 +223,16 @@ pub fn spawn(session: Arc<Session>) {
         if RETURN.swap(false, Ordering::Relaxed) && !session.is_working() {
             let speech = Arc::clone(&session);
             let models = Arc::clone(&session);
-            std::thread::spawn(move || {
-                speech.warm_speech();
-                models.warm();
-            });
+            std::thread::spawn(move || speech.warm_speech());
+            std::thread::spawn(move || models.warm());
+        } else if should_prewarm(
+            settle(),
+            idle_seconds(),
+            session.is_working(),
+            crate::synth::resident_report().is_empty(),
+        ) {
+            let speech = Arc::clone(&session);
+            std::thread::spawn(move || speech.warm_speech());
         }
         sweep(&session);
     });
