@@ -1,4 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Parlo">
  <rect width="1024" height="1024" rx="224" fill="#ffffff"/>
- <text x="512" y="512" fill="#141414" font-family="Palatino Linotype, Palatino, Georgia, serif" font-size="1024" font-weight="700" text-anchor="middle" dominant-baseline="central">p</text>
+ <g fill="#141414">
+  <rect x="280" y="220" width="120" height="580" rx="60"/>
+  <path d="M680.0 352.0 A160.0 160.0 0 0 1 680.0 672.0 Z"/>
+ </g>
 </svg>
