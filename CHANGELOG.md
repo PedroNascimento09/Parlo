@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- Voice Design no longer reads a line with a different installed voice when
+  no design engine is installed: the error says so, and the cloning steps
+  warn that cloning on this computer takes about ten times the length of
+  the sentence.
+
+- Voice design gains pitch and whisper words, so a brief can ask for a very
+  low pitch or a soft whisper; design engines now read weights only from
+  the models folder, never from a remote download at load time.
+
 - A narrow window keeps every section: the bottom bar gains a More button
   that opens all sections and the mode picker, and the Settings menu flattens
   into wrapping tabs instead of clipping its groups, so nothing disappears
