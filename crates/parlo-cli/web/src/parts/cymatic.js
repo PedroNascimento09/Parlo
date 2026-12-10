@@ -98,7 +98,107 @@
     ["#fda0db", "#f64741", "#bbfcf9"],
     ["#fea5a6", "#f7f445", "#bfcbfc"],
     ["#fedca9", "#55f849", "#ebc4fd"],
-    ["#edffae", "#61f94d", "#fdc9e0"]
+    ["#edffae", "#61f94d", "#fdc9e0"],
+    ["#63eb47", "#22c3a8", "#fecdf6"],
+    ["#4bec93", "#2246c9", "#fed3d2"],
+    ["#4fe3ee", "#2250ce", "#fefad7"],
+    ["#5284ef", "#9b21d4", "#e4ffdc"],
+    ["#8456f0", "#d92064", "#e1fff4"],
+    ["#e55af2", "#df2070", "#a1f7b6"],
+    ["#f35ea3", "#e18823", "#a5eef8"],
+    ["#f47862", "#88e326", "#a9aaf9"],
+    ["#f5d466", "#94e52a", "#eeaefa"],
+    ["#c0f66a", "#2de674", "#fbb2c6"],
+    ["#6ef76e", "#30abe8", "#fbb6e4"],
+    ["#72f8c5", "#34b6ea", "#fcc8bb"],
+    ["#76dbf9", "#6137eb", "#f8fcbf"],
+    ["#7a8dfa", "#ed3bcc", "#c8fdc4"],
+    ["#b97efb", "#ee3fd7", "#c9fdf3"],
+    ["#fc83f2", "#f05142", "#cdfee1"],
+    ["#fd87aa", "#ebf146", "#d2f2fe"],
+    ["#fdaf8b", "#f2f04a", "#ddd7fe"],
+    ["#fef790", "#59f44e", "#ffdcfe"],
+    ["#c4fe94", "#51f5e2", "#ffe1e4"],
+    ["#a3f5b1", "#0bdab8", "#f7a1cc"],
+    ["#a7f6e5", "#0b39e0", "#f8c3a5"],
+    ["#abd9f7", "#ab0ae6", "#e6f9a9"],
+    ["#b1b0f8", "#a409ec", "#aefab5"],
+    ["#dfb4f8", "#f2075e", "#b2fbf8"],
+    ["#f042c4", "#d98e26", "#b6fbde"],
+    ["#f1465d", "#db8829", "#bbdffc"],
+    ["#f29b4a", "#88dd2c", "#d3bffc"],
+    ["#e3f44e", "#30df7b", "#fdc4f2"],
+    ["#80f551", "#33e175", "#fdcbc9"],
+    ["#55f68b", "#36a9e2", "#fecddd"],
+    ["#59f7ef", "#6a3ae4", "#feead2"],
+    ["#5da1f8", "#643de6", "#effed7"],
+    ["#7d62f9", "#e740c9", "#dcffe5"],
+    ["#dd66fa", "#e95a44", "#e1fbff"],
+    ["#fb6abf", "#eb5547", "#a1f7e2"],
+    ["#fc736e", "#e7ec4b", "#a5c5f8"],
+    ["#fdcc72", "#51ee4f", "#d0a9f9"],
+    ["#dafe77", "#5def52", "#faaedf"],
+    ["#8afe7b", "#56f0de", "#fbc2b2"],
+    ["#8cf2bf", "#1132d4", "#fbb6c2"],
+    ["#90e8f3", "#103cda", "#fce8bb"],
+    ["#94aef4", "#a910e0", "#dafcbf"],
+    ["#b998f5", "#e60f53", "#c4fddd"],
+    ["#f39cf6", "#ec0e5f", "#c9edfd"],
+    ["#f7a1c5", "#f2930d", "#cdfefa"],
+    ["#f8b6a5", "#7af410", "#d2dcfe"],
+    ["#f9eaa9", "#88f514", "#f1d7fe"],
+    ["#d9faae", "#18f778", "#ffdced"],
+    ["#b2fbb6", "#1ba3f8", "#ffece1"],
+    ["#3df5b8", "#3ca7dd", "#f7a1a1"],
+    ["#41c3f6", "#6c3fde", "#f8eda5"],
+    ["#4557f7", "#e042bb", "#bef9a9"],
+    ["#a449f8", "#e246c5", "#aefadb"],
+    ["#f94de2", "#e45e49", "#b2d9fb"],
+    ["#fb517b", "#d9e64c", "#b6f5fb"],
+    ["#fc9255", "#e2e750", "#bbbefc"],
+    ["#fcfa59", "#56e953", "#f1bffc"],
+    ["#9dfd5d", "#57eae0", "#fdc4d6"],
+    ["#62fe84", "#5becdb", "#fde6c9"],
+    ["#75f0db", "#1736cf", "#fed5cd"],
+    ["#79bbf1", "#ab16d4", "#fdfed2"],
+    ["#857df2", "#a616da", "#dbfed7"],
+    ["#cf81f3", "#e01555", "#dcfff6"],
+    ["#f485d3", "#e69914", "#e1ecff"],
+    ["#f58992", "#ec9213", "#a1e2f7"],
+    ["#f6c58d", "#7bee17", "#afa5f8"],
+    ["#e8f791", "#1aef81", "#f8a9f9"],
+    ["#adf896", "#1ef179", "#faaeb9"],
+    ["#9af9be", "#21a2f2", "#fbe6b2"],
+    ["#9efafa", "#6a25f4", "#fbcdb6"],
+    ["#a2c4fb", "#6329f5", "#effcbb"],
+    ["#bba7fb", "#f62cc7", "#bffcc3"],
+    ["#f0abfc", "#f85530", "#c4fdf9"],
+    ["#fdb0d9", "#f94e34", "#c9d3fd"],
+    ["#fa4838", "#d4e052", "#cdeafe"],
+    ["#fbc23c", "#55e25a", "#dfd2fe"],
+    ["#c1fc40", "#5be458", "#fed7f8"],
+    ["#51fd44", "#5ce6dc", "#ffdcdc"],
+    ["#48feac", "#5f6fe7", "#fffbe1"],
+    ["#5ed5ed", "#1d39c9", "#f7cca1"],
+    ["#6281ef", "#a81cce", "#daf8a5"],
+    ["#9d66f0", "#d41c4d", "#a9f9bc"],
+    ["#f16aef", "#da1b57", "#aef2fa"],
+    ["#f26e9e", "#e0971a", "#b2b4fb"],
+    ["#f49271", "#6fe619", "#b6d3fb"],
+    ["#f5e475", "#7be71d", "#d8bbfc"],
+    ["#baf679", "#20e981", "#fcbfe9"],
+    ["#7ef78a", "#2494eb", "#fdcec4"],
+    ["#82f8d6", "#27a1ec", "#fbfdc9"],
+    ["#86d2f9", "#6c2bee", "#feeecd"],
+    ["#8a90f9", "#ef2eb9", "#e7fed2"],
+    ["#cc8efa", "#f132c4", "#d7fee7"],
+    ["#fb93e8", "#f25836", "#dcf5ff"],
+    ["#fc97ab", "#dbf339", "#e5e1ff"],
+    ["#fcc49c", "#e6f53d", "#a1b6f7"],
+    ["#fafda0", "#41f647", "#d8a5f8"],
+    ["#c4fea5", "#45f7f4", "#f9a9d2"],
+    ["#a9fec0", "#49f8ed", "#fac8ae"],
+    ["#aefff5", "#4d61f9", "#ebfbb2"]
   ];
 
   function cymaticParams(voice) {
@@ -179,22 +279,27 @@
       '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1">' +
       '<stop offset="0%" stop-color="' + c0 + '"/><stop offset="50%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/>' +
       '</linearGradient>' +
+      '<radialGradient id="' + gradId + 'bg" cx="50%" cy="50%" r="55%">' +
+      '<stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.18"/><stop offset="100%" stop-color="' + c2 + '" stop-opacity="0"/>' +
+      '</radialGradient>' +
       '<radialGradient id="' + gradId + 'core" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0%" stop-color="' + c0 + '" stop-opacity="0.9"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0"/>' +
+      '<stop offset="0%" stop-color="' + c0 + '" stop-opacity="0.95"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0"/>' +
       '</radialGradient>' +
       '<filter id="' + glowId + '" x="-60%" y="-60%" width="220%" height="220%">' +
-      '<feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+      '<feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
       '</filter>' +
       '</defs>';
 
-    var outerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.outer).toFixed(2) + '" fill="none" stroke="' + c0 + '" stroke-width="0.8" opacity="0.25"/>';
-    var midRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.inner).toFixed(2) + '" fill="none" stroke="' + c1 + '" stroke-width="0.6" opacity="0.2"/>';
+    var bgDisc = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 1.05).toFixed(2) + '" fill="url(#' + gradId + 'bg)"/>';
+    var outerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.outer).toFixed(2) + '" fill="none" stroke="' + c0 + '" stroke-width="1.0" opacity="0.35"/>';
+    var midRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.inner).toFixed(2) + '" fill="none" stroke="' + c1 + '" stroke-width="0.7" opacity="0.28"/>';
+    var innerGlow = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.32).toFixed(2) + '" fill="url(#' + gradId + 'core)" opacity="1"/>';
     var innerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.18).toFixed(2) + '" fill="url(#' + gradId + 'core)" opacity="0.9"/>';
 
     var mainPath = cymaticPath(params, radius, cx, cy, 1, 0);
     var innerPath = cymaticPath(params, radius, cx, cy, params.inner, 1);
 
-    var main = '<path d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')"/>';
+    var main = '<path d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')"/>';
     var inner = '<path d="' + innerPath + '" fill="none" stroke="' + c1 + '" stroke-width="0.9" opacity="0.5"/>';
 
     var spokes = "";
@@ -206,11 +311,12 @@
     }
 
     var nodeDots = "";
-    var nodeCount = params.high ? 18 : 12;
+    var nodeCount = params.high ? 22 : 16;
     for (var i = 0; i < nodeCount; i += 1) {
       var theta = (i / nodeCount) * Math.PI * 2 + params.phase * 0.25;
-      var rr = cymaticR(params, theta) * radius * 1.03;
-      nodeDots += '<circle cx="' + (cx + rr * Math.cos(theta)).toFixed(2) + '" cy="' + (cy + rr * Math.sin(theta)).toFixed(2) + '" r="' + (1.4 + (i % 4) * 0.35).toFixed(2) + '" fill="' + c0 + '" opacity="0.95" filter="url(#' + glowId + ')"/>';
+      var rr = cymaticR(params, theta) * radius * 1.04;
+      var nr = 1.6 + (i % 4) * 0.4;
+      nodeDots += '<circle cx="' + (cx + rr * Math.cos(theta)).toFixed(2) + '" cy="' + (cy + rr * Math.sin(theta)).toFixed(2) + '" r="' + nr.toFixed(2) + '" fill="' + c0 + '" opacity="0.98" filter="url(#' + glowId + ')"/>';
     }
 
     var altPath = cymaticPath(params, radius, cx, cy, 1, 1);
@@ -225,7 +331,7 @@
       focal = '<circle cx="' + cx + '" cy="' + cy + '" r="1.8" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
     }
 
-    var content = outerRing + spokes + midRing + inner + innerRing + main + nodeDots + alt + focal;
+    var content = bgDisc + outerRing + spokes + midRing + inner + innerGlow + innerRing + main + nodeDots + alt + focal;
 
     var svg = defs + content;
 
