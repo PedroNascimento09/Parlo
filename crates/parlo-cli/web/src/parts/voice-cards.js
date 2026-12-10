@@ -154,32 +154,56 @@
     );
   }
   function voiceAvatar(id, size, name) {
-    var letters = String(name || "?")
-      .trim()
-      .split(/\s+/)
-      .map(function (word) {
-        return word.charAt(0);
-      })
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-    if (!letters) letters = "?";
-    var base = ORB_PALETTES[orbSeed(id) % ORB_PALETTES.length][1];
+    var hash = orbSeed(id);
+    var palette = ORB_PALETTES[hash % ORB_PALETTES.length];
+    var light = palette[0];
+    var base = palette[1];
+    var deep = palette[2];
     var px = size || 44;
+    var h1 = 12 + (hash % 9);
+    var h2 = 18 + ((hash >>> 4) % 11);
+    var h3 = 14 + ((hash >>> 9) % 9);
+    var y1 = Math.round((44 - h1) / 2);
+    var y2 = Math.round((44 - h2) / 2);
+    var y3 = Math.round((44 - h3) / 2);
     return (
       '<span style="display:inline-grid;place-items:center;flex:none;inline-size:' +
       px +
       'px;block-size:' +
       px +
-      'px;border-radius:50%;background:linear-gradient(145deg,color-mix(in oklab,' +
+      'px;border-radius:50%;background:radial-gradient(circle at 32% 26%,color-mix(in oklab,' +
+      light +
+      " 30%,var(--surface)),color-mix(in oklab," +
       base +
-      " 22%,var(--surface)),var(--surface-2));color:" +
+      " 14%,var(--surface-2)));box-shadow:inset 0 0 0 1px color-mix(in oklab," +
       base +
-      ';font-family:var(--font-display);font-size:' +
-      Math.round(px * 0.34) +
-      'px;font-weight:600;letter-spacing:-0.02em;border:1px solid var(--line)">' +
-      esc(letters) +
-      "</span>"
+      " 26%,transparent),0 8px 20px -12px color-mix(in oklab," +
+      deep +
+      " 60%,transparent)" +
+      '">' +
+      '<svg viewBox="0 0 44 44" width="62%" height="62%" aria-hidden="true">' +
+      '<rect x="8" y="' +
+      y1 +
+      '" width="6" height="' +
+      h1 +
+      '" rx="3" fill="' +
+      light +
+      '" opacity=".85"/>' +
+      '<rect x="19" y="' +
+      y2 +
+      '" width="6" height="' +
+      h2 +
+      '" rx="3" fill="' +
+      base +
+      '"/>' +
+      '<rect x="30" y="' +
+      y3 +
+      '" width="6" height="' +
+      h3 +
+      '" rx="3" fill="' +
+      deep +
+      '" opacity=".9"/>' +
+      "</svg></span>"
     );
   }
 
