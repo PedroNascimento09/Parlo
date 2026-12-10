@@ -23,8 +23,9 @@ those callers want a warm model.
 ## What leaves memory
 
 - **A model unit** of the pipeline (recognition, translation, voice) leaves
-  when its idle time passes the state's limit. The sweep holds the pipeline
-  lock, so a unit a job just used reads as idle for zero seconds.
+  when its idle time passes the state's limit. A unit that does not report its
+  own age borrows the silence since the window last spoke. A pipeline busy with
+  a load or a sentence is skipped, because a sweep would stop it halfway.
 - **A speech engine** leaves on the same clock. In `paused`, only the most
   recently used engine stays.
 - **Nothing** leaves while a job runs. The idle clock already protects a unit
@@ -32,6 +33,11 @@ those callers want a warm model.
 
 `POST /power/free` frees everything at once, whatever the state. Settings,
 Data, Power has the button that calls it.
+
+When the window comes back in front, it waits three seconds and then calls
+`POST /warm` once, so a window that was away loads the models while the user
+reads the screen, not while the first sentence waits. The warm costs one check
+if the models are still there.
 
 ## The numbers
 
