@@ -4,6 +4,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- A narrow window keeps every section: the bottom bar gains a More button
+  that opens all sections and the mode picker, and the Settings menu flattens
+  into wrapping tabs instead of clipping its groups, so nothing disappears
+  at any window size.
+
 - The window's starting screen now shows the Parlo wordmark building letter by
   letter with an elapsed timer, a progress bar and status lines, and waits until
   the speech voice is ready before the app opens, so the app is never entered half
