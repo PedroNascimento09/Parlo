@@ -294,6 +294,7 @@ Parakeet is the default because it measured both faster and more accurate on the
 | `PARLO_CASCADE_STT=torch-whisper` with `PARLO_CASCADE_MODEL=large-v3-turbo` or `large-v3` | Whisper through transformers, 99 languages, CPU or CUDA | 1.6 GB or 3.1 GB, into `engines/cascade/models/torch-whisper/<name>/` |
 | `PARLO_CASCADE_STT=whisperx` | faster-whisper base plus wav2vec2 alignment, English | 145 MB in the Hugging Face cache and 1.26 GB into `engines/cascade/models/whisperx-align/en/` |
 | `PARLO_CASCADE_STT=whispercpp` | whisper.cpp base, Windows x64 binary on CPU | About 157 MB, into `engines/cascade/models/whispercpp/` |
+| `PARLO_CASCADE_STT=sherpa-whisper` | Whisper tiny int8 via sherpa-onnx, 99 languages on CPU | About 104 MB, into `engines/cascade/models/stream/whisper-tiny/` |
 | `PARLO_CASCADE_STT=remote` | An OpenAI compatible server the person runs, reached over HTTP | Nothing; the address, model and key live in the settings |
 | `PARLO_CASCADE_STT=whisper` with `PARLO_CASCADE_MODEL=tiny`, `base`, `small`, `medium`, or `large-v3` | faster-whisper on CPU with int8 | The size the name implies, in the Hugging Face cache |
 

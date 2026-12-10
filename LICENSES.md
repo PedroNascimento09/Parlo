@@ -701,6 +701,7 @@ as if its terms were known.
 | sherpa-stream-paraformer | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Streaming paraformer, Apache-2.0, exported by k2-fsa/sherpa-onnx | External | Not verified | Keep this notice and state what changed | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-paraformer-bilingual-zh-en |
 | sherpa-stream-zh | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Streaming Chinese zipformer, Apache-2.0, exported by k2-fsa/sherpa-onnx | External | Not verified | Keep this notice and state what changed | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23 |
 | sherpa-stream-zh-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Streaming bilingual zipformer, Apache-2.0, exported by k2-fsa/sherpa-onnx | External | Not verified | Keep this notice and state what changed | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20 |
+| sherpa-whisper-tiny | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper tiny, MIT, exported to int8 by k2-fsa/sherpa-onnx | External | Not verified | See the licence text | https://huggingface.co/csukuangfj/sherpa-onnx-whisper-tiny |
 
 ## 5. Voices and datasets
 

@@ -20,6 +20,16 @@ def install_stream(units) -> None:
         print(f"installed {unit} in {MODELS / 'stream' / folder}")
 
 
+def install_sherpa_whisper() -> None:
+    for remote, local, digest, size in SHERPA_WHISPER_FILES:
+        download(
+            f"https://huggingface.co/{SHERPA_WHISPER_REPO}/resolve/main/{remote}",
+            MODELS / "stream" / "whisper-tiny" / local,
+            digest,
+            size,
+        )
+
+
 def install_voices(names=None) -> None:
     for name in DEFAULT_VOICES if names is None else names:
         url, path = VOICES[name]
@@ -419,6 +429,7 @@ UNITS = (
     "whisper-torch-large-v3",
     "whisperx",
     "whispercpp",
+    "sherpa-whisper-tiny",
     "voice-pt",
     "voice-br",
     "voice-en",

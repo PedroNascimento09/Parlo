@@ -16,7 +16,7 @@ that puts the files where the sidecar looks.
 | Faster-Whisper, crash-isolated subprocess | CTranslate2 in a child | Windows, Linux, macOS | Same weights and rows; the child is how the sidecar already runs |
 | WhisperX | faster-whisper plus wav2vec2 alignment | Windows, Linux, macOS | Added, English alignment only |
 | PyTorch Whisper large-v3 and turbo | transformers | Windows, Linux, macOS | Both added, CPU or CUDA |
-| Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming (`sherpa-stream-en`, `sherpa-stream-paraformer`, `sherpa-stream-zh`, `sherpa-stream-zh-en`) and offline (Parakeet v2, Moonshine, SenseVoice) |
+| Sherpa-ONNX dictation | sherpa-onnx | Windows, Linux, macOS | Streaming (`sherpa-stream-en`, `sherpa-stream-paraformer`, `sherpa-stream-zh`, `sherpa-stream-zh-en`) and offline (Parakeet v2, Moonshine, SenseVoice, `sherpa-whisper-tiny`) |
 | Moonshine base and tiny | ONNX | Windows, Linux, macOS | Both added |
 | FunASR SenseVoice | FunASR | Windows, Linux, macOS | Added, five languages only |
 | OpenAI-compatible | remote HTTP | any | Added, opt in |
@@ -74,6 +74,10 @@ hidden behind a switch they do not need.
    on PATH. Done.
 9. MLX Whisper and Parakeet MLX: Apple Silicon only. Their catalogue entries
    say so; this build does not offer them for install on Windows or Linux.
+10. Whisper Tiny through sherpa-onnx: the int8 encoder and decoder that
+    sherpa-onnx runs itself, so the smallest Whisper reads in a sidecar that
+    already has numpy and sherpa-onnx. It is offline, so it stays on the
+    reprocess path; the language is the one in the pair. Done.
 
 Crash isolation for faster-whisper is a control over an existing row, so it
 gets its own round after the models, not a duplicate row.

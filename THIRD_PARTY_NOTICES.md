@@ -805,6 +805,7 @@ from the original source and each one keeps its own licence.
 | sherpa-stream-paraformer | asr | Apache-2.0 | documented | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-paraformer-bilingual-zh-en |
 | sherpa-stream-zh | asr | Apache-2.0 | documented | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23 |
 | sherpa-stream-zh-en | asr | Apache-2.0 | documented | https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20 |
+| sherpa-whisper-tiny | asr | MIT | documented | https://huggingface.co/csukuangfj/sherpa-onnx-whisper-tiny |
 | voice-espeak-ng-pt | voice | GPL-3.0-or-later | built in | built into this build, no download |
 | voice-espeak-en | voice | GPL-3.0-or-later | built in | built into this build, no download |
 | voice-flite-en | voice | MIT-like (CMU) | built in | built into this build, no download |

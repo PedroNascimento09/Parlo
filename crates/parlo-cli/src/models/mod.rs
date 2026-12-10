@@ -35,6 +35,11 @@ const TORCH_WHISPER_FILES: &[&str] = &[
     "model.safetensors",
 ];
 const WHISPERCPP_FILES: &[&str] = &["ggml-base.bin", "bin/Release/whisper-cli.exe"];
+const SHERPA_WHISPER_FILES: &[&str] = &[
+    "tiny-encoder.int8.onnx",
+    "tiny-decoder.int8.onnx",
+    "tokens.txt",
+];
 const WHISPERX_ALIGN_FILES: &[&str] = &[
     "config.json",
     "preprocessor_config.json",
@@ -239,7 +244,11 @@ pub fn status() -> Vec<Model> {
                         }
                     }
                     crate::registry::Source::Stream(name) => {
-                        stream_size(&root.join("stream").join(name))
+                        if name == "whisper-tiny" {
+                            size(&root.join("stream").join(name), SHERPA_WHISPER_FILES)
+                        } else {
+                            stream_size(&root.join("stream").join(name))
+                        }
                     }
                     crate::registry::Source::Voice(file) => voice_size(&root, file),
                     crate::registry::Source::Preset(file, _) => {
@@ -277,6 +286,7 @@ pub fn ready(models: &[Model]) -> bool {
                 && model.id != "moonshine-base"
                 && model.id != "moonshine-tiny"
                 && model.id != "sensevoice"
+                && model.id != "sherpa-whisper-tiny"
         })
         .all(|model| model.installed)
 }
@@ -384,6 +394,7 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "whisper-torch-large-v3" => "the most accurate GPU path for AMD and ROCm cards",
         "whisperx" => "the dictation model with word level time alignment",
         "whispercpp" => "the small dictation model that runs without Python",
+        "sherpa-whisper-tiny" => "the tiny Whisper that reads many languages through sherpa-onnx",
         "voice-pt" => "the Portuguese voice for read aloud",
         "mt-pt-en" => "the Portuguese to English translation pack",
         "mt-en-pt" => "the English to Portuguese translation pack",
@@ -432,7 +443,11 @@ pub fn source_of(id: &str) -> String {
             format!("Systran/faster-whisper-{size}")
         }
         Some(crate::registry::Source::Stream(name)) => {
-            format!("streaming recogniser {name}")
+            if name == "whisper-tiny" {
+                "Whisper tiny int8, through sherpa-onnx".to_string()
+            } else {
+                format!("streaming recogniser {name}")
+            }
         }
         Some(crate::registry::Source::Voice(file)) => file.to_string(),
         Some(crate::registry::Source::Preset(file, speaker)) => format!("{file} · {speaker}"),

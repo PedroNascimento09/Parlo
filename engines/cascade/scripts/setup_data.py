@@ -350,6 +350,27 @@ INDEXTTS_FILES = (
 
 
 STREAM_BASE = "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer"
+SHERPA_WHISPER_REPO = "csukuangfj/sherpa-onnx-whisper-tiny"
+SHERPA_WHISPER_FILES = (
+    (
+        "tiny-encoder.int8.onnx",
+        "tiny-encoder.int8.onnx",
+        "d24fb083ae3b1041fc24e97971d60e280c9342201fbb67b0ab428a8b4a51a434",
+        12937772,
+    ),
+    (
+        "tiny-decoder.int8.onnx",
+        "tiny-decoder.int8.onnx",
+        "d2fece8dd42771f1df975c6c0445770d0c292bf7547c2cae04a6c0cc57540925",
+        89855401,
+    ),
+    (
+        "tiny-tokens.txt",
+        "tokens.txt",
+        "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126",
+        816730,
+    ),
+)
 
 STREAM_FILES = {
     "stream-en": (

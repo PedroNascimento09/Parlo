@@ -32,6 +32,7 @@ STT_BACKENDS = (
     "torch-whisper",
     "whisperx",
     "whispercpp",
+    "sherpa-whisper",
     "remote",
     "whisper",
     "stream",
@@ -74,6 +75,12 @@ TORCH_WHISPER_FILES = (
     "model.safetensors",
 )
 WHISPERCPP_DIR = MODEL_DIR / "whispercpp"
+SHERPA_WHISPER_DIR = MODEL_DIR / "stream" / "whisper-tiny"
+SHERPA_WHISPER_FILES = (
+    "tiny-encoder.int8.onnx",
+    "tiny-decoder.int8.onnx",
+    "tokens.txt",
+)
 WHISPERX_ALIGN_DIR = MODEL_DIR / "whisperx-align"
 WHISPERX_ALIGN_FILES = (
     "config.json",
@@ -440,6 +447,28 @@ class CascadeEngine:
                 "model": os.environ.get("PARLO_CASCADE_REMOTE_MODEL", "").strip(),
                 "key": os.environ.get("PARLO_CASCADE_REMOTE_KEY", "").strip(),
             }
+        if self.stt == "sherpa-whisper":
+            import sherpa_onnx
+
+            missing = [
+                name
+                for name in SHERPA_WHISPER_FILES
+                if not (SHERPA_WHISPER_DIR / name).is_file()
+            ]
+            if missing:
+                raise EngineUnavailable(
+                    f"missing whisper files {missing}; run engines/cascade/scripts/setup_models.py"
+                )
+            return sherpa_onnx.OfflineRecognizer.from_whisper(
+                encoder=str(SHERPA_WHISPER_DIR / "tiny-encoder.int8.onnx"),
+                decoder=str(SHERPA_WHISPER_DIR / "tiny-decoder.int8.onnx"),
+                tokens=str(SHERPA_WHISPER_DIR / "tokens.txt"),
+                language=self.source or "en",
+                task="transcribe",
+                num_threads=self.threads,
+                decoding_method="greedy_search",
+                provider=backend,
+            )
         if self.stt == "whispercpp":
             import shutil
 
@@ -966,7 +995,13 @@ class CascadeEngine:
             text = str(result.get("text", "")).strip()
             words = from_chunks(result.get("chunks") or [])
             return apply_glossary(text, self.glossary), words
-        if self.stt in ("parakeet", "parakeet-v2", "moonshine", "sensevoice"):
+        if self.stt in (
+            "parakeet",
+            "parakeet-v2",
+            "moonshine",
+            "sensevoice",
+            "sherpa-whisper",
+        ):
             stream = model.create_stream()
             stream.accept_waveform(SAMPLE_RATE, samples)
             model.decode_stream(stream)
