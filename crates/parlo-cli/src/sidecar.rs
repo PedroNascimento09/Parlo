@@ -161,7 +161,7 @@ pub struct SidecarEngine {
 
 use discovery::{engine_candidates, espeak_data_for, explicit_engine};
 
-pub use discovery::{bundled_engine, python_for};
+pub use discovery::{bundled_engine, python_for, quiet_python};
 
 impl SidecarEngine {
     pub fn spawn(script_dir: &Path) -> Result<Self, EngineError> {

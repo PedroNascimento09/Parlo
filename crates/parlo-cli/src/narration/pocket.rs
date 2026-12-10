@@ -15,7 +15,7 @@ impl Engine for Pocket {
                 script.display()
             ));
         }
-        let python = python();
+        let python = crate::sidecar::quiet_python(&python().to_string_lossy());
         let text_file = text_file_for(out);
         fs::write(&text_file, &request.text)
             .map_err(|error| format!("cannot write {}: {error}", text_file.display()))?;
@@ -35,10 +35,11 @@ impl Engine for Pocket {
         if let Some(reference) = &request.reference {
             command.arg("--reference").arg(reference);
         }
+        crate::quiet::hide(&mut command);
         let output = command.output().map_err(|error| {
             format!(
                 "cannot start {}: {error}; set PARLO_PYTHON to the interpreter that has pocket-tts installed",
-                python.display()
+                python
             )
         });
         let _ = fs::remove_file(&text_file);

@@ -100,7 +100,9 @@ impl Synth {
                 script.display()
             ));
         }
-        let python = crate::sidecar::python_for(script.parent().unwrap_or(Path::new(".")));
+        let python = crate::sidecar::quiet_python(&crate::sidecar::python_for(
+            script.parent().unwrap_or(Path::new(".")),
+        ));
         let mut command = Command::new(&python);
         crate::config::apply_huggingface(&mut command);
         command
@@ -113,6 +115,7 @@ impl Synth {
         for (key, value) in extra {
             command.env(key, value);
         }
+        crate::quiet::hide(&mut command);
         let mut child = command
             .spawn()
             .map_err(|error| format!("cannot start the speech engine with {python}: {error}"))?;
