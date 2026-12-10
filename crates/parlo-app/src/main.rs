@@ -47,6 +47,14 @@ fn main() {
             PermissionKind::Microphone => PermissionResponse::Allow,
             _ => PermissionResponse::Default,
         })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
         .setup(|app| {
             let window = app
                 .get_webview_window("main")
@@ -112,10 +120,13 @@ fn lift_on_wake(handle: tauri::AppHandle) {
                 continue;
             }
             let _ = stream.write_all(b"ok\n");
-            if let Some(window) = handle.get_webview_window("main") {
-                let _ = window.show();
-                let _ = window.unminimize();
-                let _ = window.set_focus();
+            match handle.get_webview_window("main") {
+                Some(window) => {
+                    let _ = window.show();
+                    let _ = window.unminimize();
+                    let _ = window.set_focus();
+                }
+                None => note("a second launch found no main window to show"),
             }
         }
     });
