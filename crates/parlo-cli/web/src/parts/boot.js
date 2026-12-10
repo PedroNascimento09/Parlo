@@ -12,12 +12,31 @@
     if (action === "tb-min") { currentWindow.minimize(); return; }
     if (action === "tb-max") {
       currentWindow.isMaximized().then(function (maximized) {
-        if (maximized) currentWindow.unmaximize(); else currentWindow.maximize();
+        var done = maximized ? currentWindow.unmaximize() : currentWindow.maximize();
+        Promise.resolve(done).then(syncMaxIcon);
       });
       return;
     }
     if (action === "tb-close") { currentWindow.close(); return; }
   });
+  function syncMaxIcon() {
+    var currentWindow = getWindow();
+    var button = document.querySelector('[data-act="tb-max"]');
+    if (!currentWindow || !button || !currentWindow.isMaximized) return;
+    currentWindow.isMaximized().then(function (maximized) {
+      button.dataset.maximized = maximized ? "true" : "false";
+      button.setAttribute("aria-label", maximized ? "Restore" : "Maximize");
+      button.title = maximized ? "Restore" : "Maximize";
+      var normal = button.querySelector(".tb-max-icon");
+      var restore = button.querySelector(".tb-restore-icon");
+      if (normal) normal.hidden = !!maximized;
+      if (restore) restore.hidden = !maximized;
+    });
+  }
+  syncMaxIcon();
+  var firstWindow = getWindow();
+  if (firstWindow && firstWindow.onResized) firstWindow.onResized(syncMaxIcon);
+  window.addEventListener("resize", syncMaxIcon);
   var titlebar = document.querySelector(".titlebar");
   if (titlebar) {
     titlebar.addEventListener("mousedown", function (event) {
