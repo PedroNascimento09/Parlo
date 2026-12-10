@@ -6,11 +6,11 @@
     <style>
       :root {
         color-scheme: dark;
-        --bg: #121213;
-        --ink: #e8ebe2;
-        --ink-2: #9ba294;
+        --bg: #0a0a0b;
+        --ink: #f4f5f0;
+        --ink-2: #8a8f82;
         --accent: #b9d2b2;
-        --line: rgb(255 255 255 / 0.1);
+        --line: rgb(255 255 255 / 0.08);
       }
       html,
       body {
@@ -68,80 +68,27 @@
       .splash {
         display: grid;
         justify-items: center;
-        gap: 28px;
-        width: min(520px, 92vw);
+        gap: 24px;
+        width: min(720px, 92vw);
         user-select: none;
         padding-top: 24px;
       }
-      .wave {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        height: 120px;
-        width: 100%;
-      }
-      .wave span {
-        display: block;
-        width: 4px;
-        height: 4px;
-        border-radius: 2px;
-        background: var(--accent);
-        animation: waveGrow 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        transform-origin: center;
-      }
-      .wave span:nth-child(1) { animation-delay: 0ms; }
-      .wave span:nth-child(2) { animation-delay: 40ms; }
-      .wave span:nth-child(3) { animation-delay: 80ms; }
-      .wave span:nth-child(4) { animation-delay: 120ms; }
-      .wave span:nth-child(5) { animation-delay: 160ms; }
-      .wave span:nth-child(6) { animation-delay: 200ms; }
-      .wave span:nth-child(7) { animation-delay: 240ms; }
-      .wave span:nth-child(8) { animation-delay: 280ms; }
-      .wave span:nth-child(9) { animation-delay: 320ms; }
-      .wave span:nth-child(10) { animation-delay: 360ms; }
-      .wave span:nth-child(11) { animation-delay: 400ms; }
-      .wave span:nth-child(12) { animation-delay: 440ms; }
-      .wave span:nth-child(13) { animation-delay: 480ms; }
-      .wave span:nth-child(14) { animation-delay: 520ms; }
-      .wave span:nth-child(15) { animation-delay: 560ms; }
-      .wave span:nth-child(16) { animation-delay: 600ms; }
-      .wave span:nth-child(17) { animation-delay: 640ms; }
-      .wave span:nth-child(18) { animation-delay: 680ms; }
-      .wave span:nth-child(19) { animation-delay: 720ms; }
-      .wave span:nth-child(20) { animation-delay: 760ms; }
-      .wave span:nth-child(21) { animation-delay: 800ms; }
-      .wave span:nth-child(22) { animation-delay: 840ms; }
-      .wave span:nth-child(23) { animation-delay: 880ms; }
-      .wave span:nth-child(24) { animation-delay: 920ms; }
-      .wave span:nth-child(25) { animation-delay: 960ms; }
-      .wave span:nth-child(26) { animation-delay: 1000ms; }
-      .wave span:nth-child(27) { animation-delay: 1040ms; }
-      .wave span:nth-child(28) { animation-delay: 1080ms; }
-      .wave span:nth-child(29) { animation-delay: 1120ms; }
-      .wave span:nth-child(30) { animation-delay: 1160ms; }
-      .wave span:nth-child(31) { animation-delay: 1200ms; }
-      .wave span:nth-child(32) { animation-delay: 1240ms; }
-      .wave span:nth-child(33) { animation-delay: 1280ms; }
-      .wave span:nth-child(34) { animation-delay: 1320ms; }
-      .wave span:nth-child(35) { animation-delay: 1360ms; }
-      .wave span:nth-child(36) { animation-delay: 1400ms; }
-      .wave span:nth-child(37) { animation-delay: 1440ms; }
-      .wave span:nth-child(38) { animation-delay: 1480ms; }
-      .wave span:nth-child(39) { animation-delay: 1520ms; }
-      .wave span:nth-child(40) { animation-delay: 1560ms; }
-      @keyframes waveGrow {
-        0% { height: 4px; opacity: 0.3; }
-        25% { height: 80px; opacity: 1; }
-        50% { height: 40px; opacity: 0.8; }
-        75% { height: 100px; opacity: 1; }
-        100% { height: 4px; opacity: 0.3; }
-      }
       .wordmark {
-        font-size: 32px;
-        font-weight: 550;
-        letter-spacing: -0.01em;
+        font-size: 52px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
         color: var(--ink);
+        margin: 0;
+      }
+      .scene-wrap {
+        width: 100%;
+        height: 260px;
+        position: relative;
+      }
+      canvas.scene {
+        width: 100%;
+        height: 100%;
+        display: block;
       }
       .status {
         margin: 0;
@@ -161,13 +108,11 @@
         font-size: 11.5px;
         color: var(--ink-2);
         text-align: center;
-        opacity: 0.7;
+        opacity: 0.6;
       }
       @media (prefers-reduced-motion: reduce) {
-        .wave span {
-          animation: none;
-          height: 40px;
-          opacity: 0.6;
+        canvas.scene {
+          display: none;
         }
       }
     </style>
@@ -182,17 +127,10 @@
       </div>
     </div>
     <div class="splash">
-      <div class="wave" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
       <p class="wordmark">Parlo</p>
+      <div class="scene-wrap">
+        <canvas class="scene" id="scene"></canvas>
+      </div>
       <p class="status">Loading <span class="timer" id="elapsed">0s</span></p>
       <p class="note">Your models stay on this computer.</p>
     </div>
@@ -227,6 +165,103 @@
             if (w && w.startDragging) w.startDragging();
           });
         }
+      })();
+    </script>
+    <script>
+      (function () {
+        var canvas = document.getElementById("scene");
+        if (!canvas) return;
+        var ctx = canvas.getContext("2d");
+        function resize() {
+          var dpr = window.devicePixelRatio || 1;
+          var rect = canvas.getBoundingClientRect();
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        var t = 0;
+        // Particles that form an abstract head (circle of points) fading in/out
+        var particles = [];
+        var N = 180;
+        for (var i = 0; i < N; i++) {
+          var a = (i / N) * Math.PI * 2;
+          var r = 60 + Math.sin(i * 1.7) * 12;
+          particles.push({
+            a: a,
+            r: r,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.3 + Math.random() * 0.4,
+          });
+        }
+
+        function draw() {
+          var w = canvas.width / (window.devicePixelRatio || 1);
+          var h = canvas.height / (window.devicePixelRatio || 1);
+          ctx.clearRect(0, 0, w, h);
+
+          t += 0.01;
+
+          var cx = w / 2;
+          var cy = h / 2 - 10;
+
+          // Fluid wave layers
+          var layers = [
+            { amp: 0.35, freq: 1.2, speed: 0.7, color: "rgba(185,210,178,0.90)", width: 2.0 },
+            { amp: 0.22, freq: 2.0, speed: 1.2, color: "rgba(185,210,178,0.50)", width: 1.5 },
+            { amp: 0.12, freq: 3.2, speed: 1.8, color: "rgba(185,210,178,0.28)", width: 1.2 },
+          ];
+
+          layers.forEach(function (l) {
+            ctx.beginPath();
+            ctx.strokeStyle = l.color;
+            ctx.lineWidth = l.width;
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+            for (var x = 0; x <= w; x += 1) {
+              var nx = x / w;
+              var env = Math.sin(nx * Math.PI);
+              var y =
+                h / 2 +
+                Math.sin(nx * Math.PI * 2 * l.freq + t * l.speed * 2 * Math.PI) *
+                  (h * l.amp * env) +
+                Math.sin(nx * Math.PI * 4 * l.freq + t * l.speed * 1.3 * Math.PI) *
+                  (h * l.amp * 0.25 * env);
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          });
+
+          // Abstract head: particles fade in/out slowly
+          var headAlpha = 0.5 + 0.5 * Math.sin(t * 0.8);
+          ctx.save();
+          ctx.globalAlpha = headAlpha * 0.7;
+          particles.forEach(function (p) {
+            var a = p.a + t * p.speed * 0.3;
+            var r = p.r + Math.sin(t * 1.2 + p.phase) * 8;
+            var x = cx + Math.cos(a) * r;
+            var y = cy + Math.sin(a) * r * 0.9;
+            ctx.beginPath();
+            ctx.fillStyle = "rgba(185,210,178,0.8)";
+            ctx.arc(x, y, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+
+          // Center line
+          ctx.beginPath();
+          ctx.strokeStyle = "rgba(255,255,255,0.04)";
+          ctx.lineWidth = 1;
+          ctx.moveTo(0, h / 2);
+          ctx.lineTo(w, h / 2);
+          ctx.stroke();
+
+          requestAnimationFrame(draw);
+        }
+        draw();
       })();
     </script>
     <script src="splash.js" defer></script>
