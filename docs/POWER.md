@@ -39,6 +39,9 @@ once, and the window also calls `POST /warm` after a short wait, so a window
 that was away loads the models while the user reads the screen, not while the
 first sentence waits. The warm costs one check if the models are still there.
 
+The dictation pill also calls `POST /warm` the moment it starts listening, so
+the load overlaps with the user speaking instead of waiting for the release.
+
 While the window is hidden and nothing has moved for fifteen seconds, the
 server loads the speech voice in the background. A user who comes back then
 finds the voice ready. A user who stays away still loses it at the three
