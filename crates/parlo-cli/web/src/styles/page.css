@@ -19,7 +19,7 @@
 .page {
   min-width: 0;
   overflow-y: auto;
-  padding: clamp(48px, 6vw, 80px) clamp(48px, 6vw, 96px) 120px;
+  padding: clamp(56px, 7vw, 96px) clamp(56px, 7vw, 112px) 120px;
   scroll-behavior: smooth;
 }
 
@@ -61,7 +61,7 @@ html[data-motion="reduced"] .page-enter {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--s-4);
-  margin-bottom: 48px;
+  margin-bottom: 64px;
 }
 
 .page-head h1 {
@@ -111,7 +111,7 @@ html[data-motion="reduced"] .page-enter {
 }
 
 .section {
-  margin-top: 64px;
+  margin-top: 80px;
 }
 
 .section:first-child {
@@ -164,7 +164,7 @@ html[data-motion="reduced"] .page-enter {
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--s-5);
+  gap: var(--s-6);
 }
 
 .row-gap {

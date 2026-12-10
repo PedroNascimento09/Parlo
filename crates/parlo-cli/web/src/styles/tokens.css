@@ -97,8 +97,8 @@
 
   --sidebar: calc(232px * var(--ui));
   --rail-line: calc(64px * var(--ui));
-  --content: calc(1440px * var(--ui));
-  --prose: calc(820px * var(--ui));
+  --content: calc(1600px * var(--ui));
+  --prose: calc(900px * var(--ui));
   color-scheme: light;
 }
 

@@ -1,11 +1,11 @@
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--s-3);
+  gap: var(--s-4);
   border: 1px solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
-  padding: var(--s-4);
+  padding: var(--s-5);
   min-block-size: 148px;
   transition: border-color var(--dur-fast) var(--ease-soft);
 }
