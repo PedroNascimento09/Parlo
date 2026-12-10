@@ -39,7 +39,7 @@ once, and the window also calls `POST /warm` after a short wait, so a window
 that was away loads the models while the user reads the screen, not while the
 first sentence waits. The warm costs one check if the models are still there.
 
-While the window is hidden and nothing has moved for thirty seconds, the
+While the window is hidden and nothing has moved for fifteen seconds, the
 server loads the speech voice in the background. A user who comes back then
 finds the voice ready. A user who stays away still loses it at the three
 minute mark like any other model.
@@ -51,7 +51,8 @@ minute mark like any other model.
 - `paused`: thirty seconds. The user is not looking, so memory is worth more
   than speed.
 - Pause after five minutes without input.
-- Speech pre-loads after thirty seconds of a hidden window.
+- Speech pre-loads after fifteen seconds of a hidden window.
+- The window warms about three hundred milliseconds after coming back.
 - The janitor looks at the clock every two seconds.
 - The window checks its own state every ten seconds.
 - Hover or keyboard focus over the window counts as coming back, so the warm starts before the first click.
