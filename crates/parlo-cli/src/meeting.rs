@@ -409,7 +409,7 @@ fn addressed(text: &str) -> Option<String> {
         }
     }
     let stopped = clean
-        .trim_end_matches(|character: char| matches!(character, '?' | '.' | '!'))
+        .trim_end_matches(['?', '.', '!'])
         .trim_end();
     if let Some((before, last)) = stopped.rsplit_once(',') {
         if !before.trim().is_empty() {
