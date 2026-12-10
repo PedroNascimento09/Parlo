@@ -46,6 +46,7 @@ export const jsParts = [
   "settings-advanced",
   "settings-look",
   "extras-settings",
+  "library-sections",
   "extras-library",
   "extras-models",
   "extras-voices",

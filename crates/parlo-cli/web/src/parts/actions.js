@@ -192,13 +192,13 @@
     }
     if (action === "filter") {
       state.filter = node.dataset.filter;
-      pageLibrary({ parts: [] });
+      pageLibrary(currentRoute());
       return;
     }
     if (action === "clear-search" || action === "clear-filter") {
       if (action === "clear-search") state.query = "";
       else state.filter = "all";
-      pageLibrary({ parts: [] });
+      pageLibrary(currentRoute());
       return;
     }
     if (action === "row-menu") {
@@ -217,7 +217,7 @@
           body: JSON.stringify({ id: node.dataset.id, value: !(target && target.favourite) })
         });
         toast(target && target.favourite ? "Taken out of favourites." : "In favourites.");
-        pageLibrary({ parts: [] });
+        pageLibrary(currentRoute());
       } catch (error) {
         failed(error);
       }
@@ -245,7 +245,7 @@
           api("/history/delete", { method: "POST", body: JSON.stringify({ id: node.dataset.id }) })
             .then(function () {
               toast("Deleted.");
-              pageLibrary({ parts: [] });
+              pageLibrary(currentRoute());
             })
             .catch(failed);
         },
@@ -263,7 +263,7 @@
             .then(function () {
               toast("Every line was deleted.");
               state.history = [];
-              pageLibrary({ parts: [] });
+              pageLibrary(currentRoute());
             })
             .catch(failed);
         },
@@ -276,7 +276,7 @@
       try {
         await api("/history/delete", { method: "POST", body: JSON.stringify({ id: node.dataset.id }) });
         toast("Deleted.");
-        pageLibrary({ parts: [] });
+        pageLibrary(currentRoute());
       } catch (error) {
         failed(error);
       }

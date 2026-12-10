@@ -1,181 +1,247 @@
-  async function pageLibrary(here) {
-    var hashParts = (location.hash.split("?")[1] || "");
-    var params = new URLSearchParams(hashParts);
-    if (params.has("q") && !state.queryTouched) state.query = params.get("q") || "";
-    state.tab = here.parts[1] === "clips" ? "clips" : "lines";
-    page.innerHTML = header("Library", "Every line stays on this computer. Search it, copy it, put it back.") + skeleton(6);
+  var LIBRARY_KINDS = [
+    { id: "lines", title: "Lines", icon: "keyboard", note: "Every sentence you dictated or translated, with the app it came from." },
+    { id: "clips", title: "Clips", icon: "audio-file", note: "The audio Parlo spoke and kept on this computer." },
+    { id: "books", title: "Books", icon: "book", note: "Audiobooks built chapter by chapter." },
+    { id: "dubs", title: "Dubs", icon: "film", note: "Videos read in another language, with the files they produced." },
+    { id: "meetings", title: "Meetings", icon: "people", note: "Recorded talks with a speaker for each part." },
+    { id: "projects", title: "Projects", icon: "folder", note: "The folders that keep your lines apart." }
+  ];
 
-    if (!state.settings) await loadBase();
-    var projectAnswer = await api("/projects").catch(function () {
-      return { projects: [], active: "" };
+  var LIBRARY_SECTIONS = {
+    lines: libraryLines,
+    clips: libraryClips,
+    books: libraryBooks,
+    dubs: libraryDubs,
+    meetings: libraryMeetings,
+    projects: libraryProjects
+  };
+
+  function libraryMeta(id) {
+    return LIBRARY_KINDS.filter(function (kind) {
+      return kind.id === id;
+    })[0];
+  }
+
+  function libraryChips(active) {
+    return (
+      '<div class="chips" role="group" aria-label="Library sections">' +
+      LIBRARY_KINDS.map(function (kind) {
+        return (
+          '<a class="chip" href="#/library/' +
+          kind.id +
+          '"' +
+          (kind.id === active ? ' aria-current="page"' : "") +
+          ">" +
+          esc(kind.title) +
+          "</a>"
+        );
+      }).join("") +
+      "</div>"
+    );
+  }
+
+  function libraryHistoryUrl(withProject) {
+    var params = [];
+    if (state.query) params.push("q=" + encodeURIComponent(state.query));
+    if (withProject && state.libraryProject) params.push("project=" + encodeURIComponent(state.libraryProject));
+    return "/history" + (params.length ? "?" + params.join("&") : "");
+  }
+
+  function libraryNewest(rows, field) {
+    var newest = 0;
+    (rows || []).forEach(function (row) {
+      var value = Number(row && row[field]) || 0;
+      if (value > newest) newest = value;
     });
-    var projects = projectAnswer.projects || [];
-    if (state.libraryProject === undefined || state.libraryProject === null) {
-      state.libraryProject = projectAnswer.active || "";
-    }
-    var historyParams = [];
-    if (state.query) historyParams.push("q=" + encodeURIComponent(state.query));
-    if (state.libraryProject) historyParams.push("project=" + encodeURIComponent(state.libraryProject));
-    var history = await api("/history" + (historyParams.length ? "?" + historyParams.join("&") : "")).catch(function () {
-      return [];
+    return newest;
+  }
+
+  function libraryWhen(seconds) {
+    return Number(seconds) ? fmtWhen(seconds) : "Nothing yet";
+  }
+
+  function libraryCard(kind, count, newest) {
+    return (
+      '<a class="card" href="#/library/' +
+      kind.id +
+      '"><div class="card-head"><span class="card-title">' +
+      esc(kind.title) +
+      '</span><span class="chip-tag">' +
+      count +
+      '</span></div><p class="field-hint">' +
+      esc(kind.note) +
+      '</p><div class="card-foot"><span class="chip-tag">' +
+      esc(libraryWhen(newest)) +
+      '</span><span class="section-link">Open' +
+      icon("arrow", 14) +
+      "</span></div></a>"
+    );
+  }
+
+  async function libraryOverviewData() {
+    var answers = await Promise.all([
+      api(libraryHistoryUrl(false)).catch(function () {
+        return [];
+      }),
+      api("/projects").catch(function () {
+        return { projects: [], active: "" };
+      }),
+      api("/voices/history").catch(function () {
+        return { entries: [] };
+      }),
+      api("/stories").catch(function () {
+        return { stories: [] };
+      }),
+      api("/dub/projects").catch(function () {
+        return { projects: [] };
+      }),
+      api("/meetings").catch(function () {
+        return [];
+      })
+    ]);
+    return {
+      lines: answers[0] || [],
+      projects: (answers[1] && answers[1].projects) || [],
+      clips: (answers[2] && answers[2].entries) || [],
+      stories: (answers[3] && answers[3].stories) || [],
+      dubs: (answers[4] && answers[4].projects) || [],
+      meetings: answers[5] || []
+    };
+  }
+
+  function libraryRecent(data) {
+    var rows = [];
+    (data.lines || []).forEach(function (entry) {
+      rows.push({
+        at: Number(entry.at) || 0,
+        kind: "Line",
+        title: entry.text,
+        meta: modeLabel(entry) + " · " + entry.from + " → " + entry.to,
+        href: "#/library/lines"
+      });
     });
-    var clips = (await api("/voices/history").catch(function () {
-      return { entries: [] };
-    })).entries || [];
-    state.history = history;
-    state.clips = clips;
-
-    var shortcut = (state.settings && state.settings.shortcut) || "Alt+Z";
-    var filtered = history.filter(function (entry) {
-      if (state.filter === "dictated") return !entry.translation;
-      if (state.filter === "translated") return Boolean(entry.translation);
-      if (state.filter === "favourites") return Boolean(entry.favourite);
-      return true;
+    (data.clips || []).forEach(function (clip) {
+      rows.push({
+        at: Number(clip.at) || 0,
+        kind: "Clip",
+        title: clip.text,
+        meta: String(clip.engine || "") + " · " + String(clip.voice || "").replace(/^voice-/, "") + " · " + fmtDuration(clip.seconds),
+        href: "#/library/clips"
+      });
     });
+    (data.stories || []).forEach(function (story) {
+      rows.push({
+        at: Number(story.updated_at) || 0,
+        kind: "Book",
+        title: story.title,
+        meta: (story.chapters || []).length + ((story.chapters || []).length === 1 ? " chapter" : " chapters") + " · " + story.state,
+        href: "#/audiobooks/" + encodeURIComponent(story.id)
+      });
+    });
+    (data.dubs || []).forEach(function (project) {
+      rows.push({
+        at: Number(project.updated_at) || 0,
+        kind: "Dub",
+        title: project.title,
+        meta: project.from + " → " + project.to + " · " + project.status,
+        href: "#/dubbing/" + encodeURIComponent(project.id)
+      });
+    });
+    (data.meetings || []).forEach(function (meeting) {
+      rows.push({
+        at: Number(meeting.started_at) || 0,
+        kind: "Meeting",
+        title: meeting.title,
+        meta: (meeting.segments || []).length + " parts · " + (meeting.speakers || []).length + " speakers",
+        href: "#/meetings/" + encodeURIComponent(meeting.id)
+      });
+    });
+    rows.sort(function (a, b) {
+      return b.at - a.at;
+    });
+    return rows.slice(0, 6);
+  }
 
-    var band =
-      state.tab === "lines" && history.length < 5
-        ? '<a class="notice" href="#/settings" style="margin-bottom:var(--s-4);text-decoration:none">' +
-          icon("keyboard", 16) +
-          "<span>" +
-          esc(shortcut) +
-          ", press it in any app.</span></a>"
-        : "";
-
-    var tabs =
-      '<nav class="tabs" aria-label="Library">' +
-      tab("lines", "Lines", history.length) +
-      tab("clips", "Clips", clips.length) +
-      "</nav>";
-
-    var body;
-    if (state.tab === "clips") {
-      body = clips.length
-        ? '<div id="clip-player"></div>' +
-          counterRow(clips.length + (clips.length === 1 ? " clip" : " clips"), "Newest first") +
-          '<div class="rows">' +
-          clips.map(function (clip) {
+  async function libraryOverview() {
+    var data = await libraryOverviewData();
+    var counts = {
+      lines: data.lines.length,
+      clips: data.clips.length,
+      books: data.stories.length,
+      dubs: data.dubs.length,
+      meetings: data.meetings.length,
+      projects: data.projects.length
+    };
+    var newest = {
+      lines: libraryNewest(data.lines, "at"),
+      clips: libraryNewest(data.clips, "at"),
+      books: libraryNewest(data.stories, "updated_at"),
+      dubs: libraryNewest(data.dubs, "updated_at"),
+      meetings: libraryNewest(data.meetings, "started_at"),
+      projects: libraryNewest(data.lines, "at")
+    };
+    var total = counts.lines + counts.clips + counts.books + counts.dubs + counts.meetings;
+    var recent = libraryRecent(data);
+    var body =
+      '<div class="shelf">' +
+      LIBRARY_KINDS.map(function (kind) {
+        return libraryCard(kind, counts[kind.id], newest[kind.id]);
+      }).join("") +
+      "</div>";
+    if (recent.length) {
+      body +=
+        '<section class="section"><div class="section-head"><h2>Recent</h2><span class="counter">Latest first</span></div><div class="rows">' +
+        recent
+          .map(function (row) {
             return rowHtml(
-              esc(clip.text),
-              esc(clip.engine || "") + " · " + esc((clip.voice || "").replace(/^voice-/, "")) + " · " + esc(fmtDuration(clip.seconds)),
-              esc(fmtWhen(clip.at)),
-              '<canvas class="wave-canvas clip-wave" data-clip="' + esc(clip.id || clip.file) + '" style="inline-size:96px;block-size:24px" aria-hidden="true"></canvas>' +
-                '<button class="icon-button" data-act="play-clip" data-file="' + esc(clip.id || clip.file) + '" aria-label="Play">' + icon("play", 16) + "</button>" +
-                '<button class="btn btn-sm" data-act="copy" data-copy="' + esc(clip.path) + '">Copy path</button>'
+              esc(row.title),
+              "<span>" + esc(row.kind) + "</span><span>·</span><span>" + esc(row.meta) + "</span>",
+              esc(libraryWhen(row.at)),
+              '<a class="btn btn-sm" href="' + esc(row.href) + '">Open</a>'
             );
-          }).join("") +
-          "</div>"
-        : empty("No clips yet", "Speak something and it lands here.");
-    } else {
-      var toolbar =
-        '<div class="toolbar"><div class="row-gap">' +
-        filterChip("all", "All") +
-        filterChip("dictated", "Dictated") +
-        filterChip("translated", "Translated") +
-        filterChip("favourites", "Favourites") +
-        '</div><div class="row-gap"><label class="field" style="min-inline-size:200px"><span class="field-label">Project</span>' +
-        '<select class="select" id="library-project"><option value="">All projects</option>' +
-        (projects.indexOf(state.libraryProject) === -1 && state.libraryProject
-          ? '<option value="' + esc(state.libraryProject) + '" selected>' + esc(state.libraryProject) + "</option>"
-          : "") +
-        projects
-          .map(function (name) {
-            return '<option value="' + esc(name) + '"' + (name === state.libraryProject ? " selected" : "") + ">" + esc(name) + "</option>";
           })
           .join("") +
-        '</select></label><div class="search">' + icon("search", 16) +
-        '<input class="input" id="library-search" placeholder="Search your lines…" aria-label="Search your lines" value="' + esc(state.query) + '" autocomplete="off" /></div></div></div>';
-      body = toolbar;
-      if (!history.length) {
-        body += state.query
-          ? empty("Nothing matches “" + state.query + "”", "", '<button class="btn" data-act="clear-search">Clear search</button>')
-          : state.libraryProject
-          ? empty("Nothing in " + state.libraryProject, "New dictations land in the active project. Choose All projects to see the rest.", '<button class="btn" data-act="clear-project">Show all lines</button>')
-          : empty("Nothing yet", "Press " + shortcut + " in any app and say a sentence.", '<a class="btn" href="#/settings">Check the microphone</a>');
-      } else if (!filtered.length) {
-        body += empty("Nothing in this filter", "The lines are there; this filter hides them.", '<button class="btn" data-act="clear-filter">Show all lines</button>');
-      } else {
-        body +=
-          counterRow(filtered.length + (filtered.length === 1 ? " line" : " lines"), "Newest first") +
-          '<div class="rows">' +
-          filtered.map(function (entry) {
-            return rowHtml(
-              esc(entry.text),
-              "<span>" + esc(modeLabel(entry)) + "</span><span>·</span><span>" + esc(entry.from + " → " + entry.to) + "</span>" +
-                (entry.app && entry.app !== "unknown" ? "<span>·</span><span>" + esc(entry.app) + "</span>" : "") +
-                (entry.project ? "<span>·</span><span>" + esc(entry.project) + "</span>" : ""),
-              esc(fmtWhen(entry.at)),
-              '<button class="btn btn-sm" data-act="copy" data-copy="' + esc(entry.text) + '">Copy</button>' +
-                '<button class="icon-button" data-act="favourite" data-id="' + esc(entry.id) + '" aria-label="Favourite" title="' + (entry.favourite ? "Remove from favourites" : "Favourite") + '">' + icon("star", 16) + "</button>" +
-                '<button class="icon-button" data-act="row-menu" data-id="' + esc(entry.id) + '" aria-label="More" aria-haspopup="menu">' + icon("kebab", 16) + "</button>" +
-                '<button class="icon-button row-danger" data-act="row-delete-ask" data-id="' + esc(entry.id) + '" aria-label="Delete this line" title="Delete this line">' + icon("trash", 16) + "</button>"
-            );
-          }).join("") +
-          "</div>";
-      }
+        "</div></section>";
+    } else {
+      body +=
+        '<section class="panel"><span class="panel-title">Nothing kept yet</span><p class="field-hint">Parlo fills this library as you use it. A dictation becomes a line, a sentence read aloud becomes a clip, and a book, a dub or a meeting lands here with the rest.</p><div class="row-gap">' +
+        '<a class="btn" href="#/speak">' + icon("mic", 14) + " Dictate a sentence</a>" +
+        '<a class="btn" href="#/read">' + icon("speaker", 14) + " Read one aloud</a>" +
+        '<a class="btn" href="#/audiobooks/new">' + icon("book", 14) + " Create a book</a></div></section>";
     }
+    return {
+      actions: '<span class="counter">' + total + (total === 1 ? " item" : " items") + "</span>",
+      html:
+        body +
+        '<section class="panel" style="margin-top:var(--s-5)"><span class="panel-title">What the library holds</span>' +
+        '<p class="field-hint">Each section is a shelf of its own: the lines you dictated, the clips Parlo spoke, the books it read, the videos it dubbed, and the meetings it listened to. Everything sits on this computer, and Settings, Data sets how long a line stays.</p></section>'
+    };
+  }
 
+  async function pageLibrary(here) {
+    var asked = (here && here.parts && here.parts[1]) || "";
+    var kind = LIBRARY_SECTIONS[asked] ? asked : "overview";
+    var meta = libraryMeta(kind);
+    page.innerHTML = header(meta ? meta.title : "Library", "Everything Parlo kept for you, on this computer.") + skeleton(5);
+    var view = kind === "overview" ? await libraryOverview() : await LIBRARY_SECTIONS[kind]();
     page.innerHTML =
-      header(
-        "Library",
-        "Every line stays on this computer. Search it, copy it, put it back.",
-        state.tab === "clips"
-          ? '<button class="btn btn-danger" data-act="clips-clear">' + icon("trash", 16) + "Clear clips</button>"
-          : '<div class="row-gap"><button class="btn" data-act="export">' + icon("download", 16) + "Export</button>" +
-            '<button class="btn btn-danger" data-act="history-clear-ask">' + icon("trash", 16) + "Delete all</button></div>"
-      ) +
-      tabs +
-      (state.tab === "lines" ? band : "") +
-      body;
+      header(meta ? meta.title : "Library", meta ? meta.note : "Everything Parlo kept for you, on this computer.", view.actions || "") +
+      (kind === "overview" ? "" : '<a class="section-link" href="#/library">' + icon("arrow-left", 14) + " Library</a>") +
+      libraryChips(kind) +
+      view.html;
+    if (view.after) view.after();
+  }
 
-    var clearProject = document.querySelector('[data-act="clear-project"]');
-    if (clearProject) {
-      clearProject.addEventListener("click", function () {
-        api("/projects/active", { method: "POST", body: JSON.stringify({ name: "" }) })
-          .then(function () {
-            state.libraryProject = "";
-            pageLibrary({ parts: [""] });
-          })
-          .catch(function (error) {
-            toast(error.message, "warn");
-          });
-      });
-    }
-    var projectField = document.getElementById("library-project");
-    if (projectField) {
-      projectField.addEventListener("change", function () {
-        var name = projectField.value;
-        api("/projects/active", { method: "POST", body: JSON.stringify({ name: name }) })
-          .then(function () {
-            state.libraryProject = name;
-            pageLibrary({ parts: [state.tab === "clips" ? "clips" : ""] });
-          })
-          .catch(function (error) {
-            toast(error.message, "warn");
-          });
-      });
-    }
-    var search = document.getElementById("library-search");
-    if (search) {
-      if (state.focusSearch) {
-        state.focusSearch = false;
-        search.focus();
-        search.setSelectionRange(search.value.length, search.value.length);
-      }
-      var timer = null;
-      search.addEventListener("input", function () {
-        clearTimeout(timer);
-        timer = setTimeout(function () {
-          state.query = search.value.trim();
-          state.queryTouched = true;
-          state.focusSearch = true;
-          var nextHash = "#/library" + (state.query ? "?q=" + encodeURIComponent(state.query) : "");
-          if (location.hash !== nextHash) history.replaceState(null, "", nextHash);
-          pageLibrary({ parts: [state.tab === "clips" ? "clips" : ""] });
-        }, 300);
-      });
-    }
-    if (state.tab === "clips") hydrateClipWaves();
+  function filterChip(id, label) {
+    return (
+      '<button class="chip" data-act="filter" data-filter="' +
+      id +
+      '" aria-pressed="' +
+      String(state.filter === id) +
+      '">' +
+      esc(label) +
+      "</button>"
+    );
   }
 
   function rowMenu(anchor, id) {
@@ -202,29 +268,3 @@
         '<button class="pop-item" data-act="hist-hear" data-id="' + esc(id) + '"><span>Hear it</span></button>'
     );
   }
-
-  function tab(id, label, count) {
-    return (
-      '<a class="tab" role="tab" aria-selected="' +
-      String(state.tab === id) +
-      '" href="#/library' +
-      (id === "clips" ? "/clips" : "") +
-      '">' +
-      esc(label) +
-      (count ? '<span class="count">' + count + "</span>" : "") +
-      "</a>"
-    );
-  }
-
-  function filterChip(id, label) {
-    return (
-      '<button class="chip" data-act="filter" data-filter="' +
-      id +
-      '" aria-pressed="' +
-      String(state.filter === id) +
-      '">' +
-      esc(label) +
-      "</button>"
-    );
-  }
-
