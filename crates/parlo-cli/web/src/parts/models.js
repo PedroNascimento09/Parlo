@@ -1,13 +1,13 @@
   var MODEL_PURPOSE = {
-    recogniser: "Speech to text",
     voice: "Text to speech",
-    translation: "Translation",
+    recogniser: "Speech to text",
+    stream: "Dictation",
     speaker: "Speaker diarisation",
     diariser: "Speaker diarisation",
-    stream: "Live captions",
+    translation: "Translation and LLM",
     score: "Text editing"
   };
-  var MODEL_KINDS = ["recogniser", "voice", "translation", "diariser", "stream"];
+  var MODEL_KINDS = ["voice", "recogniser", "stream", "diariser", "translation"];
   var MODES = ["rapido", "equilibrado", "qualidade", "maximo", "estudio"];
   var MODE_NAMES = { rapido: "Light", equilibrado: "Balanced", qualidade: "Rich", maximo: "Complete", estudio: "Studio" };
   function modeSkips(packId) {

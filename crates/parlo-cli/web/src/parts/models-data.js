@@ -82,7 +82,7 @@
       })
       .join("");
   }
-  var MODE_ORDER = ["recogniser", "voice", "translation", "diariser", "stream", "score"];
+  var MODE_ORDER = ["voice", "recogniser", "stream", "diariser", "translation", "score"];
   function modeCapsHtml(pack, units) {
     var ids = (pack.models || []).map(function (entry) {
       return typeof entry === "string" ? entry : entry.id;
@@ -339,10 +339,10 @@
   var KIND_HINT = {
     recogniser: "Turns speech into text, on this computer.",
     voice: "Models that turn written text into speech.",
-    translation: "Moves text between languages.",
+    translation: "Moves text between languages. Online engines need a key in Settings.",
     speaker: "Says who spoke in a meeting.",
     diariser: "Says who spoke, and when, in a recording.",
-    stream: "Captions while the sound plays.",
+    stream: "Models that write text as you speak, with little delay.",
     score: "Reviews and improves written text."
   };
   var KIND_ICON = { recogniser: "mic", voice: "speaker", translation: "globe", speaker: "people", diariser: "people", stream: "waves", score: "edit" };
