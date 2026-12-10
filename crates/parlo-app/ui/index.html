@@ -6,12 +6,11 @@
     <style>
       :root {
         color-scheme: dark;
-        --bg: #121213;
-        --ink: #e8ebe2;
-        --ink-2: #9ba294;
+        --bg: #131210;
+        --ink: #ecefe6;
+        --ink-2: #9aa08f;
         --accent: #e8a87c;
-        --accent-2: #f2c6a0;
-        --line: rgb(255 255 255 / 0.08);
+        --line: rgb(255 255 255 / 0.06);
       }
       html,
       body {
@@ -23,137 +22,69 @@
         place-items: center;
         background: var(--bg);
         color: var(--ink);
-        font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+        font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
         font-size: 14px;
         overflow: hidden;
       }
       .splash {
         display: grid;
         justify-items: center;
-        gap: 30px;
-        width: min(360px, 82vw);
+        gap: 20px;
+        width: min(300px, 82vw);
       }
       .mark {
-        position: relative;
         display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 6px;
-        height: 64px;
+        gap: 5px;
+        height: 32px;
       }
       .mark span {
         display: block;
-        width: 6px;
-        height: 36px;
-        border-radius: 3px;
-        background: linear-gradient(180deg, var(--accent-2), var(--accent));
-        transform-origin: center;
-        animation: wave 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        box-shadow: 0 0 18px -4px var(--accent);
-      }
-      .mark span:nth-child(1) { animation-delay: 0ms; height: 28px; }
-      .mark span:nth-child(2) { animation-delay: 120ms; height: 44px; }
-      .mark span:nth-child(3) { animation-delay: 240ms; height: 20px; }
-      .mark span:nth-child(4) { animation-delay: 360ms; height: 36px; }
-      .mark span:nth-child(5) { animation-delay: 480ms; height: 24px; }
-      .orbit {
-        position: absolute;
-        inset: -14px;
-        border-radius: 50%;
-        border: 1px solid rgb(232 168 124 / 0.25);
-        animation: spin 4s linear infinite;
-      }
-      .orbit::after {
-        content: "";
-        position: absolute;
-        top: -4px;
-        left: 50%;
-        width: 8px;
-        height: 8px;
-        margin-left: -4px;
-        border-radius: 50%;
+        width: 4px;
+        height: 24px;
+        border-radius: 2px;
         background: var(--accent);
-        box-shadow: 0 0 12px var(--accent);
+        transform-origin: center;
+        animation: breathe 1.6s ease-in-out infinite;
       }
+      .mark span:nth-child(1) { animation-delay: 0ms; }
+      .mark span:nth-child(2) { animation-delay: 200ms; }
+      .mark span:nth-child(3) { animation-delay: 400ms; }
       .wordmark {
-        font-size: 40px;
-        font-weight: 600;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
+        font-size: 22px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
         color: var(--ink);
-        opacity: 0;
-        animation: fadeUp 700ms cubic-bezier(0.22, 0.61, 0.36, 1) 200ms forwards;
-      }
-      .meta {
-        display: grid;
-        justify-items: center;
-        gap: 12px;
-        width: 100%;
       }
       .status {
         margin: 0;
-        font-size: 13px;
+        font-size: 12.5px;
         color: var(--ink-2);
-        letter-spacing: 0.02em;
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 6px;
       }
       .timer {
         font-variant-numeric: tabular-nums;
-        color: var(--ink);
-        font-weight: 550;
-      }
-      .track {
-        position: relative;
-        inline-size: 100%;
-        block-size: 3px;
-        border-radius: 3px;
-        background: var(--line);
-        overflow: hidden;
-      }
-      .track span {
-        position: absolute;
-        inset-block: 0;
-        left: 0;
-        width: 0%;
-        border-radius: 3px;
-        background: linear-gradient(90deg, var(--accent), var(--accent-2));
-        transition: width 250ms linear;
-        box-shadow: 0 0 10px rgb(232 168 124 / 0.5);
+        color: var(--ink-2);
+        font-size: 12px;
       }
       .note {
         margin: 0;
-        font-size: 12px;
+        font-size: 11.5px;
         color: var(--ink-2);
         text-align: center;
+        opacity: 0.7;
       }
-      @keyframes wave {
-        0%, 100% { transform: scaleY(0.35); }
-        50% { transform: scaleY(1); }
-      }
-      @keyframes spin {
-        to { transform: rotate(360deg); }
-      }
-      @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: translateY(0); }
+      @keyframes breathe {
+        0%, 100% { transform: scaleY(0.55); opacity: 0.6; }
+        50% { transform: scaleY(1); opacity: 1; }
       }
       @media (prefers-reduced-motion: reduce) {
-        .mark span,
-        .orbit {
-          animation: none;
-        }
         .mark span {
-          transform: scaleY(0.7);
-        }
-        .wordmark {
           animation: none;
-          opacity: 1;
-          transform: none;
-        }
-        .track span {
-          width: 60%;
+          transform: scaleY(0.8);
+          opacity: 0.8;
         }
       }
     </style>
@@ -161,15 +92,11 @@
   <body>
     <div class="splash">
       <div class="mark" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-        <div class="orbit"></div>
+        <span></span><span></span><span></span>
       </div>
       <div class="wordmark">Parlo</div>
-      <div class="meta">
-        <p class="status"><span id="status">Starting</span> <span class="timer" id="elapsed">0s</span></p>
-        <div class="track"><span id="bar"></span></div>
-        <p class="note">Your models stay on this computer.</p>
-      </div>
+      <p class="status">Loading <span class="timer" id="elapsed">0s</span></p>
+      <p class="note">Your models stay on this computer.</p>
     </div>
     <script src="splash.js" defer></script>
   </body>
