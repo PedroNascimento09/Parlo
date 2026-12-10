@@ -58,11 +58,9 @@ fn early_speech(language: String) -> Option<std::thread::JoinHandle<()>> {
 /// The window is answerable at once; the models load behind it.
 fn warm(session: &Arc<Session>, speech: Option<std::thread::JoinHandle<()>>) {
     session.mark_ready();
+    let _ = speech;
     let session = Arc::clone(session);
     std::thread::spawn(move || {
-        if let Some(speech) = speech {
-            let _ = speech.join();
-        }
         session.warm();
     });
 }
