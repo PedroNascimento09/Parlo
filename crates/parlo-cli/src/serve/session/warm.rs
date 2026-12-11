@@ -52,8 +52,7 @@ impl Session {
                 Some(id) => id,
                 None => continue,
             };
-            let engine = crate::voice::engine_for(id)
-                .or_else(crate::voice::default_engine);
+            let engine = crate::voice::engine_for(id).or_else(crate::voice::default_engine);
             let Some(engine) = engine else {
                 continue;
             };
@@ -90,7 +89,9 @@ impl Session {
                                     }
                                 }
                             }
-                            Err(error) => println!("  warm       preview skipped for {id}: {error}"),
+                            Err(error) => {
+                                println!("  warm       preview skipped for {id}: {error}")
+                            }
                         }
                     }
                 });

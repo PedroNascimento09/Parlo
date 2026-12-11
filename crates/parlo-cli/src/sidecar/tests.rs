@@ -64,7 +64,7 @@ fn hello_request_only_carries_the_op() {
         pcm16: None,
         target: None,
         clean: None,
-    ..Default::default()
+        ..Default::default()
     })
     .unwrap();
     assert_eq!(line, "{\"op\":\"hello\"}");
@@ -93,7 +93,7 @@ fn a_write_request_carries_its_target() {
         pcm16: Some("AAA=".to_string()),
         target: Some("en"),
         clean: None,
-    ..Default::default()
+        ..Default::default()
     })
     .unwrap();
     assert!(line.contains("\"target\":\"en\""));
@@ -102,7 +102,14 @@ fn a_write_request_carries_its_target() {
 #[test]
 fn talks_to_the_python_sidecar_when_present() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engines/hibiki");
-    if !dir.join("serve.py").exists() || Command::new("python").arg("--version").output().is_err() {
+    #[allow(unused_mut)]
+    let mut python = Command::new("python");
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        python.creation_flags(0x08000000);
+    }
+    if !dir.join("serve.py").exists() || python.arg("--version").output().is_err() {
         return;
     }
 

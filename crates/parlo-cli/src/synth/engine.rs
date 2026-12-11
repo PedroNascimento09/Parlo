@@ -534,7 +534,13 @@ pub(crate) fn pool_run<T>(
         slot.used = Some(Instant::now());
         synth
     };
-    let outcome = run(synth.as_ref(), wire_speed, expression, spec.speed.accepts(), stretch);
+    let outcome = run(
+        synth.as_ref(),
+        wire_speed,
+        expression,
+        spec.speed.accepts(),
+        stretch,
+    );
     {
         let mut slots = engines().lock().ok();
         if let Some(slots) = slots.as_mut() {
