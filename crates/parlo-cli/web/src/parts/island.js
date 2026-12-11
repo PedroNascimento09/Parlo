@@ -41,10 +41,16 @@
     islandBars.shift();
     var context = canvas.getContext("2d");
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--live").trim() || "#c93f32";
+    context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#23221c";
+    if (islandPeak < 0.012) {
+      context.globalAlpha = 0.45;
+      context.fillRect(2, 10, 56, 2);
+      context.globalAlpha = 1;
+      return;
+    }
     islandBars.forEach(function (value, index) {
-      var height = Math.max(2, Math.min(22, 2 + value * 90));
-      context.globalAlpha = 0.35 + (index / islandBars.length) * 0.65;
+      var height = Math.max(2, Math.min(20, Math.sqrt(value) * 26));
+      context.globalAlpha = 0.5 + (index / islandBars.length) * 0.5;
       context.fillRect(index * 3, (22 - height) / 2, 2, height);
     });
     context.globalAlpha = 1;
