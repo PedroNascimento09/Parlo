@@ -41,6 +41,7 @@ export const jsParts = [
   "meetings",
   "models-data",
   "models",
+  "models-actions",
   "settings",
   "settings-try",
   "settings-home",
