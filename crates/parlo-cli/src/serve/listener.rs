@@ -43,29 +43,18 @@ fn write_address(port: u16, token: &str) {
     }
 }
 
-/// Loads a speech voice before the first sentence, unless the window starts
-/// hidden: a machine that opens Parlo in the background should not pay for a
-/// model nobody asked for yet.
-fn early_speech(language: String) -> Option<std::thread::JoinHandle<()>> {
-    if crate::config::load().start_hidden {
-        return None;
-    }
-    Some(std::thread::spawn(move || {
-        super::session::warm_speech_for(&language)
-    }))
-}
-
-/// The window answers only after the speech and voice previews are ready,
-/// so the voice library plays at once.
-fn warm(session: &Arc<Session>, speech: Option<std::thread::JoinHandle<()>>) {
+/// The window answers only after the voice previews are ready, so the voice
+/// library plays at once. The pipeline warms in parallel with the previews.
+fn warm(session: &Arc<Session>) {
     let session = Arc::clone(session);
     std::thread::spawn(move || {
-        if let Some(handle) = speech {
-            let _ = handle.join();
-        }
-        session.warm();
-        session.warm_speech();
+        let pipeline = Arc::clone(&session);
+        let pipeline_handle = std::thread::spawn(move || pipeline.warm());
         session.warm_voice_previews();
+        if crate::synth::resident_report().is_empty() {
+            session.warm_speech();
+        }
+        let _ = pipeline_handle.join();
         session.mark_ready();
     });
 }
@@ -81,7 +70,6 @@ pub fn start(
     if std::env::var("PARLO_APP_GUARD").is_ok() {
         exit_with_parent();
     }
-    let speech = early_speech(to.clone());
     let session = Arc::new(Session::open(engine, stt, from, to)?);
     let listener = TcpListener::bind(("127.0.0.1", port))
         .map_err(|error| format!("cannot bind 127.0.0.1:{port}: {error}"))?;
@@ -120,7 +108,7 @@ pub fn start(
         }
         None => None,
     };
-    warm(&session, speech);
+    warm(&session);
     write_address(port, &token);
     println!("listening on {address}");
     if std::env::var_os("PARLO_APP_GUARD").is_none() {
@@ -156,7 +144,6 @@ pub fn start_tls(
     if std::env::var("PARLO_APP_GUARD").is_ok() {
         exit_with_parent();
     }
-    let speech = early_speech(to.clone());
     let session = Arc::new(Session::open(engine, stt, from, to)?);
     let listener = TcpListener::bind(("0.0.0.0", port))
         .map_err(|error| format!("cannot bind 0.0.0.0:{port}: {error}"))?;
@@ -167,7 +154,7 @@ pub fn start_tls(
     let shared = token.clone();
     let listening = Arc::clone(&session);
     std::thread::spawn(move || listen_tls(listener, shared, port, listening, accepting, config));
-    warm(&session, speech);
+    warm(&session);
     println!("listening on https://0.0.0.0:{port}, plain HTTP is refused");
     println!("  token      {token}");
     Ok(Server {
