@@ -13,7 +13,10 @@
         ["sound", "Sound", "waves"]
       ]
     ],
-    ["Models", [["setup", "Setup", "box"], ["intelligence", "Intelligence", "sliders"]]],
+    [
+      "Models",
+      [["setup", "Setup", "box"], ["intelligence", "Intelligence", "sliders"], ["voice-library", "Engines & packs", "speaker"]]
+    ],
     [
       "This app",
       [
@@ -287,6 +290,11 @@
     page.innerHTML =
       header("Pronunciation", "How Parlo reads the words you say it should.") +
       settingsTabs("pronunciation") +
+      '<section class="panel"><div class="panel-head"><span class="panel-title">Look a word up</span><span class="counter">Before you save it</span></div>' +
+      '<p class="field-hint">Names and units a voice reads badly can be checked here: Parlo writes the word the way it will say it.</p>' +
+      '<div class="row-gap"><input class="input" id="pron-word" placeholder="Anthropic, Kafka, kWh" aria-label="A word to look up" autocomplete="off" />' +
+      '<button class="btn btn-primary btn-sm" data-act="pronounce">' + icon("search", 14) + "Look it up</button></div>" +
+      '<div id="pron-result" aria-live="polite"></div></section>' +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Add a word</span></div>' +
       '<p class="field-hint">Teach Parlo how a word should sound. It applies to everything Parlo reads aloud, on this machine only.</p>' +

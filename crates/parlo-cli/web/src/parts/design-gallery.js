@@ -1,4 +1,4 @@
-  var DESIGN_LINES = {
+  var DESIGN_SAMPLE_LINES = {
     en: {
       old: "When I was a boy this road was only mud, and the river ran loud under the old stone bridge.",
       young: "Look, look! The cat put on my hat and now it is dancing on the table!",
@@ -75,7 +75,7 @@
 
   function demoLineFor(voice) {
     var language = demoLanguageFor(voice);
-    var lines = DESIGN_LINES[language] || DESIGN_LINES[language.split("-")[0]] || DESIGN_LINES.en;
+    var lines = DESIGN_SAMPLE_LINES[language] || DESIGN_SAMPLE_LINES[language.split("-")[0]] || DESIGN_SAMPLE_LINES.en;
     var age = String(voice.age || "").toLowerCase();
     if (age === "old" || age === "elderly") return lines.old;
     if (age === "child" || age === "teenager" || age === "young adult") return lines.young;
@@ -145,13 +145,14 @@
         '<button class="btn btn-sm" data-act="mode-picker">Choose a mode</button> and Parlo installs it.</span></div>'
       );
     }
-    var pageSize = DESIGN_PAGE_SIZE;
-    var totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+    var totalPages = Math.max(1, Math.ceil(list.length / DESIGN_PAGE_SIZE));
     if (!state.voicePage || state.voicePage < 1) state.voicePage = 1;
     if (state.voicePage > totalPages) state.voicePage = totalPages;
     var page = state.voicePage;
-    var start = (page - 1) * pageSize;
-    var shown = list.slice(start, start + pageSize);
+    var baseCount = Math.floor(list.length / totalPages);
+    var extra = list.length % totalPages;
+    var start = (page - 1) * baseCount + Math.min(page - 1, extra);
+    var shown = list.slice(start, start + baseCount + (page <= extra ? 1 : 0));
     var pagination = "";
     if (totalPages > 1) {
       var buttons = [];
@@ -221,7 +222,7 @@
     orbSetState(orbCanvas, 1);
     var voiceId = node.dataset.voice || "";
     var designed = voiceId.indexOf("design-") === 0;
-    var line = demoLineFor(node.dataset);
+    var line = demoLineFor(node.dataset) || DESIGN_SAMPLE_LINES.en.plain;
     toast(designed ? "Parlo builds this voice now. It takes a moment." : "Parlo reads a line now.");
     try {
       if (designed) {

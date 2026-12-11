@@ -1,32 +1,30 @@
-  function voiceExtrasHtml(voices, profiles, packs, engines) {
-    var installed = voices.filter(function (voice) {
-      return voice.installed !== false;
-    });
-    var options = function (selected) {
-      return (
-        '<option value="">Choose a voice</option>' +
-        installed
-          .map(function (voice) {
-            return '<option value="' + esc(voice.id) + '"' + (selected === voice.id ? " selected" : "") + ">" + esc(voice.name) + "</option>";
-          })
-          .join("")
-      );
-    };
+  async function pageSettingsVoiceLibrary() {
+    page.innerHTML = header("Engines & packs", "What Parlo can speak with, and how to move a voice.") + skeleton(3);
+    var answers = await Promise.all([
+      api("/voice").catch(function () {
+        return { profiles: [] };
+      }),
+      api("/voice/packs").catch(function () {
+        return { packs: [] };
+      }),
+      api("/voice/engines").catch(function () {
+        return { engines: [] };
+      })
+    ]);
+    page.innerHTML =
+      header("Engines & packs", "What Parlo can speak with, and how to move a voice.") +
+      settingsTabs("voice-library") +
+      voiceLibraryHtml(answers[0].profiles || [], answers[1].packs || [], answers[2].engines || []);
+  }
+
+  function refreshVoiceLibrary() {
+    var here = typeof currentRoute === "function" ? currentRoute() : null;
+    if (here && here.id === "settings" && here.parts[1] === "voice-library") pageSettingsVoiceLibrary();
+    else pageVoices();
+  }
+
+  function voiceLibraryHtml(profiles, packs, engines) {
     return (
-      '<section class="section"><div class="section-head"><h2>Compare</h2><span class="counter">Two at a time</span></div>' +
-      '<div class="panel"><p class="field-hint">The same sentence in two voices, one after the other, with a short silence between them. Nothing is kept.</p>' +
-      '<label class="field"><span class="field-label">The sentence</span>' +
-      '<textarea class="input" id="voice-compare-text" rows="2" placeholder="The quick brown fox jumps over the lazy dog.">The quick brown fox jumps over the lazy dog.</textarea></label>' +
-      '<div class="row-gap" style="align-items:flex-end">' +
-      '<label class="field" style="flex:1"><span class="field-label">First</span><select class="select" id="voice-compare-a">' + options("") + "</select></label>" +
-      '<label class="field" style="flex:1"><span class="field-label">Second</span><select class="select" id="voice-compare-b">' + options("") + "</select></label>" +
-      '<button class="btn btn-primary" data-act="voice-compare">' + icon("play", 16) + "Compare</button></div>" +
-      '<div id="voice-compare-result" aria-live="polite"></div></div></section>' +
-      '<section class="section"><div class="section-head"><h2>Pronunciation</h2><span class="counter">Look it up</span></div>' +
-      '<div class="panel"><p class="field-hint">Names and units that a voice reads badly can be checked here: Parlo writes the word the way it will say it.</p>' +
-      '<div class="row-gap"><input class="input" id="pron-word" placeholder="Anthropic, Kafka, kWh" aria-label="A word to look up" autocomplete="off" />' +
-      '<button class="btn btn-primary" data-act="pronounce">' + icon("search", 14) + "Look it up</button></div>" +
-      '<div id="pron-result" aria-live="polite"></div></div></section>' +
       '<section class="section"><div class="section-head"><h2>Engines</h2><span class="counter">' + (engines || []).length + "</span></div>" +
       ((engines || []).length
         ? '<div class="rows">' +
@@ -105,33 +103,6 @@
     }, 2000);
   }
 
-  async function compareVoices() {
-    var text = document.getElementById("voice-compare-text").value.trim();
-    var first = document.getElementById("voice-compare-a").value;
-    var second = document.getElementById("voice-compare-b").value;
-    var holder = document.getElementById("voice-compare-result");
-    if (!first || !second) return toast("Choose two voices.", "warn");
-    if (first === second) return toast("Choose two different voices.", "warn");
-    if (!text) return toast("Write the sentence to compare.", "warn");
-    holder.innerHTML = '<p class="field-hint">Recording both, on this computer…</p>';
-    try {
-      var answer = await api("/voice/compare", {
-        method: "POST",
-        body: JSON.stringify({ text: text, voices: [first, second] })
-      });
-      holder.innerHTML =
-        '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-primary" data-act="voice-compare-play">' +
-        icon("play", 16) + "Play both</button><span class=\"field-hint\">" +
-        (answer.readings || []).map(function (line) { return esc(line); }).join(" · ") + "</span></div>";
-      holder.dataset.audio = answer.audio;
-      holder.dataset.rate = String(answer.sample_rate || 0);
-      playCompare(holder);
-    } catch (error) {
-      holder.innerHTML = "";
-      toast(error.message, "warn");
-    }
-  }
-
   async function pronounceWord() {
     var field = document.getElementById("pron-word");
     var word = field ? field.value.trim() : "";
@@ -164,15 +135,6 @@
     }
   }
 
-  async function playCompare(holder) {
-    if (!holder.dataset.audio) return;
-    if (!holder.dataset.url) holder.dataset.url = base64Audio(holder.dataset.audio, Number(holder.dataset.rate));
-    var audio = new Audio(holder.dataset.url);
-    await audio.play().catch(function (error) {
-      toast(error.message, "warn");
-    });
-  }
-
   document.addEventListener("click", function (event) {
     var node = event.target.closest("[data-act]");
     if (!node) return;
@@ -199,7 +161,7 @@
       })
         .then(function () {
           toast("Saved.");
-          pageVoices();
+          refreshVoiceLibrary();
         })
         .catch(function (error) {
           toast(error.message, "warn");
@@ -218,7 +180,7 @@
           })
             .then(function () {
               toast("Licence accepted.");
-              pageVoices();
+              refreshVoiceLibrary();
             })
             .catch(function (error) {
               toast(error.message, "warn");
@@ -229,14 +191,6 @@
     }
     if (node.dataset.act === "pronounce") {
       pronounceWord();
-      return;
-    }
-    if (node.dataset.act === "voice-compare") {
-      compareVoices();
-      return;
-    }
-    if (node.dataset.act === "voice-compare-play") {
-      playCompare(document.getElementById("voice-compare-result"));
       return;
     }
     if (node.dataset.act === "voice-export") {
@@ -259,7 +213,7 @@
         api("/voice/packs", { method: "POST", body: text })
           .then(function () {
             toast("Pack imported.");
-            pageVoices();
+            refreshVoiceLibrary();
           })
           .catch(function (error) {
             toast(error.message, "warn");
@@ -272,7 +226,7 @@
         api("/voice/import", { method: "POST", body: text })
           .then(function () {
             toast("Voice imported.");
-            pageVoices();
+            refreshVoiceLibrary();
           })
           .catch(function (error) {
             toast(error.message, "warn");

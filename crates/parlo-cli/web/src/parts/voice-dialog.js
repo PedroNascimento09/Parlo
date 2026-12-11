@@ -148,11 +148,14 @@
       var ordered = spokenDesigns(found, {}, "", favouriteIds(), false);
       var pages = Math.max(1, Math.ceil(ordered.length / DESIGN_PAGE_SIZE));
       if (pageNo > pages) pageNo = pages;
-      var start = (pageNo - 1) * DESIGN_PAGE_SIZE;
+      var baseCount = Math.floor(ordered.length / pages);
+      var extra = ordered.length % pages;
+      var start = (pageNo - 1) * baseCount + Math.min(pageNo - 1, extra);
+      var count = baseCount + (pageNo <= extra ? 1 : 0);
       listNode.innerHTML =
         '<div class="voice-grid">' +
         ordered
-          .slice(start, start + DESIGN_PAGE_SIZE)
+          .slice(start, start + count)
           .map(function (voice) {
             return voiceCard(voice, current);
           })

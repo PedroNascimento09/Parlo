@@ -123,20 +123,10 @@
   async function pageVoices() {
     page.innerHTML = header("Voices", "The voices on this computer. They read anything you write, offline.") + skeleton(4);
     if (!state.catalogue) await loadBase();
-    var answers = await Promise.all([
-      api("/voice").catch(function () {
-        return { profiles: [] };
-      }),
-      api("/voice/packs").catch(function () {
-        return { packs: [] };
-      }),
-      api("/voice/engines").catch(function () {
-        return { engines: [] };
-      })
-    ]);
-    var profiles = answers[0].profiles || [];
-    var packs = answers[1].packs || [];
-    var engines = answers[2].engines || [];
+    var answer = await api("/voice").catch(function () {
+      return { profiles: [] };
+    });
+    var profiles = answer.profiles || [];
     var all = (((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
       return voice.installed !== false;
     }));
@@ -195,15 +185,7 @@
             })
             .join("") +
           "</div></section>"
-        : "") +
-      voiceExtrasHtml(
-        all.filter(function (voice) {
-          return voice.installed !== false;
-        }),
-        profiles,
-        packs,
-        engines
-      );
+        : "");
 
     Array.prototype.forEach.call(page.querySelectorAll("[data-design]"), function (select) {
       select.addEventListener("change", function () {
