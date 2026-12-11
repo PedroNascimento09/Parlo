@@ -139,7 +139,10 @@ pub fn models_root() -> PathBuf {
     }
     let configured = crate::config::load().models_dir;
     if !configured.trim().is_empty() {
-        return PathBuf::from(configured);
+        let folder = PathBuf::from(configured);
+        if holds_weights(&folder) || !crate::config::data_root().join("models").is_dir() {
+            return folder;
+        }
     }
     let fresh = crate::config::data_root().join("models");
     let exe = env::current_exe().ok();
