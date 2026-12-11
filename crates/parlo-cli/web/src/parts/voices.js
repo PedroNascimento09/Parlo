@@ -142,7 +142,10 @@
     page.innerHTML =
       header(
         "Voices",
-        "The voices installed on this computer. They read anything you write, offline.",
+        "The voices installed on this computer. " +
+          (current
+            ? "Reads with " + current.name + " (" + voiceEngineLabel(current.engine) + ")."
+            : "They read anything you write, offline."),
         '<button class="btn btn-sm" data-act="voices-refresh">' +
           icon("refresh", 14) +
           " Refresh</button>" +
