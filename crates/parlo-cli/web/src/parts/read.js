@@ -161,11 +161,11 @@
       '<div class="panel read-side" style="gap:var(--s-4)"><div class="panel-head"><span class="panel-title">Voice</span><span class="counter">' +
       voices.length +
       " installed</span></div>" +
-      (voice ? '<div class="read-portrait">' + voiceOrb(voice.id, 104, voice.name) + "</div>" : "") +
+      (voice ? '<div class="read-portrait">' + cymaticAvatar(voice, 104) + "</div>" : "") +
       '<div class="field read-voice-field"><span class="field-label" id="read-voice-label">Reads with</span>' +
       (voice
         ? '<button class="voice-field" type="button" id="read-voice" data-act="read-voice-open" aria-haspopup="dialog" aria-labelledby="read-voice-label" title="Choose another voice">' +
-          voiceOrb(voice.id, 28, voice.name) +
+          cymaticAvatar(voice, 28) +
           '<span class="voice-field-copy"><span class="voice-field-name">' +
           esc(voice.name) +
           '</span><span class="voice-field-meta">' +

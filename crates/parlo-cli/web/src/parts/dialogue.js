@@ -26,6 +26,23 @@
     return { turns: turns, errors: errors };
   }
 
+  function readVoiceOptions(voices, current) {
+    var chosen = current || state.readVoice || "";
+    return voices
+      .map(function (voice) {
+        return (
+          '<option value="' +
+          esc(voice.id) +
+          '"' +
+          (voice.id === chosen ? " selected" : "") +
+          ">" +
+          esc(voice.name) +
+          "</option>"
+        );
+      })
+      .join("");
+  }
+
   function dialogueNames(turns) {
     var names = [];
     turns.forEach(function (turn) {
@@ -113,7 +130,7 @@
       '<button class="dialogue-speaker" data-act="dialogue-speaker" data-name="' +
       esc(name) +
       '" title="Pick a voice for #' + esc(name) + '">' +
-      (voice ? voiceOrb(voice.id, 28, voice.name) : '<span class="dialogue-speaker-orb"></span>') +
+      (voice ? cymaticAvatar(voice, 28) : '<span class="dialogue-speaker-orb"></span>') +
       '<span class="dialogue-speaker-text"><span class="dialogue-speaker-name">#' + esc(name) + "</span>" +
       '<span class="dialogue-speaker-voice">' + esc(voice ? voice.name : "No voice") + "</span></span>" +
       '<span class="counter">' + count + (count === 1 ? " turn" : " turns") + "</span></button>"

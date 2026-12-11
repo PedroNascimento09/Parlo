@@ -28,7 +28,7 @@
       "</button></div>" +
       (voice
         ? '<button class="voice-field" type="button" data-act="dialogue-pick" data-name="' + esc(name) + '" aria-haspopup="dialog" title="Choose another voice">' +
-          voiceOrb(voice.id, 40, voice.name) +
+          cymaticAvatar(voice, 40) +
           '<span class="voice-field-copy"><span class="voice-field-name">' + esc(voice.name) + '</span>' +
           '<span class="voice-field-meta">' + esc(voiceDescriptor(voice)) + '</span></span></button>' +
           '<div class="row-gap"><button class="btn btn-sm" data-act="voice-hear" data-voice="' + esc(voice.id) + '">' + icon("play", 14) + ' Hear</button></div>'
