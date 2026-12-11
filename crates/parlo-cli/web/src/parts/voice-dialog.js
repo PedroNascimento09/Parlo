@@ -43,7 +43,7 @@
     var id = esc(voice.id);
     var language = (voice.languages || [])[0] || "";
     var descriptor = voice.character || voiceDescriptor(voice);
-    var meta = [languageName(language)];
+    var meta = [voice.accent || voice.dialect ? voicePlace(voice) : languageName(language)];
     if (voice.gender) meta.push(capitalise(voice.gender));
     return (
       '<div class="voice-row" data-selected="' +
@@ -80,7 +80,6 @@
       return voice.installed !== false;
     });
     if (!voices.length) return toast("Install a voice in Models first.", "warn");
-    var best = (state.catalogue && state.catalogue.best) || {};
     var here = (state.settings && state.settings.to) || "";
     var current = currentId ? voices.filter(function (voice) { return voice.id === currentId; })[0] : readVoice();
     var picked = { language: "", gender: "", age: "", accent: "" };
@@ -137,6 +136,10 @@
           " " +
           (voice.tags || "") +
           " " +
+          (voice.accent || "") +
+          " " +
+          (voice.dialect || "") +
+          " " +
           (voice.languages || []).map(languageName).join(" ")
         )
           .toLowerCase()
@@ -152,43 +155,9 @@
         document.getElementById("voice-sheet-clear").addEventListener("click", reset);
         return;
       }
-      var groups = [];
-      found.forEach(function (voice) {
-        var language = (voice.languages || [])[0] || "";
-        var group = groups.filter(function (item) {
-          return item.language === language;
-        })[0];
-        if (!group) {
-          group = { language: language, voices: [] };
-          groups.push(group);
-        }
-        group.voices.push(voice);
-      });
-      groups.sort(function (a, b) {
-        var rank = function (group) {
-          return group.language === here ? 0 : 1;
-        };
-        if (rank(a) !== rank(b)) return rank(a) - rank(b);
-        return a.language.localeCompare(b.language);
-      });
-      listNode.innerHTML = groups
-        .map(function (group) {
-          group.voices.sort(function (a, b) {
-            var aBest = a.id === best[group.language] ? 0 : 1;
-            var bBest = b.id === best[group.language] ? 0 : 1;
-            if (aBest !== bBest) return aBest - bBest;
-            return a.name.localeCompare(b.name);
-          });
-          return (
-            '<p class="voice-sheet-group">' +
-            esc(languageName(group.language) + (group.language === here ? " · this language" : "")) +
-            "</p>" +
-            group.voices
-              .map(function (voice) {
-                return voiceDialogRow(voice, Boolean(current && current.id === voice.id));
-              })
-              .join("")
-          );
+      listNode.innerHTML = spokenDesigns(found, {}, "", favouriteIds(), false)
+        .map(function (voice) {
+          return voiceDialogRow(voice, Boolean(current && current.id === voice.id));
         })
         .join("");
     }
