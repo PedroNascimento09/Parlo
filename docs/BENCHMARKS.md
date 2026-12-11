@@ -1329,7 +1329,7 @@ back by the same parakeet int8 through the same cascade:
 | The same wave twice | byte for byte the same |
 | Wave level | 0.078 root mean square of full scale, 0.82 peak |
 
-The engine in `engines/tts-native` is rules and resonance: letters to phonemes,
+The rule based engine measured here, which no longer ships, was rules and resonance: letters to phonemes,
 a glottal pulse train and shaped noise through three band pass resonators tuned
 to the formants of each phoneme, a falling pitch and a stress on the first vowel
 of each word. The wave it produces is not silent and Parlo's own voice gate
