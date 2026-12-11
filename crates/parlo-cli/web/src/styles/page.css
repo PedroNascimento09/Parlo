@@ -83,6 +83,8 @@ html[data-motion="reduced"] .page-enter {
 .page-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--s-3);
   flex-shrink: 0;
 }
