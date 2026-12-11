@@ -123,6 +123,19 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The sidebar says Switching while a mode loads, and a second request says
   that one is already running.
 
+- The mode sheet says when its voice engine has no voices, names the voice
+  Parlo reads with, and links to Voice Creation.
+
+- A mode that is still downloading no longer shows as chosen: the sidebar
+  says Downloading, and a failed download leaves the old mode in place.
+
+- The Voices page names the voice Parlo reads with, even when its card is on
+  another page.
+
+- Closing the mode sheet cancels the two second switch.
+
+- The mode slider tells a screen reader the mode name.
+
 - The packaged engine could not import numpy, so every dictation in the
   installed app ended in "argument docstring of add_docstring should be a
   str". The bundle now ships numpy as source files, and the engine reads the
