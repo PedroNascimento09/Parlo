@@ -164,6 +164,7 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("POST", "/update", true),
     ("GET", "/autostart", true),
     ("POST", "/autostart", true),
+    ("GET", "/logs", true),
     ("GET", "/activity/downloads", true),
     ("POST", "/activity/downloads/start", true),
     ("POST", "/activity/downloads/cancel", true),
