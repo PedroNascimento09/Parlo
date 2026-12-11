@@ -113,7 +113,7 @@
       surfaceMic = await surfaceListen(0, function (frame) {
         if (frame.level !== undefined) islandDraw();
       }, true);
-      var prefs = await surfacePrefs();
+      var prefs = await api("/settings");
       if (prefs.live_type && prefs.insert_mode !== "clipboard") islandLiveTimer = setInterval(islandLiveStep, 1600);
     } catch (error) {
       islandPaint("error");
