@@ -1,5 +1,7 @@
 use super::*;
 
+const NOT_OFFERED: &[&str] = &["pocket"];
+
 pub fn engines() -> Value {
     let chosen = active().map(|spec| spec.id);
     let rows: Vec<Value> = crate::registry::SYNTHESIS
@@ -90,6 +92,7 @@ pub fn catalogue() -> Value {
     let mut rows = Vec::new();
     for spec in crate::registry::SYNTHESIS.iter().filter(|spec| {
         !spec.design
+            && !NOT_OFFERED.contains(&spec.id)
             && crate::registry::enabled(spec)
             && (spec.commercial || crate::licence::accepted(spec))
     }) {
