@@ -61,7 +61,7 @@ html[data-motion="reduced"] .page-enter {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--s-4);
-  margin-bottom: 64px;
+  margin-bottom: var(--s-7);
 }
 
 .page-head h1 {
