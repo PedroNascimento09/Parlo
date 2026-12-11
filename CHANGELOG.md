@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Translation has a box of its own: type or paste a sentence, press Translate,
+  and read it in the other language through the translator the modes install.
+  The page also tests a local translator in place, next to its row.
+
 - Voices and Models carry Refresh. It reads the folders on disk again and says
   what it found, so a model copied onto the machine by hand appears without a
   restart.
@@ -49,8 +53,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
-- The mode list leads with the OmniVoice modes: Rich, Complete and Studio come
-  before Light and Balanced.
+- The mode list runs from the lightest to the fullest: Light, Balanced, Rich,
+  Complete, Studio.
 
 - The app turns on the OmniVoice design engine, so a voice built from words can
   take over from the fallback, and the mode sheet points to Voice Creation
@@ -112,6 +116,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   could understand, are gone from the app and from the tree.
 
 ### Fixed
+
+- Translation listed Argos as ready, but the app never ran it and had no way to
+  download its packs. The row is gone, and M2M100 is the default.
+
+- On a narrow window, long model names, buttons and translation test results
+  left their rows or pushed the text out of the box. The rows now stack and
+  wrap, and the mode list keeps more room between cards.
 
 - Translation left out the translator that Rich and Complete install and use,
   so no engine showed as in use. M2M100 418M now sits in the list with its
