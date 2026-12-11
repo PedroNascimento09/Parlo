@@ -233,47 +233,6 @@
       if (sheet) sheet.innerHTML = '<p class="field-hint">The modes could not be read. ' + esc(error.message) + "</p>";
     }
   }
-  function installMode(id, skip) {
-    var name = MODE_NAMES[id] || id;
-    closePopovers();
-    api("/models/packs/" + encodeURIComponent(id), {
-      method: "POST",
-      body: JSON.stringify({ skip: skip || [] })
-    })
-      .then(function () {
-        rememberMode(id);
-        renderRail();
-        toast("Installing " + name + ". It carries on in the background.");
-        route();
-      })
-      .catch(function (error) {
-        if (error.status === 409 && error.licence) {
-          showLicenceDialog(error.engine || "omnivoice", {
-            name: name,
-            licence: "Non-commercial",
-            button: "I agree, install it",
-            onAccept: function () {
-              api("/voices/engines/licence", {
-                method: "POST",
-                body: JSON.stringify({ id: error.engine || "omnivoice", accept: true }),
-              })
-                .then(function () {
-                  installMode(id, skip);
-                })
-                .catch(function (failure) {
-                  toast(failure.message, "warn");
-                });
-            }
-          });
-          return;
-        }
-        if (error.status !== 409) return toast(error.message, "warn");
-        rememberMode(id);
-        renderRail();
-        toast(name + " is already installed.");
-        route();
-      });
-  }
   function licenceKind(unit) {
     // The red tag follows the registry, not the text: a model whose engine or
     // terms are gated is non commercial even when its licence line does not

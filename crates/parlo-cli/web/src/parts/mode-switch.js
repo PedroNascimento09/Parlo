@@ -1,0 +1,139 @@
+  function packUnitIds(pack) {
+    return ((pack && pack.models) || [])
+      .map(function (entry) {
+        return typeof entry === "string" ? entry : (entry && entry.id) || "";
+      })
+      .filter(Boolean);
+  }
+
+  async function staleUnitsFor(id) {
+    var from = chosenMode();
+    if (!from || from === id) return [];
+    var answers = await Promise.all([api("/models/packs"), api("/models")]);
+    var packs = modePacksOf((answers[0] && answers[0].packs) || []);
+    var units = (answers[1] && answers[1].models) || [];
+    var target = packs.filter(function (pack) {
+      return pack.id === id;
+    })[0];
+    var previous = packs.filter(function (pack) {
+      return pack.id === from;
+    })[0];
+    if (!target || !previous) return [];
+    var keep = packUnitIds(target);
+    return packUnitIds(previous)
+      .filter(function (unit) {
+        return keep.indexOf(unit) === -1;
+      })
+      .map(function (unit) {
+        return units.filter(function (row) {
+          return row.id === unit;
+        })[0];
+      })
+      .filter(function (row) {
+        return row && row.installed;
+      })
+      .map(function (row) {
+        return { id: row.id, name: row.name || row.id, bytes: row.bytes || 0 };
+      });
+  }
+
+  function dropUnits(units) {
+    units.forEach(function (unit) {
+      api("/models/unload/" + encodeURIComponent(unit.id), { method: "POST", body: "{}" }).catch(function () {});
+      api("/models/remove/" + encodeURIComponent(unit.id), { method: "POST", body: "{}" }).catch(function () {});
+    });
+  }
+
+  function waitUntilReady(name) {
+    var tries = 0;
+    var timer = setInterval(async function () {
+      tries += 1;
+      try {
+        var models = await api("/models");
+        state.models = models;
+        if (!models.downloading) {
+          clearInterval(timer);
+          await loadBase();
+          toast(name + " is ready. Every part of the app uses it now.");
+          route();
+          return;
+        }
+      } catch (error) {
+        void error;
+      }
+      if (tries > 240) clearInterval(timer);
+    }, 4000);
+  }
+
+  function installMode(id, skip) {
+    var name = MODE_NAMES[id] || id;
+    closePopovers();
+    staleUnitsFor(id).then(function (stale) {
+      var drop = [];
+      if (stale.length) {
+        var list = stale
+          .map(function (unit) {
+            return unit.name;
+          })
+          .join(", ");
+        var size = fmtBytes(
+          stale.reduce(function (total, unit) {
+            return total + unit.bytes;
+          }, 0)
+        );
+        var question =
+          name +
+          " does not use these models: " +
+          list +
+          " (" +
+          size +
+          "). Remove them from this computer? Cancel keeps them.";
+        if (window.confirm(question)) drop = stale;
+      }
+      dropUnits(drop);
+      startMode(id, name, skip);
+    });
+  }
+
+  function startMode(id, name, skip) {
+    api("/models/packs/" + encodeURIComponent(id), {
+      method: "POST",
+      body: JSON.stringify({ skip: skip || [] })
+    })
+      .then(function () {
+        rememberMode(id);
+        renderRail();
+        toast("Installing " + name + ". Parlo says when it is ready.");
+        route();
+        waitUntilReady(name);
+      })
+      .catch(function (error) {
+        if (error.status === 409 && error.licence) {
+          showLicenceDialog(error.engine || "omnivoice", {
+            name: name,
+            licence: "Non-commercial",
+            button: "I agree, install it",
+            onAccept: function () {
+              api("/voices/engines/licence", {
+                method: "POST",
+                body: JSON.stringify({ id: error.engine || "omnivoice", accept: true }),
+              })
+                .then(function () {
+                  startMode(id, name, skip);
+                })
+                .catch(function (failure) {
+                  toast(failure.message, "warn");
+                });
+            }
+          });
+          return;
+        }
+        if (error.status !== 409) return toast(error.message, "warn");
+        rememberMode(id);
+        renderRail();
+        loadBase().then(function () {
+          toast(name + " is ready.");
+          route();
+        });
+      });
+  }
