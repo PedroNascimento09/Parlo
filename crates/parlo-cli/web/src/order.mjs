@@ -41,6 +41,7 @@ export const jsParts = [
   "story-actions",
   "meetings",
   "models-data",
+  "mode-sheet",
   "mode-switch",
   "models",
   "models-actions",

@@ -131,74 +131,6 @@
       })
       .join("");
   }
-  function modeHeadHtml(pack) {
-    var name = pack.name || MODE_NAMES[pack.id] || pack.id;
-    return (
-      '<div class="mode-sheet-head"><p class="mode-sheet-label">Mode</p><p class="mode-sheet-name">' +
-      esc(name) +
-      '</p><p class="mode-sheet-note">' +
-      esc(pack.purpose || "") +
-      '</p>' +
-      (pack.complete ? '<p class="field-hint">Every model is here. Pick this mode and it takes over in a moment.</p>' : "") +
-      (pack.voice
-        ? '<p class="mode-sheet-note">Voice: ' +
-          esc(pack.voice.name) +
-          " · " +
-          (pack.voice.installed ? "on this computer" : "not downloaded yet") +
-          (pack.voice.commercial ? "" : " · non commercial") +
-          "</p>"
-        : "") +
-      "</div>"
-    );
-  }
-  function modeFootHtml(pack) {
-    var missing = (pack.missing || []).length;
-    return (
-      '<div class="mode-sheet-foot"><span class="mode-sheet-size">' +
-      (pack.complete ? "Installed" : missing + " to download · " + fmtBytes(pack.bytes || 0)) +
-      '</span><button class="btn btn-primary btn-sm" data-act="mode-choose" data-id="' +
-      esc(pack.id) +
-      '">' +
-      (pack.complete ? "Use this mode" : "Download this mode") +
-      "</button></div>"
-    );
-  }
-  function modeSheetHtml(packs, units, id) {
-    var at = 0;
-    packs.forEach(function (pack, index) {
-      if (pack.id === id) at = index;
-    });
-    var pack = packs[at];
-    return (
-      modeHeadHtml(pack) +
-      '<div class="mode-track"><input class="mode-range" type="range" min="0" max="' +
-      (packs.length - 1) +
-      '" step="1" value="' +
-      at +
-      '" aria-label="Mode" style="--fill:' +
-      (packs.length > 1 ? (at / (packs.length - 1)) * 100 : 0) +
-      '%"><div class="mode-ticks">' +
-      packs
-        .map(function (pack, index) {
-          return (
-            '<button class="mode-tick" data-act="mode-tick" data-id="' +
-            esc(pack.id) +
-            '" data-at="' +
-            index +
-            '" aria-pressed="' +
-            String(index === at) +
-            '">' +
-            esc(pack.name || MODE_NAMES[pack.id] || pack.id) +
-            "</button>"
-          );
-        })
-        .join("") +
-      '</div></div><ul class="mode-caps">' +
-      modeCapsHtml(pack, units) +
-      "</ul>" +
-      modeFootHtml(pack)
-    );
-  }
   function clearOfTheRail(box, anchor) {
     var rail = anchor.closest && anchor.closest(".rail");
     if (!rail || !document.contains(box)) return;
@@ -238,6 +170,7 @@
             sheet.querySelector(".mode-sheet-foot").outerHTML = modeFootHtml(pack);
             var range = sheet.querySelector(".mode-range");
             range.value = String(at);
+            range.setAttribute("aria-valuetext", pack.name || MODE_NAMES[pack.id] || pack.id);
             range.style.setProperty("--fill", (packs.length > 1 ? (at / (packs.length - 1)) * 100 : 0) + "%");
             Array.prototype.forEach.call(sheet.querySelectorAll(".mode-tick"), function (tick) {
               tick.setAttribute("aria-pressed", String(tick.dataset.id === pack.id));
@@ -254,6 +187,7 @@
           clearTimeout(applyTimer);
           if (!pack || !pack.complete || applying || pack.id === chosenMode()) return;
           applyTimer = setTimeout(function () {
+            if (!document.contains(box)) return;
             applying = true;
             activateMode(pack.id).then(function (ok) {
               applying = false;
@@ -270,6 +204,10 @@
           schedule(pack);
         });
         sheet.addEventListener("click", function (event) {
+          if (event.target.closest('[data-act="mode-create"]')) {
+            closePopovers();
+            return;
+          }
           var tick = event.target.closest('[data-act="mode-tick"]');
           if (!tick) return;
           var pack = packs.filter(function (row) {
