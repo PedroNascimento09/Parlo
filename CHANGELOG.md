@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Write while I speak, under Settings, Dictation, Text: with it on, the words
+  land in the field as the recogniser hears them, and the finished sentence
+  replaces them when the recording stops. It needs the Type or Paste mode.
+
 - Translation has a box of its own: type or paste a sentence, press Translate,
   and read it in the other language through the translator the modes install.
   The page also tests a local translator in place, next to its row.
@@ -116,6 +120,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   could understand, are gone from the app and from the tree.
 
 ### Fixed
+
+- Live translation follows the language pair it is asked for, not the pair in
+  Settings, and answers in a sentence when no installed model covers that pair.
+  Before, any other pair came back in the language it was spoken.
 
 - Translation listed Argos as ready, but the app never ran it and had no way to
   download its packs. The row is gone, and M2M100 is the default.

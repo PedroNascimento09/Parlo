@@ -121,8 +121,18 @@ fn handle(
             .map(|()| Flow::Serve);
         }
         let pcm16 = pcm16(&wav);
-        return match session.write(&pcm16, &to, None) {
+        return match session.write_pair(&pcm16, &from, &to, None) {
             Ok((text, translation)) => {
+                if from != to && translation.trim().is_empty() {
+                    return respond_json(
+                        stream,
+                        "409 Conflict",
+                        &error_json(&format!(
+                            "Parlo could not translate from {from} to {to}: no translated text came back. Choose another pair or install its model"
+                        )),
+                    )
+                    .map(|()| Flow::Serve);
+                }
                 let answer = serde_json::json!({
                     "text": text,
                     "translation": translation,

@@ -96,6 +96,33 @@ impl Session {
             .map_err(|error| error.to_string())
     }
 
+    pub(crate) fn write_pair(
+        &self,
+        pcm16: &[u8],
+        from: &str,
+        to: &str,
+        clean: Option<&str>,
+    ) -> Result<(String, String), String> {
+        let chosen = self.chosen();
+        let stored = (chosen.from.clone(), chosen.to.clone());
+        drop(chosen);
+        let _working = self.working();
+        let mut pipeline = self.pipeline();
+        let swapped = (stored.0.as_str(), stored.1.as_str()) != (from, to);
+        if swapped {
+            pipeline
+                .set_languages(from, to)
+                .map_err(|error| error.to_string())?;
+        }
+        let wrote = pipeline
+            .write(pcm16, Some(to), clean)
+            .map_err(|error| error.to_string());
+        if swapped {
+            let _ = pipeline.set_languages(&stored.0, &stored.1);
+        }
+        wrote
+    }
+
     pub(crate) fn stream_window(
         &self,
         samples: &[f32],
