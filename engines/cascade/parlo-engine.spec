@@ -64,7 +64,7 @@ def kept(entry: str) -> bool:
     if path.name.startswith("cudnn") or path.name in unused:
         return False
     if path.suffix in (".py", ".pyi", ".lib"):
-        return False
+        return path.suffix == ".py" and "numpy" in path.parts
     if path.parent.name in ("converters", "specs", "models"):
         return False
     return not any(part in dropped for part in path.parts)
@@ -110,6 +110,7 @@ analysis = Analysis(
         "sqlite3",
     ],
     noarchive=False,
+    module_collection_mode={"numpy": "py"},
     optimize=2,
 )
 

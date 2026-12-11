@@ -92,6 +92,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- The packaged engine could not import numpy, so every dictation in the
+  installed app ended in "argument docstring of add_docstring should be a
+  str". The bundle now ships numpy as source files, and the engine reads the
+  sentence again.
+
 - The Brasil voice showed the Portuguese flag. Every voice now carries the flag
   of the country its own model file names, so Brazilian voices show Brazil.
 
