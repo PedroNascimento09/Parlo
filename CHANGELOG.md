@@ -6,6 +6,20 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Voices and Models carry Refresh. It reads the folders on disk again and says
+  what it found, so a model copied onto the machine by hand appears without a
+  restart.
+
+- Every voice card reads a line written for that voice, in its own language and
+  with its own character: an old man remembers the road he grew up on, a child
+  talks about the cat on the table, and eleven languages, Portuguese of Brazil
+  and of Portugal included, each get their own line.
+
+- Switching mode compares the two modes and lists the models only the old one
+  uses, with their size, before it installs the new ones. A model both modes
+  share is never offered for removal, and the app reloads when the download
+  ends so the new mode is usable at once.
+
 - Parlo knows three states and acts on them. With the window in front it is
   active and keeps the models warm. When the window loses focus it is hidden,
   and a model unused for three minutes leaves memory. Five minutes of no input
@@ -34,6 +48,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   each turn at its own pace and style.
 
 ### Changed
+
+- The models folder is read where the models are: the app folder, a `models`
+  folder beside the executable, the checkout the app belongs to, and the folder
+  set in Settings. A configured folder that holds nothing no longer reports an
+  empty machine.
 
 - While the window is hidden and nothing moved for thirty seconds, the server loads the speech voice in the background, so coming back finds it ready; the voice still leaves at the three minute mark when nobody returns. Hover or keyboard focus wakes the warm before the first click, and the voice and the models load at the same time instead of one after the other.
 
@@ -65,7 +84,19 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   on this computer, one file can go to several languages, and a failed
   segment stays editable on the project page.
 
+### Removed
+
+- The two voices Parlo wrote itself, Parlo's own Portuguese voice and Parlo's
+  own English voice, and the rule based engine behind them, which no recogniser
+  could understand, are gone from the app and from the tree.
+
 ### Fixed
+
+- The Brasil voice showed the Portuguese flag. Every voice now carries the flag
+  of the country its own model file names, so Brazilian voices show Brazil.
+
+- The voice marks lost the white ring and the centre dot, and the library rows
+  and the page heads gained the vertical room they were missing.
 
 - Switching page in Voices no longer lifts the screen: pages scroll to the
   top at once instead of gliding, a tab change in the same section does not
