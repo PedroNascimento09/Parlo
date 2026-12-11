@@ -39,41 +39,6 @@
     );
   }
 
-  function voiceDialogRow(voice, selected) {
-    var id = esc(voice.id);
-    var language = (voice.languages || [])[0] || "";
-    var descriptor = voice.character || voiceDescriptor(voice);
-    var meta = [voice.accent || voice.dialect ? voicePlace(voice) : languageName(language)];
-    if (voice.gender) meta.push(capitalise(voice.gender));
-    return (
-      '<div class="voice-row" data-selected="' +
-      String(selected) +
-      '"><button class="voice-row-pick" type="button" data-voice-pick="' +
-      id +
-      '" aria-pressed="' +
-      String(selected) +
-      '">' +
-      voiceOrb(voice.id, 40, voice.name) +
-      '<span class="voice-row-copy"><span class="voice-row-name">' +
-      esc(voice.name) +
-      (descriptor ? ' <span class="voice-row-descriptor">' + esc(descriptor) + "</span>" : "") +
-      '</span><span class="voice-row-meta">' +
-      voiceFlag(voice) +
-      "<span>" +
-      esc(meta.join(" · ")) +
-      "</span></span></span></button>" +
-      '<span class="voice-row-side">' +
-      (selected ? '<span class="voice-row-inuse">' + icon("check", 14) + "In use</span>" : "") +
-      '<button class="icon-button" type="button" data-act="voice-hear" data-voice="' +
-      id +
-      '" aria-label="Hear ' +
-      esc(voice.name) +
-      '" title="Hear this voice">' +
-      icon("play", 14) +
-      "</button></span></div>"
-    );
-  }
-
   function openVoiceDialog(anchor, onPick, currentId) {
     if (!state.catalogue) return;
     var voices = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
@@ -84,6 +49,7 @@
     var current = currentId ? voices.filter(function (voice) { return voice.id === currentId; })[0] : readVoice();
     var picked = { language: "", gender: "", age: "", accent: "" };
     var query = "";
+    var pageNo = 1;
     closePopovers();
     lastPopoverTrigger = anchor;
     var scrim = document.createElement("div");
@@ -147,6 +113,30 @@
       );
     }
 
+    function pagerHtml(pages, total) {
+      if (pages < 2) return "";
+      return (
+        '<div class="row-gap" style="margin-block-start:var(--s-3);flex-wrap:wrap;align-items:center">' +
+        '<button class="btn btn-sm" type="button" data-voice-page="' +
+        (pageNo - 1) +
+        '"' +
+        (pageNo === 1 ? " disabled" : "") +
+        ">Prev</button>" +
+        '<button class="btn btn-sm" type="button" data-voice-page="' +
+        (pageNo + 1) +
+        '"' +
+        (pageNo === pages ? " disabled" : "") +
+        ">Next</button>" +
+        '<span class="field-hint">Page ' +
+        pageNo +
+        " of " +
+        pages +
+        " &middot; " +
+        total +
+        " voices</span></div>"
+      );
+    }
+
     function draw() {
       var found = voices.filter(matches);
       if (!found.length) {
@@ -155,16 +145,26 @@
         document.getElementById("voice-sheet-clear").addEventListener("click", reset);
         return;
       }
-      listNode.innerHTML = spokenDesigns(found, {}, "", favouriteIds(), false)
-        .map(function (voice) {
-          return voiceDialogRow(voice, Boolean(current && current.id === voice.id));
-        })
-        .join("");
+      var ordered = spokenDesigns(found, {}, "", favouriteIds(), false);
+      var pages = Math.max(1, Math.ceil(ordered.length / DESIGN_PAGE_SIZE));
+      if (pageNo > pages) pageNo = pages;
+      var start = (pageNo - 1) * DESIGN_PAGE_SIZE;
+      listNode.innerHTML =
+        '<div class="voice-grid">' +
+        ordered
+          .slice(start, start + DESIGN_PAGE_SIZE)
+          .map(function (voice) {
+            return voiceCard(voice, current);
+          })
+          .join("") +
+        "</div>" +
+        pagerHtml(pages, ordered.length);
     }
 
     function reset() {
       picked = { language: "", gender: "", age: "", accent: "" };
       query = "";
+      pageNo = 1;
       searchNode.value = "";
       Array.prototype.forEach.call(scrim.querySelectorAll("[data-voice-filter]"), function (chip) {
         chip.setAttribute("aria-pressed", String(!chip.dataset.value));
@@ -198,28 +198,46 @@
     document.getElementById("voice-sheet-reset").addEventListener("click", reset);
     searchNode.addEventListener("input", function () {
       query = searchNode.value.trim().toLowerCase();
+      pageNo = 1;
       draw();
     });
     scrim.addEventListener("click", function (event) {
       var chip = event.target.closest("[data-voice-filter]");
       if (chip) {
         picked[chip.dataset.voiceFilter] = chip.dataset.value;
+        pageNo = 1;
         Array.prototype.forEach.call(scrim.querySelectorAll('[data-voice-filter="' + chip.dataset.voiceFilter + '"]'), function (node) {
           node.setAttribute("aria-pressed", String(node === chip));
         });
         draw();
         return;
       }
-      var pick = event.target.closest("[data-voice-pick]");
-      if (pick && !event.target.closest('[data-act="voice-hear"]')) choose(pick.dataset.voicePick);
-    });
-    listNode.addEventListener("keydown", function (event) {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      var rows = Array.prototype.slice.call(listNode.querySelectorAll("[data-voice-pick]"));
-      var at = rows.indexOf(document.activeElement);
-      if (at === -1) return;
-      event.preventDefault();
-      rows[Math.min(rows.length - 1, Math.max(0, at + (event.key === "ArrowDown" ? 1 : -1)))].focus();
+      var pager = event.target.closest("[data-voice-page]");
+      if (pager) {
+        pageNo = Number(pager.dataset.voicePage) || 1;
+        draw();
+        listNode.scrollTop = 0;
+        return;
+      }
+      var star = event.target.closest('[data-act="voice-favourite"]');
+      if (star) {
+        event.stopPropagation();
+        toggleFavourite(star.dataset.voice || "");
+        draw();
+        return;
+      }
+      if (event.target.closest('[data-act="design-hear"]')) return;
+      var use = event.target.closest('[data-act="voice-use"]');
+      if (use) {
+        event.stopPropagation();
+        choose(use.dataset.voice);
+        return;
+      }
+      var card = event.target.closest(".voice-card");
+      if (card) {
+        event.stopPropagation();
+        choose(card.dataset.voice);
+      }
     });
     draw();
     searchNode.focus();
