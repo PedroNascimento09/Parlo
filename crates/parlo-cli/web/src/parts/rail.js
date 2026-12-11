@@ -25,10 +25,15 @@
     return installed + (installed === 1 ? " model on this computer" : " models on this computer");
   }
 
+  function modeRailLabel() {
+    if (modeBusy) return "Switching…";
+    if (modeDownloading) return "Downloading…";
+    return modeLabel() || "Not chosen";
+  }
+
   function syncModeRail() {
     var value = document.querySelector(".rail-foot .mode-value");
-    var label = modeBusy ? "Switching…" : (modeLabel() || "Not chosen");
-    if (value && value.textContent !== label) renderRail();
+    if (value && value.textContent !== modeRailLabel()) renderRail();
   }
 
   function renderRail() {
@@ -118,12 +123,12 @@
       "</div>" +
       '<div class="rail-foot">' +
       '<button class="mode-block" data-act="mode-picker" aria-haspopup="dialog" title="Choose a mode"' +
-      (modeBusy ? ' aria-busy="true"' : "") +
+      (modeBusy || modeDownloading ? ' aria-busy="true"' : "") +
       ">" +
       '<span class="nav-ico">' +
       icon("sliders", 15) +
       '</span><span class="mode-text"><span class="mode-name">Mode</span><span class="mode-value">' +
-      esc(modeBusy ? "Switching…" : (modeLabel() || "Not chosen")) +
+      esc(modeRailLabel()) +
       "</span></span>" +
       icon("chevron", 14) +
       "</button>" +

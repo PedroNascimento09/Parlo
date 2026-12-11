@@ -7,6 +7,7 @@
   }
 
   var modeBusy = false;
+  var modeDownloading = "";
 
   function activateMode(id, skip) {
     if (modeBusy) {
@@ -88,17 +89,32 @@
     var timer = setInterval(async function () {
       tries += 1;
       try {
-        var models = await api("/models");
+        var answers = await Promise.all([api("/models"), api("/models/packs")]);
+        var models = answers[0];
         state.models = models;
         if (!models.downloading) {
           clearInterval(timer);
-          activateMode(id);
+          var packs = modePacksOf((answers[1] && answers[1].packs) || []);
+          var pack = packs.filter(function (row) {
+            return row.id === id;
+          })[0];
+          modeDownloading = "";
+          syncModeRail();
+          if (pack && pack.complete) {
+            activateMode(id);
+          } else {
+            toast((pack ? pack.name : "The mode") + " did not finish downloading. The mode you had is still in use.", "warn");
+          }
           return;
         }
       } catch (error) {
         void error;
       }
-      if (tries > 240) clearInterval(timer);
+      if (tries > 240) {
+        clearInterval(timer);
+        modeDownloading = "";
+        syncModeRail();
+      }
     }, 4000);
   }
 
@@ -144,13 +160,17 @@
   }
 
   function startMode(id, name, skip) {
+    if (modeDownloading) {
+      toast("A mode download is already running.", "warn");
+      return;
+    }
     api("/models/packs/" + encodeURIComponent(id), {
       method: "POST",
       body: JSON.stringify({ skip: skip || [] })
     })
       .then(function () {
-        rememberMode(id);
-        renderRail();
+        modeDownloading = id;
+        syncModeRail();
         toast("Installing " + name + ". Parlo says when it is ready.");
         route();
         waitUntilReady(id);
