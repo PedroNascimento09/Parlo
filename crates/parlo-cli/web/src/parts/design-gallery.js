@@ -1,5 +1,86 @@
-  var DESIGN_PREVIEW = "The valley had been quiet for a hundred years, and tonight, for the first time, something stirred beneath the old stone bridge.";
+  var DESIGN_LINES = {
+    en: {
+      old: "When I was a boy this road was only mud, and the river ran loud under the old stone bridge.",
+      young: "Look, look! The cat put on my hat and now it is dancing on the table!",
+      plain: "The evening train leaves at seven, and the road to the coast is quiet after the rain.",
+    },
+    "pt-BR": {
+      old: "Quando eu era menino esta rua era só barro, e o rio cantava embaixo da ponte velha.",
+      young: "Olha, olha! O gato pegou o meu chapéu e agora está dançando em cima da mesa!",
+      plain: "O trem das sete sai no fim da tarde e a estrada da praia fica quieta depois da chuva.",
+    },
+    pt: {
+      old: "Quando eu era pequeno, esta rua era só terra e o rio cantava debaixo da ponte velha.",
+      young: "Olha, olha! O gato pôs o meu chapéu e agora dança em cima da mesa!",
+      plain: "O comboio das sete parte ao fim da tarde e a estrada da costa fica calada depois da chuva.",
+    },
+    es: {
+      old: "Cuando era niño, este camino era solo barro y el río cantaba bajo el puente viejo toda la noche.",
+      young: "¡Mira, mira! ¡El gato se puso mi sombrero y ahora baila encima de la mesa!",
+      plain: "El tren de las siete sale al caer la tarde y el camino a la costa está tranquilo tras la lluvia.",
+    },
+    fr: {
+      old: "Quand j'étais petit, ce chemin n'était que de la boue et la rivière chantait sous le vieux pont.",
+      young: "Regarde, regarde ! Le chat a mis mon chapeau et il danse maintenant sur la table !",
+      plain: "Le train de sept heures part en fin de journée et la route de la côte est calme après la pluie.",
+    },
+    it: {
+      old: "Quando ero bambino questa strada era solo fango e il fiume cantava sotto il ponte vecchio.",
+      young: "Guarda, guarda! Il gatto si è messo il mio cappello e ora balla sul tavolo!",
+      plain: "Il treno delle sette parte verso sera e la strada per la costa è tranquilla dopo la pioggia.",
+    },
+    de: {
+      old: "Als ich ein Junge war, war dieser Weg nur Schlamm, und der Fluss sang unter der alten Brücke.",
+      young: "Schau, schau! Die Katze hat meinen Hut aufgesetzt und tanzt jetzt auf dem Tisch!",
+      plain: "Der Zug um sieben fährt am Abend ab, und die Straße zur Küste ist nach dem Regen still.",
+    },
+    hi: {
+      old: "जब मैं छोटा था, यह रास्ता सिर्फ़ मिट्टी का था और नदी पुराने पुल के नीचे रात भर गाती थी।",
+      young: "देखो, देखो! बिल्ली ने मेरी टोपी पहन ली है और अब मेज़ पर नाच रही है!",
+      plain: "शाम की गाड़ी सात बजे जाती है और बारिश के बाद समुद्र की सड़क शांत रहती है।",
+    },
+    zh: {
+      old: "我小时候，这条路全是泥，河水在旧桥下面唱了一整夜。",
+      young: "你看，你看！那只猫戴上了我的帽子，现在正在桌子上跳舞！",
+      plain: "晚上的火车七点开，雨停以后去海边的路很安静。",
+    },
+    ja: {
+      old: "子供のころ、この道は泥だけでした。古い橋の下で川が一晩中歌っていました。",
+      young: "見て見て！ねこがぼくのぼうしをかぶって、テーブルの上でおどっているよ！",
+      plain: "夜の列車は七時に出ます。雨が上がって、海への道は静かです。",
+    },
+    ko: {
+      old: "내가 어렸을 때 이 길은 진흙뿐이었고, 강물은 낡은 다리 아래에서 밤새 노래했습니다.",
+      young: "봐, 봐! 고양이가 내 모자를 쓰고 탁자 위에서 춤추고 있어!",
+      plain: "저녁 기차는 일곱 시에 떠나고, 비가 그친 뒤 바다로 가는 길은 조용합니다.",
+    },
+    ru: {
+      old: "Когда я был мальчишкой, эта дорога была только грязью, а река пела под старым мостом.",
+      young: "Смотри, смотри! Кот надел мою шапку и теперь танцует на столе!",
+      plain: "Вечерний поезд уходит в семь, и дорога к морю тихая после дождя.",
+    },
+  };
+  var DESIGN_ACCENT_LANGUAGE = {
+    chinese: "zh", japanese: "ja", korean: "ko", indian: "hi", russian: "ru",
+    portuguese: "pt", brazilian: "pt-BR",
+  };
   var DESIGN_PAGE_SIZE = 30;
+
+  function demoLanguageFor(voice) {
+    var locale = String(voice.locale || "");
+    if (locale) return locale;
+    var accent = String(voice.accent || "").replace(" accent", "").toLowerCase();
+    return DESIGN_ACCENT_LANGUAGE[accent] || voice.language || "en";
+  }
+
+  function demoLineFor(voice) {
+    var language = demoLanguageFor(voice);
+    var lines = DESIGN_LINES[language] || DESIGN_LINES[language.split("-")[0]] || DESIGN_LINES.en;
+    var age = String(voice.age || "").toLowerCase();
+    if (age === "old" || age === "elderly") return lines.old;
+    if (age === "child" || age === "teenager" || age === "young adult") return lines.young;
+    return lines.plain;
+  }
 
   var COUNTRY_NAMES = { US: "United States", GB: "United Kingdom", AU: "Australia", CA: "Canada", CN: "China", IN: "India", JP: "Japan", KR: "South Korea", PT: "Portugal", RU: "Russia", UN: "Other" };
   var LANGUAGE_NAMES = { en: "English", zh: "Chinese", hi: "Hindi", ja: "Japanese", ko: "Korean", pt: "Portuguese", ru: "Russian" };
@@ -140,15 +221,16 @@
     if (cymatic) cymatic.classList.add("is-playing");
     var voiceId = node.dataset.voice || "";
     var designed = voiceId.indexOf("design-") === 0;
+    var line = demoLineFor(node.dataset);
     toast(designed ? "Parlo builds this voice now. It takes a moment." : "Parlo reads a line now.");
     try {
       if (designed) {
         var answer = await api("/voice/design", {
           method: "POST",
           body: JSON.stringify({
-            text: DESIGN_PREVIEW,
+            text: line,
             instruction: node.dataset.tags || "",
-            language: (state.settings && state.settings.to) || "en",
+            language: demoLanguageFor(node.dataset).split("-")[0],
           }),
         });
         var blob = await (await fetch(base64Audio(answer.audio, answer.rate))).blob();
@@ -156,7 +238,7 @@
       } else {
         var said = await api("/voices/say", {
           method: "POST",
-          body: JSON.stringify({ text: DESIGN_PREVIEW, voice: voiceId }),
+          body: JSON.stringify({ text: line, voice: voiceId }),
         });
         var clip = (said.spoken && (said.spoken.id || said.spoken.file)) || "";
         if (!clip) throw new Error("The voice answered without a file.");
