@@ -50,7 +50,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Changed
 
 - The mode list leads with the OmniVoice modes: Rich, Complete and Studio come
-  before Light and Balanced, and Rich is the default when no mode is chosen.
+  before Light and Balanced.
 
 - The app turns on the OmniVoice design engine, so a voice built from words can
   take over from the fallback, and the mode sheet points to Voice Creation
@@ -105,6 +105,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   could understand, are gone from the app and from the tree.
 
 ### Fixed
+
+- The first start picked a mode for the user: the welcome showed the
+  recommendation as chosen, installed it, and saved no choice, so the next
+  launch had no mode. The welcome now asks for a pick, saves it, and the chosen
+  mode loads only its own models.
 
 - No child process opens a terminal window of its own: the speech engines,
   the example client, the benchmark tools and the probes start hidden, so a
