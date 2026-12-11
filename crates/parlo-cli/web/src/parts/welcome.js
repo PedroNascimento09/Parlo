@@ -214,7 +214,7 @@
     page.innerHTML =
       '<div class="welcome-frame">' +
       '<div class="welcome-brand" role="img" aria-label="Parlo"><span class="welcome-mark" aria-hidden="true">' +
-      '<svg viewBox="0 0 24 24"><rect x="7" y="11.7" width="2.8" height="7" rx="1.4"/><rect x="11" y="8.2" width="2.8" height="10.5" rx="1.4"/><rect x="15" y="4.7" width="2.8" height="14" rx="1.4"/></svg></span>' +
+      cymaticAvatar({ id: "parlo" }, 52) + "</span>" +
       '<span class="welcome-name" aria-hidden="true">parlo</span></div>' +
       welcomeProgress(stage) +
       '<span class="counter">Step ' +

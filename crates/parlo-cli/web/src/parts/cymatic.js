@@ -51,7 +51,7 @@
   var ORB_STATES = [[0.12, 0.25], [0.42, 0.55], [1, 1]];
   var orbs = [];
   var orbLoop = 0;
-  var orbFrame = 0;
+  var orbDrawn = 0;
   var orbObserver = null;
   var orbReduced = false;
 
@@ -75,7 +75,7 @@
       var bl = Math.round(a[2] + (b[2] - a[2]) * t);
       fills.push(alphas.map(function (al) { return "rgba(" + r + "," + g + "," + bl + "," + al + ")"; }));
     }
-    var count = Math.max(380, Math.min(1000, Math.round(size * 14)));
+    var count = size >= 120 ? 1600 : size >= 44 ? 620 : 240;
     var ga = Math.PI * (3 - Math.sqrt(5));
     var xs = new Float32Array(count);
     var ys = new Float32Array(count);
@@ -88,20 +88,47 @@
       zs[j] = Math.sin(ga * j) * rr;
     }
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    var glow = document.createElement("canvas");
-    glow.width = Math.max(1, Math.round(size * dpr));
-    glow.height = glow.width;
-    var glowCtx = glow.getContext("2d");
-    var grad = glowCtx.createRadialGradient(glow.width / 2, glow.height / 2, glow.width * 0.05, glow.width / 2, glow.height / 2, glow.width * 0.52);
-    grad.addColorStop(0, "rgba(" + a[0] + "," + a[1] + "," + a[2] + ",0.30)");
-    grad.addColorStop(0.6, "rgba(" + b[0] + "," + b[1] + "," + b[2] + ",0.10)");
-    grad.addColorStop(1, "rgba(" + b[0] + "," + b[1] + "," + b[2] + ",0)");
-    glowCtx.fillStyle = grad;
-    glowCtx.fillRect(0, 0, glow.width, glow.height);
+    var back = document.createElement("canvas");
+    back.width = Math.max(1, Math.round(size * dpr));
+    back.height = back.width;
+    var backCtx = back.getContext("2d");
+    var mid = back.width / 2;
+    var shade = backCtx.createRadialGradient(mid, mid, back.width * 0.12, mid, mid, back.width * 0.5);
+    shade.addColorStop(0, "rgba(6,8,9,0.82)");
+    shade.addColorStop(0.74, "rgba(6,8,9,0.36)");
+    shade.addColorStop(1, "rgba(6,8,9,0)");
+    backCtx.fillStyle = shade;
+    backCtx.fillRect(0, 0, back.width, back.height);
+    var halo = backCtx.createRadialGradient(mid, mid, back.width * 0.06, mid, mid, back.width * 0.52);
+    halo.addColorStop(0, "rgba(" + a[0] + "," + a[1] + "," + a[2] + ",0.26)");
+    halo.addColorStop(0.62, "rgba(" + b[0] + "," + b[1] + "," + b[2] + ",0.09)");
+    halo.addColorStop(1, "rgba(" + b[0] + "," + b[1] + "," + b[2] + ",0)");
+    backCtx.fillStyle = halo;
+    backCtx.fillRect(0, 0, back.width, back.height);
+    var sprites = [];
+    for (var s = 0; s < 16; s++) {
+      var t = s / 15;
+      var sr = Math.round(a[0] + (b[0] - a[0]) * t);
+      var sg = Math.round(a[1] + (b[1] - a[1]) * t);
+      var sb = Math.round(a[2] + (b[2] - a[2]) * t);
+      var sprite = document.createElement("canvas");
+      sprite.width = 16;
+      sprite.height = 16;
+      var spriteCtx = sprite.getContext("2d");
+      var dotGrad = spriteCtx.createRadialGradient(8, 8, 1, 8, 8, 8);
+      dotGrad.addColorStop(0, "rgba(" + sr + "," + sg + "," + sb + ",1)");
+      dotGrad.addColorStop(0.55, "rgba(" + sr + "," + sg + "," + sb + ",0.92)");
+      dotGrad.addColorStop(1, "rgba(" + sr + "," + sg + "," + sb + ",0)");
+      spriteCtx.fillStyle = dotGrad;
+      spriteCtx.fillRect(0, 0, 16, 16);
+      sprites.push(sprite);
+    }
     var orb = {
       canvas: canvas,
       ctx: canvas.getContext("2d"),
-      glow: glow,
+      back: back,
+      sprites: sprites,
+      round: size >= 120,
       size: size,
       fills: fills,
       xs: xs, ys: ys, zs: zs,
@@ -134,9 +161,9 @@
     var radius = size * 0.36;
     var half = size / 2;
     var amp = orb.amp;
-    var xs = orb.xs, ys = orb.ys, zs = orb.zs, fills = orb.fills;
+    var xs = orb.xs, ys = orb.ys, zs = orb.zs, fills = orb.fills, sprites = orb.sprites;
     ctx.clearRect(0, 0, size, size);
-    ctx.drawImage(orb.glow, 0, 0, size, size);
+    ctx.drawImage(orb.back, 0, 0, size, size);
     for (var i = 0; i < orb.count; i++) {
       var x = xs[i], y = ys[i], z = zs[i];
       var w = Math.sin(3.1 * x + t * 1.7) * Math.sin(2.7 * y - t * 1.3) + 0.6 * Math.sin(5 * z + 3 * y + t * 2.2);
@@ -146,20 +173,29 @@
       var yr = y * k * 0.94 - zr * 0.34;
       var depth = zr * 0.94 + y * k * 0.34;
       var f = (depth + 1) / 2;
-      if (f < 0) f = 0; else if (f > 1) f = 1;
+      if (f < 0.12) continue;
+      if (f > 1) f = 1;
       var m = 0.5 + w * 0.45;
       if (m < 0) m = 0; else if (m > 1) m = 1;
-      ctx.fillStyle = fills[Math.round(m * 15)][Math.round(f * 4)];
-      var dot = size * (0.016 + 0.03 * f);
-      ctx.fillRect(half + xr * radius - dot / 2, half + yr * radius - dot / 2, dot, dot);
+      var bin = Math.round(m * 15);
+      var dot = Math.max(1.2, size * (0.015 + 0.021 * f));
+      var px = half + xr * radius - dot / 2;
+      var py = half + yr * radius - dot / 2;
+      if (orb.round) {
+        ctx.globalAlpha = 0.28 + 0.72 * f;
+        ctx.drawImage(sprites[bin], px, py, dot, dot);
+      } else {
+        ctx.fillStyle = fills[bin][Math.round(f * 4)];
+        ctx.fillRect(px, py, dot, dot);
+      }
     }
+    ctx.globalAlpha = 1;
   }
 
   function orbTick(ms) {
     orbLoop = 0;
     var anyVisible = false;
     var anyActive = false;
-    var dt = 0.016;
     for (var i = 0; i < orbs.length; i++) {
       if (orbs[i].visible) {
         anyVisible = true;
@@ -167,11 +203,13 @@
       }
     }
     if (!anyVisible || document.hidden) return;
-    orbFrame += 1;
-    if (!anyActive && orbFrame % 2 === 1) {
+    var interval = anyActive ? 33 : 66;
+    if (ms - orbDrawn < interval) {
       orbLoop = requestAnimationFrame(orbTick);
       return;
     }
+    var dt = Math.min((ms - orbDrawn) / 1000, 0.09);
+    orbDrawn = ms;
     for (var j = 0; j < orbs.length; j++) {
       if (orbs[j].visible) orbDraw(orbs[j], ms, dt);
     }
@@ -195,7 +233,17 @@
     orbStart();
   }
 
+  function orbPrune() {
+    for (var i = orbs.length - 1; i >= 0; i--) {
+      if (!orbs[i].canvas.isConnected) {
+        if (orbObserver) orbObserver.unobserve(orbs[i].canvas);
+        orbs.splice(i, 1);
+      }
+    }
+  }
+
   function orbScan(root) {
+    orbPrune();
     var scope = root && root.querySelectorAll ? root : document;
     var list = scope.querySelectorAll ? scope.querySelectorAll("[data-orb]") : [];
     for (var i = 0; i < list.length; i++) orbRegister(list[i]);

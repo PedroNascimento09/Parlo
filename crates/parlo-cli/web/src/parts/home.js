@@ -13,55 +13,12 @@
     ["Library", "Everything you have made here.", "#/library", "stack"]
   ];
 
-  var WAVE_HEIGHT = 116;
-  var WAVE_BARS = 74;
-  var WAVE_BAR = 3;
-  var WAVE_GAP = 3.3;
-
-  function waveHeight(at) {
-    var words = Math.pow(Math.abs(Math.sin(at * Math.PI * 2.7 + 0.55)), 0.62);
-    var syllables = 0.6 + 0.4 * Math.abs(Math.sin(at * Math.PI * 9.1 + 1.1));
-    var grain = 0.9 + 0.1 * Math.sin(at * 143.7) * Math.sin(at * 57.3 + 0.9);
-    var edge = Math.min(1, at / 0.05, (1 - at) / 0.05);
-    return Math.max(0.012, words * syllables * grain * Math.max(0, edge));
-  }
-
-  function wave() {
-    var middle = WAVE_HEIGHT / 2;
-    var width = WAVE_BARS * (WAVE_BAR + WAVE_GAP) - WAVE_GAP;
-    var bars = "";
-    for (var index = 0; index < WAVE_BARS; index += 1) {
-      var at = (index + 0.5) / WAVE_BARS;
-      var jitter = 0.84 + 0.16 * Math.abs(Math.sin(index * 12.9898 + 4.1) * Math.sin(index * 4.7 + 1.3));
-      var reach = Math.max(3, Math.pow(waveHeight(at) * jitter, 1.05) * middle * 1.62);
-      bars +=
-        '<rect x="' +
-        (index * (WAVE_BAR + WAVE_GAP)).toFixed(1) +
-        '" y="' +
-        (middle - reach).toFixed(1) +
-        '" width="' +
-        WAVE_BAR +
-        '" height="' +
-        (reach * 2).toFixed(1) +
-        '" rx="' +
-        WAVE_BAR / 2 +
-        '" opacity="' +
-        (0.52 + 0.48 * Math.sin(Math.PI * at)).toFixed(2) +
-        '"/>';
-    }
+  function homeOrb() {
+    var voice = selectedVoice();
     return (
-      '<svg class="home-wave" viewBox="0 0 ' +
-      width +
-      " " +
-      WAVE_HEIGHT +
-      '" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>' +
-      '<linearGradient id="waveFill" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#d8e7d1"/>' +
-      '<stop offset="0.55" stop-color="#bcd4b5"/>' +
-      '<stop offset="1" stop-color="#9dbc98"/>' +
-      "</linearGradient></defs>" +
-      bars +
-      "</svg>"
+      '<div class="home-orb" aria-hidden="true">' +
+      cymaticAvatar(voice || { id: "parlo" }, 172) +
+      "</div>"
     );
   }
 
@@ -112,7 +69,10 @@
       esc(shortcut) +
       '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></p>' +
       '</div><div class="home-hero-art">' +
-      wave() +
+      homeOrb() +
+      (state.catalogue && state.catalogue.voices
+        ? '<p class="home-hero-voice">' + esc((selectedVoice() || {}).name || "No voice yet") + "</p>"
+        : "") +
       '<p class="home-hero-caption">Local only · No account · No telemetry</p></div></section>';
 
     var features =
