@@ -111,6 +111,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- The Dubbing page cut the text of its four steps, and the Translation page
+  stacked each engine's chips above its buttons with a gap twice the row's.
+  The steps now wrap, and the chips and buttons share one line.
+
+- A server that restarted under an open page answered "wrong token" on every
+  request. The page now says Parlo restarted and asks for a reopen, and the
+  API table lists the log route that was missing from it.
+
 - The first start picked a mode for the user: the welcome showed the
   recommendation as chosen, installed it, and saved no choice, so the next
   launch had no mode. The welcome now asks for a pick, saves it, and the chosen
