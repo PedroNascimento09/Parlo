@@ -131,14 +131,8 @@
       })
       .join("");
   }
-  function modeSheetHtml(packs, units, id) {
-    var at = 0;
-    packs.forEach(function (pack, index) {
-      if (pack.id === id) at = index;
-    });
-    var pack = packs[at];
+  function modeHeadHtml(pack) {
     var name = pack.name || MODE_NAMES[pack.id] || pack.id;
-    var missing = (pack.missing || []).length;
     return (
       '<div class="mode-sheet-head"><p class="mode-sheet-label">Mode</p><p class="mode-sheet-name">' +
       esc(name) +
@@ -154,7 +148,29 @@
           (pack.voice.commercial ? "" : " · non commercial") +
           "</p>"
         : "") +
-      '</div>' +
+      "</div>"
+    );
+  }
+  function modeFootHtml(pack) {
+    var missing = (pack.missing || []).length;
+    return (
+      '<div class="mode-sheet-foot"><span class="mode-sheet-size">' +
+      (pack.complete ? "Installed" : missing + " to download · " + fmtBytes(pack.bytes || 0)) +
+      '</span><button class="btn btn-primary btn-sm" data-act="mode-choose" data-id="' +
+      esc(pack.id) +
+      '">' +
+      (pack.complete ? "Use this mode" : "Download this mode") +
+      "</button></div>"
+    );
+  }
+  function modeSheetHtml(packs, units, id) {
+    var at = 0;
+    packs.forEach(function (pack, index) {
+      if (pack.id === id) at = index;
+    });
+    var pack = packs[at];
+    return (
+      modeHeadHtml(pack) +
       '<div class="mode-track"><input class="mode-range" type="range" min="0" max="' +
       (packs.length - 1) +
       '" step="1" value="' +
@@ -179,13 +195,8 @@
         .join("") +
       '</div></div><ul class="mode-caps">' +
       modeCapsHtml(pack, units) +
-      '</ul><div class="mode-sheet-foot"><span class="mode-sheet-size">' +
-      (pack.complete ? "Installed" : missing + " to download · " + fmtBytes(pack.bytes || 0)) +
-      '</span><button class="btn btn-primary btn-sm" data-act="mode-choose" data-id="' +
-      esc(pack.id) +
-      '">' +
-      (pack.complete ? "Use this mode" : "Download this mode") +
-      "</button></div>"
+      "</ul>" +
+      modeFootHtml(pack)
     );
   }
   function clearOfTheRail(box, anchor) {
@@ -212,12 +223,32 @@
       if (sheet) {
         var applyTimer = 0;
         var applying = false;
-        var show = function (id) {
-          sheet.innerHTML = modeSheetHtml(packs, units, id);
+        var show = function (id, focus) {
+          var at = 0;
+          packs.forEach(function (pack, index) {
+            if (pack.id === id) at = index;
+          });
+          var pack = packs[at];
+          var head = sheet.querySelector(".mode-sheet-head");
+          if (!head) {
+            sheet.innerHTML = modeSheetHtml(packs, units, id);
+          } else {
+            head.outerHTML = modeHeadHtml(pack);
+            sheet.querySelector(".mode-caps").innerHTML = modeCapsHtml(pack, units);
+            sheet.querySelector(".mode-sheet-foot").outerHTML = modeFootHtml(pack);
+            var range = sheet.querySelector(".mode-range");
+            range.value = String(at);
+            range.style.setProperty("--fill", (packs.length > 1 ? (at / (packs.length - 1)) * 100 : 0) + "%");
+            Array.prototype.forEach.call(sheet.querySelectorAll(".mode-tick"), function (tick) {
+              tick.setAttribute("aria-pressed", String(tick.dataset.id === pack.id));
+            });
+          }
           placePopover(box, anchor);
           clearOfTheRail(box, anchor);
-          var range = sheet.querySelector(".mode-range");
-          if (range) range.focus();
+          if (focus) {
+            var field = sheet.querySelector(".mode-range");
+            if (field) field.focus();
+          }
         };
         var schedule = function (pack) {
           clearTimeout(applyTimer);
@@ -231,7 +262,7 @@
             });
           }, 2000);
         };
-        show(shown);
+        show(shown, true);
         sheet.addEventListener("input", function (event) {
           if (!event.target.classList.contains("mode-range")) return;
           var pack = packs[Number(event.target.value)];
