@@ -216,6 +216,16 @@
       }
       return;
     }
+    if (action === "models-refresh" || action === "voices-refresh") {
+      try {
+        await refreshInstalled();
+        if (action === "models-refresh") pageModelsV2();
+        else pageVoices();
+      } catch (error) {
+        failed(error);
+      }
+      return;
+    }
     if (action === "models-cancel") {
       try {
         await api("/models/cancel", { method: "POST", body: "{}" });

@@ -235,7 +235,8 @@
       header(
         "Models",
         "Nothing here leaves this computer.",
-        '<div class="row-gap"><a class="btn" href="#/models/storage">' + icon("folder", 16) + " Storage</a>" +
+        '<div class="row-gap"><button class="btn" data-act="models-refresh">' + icon("refresh", 16) + " Refresh</button>" +
+          '<a class="btn" href="#/models/storage">' + icon("folder", 16) + " Storage</a>" +
           (models.downloading ? '<button class="btn btn-danger" data-act="models-cancel">Cancel</button>' : "") +
           "</div>"
       ) +

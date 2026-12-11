@@ -153,7 +153,10 @@
       header(
         "Voices",
         "The voices installed on this computer. They read anything you write, offline.",
-        '<button class="btn btn-sm" data-act="mode-picker">' +
+        '<button class="btn btn-sm" data-act="voices-refresh">' +
+          icon("refresh", 14) +
+          " Refresh</button>" +
+          '<button class="btn btn-sm" data-act="mode-picker">' +
           icon("sliders", 14) +
           " Mode" +
           (modeLabel() ? ' <span class="dim">' + esc(modeLabel()) + "</span>" : "") +
