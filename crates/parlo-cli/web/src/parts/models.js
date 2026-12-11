@@ -242,7 +242,7 @@
       ) +
       (shown
         ? '<section class="section"><div class="section-head"><h2>Mode</h2><span class="counter">Pick one, install once</span></div>' +
-          (models.recommendation ? '<p class="field-hint models-note">On this machine: ' + esc(models.recommendation) + "</p>" : "") +
+          (models.recommendation ? '<p class="field-hint" style="margin-bottom:var(--s-4)">On this machine: ' + esc(models.recommendation) + "</p>" : "") +
           modeBarHtml(modePacks, shown.id) +
           modePanelHtml(shown, byId) +
           "</section>"

@@ -16,8 +16,6 @@
   color: var(--ink-3);
 }
 
-.models-note {margin-block: 0 var(--s-4);}
-
 .input,
 .select,
 .textarea {
