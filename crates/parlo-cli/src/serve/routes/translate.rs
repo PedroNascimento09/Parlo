@@ -70,6 +70,13 @@ struct Engine {
 
 const ENGINES: &[Engine] = &[
     Engine {
+        id: "mt-m2m100-418m",
+        name: "M2M100 418M",
+        kind: "local",
+        note: "Local and the translator of Rich and Complete: 100 languages from one 1.8 GB model, on the processor.",
+        licence: "MIT",
+    },
+    Engine {
         id: "argos",
         name: "Argos",
         kind: "local",
@@ -182,6 +189,13 @@ fn state(id: &str, config: &parlo_core::settings::Config) -> (&'static str, &'st
                 ("needs-key", "key")
             } else {
                 ("ready", "use")
+            }
+        }
+        "mt-m2m100-418m" => {
+            if installed(id) {
+                ("ready", "use")
+            } else {
+                ("needs-download", "download")
             }
         }
         "mt-nllb-200" => {
@@ -356,6 +370,14 @@ fn pick(config: &mut parlo_core::settings::Config, engine: &str) -> Option<&'sta
         config.translation_provider.clear();
         return None;
     }
+    if engine == "mt-m2m100-418m" {
+        if !installed(engine) {
+            return Some("Download M2M100 418M first.");
+        }
+        config.translation = engine.to_string();
+        config.translation_provider.clear();
+        return None;
+    }
     if engine == "mt-nllb-200" {
         if !installed(engine) {
             return Some("Download NLLB-200 first.");
@@ -387,7 +409,7 @@ mod tests {
 
     #[test]
     fn every_engine_has_a_name_and_a_note() {
-        assert_eq!(ENGINES.len(), 9);
+        assert_eq!(ENGINES.len(), 10);
         for engine in ENGINES {
             assert!(!engine.name.is_empty());
             assert!(!engine.note.is_empty());
@@ -421,6 +443,8 @@ mod tests {
     fn the_chosen_engine_is_the_one_the_person_picked() {
         let mut config = parlo_core::settings::Config::default();
         assert_eq!(chosen(&config), "argos");
+        config.translation = "mt-m2m100-418m".to_string();
+        assert_eq!(chosen(&config), "mt-m2m100-418m");
         config.translation = "mt-nllb-200".to_string();
         assert_eq!(chosen(&config), "mt-nllb-200");
         config.translation_provider = "deepl".to_string();

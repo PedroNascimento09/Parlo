@@ -111,6 +111,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- Translation left out the translator that Rich and Complete install and use,
+  so no engine showed as in use. M2M100 418M now sits in the list with its
+  size and licence.
+
 - The Dubbing page cut the text of its four steps, and the Translation page
   stacked each engine's chips above its buttons with a gap twice the row's.
   The steps now wrap, and the chips and buttons share one line.
