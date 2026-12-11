@@ -714,8 +714,11 @@ pub fn paste(_target: usize, _text: &str) -> Result<(), String> {
 pub fn check_mode(value: &str) -> Result<String, String> {
     match value.trim().to_ascii_lowercase().as_str() {
         "type" | "typing" => Ok("type".to_string()),
-        "paste" | "clipboard" => Ok("paste".to_string()),
-        other => Err(format!("{other} is not a way to write, use type or paste")),
+        "paste" => Ok("paste".to_string()),
+        "clipboard" | "copy" => Ok("clipboard".to_string()),
+        other => Err(format!(
+            "{other} is not a way to write, use type, paste or clipboard"
+        )),
     }
 }
 

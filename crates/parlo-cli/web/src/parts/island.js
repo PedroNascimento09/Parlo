@@ -4,10 +4,7 @@
   var islandStarted = 0;
   var islandTimer = 0;
   var islandRest = 0;
-  function islandSay(text) {
-    var line = document.getElementById("island-text");
-    if (line) line.textContent = text;
-  }
+  function islandSay(text) { var line = document.getElementById("island-text"); if (line) line.textContent = text; }
   async function hearWindow(wav, show) {
     if (hearBusy) return;
     hearBusy = true;
@@ -25,10 +22,9 @@
   }
   function islandPaint(phase, label) {
     var pill = document.getElementById("island-pill");
-    if (!pill) return;
-    pill.dataset.phase = phase;
     var name = document.getElementById("island-label");
     if (name) name.textContent = label;
+    if (pill) pill.dataset.phase = phase;
   }
   function islandDraw() {
     var canvas = document.getElementById("island-wave");
@@ -44,10 +40,7 @@
       context.fillRect(index * 3, (20 - height) / 2, 2, height);
     });
   }
-  function islandTick() {
-    var timer = document.getElementById("island-timer");
-    if (timer) timer.textContent = ((islandStarted ? performance.now() - islandStarted : 0) / 1000).toFixed(1) + "s";
-  }
+  function islandTick() { var timer = document.getElementById("island-timer"); if (timer) timer.textContent = ((islandStarted ? performance.now() - islandStarted : 0) / 1000).toFixed(1) + "s"; }
   function islandPolish() {
     try { return localStorage.getItem("parlo.island.polish") !== "off"; } catch (error) { return true; }
   }
@@ -119,11 +112,15 @@
       var text = String((heard && (heard.translation || heard.text)) || "").trim();
       if (!text) throw new Error("No words heard");
       await api("/insert", { method: "POST", body: JSON.stringify({ text: text }) });
+      var written = document.getElementById("island-done-text");
+      if (written) written.textContent = text;
       islandPaint("done", "Written");
+      setTimeout(islandHide, 3200);
+      return;
     } catch (error) {
       islandPaint("error", String((error && error.message) || "Blocked").slice(0, 40));
     }
-    setTimeout(islandHide, 1400);
+    setTimeout(islandHide, 2600);
   }
   function islandHide() {
     islandSay("");
@@ -150,6 +147,8 @@
       '<label class="switch"><input type="checkbox" id="island-polish" aria-label="Post-processing" /><span class="switch-track"></span></label>' +
       '<span class="island-divider" aria-hidden="true"></span>' +
       '<button class="island-icon" id="island-language" aria-label="Choose the language" title="Choose the language">' + icon("globe", 16) + '</button><button class="island-start" id="island-start" aria-label="Start recording" title="Start recording">' + icon("play", 14) + "</button></div>" +
+      '<div class="island-block island-job"><span class="island-spin" aria-hidden="true"></span><span>Writing</span></div>' +
+      '<div class="island-block island-done">' + icon("check", 14) + '<span class="island-done-text" id="island-done-text"></span></div>' +
       '<div class="island-block island-live"><span class="island-dot" aria-hidden="true"></span>' +
       '<span class="island-copy"><span class="island-label" id="island-label">Listening</span><span class="island-text" id="island-text"></span></span>' +
       '<canvas class="island-wave" id="island-wave" width="47" height="20" aria-hidden="true"></canvas>' +
@@ -164,6 +163,8 @@
       var node = document.getElementById(id);
       if (node) node.addEventListener("click", function (event) { event.stopPropagation(); acts[id](); });
     });
+    var pill = document.getElementById("island-pill");
+    if (pill) pill.addEventListener("click", function () { if (pill.dataset.phase === "ready") islandOptions(); });
     var polish = document.getElementById("island-polish");
     if (polish) {
       polish.checked = islandPolish();
@@ -175,7 +176,6 @@
       islandCancel();
     });
     surfacePrefs().then(function (prefs) {
-      var pill = document.getElementById("island-pill");
       if (pill && prefs && prefs.compact_island) pill.classList.add("island-compact");
     });
     [["parloArm", "parloReady"], ["parloBegin", "parloHandsFree", "parloCommand", "parloTap"], ["parloStop"], ["parloCancel", "parloEscape"]].forEach(function (names) {

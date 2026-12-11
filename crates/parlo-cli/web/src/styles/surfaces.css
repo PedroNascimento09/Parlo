@@ -1,10 +1,12 @@
+html[data-surface],
 html[data-surface] body {
   background: transparent;
 }
-
-html[data-surface] .app {
-  display: block;
+html[data-surface] body::after {
+  display: none;
 }
+
+html[data-surface] .app { display: block; background: transparent; block-size: auto; }
 
 html[data-surface] .rail,
 html[data-surface] .rail-sheet,
@@ -17,6 +19,7 @@ html[data-surface] .page {
   padding: 0;
   block-size: 100vh;
   overflow: hidden;
+  background: transparent;
 }
 
 html[data-surface] .page > * {
@@ -120,14 +123,16 @@ html[data-surface="island"] .toasts {
   gap: var(--s-2);
 }
 
-.island-pill[data-phase="ready"] .island-ready,
-.island-pill[data-phase="options"] .island-options,
-.island-pill[data-phase="listening"] .island-live,
-.island-pill[data-phase="writing"] .island-live,
-.island-pill[data-phase="done"] .island-live,
-.island-pill[data-phase="error"] .island-live {
+.island-pill[data-phase="ready"] .island-ready, .island-pill[data-phase="options"] .island-options,
+.island-pill[data-phase="listening"] .island-live, .island-pill[data-phase="error"] .island-live,
+.island-pill[data-phase="writing"] .island-job, .island-pill[data-phase="done"] .island-done {
   display: flex;
 }
+.island-pill[data-phase="ready"] { cursor: pointer; }
+.island-job, .island-done { align-items: center; padding-inline: 10px 14px; font-size: var(--t-small); color: var(--ink); }
+.island-done-text { max-inline-size: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.island-spin { inline-size: 16px; block-size: 16px; border: 2px solid var(--line-2); border-block-start-color: var(--live); border-radius: var(--r-full); animation: island-spin 700ms linear infinite; }
+@keyframes island-spin { to { transform: rotate(360deg); } }
 
 .island-open {
   display: flex;

@@ -6,7 +6,9 @@
     var handsFree = settings.hands_free || "";
     var heard = languageName(settings.from || "en");
     var microphone = settings.microphone || "System default";
-    var typed = String(settings.insert_mode || "paste") !== "paste";
+    var mode = String(settings.insert_mode || "paste");
+    var arrival = mode === "type" ? "Typed at the cursor" : mode === "clipboard" ? "Copied to the clipboard" : "Pasted at the cursor";
+    var verb = mode === "type" ? "type" : mode === "clipboard" ? "copy" : "paste";
     var history = await api("/history").catch(function () {
       return [];
     });
@@ -26,12 +28,12 @@
       icon("keyboard", 16) +
       esc(shortcut) +
       '</span><span class="dim">Hold to talk · release to ' +
-      (typed ? "type" : "paste") +
+      verb +
       "</span></div></div></div>" +
       '<div class="dictate-facts">' +
       dictateFact("Microphone", microphone) +
       dictateFact("Language", heard) +
-      dictateFact("Arrives", typed ? "Typed at the cursor" : "Pasted at the cursor") +
+      dictateFact("Arrives", arrival) +
       "</div>" +
       (handsFree
         ? '<p class="field-hint">Hands free: press <span class="mono">' + esc(handsFree) + "</span>, speak, then press it again. The keys stay up.</p>"

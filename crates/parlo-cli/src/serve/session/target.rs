@@ -70,31 +70,35 @@ impl Session {
         if crate::secure::focused_is_password() {
             return Err(SECURE_FIELD.to_string());
         }
-        let window = self.target_window()?;
-        let mut live = self
-            .live_text
-            .lock()
-            .map_err(|_| "the live text is unavailable".to_string())?;
-        if replace.is_empty() && live.is_some() {
-            return Err(
-                "Parlo already inserted live text in the field and did not add a second copy."
-                    .to_string(),
-            );
-        }
-        if replace.is_empty() {
-            if crate::config::load().insert_mode == "paste" {
-                insert::paste(window, text)?;
-            } else {
-                let field = insert::field();
-                insert::replace_span(&*field, window, replace, text)?;
-            }
+        if crate::config::load().insert_mode == "clipboard" {
+            crate::clipboard::set(text)?;
         } else {
-            insert::replace_recorded(window, replace, text)?;
+            let window = self.target_window()?;
+            let mut live = self
+                .live_text
+                .lock()
+                .map_err(|_| "the live text is unavailable".to_string())?;
+            if replace.is_empty() && live.is_some() {
+                return Err(
+                    "Parlo already inserted live text in the field and did not add a second copy."
+                        .to_string(),
+                );
+            }
+            if replace.is_empty() {
+                if crate::config::load().insert_mode == "paste" {
+                    insert::paste(window, text)?;
+                } else {
+                    let field = insert::field();
+                    insert::replace_span(&*field, window, replace, text)?;
+                }
+            } else {
+                insert::replace_recorded(window, replace, text)?;
+            }
+            if live.as_deref() == Some(replace) {
+                *live = None;
+            }
+            drop(live);
         }
-        if live.as_deref() == Some(replace) {
-            *live = None;
-        }
-        drop(live);
         if latency_ms > 0 {
             println!("the dictation landed in {latency_ms} ms after the key was released");
             if let Err(error) = crate::history::stamp_latency(latency_ms) {
