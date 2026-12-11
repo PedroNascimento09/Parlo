@@ -80,9 +80,11 @@
     return MODE_NAMES[chosenMode()] || "";
   }
   function modePacksOf(packs) {
-    return packs.filter(function (pack) {
-      return MODES.indexOf(pack.id) !== -1;
-    });
+    return MODES.map(function (id) {
+      return packs.filter(function (pack) {
+        return pack.id === id;
+      })[0];
+    }).filter(Boolean);
   }
   function modeOptionsHtml(packs) {
     var chosen = chosenMode();

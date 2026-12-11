@@ -12,6 +12,20 @@ pub struct Pack {
 
 pub const PACKS: &[Pack] = &[
     Pack {
+        id: "rapido",
+        name: "Light",
+        purpose: "Whisper tiny dictation, MOSS-TTS-Nano, and translation into English.",
+        models: &["voice-moss-nano", "whisper-tiny", "mt-opus-mul-en"],
+        voice: Some("moss"),
+    },
+    Pack {
+        id: "equilibrado",
+        name: "Balanced",
+        purpose: "Whisper base dictation, Supertonic-3, and translation between 100 languages.",
+        models: &["voice-supertonic-3", "whisper", "mt-m2m100-418m"],
+        voice: Some("supertonic"),
+    },
+    Pack {
         id: "qualidade",
         name: "Rich",
         purpose: "One voice for 600+ languages and one translator for every pair.",
@@ -36,20 +50,6 @@ pub const PACKS: &[Pack] = &[
             "speakers",
         ],
         voice: Some("omnivoice"),
-    },
-    Pack {
-        id: "rapido",
-        name: "Light",
-        purpose: "Whisper tiny dictation, MOSS-TTS-Nano, and translation into English.",
-        models: &["voice-moss-nano", "whisper-tiny", "mt-opus-mul-en"],
-        voice: Some("moss"),
-    },
-    Pack {
-        id: "equilibrado",
-        name: "Balanced",
-        purpose: "Whisper base dictation, Supertonic-3, and translation between 100 languages.",
-        models: &["voice-supertonic-3", "whisper", "mt-m2m100-418m"],
-        voice: Some("supertonic"),
     },
 ];
 
@@ -165,6 +165,12 @@ mod tests {
                 bytes: 10,
             })
             .collect()
+    }
+
+    #[test]
+    fn the_modes_run_from_the_lightest_to_the_fullest() {
+        let names: Vec<&str> = PACKS.iter().map(|pack| pack.name).collect();
+        assert_eq!(names, ["Light", "Balanced", "Rich", "Complete", "Studio"]);
     }
 
     #[test]
