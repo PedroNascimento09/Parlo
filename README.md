@@ -61,6 +61,8 @@ When the first sentence is written, turn on **Start at login** in the tray or ru
 | Keep a meeting | Press `Ctrl+Alt+Shift+M` in any program and a thin pad opens on the right edge of the screen: one **Start meeting** button, then every line lands under it with a time and a speaker while you keep working. Hide the pad with the same key and the transcript keeps growing; **Stop** ends it and opens the meeting in Parlo. There the meeting is one page — what was agreed, who spoke, the whole conversation — with a chat to ask it anything and an answer that points at the line it came from. |
 | Dub a file | Drop a video or audio file and get the same content in the other language, with subtitles synced to the original. The original background can stay under the new voice. |
 | Hear the sentence | The translated sentence is read aloud in a local voice for the language it was translated into, in the same window. |
+| Batch | Drop a folder of files and Parlo reads each one, one after another, and writes a report and subtitles when the run ends. |
+| Stories | Paste a text or drop a book and Parlo splits it into chapters, reads each one with the voice you chose, and keeps the audio in the library. |
 | Teach it names | A local vocabulary fixes the names the recogniser keeps missing, one word at a time, before any model reads the sentence. The history keeps what was said, what was written and the program it landed in, and one click puts a line back on the clipboard. |
 
 ## The window
