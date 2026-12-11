@@ -39,7 +39,7 @@ pub(crate) fn preview_path(id: &str, language: &str) -> PathBuf {
         .chars()
         .filter(|letter| letter.is_ascii_alphanumeric())
         .collect();
-    previews_root().join(format!("{safe}-{language}.wav"))
+    previews_root().join(format!("{safe}-{language}-v2.wav"))
 }
 
 /// A preview is the same sentence in the same voice every time, so the first
