@@ -9,6 +9,34 @@ use serde_json::{json, Value};
 
 use crate::registry::SynthSpec;
 
+/// The short sentence a voice reads when it is previewed in the library.
+pub fn preview_sentence(language: &str) -> &'static str {
+    match language {
+        "pt" | "br" => "Olá, esta é a minha voz.",
+        "es" => "Hola, esta es mi voz.",
+        "fr" => "Bonjour, c'est ma voix.",
+        "de" => "Hallo, das ist meine Stimme.",
+        "it" => "Ciao, questa è la mia voce.",
+        "nl" => "Hallo, dit is mijn stem.",
+        "pl" => "Cześć, to mój głos.",
+        "sv" => "Hej, det här är min röst.",
+        "da" => "Hej, det her er min stemme.",
+        "fi" => "Hei, tämä on ääneni.",
+        "el" => "Γεια, αυτή είναι η φωνή μου.",
+        "ro" => "Salut, aceasta este vocea mea.",
+        "hu" => "Szia, ez az én hangom.",
+        "tr" => "Merhaba, bu benim sesim.",
+        "uk" => "Привіт, це мій голос.",
+        "cs" => "Ahoj, toto je můj hlas.",
+        "ca" => "Hola, aquesta és la meva veu.",
+        "ru" => "Привет, это мой голос.",
+        "ja" => "こんにちは、これは私の声です。",
+        "zh" => "你好，这是我的声音。",
+        "hi" => "नमस्ते, यह मेरी आवाज़ है।",
+        _ => "Hello, this is my voice.",
+    }
+}
+
 pub const HISTORY_LIMIT: usize = 100;
 pub const PRESET_LIMIT: usize = 50;
 

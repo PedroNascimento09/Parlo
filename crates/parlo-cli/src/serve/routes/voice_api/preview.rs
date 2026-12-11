@@ -32,30 +32,7 @@ pub(crate) fn preview(
         .as_str()
         .unwrap_or("")
         .to_ascii_lowercase();
-    let sentence = match language.as_str() {
-        "pt" | "br" => "Olá, esta é a minha voz.",
-        "es" => "Hola, esta es mi voz.",
-        "fr" => "Bonjour, c'est ma voix.",
-        "de" => "Hallo, das ist meine Stimme.",
-        "it" => "Ciao, questa è la mia voce.",
-        "nl" => "Hallo, dit is mijn stem.",
-        "pl" => "Cześć, to mój głos.",
-        "sv" => "Hej, det här är min röst.",
-        "da" => "Hej, det her er min stemme.",
-        "fi" => "Hei, tämä on ääneni.",
-        "el" => "Γεια, αυτή είναι η φωνή μου.",
-        "ro" => "Salut, aceasta este vocea mea.",
-        "hu" => "Szia, ez az én hangom.",
-        "tr" => "Merhaba, bu benim sesim.",
-        "uk" => "Привіт, це мій голос.",
-        "cs" => "Ahoj, toto je můj hlas.",
-        "ca" => "Hola, aquesta és la meva veu.",
-        "ru" => "Привет, это мой голос.",
-        "ja" => "こんにちは、これは私の声です。",
-        "zh" => "你好，这是我的声音。",
-        "hi" => "नमस्ते, यह मेरी आवाज़ है।",
-        _ => "Hello, this is my voice.",
-    };
+    let sentence = crate::voices::preview_sentence(&language);
     if let Some(cached) = crate::voices::read_preview(id, &language) {
         return respond(stream, "200 OK", "audio/wav", &cached).map(|()| Flow::Serve);
     }

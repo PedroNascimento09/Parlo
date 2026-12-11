@@ -55,13 +55,18 @@ fn early_speech(language: String) -> Option<std::thread::JoinHandle<()>> {
     }))
 }
 
-/// The window is answerable at once; the models load behind it.
+/// The window answers only after the speech and voice previews are ready,
+/// so the voice library plays at once.
 fn warm(session: &Arc<Session>, speech: Option<std::thread::JoinHandle<()>>) {
-    session.mark_ready();
-    let _ = speech;
     let session = Arc::clone(session);
     std::thread::spawn(move || {
+        if let Some(handle) = speech {
+            let _ = handle.join();
+        }
         session.warm();
+        session.warm_speech();
+        session.warm_voice_previews();
+        session.mark_ready();
     });
 }
 

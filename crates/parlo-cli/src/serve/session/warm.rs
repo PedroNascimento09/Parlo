@@ -34,6 +34,46 @@ impl Session {
         warm_speech_for(&language);
     }
 
+    /// Renders and stores the preview clip of every installed voice, so the
+    /// library's play button answers from disk instead of running the model.
+    pub(crate) fn warm_voice_previews(&self) {
+        let voices = crate::voices::catalogue()["voices"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        let total = voices.len();
+        let mut done = 0usize;
+        for voice in voices {
+            let Some(id) = voice.get("id").and_then(|value| value.as_str()) else {
+                continue;
+            };
+            let language = voice
+                .get("language")
+                .and_then(|value| value.as_str())
+                .unwrap_or("")
+                .to_ascii_lowercase();
+            if crate::voices::read_preview(id, &language).is_some() {
+                done += 1;
+                continue;
+            }
+            let sentence = crate::voices::preview_sentence(&language);
+            match self.speak_with_voice_reading(id, sentence, None, None) {
+                Ok((pcm16, rate)) => {
+                    match crate::serve::routes::voice_api::encode_wav(&pcm16, rate) {
+                        Ok(wav) => {
+                            let _ = crate::voices::write_preview(id, &language, &wav);
+                            done += 1;
+                            println!("  warm       preview ready for {id}");
+                        }
+                        Err(error) => println!("  warm       preview skipped for {id}: {error}"),
+                    }
+                }
+                Err(error) => println!("  warm       preview skipped for {id}: {error}"),
+            }
+        }
+        println!("  warm       {done} of {total} voice previews are on disk");
+    }
+
     pub(crate) fn do_warm(&self) {
         let stt = self.chosen().stt.clone();
         let format = match AudioFormat::mono(16_000) {
