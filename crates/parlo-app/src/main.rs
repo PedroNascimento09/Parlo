@@ -531,6 +531,7 @@ fn spawn(port: u16, token: &str) -> Result<Child, String> {
         .args(["--port", &port.to_string()])
         .args(["--token", token])
         .env("PARLO_APP_GUARD", "1")
+        .env("PARLO_TTS_OMNIVOICE", "1")
         .stdin(Stdio::piped())
         .stdout(log.try_clone().map_err(|error| error.to_string())?)
         .stderr(log);

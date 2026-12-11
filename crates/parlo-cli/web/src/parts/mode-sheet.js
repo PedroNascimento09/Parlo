@@ -12,11 +12,7 @@
     }
     var voiceExtra = "";
     if (pack.voice && pack.voice.installed && known && !voices.length) {
-      var current = selectedVoice();
-      voiceExtra = current
-        ? ". Parlo reads with " + esc(current.name) + " (" + esc(voiceEngineLabel(current.engine)) + ")."
-        : ".";
-      voiceExtra += ' <a href="#/clone" data-act="mode-create">Create a voice</a>.';
+      voiceExtra = '. <a href="#/clone" data-act="mode-create">Create a voice</a>.';
     }
     return (
       '<div class="mode-sheet-head"><p class="mode-sheet-label">Mode</p><p class="mode-sheet-name">' +
