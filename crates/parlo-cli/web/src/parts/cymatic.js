@@ -75,7 +75,7 @@
       var bl = Math.round(a[2] + (b[2] - a[2]) * t);
       fills.push(alphas.map(function (al) { return "rgba(" + r + "," + g + "," + bl + "," + al + ")"; }));
     }
-    var count = Math.max(180, Math.min(620, Math.round(size * 8)));
+    var count = Math.max(380, Math.min(1000, Math.round(size * 14)));
     var ga = Math.PI * (3 - Math.sqrt(5));
     var xs = new Float32Array(count);
     var ys = new Float32Array(count);
@@ -87,9 +87,21 @@
       ys[j] = y;
       zs[j] = Math.sin(ga * j) * rr;
     }
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    var glow = document.createElement("canvas");
+    glow.width = Math.max(1, Math.round(size * dpr));
+    glow.height = glow.width;
+    var glowCtx = glow.getContext("2d");
+    var grad = glowCtx.createRadialGradient(glow.width / 2, glow.height / 2, glow.width * 0.05, glow.width / 2, glow.height / 2, glow.width * 0.52);
+    grad.addColorStop(0, "rgba(" + a[0] + "," + a[1] + "," + a[2] + ",0.30)");
+    grad.addColorStop(0.6, "rgba(" + b[0] + "," + b[1] + "," + b[2] + ",0.10)");
+    grad.addColorStop(1, "rgba(" + b[0] + "," + b[1] + "," + b[2] + ",0)");
+    glowCtx.fillStyle = grad;
+    glowCtx.fillRect(0, 0, glow.width, glow.height);
     var orb = {
       canvas: canvas,
       ctx: canvas.getContext("2d"),
+      glow: glow,
       size: size,
       fills: fills,
       xs: xs, ys: ys, zs: zs,
@@ -101,7 +113,6 @@
       drift: parseFloat(canvas.dataset.drift || "1"),
       visible: true
     };
-    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(size * dpr);
     canvas.height = Math.round(size * dpr);
     orb.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -125,6 +136,7 @@
     var amp = orb.amp;
     var xs = orb.xs, ys = orb.ys, zs = orb.zs, fills = orb.fills;
     ctx.clearRect(0, 0, size, size);
+    ctx.drawImage(orb.glow, 0, 0, size, size);
     for (var i = 0; i < orb.count; i++) {
       var x = xs[i], y = ys[i], z = zs[i];
       var w = Math.sin(3.1 * x + t * 1.7) * Math.sin(2.7 * y - t * 1.3) + 0.6 * Math.sin(5 * z + 3 * y + t * 2.2);
@@ -138,7 +150,7 @@
       var m = 0.5 + w * 0.45;
       if (m < 0) m = 0; else if (m > 1) m = 1;
       ctx.fillStyle = fills[Math.round(m * 15)][Math.round(f * 4)];
-      var dot = 1.1 + 2.3 * f;
+      var dot = size * (0.016 + 0.03 * f);
       ctx.fillRect(half + xr * radius - dot / 2, half + yr * radius - dot / 2, dot, dot);
     }
   }
@@ -247,8 +259,10 @@
     }
     var portrait = document.querySelector(".read-portrait [data-orb]");
     if (portrait) return portrait;
-    var selected = document.querySelector('.voice-card[data-selected="true"] [data-orb]');
-    if (selected) return selected;
+    if (button) {
+      var selected = document.querySelector('.voice-card[data-selected="true"] [data-orb]');
+      if (selected) return selected;
+    }
     var voice = typeof selectedVoice === "function" ? selectedVoice() : null;
     if (voice && voice.id) {
       var all = document.querySelectorAll("[data-orb]");

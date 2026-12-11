@@ -87,8 +87,10 @@
       return item.id === voiceId;
     })[0] || selectedVoice();
     if (!voice) return toast("Install a voice first.", "warn");
+    orbVoice(voice.id, 1);
     if (previewCache[voice.id]) {
-      return playBlob(previewCache[voice.id], null);
+      orbVoice(voice.id, 2);
+      return playBlob(previewCache[voice.id], null).then(function () { orbVoice(voice.id, 0); });
     }
     var label = node ? node.innerHTML : "";
     var round = node && node.classList.contains("voice-play");
@@ -100,10 +102,12 @@
     }
     try {
       var blob = await previewBlob(voice.id);
+      orbVoice(voice.id, 2);
       await playBlob(blob, null);
     } catch (error) {
       toast("“" + voice.name + "” could not be previewed." + (error && error.message ? " " + error.message : ""), "warn");
     } finally {
+      orbVoice(voice.id, 0);
       if (node) {
         node.disabled = false;
         node.classList.remove("is-hearing");
