@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #[cfg(windows)]
 #[path = "../quiet.rs"]
+#[allow(dead_code)]
 mod quiet;
 
 #[cfg(not(windows))]

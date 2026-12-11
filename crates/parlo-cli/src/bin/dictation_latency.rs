@@ -9,6 +9,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 #[path = "../quiet.rs"]
+#[allow(dead_code)]
 mod quiet;
 
 const FIXTURE: &str = concat!(
