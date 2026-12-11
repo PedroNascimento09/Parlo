@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Catch up, in the meeting island: one press reads the call so far and shows
+  what was decided and what is still to do, without leaving the call.
+
 - A meeting writes its follow-up: the Follow-up button on the meeting page puts
   the decisions and the next steps into a short email, in a subject and a body,
   and copies it. No model is needed.

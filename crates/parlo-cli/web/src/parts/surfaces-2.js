@@ -109,9 +109,11 @@
       '<div class="meet-head"><span class="meet-dot" aria-hidden="true"></span>' +
       '<span class="meet-clock mono" id="meet-clock"></span>' +
       '<span class="meet-name" id="meet-name">Meeting</span>' +
+      '<button class="meet-mark" data-act="pad-catch" hidden>Catch up</button>' +
       '<button class="meet-mark" data-act="pad-mark" hidden>Mark</button>' +
       '<button class="meet-end" data-act="pad-end" hidden aria-label="End the meeting and open it in Parlo">End</button></div>' +
       '<div class="meet-lines" id="meet-lines" aria-live="polite" hidden></div>' +
+      '<p class="meet-catch" id="meet-catch" hidden></p>' +
       '<div class="meet-idle" id="meet-idle">' +
       '<button class="meet-start" data-act="pad-start">' +
       icon("mic", 16) +
@@ -122,7 +124,7 @@
     function padPhase(phase) {
       var island = document.getElementById("meet-island");
       if (island) island.dataset.phase = phase;
-      ["pad-mark", "pad-end"].forEach(function (act) {
+      ["pad-mark", "pad-end", "pad-catch"].forEach(function (act) {
         var node = document.querySelector('[data-act="' + act + '"]');
         if (node) node.hidden = phase !== "live";
       });
@@ -177,6 +179,11 @@
       liveBusy = false;
       meet.id = "";
       meet.started = 0;
+      var catchBox = document.getElementById("meet-catch");
+      if (catchBox) {
+        catchBox.hidden = true;
+        catchBox.textContent = "";
+      }
       padPaint([]);
       padPhase("idle");
       padClock();
@@ -194,6 +201,25 @@
         padPaint((meeting && meeting.segments) || []);
       } catch (error) {
         void error;
+      }
+    }
+
+    async function padCatch() {
+      if (!meet.id) return;
+      var box = document.getElementById("meet-catch");
+      if (box) {
+        box.hidden = false;
+        box.textContent = "Reading the call so far…";
+      }
+      try {
+        var answer = await api("/meeting/ask", {
+          method: "POST",
+          body: JSON.stringify({ id: meet.id, question: "decisions and next steps" })
+        });
+        var text = String((answer && answer.answer) || "").replace(/\s+/g, " ").trim();
+        if (box) box.textContent = text ? text.slice(0, 220) : "Nothing was said yet.";
+      } catch (error) {
+        if (box) box.textContent = "Parlo could not read the call yet.";
       }
     }
 
@@ -309,6 +335,7 @@
       if (node.dataset.act === "pad-start") padBegin();
       if (node.dataset.act === "pad-end") padEnd();
       if (node.dataset.act === "pad-mark") padSegment("Marked here.", "Mark");
+      if (node.dataset.act === "pad-catch") padCatch();
     });
 
     padIdle();

@@ -309,6 +309,7 @@ html[data-surface="island"] .toasts {
 .meet-idle { display: grid; gap: 6px; padding-block-start: 6px; }
 .meet-start { display: inline-flex; align-items: center; gap: 8px; block-size: 34px; padding: 0 12px; border-radius: 10px; background: #f3f4f6; color: #11141a; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .meet-hint { margin: 0; line-height: 1.4; }
+.meet-catch { margin: 0; font-size: 12px; line-height: 1.45; color: #b6bdc9; max-block-size: 4.4em; overflow: hidden; }
 
 .surface-brand {display: flex; align-items: center; flex: none; padding-inline-end: var(--s-2);}
 .surface-brand img {display: block; inline-size: auto; block-size: 17px; filter: brightness(0);}
