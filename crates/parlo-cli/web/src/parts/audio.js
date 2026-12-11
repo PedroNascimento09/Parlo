@@ -92,20 +92,27 @@
       wanted = "";
     }
     var list = (state.catalogue && state.catalogue.voices) || [];
+    var active = (state.catalogue && state.catalogue.engine && state.catalogue.engine.id) || "";
+    var pool = active
+      ? list.filter(function (voice) {
+          return voice.engine === active;
+        })
+      : list;
     var found = list.filter(function (voice) {
       return voice.id === wanted;
     })[0];
-    if (found) return found;
+    if (found && (!active || found.engine === active || !pool.length)) return found;
     var language = (state.settings && state.settings.to) || "";
     var best = (state.catalogue && state.catalogue.best && state.catalogue.best[language]) || "";
-    var chosen = list.filter(function (voice) {
+    var fallback = pool.length ? pool : list;
+    var chosen = fallback.filter(function (voice) {
       return voice.id === best;
     })[0];
     if (chosen) return chosen;
     return (
-      list.filter(function (voice) {
+      fallback.filter(function (voice) {
         return voice.installed !== false && (voice.languages || []).indexOf(language) !== -1;
-      })[0] || list[0] || null
+      })[0] || fallback[0] || found || null
     );
   }
 
