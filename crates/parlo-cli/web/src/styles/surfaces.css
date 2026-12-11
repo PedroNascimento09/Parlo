@@ -124,7 +124,7 @@ html[data-surface="island"] .toasts {
 }
 
 .island-pill[data-phase="options"] .island-options, .island-pill[data-phase="listening"] .island-live,
-.island-pill[data-phase="error"] .island-live, .island-pill[data-phase="writing"] .island-job,
+.island-pill[data-phase="error"] .island-error, .island-pill[data-phase="writing"] .island-job,
 .island-pill[data-phase="done"] .island-done {
   display: flex;
   animation: island-fade 190ms var(--ease-soft) both;
@@ -182,52 +182,24 @@ html[data-surface="island"] .toasts {
 .island-start:active { transform: scale(0.96); }
 
 .island-live {
-  padding-inline: 10px 0;
-}
-
-.island-dot {
-  inline-size: 8px;
-  block-size: 8px;
+  justify-content: center;
+  inline-size: 84px;
+  block-size: 40px;
+  padding: 0;
   border-radius: var(--r-full);
-  background: var(--ink-3);
+  transition: background-color var(--dur-fast) var(--ease-soft);
 }
 
-.island-pill[data-phase="listening"] .island-dot,
-.island-pill[data-phase="done"] .island-dot {
-  background: var(--live);
-}
-
-.island-pill[data-phase="writing"] .island-dot,
-.island-pill[data-phase="error"] .island-dot {
-  background: var(--warn);
-}
-
-.island-copy { display: grid; gap: 1px; min-inline-size: 0; }
-.island-label, .island-text { font-size: var(--t-small); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.island-text { display: none; color: var(--ink); }
-.island-text:not(:empty) { display: block; }
-
-.island-timer { display: none; font-size: var(--t-small); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.island-pill.island-compact .island-copy { display: none; }
-.island-pill.island-compact .island-timer { display: inline; }
+.island-live:hover { background: var(--surface-2); }
 
 .island-wave {
-  inline-size: 47px;
-  block-size: 20px;
+  inline-size: 60px;
+  block-size: 22px;
 }
 
-.island-stop {
-  display: grid;
-  place-items: center;
-  inline-size: 26px;
-  block-size: 26px;
-  border-radius: var(--r-full);
+.island-error-text {
+  font-size: var(--t-small);
   color: var(--ink-2);
-}
-
-.island-stop:hover {
-  background: var(--surface-2);
-  color: var(--ink);
 }
 
 .caption-body {

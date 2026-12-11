@@ -37,6 +37,7 @@ pub fn show(handle: &AppHandle) {
     }
     if !window.is_visible().unwrap_or(false) {
         crate::place(&window);
+        crate::fit_island(handle, crate::ISLAND_OPTIONS);
         let _ = window.eval("window.parloResizeRecovery && window.parloResizeRecovery()");
     }
     #[cfg(windows)]
@@ -255,6 +256,7 @@ pub fn listen(handle: AppHandle) {
         let handle = handle.clone();
         std::thread::spawn(move || {
             show(&handle);
+            crate::fit_island(&handle, crate::ISLAND_LIVE);
             tell(&handle, script);
             remember_target(&handle);
         });
@@ -304,6 +306,7 @@ pub fn listen(handle: AppHandle) {
                 }
                 return;
             }
+            crate::fit_island(&handle, crate::ISLAND_LIVE);
             tell(&handle, "window.parloBegin && window.parloBegin()");
             if !still_down() {
                 RECORDING.store(false, Ordering::Relaxed);
@@ -323,6 +326,7 @@ pub fn listen(handle: AppHandle) {
             show(handle);
             tell(handle, "window.parloArm && window.parloArm()");
             remember_target(handle);
+            crate::fit_island(handle, crate::ISLAND_LIVE);
             tell(handle, "window.parloBegin && window.parloBegin()");
         });
     }
@@ -370,6 +374,7 @@ pub fn listen(handle: AppHandle) {
         }
         with_app(|handle| {
             if RECORDING.swap(false, Ordering::Relaxed) {
+                crate::fit_island(handle, crate::ISLAND_OPTIONS);
                 tell(handle, "window.parloStop && window.parloStop()");
             } else {
                 tell(handle, "window.parloReady && window.parloReady()");

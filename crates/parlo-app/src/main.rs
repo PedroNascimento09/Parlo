@@ -472,29 +472,60 @@ Connection: close
     None
 }
 
-fn place(window: &WebviewWindow) {
-    let monitor = window
+fn island_monitor(window: &WebviewWindow) -> Option<tauri::Monitor> {
+    window
         .cursor_position()
         .ok()
         .and_then(|cursor| window.monitor_from_point(cursor.x, cursor.y).ok().flatten())
         .or_else(|| window.current_monitor().ok().flatten())
-        .or_else(|| window.primary_monitor().ok().flatten());
-    let Some(monitor) = monitor else {
+        .or_else(|| window.primary_monitor().ok().flatten())
+}
+
+fn settle(window: &WebviewWindow) {
+    let Some(monitor) = island_monitor(window) else {
         note("no monitor was reported, the dictation island keeps its default place");
         return;
     };
     let scale = monitor.scale_factor();
     let area = monitor.work_area();
-    let origin = area.position;
-    let screen = area.size;
-    let width = ((ISLAND_WIDTH * scale) as u32).min(screen.width);
-    let base = PhysicalSize::new(width, ((ISLAND_HEIGHT * scale) as u32).min(screen.height));
-    let _ = window.set_size(base);
-    let size = window.outer_size().unwrap_or(base);
+    let size = window.outer_size().unwrap_or(PhysicalSize::new(0, 0));
     let margin = (ISLAND_MARGIN * scale) as i32;
-    let x = origin.x + (screen.width as i32 - size.width as i32) / 2;
-    let y = origin.y + screen.height as i32 - size.height as i32 - margin;
-    let _ = window.set_position(PhysicalPosition::new(x.max(origin.x), y.max(origin.y)));
+    let x = area.position.x + (area.size.width as i32 - size.width as i32) / 2;
+    let y = area.position.y + area.size.height as i32 - size.height as i32 - margin;
+    let _ = window.set_position(PhysicalPosition::new(
+        x.max(area.position.x),
+        y.max(area.position.y),
+    ));
+}
+
+fn place(window: &WebviewWindow) {
+    let Some(monitor) = island_monitor(window) else {
+        note("no monitor was reported, the dictation island keeps its default place");
+        return;
+    };
+    let scale = monitor.scale_factor();
+    let area = monitor.work_area();
+    let size = PhysicalSize::new(
+        ((ISLAND_WIDTH * scale) as u32).min(area.size.width),
+        ((ISLAND_HEIGHT * scale) as u32).min(area.size.height),
+    );
+    let _ = window.set_size(size);
+    settle(window);
+}
+
+pub const ISLAND_OPTIONS: (f64, f64) = (320.0, 76.0);
+pub const ISLAND_LIVE: (f64, f64) = (150.0, 66.0);
+
+pub fn fit_island(handle: &tauri::AppHandle, size: (f64, f64)) {
+    let Some(window) = handle.get_webview_window("island") else {
+        return;
+    };
+    if window
+        .set_size(tauri::LogicalSize::new(size.0, size.1))
+        .is_ok()
+    {
+        settle(&window);
+    }
 }
 
 fn launch() -> Result<(Child, u16, String), String> {
