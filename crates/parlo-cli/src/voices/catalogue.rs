@@ -88,10 +88,11 @@ pub fn catalogue() -> Value {
     };
     let mut voices = std::collections::HashSet::<String>::new();
     let mut rows = Vec::new();
-    for spec in crate::registry::SYNTHESIS
-        .iter()
-        .filter(|spec| !spec.design)
-    {
+    for spec in crate::registry::SYNTHESIS.iter().filter(|spec| {
+        !spec.design
+            && crate::registry::enabled(spec)
+            && (spec.commercial || crate::licence::accepted(spec))
+    }) {
         for id in spec.voices {
             let Some(model) = crate::registry::model(id) else {
                 continue;
@@ -150,8 +151,18 @@ pub fn catalogue() -> Value {
             }
         }
     }
+    let speaks: std::collections::HashSet<&str> = rows
+        .iter()
+        .filter_map(|voice| voice["id"].as_str())
+        .filter(|id| {
+            crate::registry::model(id).is_some_and(|model| model.capabilities.contains(&"speak"))
+        })
+        .collect();
     let mut best = serde_json::Map::new();
     for voice in &rows {
+        if !voice["id"].as_str().is_some_and(|id| speaks.contains(id)) {
+            continue;
+        }
         let Some(langs) = voice.get("languages").and_then(|l| l.as_array()) else {
             continue;
         };

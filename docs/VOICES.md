@@ -1,8 +1,10 @@
 # Voices
 
-Every voice Parlo shows has a name, an engine and a licence. The Parlo name is
-the label the product gives the voice; the speaker column is what the engine's
-pack calls it, and it is the id a client can still ask for.
+Every voice Parlo shows has a name, an engine and a licence. The name is the
+label the product gives the voice; the speaker column is what the engine's pack
+calls it, and it is the id a client can still ask for. Only the voices this
+project builds carry the Parlo name; a voice that comes from another model is
+named after its speaker, and the engine stays beside it.
 
 The names are ours to choose. The weights are not: Kokoro 82M is Apache-2.0 from
 its publisher, Piper is GPL-3.0-or-later with MIT voices, and sherpa-onnx is
@@ -15,93 +17,93 @@ engine's card in the app names them too.
 One 310 MB model reads all fifty four voices below, at 24 kHz. American English
 is the unmarked accent; British English is named in the label.
 
-| Parlo name | Speaker | Language |
+| Name | Speaker | Language |
 |---|---|---|
-| Parlo Ava | `af_heart` | English |
-| Parlo Nora | `af_alloy` | English |
-| Parlo Chloe | `af_aoede` | English |
-| Parlo Bella | `af_bella` | English |
-| Parlo Jessica | `af_jessica` | English |
-| Parlo Cora | `af_kore` | English |
-| Parlo Nicole | `af_nicole` | English |
-| Parlo Nova | `af_nova` | English |
-| Parlo River | `af_river` | English |
-| Parlo Sarah | `af_sarah` | English |
-| Parlo Sky | `af_sky` | English |
-| Parlo Adam | `am_adam` | English |
-| Parlo Echo | `am_echo` | English |
-| Parlo Eric | `am_eric` | English |
-| Parlo Finn | `am_fenrir` | English |
-| Parlo Liam | `am_liam` | English |
-| Parlo Michael | `am_michael` | English |
-| Parlo Owen | `am_onyx` | English |
-| Parlo Puck | `am_puck` | English |
-| Parlo Nick | `am_santa` | English |
-| Parlo Alice (British) | `bf_alice` | English |
-| Parlo Emma (British) | `bf_emma` | English |
-| Parlo Isabella (British) | `bf_isabella` | English |
-| Parlo Lily (British) | `bf_lily` | English |
-| Parlo Daniel (British) | `bm_daniel` | English |
-| Parlo Felix (British) | `bm_fable` | English |
-| Parlo George (British) | `bm_george` | English |
-| Parlo Lewis (British) | `bm_lewis` | English |
-| Parlo Lucía | `ef_dora` | Spanish |
-| Parlo Mateo | `em_alex` | Spanish |
-| Parlo Hugo | `em_santa` | Spanish |
-| Parlo Camille | `ff_siwis` | French |
-| Parlo Ananya | `hf_alpha` | Hindi |
-| Parlo Priya | `hf_beta` | Hindi |
-| Parlo Arjun | `hm_omega` | Hindi |
-| Parlo Rohan | `hm_psi` | Hindi |
-| Parlo Giulia | `if_sara` | Italian |
-| Parlo Marco | `im_nicola` | Italian |
-| Parlo Aoi | `jf_alpha` | Japanese |
-| Parlo Hina | `jf_gongitsune` | Japanese |
-| Parlo Yui | `jf_nezumi` | Japanese |
-| Parlo Sakura | `jf_tebukuro` | Japanese |
-| Parlo Haru | `jm_kumo` | Japanese |
-| Parlo Inês | `pf_dora` | Portuguese, Brazilian accent |
-| Parlo Duarte | `pm_alex` | Portuguese, Brazilian accent |
-| Parlo Tomás | `pm_santa` | Portuguese, Brazilian accent |
-| Parlo Mei | `zf_xiaobei` | Chinese |
-| Parlo Lin | `zf_xiaoni` | Chinese |
-| Parlo Xinyi | `zf_xiaoxiao` | Chinese |
-| Parlo Yue | `zf_xiaoyi` | Chinese |
-| Parlo Wei | `zm_yunjian` | Chinese |
-| Parlo Jun | `zm_yunxi` | Chinese |
-| Parlo Hao | `zm_yunxia` | Chinese |
-| Parlo Ming | `zm_yunyang` | Chinese |
+| Ava | `af_heart` | English |
+| Nora | `af_alloy` | English |
+| Chloe | `af_aoede` | English |
+| Bella | `af_bella` | English |
+| Jessica | `af_jessica` | English |
+| Cora | `af_kore` | English |
+| Nicole | `af_nicole` | English |
+| Nova | `af_nova` | English |
+| River | `af_river` | English |
+| Sarah | `af_sarah` | English |
+| Sky | `af_sky` | English |
+| Adam | `am_adam` | English |
+| Echo | `am_echo` | English |
+| Eric | `am_eric` | English |
+| Finn | `am_fenrir` | English |
+| Liam | `am_liam` | English |
+| Michael | `am_michael` | English |
+| Owen | `am_onyx` | English |
+| Puck | `am_puck` | English |
+| Nick | `am_santa` | English |
+| Alice (British) | `bf_alice` | English |
+| Emma (British) | `bf_emma` | English |
+| Isabella (British) | `bf_isabella` | English |
+| Lily (British) | `bf_lily` | English |
+| Daniel (British) | `bm_daniel` | English |
+| Felix (British) | `bm_fable` | English |
+| George (British) | `bm_george` | English |
+| Lewis (British) | `bm_lewis` | English |
+| Lucía | `ef_dora` | Spanish |
+| Mateo | `em_alex` | Spanish |
+| Hugo | `em_santa` | Spanish |
+| Camille | `ff_siwis` | French |
+| Ananya | `hf_alpha` | Hindi |
+| Priya | `hf_beta` | Hindi |
+| Arjun | `hm_omega` | Hindi |
+| Rohan | `hm_psi` | Hindi |
+| Giulia | `if_sara` | Italian |
+| Marco | `im_nicola` | Italian |
+| Aoi | `jf_alpha` | Japanese |
+| Hina | `jf_gongitsune` | Japanese |
+| Yui | `jf_nezumi` | Japanese |
+| Sakura | `jf_tebukuro` | Japanese |
+| Haru | `jm_kumo` | Japanese |
+| Inês | `pf_dora` | Portuguese, Brazilian accent |
+| Duarte | `pm_alex` | Portuguese, Brazilian accent |
+| Tomás | `pm_santa` | Portuguese, Brazilian accent |
+| Mei | `zf_xiaobei` | Chinese |
+| Lin | `zf_xiaoni` | Chinese |
+| Xinyi | `zf_xiaoxiao` | Chinese |
+| Yue | `zf_xiaoyi` | Chinese |
+| Wei | `zm_yunjian` | Chinese |
+| Jun | `zm_yunxi` | Chinese |
+| Hao | `zm_yunxia` | Chinese |
+| Ming | `zm_yunyang` | Chinese |
 
 The three Portuguese voices are labelled as Brazilian on purpose: Kokoro's card
 gives that accent, and the product does not pass it off as European. The
-European voice is Parlo Portugal, from Piper.
+European voice is Portugal, from Piper.
 
 ## Piper
 
 One voice per language, 22 050 Hz, a few tens of megabytes each.
 
-| Parlo name | Language |
+| Name | Language |
 |---|---|
-| Parlo Portugal | European Portuguese |
-| Parlo Brasil | Brazilian Portuguese |
-| Parlo English | English |
-| Parlo Español | Spanish |
-| Parlo Français | French |
-| Parlo Deutsch | German |
-| Parlo Italiano | Italian |
-| Parlo Nederlands | Dutch |
-| Parlo Русский | Russian |
-| Parlo Polski | Polish |
-| Parlo Svenska | Swedish |
-| Parlo Čeština | Czech |
-| Parlo Dansk | Danish |
-| Parlo Suomi | Finnish |
-| Parlo Ελληνικά | Greek |
-| Parlo Română | Romanian |
-| Parlo Magyar | Hungarian |
-| Parlo Türkçe | Turkish |
-| Parlo Українська | Ukrainian |
-| Parlo Català | Catalan |
+| Portugal | European Portuguese |
+| Brasil | Brazilian Portuguese |
+| English | English |
+| Español | Spanish |
+| Français | French |
+| Deutsch | German |
+| Italiano | Italian |
+| Nederlands | Dutch |
+| Русский | Russian |
+| Polski | Polish |
+| Svenska | Swedish |
+| Čeština | Czech |
+| Dansk | Danish |
+| Suomi | Finnish |
+| Ελληνικά | Greek |
+| Română | Romanian |
+| Magyar | Hungarian |
+| Türkçe | Turkish |
+| Українська | Ukrainian |
+| Català | Catalan |
 
 ## Pocket TTS
 
@@ -111,40 +113,40 @@ the first seven below are the per language defaults, the same ones
 `parlo voice say` reads with, and the twenty Portuguese
 speakers below are the rest of the catalogue in the same model.
 
-| Parlo name | Speaker | Language |
+| Name | Speaker | Language |
 |---|---|---|
-| Parlo Rafael | `rafael` | European Portuguese |
-| Parlo Alba | `alba` | English |
-| Parlo Estelle | `estelle` | French |
-| Parlo Giovanni | `giovanni` | Italian |
-| Parlo Lola | `lola` | Spanish |
-| Parlo Juergen | `juergen` | German |
-| Parlo Daan | `daan` | Dutch |
-| Parlo Anna | `anna` | Portuguese, Brazilian accent |
-| Parlo Azelma | `azelma` | Portuguese, Brazilian accent |
-| Parlo Bill | `bill_boerst` | Portuguese, Brazilian accent |
-| Parlo Caro | `caro_davy` | Portuguese, Brazilian accent |
-| Parlo Charles | `charles` | Portuguese, Brazilian accent |
-| Parlo Cosette | `cosette` | Portuguese, Brazilian accent |
-| Parlo Eponine | `eponine` | Portuguese, Brazilian accent |
-| Parlo Eve | `eve` | Portuguese, Brazilian accent |
-| Parlo Fantine | `fantine` | Portuguese, Brazilian accent |
-| Parlo George | `george` | Portuguese, Brazilian accent |
-| Parlo Javert | `javert` | Portuguese, Brazilian accent |
-| Parlo Jean | `jean` | Portuguese, Brazilian accent |
-| Parlo Marius | `marius` | Portuguese, Brazilian accent |
-| Parlo Mary | `mary` | Portuguese, Brazilian accent |
-| Parlo Michael | `michael` | Portuguese, Brazilian accent |
-| Parlo Paul | `paul` | Portuguese, Brazilian accent |
-| Parlo Peter | `peter_yearsley` | Portuguese, Brazilian accent |
-| Parlo Stuart | `stuart_bell` | Portuguese, Brazilian accent |
-| Parlo Vera | `vera` | Portuguese, Brazilian accent |
+| Rafael | `rafael` | European Portuguese |
+| Alba | `alba` | English |
+| Estelle | `estelle` | French |
+| Giovanni | `giovanni` | Italian |
+| Lola | `lola` | Spanish |
+| Juergen | `juergen` | German |
+| Daan | `daan` | Dutch |
+| Anna | `anna` | Portuguese, Brazilian accent |
+| Azelma | `azelma` | Portuguese, Brazilian accent |
+| Bill | `bill_boerst` | Portuguese, Brazilian accent |
+| Caro | `caro_davy` | Portuguese, Brazilian accent |
+| Charles | `charles` | Portuguese, Brazilian accent |
+| Cosette | `cosette` | Portuguese, Brazilian accent |
+| Eponine | `eponine` | Portuguese, Brazilian accent |
+| Eve | `eve` | Portuguese, Brazilian accent |
+| Fantine | `fantine` | Portuguese, Brazilian accent |
+| George | `george` | Portuguese, Brazilian accent |
+| Javert | `javert` | Portuguese, Brazilian accent |
+| Jean | `jean` | Portuguese, Brazilian accent |
+| Marius | `marius` | Portuguese, Brazilian accent |
+| Mary | `mary` | Portuguese, Brazilian accent |
+| Michael | `michael` | Portuguese, Brazilian accent |
+| Paul | `paul` | Portuguese, Brazilian accent |
+| Peter | `peter_yearsley` | Portuguese, Brazilian accent |
+| Stuart | `stuart_bell` | Portuguese, Brazilian accent |
+| Vera | `vera` | Portuguese, Brazilian accent |
 
 The twenty Portuguese speakers come from the one Portuguese model and each
 was checked to generate audio here. Their accent is **not** European
 Portuguese: the model reads them with a Brazilian accent, which is what the
-maintainer heard on the sheet in `out/voice-sheet/`, and `Parlo Portugal`
-from Piper stays the European voice the product picks first. A voice with a
+maintainer heard on the sheet in `out/voice-sheet/`, and `Portugal` from Piper
+stays the European voice the product picks first. A voice with a
 stated accent comes from a real recording: clone one in the Cloning tab and it
 becomes a profile with its own sample.
 
@@ -190,6 +192,6 @@ a listener; the numbers above are what the wave shows.
 No name here is a claim about how the voice sounds to a listener. The numbers
 that exist are word error and times real audio, in [BENCHMARKS.md](BENCHMARKS.md),
 and no listener panel has rated these voices. A voice keeps the name it has even
-when the engine behind it changes, so a client that asks for `Parlo Ava` gets the
+when the engine behind it changes, so a client that asks for `Ava` gets the
 same voice until the pack it comes from is replaced on purpose, and a release
 that changes that mapping says so.

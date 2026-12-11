@@ -5,7 +5,7 @@ use super::*;
 pub(crate) const LOCAL: &[ModelSpec] = &[
     ModelSpec {
         id: "voice-pt",
-        name: "Parlo Portugal",
+        name: "Portugal",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -19,7 +19,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-br",
-        name: "Parlo Brasil",
+        name: "Brasil",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -33,7 +33,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-en",
-        name: "Parlo English",
+        name: "English",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -47,7 +47,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-de",
-        name: "Parlo Deutsch",
+        name: "Deutsch",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -61,7 +61,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-fr",
-        name: "Parlo Français",
+        name: "Français",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -75,7 +75,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-es",
-        name: "Parlo Español",
+        name: "Español",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -89,7 +89,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-it",
-        name: "Parlo Italiano",
+        name: "Italiano",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -103,7 +103,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-nl",
-        name: "Parlo Nederlands",
+        name: "Nederlands",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -117,7 +117,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-ru",
-        name: "Parlo Русский",
+        name: "Русский",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -131,7 +131,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pl",
-        name: "Parlo Polski",
+        name: "Polski",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -145,7 +145,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-sv",
-        name: "Parlo Svenska",
+        name: "Svenska",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -159,7 +159,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-cs",
-        name: "Parlo Čeština",
+        name: "Čeština",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -173,7 +173,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-da",
-        name: "Parlo Dansk",
+        name: "Dansk",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -187,7 +187,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-fi",
-        name: "Parlo Suomi",
+        name: "Suomi",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -201,7 +201,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-el",
-        name: "Parlo Ελληνικά",
+        name: "Ελληνικά",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -215,7 +215,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-ro",
-        name: "Parlo Română",
+        name: "Română",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -229,7 +229,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-hu",
-        name: "Parlo Magyar",
+        name: "Magyar",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -243,7 +243,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-tr",
-        name: "Parlo Türkçe",
+        name: "Türkçe",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -257,7 +257,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-uk",
-        name: "Parlo Українська",
+        name: "Українська",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -271,7 +271,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-ca",
-        name: "Parlo Català",
+        name: "Català",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),

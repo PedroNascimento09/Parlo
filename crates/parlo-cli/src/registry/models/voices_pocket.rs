@@ -33,7 +33,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-rafael",
-        name: "Parlo Rafael",
+        name: "Rafael",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -47,7 +47,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-alba",
-        name: "Parlo Alba",
+        name: "Alba",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -61,7 +61,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-estelle",
-        name: "Parlo Estelle",
+        name: "Estelle",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -75,7 +75,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-giovanni",
-        name: "Parlo Giovanni",
+        name: "Giovanni",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -89,7 +89,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-lola",
-        name: "Parlo Lola",
+        name: "Lola",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -103,7 +103,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-juergen",
-        name: "Parlo Juergen",
+        name: "Juergen",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -117,7 +117,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-daan",
-        name: "Parlo Daan",
+        name: "Daan",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -131,7 +131,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-anna",
-        name: "Parlo Anna",
+        name: "Anna",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -145,7 +145,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-azelma",
-        name: "Parlo Azelma",
+        name: "Azelma",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -159,7 +159,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-bill-boerst",
-        name: "Parlo Bill",
+        name: "Bill",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -173,7 +173,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-caro-davy",
-        name: "Parlo Caro",
+        name: "Caro",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -187,7 +187,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-charles",
-        name: "Parlo Charles",
+        name: "Charles",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -201,7 +201,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-cosette",
-        name: "Parlo Cosette",
+        name: "Cosette",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -215,7 +215,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-eponine",
-        name: "Parlo Eponine",
+        name: "Eponine",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -229,7 +229,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-eve",
-        name: "Parlo Eve",
+        name: "Eve",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -243,7 +243,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-fantine",
-        name: "Parlo Fantine",
+        name: "Fantine",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -257,7 +257,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-george",
-        name: "Parlo George",
+        name: "George",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -271,7 +271,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-javert",
-        name: "Parlo Javert",
+        name: "Javert",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -285,7 +285,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-jean",
-        name: "Parlo Jean",
+        name: "Jean",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -299,7 +299,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-marius",
-        name: "Parlo Marius",
+        name: "Marius",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -313,7 +313,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-mary",
-        name: "Parlo Mary",
+        name: "Mary",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -327,7 +327,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-michael",
-        name: "Parlo Michael",
+        name: "Michael",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -341,7 +341,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-paul",
-        name: "Parlo Paul",
+        name: "Paul",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -355,7 +355,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-peter-yearsley",
-        name: "Parlo Peter",
+        name: "Peter",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -369,7 +369,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-stuart-bell",
-        name: "Parlo Stuart",
+        name: "Stuart",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
@@ -383,7 +383,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
     },
     ModelSpec {
         id: "voice-pocket-vera",
-        name: "Parlo Vera",
+        name: "Vera",
         kind: "voice",
         feature: "Read aloud",
         unit: Some("voice"),
