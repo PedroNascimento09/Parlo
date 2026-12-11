@@ -69,7 +69,8 @@ pub fn command(args: &[String]) -> Result<(), String> {
     let trace = data.join("serve.log");
     let errors = File::create(&trace).map_err(|error| format!("{}: {error}", trace.display()))?;
 
-    let mut child = Command::new(std::env::current_exe().map_err(|error| error.to_string())?)
+    let mut server = Command::new(std::env::current_exe().map_err(|error| error.to_string())?);
+    server
         .arg("serve")
         .arg("--port")
         .arg(port.to_string())
@@ -81,7 +82,9 @@ pub fn command(args: &[String]) -> Result<(), String> {
         .env("PARLO_CONFIG", data.join("config.json"))
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
-        .stderr(Stdio::from(errors))
+        .stderr(Stdio::from(errors));
+    crate::quiet::hide(&mut server);
+    let mut child = server
         .spawn()
         .map_err(|error| format!("cannot start the server: {error}"))?;
 
@@ -312,11 +315,10 @@ fn rss_bytes(pid: u32) -> Result<u64, String> {
 
 #[cfg(target_os = "macos")]
 fn rss_bytes(pid: u32) -> Result<u64, String> {
-    let output = Command::new("ps")
-        .arg("-o")
-        .arg("rss=")
-        .arg("-p")
-        .arg(pid.to_string())
+    let mut command = Command::new("ps");
+    command.arg("-o").arg("rss=").arg("-p").arg(pid.to_string());
+    crate::quiet::hide(&mut command);
+    let output = command
         .output()
         .map_err(|error| format!("cannot read the memory of {pid}: {error}"))?;
     let kilobytes: u64 = String::from_utf8_lossy(&output.stdout)
@@ -328,13 +330,15 @@ fn rss_bytes(pid: u32) -> Result<u64, String> {
 
 #[cfg(target_os = "windows")]
 fn rss_bytes(pid: u32) -> Result<u64, String> {
-    let output = Command::new("powershell")
-        .args([
-            "-NoProfile",
-            "-NonInteractive",
-            "-Command",
-            &format!("(Get-Process -Id {pid} -ErrorAction Stop).WorkingSet64"),
-        ])
+    let mut command = Command::new("powershell");
+    command.args([
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        &format!("(Get-Process -Id {pid} -ErrorAction Stop).WorkingSet64"),
+    ]);
+    crate::quiet::hide(&mut command);
+    let output = command
         .output()
         .map_err(|error| format!("cannot read the memory of {pid}: {error}"))?;
     String::from_utf8_lossy(&output.stdout)

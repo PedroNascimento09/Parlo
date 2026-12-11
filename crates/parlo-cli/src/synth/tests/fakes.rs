@@ -82,8 +82,10 @@ for line in sys.stdin:
 
 pub(super) fn python_available() -> bool {
     let candidate = std::env::var("PARLO_PYTHON").unwrap_or_else(|_| "python".to_string());
-    Command::new(candidate)
-        .arg("--version")
+    let mut command = Command::new(candidate);
+    command.arg("--version");
+    crate::quiet::hide(&mut command);
+    command
         .output()
         .map(|output| output.status.success())
         .unwrap_or(false)

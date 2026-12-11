@@ -10,10 +10,14 @@ fn the_release_app_shows_the_island_and_lands_the_text() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../target/release/parlo-app.exe"
     );
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_push_to_talk"))
-        .env("PARLO_APP_EXE", app)
-        .output()
-        .expect("the push to talk probe runs");
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_push_to_talk"));
+    command.env("PARLO_APP_EXE", app);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    let output = command.output().expect("the push to talk probe runs");
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(

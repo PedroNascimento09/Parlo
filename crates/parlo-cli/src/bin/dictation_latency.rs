@@ -129,7 +129,8 @@ fn parlo_binary() -> std::path::PathBuf {
 }
 
 fn serve(port: u16, data: &std::path::Path, polish: u16, reject: bool) -> Serving {
-    let child = Command::new(parlo_binary())
+    let mut command = Command::new(parlo_binary());
+    command
         .args([
             "serve",
             "--port",
@@ -162,9 +163,9 @@ fn serve(port: u16, data: &std::path::Path, polish: u16, reject: bool) -> Servin
         .env("PARLO_INTELLIGENCE_LOCAL_MODEL", "test-polish")
         .env("PARLO_FIELD_REJECT", if reject { "1" } else { "0" })
         .stdout(Stdio::inherit())
-        .stderr(Stdio::inherit())
-        .spawn()
-        .expect("parlo serve starts");
+        .stderr(Stdio::inherit());
+    crate::quiet::hide(&mut command);
+    let child = command.spawn().expect("parlo serve starts");
     let serving = Serving(child);
     let address = SocketAddr::from(([127, 0, 0, 1], port));
     let deadline = Instant::now() + Duration::from_secs(60);

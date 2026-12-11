@@ -21,6 +21,7 @@ impl Engine for Pocket {
             .map_err(|error| format!("cannot write {}: {error}", text_file.display()))?;
         let mut command = Command::new(&python);
         crate::config::apply_huggingface(&mut command);
+        crate::quiet::hide(&mut command);
         command
             .arg(&script)
             .arg("--text-file")

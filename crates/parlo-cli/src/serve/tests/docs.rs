@@ -81,9 +81,12 @@ fn the_example_client_runs_against_the_server() {
         "{}/../../examples/openai_client.py",
         env!("CARGO_MANIFEST_DIR")
     );
-    let output = std::process::Command::new("python")
+    let mut command = std::process::Command::new("python");
+    command
         .arg(script)
-        .args(["--port", &port.to_string(), "--token", "t0ken"])
+        .args(["--port", &port.to_string(), "--token", "t0ken"]);
+    crate::quiet::hide(&mut command);
+    let output = command
         .output()
         .expect("python must be available for the example");
     let stdout = String::from_utf8_lossy(&output.stdout).to_string();

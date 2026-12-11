@@ -48,12 +48,15 @@ pub fn dictate(args: &[String]) -> Result<(), String> {
         return Err(format!("cannot find {}", script.display()));
     }
     let python = crate::sidecar::python_for(&engine_dir);
-    let status = Command::new(&python)
+    let mut command = Command::new(&python);
+    command
         .arg(&script)
         .args(args)
         .current_dir(&engine_dir)
         .env("PYTHONPATH", &engine_dir)
-        .env("PARLO_MODELS_DIR", crate::models::models_root())
+        .env("PARLO_MODELS_DIR", crate::models::models_root());
+    crate::quiet::hide(&mut command);
+    let status = command
         .status()
         .map_err(|error| format!("cannot start {python}: {error}"))?;
     if status.success() {
@@ -184,8 +187,10 @@ mod tests {
 
     #[test]
     fn every_published_number_names_real_hardware_and_a_real_commit() {
-        let reachable = std::process::Command::new("git")
-            .args(["rev-parse", "--git-dir"])
+        let mut reachable_command = std::process::Command::new("git");
+        reachable_command.args(["rev-parse", "--git-dir"]);
+        crate::quiet::hide(&mut reachable_command);
+        let reachable = reachable_command
             .output()
             .map(|output| output.status.success())
             .unwrap_or(false);
@@ -197,8 +202,10 @@ mod tests {
             let hardware = row["hardware"].as_str().unwrap_or("");
             assert!(hardware.contains("cores"), "{hardware}");
             let commit = row["commit"].as_str().unwrap_or("");
-            let found = std::process::Command::new("git")
-                .args(["cat-file", "-e", &format!("{commit}^{{commit}}")])
+            let mut found_command = std::process::Command::new("git");
+            found_command.args(["cat-file", "-e", &format!("{commit}^{{commit}}")]);
+            crate::quiet::hide(&mut found_command);
+            let found = found_command
                 .output()
                 .map(|output| output.status.success())
                 .unwrap_or(false);

@@ -105,6 +105,7 @@ impl Synth {
         ));
         let mut command = Command::new(&python);
         crate::config::apply_huggingface(&mut command);
+        crate::quiet::hide(&mut command);
         command
             .arg(script)
             .env("PARLO_PIPER_VOICES", voices)

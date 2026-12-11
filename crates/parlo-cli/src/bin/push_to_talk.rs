@@ -59,14 +59,17 @@ fn probe() -> Result<(), String> {
         return Err(format!("the release app is missing at {app}"));
     }
 
-    let running = Command::new(&app)
+    let mut app_command = Command::new(&app);
+    app_command
         .env("PARLO_CONFIG", &config)
         .env("PARLO_DATA_DIR", root.join("data"))
         .env("PARLO_MODELS_DIR", root.join("models"))
         .env("PARLO_APP_PROBE", &address)
         .env("PARLO_SELFTEST_TRANSCRIPT", "Bom dia.")
         .stdout(Stdio::null())
-        .stderr(Stdio::null())
+        .stderr(Stdio::null());
+    crate::quiet::hide(&mut app_command);
+    let running = app_command
         .spawn()
         .map_err(|error| format!("the release app did not start: {error}"))?;
     step("app started");
@@ -85,13 +88,14 @@ fn probe() -> Result<(), String> {
     step("island window exists");
 
     let exe = std::env::current_exe().map_err(|error| error.to_string())?;
-    let mut field_host = Command::new(exe)
+    let mut field_command = Command::new(exe);
+    field_command
         .arg("field")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::inherit())
-        .spawn()
-        .map_err(|error| error.to_string())?;
+        .stderr(Stdio::inherit());
+    crate::quiet::hide(&mut field_command);
+    let mut field_host = field_command.spawn().map_err(|error| error.to_string())?;
     let stdout = field_host
         .stdout
         .take()

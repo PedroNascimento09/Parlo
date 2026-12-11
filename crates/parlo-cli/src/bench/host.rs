@@ -48,8 +48,10 @@ pub(crate) fn hardware(cores: usize, gpu: Option<u32>) -> String {
 }
 
 pub(crate) fn commit() -> String {
-    std::process::Command::new("git")
-        .args(["rev-parse", "--short", "HEAD"])
+    let mut command = std::process::Command::new("git");
+    command.args(["rev-parse", "--short", "HEAD"]);
+    crate::quiet::hide(&mut command);
+    command
         .output()
         .ok()
         .filter(|output| output.status.success())

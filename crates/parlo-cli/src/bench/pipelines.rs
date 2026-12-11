@@ -68,11 +68,14 @@ pub(crate) fn run_benchmark(
     models_root: &Path,
 ) -> Result<String, String> {
     let python = crate::sidecar::python_for(engine_dir);
-    let output = Command::new(&python)
+    let mut command = Command::new(&python);
+    command
         .args(args)
         .current_dir(engine_dir)
         .env("PYTHONPATH", engine_dir)
-        .env("PARLO_MODELS_DIR", models_root)
+        .env("PARLO_MODELS_DIR", models_root);
+    crate::quiet::hide(&mut command);
+    let output = command
         .output()
         .map_err(|error| format!("cannot start {python}: {error}"))?;
     let printed = String::from_utf8_lossy(&output.stdout);
