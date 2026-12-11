@@ -19,6 +19,7 @@ mod presence;
 
 const READY_TIMEOUT: Duration = Duration::from_secs(240);
 const INSTANCE_PORT: u16 = 47_911;
+const SERVER_PORT: u16 = 47_912;
 const WAKE: &[u8] = b"parlo-show\n";
 
 static INSTANCE: OnceLock<TcpListener> = OnceLock::new();
@@ -497,8 +498,27 @@ fn place(window: &WebviewWindow) {
 }
 
 fn launch() -> Result<(Child, u16, String), String> {
-    let port = free_port()?;
     let token = fresh_token();
+    match start(SERVER_PORT, &token) {
+        Ok(child) => Ok((child, SERVER_PORT, token)),
+        Err(_) => {
+            let port = free_port()?;
+            start(port, &token).map(|child| (child, port, token))
+        }
+    }
+}
+
+fn start(port: u16, token: &str) -> Result<Child, String> {
+    let mut child = spawn(port, token)?;
+    if owned(port, token) {
+        return Ok(child);
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+    Err(format!("the engine did not answer on port {port}"))
+}
+
+fn spawn(port: u16, token: &str) -> Result<Child, String> {
     let log = OpenOptions::new()
         .create(true)
         .truncate(true)
@@ -509,7 +529,7 @@ fn launch() -> Result<(Child, u16, String), String> {
     command
         .arg("serve")
         .args(["--port", &port.to_string()])
-        .args(["--token", &token])
+        .args(["--token", token])
         .env("PARLO_APP_GUARD", "1")
         .stdin(Stdio::piped())
         .stdout(log.try_clone().map_err(|error| error.to_string())?)
@@ -523,8 +543,37 @@ fn launch() -> Result<(Child, u16, String), String> {
 
     command
         .spawn()
-        .map(|child| (child, port, token))
         .map_err(|error| format!("cannot start the engine: {error}"))
+}
+
+fn owned(port: u16, token: &str) -> bool {
+    let deadline = Instant::now() + Duration::from_secs(8);
+    while Instant::now() < deadline {
+        if settings_ready(port, token) {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+    false
+}
+
+fn settings_ready(port: u16, token: &str) -> bool {
+    let mut stream = match TcpStream::connect(("127.0.0.1", port)) {
+        Ok(stream) => stream,
+        Err(_) => return false,
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+    let request = format!(
+        "GET /settings HTTP/1.1\r\nHost: 127.0.0.1\r\nx-parlo-token: {token}\r\nConnection: close\r\n\r\n"
+    );
+    if stream.write_all(request.as_bytes()).is_err() {
+        return false;
+    }
+    let mut response = String::new();
+    if stream.read_to_string(&mut response).is_err() {
+        return false;
+    }
+    response.starts_with("HTTP/1.1 200")
 }
 
 fn parlo_binary() -> PathBuf {
