@@ -1,8 +1,8 @@
   function dialogueTuning(name) {
     var tuning = (state.dialogueTuning || {})[name] || {};
     return {
-      speed: Number(tuning.speed) > 0 ? Number(tuning.speed) : dialogueSpeed(),
-      style: Number(tuning.style) >= 0 ? Number(tuning.style) : dialogueStyle()
+      speed: Number(tuning.speed) > 0 ? Number(tuning.speed) : 1,
+      style: Number(tuning.style) >= 0 ? Number(tuning.style) : 1
     };
   }
 

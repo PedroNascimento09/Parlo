@@ -26,23 +26,6 @@
     return { turns: turns, errors: errors };
   }
 
-  function readVoiceOptions(voices, current) {
-    var chosen = current || state.readVoice || "";
-    return voices
-      .map(function (voice) {
-        return (
-          '<option value="' +
-          esc(voice.id) +
-          '"' +
-          (voice.id === chosen ? " selected" : "") +
-          ">" +
-          esc(voice.name) +
-          "</option>"
-        );
-      })
-      .join("");
-  }
-
   function dialogueNames(turns) {
     var names = [];
     turns.forEach(function (turn) {
@@ -81,20 +64,9 @@
     );
   }
 
-  function dialogueSpeed() {
-    var value = Number(state.dlgSpeed);
-    return value > 0 ? value : 1;
-  }
-
-  function dialogueStyle() {
-    var value = Number(state.dlgStyle);
-    return value >= 0 ? value : 1;
-  }
-
   function dialogueSettings() {
-    return { voice_settings: { speed: dialogueSpeed(), style_exaggeration: dialogueStyle() } };
+    return { voice_settings: { speed: 1, style_exaggeration: 1 } };
   }
-
 
   function dialogueSpeedLabel(value) {
     return value === 1 ? "Normal" : value < 1 ? "Slower" : "Faster";
@@ -102,25 +74,6 @@
 
   function dialogueStyleLabel(value) {
     return value === 1 ? "Steady" : value < 1 ? "Gentle" : "Strong";
-  }
-
-  function dialogueDials() {
-    var speed = dialogueSpeed();
-    var style = dialogueStyle();
-    var speedFill = Math.round(((speed - 0.5) / 1.5) * 100);
-    var styleFill = Math.round((style / 2) * 100);
-    return (
-      '<div class="read-dials">' +
-      '<div class="read-dial"><div class="read-dial-head"><span class="field-label">Speed</span>' +
-      '<span class="read-dial-value" id="dlg-speed-value">' + esc(dialogueSpeedLabel(speed)) + "</span></div>" +
-      '<input class="mode-range" type="range" min="0.5" max="2" step="0.05" value="' + speed + '" id="dlg-speed" style="--fill:' + speedFill + '%" aria-label="Speed" />' +
-      '<div class="read-dial-ends"><span>Slow</span><span>Fast</span></div></div>' +
-      '<div class="read-dial"><div class="read-dial-head"><span class="field-label">Voice style</span>' +
-      '<span class="read-dial-value" id="dlg-style-value">' + esc(dialogueStyleLabel(style)) + "</span></div>" +
-      '<input class="mode-range" type="range" min="0" max="2" step="0.05" value="' + style + '" id="dlg-style" style="--fill:' + styleFill + '%" aria-label="Voice style" />' +
-      '<div class="read-dial-ends"><span>Gentle</span><span>Strong</span></div></div>' +
-      "</div>"
-    );
   }
 
   function dialogueSpeaker(name, voices, turns) {
@@ -187,12 +140,6 @@
             .join("") +
           "</div>"
         : '<p class="field-hint">The speakers appear here once the script has a turn.</p>') +
-      (names.length && voices.length
-        ? '<label class="field read-voice-field"><span class="field-label">Voice for everyone</span><select class="select read-voice-select" id="dialogue-all-voice">' +
-          readVoiceOptions(voices, null) +
-          "</select></label>"
-        : "") +
-      dialogueDials() +
       '<button class="btn btn-primary read-go" id="dialogue-play" data-act="dialogue-play"' +
       (ready ? "" : " disabled") +
       ">" +
@@ -211,38 +158,7 @@
       dialogueDrawer(names);
 
     var field = document.getElementById("dialogue-script");
-    var allVoice = document.getElementById("dialogue-all-voice");
-    if (allVoice) {
-      allVoice.addEventListener("change", function (event) {
-        var applied = {};
-        names.forEach(function (name) {
-          applied[name] = event.target.value;
-        });
-        state.dialogueVoices = applied;
-        pageDialogue();
-      });
-    }
-    var speed = document.getElementById("dlg-speed");
-    if (speed) {
-      speed.addEventListener("input", function (event) {
-        var value = Number(event.target.value);
-        state.dlgSpeed = value;
-        event.target.style.setProperty("--fill", Math.round(((value - 0.5) / 1.5) * 100) + "%");
-        var label = document.getElementById("dlg-speed-value");
-        if (label) label.textContent = dialogueSpeedLabel(value);
-      });
-    }
     bindDialogueTuning();
-    var style = document.getElementById("dlg-style");
-    if (style) {
-      style.addEventListener("input", function (event) {
-        var value = Number(event.target.value);
-        state.dlgStyle = value;
-        event.target.style.setProperty("--fill", Math.round((value / 2) * 100) + "%");
-        var label = document.getElementById("dlg-style-value");
-        if (label) label.textContent = dialogueStyleLabel(value);
-      });
-    }
     field.addEventListener("input", function () {
       state.dialogueScript = field.value;
       var caret = field.selectionStart;
