@@ -112,19 +112,12 @@ function cymaticEnsurePalettes() {
       '<radialGradient id="' + gradId + 'bg" cx="50%" cy="50%" r="55%">' +
       '<stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.18"/><stop offset="100%" stop-color="' + c2 + '" stop-opacity="0"/>' +
       '</radialGradient>' +
-      '<radialGradient id="' + gradId + 'core" cx="50%" cy="50%" r="50%">' +
-      '<stop offset="0%" stop-color="' + c0 + '" stop-opacity="0.95"/><stop offset="100%" stop-color="' + c1 + '" stop-opacity="0"/>' +
-      '</radialGradient>' +
       '<filter id="' + glowId + '" x="-60%" y="-60%" width="220%" height="220%">' +
       '<feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
       '</filter>' +
       '</defs>';
 
     var bgDisc = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 1.05).toFixed(2) + '" fill="url(#' + gradId + 'bg)"/>';
-    var outerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.outer).toFixed(2) + '" fill="none" stroke="' + c0 + '" stroke-width="1.0" opacity="0.35"/>';
-    var midRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * params.inner).toFixed(2) + '" fill="none" stroke="' + c1 + '" stroke-width="0.7" opacity="0.28"/>';
-    var innerGlow = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.32).toFixed(2) + '" fill="url(#' + gradId + 'core)" opacity="1"/>';
-    var innerRing = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 0.18).toFixed(2) + '" fill="url(#' + gradId + 'core)" opacity="0.9"/>';
 
     var mainPath = cymaticPath(params, radius, cx, cy, 1, 0);
     var innerPath = cymaticPath(params, radius, cx, cy, params.inner, 1);
@@ -154,16 +147,7 @@ function cymaticEnsurePalettes() {
     var altPath = cymaticPath(params, radius, cx, cy, 1, 1);
     var alt = '<path class="cymatic-alt" d="' + altPath + '" fill="none" stroke="' + c1 + '" stroke-width="1.3" opacity="0" stroke-linecap="round" filter="url(#' + glowId + ')"/>';
 
-    var focal = "";
-    if (params.style % 2 === 0) {
-      focal = '<circle cx="' + cx + '" cy="' + cy + '" r="2.2" fill="' + c0 + '" filter="url(#' + glowId + ')"/>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="4.6" fill="none" stroke="' + c1 + '" stroke-width="0.7" opacity="0.45"/>' +
-        '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="none" stroke="' + c2 + '" stroke-width="0.4" opacity="0.25"/>';
-    } else {
-      focal = '<circle cx="' + cx + '" cy="' + cy + '" r="1.8" fill="' + c0 + '" filter="url(#' + glowId + ')"/>';
-    }
-
-    var content = bgDisc + outerRing + spokes + midRing + inner + innerGlow + innerRing + main + nodeDots + alt + focal;
+    var content = bgDisc + spokes + inner + main + nodeDots + alt;
 
     var svg = defs + content;
 
