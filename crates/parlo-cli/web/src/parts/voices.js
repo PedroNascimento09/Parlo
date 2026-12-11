@@ -104,6 +104,10 @@
     var kept = 0;
     var later = [];
     found = found.filter(function (voice) {
+      if (voice.engine === "piper") {
+        later.push(voice);
+        return false;
+      }
       if (!portugueseVoice(voice)) return true;
       kept += 1;
       if (kept <= PORTUGUESE_IN_FRONT) return true;
