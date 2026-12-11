@@ -94,11 +94,25 @@
     );
   }
 
+  function translateComposer(answer) {
+    var from = String(answer.from || "").toUpperCase();
+    var to = String(answer.to || "").toUpperCase();
+    return (
+      '<section class="section"><div class="section-head"><h2>Translate a sentence</h2><span class="counter">' +
+      esc(from && to ? from + " → " + to : "Choose two languages") +
+      '</span></div><div class="panel" style="gap:var(--s-3)">' +
+      '<label class="field"><span class="field-label">Text</span>' +
+      '<textarea class="textarea" id="translate-text-input" placeholder="Type or paste a sentence" spellcheck="true"></textarea></label>' +
+      '<div class="row-gap"><button class="btn btn-primary" data-act="translate-text">Translate</button>' +
+      '<a class="btn btn-ghost" href="#/settings/dictation">Change the languages</a></div>' +
+      '<div class="translate-out" id="translate-text-out" hidden></div>' +
+      "</div></section>"
+    );
+  }
+
   function translateRow(unit) {
     var actions =
-      unit.kind === "online" && unit.action !== "none"
-        ? translateActions(unit) + translateTest(unit)
-        : translateActions(unit);
+      unit.action === "use" ? translateActions(unit) + translateTest(unit) : translateActions(unit);
     var extra = unit.id === "llm" ? translateLlmExtras() : "";
     return (
       rowHtml(
@@ -144,6 +158,7 @@
         "The engines that move text between languages. Local engines never send anything; online engines send the text they translate.",
         '<span class="counter">' + engines.length + " engines</span>"
       ) +
+      translateComposer(answer) +
       '<section class="section"><div class="section-head"><h2>On this computer</h2><span class="counter">' +
       local.length +
       ' local</span></div><div class="rows">' +
@@ -165,6 +180,40 @@
     var node = event.target.closest("[data-act]");
     if (!node) return;
     var act = node.dataset.act;
+    if (act === "translate-text") {
+      var field = document.getElementById("translate-text-input");
+      var out = document.getElementById("translate-text-out");
+      var text = field ? field.value.trim() : "";
+      if (!text) return toast("Type a sentence first.", "warn");
+      if (out) {
+        out.hidden = false;
+        out.innerHTML = '<p class="field-hint">Translating…</p>';
+      }
+      node.disabled = true;
+      api("/translate/text", { method: "POST", body: JSON.stringify({ text: text }) })
+        .then(function (answer) {
+          if (!out) return;
+          out.hidden = false;
+          out.innerHTML =
+            '<div class="panel-head"><span class="panel-title">' +
+            esc(String(answer.from || "").toUpperCase() + " → " + String(answer.to || "").toUpperCase()) +
+            '</span><button class="btn btn-sm" data-act="copy" data-copy="' +
+            esc(answer.translation || "") +
+            '">Copy</button></div><p>' +
+            esc(answer.translation || "") +
+            "</p>";
+        })
+        .catch(function (error) {
+          if (!out) return;
+          out.hidden = false;
+          out.innerHTML =
+            '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" + esc(error.message) + "</span></div>";
+        })
+        .finally(function () {
+          node.disabled = false;
+        });
+      return;
+    }
     if (act === "translate-use") {
       api("/translate/engines", { method: "POST", body: JSON.stringify({ engine: node.dataset.id }) })
         .then(function () {

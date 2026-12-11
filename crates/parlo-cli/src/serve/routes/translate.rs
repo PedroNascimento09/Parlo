@@ -16,32 +16,34 @@ fn test_engine(
     id: &str,
     config: &parlo_core::settings::Config,
 ) -> (bool, String) {
-    let Some(provider) = online_name(id) else {
+    let online = online_name(id);
+    if online.is_some() {
+        if !config.translation_online {
+            return (
+                false,
+                "Turn online engines on first, because the text leaves this computer.".to_string(),
+            );
+        }
+        if needs_key(id) && crate::models::translate::key_for(config, id).is_none() {
+            return (false, "Save the key for that engine first.".to_string());
+        }
+        if id == "llm" && config.translation_url.trim().is_empty() {
+            return (
+                false,
+                "Save the address for the language model first.".to_string(),
+            );
+        }
+    } else if crate::models::translate::switch().is_none() {
         return (
             false,
-            "That translator is not in this build. Choose another one.".to_string(),
-        );
-    };
-    if !config.translation_online {
-        return (
-            false,
-            "Turn online engines on first, because the text leaves this computer.".to_string(),
-        );
-    }
-    if needs_key(id) && crate::models::translate::key_for(config, id).is_none() {
-        return (false, "Save the key for that engine first.".to_string());
-    }
-    if id == "llm" && config.translation_url.trim().is_empty() {
-        return (
-            false,
-            "Save the address for the language model first.".to_string(),
+            "Download or accept a translation model in Models first.".to_string(),
         );
     }
     let from = config.from.trim();
     let to = config.to.trim();
     let key = crate::models::translate::key_for(config, id).unwrap_or_default();
     let probe = parlo_core::engine::TextProbe {
-        provider,
+        provider: online.unwrap_or(""),
         source: from,
         target: to,
         text: probe_sentence(from),
@@ -75,13 +77,6 @@ const ENGINES: &[Engine] = &[
         kind: "local",
         note: "Local and the translator of Rich and Complete: 100 languages from one 1.8 GB model, on the processor.",
         licence: "MIT",
-    },
-    Engine {
-        id: "argos",
-        name: "Argos",
-        kind: "local",
-        note: "Local and fast. Downloads one small pack per direction and runs offline after that.",
-        licence: "CC-BY-4.0 and Apache-2.0 packs",
     },
     Engine {
         id: "mt-nllb-200",
@@ -175,7 +170,7 @@ fn chosen(config: &parlo_core::settings::Config) -> String {
     }
     let model = config.translation.trim();
     if model.is_empty() {
-        "argos".to_string()
+        "mt-m2m100-418m".to_string()
     } else {
         model.to_string()
     }
@@ -183,7 +178,7 @@ fn chosen(config: &parlo_core::settings::Config) -> String {
 
 fn state(id: &str, config: &parlo_core::settings::Config) -> (&'static str, &'static str) {
     match id {
-        "argos" | "mymemory" | "google-translate" => ("ready", "use"),
+        "mymemory" | "google-translate" => ("ready", "use"),
         "deepl" | "google-cloud" | "microsoft" | "amazon" | "llm" => {
             if crate::models::translate::key_for(config, id).is_none() {
                 ("needs-key", "key")
@@ -244,6 +239,8 @@ fn body() -> String {
         "region": config.translation_regions.get("amazon").cloned().unwrap_or_default(),
         "url": config.translation_url,
         "model": config.translation_model,
+        "from": config.from,
+        "to": config.to,
     })
     .to_string()
 }
@@ -364,12 +361,136 @@ pub(crate) fn post(
     respond_json(stream, "200 OK", &rendered).map(|()| Flow::Serve)
 }
 
-fn pick(config: &mut parlo_core::settings::Config, engine: &str) -> Option<&'static str> {
-    if engine == "argos" {
-        config.translation.clear();
-        config.translation_provider.clear();
-        return None;
+pub(crate) fn text(
+    stream: &mut dyn Stream,
+    headers: &[(String, String)],
+    token: &str,
+    body_bytes: &[u8],
+    session: &Session,
+) -> Result<Flow, String> {
+    if !authorised(headers, token) {
+        return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+            .map(|()| Flow::Serve);
     }
+    let request: Value = match serde_json::from_slice(body_bytes) {
+        Ok(request) => request,
+        Err(error) => {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error.to_string())),
+            )
+            .map(|()| Flow::Serve)
+        }
+    };
+    let text = request
+        .get("text")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .trim();
+    if text.is_empty() {
+        return respond_json(
+            stream,
+            "400 Bad Request",
+            "{\"error\":\"Type a sentence first.\"}",
+        )
+        .map(|()| Flow::Serve);
+    }
+    if text.chars().count() > 2000 {
+        return respond_json(
+            stream,
+            "400 Bad Request",
+            "{\"error\":\"Keep the sentence under 2000 characters.\"}",
+        )
+        .map(|()| Flow::Serve);
+    }
+    let config = crate::config::load();
+    let id = chosen(&config);
+    let from = config.from.trim().to_string();
+    let to = config.to.trim().to_string();
+    if from == to {
+        return respond_json(
+            stream,
+            "400 Bad Request",
+            "{\"error\":\"Pick two different languages in Settings.\"}",
+        )
+        .map(|()| Flow::Serve);
+    }
+    let online = online_name(&id);
+    let key = crate::models::translate::key_for(&config, &id).unwrap_or_default();
+    if online.is_some() {
+        if !config.translation_online {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"Turn online engines on first, because the text leaves this computer.\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
+        if needs_key(&id) && key.is_empty() {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"Save the key for that engine first.\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
+        if id == "llm" && config.translation_url.trim().is_empty() {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"Save the address for the language model first.\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
+    } else if crate::models::translate::switch().is_none() {
+        return respond_json(
+            stream,
+            "400 Bad Request",
+            "{\"error\":\"Download or accept a translation model in Models first.\"}",
+        )
+        .map(|()| Flow::Serve);
+    }
+    let probe = parlo_core::engine::TextProbe {
+        provider: online.unwrap_or(""),
+        source: &from,
+        target: &to,
+        text,
+        key: &key,
+        url: &config.translation_url,
+        model: &config.translation_model,
+    };
+    let translation = match session.translate_probe(&probe) {
+        Ok(value) if !value.trim().is_empty() => value.trim().to_string(),
+        Ok(_) => {
+            return respond_json(
+                stream,
+                "502 Bad Gateway",
+                "{\"error\":\"The translator gave no words back. Try again, or choose another model in Models.\"}",
+            )
+            .map(|()| Flow::Serve)
+        }
+        Err(sentence) => {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &format!("{{\"error\":\"{}\"}}", json_string(&sentence)),
+            )
+            .map(|()| Flow::Serve)
+        }
+    };
+    let body = json!({
+        "text": text,
+        "translation": translation,
+        "from": from,
+        "to": to,
+        "engine": id,
+    })
+    .to_string();
+    respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
+}
+
+fn pick(config: &mut parlo_core::settings::Config, engine: &str) -> Option<&'static str> {
     if engine == "mt-m2m100-418m" {
         if !installed(engine) {
             return Some("Download M2M100 418M first.");
@@ -409,7 +530,7 @@ mod tests {
 
     #[test]
     fn every_engine_has_a_name_and_a_note() {
-        assert_eq!(ENGINES.len(), 10);
+        assert_eq!(ENGINES.len(), 9);
         for engine in ENGINES {
             assert!(!engine.name.is_empty());
             assert!(!engine.note.is_empty());
@@ -442,7 +563,7 @@ mod tests {
     #[test]
     fn the_chosen_engine_is_the_one_the_person_picked() {
         let mut config = parlo_core::settings::Config::default();
-        assert_eq!(chosen(&config), "argos");
+        assert_eq!(chosen(&config), "mt-m2m100-418m");
         config.translation = "mt-m2m100-418m".to_string();
         assert_eq!(chosen(&config), "mt-m2m100-418m");
         config.translation = "mt-nllb-200".to_string();

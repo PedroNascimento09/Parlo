@@ -8,7 +8,11 @@
 
 .try-row { display: grid; gap: var(--s-1); padding-block: var(--s-1); border-block-start: 1px solid var(--line); }
 .try-phrase { font-size: var(--t-small); color: var(--ink); }
-.try-heard { font-size: var(--t-xs); color: var(--ink-2); min-block-size: 1.2em; }
+.try-heard { font-size: var(--t-xs); color: var(--ink-2); min-block-size: 1.2em; overflow-wrap: anywhere; }
+.row-actions .try-heard { max-inline-size: 200px; }
+.translate-out { display: grid; gap: var(--s-2); padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.translate-out[hidden] { display: none; }
+.translate-out p { font-size: var(--t-body); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 .try-row .btn { justify-self: start; }
 .toolbar {display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-4); min-block-size: 44px; margin-bottom: var(--s-3);}
 .toolbar .field {gap: 3px;}
