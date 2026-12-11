@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A meeting writes its follow-up: the Follow-up button on the meeting page puts
+  the decisions and the next steps into a short email, in a subject and a body,
+  and copies it. No model is needed.
+
 - Write while I speak, under Settings, Dictation, Text: with it on, the words
   land in the field as the recogniser hears them, and the finished sentence
   replaces them when the recording stops. It needs the Type or Paste mode.

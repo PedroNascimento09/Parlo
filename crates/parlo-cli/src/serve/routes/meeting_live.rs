@@ -5,7 +5,8 @@ use super::super::{json_string, meeting_json, rooms, Flow, Session};
 use crate::serve::http::Stream;
 use parlo_core::wav::read_pcm16;
 
-const PATHS: [&str; 11] = [
+const PATHS: [&str; 12] = [
+    "/meeting/followup",
     "/meeting/window",
     "/meeting/title",
     "/meeting/summary",
@@ -180,6 +181,30 @@ fn handle(
         };
         let body = crate::summary::answer(&meeting, &settings.local_url, &model);
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/meeting/followup" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let request: serde_json::Value =
+            serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
+        let id = request
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("");
+        let Some(meeting) = crate::meeting::load(id).ok() else {
+            return respond_json(
+                stream,
+                "404 Not Found",
+                "{\"error\":\"there is no meeting to write a follow-up about\"}",
+            )
+            .map(|()| Flow::Serve);
+        };
+        let (subject, body) = crate::notes::followup(&meeting);
+        let answer = serde_json::json!({ "subject": subject, "body": body });
+        return respond_json(stream, "200 OK", &answer.to_string()).map(|()| Flow::Serve);
     }
 
     if method == "POST" && path == "/meetings/clear" {

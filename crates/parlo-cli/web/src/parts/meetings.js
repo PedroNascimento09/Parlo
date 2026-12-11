@@ -144,6 +144,31 @@
     }
   }
 
+  async function meetingFollowup(id) {
+    var output = document.getElementById("meeting-answer");
+    if (output) {
+      output.dataset.state = "loading";
+      output.innerHTML = "<p>Writing the follow-up…</p>";
+    }
+    try {
+      var draft = await api("/meeting/followup", { method: "POST", body: JSON.stringify({ id: id }) });
+      try {
+        await navigator.clipboard.writeText(String(draft.subject || "") + "\n\n" + String(draft.body || ""));
+      } catch (error) {
+        void error;
+      }
+      if (output) {
+        output.dataset.state = "ready";
+        output.innerHTML = "<p><strong>" + esc(draft.subject || "Follow-up") + "</strong></p><p>" + esc(draft.body || "") + "</p><p>Copied to the clipboard.</p>";
+      }
+    } catch (error) {
+      if (output) {
+        output.dataset.state = "error";
+        output.innerHTML = "<p>" + esc((error && error.message) || "The follow-up did not write.") + "</p>";
+      }
+    }
+  }
+
   async function pageMeeting(here) {
     var id = here.parts[1];
     page.innerHTML = backTo("Meetings", "#/meetings") + header("Meeting", "") + skeleton(4);
@@ -199,7 +224,8 @@
             return '<div class="kv"><span class="kv-key">' + esc(decision.speaker || "Meeting") + '</span><span class="kv-value">' + esc(decision.text || String(decision)) + "</span></div>";
           }).join("")
         : '<p class="field-hint">No decision was marked.</p>') +
-      '<div class="row-gap" style="margin-top:var(--s-4)"><button class="btn btn-sm" data-act="meeting-rename" data-id="' + esc(id) + '">Rename</button>' +
+      '<div class="row-gap" style="margin-top:var(--s-4)"><button class="btn btn-sm" data-act="meeting-followup" data-id="' + esc(id) + '">Follow-up</button>' +
+      '<button class="btn btn-sm" data-act="meeting-rename" data-id="' + esc(id) + '">Rename</button>' +
       '<button class="btn btn-sm btn-danger" data-act="meeting-delete" data-id="' + esc(id) + '">Delete</button></div></div>' +
       '<details class="panel meeting-notes"><summary>Notes Parlo wrote</summary><pre class="mono">' + esc(notes || "No notes yet.") + "</pre>" +
       '<button class="btn btn-sm" data-act="copy" data-copy="' + esc(notes) + '">Copy notes</button></details>' +
@@ -255,4 +281,5 @@
     if (!node) return;
     if (node.dataset.act === "meeting-pad-open") return openMeetingPad();
     if (node.dataset.act === "meeting-ask") return askMeeting(node.dataset.id);
+    if (node.dataset.act === "meeting-followup") return meetingFollowup(node.dataset.id);
   });

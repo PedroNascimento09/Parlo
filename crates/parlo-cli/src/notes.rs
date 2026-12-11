@@ -61,6 +61,44 @@ pub fn markdown(meeting: &Meeting) -> String {
     out
 }
 
+pub fn followup(meeting: &Meeting) -> (String, String) {
+    let title = meeting.title.trim();
+    let subject = if title.is_empty() {
+        "Follow-up".to_string()
+    } else {
+        format!("Follow-up: {title}")
+    };
+    let mut body = String::new();
+    body.push_str("Hi,\n\nThanks for the time today. What I wrote down:\n\n");
+    let decisions = crate::decisions::for_meeting(meeting);
+    if !decisions.is_empty() {
+        body.push_str("Decisions\n");
+        for decision in &decisions {
+            body.push_str(&format!("- {}\n", decision.text.trim()));
+        }
+        body.push('\n');
+    }
+    let actions = crate::actions::for_meeting(meeting);
+    if !actions.is_empty() {
+        body.push_str("Next steps\n");
+        for action in &actions {
+            let due = action
+                .due
+                .as_deref()
+                .map(|due| format!(" ({due})"))
+                .unwrap_or_default();
+            body.push_str(&format!(
+                "- {}{due}: {}\n",
+                action.owner,
+                action.text.trim()
+            ));
+        }
+        body.push('\n');
+    }
+    body.push_str("Best,\n");
+    (subject, body)
+}
+
 pub fn file_name(meeting: &Meeting) -> String {
     let mut name: String = meeting
         .title
@@ -181,6 +219,23 @@ mod tests {
         ]));
         assert!(text.contains("- [00:00] Speaker 1: Bom dia.\n"));
         assert!(text.contains("- [00:03] Speaker 2: Boa tarde.\n"));
+    }
+
+    #[test]
+    fn a_follow_up_names_the_decisions_and_the_owners() {
+        let (subject, body) = followup(&meeting(&[
+            (0, "Miguel", "Decidimos aprovar o orçamento."),
+            (4_000, "Ana", "Eu envio os bilhetes até dia 10."),
+        ]));
+        assert_eq!(subject, "Follow-up: Product Sync");
+        assert!(
+            body.contains("Decisions\n- Decidimos aprovar o orçamento."),
+            "{body}"
+        );
+        assert!(
+            body.contains("Ana") && body.contains("até dia 10"),
+            "{body}"
+        );
     }
 
     #[test]

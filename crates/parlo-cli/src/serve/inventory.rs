@@ -62,6 +62,7 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("ANY", "/meetings/", true),
     ("POST", "/meeting/window", true),
     ("POST", "/meeting/summary", true),
+    ("POST", "/meeting/followup", true),
     ("POST", "/meeting/finish", true),
     ("POST", "/pick", true),
     ("POST", "/meetings/clear", true),
