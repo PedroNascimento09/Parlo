@@ -54,6 +54,7 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/call", true),
     ("GET", "/pronounce", false),
     ("POST", "/pronounce", true),
+    ("GET", "/pronounce-rules", true),
     ("GET", "/retention", true),
     ("POST", "/retention", true),
     ("GET", "/meetings", true),
