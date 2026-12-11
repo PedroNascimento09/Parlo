@@ -107,6 +107,22 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   address, so it vanished on the next start. The server now keeps the mode
   with the rest of the settings and the sidebar reads it back.
 
+- The desktop app keeps one address between launches, so the theme, the
+  sidebar width, the chosen voice and the last page survive a restart.
+
+- The mode sheet updates in place: dragging the slider no longer stops after
+  one step, and clicking a tick keeps the focus on that tick.
+
+- The default voice prefers the engine the mode chose, so a mode does not
+  wake another speech engine when it has voices of its own.
+
+- The Models page shows the machine recommendation above the modes instead
+  of under them, and the brand popover counts every installed model, not
+  only Piper.
+
+- The sidebar says Switching while a mode loads, and a second request says
+  that one is already running.
+
 - The packaged engine could not import numpy, so every dictation in the
   installed app ended in "argument docstring of add_docstring should be a
   str". The bundle now ships numpy as source files, and the engine reads the
