@@ -121,6 +121,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- On very narrow windows, cards in Credits and Voices spilled past the edge,
+  and header buttons could push out of the page. Those grids now fit the
+  window, and Dubbing keeps the timecode beside the segment text.
+
 - Live translation follows the language pair it is asked for, not the pair in
   Settings, and answers in a sentence when no installed model covers that pair.
   Before, any other pair came back in the language it was spoken.
