@@ -87,7 +87,11 @@ fn handle(
     }
     if method == "POST" && path == "/projects" {
         let Some(name) = text("name") else {
-            return failure(stream, "400 Bad Request", "a project needs a name");
+            return failure(
+                stream,
+                "400 Bad Request",
+                "A project needs a name. Type one and create it again.",
+            );
         };
         return match project::create_in(&folder, &name) {
             Ok(project) => respond_json(

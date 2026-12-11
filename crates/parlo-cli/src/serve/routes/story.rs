@@ -56,7 +56,11 @@ fn handle(
             }
         };
         let Some(file) = request.get("path").and_then(|value| value.as_str()) else {
-            return failure(stream, "400 Bad Request", "an import needs a path");
+            return failure(
+                stream,
+                "400 Bad Request",
+                "There is no file to import. Choose a file and try again.",
+            );
         };
         let title = request.get("title").and_then(|value| value.as_str());
         let author = request.get("author").and_then(|value| value.as_str());

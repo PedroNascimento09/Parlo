@@ -248,7 +248,7 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
             return respond_json(
                 stream,
                 "400 Bad Request",
-                "{\"error\":\"at most fifty filler words are kept\"}",
+                "{\"error\":\"Parlo keeps fifty filler words. Remove one to add another.\"}",
             )
             .map(|()| Flow::Serve)
             .map(Some);

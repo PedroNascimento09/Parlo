@@ -14,9 +14,7 @@ pub(crate) fn route(
 ) -> Option<Result<Flow, String>> {
     if !matches!(
         (method, path),
-        ("GET", "/call")
-            | ("GET" | "POST", "/pronounce")
-            | ("GET", "/pronounce-rules")
+        ("GET", "/call") | ("GET" | "POST", "/pronounce") | ("GET", "/pronounce-rules")
     ) {
         return None;
     }
@@ -55,8 +53,12 @@ fn handle(
             .into_iter()
             .map(|(word, respell)| serde_json::json!({ "word": word, "respell": respell }))
             .collect();
-        return respond_json(stream, "200 OK", &serde_json::json!({ "rules": rules }).to_string())
-            .map(|()| Flow::Serve);
+        return respond_json(
+            stream,
+            "200 OK",
+            &serde_json::json!({ "rules": rules }).to_string(),
+        )
+        .map(|()| Flow::Serve);
     }
     let text = parameter(query, "text");
     let text = if text.trim().is_empty() {

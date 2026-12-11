@@ -88,7 +88,9 @@ fn handle(
                 return respond_json(
                     stream,
                     "400 Bad Request",
-                    &error_json("a computer can keep at most 200 saved phrases"),
+                    &error_json(
+                        "This computer keeps 200 saved phrases. Delete one to add another.",
+                    ),
                 )
                 .map(|()| Flow::Serve);
             }
@@ -100,7 +102,9 @@ fn handle(
                     return respond_json(
                         stream,
                         "400 Bad Request",
-                        &error_json("a saved phrase needs between 1 and 120 characters"),
+                        &error_json(
+                            "A saved phrase takes 1 to 120 characters. Shorten it and save again.",
+                        ),
                     )
                     .map(|()| Flow::Serve);
                 }

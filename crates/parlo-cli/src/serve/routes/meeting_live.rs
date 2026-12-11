@@ -284,7 +284,7 @@ fn handle(
                 return respond_json(
                     stream,
                     "400 Bad Request",
-                    &error_json("a meeting needs a name"),
+                    &error_json("A meeting needs a name. Type one and start it again."),
                 )
                 .map(|()| Flow::Serve);
             }
@@ -434,7 +434,9 @@ fn handle(
             return respond_json(
                 stream,
                 "400 Bad Request",
-                &error_json("ask a question first"),
+                &error_json(
+                    "There is no question yet. Write one under the transcript, then send it.",
+                ),
             )
             .map(|()| Flow::Serve);
         }
