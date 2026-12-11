@@ -42,9 +42,14 @@ fn the_release_app_shows_the_island_and_lands_the_text() {
 #[cfg(not(windows))]
 #[test]
 fn the_push_to_talk_probe_reports_that_it_needs_windows() {
-    let output = std::process::Command::new(env!("CARGO_BIN_EXE_push_to_talk"))
-        .output()
-        .expect("the push to talk probe runs");
+    #[allow(unused_mut)]
+    let mut command = std::process::Command::new(env!("CARGO_BIN_EXE_push_to_talk"));
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    let output = command.output().expect("the push to talk probe runs");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(output.status.success(), "{stdout}");
     assert!(stdout.contains("needs windows"), "{stdout}");

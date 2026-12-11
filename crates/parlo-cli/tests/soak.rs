@@ -2,7 +2,14 @@
 use std::process::Command;
 
 fn binary() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_parlo"))
+    #[allow(unused_mut)]
+    let mut command = Command::new(env!("CARGO_BIN_EXE_parlo"));
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    command
 }
 
 #[test]

@@ -2,7 +2,14 @@
 use std::process::Command;
 
 fn parlo(arguments: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_parlo"))
+    #[allow(unused_mut)]
+    let mut command = Command::new(env!("CARGO_BIN_EXE_parlo"));
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    command
         .args(arguments)
         .output()
         .expect("the binary runs")

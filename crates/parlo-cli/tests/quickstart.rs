@@ -6,7 +6,14 @@ const README: &str = include_str!("../../../README.md");
 const START: &str = include_str!("../../../docs/START.md");
 
 fn binary() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_parlo"))
+    #[allow(unused_mut)]
+    let mut command = Command::new(env!("CARGO_BIN_EXE_parlo"));
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    command
 }
 
 fn help_text() -> String {
