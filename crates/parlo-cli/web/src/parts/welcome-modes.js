@@ -4,7 +4,7 @@
     return MODE_TINTS[pack.id] || "#6faf80";
   }
 
-  function welcomeModeBar(packs, shown) {
+  function welcomeModeBar(packs, shown, picked) {
     var at = 0;
     packs.forEach(function (pack, index) {
       if (pack.id === shown) at = index;
@@ -23,7 +23,7 @@
             '<button class="mode-tick" data-act="welcome-mode" data-id="' +
             esc(pack.id) +
             '" aria-pressed="' +
-            String(index === at) +
+            String(pack.id === picked) +
             '">' +
             esc(pack.name || MODE_NAMES[pack.id] || pack.id) +
             "</button>"

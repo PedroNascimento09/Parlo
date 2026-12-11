@@ -123,7 +123,7 @@
         empty("This build carries no modes", "Open Models to see what this copy can install.", '<a class="btn" href="#/models">Open Models</a>', "box");
       return;
     }
-    state.welcomeMode = shown.id;
+    state.welcomeMode = state.welcomePick || "";
 
     var body = "";
     if (stage === 1) {
@@ -169,20 +169,28 @@
         welcomeFoot(stage, "Next", { disabled: !hardware });
     } else if (stage === 5) {
       var missing = (shown.missing || []).length;
+      var picked = state.welcomePick || "";
+      var primary = picked
+        ? missing
+          ? "Install " + esc(shown.name) + " · " + fmtBytes(shown.missing_bytes ?? shown.bytes ?? 0)
+          : "Next"
+        : "Pick a mode";
       body = state.welcomeModelKind
         ? welcomePickModel(state.welcomeModelKind, (models && models.models) || [], shown)
         : '<div class="welcome-hero"><h2>Pick what runs here.</h2>' +
-          '<p class="welcome-lead">A mode picks one model for each job. Move the bar to compare them, then change the models you want.</p>' +
-          '<p class="field-hint">' +
+          '<p class="welcome-lead">A mode picks one model for each job. Pick one; Parlo installs only that mode, and nothing is chosen for you.</p>' +
+          '<p class="field-hint">Recommended: <strong>' +
+          esc(MODE_NAMES[recommendation.id] || recommendation.id) +
+          "</strong>. " +
           esc(recommendation.reason) +
           "</p>" +
           '<div class="welcome-modes" style="--mode-tint:' +
           modeTint(shown) +
           '">' +
-          welcomeModeBar(packs, shown.id) +
+          welcomeModeBar(packs, shown.id, picked) +
           welcomeModePanel(shown, byId) +
           "</div></div>" +
-          welcomeFoot(stage, missing ? "Install " + esc(shown.name) + " · " + fmtBytes(shown.missing_bytes ?? shown.bytes ?? 0) : "Next");
+          welcomeFoot(stage, primary, { disabled: !picked });
     } else {
       var ready = Boolean(shown.complete);
       var left = (shown.missing || []).length;
@@ -241,7 +249,6 @@
   async function welcomeInstallMode(id) {
     try {
       await api("/models/packs/" + encodeURIComponent(id), { method: "POST", body: JSON.stringify({ skip: [] }) });
-      rememberMode(id);
       writeWelcomeStage(6);
       renderRail();
       pageWelcome();
@@ -266,13 +273,25 @@
       if (error.status !== 409) return toast(error.message, "warn");
       writeWelcomeStage(6);
       renderRail();
-      activateMode(id);
       pageWelcome();
     }
   }
 
   async function welcomeFinish() {
+    var id = state.welcomeMode || state.welcomePick;
+    if (!id) {
+      toast("Pick a mode first.", "warn");
+      return;
+    }
     try {
+      var pack = (state.welcomePacks || []).filter(function (entry) {
+        return entry.id === id;
+      })[0];
+      if (pack && !pack.complete) {
+        toast("The download is still running.", "warn");
+        return;
+      }
+      if (!(await activateMode(id))) return;
       await api("/onboarding/finish", { method: "POST", body: "{}" });
       writeWelcomeStage(1);
       toast("Parlo is ready. Press your key and speak.");
@@ -296,20 +315,23 @@
       state.welcomeModelKind = null;
       var stage = welcomeStage();
       if (stage === 5) {
-        var packs = (state.welcomePacks || []).filter(function (pack) {
-          return pack.id === state.welcomeMode;
-        });
-        var pack = packs[0];
-        if (pack && !pack.complete) {
+        var pack = (state.welcomePacks || []).filter(function (entry) {
+          return entry.id === state.welcomeMode;
+        })[0];
+        if (!pack) {
+          toast("Pick a mode first.", "warn");
+          return;
+        }
+        if (!pack.complete) {
           welcomeInstallMode(pack.id);
           return;
         }
-        if (pack) activateMode(pack.id);
       }
       writeWelcomeStage(stage + 1);
       pageWelcome();
     } else if (act === "welcome-mode") {
       state.welcomePick = node.dataset.id;
+      state.welcomeMode = node.dataset.id;
       pageWelcome();
     } else if (act === "welcome-model") {
       state.welcomeModelKind = node.dataset.kind;
