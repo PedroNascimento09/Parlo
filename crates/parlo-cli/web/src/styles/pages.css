@@ -183,11 +183,8 @@
 .btn-hero-ghost:hover {border-color: transparent; background: #26332a; color: #eef2e8;}
 .home-hero-meta {display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); margin-block-start: var(--s-4); font-size: var(--t-caption); color: #9fb29d;}
 .home-hero .home-key {border-color: #4a5d4e; background: #26332a; color: #eef2e8; box-shadow: none;}
-.home-hero-art {display: flex; flex-direction: column; align-items: center; gap: var(--s-2); min-inline-size: 0;}
-.home-orb {display: grid; place-items: center; padding-block: var(--s-3);}
-.home-orb .orb-canvas {box-shadow: 0 24px 60px -28px rgba(0,0,0,0.65);}
-.home-hero-voice {font-size: var(--t-small); font-weight: 600; color: #dce6d8;}
-.home-hero-caption {font-size: var(--t-caption); color: #9fb29d;}
+.home-hero-art {display: grid; place-items: center; min-inline-size: 0;}
+.home-orb {display: grid; place-items: center;}
 
 [data-section="home"] .page {background-repeat: no-repeat; overflow-x: hidden; background-attachment: local; background-position: top center; background-size: 1400px 2400px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='2400' viewBox='0 0 1400 2400'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M198 -120C352 180 118 320 260 520C390 700 95 790 220 1010C330 1210 520 1300 415 1520C320 1740 95 1840 210 2520' stroke='color-mix(in oklab, var(--ink) 13%, transparent)' stroke-width='1'/%3E%3Cpath d='M1212 -120C1035 150 1305 330 1195 560C1090 790 830 840 945 1060C1055 1270 1330 1350 1235 1580C1150 1800 930 1900 1040 2520' stroke='color-mix(in oklab, var(--ink) 10%, transparent)' stroke-width='0.8'/%3E%3Cpath d='M705 -120C795 200 560 360 665 580C760 780 985 820 905 1040C830 1250 610 1320 705 1540C790 1760 990 1845 900 2520' stroke='color-mix(in oklab, var(--ink) 8%, transparent)' stroke-width='0.8'/%3E%3C/g%3E%3C/svg%3E");}
 [data-theme="dark"] [data-section="home"] .page {background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='2400' viewBox='0 0 1400 2400'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M198 -120C352 180 118 320 260 520C390 700 95 790 220 1010C330 1210 520 1300 415 1520C320 1740 95 1840 210 2520' stroke='color-mix(in oklab, var(--ink) 10%, transparent)' stroke-width='1'/%3E%3Cpath d='M1212 -120C1035 150 1305 330 1195 560C1090 790 830 840 945 1060C1055 1270 1330 1350 1235 1580C1150 1800 930 1900 1040 2520' stroke='color-mix(in oklab, var(--ink) 7%, transparent)' stroke-width='0.8'/%3E%3C/g%3E%3C/svg%3E");}

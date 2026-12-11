@@ -3,6 +3,7 @@ export const jsParts = [
   "format",
   "orb",
   "cymatic",
+  "orb-render",
   "icons",
   "format-2",
   "api",

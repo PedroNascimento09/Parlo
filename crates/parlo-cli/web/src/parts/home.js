@@ -14,12 +14,15 @@
   ];
 
   function homeOrb() {
-    var voice = selectedVoice();
-    return (
-      '<div class="home-orb" aria-hidden="true">' +
-      cymaticAvatar(voice || { id: "parlo" }, 172) +
-      "</div>"
-    );
+    var voice = selectedVoice() || { id: "parlo" };
+    var palette = cymaticColors(voice);
+    return {
+      art: '<div class="home-orb" aria-hidden="true">' + cymaticAvatar(voice, 196) + "</div>",
+      tint:
+        "background-image:radial-gradient(58% 78% at 82% 52%,color-mix(in oklab," +
+        palette[1] +
+        " 12%,transparent),transparent 70%),linear-gradient(135deg,#2e4034,#222d25)"
+    };
   }
 
   async function pageHome() {
@@ -53,8 +56,9 @@
       '</h1><p class="home-lead">Speak, hear and shape voice on this computer. Start with one line.</p>' +
       "</header>";
 
+    var orb = homeOrb();
     var hero =
-      '<section class="home-hero"><div class="home-hero-copy">' +
+      '<section class="home-hero" style="' + orb.tint + '"><div class="home-hero-copy">' +
       '<p class="home-hero-eyebrow">Start now</p>' +
       '<h2 class="home-hero-title">Your voice, on this computer.</h2>' +
       '<p class="home-hero-note">Dictate with a key press, or hear any text read aloud. Audio never leaves this machine.</p>' +
@@ -68,12 +72,7 @@
       '<p class="home-hero-meta"><kbd class="home-key">' +
       esc(shortcut) +
       '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></p>' +
-      '</div><div class="home-hero-art">' +
-      homeOrb() +
-      (state.catalogue && state.catalogue.voices
-        ? '<p class="home-hero-voice">' + esc((selectedVoice() || {}).name || "No voice yet") + "</p>"
-        : "") +
-      '<p class="home-hero-caption">Local only · No account · No telemetry</p></div></section>';
+      '</div><div class="home-hero-art">' + orb.art + "</div></section>";
 
     var features =
       '<p class="home-label">Start here</p><div class="home-first">' +
