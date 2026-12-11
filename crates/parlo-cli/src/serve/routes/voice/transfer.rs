@@ -95,7 +95,7 @@ pub(crate) fn post_voice_compare(
                 return respond_json(
                     stream,
                     "400 Bad Request",
-                    &error_json("send either two voices or a pack, not both"),
+                    &error_json("Choose one: a pack, or two voices."),
                 )
                 .map(|()| Flow::Serve);
             }

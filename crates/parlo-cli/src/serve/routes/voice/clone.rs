@@ -64,7 +64,7 @@ pub(crate) fn post_voice_clone(
             stream,
             "400 Bad Request",
             &error_json(&format!(
-                "voice profile {} was revoked, so it cannot speak",
+                "voice profile {} was revoked, so it cannot speak. Make a new clone, or pick another voice.",
                 profile.id
             )),
         )

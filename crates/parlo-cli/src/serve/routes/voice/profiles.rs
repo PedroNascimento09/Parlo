@@ -209,7 +209,9 @@ pub(crate) fn post_voice_sample(
             return respond_json(
                 stream,
                 "400 Bad Request",
-                &error_json(&format!("the sample is not a readable wav: {error}")),
+                &error_json(&format!(
+                "The sample is not a readable wav: {error}. Record it again and save it as a wav."
+            )),
             )
             .map(|()| Flow::Serve)
         }
@@ -243,7 +245,9 @@ pub(crate) fn post_voice_sample(
             return respond_json(
                 stream,
                 "400 Bad Request",
-                &error_json(&format!("the sample is not a readable wav: {error}")),
+                &error_json(&format!(
+                "The sample is not a readable wav: {error}. Record it again and save it as a wav."
+            )),
             )
             .map(|()| Flow::Serve)
         }

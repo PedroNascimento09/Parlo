@@ -289,7 +289,7 @@
       done(String(reader.result || ""));
     };
     reader.onerror = function () {
-      toast("That file could not be read.", "warn");
+      toast("That file could not be read. Pick another one.", "warn");
     };
     reader.readAsText(file);
   }

@@ -252,7 +252,7 @@
       return;
     }
     if (action === "dub-queue-start") {
-      if (state.dubBusy) return toast("A dub is already rendering.", "warn");
+      if (state.dubBusy) return toast("A dub is already rendering. Wait for it to finish.", "warn");
       runDubQueue();
       return;
     }

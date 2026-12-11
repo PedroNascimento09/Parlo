@@ -186,7 +186,7 @@ fn window(body: &[u8]) -> Result<Wav, String> {
         return Err("input must be 16 kHz mono pcm16".to_string());
     }
     if wav.samples.is_empty() {
-        return Err("the window is empty".to_string());
+        return Err("The window is empty. Speak first, then try again.".to_string());
     }
     if wav.samples.len() as f32 / 16_000.0 > MAX_WINDOW_SECONDS {
         return Err(format!(

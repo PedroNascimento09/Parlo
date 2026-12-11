@@ -11,6 +11,6 @@
   }
 
   function failed(error) {
-    toast((error && error.message) || "That did not work.", "warn");
+    toast((error && error.message) || "That did not work. Try again.", "warn");
   }
 

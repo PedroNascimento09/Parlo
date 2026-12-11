@@ -51,7 +51,11 @@ fn test_engine(
     };
     match session.translate_probe(&probe) {
         Ok(text) if !text.trim().is_empty() => (true, text.trim().to_string()),
-        Ok(_) => (false, "The translator answered with nothing.".to_string()),
+        Ok(_) => (
+            false,
+            "The translator gave no words back. Try again, or choose another model in Models."
+                .to_string(),
+        ),
         Err(sentence) => (false, sentence),
     }
 }
@@ -367,9 +371,7 @@ fn pick(config: &mut parlo_core::settings::Config, engine: &str) -> Option<&'sta
         if !config.translation_online {
             return Some("Turn online engines on first, because the text leaves this computer.");
         }
-        if needs_key(engine)
-            && crate::models::translate::key_for(config, engine).is_none()
-        {
+        if needs_key(engine) && crate::models::translate::key_for(config, engine).is_none() {
             return Some("Save the key for that engine first.");
         }
         config.translation.clear();

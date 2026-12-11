@@ -16,7 +16,8 @@ pub(crate) fn streamed(
     };
     let segments = crate::directive::parse(text, speed, emotion);
     let mut opened = false;
-    let mut outcome: Result<u32, String> = Err("there is nothing to speak".to_string());
+    let mut outcome: Result<u32, String> =
+        Err("There is no text to read. Write a sentence first.".to_string());
     let mut streamed_rate = 0u32;
     let mut pending_pause_ms = 0u32;
     for segment in &segments {
@@ -215,7 +216,14 @@ pub(crate) fn speech(
     };
     let text = match request.get("text").and_then(|value| value.as_str()) {
         Some(text) if !text.trim().is_empty() => text.trim().to_string(),
-        _ => return refuse(stream, "400 Bad Request", "text", "text must not be empty"),
+        _ => {
+            return refuse(
+                stream,
+                "400 Bad Request",
+                "text",
+                "There is no text to read. Write a sentence first.",
+            )
+        }
     };
     if !crate::voice::known(&voice_id) {
         return refuse(
@@ -307,7 +315,7 @@ pub(crate) fn dialogue(
                 stream,
                 "400 Bad Request",
                 "inputs",
-                "inputs must not be empty",
+                "There is no line to read. Write one first.",
             )
         }
     };

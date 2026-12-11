@@ -57,7 +57,7 @@ pub(crate) fn route(
             respond_json(
                 stream,
                 "400 Bad Request",
-                &error_json("the clipboard cannot take an empty sentence"),
+                &error_json("The clipboard has nothing for Parlo. Copy a sentence first."),
             )
             .map(|()| Flow::Serve),
         );
@@ -67,7 +67,9 @@ pub(crate) fn route(
             respond_json(
                 stream,
                 "400 Bad Request",
-                &error_json("the clipboard text is too long"),
+                &error_json(
+                    "The clipboard holds more text than Parlo reads at once. Copy a shorter piece.",
+                ),
             )
             .map(|()| Flow::Serve),
         );

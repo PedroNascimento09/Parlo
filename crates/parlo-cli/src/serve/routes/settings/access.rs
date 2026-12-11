@@ -140,7 +140,7 @@ pub(crate) fn post_remote(
         return respond_json(
             stream,
             "400 Bad Request",
-            "{\"error\":\"the server address cannot contain spaces\"}",
+            "{\"error\":\"The server address has spaces. Remove them and save again.\"}",
         )
         .map(|()| Flow::Serve);
     }

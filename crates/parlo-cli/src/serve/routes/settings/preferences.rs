@@ -9,7 +9,7 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
             return respond_json(
                 stream,
                 "400 Bad Request",
-                "{\"error\":\"the models cannot be kept for longer than a day\"}",
+                "{\"error\":\"Models can stay in memory for a day at most. Choose a shorter time.\"}",
             )
             .map(|()| Flow::Serve)
             .map(Some);
@@ -58,7 +58,7 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
             return respond_json(
                 stream,
                 "400 Bad Request",
-                "{\"error\":\"the history cannot be kept for longer than ten years\"}",
+                "{\"error\":\"History can stay for ten years at most. Choose a shorter time.\"}",
             )
             .map(|()| Flow::Serve)
             .map(Some);
@@ -333,7 +333,7 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
             return respond_json(
                 stream,
                 "400 Bad Request",
-                "{\"error\":\"a name cannot be longer than 40 characters\"}",
+                "{\"error\":\"The name is longer than 40 characters. Shorten it and save again.\"}",
             )
             .map(|()| Flow::Serve)
             .map(Some);

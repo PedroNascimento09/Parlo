@@ -138,7 +138,7 @@
         method: "POST",
         body: JSON.stringify({ text: entry.text })
       });
-      if (!answer.spoken) return toast("There is no take to play.", "warn");
+      if (!answer.spoken) return toast("There is no take to play. Read the line first.", "warn");
       var blob = await apiBlob("/voices/audio/" + encodeURIComponent(answer.spoken));
       await playBlob(blob, null);
     } catch (error) {

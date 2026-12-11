@@ -48,7 +48,7 @@
         player.button.innerHTML = icon("play", 16);
         player.button.setAttribute("aria-label", "Play");
       }
-      toast("The sound could not play.", "warn");
+      toast("The sound could not play. Try again, or pick another voice in Voices.", "warn");
     });
   }
 

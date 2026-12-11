@@ -30,7 +30,7 @@ pub(crate) fn post_voice_accept(
         return respond_json(
             stream,
             "400 Bad Request",
-            &error_json("that engine is not in this build"),
+            &error_json("This build has no such engine. Pick one from the list."),
         )
         .map(|()| Flow::Serve);
     };

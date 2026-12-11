@@ -78,15 +78,9 @@ fn handle(
     body: &[u8],
     session: &Session,
 ) -> Result<Flow, String> {
-    if !crate::config::load().dictation_enabled
-        && matches!(path, "/dictate" | "/dictate/begin")
-    {
-        return respond_json(
-            stream,
-            "409 Conflict",
-            "{\"error\":\"dictation is off\"}",
-        )
-        .map(|()| Flow::Serve);
+    if !crate::config::load().dictation_enabled && matches!(path, "/dictate" | "/dictate/begin") {
+        return respond_json(stream, "409 Conflict", "{\"error\":\"dictation is off\"}")
+            .map(|()| Flow::Serve);
     }
     if method == "POST" && path == "/dictate/begin" {
         if !authorised(headers, token) {
@@ -173,7 +167,7 @@ fn handle(
                 return respond_json(
                     stream,
                     "400 Bad Request",
-                    "{\"error\":\"the file is empty\"}",
+                    "{\"error\":\"That audio file is empty. Record again and send a new one.\"}",
                 )
                 .map(|()| Flow::Serve);
             }
@@ -405,7 +399,7 @@ fn handle(
                             Ok((text, translation, chunks)) => (
                                 text,
                                 translation,
-                                "The translation model is missing, so the sentence stayed in the language spoken."
+                                "The translation model is missing, so the sentence stayed in the language spoken. Open Models and install it, or turn translation off in Settings."
                                     .to_string(),
                                 source.clone(),
                                 chunks,
@@ -433,7 +427,7 @@ fn handle(
         let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
         if stays_spoken {
             note =
-                "The translation model is missing, so the sentence stayed in the language spoken."
+                "The translation model is missing, so the sentence stayed in the language spoken. Open Models and install it, or turn translation off in Settings."
                     .to_string();
         }
         if written != source && translation.trim().is_empty() && !text.trim().is_empty() {
@@ -441,7 +435,7 @@ fn handle(
                 "translation: off, because the model from {source} to {written} gave nothing back; the words stay as spoken"
             );
             note =
-                "The translation was unavailable, so the sentence stayed in the language spoken."
+                "The translation was unavailable, so the sentence stayed in the language spoken. Try again, or open Models to check the translation model."
                     .to_string();
             written = source.clone();
         }

@@ -82,7 +82,7 @@
     if (settings.headers) Object.keys(settings.headers).forEach(function (name) { headers[name] = settings.headers[name]; });
     if (settings.filename) headers["x-parlo-filename"] = encodeURIComponent(settings.filename);
     var response = await fetch(path, { method: method, headers: headers, body: settings.body });
-    if (!response.ok) throw await failureOf(response, "That did not work.");
+    if (!response.ok) throw await failureOf(response, "That did not work. Try again.");
     var type = response.headers.get("content-type") || "";
     if (type.indexOf("application/json") === -1) return response.text();
     var text = await response.text();
@@ -106,7 +106,7 @@
     if (typeof settings.body === "string") headers["content-type"] = "application/json";
     var response = await fetch(path, { method: settings.method || "GET", headers: headers, body: settings.body });
     if (response.ok) return response.blob();
-    var failure = await failureOf(response, "That sound could not be made.");
+    var failure = await failureOf(response, "That sound could not be made. Try again, or pick another voice in Voices.");
     if (typeof readWithLicence !== "function" || !failure.licence) throw failure;
     return readWithLicence(path, settings, failure);
   }

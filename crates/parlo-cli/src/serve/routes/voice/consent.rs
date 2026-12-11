@@ -29,7 +29,9 @@ pub(crate) fn post_voice_consent(
         return respond_json(
             stream,
             "400 Bad Request",
-            &error_json("the permission is not a readable wav"),
+            &error_json(
+                "That permission file is not a readable wav. Record it again and save it as a wav.",
+            ),
         )
         .map(|()| Flow::Serve);
     }

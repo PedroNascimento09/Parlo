@@ -52,7 +52,7 @@ fn handle_root(
         return respond_json(
             stream,
             "409 Conflict",
-            "{\"error\":\"dubbing needs translation, and translation is switched off in Settings\"}",
+            "{\"error\":\"Dubbing needs translation, and translation is off. Turn it on in Settings, then try again.\"}",
         )
         .map(|()| Flow::Serve);
     }
@@ -66,7 +66,7 @@ fn handle_root(
         return respond_json(
             stream,
             "400 Bad Request",
-            &error_json("send either a file or a link, not both"),
+            &error_json("Choose one: a file or a link, then try again."),
         )
         .map(|()| Flow::Serve);
     }
@@ -74,7 +74,7 @@ fn handle_root(
         return respond_json(
             stream,
             "400 Bad Request",
-            "{\"error\":\"the file is empty\"}",
+            "{\"error\":\"That file has no audio in it. Pick another file.\"}",
         )
         .map(|()| Flow::Serve);
     }

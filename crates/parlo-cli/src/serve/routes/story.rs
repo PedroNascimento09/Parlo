@@ -300,7 +300,11 @@ fn inspect_upload(
     body: &[u8],
 ) -> Result<Flow, String> {
     if body.is_empty() {
-        return failure(stream, "400 Bad Request", "that file is empty");
+        return failure(
+            stream,
+            "400 Bad Request",
+            "That file has no words in it. Pick another file.",
+        );
     }
     let book = std::path::Path::new(name)
         .file_name()
@@ -317,7 +321,7 @@ fn inspect_upload(
         return failure(
             stream,
             "500 Internal Server Error",
-            &format!("that file could not be read: {error}"),
+            &format!("That file could not be read: {error}. Pick another file."),
         );
     }
     let outcome = crate::story::preview(Some(&temporary), None, None, None, &language);

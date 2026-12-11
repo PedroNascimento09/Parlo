@@ -42,7 +42,7 @@ pub(crate) fn speech(
         return fail(
             stream,
             "400 Bad Request",
-            "input must not be empty",
+            "There is no text to read. Write a sentence first.",
             "invalid_request_error",
             Some("input"),
         )
@@ -235,7 +235,8 @@ pub(crate) fn speech(
         let mut opened = false;
         let mut wrote = 0usize;
         let segments = crate::directive::parse(input, pace, emotion);
-        let mut outcome: Result<u32, String> = Err("there is nothing to speak".to_string());
+        let mut outcome: Result<u32, String> =
+            Err("There is no text to read. Write a sentence first.".to_string());
         let mut streamed_rate = 0u32;
         let mut pending_pause_ms = 0u32;
         for segment in &segments {

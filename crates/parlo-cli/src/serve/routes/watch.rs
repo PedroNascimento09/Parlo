@@ -91,7 +91,7 @@ fn handle(
     respond_json(
         stream,
         "404 Not Found",
-        &error_json("watched folder not found"),
+        &error_json("Parlo cannot find that folder. Pick it again."),
     )
     .map(|()| Flow::Serve)
 }

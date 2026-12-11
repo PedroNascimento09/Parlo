@@ -153,7 +153,7 @@
         var answer = await api("/update");
         toast(answer && answer.version ? "The latest release is " + answer.version + "." : "You are up to date.");
       } catch (error) {
-        toast("The update server did not answer.", "warn");
+        toast("The update server did not answer. Try again later.", "warn");
       }
       node.textContent = "Check for updates";
       return;

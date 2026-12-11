@@ -131,7 +131,7 @@ pub(crate) fn post_dub(
         return respond_json(
             stream,
             "400 Bad Request",
-            &error_json(&format!("line {line_id} is not part of this render")),
+            &error_json(&format!("line {line_id} is not part of this render. Open the project again and pick the line from the list.")),
         )
         .map(|()| Flow::Serve);
     }
