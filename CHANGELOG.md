@@ -60,7 +60,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   screen, with no title bar, no window buttons and no window behind it. One
   click opens its options: post-processing, a globe that opens the spoken
   language in Settings, and Start. Holding the shortcut records at once. While
-  it listens the pill holds nothing but the live wave of the sound it hears.
+  it listens the pill holds nothing but the live wave of the sound it hears,
+  drawn in black: the bars follow the microphone volume and a silent
+  microphone is a single line.
   While the words are written it shows a turning ring, then the sentence it
   wrote. The post-processing choice and the language stay as they were left.
 
