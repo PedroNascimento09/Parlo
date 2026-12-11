@@ -217,8 +217,8 @@
     node.dataset.busy = "1";
     node.disabled = true;
     var card = node.closest ? node.closest(".voice-card") : null;
-    var cymatic = card ? card.querySelector(".cymatic") : null;
-    if (cymatic) cymatic.classList.add("is-playing");
+    var orbCanvas = card ? card.querySelector("[data-orb]") : null;
+    orbSetState(orbCanvas, 1);
     var voiceId = node.dataset.voice || "";
     var designed = voiceId.indexOf("design-") === 0;
     var line = demoLineFor(node.dataset);
@@ -234,7 +234,7 @@
           }),
         });
         var blob = await (await fetch(base64Audio(answer.audio, answer.rate))).blob();
-        await playBlob(blob, { button: node, onEnd: function () { if (cymatic) cymatic.classList.remove("is-playing"); } });
+        await playBlob(blob, { button: node, onEnd: function () { orbSetState(orbCanvas, 0); } });
       } else {
         var said = await api("/voices/say", {
           method: "POST",
@@ -243,10 +243,10 @@
         var clip = (said.spoken && (said.spoken.id || said.spoken.file)) || "";
         if (!clip) throw new Error("The voice answered without a file.");
         var audio = await apiBlob("/voices/audio/" + encodeURIComponent(clip));
-        await playBlob(audio, { button: node, onEnd: function () { if (cymatic) cymatic.classList.remove("is-playing"); } });
+        await playBlob(audio, { button: node, onEnd: function () { orbSetState(orbCanvas, 0); } });
       }
     } catch (error) {
-      if (cymatic) cymatic.classList.remove("is-playing");
+      orbSetState(orbCanvas, 0);
       toast(error.message, "warn");
     } finally {
       delete node.dataset.busy;

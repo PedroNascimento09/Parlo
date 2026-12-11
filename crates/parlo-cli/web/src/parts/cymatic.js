@@ -1,27 +1,27 @@
   var CYMATIC_PALETTES = [];
-function cymaticEnsurePalettes() {
-  if (CYMATIC_PALETTES.length) return;
-  function hslToHex(h, s, l) {
-    s /= 100; l /= 100;
-    var a = s * Math.min(l, 1 - l);
-    var f = function (n) {
-      var k = (n + h / 30) % 12;
-      var c = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-      return Math.round(255 * c).toString(16).padStart(2, "0");
-    };
-    return "#" + f(0) + f(8) + f(4);
+  function cymaticEnsurePalettes() {
+    if (CYMATIC_PALETTES.length) return;
+    function hslToHex(h, s, l) {
+      s /= 100; l /= 100;
+      var a = s * Math.min(l, 1 - l);
+      var f = function (n) {
+        var k = (n + h / 30) % 12;
+        var c = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * c).toString(16).padStart(2, "0");
+      };
+      return "#" + f(0) + f(8) + f(4);
+    }
+    for (var i = 0; i < 500; i++) {
+      var h1 = (i * 37 + 10) % 360;
+      var h2 = (h1 + 40 + (i % 3) * 20) % 360;
+      var h3 = (h1 + 200 + (i % 5) * 15) % 360;
+      CYMATIC_PALETTES.push([
+        hslToHex(h1, 92 + (i % 8), 62 + (i % 22)),
+        hslToHex(h2, 82 + (i % 18), 48 + (i % 18)),
+        hslToHex(h3, 90 + (i % 10), 82 + (i % 12))
+      ]);
+    }
   }
-  for (var i = 0; i < 500; i++) {
-    var h1 = (i * 37 + 10) % 360;
-    var h2 = (h1 + 40 + (i % 3) * 20) % 360;
-    var h3 = (h1 + 200 + (i % 5) * 15) % 360;
-    CYMATIC_PALETTES.push([
-      hslToHex(h1, 92 + (i % 8), 62 + (i % 22)),
-      hslToHex(h2, 82 + (i % 18), 48 + (i % 18)),
-      hslToHex(h3, 90 + (i % 10), 82 + (i % 12))
-    ]);
-  }
-}
 
   function cymaticMix(x) {
     x = (x + 0x9e3779b9) >>> 0;
@@ -29,132 +29,249 @@ function cymaticEnsurePalettes() {
     x = Math.imul(x ^ (x >>> 15), 0x735a2d97) >>> 0;
     return (x ^ (x >>> 15)) >>> 0;
   }
+
   function cymaticParams(voice) {
     cymaticEnsurePalettes();
     var id = (voice && voice.id) || (voice && voice.name) || "voice";
     var hash = orbSeed(id);
-    var styleHash = cymaticMix(hash);
-    var tagText = String((voice && voice.tags) || "").toLowerCase() + " " +
-      String((voice && voice.age) || "").toLowerCase() + " " +
-      String((voice && voice.pitch) || "").toLowerCase() + " " +
-      String((voice && voice.character) || "").toLowerCase();
-    var low = /low|deep|steady|mature|senior|elder|bass/.test(tagText);
-    var high = /high|bright|airy|youth|young|energetic|sharp/.test(tagText);
-    var nOpts = low ? [3, 4, 5] : (high ? [8, 9, 10, 12, 14, 16] : [5, 6, 7, 9]);
-    var n = nOpts[hash % nOpts.length];
-    var m = n + 2 + ((hash >>> 5) % 5);
-    var p = n * 2 + 1 + ((hash >>> 9) % 4);
-    var q = Math.max(3, n - 2) + ((hash >>> 11) % 3);
-    var b1 = (low ? 0.20 : (high ? 0.28 : 0.24)) + ((hash >>> 8) % 14) / 100;
-    var b2 = 0.09 + ((hash >>> 12) % 12) / 100;
-    var b3 = 0.05 + ((hash >>> 14) % 8) / 100;
-    var c = 0.11 + ((hash >>> 16) % 13) / 100;
-    var phase = ((hash >>> 18) % 360) * Math.PI / 180;
-    var phase2 = phase + 0.9 + ((hash >>> 20) % 30) / 10;
-    var phase3 = phase + 2.1 + ((hash >>> 22) % 20) / 10;
-    var style = styleHash % CYMATIC_PALETTES.length;
-    var steps = high ? 256 : 192;
-    var inner = 0.38 + ((hash >>> 24) % 18) / 100;
-    var outer = 0.88 + ((hash >>> 27) % 7) / 100;
-    var rot = (hash >>> 3) % 360;
-    var spokes = low ? 6 : (high ? 12 : 8);
-    return { hash: hash, n: n, m: m, p: p, q: q, b1: b1, b2: b2, b3: b3, c: c, phase: phase, phase2: phase2, phase3: phase3, style: style, steps: steps, inner: inner, outer: outer, rot: rot, spokes: spokes, low: low, high: high };
-  }
-
-  function cymaticR(params, theta) {
-    return 1 + params.b1 * Math.cos(params.n * theta + params.phase) +
-      params.b2 * Math.cos(params.p * theta + params.phase2) +
-      params.b3 * Math.cos(params.q * theta + params.phase3) +
-      params.c * Math.sin(params.m * theta);
-  }
-
-  function cymaticPath(params, radius, cx, cy, scale, shift) {
-    var sh = shift || 0;
-    var parts = [];
-    for (var i = 0; i <= params.steps; i += 1) {
-      var theta = (i / params.steps) * Math.PI * 2;
-      var r;
-      if (sh) {
-        r = (1 + params.b1 * Math.cos((params.n + sh) * theta + params.phase) +
-          params.b2 * Math.cos((params.p + sh * 2) * theta + params.phase2) +
-          params.b3 * Math.cos((params.q + sh) * theta + params.phase3) +
-          params.c * Math.sin((params.m + sh) * theta)) * radius * scale;
-      } else {
-        r = cymaticR(params, theta) * radius * scale;
-      }
-      var x = cx + r * Math.cos(theta);
-      var y = cy + r * Math.sin(theta);
-      parts.push((i === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2));
-    }
-    parts.push("Z");
-    return parts.join("");
+    return {
+      style: cymaticMix(hash) % CYMATIC_PALETTES.length,
+      phase: ((hash >>> 18) % 360) * Math.PI / 180,
+      drift: 0.85 + ((hash >>> 8) % 30) / 100
+    };
   }
 
   function cymaticAvatar(voice, size) {
     var params = cymaticParams(voice);
-    var colors = CYMATIC_PALETTES[params.style];
     var px = size || 48;
-    var view = 48;
-    var cx = view / 2;
-    var cy = view / 2;
-    var radius = view * 0.33;
-    var containerClass = "cymatic cymatic-circle";
-    var c0 = colors[0];
-    var c1 = colors[1];
-    var c2 = colors[2];
-    var gradId = "cg" + params.style;
-    var glowId = "cglow" + params.style;
+    var id = esc((voice && voice.id) || (voice && voice.name) || "voice");
+    return '<canvas class="orb-canvas" data-orb="1" data-style="' + params.style + '" data-phase="' + params.phase.toFixed(3) + '" data-drift="' + params.drift.toFixed(3) + '" data-voice="' + id + '" width="' + px + '" height="' + px + '" style="inline-size:' + px + 'px;block-size:' + px + 'px" aria-hidden="true"></canvas>';
+  }
 
-    var defs = '<defs>' +
-      '<linearGradient id="' + gradId + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0%" stop-color="' + c0 + '"/><stop offset="50%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/>' +
-      '</linearGradient>' +
-      '<radialGradient id="' + gradId + 'bg" cx="50%" cy="50%" r="55%">' +
-      '<stop offset="0%" stop-color="' + c1 + '" stop-opacity="0.18"/><stop offset="100%" stop-color="' + c2 + '" stop-opacity="0"/>' +
-      '</radialGradient>' +
-      '<filter id="' + glowId + '" x="-60%" y="-60%" width="220%" height="220%">' +
-      '<feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
-      '</filter>' +
-      '</defs>';
+  var ORB_STATES = [[0.12, 0.25], [0.42, 0.55], [1, 1]];
+  var orbs = [];
+  var orbLoop = 0;
+  var orbFrame = 0;
+  var orbObserver = null;
+  var orbReduced = false;
 
-    var bgDisc = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (radius * 1.05).toFixed(2) + '" fill="url(#' + gradId + 'bg)"/>';
+  function orbRgb(hex) {
+    return [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16); });
+  }
 
-    var mainPath = cymaticPath(params, radius, cx, cy, 1, 0);
-    var innerPath = cymaticPath(params, radius, cx, cy, params.inner, 1);
-
-    var main = '<path class="cymatic-main" d="' + mainPath + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" filter="url(#' + glowId + ')" opacity="1"/>';
-    var inner = '<path d="' + innerPath + '" fill="none" stroke="' + c1 + '" stroke-width="0.9" opacity="0.5"/>';
-
-    var spokes = '<g class="cymatic-spokes">';
-    for (var s = 0; s < params.spokes; s += 1) {
-      var ang = (s / params.spokes) * Math.PI * 2 + params.phase * 0.2;
-      var r1 = radius * 0.12;
-      var r2 = radius * 0.95;
-      spokes += '<line x1="' + (cx + r1 * Math.cos(ang)).toFixed(2) + '" y1="' + (cy + r1 * Math.sin(ang)).toFixed(2) + '" x2="' + (cx + r2 * Math.cos(ang)).toFixed(2) + '" y2="' + (cy + r2 * Math.sin(ang)).toFixed(2) + '" stroke="' + c0 + '" stroke-width="0.35" opacity="0.12"/>';
+  function orbMake(canvas) {
+    var size = canvas.width || 48;
+    var style = parseInt(canvas.dataset.style || "0", 10) || 0;
+    cymaticEnsurePalettes();
+    var colors = CYMATIC_PALETTES[style % CYMATIC_PALETTES.length];
+    var a = orbRgb(colors[1]);
+    var b = orbRgb(colors[0]);
+    var fills = [];
+    var alphas = [0.18, 0.38, 0.58, 0.78, 0.98];
+    for (var i = 0; i < 16; i++) {
+      var t = i / 15;
+      var r = Math.round(a[0] + (b[0] - a[0]) * t);
+      var g = Math.round(a[1] + (b[1] - a[1]) * t);
+      var bl = Math.round(a[2] + (b[2] - a[2]) * t);
+      fills.push(alphas.map(function (al) { return "rgba(" + r + "," + g + "," + bl + "," + al + ")"; }));
     }
-    spokes += '</g>';
-
-    var nodeDots = '<g class="cymatic-nodes">';
-    var nodeCount = params.high ? 22 : 16;
-    for (var i = 0; i < nodeCount; i += 1) {
-      var theta = (i / nodeCount) * Math.PI * 2 + params.phase * 0.25;
-      var rr = cymaticR(params, theta) * radius * 1.04;
-      var nr = 1.6 + (i % 4) * 0.4;
-      nodeDots += '<circle cx="' + (cx + rr * Math.cos(theta)).toFixed(2) + '" cy="' + (cy + rr * Math.sin(theta)).toFixed(2) + '" r="' + nr.toFixed(2) + '" fill="' + c0 + '" opacity="0.98" filter="url(#' + glowId + ')"/>';
+    var count = Math.max(180, Math.min(620, Math.round(size * 8)));
+    var ga = Math.PI * (3 - Math.sqrt(5));
+    var xs = new Float32Array(count);
+    var ys = new Float32Array(count);
+    var zs = new Float32Array(count);
+    for (var j = 0; j < count; j++) {
+      var y = 1 - 2 * (j + 0.5) / count;
+      var rr = Math.sqrt(Math.max(0, 1 - y * y));
+      xs[j] = Math.cos(ga * j) * rr;
+      ys[j] = y;
+      zs[j] = Math.sin(ga * j) * rr;
     }
-    nodeDots += '</g>';
+    var orb = {
+      canvas: canvas,
+      ctx: canvas.getContext("2d"),
+      size: size,
+      fills: fills,
+      xs: xs, ys: ys, zs: zs,
+      count: count,
+      state: 0,
+      amp: 0.12,
+      speed: 0.25,
+      t: parseFloat(canvas.dataset.phase || "0") * 4,
+      drift: parseFloat(canvas.dataset.drift || "1"),
+      visible: true
+    };
+    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    orb.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return orb;
+  }
 
-    var altPath = cymaticPath(params, radius, cx, cy, 1, 1);
-    var alt = '<path class="cymatic-alt" d="' + altPath + '" fill="none" stroke="' + c1 + '" stroke-width="1.3" opacity="0" stroke-linecap="round" filter="url(#' + glowId + ')"/>';
+  function orbDraw(orb, ms, dt) {
+    var ctx = orb.ctx;
+    var size = orb.size;
+    var target = ORB_STATES[orb.state];
+    var ease = 1 - Math.exp(-dt * 5);
+    var voice = orb.state === 2 ? 0.55 + 0.45 * Math.abs(Math.sin(ms / 190) * Math.sin(ms / 470 + 1)) : 1;
+    orb.amp += (target[0] * voice - orb.amp) * ease * 2;
+    orb.speed += (target[1] - orb.speed) * ease;
+    orb.t += dt * (0.5 + orb.speed * 1.8) * orb.drift;
+    var t = orb.t;
+    var ca = Math.cos(t * 0.25);
+    var sa = Math.sin(t * 0.25);
+    var radius = size * 0.36;
+    var half = size / 2;
+    var amp = orb.amp;
+    var xs = orb.xs, ys = orb.ys, zs = orb.zs, fills = orb.fills;
+    ctx.clearRect(0, 0, size, size);
+    for (var i = 0; i < orb.count; i++) {
+      var x = xs[i], y = ys[i], z = zs[i];
+      var w = Math.sin(3.1 * x + t * 1.7) * Math.sin(2.7 * y - t * 1.3) + 0.6 * Math.sin(5 * z + 3 * y + t * 2.2);
+      var k = 1 + w * (0.035 + amp * 0.13);
+      var xr = (x * ca + z * sa) * k;
+      var zr = (z * ca - x * sa) * k;
+      var yr = y * k * 0.94 - zr * 0.34;
+      var depth = zr * 0.94 + y * k * 0.34;
+      var f = (depth + 1) / 2;
+      if (f < 0) f = 0; else if (f > 1) f = 1;
+      var m = 0.5 + w * 0.45;
+      if (m < 0) m = 0; else if (m > 1) m = 1;
+      ctx.fillStyle = fills[Math.round(m * 15)][Math.round(f * 4)];
+      var dot = 1.1 + 2.3 * f;
+      ctx.fillRect(half + xr * radius - dot / 2, half + yr * radius - dot / 2, dot, dot);
+    }
+  }
 
-    var content = bgDisc + spokes + inner + main + nodeDots + alt;
+  function orbTick(ms) {
+    orbLoop = 0;
+    var anyVisible = false;
+    var anyActive = false;
+    var dt = 0.016;
+    for (var i = 0; i < orbs.length; i++) {
+      if (orbs[i].visible) {
+        anyVisible = true;
+        if (orbs[i].state > 0) anyActive = true;
+      }
+    }
+    if (!anyVisible || document.hidden) return;
+    orbFrame += 1;
+    if (!anyActive && orbFrame % 2 === 1) {
+      orbLoop = requestAnimationFrame(orbTick);
+      return;
+    }
+    for (var j = 0; j < orbs.length; j++) {
+      if (orbs[j].visible) orbDraw(orbs[j], ms, dt);
+    }
+    orbLoop = requestAnimationFrame(orbTick);
+  }
 
-    var svg = defs + content;
+  function orbStart() {
+    if (!orbLoop && !orbReduced) orbLoop = requestAnimationFrame(orbTick);
+  }
 
-    return (
-      '<span class="' + containerClass + '" style="inline-size:' + px + 'px;block-size:' + px + 'px" aria-hidden="true">' +
-      '<svg viewBox="0 0 ' + view + ' ' + view + '" width="100%" height="100%" style="transform:rotate(' + params.rot + 'deg);transform-box:fill-box;transform-origin:center">' +
-      svg +
-      '</svg></span>'
-    );
+  function orbRegister(canvas) {
+    if (canvas.dataset.orbReady === "1") return;
+    canvas.dataset.orbReady = "1";
+    var orb = orbMake(canvas);
+    orbs.push(orb);
+    if (orbObserver) {
+      orb.visible = false;
+      orbObserver.observe(canvas);
+    }
+    if (orbReduced) orbDraw(orb, 0, 0.016);
+    orbStart();
+  }
+
+  function orbScan(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    var list = scope.querySelectorAll ? scope.querySelectorAll("[data-orb]") : [];
+    for (var i = 0; i < list.length; i++) orbRegister(list[i]);
+  }
+
+  function orbInit() {
+    orbReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if ("IntersectionObserver" in window) {
+      orbObserver = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var target = entries[i].target;
+          for (var j = 0; j < orbs.length; j++) {
+            if (orbs[j].canvas === target) {
+              orbs[j].visible = entries[i].isIntersecting;
+              if (entries[i].isIntersecting) orbStart();
+            }
+          }
+        }
+      }, { threshold: 0.05 });
+    }
+    orbScan(document);
+    if ("MutationObserver" in window && document.body) {
+      new MutationObserver(function (records) {
+        for (var i = 0; i < records.length; i++) {
+          var added = records[i].addedNodes;
+          for (var j = 0; j < added.length; j++) {
+            if (added[j].nodeType === 1) orbScan(added[j]);
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+    orbStart();
+  }
+
+  function orbStateIndex(state) {
+    if (state === 1 || state === "listening") return 1;
+    if (state === 2 || state === "speaking") return 2;
+    return 0;
+  }
+
+  function orbSetState(canvas, state) {
+    if (!canvas) return;
+    var index = orbStateIndex(state);
+    for (var i = 0; i < orbs.length; i++) {
+      if (orbs[i].canvas === canvas) {
+        orbs[i].state = index;
+        if (orbReduced) orbDraw(orbs[i], 0, 0.016);
+        orbStart();
+        return;
+      }
+    }
+  }
+
+  function orbForButton(button) {
+    if (button && button.closest) {
+      var card = button.closest(".voice-card");
+      if (card) {
+        var canvas = card.querySelector("[data-orb]");
+        if (canvas) return canvas;
+      }
+    }
+    var portrait = document.querySelector(".read-portrait [data-orb]");
+    if (portrait) return portrait;
+    var selected = document.querySelector('.voice-card[data-selected="true"] [data-orb]');
+    if (selected) return selected;
+    var voice = typeof selectedVoice === "function" ? selectedVoice() : null;
+    if (voice && voice.id) {
+      var all = document.querySelectorAll("[data-orb]");
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].dataset.voice === voice.id) return all[i];
+      }
+    }
+    return null;
+  }
+
+  function orbPlayback(button, state) {
+    orbSetState(orbForButton(button), state);
+  }
+
+  function orbVoice(voiceId, state) {
+    var all = document.querySelectorAll("[data-orb]");
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].dataset.voice === voiceId) orbSetState(all[i], state);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", orbInit);
+  } else {
+    orbInit();
   }

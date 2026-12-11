@@ -2,6 +2,7 @@
   var previewCache = {};
 
   function stopAudio() {
+    if (player.button) orbPlayback(player.button, 0);
     if (player.audio) {
       player.audio.pause();
       player.audio = null;
@@ -23,6 +24,7 @@
     player.clock = (view && view.clock) || null;
     player.onTime = (view && view.onTime) || null;
     player.onEnd = (view && view.onEnd) || null;
+    orbPlayback(player.button, 2);
     audio.addEventListener("timeupdate", function () {
       if (player.audio !== audio) return;
       var ratio = audio.currentTime / (audio.duration || 1);
@@ -37,6 +39,7 @@
         player.button.setAttribute("aria-label", "Play");
       }
       if (player.bar) player.bar.style.width = "0%";
+      orbPlayback(player.button, 0);
       if (player.onEnd) player.onEnd();
     });
     if (player.button) {
@@ -44,6 +47,7 @@
       player.button.setAttribute("aria-label", "Pause");
     }
     await audio.play().catch(function () {
+      orbPlayback(player.button, 0);
       if (player.button) {
         player.button.innerHTML = icon("play", 16);
         player.button.setAttribute("aria-label", "Play");
