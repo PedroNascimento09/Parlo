@@ -23,7 +23,7 @@ const WAKE: &[u8] = b"parlo-show\n";
 
 static INSTANCE: OnceLock<TcpListener> = OnceLock::new();
 const ISLAND_WIDTH: f64 = 420.0;
-const ISLAND_HEIGHT: f64 = 64.0;
+const ISLAND_HEIGHT: f64 = 120.0;
 const ISLAND_MARGIN: f64 = 24.0;
 const MEETING_WIDTH: f64 = 420.0;
 const MEETING_HEIGHT: f64 = 300.0;
@@ -76,7 +76,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             retry_engine,
             open_meeting_pad,
-            read_meeting
+            read_meeting,
+            open_settings
         ])
         .build(tauri::generate_context!())
         .expect("cannot build the window");
@@ -224,6 +225,20 @@ pub fn undo_last(handle: &tauri::AppHandle) {
         Ok(answer) => note(&format!("undo: {answer}")),
         Err(error) => note(&format!("undo: {error}")),
     }
+}
+
+#[tauri::command]
+fn open_settings(handle: tauri::AppHandle, page: String) -> Result<(), String> {
+    let Some(window) = handle.get_webview_window("main") else {
+        return Err("the main window is missing".to_string());
+    };
+    let hash = page.replace(['"', '\\'], "");
+    window
+        .eval(format!("location.hash = \"#/{hash}\";"))
+        .map_err(|error| error.to_string())?;
+    let _ = window.show();
+    let _ = window.set_focus();
+    Ok(())
 }
 
 fn post(port: u16, token: &str, path: &str) -> Result<String, String> {
@@ -476,7 +491,7 @@ fn place(window: &WebviewWindow) {
     let _ = window.set_size(base);
     let size = window.outer_size().unwrap_or(base);
     let margin = (ISLAND_MARGIN * scale) as i32;
-    let x = origin.x + screen.width as i32 - size.width as i32 - margin;
+    let x = origin.x + (screen.width as i32 - size.width as i32) / 2;
     let y = origin.y + screen.height as i32 - size.height as i32 - margin;
     let _ = window.set_position(PhysicalPosition::new(x.max(origin.x), y.max(origin.y)));
 }

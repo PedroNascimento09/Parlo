@@ -73,7 +73,7 @@ export const jsParts = [
   "boot"
 ];
 
-export const windowParts = ["format", "format-2", "icons", "art", "api", "surfaces", "surfaces-2", "surface-boot"];
+export const windowParts = ["format", "format-2", "icons", "art", "api", "surfaces", "island", "surfaces-2", "surface-boot"];
 
 export const cssParts = [
   "tokens",

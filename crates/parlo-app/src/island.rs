@@ -40,17 +40,17 @@ pub fn show(handle: &AppHandle) {
         let _ = window.eval("window.parloResizeRecovery && window.parloResizeRecovery()");
     }
     #[cfg(windows)]
-    {
-        let raw = window.hwnd().ok().map(|handle| handle.0 as usize);
-        if let Some(raw) = raw {
-            parlo_core::focus::no_activate(raw, true);
-            if parlo_core::focus::reveal(raw) {
-                return;
-            }
-        }
+    let raw = window.hwnd().ok().map(|handle| handle.0 as usize);
+    #[cfg(windows)]
+    if let Some(raw) = raw {
+        parlo_core::focus::no_activate(raw, true);
     }
     if window.show().is_err() {
         crate::note("the dictation island did not appear");
+    }
+    #[cfg(windows)]
+    if let Some(raw) = raw {
+        parlo_core::focus::reveal(raw);
     }
 }
 

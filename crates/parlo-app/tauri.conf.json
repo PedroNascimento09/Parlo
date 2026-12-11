@@ -24,17 +24,16 @@
         "label": "island",
         "title": "Parlo Dictate",
         "width": 420,
-        "height": 64,
-        "resizable": true,
+        "height": 120,
+        "resizable": false,
         "maximizable": false,
         "decorations": false,
-        "transparent": false,
+        "transparent": true,
         "shadow": false,
         "alwaysOnTop": true,
         "skipTaskbar": true,
         "visible": false,
-        "focus": false,
-        "backgroundColor": "#121213"
+        "focus": false
       }
     ],
     "security": {
