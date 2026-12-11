@@ -62,7 +62,9 @@
     } catch (error) {
       void error;
     }
-    var failure = new Error(errorText(payload && (payload.error || payload.detail), response.statusText || fallback));
+    var message = errorText(payload && (payload.error || payload.detail), response.statusText || fallback);
+    if (response.status === 401) message = "Parlo restarted, so this page lost its key. Reopen Parlo and try again.";
+    var failure = new Error(message);
     failure.status = response.status;
     if (payload && payload.licence_required) failure.licence = payload.licence || true;
     if (payload && payload.engine) failure.engine = payload.engine;
