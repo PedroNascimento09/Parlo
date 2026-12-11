@@ -41,6 +41,8 @@ pub struct Config {
     /// The translator the person picked, empty to let Parlo choose.
     #[serde(default)]
     pub translation: String,
+    #[serde(default)]
+    pub mode: String,
     /// The online translator the person picked, empty for a local one.
     #[serde(default)]
     pub translation_provider: String,
@@ -321,6 +323,7 @@ impl Default for Config {
             from: "en".to_string(),
             to: "pt".to_string(),
             translation: String::new(),
+            mode: String::new(),
             translation_provider: String::new(),
             translation_key: String::new(),
             translation_keys: BTreeMap::new(),

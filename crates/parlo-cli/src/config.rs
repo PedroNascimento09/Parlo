@@ -271,6 +271,7 @@ mod tests {
             from: "en".to_string(),
             to: "pt".to_string(),
             translation: String::new(),
+            mode: "maximo".to_string(),
             translation_provider: String::new(),
             translation_key: String::new(),
             translation_keys: Default::default(),

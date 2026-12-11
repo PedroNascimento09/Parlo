@@ -25,6 +25,11 @@
     return piper.name + " · " + Math.min(piper.installed || 0, piper.total || 0) + " of " + (piper.total || 0) + " models";
   }
 
+  function syncModeRail() {
+    var value = document.querySelector(".rail-foot .mode-value");
+    if (value && value.textContent !== (modeLabel() || "Not chosen")) renderRail();
+  }
+
   function renderRail() {
     var groupPrefs = readGroupPrefs();
     var groups = [];

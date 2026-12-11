@@ -55,6 +55,8 @@ fn the_read_only_routes_report_their_state() {
         let answer = send(port, "GET", path, "");
         assert!(answer.starts_with("HTTP/1.1 200"), "{path}: {answer}");
     }
+    let settings = send(port, "GET", "/settings", "");
+    assert!(settings.contains("\"mode\":\""), "{settings}");
     stop.store(false, std::sync::atomic::Ordering::SeqCst);
 }
 

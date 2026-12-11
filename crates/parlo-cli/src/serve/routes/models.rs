@@ -752,6 +752,10 @@ fn activate_mode(
             changed = true;
         }
     }
+    if stored.mode != pack.id {
+        stored.mode = pack.id.to_string();
+        changed = true;
+    }
     if changed {
         crate::config::save(&stored)?;
     }

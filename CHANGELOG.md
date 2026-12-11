@@ -49,6 +49,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The dictation island is a pill at the bottom centre of the screen, with no
+  title bar and no window buttons. A tap opens its options: post-processing, a
+  globe that opens the spoken language in Settings, and Start. Holding the
+  shortcut records at once. The post-processing choice and the language stay as
+  they were left.
+
 - The models folder is read where the models are: the app folder, a `models`
   folder beside the executable, the checkout the app belongs to, and the folder
   set in Settings. A configured folder that holds nothing no longer reports an
@@ -96,6 +102,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   "In place" and stayed disabled, and the sidebar still said "Not chosen".
   Picking a complete mode now saves it, loads its models, frees the other
   models and speech engines, and the app reloads its voices with it.
+
+- The chosen mode lived only in the window, and every launch opens a new
+  address, so it vanished on the next start. The server now keeps the mode
+  with the rest of the settings and the sidebar reads it back.
 
 - The packaged engine could not import numpy, so every dictation in the
   installed app ended in "argument docstring of add_docstring should be a

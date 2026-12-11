@@ -61,12 +61,15 @@
 
   function chosenMode() {
     try {
-      return localStorage.getItem("parlo.mode") || "";
+      var kept = localStorage.getItem("parlo.mode");
+      if (kept) return kept;
     } catch (error) {
-      return "";
+      void error;
     }
+    return (state.settings && state.settings.mode) || "";
   }
   function rememberMode(id) {
+    if (state.settings) state.settings.mode = id;
     try {
       localStorage.setItem("parlo.mode", id);
     } catch (error) {

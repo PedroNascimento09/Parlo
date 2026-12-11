@@ -14,6 +14,7 @@
     state.settings = answers[0];
     state.catalogue = answers[1];
     state.models = answers[2];
+    syncModeRail();
   }
 
   async function refreshInstalled() {

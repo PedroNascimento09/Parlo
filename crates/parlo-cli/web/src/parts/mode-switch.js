@@ -78,7 +78,7 @@
     });
   }
 
-  function waitUntilReady(name) {
+  function waitUntilReady(id) {
     var tries = 0;
     var timer = setInterval(async function () {
       tries += 1;
@@ -87,9 +87,7 @@
         state.models = models;
         if (!models.downloading) {
           clearInterval(timer);
-          await loadBase();
-          toast(name + " is ready. Every part of the app uses it now.");
-          route();
+          activateMode(id);
           return;
         }
       } catch (error) {
@@ -150,7 +148,7 @@
         renderRail();
         toast("Installing " + name + ". Parlo says when it is ready.");
         route();
-        waitUntilReady(name);
+        waitUntilReady(id);
       })
       .catch(function (error) {
         if (error.status === 409 && error.licence) {
