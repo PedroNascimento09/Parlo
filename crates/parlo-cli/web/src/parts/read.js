@@ -134,7 +134,7 @@
   }
 
   async function pageRead() {
-    page.innerHTML = header("Read", "Type or paste anything, and hear it read on this computer.") + skeleton(3);
+    page.innerHTML = header("Text to speech", "Type or paste anything, and hear it read on this computer.") + skeleton(3);
     if (!state.catalogue) await loadBase();
     var voices = readVoices();
     var voice = readVoice();
@@ -142,7 +142,7 @@
 
     page.innerHTML =
       header(
-        "Read",
+        "Text to speech",
         "Type or paste anything, and hear it read on this computer.",
         voice ? '<span class="chip-tag">' + esc(voice.name) + "</span>" : ""
       ) +
@@ -347,4 +347,4 @@
   });
 
   PAGES.read = pageRead;
-  TITLES.read = "Read";
+  TITLES.read = "Text to speech";

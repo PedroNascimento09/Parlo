@@ -89,7 +89,7 @@
       },
       {
         label: "Open Read with what I copied",
-        hint: "Read",
+        hint: "Text to speech",
         icon: "insert",
         words: "clipboard paste read text",
         run: paletteClipboardToRead

@@ -59,7 +59,7 @@ var TITLES = {
   home: "Home",
   library: "Library",
   speak: "Dictate",
-  read: "Read",
+  read: "Text to speech",
   voices: "Voices",
   clone: "Voice Creation",
   activity: "Activity",
