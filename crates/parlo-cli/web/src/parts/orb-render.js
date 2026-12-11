@@ -9,6 +9,15 @@
     });
   }
 
+  function orbVivid(rgb, amount) {
+    var avg = (rgb[0] + rgb[1] + rgb[2]) / 3;
+    return rgb.map(function (v) {
+      var lifted = avg + (v - avg) * (1 + amount);
+      var dimmed = amount > 0 ? 1 - amount * 0.22 : 1;
+      return Math.max(0, Math.min(255, Math.round(lifted * dimmed)));
+    });
+  }
+
   function orbDark(canvas) {
     var node = canvas.parentElement;
     while (node && node !== document.documentElement) {
@@ -29,11 +38,11 @@
     var style = parseInt(canvas.dataset.style || "0", 10) || 0;
     cymaticEnsurePalettes();
     var colors = CYMATIC_PALETTES[style % CYMATIC_PALETTES.length];
-    var mid = orbRgb(colors[1]);
+    var mid = orbVivid(orbRgb(colors[1]), 0.5);
     var dark = orbDark(canvas);
-    var near = dark ? orbRgb(colors[0]) : orbShift(mid, -0.74);
-    var far = dark ? orbRgb(colors[2]) : orbShift(mid, -0.04);
-    var alphas = [0.1, 0.3, 0.5, 0.72, 0.94];
+    var near = orbShift(mid, -0.86);
+    var far = orbShift(mid, dark ? 0.1 : -0.04);
+    var alphas = [0.34, 0.5, 0.68, 0.86, 1];
     var fills = [];
     for (var i = 0; i < 16; i++) {
       var t = i / 15;
@@ -42,7 +51,7 @@
       var b = Math.round(near[2] + (far[2] - near[2]) * t);
       fills.push(alphas.map(function (al) { return "rgba(" + r + "," + g + "," + b + "," + al + ")"; }));
     }
-    var count = Math.max(220, Math.min(2000, Math.round(size * 9)));
+    var count = Math.max(300, Math.min(2400, Math.round(size * 12)));
     var ga = Math.PI * (3 - Math.sqrt(5));
     var xs = new Float32Array(count);
     var ys = new Float32Array(count);
@@ -91,7 +100,8 @@
     var half = size / 2;
     var amp = orb.amp;
     var xs = orb.xs, ys = orb.ys, zs = orb.zs, fills = orb.fills;
-    var dot = Math.max(1.1, size * 0.007);
+    var lx = ORB_LIGHT[0], ly = ORB_LIGHT[1], lz = ORB_LIGHT[2];
+    var dot = Math.max(1.25, size * 0.009);
     ctx.clearRect(0, 0, size, size);
     for (var i = 0; i < orb.count; i++) {
       var x = xs[i], y = ys[i], z = zs[i];
@@ -103,7 +113,10 @@
       var depth = zr * 0.94 + y * k * 0.34;
       var f = (depth + 1) / 2;
       if (f < 0) f = 0; else if (f > 1) f = 1;
-      var m = 0.5 + w * 0.45;
+      var len = Math.sqrt(xr * xr + yr * yr + depth * depth) || 1;
+      var lam = (xr * lx + yr * ly + depth * lz) / len;
+      if (lam < 0) lam = 0;
+      var m = 0.12 + lam * 0.82 + w * 0.05;
       if (m < 0) m = 0; else if (m > 1) m = 1;
       ctx.fillStyle = fills[Math.round(m * 15)][Math.round(f * 4)];
       var span = dot * (0.7 + 0.95 * f);

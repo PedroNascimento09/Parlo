@@ -45,11 +45,28 @@
     return CYMATIC_PALETTES[cymaticParams(voice).style];
   }
 
-  function cymaticAvatar(voice, size) {
+  function cymaticStyleNearHue(hue) {
+    cymaticEnsurePalettes();
+    var best = 0;
+    var bestGap = 360;
+    for (var i = 0; i < CYMATIC_PALETTES.length; i++) {
+      var h1 = (i * 37 + 10) % 360;
+      var h2 = (h1 + 40 + (i % 3) * 20) % 360;
+      var gap = Math.abs(((h2 - hue + 540) % 360) - 180);
+      if (gap < bestGap) {
+        bestGap = gap;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  function cymaticAvatar(voice, size, style) {
     var params = cymaticParams(voice);
     var px = size || 48;
     var id = esc((voice && voice.id) || (voice && voice.name) || "voice");
-    return '<canvas class="orb-canvas" data-orb="1" data-style="' + params.style + '" data-phase="' + params.phase.toFixed(3) + '" data-drift="' + params.drift.toFixed(3) + '" data-voice="' + id + '" width="' + px + '" height="' + px + '" style="inline-size:' + px + 'px;block-size:' + px + 'px" aria-hidden="true"></canvas>';
+    var pick = typeof style === "number" ? style : params.style;
+    return '<canvas class="orb-canvas" data-orb="1" data-style="' + pick + '" data-phase="' + params.phase.toFixed(3) + '" data-drift="' + params.drift.toFixed(3) + '" data-voice="' + id + '" width="' + px + '" height="' + px + '" style="inline-size:' + px + 'px;block-size:' + px + 'px" aria-hidden="true"></canvas>';
   }
 
   var ORB_STATES = [[0.12, 0.25], [0.42, 0.55], [1, 1]];

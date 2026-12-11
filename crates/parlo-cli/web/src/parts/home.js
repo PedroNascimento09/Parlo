@@ -15,13 +15,14 @@
 
   function homeOrb() {
     var voice = selectedVoice() || { id: "parlo" };
-    var palette = cymaticColors(voice);
+    var style = cymaticStyleNearHue(45);
+    var palette = CYMATIC_PALETTES[style];
     return {
-      art: '<div class="home-orb" aria-hidden="true">' + cymaticAvatar(voice, 196) + "</div>",
+      art: '<div class="home-orb" aria-hidden="true">' + cymaticAvatar(voice, 196, style) + "</div>",
       tint:
         "background-image:radial-gradient(58% 78% at 82% 52%,color-mix(in oklab," +
         palette[1] +
-        " 12%,transparent),transparent 70%),linear-gradient(135deg,#2e4034,#222d25)"
+        " 20%,transparent),transparent 70%),linear-gradient(135deg,#2e4034,#222d25)"
     };
   }
 
