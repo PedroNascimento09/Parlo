@@ -184,7 +184,6 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `outetts` | CC-BY-NC-SA-4.0 weights, non commercial | [`engines/tts-outetts`](../engines/tts-outetts) |
 | `voxcpm` | Apache-2.0 weights and runtime | [`engines/tts-voxcpm`](../engines/tts-voxcpm) |
 | `cosyvoice` | Apache-2.0 weights and runtime | [`engines/tts-cosyvoice`](../engines/tts-cosyvoice) |
-| `native` | AGPL-3.0-only, Parlo's own code, no model weights | [`engines/tts-native`](../engines/tts-native) |
 | `espeak-ng` | GPL-3.0-or-later | [`engines/tts-command`](../engines/tts-command) |
 | `espeak` | GPL-3.0-or-later | [`engines/tts-command`](../engines/tts-command) |
 | `flite` | MIT-like (CMU) | [`engines/tts-command`](../engines/tts-command) |

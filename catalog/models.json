@@ -3654,40 +3654,6 @@
     {"id": "voice-parlo-v1", "kind": "voice", "version": "v1", "license": "CC-BY-NC-4.0, fine-tune of k2-fsa/OmniVoice", "status": "private checkpoint", "source": "not published, recipe in docs/FINETUNE.md", "attribution": "fine-tune of k2-fsa/OmniVoice, CC-BY-NC-4.0, changes made by Parlo", "name": "Parlo v1, the same voice in every language", "purpose": "Keeps the speaker the same across the languages OmniVoice already speaks", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru", "ar", "hi", "nl", "pl", "tr", "vi", "th", "id", "cs", "sv", "fi", "hu", "ro", "el", "uk", "da"], "size_mb": 0, "unit": "voice-parlo-v1", "category": "voice"},
     {"id": "voice-fish", "kind": "voice", "version": "2.0.0", "license": "Fish S2-Pro research licence", "status": "verified", "source": "https://huggingface.co/fishaudio/s2-pro", "attribution": "Fish S2-Pro, research weights that are never shipped with Parlo", "name": "Fish S2-Pro, clones a reference", "purpose": "Clones a voice from a short reference recording", "languages": ["zh", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru", "ar", "hi", "nl", "pl", "tr", "vi", "th", "id", "cs", "sv", "fi", "hu", "ro", "el", "uk", "da"], "size_mb": 0, "unit": "voice-fish", "category": "voice"},
     {
-      "id": "voice-native-pt",
-      "kind": "voice",
-      "version": "rules",
-      "license": "AGPL-3.0-only, Parlo's own code, no model weights",
-      "status": "built in",
-      "source": "built into this build, no download",
-      "attribution": "Written for Parlo; the code is the voice",
-      "name": "Parlo's own Portuguese voice",
-      "purpose": "Read text aloud on a machine with nothing installed",
-      "languages": [
-        "pt-BR"
-      ],
-      "size_mb": 0,
-      "unit": "voice-native-pt",
-      "category": "voice"
-    },
-    {
-      "id": "voice-native-en",
-      "kind": "voice",
-      "version": "rules",
-      "license": "AGPL-3.0-only, Parlo's own code, no model weights",
-      "status": "built in",
-      "source": "built into this build, no download",
-      "attribution": "Written for Parlo; the code is the voice",
-      "name": "Parlo's own English voice",
-      "purpose": "Read text aloud on a machine with nothing installed",
-      "languages": [
-        "en-US"
-      ],
-      "size_mb": 0,
-      "unit": "voice-native-en",
-      "category": "voice"
-    },
-    {
       "id": "pocket-voice-rafael",
       "kind": "voice",
       "version": "1.0",

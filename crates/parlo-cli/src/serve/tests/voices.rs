@@ -148,22 +148,24 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
     let history = body_json(&send(port, "GET", "/voices/history", ""));
     assert_eq!(history["entries"].as_array().unwrap().len(), 0);
 
-    let native = send(
+    let gone = send(
         port,
         "POST",
         "/voices/engines/select",
         "{\"id\":\"native\"}",
     );
-    assert!(status(&native).contains("200"), "{native}");
-    let spoken = send(port, "POST", "/voices/say", "{\"text\":\"bom dia\"}");
-    assert!(status(&spoken).contains("200"), "{spoken}");
-    let spoken = body_json(&spoken);
-    let entry = &spoken["spoken"];
-    assert_eq!(entry["engine"], "native");
-    assert_eq!(entry["voice"], "voice-native-pt");
-    assert!(entry["seconds"].as_f64().unwrap() > 0.0);
-    assert!(spoken["bytes"].as_u64().unwrap() > 44);
-    let path = std::path::PathBuf::from(spoken["path"].as_str().unwrap());
+    assert!(status(&gone).contains("404"), "{gone}");
+    assert!(body_json(&gone)["error"]
+        .as_str()
+        .unwrap()
+        .contains("no native speech engine"));
+
+    let rendered =
+        crate::voices::say_with(Some("espeak-ng"), None, "bom dia", None, |_, _, _, _| {
+            Ok((vec![0u8; 320], 16_000))
+        })
+        .unwrap();
+    let path = rendered.entry.path();
     assert!(path.is_file(), "the WAV is not at {}", path.display());
     let wav = std::fs::read(&path).unwrap();
     assert_eq!(&wav[..4], b"RIFF");
@@ -171,8 +173,8 @@ fn the_voices_routes_list_choose_keep_speak_and_record() {
     let kept = body_json(&send(port, "GET", "/voices/history", ""));
     let entries = kept["entries"].as_array().unwrap();
     assert_eq!(entries.len(), 1);
-    assert_eq!(entries[0]["id"], entry["id"]);
-    let id = entry["id"].as_str().unwrap();
+    let id = rendered.entry.id.as_str();
+    assert_eq!(entries[0]["id"], id);
     let request = format!(
         "GET /voices/audio/{id} HTTP/1.1\r\nHost: 127.0.0.1\r\nx-parlo-token: t0ken\r\n\r\n"
     );
