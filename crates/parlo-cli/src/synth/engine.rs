@@ -109,7 +109,7 @@ pub(crate) fn engine_spec(id: &str) -> Result<&'static SynthSpec, String> {
 
 #[derive(Default)]
 pub(crate) struct Slot {
-    synth: Option<Synth>,
+    synth: Option<Arc<Synth>>,
     backoff: Backoff,
     used: Option<Instant>,
     declared: Option<String>,
@@ -477,68 +477,84 @@ pub(crate) fn pool_run<T>(
         Some(level) if spec.emotion => Expression::Level(level),
         Some(level) => Expression::Shape(level),
     };
-    let mut slots = engines()
-        .lock()
-        .map_err(|_| "the speech engines are unavailable".to_string())?;
-    release_for(&mut slots, spec)?;
-    let slot = slots.entry(spec.id).or_default();
     let declared = models_with(spec, cloned);
-    if needs_restart(slot.declared.as_deref(), &declared) {
-        slot.synth = None;
-        slot.declared = None;
-        eprintln!(
-            "the {} speech engine restarts so it can declare the voice that was asked for",
-            spec.id
-        );
-    }
-    if slot.synth.is_none() {
-        let Some(wait) = slot.backoff.wait() else {
-            return Err(format!(
-                "the {} speech engine stopped {MAX_ATTEMPTS} times in a row; check that {} starts, then try again",
-                spec.id, spec.name
-            ));
-        };
-        let attempt = slot.backoff.attempt();
-        if !wait.is_zero() {
+    let synth = {
+        let mut slots = engines()
+            .lock()
+            .map_err(|_| "the speech engines are unavailable".to_string())?;
+        release_for(&mut slots, spec)?;
+        let slot = slots.entry(spec.id).or_default();
+        if needs_restart(slot.declared.as_deref(), &declared) {
+            slot.synth = None;
+            slot.declared = None;
             eprintln!(
-                "the {} speech engine stopped; attempt {attempt} of {MAX_ATTEMPTS} in {} ms",
-                spec.id,
-                wait.as_millis()
+                "the {} speech engine restarts so it can declare the voice that was asked for",
+                spec.id
             );
-            thread::sleep(wait);
         }
-        let extra = [
-            ("PARLO_TTS_MODELS", declared.clone()),
-            ("PARLO_TTS_ENGINE", spec.id.to_string()),
-        ];
-        let script = script_for(spec);
-        if !script.is_file() {
-            return Err(missing_adapter(spec, &script));
-        }
-        match Synth::start_with(&script, &voices_directory(), &extra) {
-            Ok(synth) => {
-                slot.synth = Some(synth);
-                slot.used = Some(Instant::now());
-                slot.declared = Some(declared);
+        if slot.synth.is_none() {
+            let Some(wait) = slot.backoff.wait() else {
+                return Err(format!(
+                    "the {} speech engine stopped {MAX_ATTEMPTS} times in a row; check that {} starts, then try again",
+                    spec.id, spec.name
+                ));
+            };
+            let attempt = slot.backoff.attempt();
+            if !wait.is_zero() {
+                eprintln!(
+                    "the {} speech engine stopped; attempt {attempt} of {MAX_ATTEMPTS} in {} ms",
+                    spec.id,
+                    wait.as_millis()
+                );
+                thread::sleep(wait);
             }
-            Err(error) => {
-                slot.backoff.record();
-                return Err(error);
+            let extra = [
+                ("PARLO_TTS_MODELS", declared.clone()),
+                ("PARLO_TTS_ENGINE", spec.id.to_string()),
+            ];
+            let script = script_for(spec);
+            if !script.is_file() {
+                return Err(missing_adapter(spec, &script));
+            }
+            match Synth::start_with(&script, &voices_directory(), &extra) {
+                Ok(synth) => {
+                    slot.synth = Some(Arc::new(synth));
+                    slot.used = Some(Instant::now());
+                    slot.declared = Some(declared.clone());
+                }
+                Err(error) => {
+                    slot.backoff.record();
+                    return Err(error);
+                }
             }
         }
-    }
-    let Some(synth) = slot.synth.as_ref() else {
-        return Err("the speech engine did not start".to_string());
-    };
-    let outcome = run(synth, wire_speed, expression, spec.speed.accepts(), stretch);
-    if outcome.is_err() && synth.is_dead() {
-        slot.synth = None;
-        slot.declared = None;
-        slot.backoff.record();
-    }
-    if outcome.is_ok() {
-        slot.backoff.reset();
+        let Some(synth) = slot.synth.as_ref().cloned() else {
+            return Err("the speech engine did not start".to_string());
+        };
         slot.used = Some(Instant::now());
+        synth
+    };
+    let outcome = run(synth.as_ref(), wire_speed, expression, spec.speed.accepts(), stretch);
+    {
+        let mut slots = engines().lock().ok();
+        if let Some(slots) = slots.as_mut() {
+            if let Some(slot) = slots.get_mut(spec.id) {
+                if slot
+                    .synth
+                    .as_ref()
+                    .is_some_and(|current| Arc::ptr_eq(current, &synth))
+                {
+                    if outcome.is_err() && synth.is_dead() {
+                        slot.synth = None;
+                        slot.declared = None;
+                        slot.backoff.record();
+                    } else if outcome.is_ok() {
+                        slot.backoff.reset();
+                        slot.used = Some(Instant::now());
+                    }
+                }
+            }
+        }
     }
     outcome
 }

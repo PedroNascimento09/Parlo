@@ -36,42 +36,70 @@ impl Session {
 
     /// Renders and stores the preview clip of every installed voice, so the
     /// library's play button answers from disk instead of running the model.
+    /// Voices are grouped by their speech engine and warmed in parallel, so
+    /// several engines synthesise at once instead of queueing behind one.
     pub(crate) fn warm_voice_previews(&self) {
+        use std::collections::HashMap;
+        use std::sync::atomic::{AtomicUsize, Ordering};
         let voices = crate::voices::catalogue()["voices"]
             .as_array()
             .cloned()
             .unwrap_or_default();
         let total = voices.len();
-        let mut done = 0usize;
+        let mut groups: HashMap<&'static str, Vec<serde_json::Value>> = HashMap::new();
         for voice in voices {
-            let Some(id) = voice.get("id").and_then(|value| value.as_str()) else {
+            let id = match voice.get("id").and_then(|value| value.as_str()) {
+                Some(id) => id,
+                None => continue,
+            };
+            let engine = crate::voice::engine_for(id)
+                .or_else(crate::voice::default_engine);
+            let Some(engine) = engine else {
                 continue;
             };
-            let language = voice
-                .get("language")
-                .and_then(|value| value.as_str())
-                .unwrap_or("")
-                .to_ascii_lowercase();
-            if crate::voices::read_preview(id, &language).is_some() {
-                done += 1;
-                continue;
-            }
-            let sentence = crate::voices::preview_sentence(&language);
-            match self.speak_with_voice_reading(id, sentence, None, None) {
-                Ok((pcm16, rate)) => {
-                    match crate::serve::routes::voice_api::encode_wav(&pcm16, rate) {
-                        Ok(wav) => {
-                            let _ = crate::voices::write_preview(id, &language, &wav);
-                            done += 1;
-                            println!("  warm       preview ready for {id}");
-                        }
-                        Err(error) => println!("  warm       preview skipped for {id}: {error}"),
-                    }
-                }
-                Err(error) => println!("  warm       preview skipped for {id}: {error}"),
-            }
+            groups.entry(engine.id).or_default().push(voice);
         }
-        println!("  warm       {done} of {total} voice previews are on disk");
+        let done = AtomicUsize::new(0);
+        std::thread::scope(|scope| {
+            for (_, group) in groups {
+                scope.spawn(|| {
+                    for voice in group {
+                        let Some(id) = voice.get("id").and_then(|value| value.as_str()) else {
+                            continue;
+                        };
+                        let language = voice
+                            .get("language")
+                            .and_then(|value| value.as_str())
+                            .unwrap_or("")
+                            .to_ascii_lowercase();
+                        if crate::voices::read_preview(id, &language).is_some() {
+                            done.fetch_add(1, Ordering::Relaxed);
+                            continue;
+                        }
+                        let sentence = crate::voices::preview_sentence(&language);
+                        match self.speak_with_voice_reading(id, sentence, None, None) {
+                            Ok((pcm16, rate)) => {
+                                match crate::serve::routes::voice_api::encode_wav(&pcm16, rate) {
+                                    Ok(wav) => {
+                                        let _ = crate::voices::write_preview(id, &language, &wav);
+                                        done.fetch_add(1, Ordering::Relaxed);
+                                        println!("  warm       preview ready for {id}");
+                                    }
+                                    Err(error) => {
+                                        println!("  warm       preview skipped for {id}: {error}")
+                                    }
+                                }
+                            }
+                            Err(error) => println!("  warm       preview skipped for {id}: {error}"),
+                        }
+                    }
+                });
+            }
+        });
+        println!(
+            "  warm       {} of {total} voice previews are on disk",
+            done.load(Ordering::Relaxed)
+        );
     }
 
     pub(crate) fn do_warm(&self) {
