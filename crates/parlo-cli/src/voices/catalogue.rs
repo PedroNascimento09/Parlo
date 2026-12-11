@@ -112,6 +112,7 @@ pub fn catalogue() -> Value {
                 "name": model.name,
                 "character": "",
                 "tags": "",
+                "locale": locale_of(model),
                 "engine": spec.id,
                 "tier": crate::registry::tier(spec),
                 "gender": "",
@@ -200,6 +201,18 @@ pub fn catalogue() -> Value {
         "presets": presets().iter().map(Preset::value).collect::<Vec<_>>(),
         "notice": notice,
     })
+}
+
+fn locale_of(model: &crate::registry::ModelSpec) -> String {
+    match model.source {
+        crate::registry::Source::Voice(file) => file
+            .rsplit('/')
+            .next()
+            .and_then(|name| name.split('-').next())
+            .map(|part| part.replace('_', "-"))
+            .unwrap_or_default(),
+        _ => String::new(),
+    }
 }
 
 fn weights_on_disk() -> bool {

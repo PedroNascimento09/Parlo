@@ -45,11 +45,14 @@
   }
 
   function voiceCountry(voice) {
+    var locale = String(voice.locale || "");
+    var region = locale.indexOf("-") === -1 ? "" : locale.split("-")[1].toUpperCase();
+    if (region.length === 2) return region;
     if (voice.dialect) return "CN";
     var map = {
       american: "US", australian: "AU", british: "GB", canadian: "CA",
       chinese: "CN", indian: "IN", japanese: "JP", korean: "KR",
-      portuguese: "PT", russian: "RU",
+      portuguese: "PT", brazilian: "BR", russian: "RU",
     };
     var key = String(voice.accent || "").replace(" accent", "").toLowerCase();
     if (map[key]) return map[key];

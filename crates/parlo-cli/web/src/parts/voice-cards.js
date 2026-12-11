@@ -9,6 +9,9 @@
     return capitalise(String(pitch || "").replace(" pitch", ""));
   }
   function countryCode(voice) {
+    var locale = String(voice.locale || "");
+    var region = locale.indexOf("-") === -1 ? "" : locale.split("-")[1].toUpperCase();
+    if (region.length === 2) return region;
     if (voice.dialect) return "CN";
     var map = {
       american: "US", australian: "AU", british: "GB", canadian: "CA",
@@ -198,6 +201,14 @@
         : '<button class="btn btn-sm" data-act="voice-use" data-voice="' + id + '">Use</button>') +
       '<button class="voice-play" data-act="design-hear" data-voice="' +
       id +
+      '" data-language="' +
+      esc(voice.language || "") +
+      '" data-locale="' +
+      esc(voice.locale || "") +
+      '" data-accent="' +
+      esc(voice.accent || "") +
+      '" data-age="' +
+      esc(voice.age || "") +
       '" data-tags="' +
       esc(voice.tags || "") +
       '" data-label="Hear" aria-label="Hear ' +
