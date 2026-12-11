@@ -9,16 +9,20 @@
   var modeBusy = false;
 
   function activateMode(id, skip) {
-    if (modeBusy) return Promise.resolve(false);
+    if (modeBusy) {
+      toast("A mode change is already running.", "warn");
+      return Promise.resolve(false);
+    }
     var name = MODE_NAMES[id] || id;
     modeBusy = true;
+    syncModeRail();
     return api("/models/mode/" + encodeURIComponent(id), {
       method: "POST",
       body: JSON.stringify({ skip: skip || [] })
     })
       .then(function (answer) {
         rememberMode(id);
-        renderRail();
+        syncModeRail();
         var released = ((answer && answer.released) || []).length + ((answer && answer.engines) || []).length;
         var failed = (answer && answer.failed) || [];
         var sentence = name + " is in use.";
@@ -36,6 +40,7 @@
       })
       .then(function (ok) {
         modeBusy = false;
+        syncModeRail();
         return ok;
       });
   }

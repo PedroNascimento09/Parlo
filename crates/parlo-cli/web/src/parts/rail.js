@@ -17,17 +17,18 @@
   }
 
   function machineLine() {
-    var engines = (state.models && state.models.engines) || [];
-    var piper = engines.filter(function (engine) {
-      return engine.id === "piper";
-    })[0];
-    if (!piper) return "No models yet";
-    return piper.name + " · " + Math.min(piper.installed || 0, piper.total || 0) + " of " + (piper.total || 0) + " models";
+    var models = (state.models && state.models.models) || [];
+    var installed = models.filter(function (model) {
+      return model.installed;
+    }).length;
+    if (!installed) return "No models yet";
+    return installed + (installed === 1 ? " model on this computer" : " models on this computer");
   }
 
   function syncModeRail() {
     var value = document.querySelector(".rail-foot .mode-value");
-    if (value && value.textContent !== (modeLabel() || "Not chosen")) renderRail();
+    var label = modeBusy ? "Switching…" : (modeLabel() || "Not chosen");
+    if (value && value.textContent !== label) renderRail();
   }
 
   function renderRail() {
@@ -116,11 +117,13 @@
       "</span><span>More</span></button>" +
       "</div>" +
       '<div class="rail-foot">' +
-      '<button class="mode-block" data-act="mode-picker" aria-haspopup="dialog" title="Choose a mode">' +
+      '<button class="mode-block" data-act="mode-picker" aria-haspopup="dialog" title="Choose a mode"' +
+      (modeBusy ? ' aria-busy="true"' : "") +
+      ">" +
       '<span class="nav-ico">' +
       icon("sliders", 15) +
       '</span><span class="mode-text"><span class="mode-name">Mode</span><span class="mode-value">' +
-      esc(modeLabel() || "Not chosen") +
+      esc(modeBusy ? "Switching…" : (modeLabel() || "Not chosen")) +
       "</span></span>" +
       icon("chevron", 14) +
       "</button>" +
