@@ -9,10 +9,7 @@ fn parlo(arguments: &[&str]) -> std::process::Output {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000);
     }
-    command
-        .args(arguments)
-        .output()
-        .expect("the binary runs")
+    command.args(arguments).output().expect("the binary runs")
 }
 
 #[test]
