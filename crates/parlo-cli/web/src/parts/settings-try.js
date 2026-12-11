@@ -122,6 +122,8 @@
         })
         .join("") +
       "</select></label>" +
+      '<label class="switch"><input type="checkbox" id="set-live-type"' + (settings.live_type ? " checked" : "") + ' /><span class="switch-track"></span>Write while I speak</label>' +
+      '<p class="field-hint">The words land as you speak, and the finished sentence replaces them. Needs the Type or Paste mode.</p>' +
       '<label class="switch"><input type="checkbox" id="set-space"' + (settings.trailing_space ? " checked" : "") + ' /><span class="switch-track"></span>Trailing space</label>' +
       '<label class="switch"><input type="checkbox" id="set-submit"' + (settings.submit ? " checked" : "") + ' /><span class="switch-track"></span>Press Enter after inserting</label>' +
       '<label class="switch"><input type="checkbox" id="set-sounds"' + (settings.sounds ? " checked" : "") + ' /><span class="switch-track"></span>Chime when it starts and stops</label>' +
@@ -157,6 +159,7 @@
       '<button class="btn btn-sm btn-primary" data-act="filler-add">Add</button></div></div>' +
       "</div>";
     bindSelect("set-insert", "insert_mode");
+    bindToggle("set-live-type", "live_type");
     bindToggle("set-space", "trailing_space");
     bindToggle("set-submit", "submit");
     bindToggle("set-sounds", "sounds");

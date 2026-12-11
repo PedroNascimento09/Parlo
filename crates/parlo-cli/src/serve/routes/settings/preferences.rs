@@ -277,6 +277,7 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         || requested.compact_island.is_some()
         || requested.hold_threshold_ms.is_some()
         || requested.tap_records.is_some()
+        || requested.live_type.is_some()
         || requested.start_hidden.is_some()
     {
         let mut config = crate::config::load();
@@ -312,6 +313,9 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         }
         if let Some(on) = requested.tap_records {
             config.tap_records = on;
+        }
+        if let Some(on) = requested.live_type {
+            config.live_type = on;
         }
         if let Some(on) = requested.start_hidden {
             config.start_hidden = on;

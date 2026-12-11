@@ -321,6 +321,7 @@ mod tests {
             hold_threshold_ms: 300,
             tap_records: true,
             insert_mode: "paste".to_string(),
+            live_type: true,
             start_hidden: true,
             fillers: vec!["basically".to_string()],
             dictation_enabled: false,

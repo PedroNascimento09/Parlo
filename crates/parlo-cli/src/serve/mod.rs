@@ -133,6 +133,8 @@ struct Settings {
     #[serde(default)]
     insert_mode: Option<String>,
     #[serde(default)]
+    live_type: Option<bool>,
+    #[serde(default)]
     start_hidden: Option<bool>,
     #[serde(default)]
     fillers: Option<Vec<String>>,

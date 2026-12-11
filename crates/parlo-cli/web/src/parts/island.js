@@ -2,16 +2,40 @@
   var islandPeak = 0;
   var hearBusy = false;
   var islandRest = 0;
+  var islandLiveText = "";
+  var islandLiveBusy = false;
+  var islandLiveTimer = 0;
+  async function islandLiveStep() {
+    if (!surfaceMic || islandLiveBusy) return;
+    islandLiveBusy = true;
+    try {
+      var text = await hearText(surfaceMic.take(), "30");
+      if (text && text !== islandLiveText) {
+        await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) });
+        islandLiveText = text;
+      }
+    } catch (error) {
+      void error;
+    }
+    islandLiveBusy = false;
+  }
+  function islandLiveStop() {
+    if (islandLiveTimer) clearInterval(islandLiveTimer);
+    islandLiveTimer = 0;
+  }
+  async function hearText(wav, window) {
+    var answer = await api("/live/captions", { method: "POST", body: wav, headers: { "content-type": "audio/wav", "x-parlo-window": window } });
+    var text = "";
+    ((answer && answer.pieces) || []).forEach(function (piece) {
+      if (String(piece.text || "").trim() && ["final", "corrected", "stable"].indexOf(piece.state) !== -1) text = String(piece.text).trim();
+    });
+    return text;
+  }
   async function hearWindow(wav, show) {
     if (hearBusy) return;
     hearBusy = true;
     try {
-      var answer = await api("/live/captions", { method: "POST", body: wav, headers: { "content-type": "audio/wav", "x-parlo-window": "2" } });
-      var text = "";
-      ((answer && answer.pieces) || []).forEach(function (piece) {
-        if (String(piece.text || "").trim() && ["final", "corrected", "stable"].indexOf(piece.state) !== -1) text = String(piece.text).trim();
-      });
-      if (text) show(text);
+      show(await hearText(wav, "2"));
     } catch (error) {
       show("");
     }
@@ -58,6 +82,8 @@
   function islandRestart() {
     if (islandRest) clearTimeout(islandRest);
     islandRest = 0;
+    islandLiveStop();
+    islandLiveText = "";
     if (surfaceMic) surfaceMic.stop(false);
     surfaceMic = null;
   }
@@ -87,6 +113,8 @@
       surfaceMic = await surfaceListen(0, function (frame) {
         if (frame.level !== undefined) islandDraw();
       }, true);
+      var prefs = await surfacePrefs();
+      if (prefs.live_type && prefs.insert_mode !== "clipboard") islandLiveTimer = setInterval(islandLiveStep, 1600);
     } catch (error) {
       islandPaint("error");
       setTimeout(islandHide, 2400);
@@ -95,6 +123,7 @@
   }
   async function islandWrite() {
     if (!surfaceMic) return;
+    islandLiveStop();
     var wav = surfaceMic.take();
     surfaceMic.stop(false);
     surfaceMic = null;
@@ -103,7 +132,8 @@
       var heard = await api("/dictate", { method: "POST", body: wav, headers: { "content-type": "audio/wav", "x-parlo-clean": islandPolish() ? "on" : "off" } });
       var text = String((heard && (heard.translation || heard.text)) || "").trim();
       if (!text) throw new Error("No words heard");
-      await api("/insert", { method: "POST", body: JSON.stringify({ text: text }) });
+      await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText }) });
+      islandLiveText = "";
       var written = document.getElementById("island-done-text");
       if (written) written.textContent = text;
       islandPaint("done");
@@ -121,6 +151,8 @@
     surfaceHide();
   }
   function islandCancel() {
+    islandLiveStop();
+    islandLiveText = "";
     if (surfaceMic) surfaceMic.stop(false);
     surfaceMic = null;
     islandHide();

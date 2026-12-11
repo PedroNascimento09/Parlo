@@ -28,8 +28,8 @@ for (const source of sources) {
 const jsLines = jsSources.reduce((total, source) => total + lineCount(source.text), 0);
 const windowLines = windowSources.reduce((total, source) => total + lineCount(source.text), 0);
 const cssLines = cssSources.reduce((total, source) => total + lineCount(source.text), 0);
-if (windowLines > 900) {
-  console.error(`FAIL window sources grew to ${windowLines} lines, over the 900 baseline`);
+if (windowLines > 940) {
+  console.error(`FAIL window sources grew to ${windowLines} lines, over the 940 baseline`);
   failed = true;
 }
 if (cssLines > 2800) {

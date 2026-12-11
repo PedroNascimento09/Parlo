@@ -143,6 +143,10 @@ pub struct Config {
     /// clipboard and presses the paste chord.
     #[serde(default = "default_insert")]
     pub insert_mode: String,
+    /// Writes the words into the field while the person speaks, then replaces
+    /// them with the final sentence.
+    #[serde(default)]
+    pub live_type: bool,
     /// Opens the window without showing it when Parlo starts.
     #[serde(default)]
     pub start_hidden: bool,
@@ -374,6 +378,7 @@ impl Default for Config {
             hold_threshold_ms: 0,
             tap_records: false,
             insert_mode: default_insert(),
+            live_type: false,
             start_hidden: false,
             fillers: Vec::new(),
             dictation_enabled: true,

@@ -77,6 +77,7 @@ pub(crate) fn post_settings(
         && requested.hold_threshold_ms.is_none()
         && requested.tap_records.is_none()
         && requested.insert_mode.is_none()
+        && requested.live_type.is_none()
         && requested.start_hidden.is_none()
         && requested.fillers.is_none()
         && requested.autostart.is_none()
