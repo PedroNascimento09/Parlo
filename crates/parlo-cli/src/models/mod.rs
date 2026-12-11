@@ -141,19 +141,38 @@ pub fn models_root() -> PathBuf {
     if !configured.trim().is_empty() {
         return PathBuf::from(configured);
     }
-    let fresh = || crate::config::data_root().join("models");
-    let portable = env::current_exe()
-        .ok()
-        .and_then(|exe| parlo_core::settings::portable_root(&exe))
+    let fresh = crate::config::data_root().join("models");
+    let exe = env::current_exe().ok();
+    let portable = exe
+        .as_deref()
+        .and_then(parlo_core::settings::portable_root)
         .is_some();
     if portable {
-        return fresh();
+        return fresh;
     }
-    let checkout = cascade_dir().join("models");
-    if checkout.is_dir() {
-        return std::path::absolute(&checkout).unwrap_or(checkout);
+    let mut candidates = vec![cascade_dir().join("models")];
+    if let Some(folder) = exe.as_deref().and_then(std::path::Path::parent) {
+        candidates.push(folder.join("models"));
     }
-    fresh()
+    match candidates.into_iter().find(|folder| holds_weights(folder)) {
+        Some(folder) => std::path::absolute(&folder).unwrap_or(folder),
+        None => fresh,
+    }
+}
+
+fn holds_weights(folder: &Path) -> bool {
+    fs::read_dir(folder)
+        .map(|entries| {
+            entries.flatten().any(|entry| {
+                let path = entry.path();
+                path.is_dir()
+                    || path
+                        .extension()
+                        .and_then(|kind| kind.to_str())
+                        .is_some_and(|kind| matches!(kind, "onnx" | "safetensors" | "bin"))
+            })
+        })
+        .unwrap_or(false)
 }
 
 fn size(directory: &Path, files: &[&str]) -> (bool, u64) {
