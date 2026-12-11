@@ -61,7 +61,7 @@ impl Words {
             "whisper" => (&mut self.whisper, WHISPERS),
             _ => {
                 return Err(format!(
-                    "there is no {axis} to choose; the words are {AXES} and accent"
+                    "there is no {axis} to choose; the words are {AXES}, and accent"
                 ))
             }
         };

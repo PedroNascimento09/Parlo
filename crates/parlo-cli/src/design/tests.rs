@@ -66,7 +66,7 @@ fn a_value_outside_the_words_names_the_ones_it_accepts() {
     assert!(refused.contains("young, adult, older"), "{refused}");
     let refused = words.set("volume", "loud").unwrap_err();
     assert!(
-        refused.contains("age, gender, pace and timbre"),
+        refused.contains("age, gender, pace, timbre, pitch and whisper, and accent"),
         "{refused}"
     );
 }
