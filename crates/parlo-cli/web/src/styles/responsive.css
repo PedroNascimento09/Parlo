@@ -110,6 +110,10 @@
   #settings-tabs .tab .tab-icon {inline-size: 26px; block-size: 26px;}
 }
 
+@media (max-width: 900px) {.mode-bar {grid-template-columns: repeat(3, minmax(0, 1fr));} .mode-glide {display: none;} .mode-tab[aria-pressed="true"] {background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);}}
+@media (max-width: 760px) {.model-row {grid-template-columns: 34px minmax(0, 1fr);} .model-row-actions {grid-column: 1 / -1; flex-wrap: wrap; justify-content: flex-start;} .mode-sheet-foot {flex-wrap: wrap;}}
+@media (max-width: 620px) {.mode-bar {grid-template-columns: repeat(2, minmax(0, 1fr));} .row {grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2) var(--s-3);} .row-when {grid-column: 2; grid-row: 1;} .row-actions {grid-column: 1 / -1; flex-wrap: wrap; justify-content: flex-start;}}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important;}
 }
