@@ -68,6 +68,13 @@
     };
   }
 
+  var PORTUGUESE_IN_FRONT = 6;
+
+  function portugueseVoice(voice) {
+    var accent = String(voice.accent || "").replace(" accent", "").toLowerCase();
+    return voice.language === "pt" || accent === "portuguese" || accent === "brazilian";
+  }
+
   function spokenDesigns(list, picked, query, favourites, onlyFavourites) {
     var found = list.filter(function (voice) {
       if (onlyFavourites && favourites.indexOf(voice.id) === -1) return false;
@@ -94,7 +101,16 @@
       if (ha !== hb) return ha - hb;
       return String(a.id).localeCompare(String(b.id));
     });
-    return found;
+    var kept = 0;
+    var later = [];
+    found = found.filter(function (voice) {
+      if (!portugueseVoice(voice)) return true;
+      kept += 1;
+      if (kept <= PORTUGUESE_IN_FRONT) return true;
+      later.push(voice);
+      return false;
+    });
+    return found.concat(later);
   }
 
   async function pageVoices() {
