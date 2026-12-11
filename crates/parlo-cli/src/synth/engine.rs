@@ -2,7 +2,7 @@
 use super::*;
 
 mod status;
-pub use status::{status_of, Status};
+pub use status::status_of;
 
 pub fn script_for(engine: &SynthSpec) -> PathBuf {
     if engine.id == "piper" {

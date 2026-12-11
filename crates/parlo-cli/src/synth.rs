@@ -11,7 +11,14 @@ use std::time::{Duration, Instant};
 
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
-use serde::Deserialize;
+
+mod expression;
+mod limits;
+mod voice;
+pub use expression::Expression;
+pub(crate) use limits::*;
+pub use voice::Hello;
+
 use serde_json::{json, Value};
 
 use crate::registry::{Source, SynthSpec};
@@ -19,37 +26,6 @@ use crate::registry::{Source, SynthSpec};
 /// One part of a reading as it arrives: the bytes and the sample rate they
 /// were made at.
 type PartSink<'a> = &'a mut dyn FnMut(&[u8], u32) -> Result<(), String>;
-
-pub const PROTOCOL: u8 = 1;
-const MAX_TEXT: usize = 4_000;
-const STREAM_TEXT: usize = 220;
-const MAX_PARTS: usize = 512;
-const PART_PAUSE_MS: u32 = 180;
-const MAX_REPLY: usize = 64 * 1024 * 1024;
-const START_TIMEOUT: Duration = Duration::from_secs(30);
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(180);
-const CLOSE_TIMEOUT: Duration = Duration::from_secs(2);
-const MAX_ATTEMPTS: u32 = 5;
-const FIRST_WAIT: Duration = Duration::from_millis(250);
-const LAST_WAIT: Duration = Duration::from_secs(8);
-pub const IDLE: Duration = Duration::from_secs(30 * 60);
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct Voice {
-    pub id: String,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct Hello {
-    pub protocol: u8,
-    pub engine: String,
-    #[serde(default)]
-    pub voices: Vec<Voice>,
-    #[serde(default)]
-    pub capabilities: Vec<String>,
-    #[serde(default)]
-    pub detail: Option<String>,
-}
 
 struct Inner {
     stdin: Mutex<ChildStdin>,
@@ -62,30 +38,6 @@ struct Inner {
 pub struct Synth {
     child: Child,
     inner: Arc<Inner>,
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub enum Expression {
-    #[default]
-    None,
-    Level(f32),
-    Shape(f32),
-}
-
-impl Expression {
-    fn level(self) -> Option<f32> {
-        match self {
-            Expression::Level(level) => Some(level),
-            _ => None,
-        }
-    }
-
-    fn shape(self) -> Option<f32> {
-        match self {
-            Expression::Shape(level) => Some(level),
-            _ => None,
-        }
-    }
 }
 
 impl Synth {
