@@ -100,11 +100,13 @@
         ? translateActions(unit) + translateTest(unit)
         : translateActions(unit);
     var extra = unit.id === "llm" ? translateLlmExtras() : "";
-    return rowHtml(
-      esc(unit.name),
-      esc(unit.note),
-      '<span class="chip-tag">' + esc(translateState(unit)) + "</span>",
-      '<div class="stack">' + actions + extra + "</div>"
+    return (
+      rowHtml(
+        esc(unit.name),
+        esc(unit.note),
+        '<span class="chip-tag">' + esc(translateState(unit)) + "</span>",
+        '<div class="row-gap">' + actions + "</div>"
+      ) + (extra ? '<div class="row-extra">' + extra + "</div>" : "")
     );
   }
 

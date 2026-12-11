@@ -101,7 +101,7 @@
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--s-3);margin-block-end:var(--s-4)">' +
       '<div class="panel" style="gap:var(--s-2)"><span class="panel-title">How it works</span>' +
       steps.map(function (step) {
-        return '<div class="kv"><span class="kv-key" style="display:flex;gap:8px;align-items:baseline"><span class="dictate-number">' + step[0] + '</span><span><strong style="color:var(--ink)">' + step[1] + '</strong> · ' + step[2] + '</span></span></div>';
+        return '<div style="display:flex;gap:8px;align-items:baseline"><span class="dictate-number">' + step[0] + '</span><span style="min-width:0"><strong style="color:var(--ink)">' + step[1] + '</strong> · ' + step[2] + '</span></div>';
       }).join("") +
       '</div>' +
       '<div class="panel" style="gap:var(--s-2)"><span class="panel-title">Good to know</span>' +

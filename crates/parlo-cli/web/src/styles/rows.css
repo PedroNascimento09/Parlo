@@ -65,6 +65,10 @@
   block-size: 36px;
 }
 
+.row-extra {
+  padding: 0 var(--s-3) var(--s-4);
+}
+
 .table-head {
   display: flex;
   align-items: center;
