@@ -49,11 +49,19 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
-- The dictation island is a pill at the bottom centre of the screen, with no
-  title bar and no window buttons. A tap opens its options: post-processing, a
-  globe that opens the spoken language in Settings, and Start. Holding the
-  shortcut records at once. The post-processing choice and the language stay as
-  they were left.
+- The mode list leads with the OmniVoice modes: Rich, Complete and Studio come
+  before Light and Balanced, and Rich is the default when no mode is chosen.
+
+- The app turns on the OmniVoice design engine, so a voice built from words can
+  take over from the fallback, and the mode sheet points to Voice Creation
+  instead of naming the fallback voice.
+
+- The dictation island is a see-through pill at the bottom centre of the
+  screen, with no title bar, no window buttons and no window behind it. One
+  click opens its options: post-processing, a globe that opens the spoken
+  language in Settings, and Start. Holding the shortcut records at once. While
+  the words are written the pill shows a turning ring, then the sentence it
+  wrote. The post-processing choice and the language stay as they were left.
 
 - The models folder is read where the models are: the app folder, a `models`
   folder beside the executable, the checkout the app belongs to, and the folder
@@ -97,6 +105,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   could understand, are gone from the app and from the tree.
 
 ### Fixed
+
+- No child process opens a terminal window of its own: the speech engines,
+  the example client, the benchmark tools and the probes start hidden, so a
+  check or a run leaves one window and no terminals.
+
+- The Clipboard choice under how text arrives pasted the sentence at the
+  cursor, the same as Paste. It now leaves the sentence on the clipboard and
+  writes nothing, so it can be pasted where the user wants it.
 
 - Choosing a mode that was already downloaded did nothing: the button read
   "In place" and stayed disabled, and the sidebar still said "Not chosen".
