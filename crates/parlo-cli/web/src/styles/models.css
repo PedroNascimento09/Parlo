@@ -2,7 +2,7 @@
 .mode-block:hover {background: var(--surface-2); color: var(--ink);}
 .mode-block .nav-ico {background: color-mix(in oklab, var(--ink-3) 13%, transparent);}
 .mode-block > svg {inline-size: 16px; block-size: 16px; color: var(--ink-3);}
-.mode-text {display: grid; gap: 1px; min-inline-size: 0;}
+.mode-text {display: grid; gap: 3px; min-inline-size: 0;}
 .mode-name {font-size: var(--t-caption); color: var(--ink-3); line-height: 1.1;}
 .mode-value {font-size: var(--t-small); font-weight: 550; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .app[data-rail="line"] .mode-block {grid-template-columns: 1fr; justify-items: center; inline-size: 34px; margin-inline: auto; padding: 0;}
@@ -22,7 +22,7 @@
 .mode-pop .mode-list {grid-template-columns: minmax(0, 1fr);}
 .pop.pop-mode {inline-size: 356px; max-inline-size: calc(100vw - 24px); max-block-size: min(600px, calc(100dvh - 24px)); overflow-y: auto; padding: var(--s-4); border-radius: var(--r-lg);}
 .mode-sheet {display: flex; flex-direction: column; gap: var(--s-4);}
-.mode-sheet-head {display: flex; flex-direction: column; gap: 3px;}
+.mode-sheet-head {display: flex; flex-direction: column; gap: 6px;}
 .mode-sheet-label {font-size: var(--t-caption); font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3);}
 .mode-sheet-name {font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.15;}
 .mode-sheet-note {font-size: var(--t-small); line-height: 1.5; color: var(--ink-2);}
@@ -45,7 +45,7 @@
 .mode-cap {position: relative; display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-3); padding: 11px 0; border-block-end: 1px solid var(--line);}
 .mode-cap-icon {display: grid; place-items: center; color: var(--ink-3);}
 .mode-cap-icon svg {inline-size: 15px; block-size: 15px;}
-.mode-cap-text {display: flex; flex-direction: column; gap: 1px; min-inline-size: 0;}
+.mode-cap-text {display: flex; flex-direction: column; gap: 2px; min-inline-size: 0;}
 .mode-cap-text strong {font-size: var(--t-small); font-weight: 600; color: var(--ink);}
 .mode-cap-text span {font-size: var(--t-caption); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .mode-cap-state {position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;}
@@ -144,7 +144,7 @@
 
 .model-row-text {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   min-inline-size: 0;
 }
 
