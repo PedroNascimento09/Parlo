@@ -229,10 +229,7 @@ mod tests {
         config
             .translation_regions
             .insert("amazon".to_string(), "us-east-1".to_string());
-        assert_eq!(
-            region_for(&config, "amazon").as_deref(),
-            Some("us-east-1")
-        );
+        assert_eq!(region_for(&config, "amazon").as_deref(), Some("us-east-1"));
         assert_eq!(region_for(&config, "deepl"), None);
     }
 
