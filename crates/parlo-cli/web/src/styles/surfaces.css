@@ -123,37 +123,19 @@ html[data-surface="island"] .toasts {
   gap: var(--s-2);
 }
 
-.island-pill[data-phase="ready"] .island-ready, .island-pill[data-phase="options"] .island-options,
-.island-pill[data-phase="listening"] .island-live, .island-pill[data-phase="error"] .island-live,
-.island-pill[data-phase="writing"] .island-job, .island-pill[data-phase="done"] .island-done {
+.island-pill[data-phase="options"] .island-options, .island-pill[data-phase="listening"] .island-live,
+.island-pill[data-phase="error"] .island-live, .island-pill[data-phase="writing"] .island-job,
+.island-pill[data-phase="done"] .island-done {
   display: flex;
+  animation: island-fade 190ms var(--ease-soft) both;
 }
-.island-pill[data-phase="ready"] { cursor: pointer; }
+@keyframes island-fade { from { opacity: 0; transform: translateY(5px); } }
+.island-pill[data-phase="options"], .island-pill[data-phase="listening"] { animation: island-rise 230ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes island-rise { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
 .island-job, .island-done { align-items: center; padding-inline: 10px 14px; font-size: var(--t-small); color: var(--ink); }
 .island-done-text { max-inline-size: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .island-spin { inline-size: 16px; block-size: 16px; border: 2px solid var(--line-2); border-block-start-color: var(--live); border-radius: var(--r-full); animation: island-spin 700ms linear infinite; }
 @keyframes island-spin { to { transform: rotate(360deg); } }
-
-.island-open {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  block-size: 40px;
-  padding: 0 14px 0 10px;
-  border-radius: var(--r-full);
-  color: var(--ink);
-  font-size: var(--t-small);
-  font-weight: 550;
-}
-
-.island-open:hover {
-  background: var(--surface-2);
-}
-
-.island-open .island-quiet {
-  color: var(--ink-3);
-  font-weight: 450;
-}
 
 .island-options {
   padding-inline: 12px 4px;
@@ -170,12 +152,13 @@ html[data-surface="island"] .toasts {
   inline-size: 30px;
   block-size: 30px;
   border-radius: var(--r-full);
-  color: var(--ink-2);
+  color: var(--ink);
+  transition: background-color var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
 }
 
 .island-icon:hover {
   background: var(--surface-2);
-  color: var(--ink);
+  transform: translateY(-1px);
 }
 
 .island-divider {
@@ -185,18 +168,18 @@ html[data-surface="island"] .toasts {
 }
 
 .island-start {
-  display: grid;
-  place-items: center;
-  inline-size: 34px;
-  block-size: 34px;
+  block-size: 32px;
+  padding: 0 15px;
   border-radius: var(--r-full);
-  background: var(--live);
-  color: #fff;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--t-small);
+  font-weight: 600;
+  transition: opacity var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
 }
 
-.island-start:hover {
-  filter: brightness(1.08);
-}
+.island-start:hover { opacity: 0.88; }
+.island-start:active { transform: scale(0.96); }
 
 .island-live {
   padding-inline: 10px 0;

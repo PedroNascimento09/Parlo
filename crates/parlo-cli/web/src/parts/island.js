@@ -37,8 +37,10 @@
     context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--live").trim() || "#c93f32";
     islandBars.forEach(function (value, index) {
       var height = Math.max(2, Math.min(20, 2 + value * 70));
+      context.globalAlpha = 0.4 + (index / islandBars.length) * 0.6;
       context.fillRect(index * 3, (20 - height) / 2, 2, height);
     });
+    context.globalAlpha = 1;
   }
   function islandTick() { var timer = document.getElementById("island-timer"); if (timer) timer.textContent = ((islandStarted ? performance.now() - islandStarted : 0) / 1000).toFixed(1) + "s"; }
   function islandPolish() {
@@ -70,7 +72,6 @@
     islandPaint(phase, "");
     islandRest = setTimeout(islandHide, life);
   }
-  function islandArm() { islandResting("ready", 15000); }
   function islandOptions() { islandResting("options", 20000); }
   function islandLanguage() {
     var tauri = window.__TAURI__ && window.__TAURI__.core;
@@ -142,11 +143,10 @@
   function islandMarkup() {
     return (
       '<div class="island-stage"><div class="island-pill" id="island-pill" data-phase="idle" role="status" aria-live="polite">' +
-      '<div class="island-block island-ready"><button class="island-open" id="island-open" aria-label="Open the dictation options">' + icon("mic", 16) + '<span>Dictate</span><span class="island-quiet">' + icon("chevron", 12) + "</span></button></div>" +
       '<div class="island-block island-options"><span class="island-title">Post-processing</span>' +
       '<label class="switch"><input type="checkbox" id="island-polish" aria-label="Post-processing" /><span class="switch-track"></span></label>' +
       '<span class="island-divider" aria-hidden="true"></span>' +
-      '<button class="island-icon" id="island-language" aria-label="Choose the language" title="Choose the language">' + icon("globe", 16) + '</button><button class="island-start" id="island-start" aria-label="Start recording" title="Start recording">' + icon("play", 14) + "</button></div>" +
+      '<button class="island-icon" id="island-language" aria-label="Choose the language" title="Choose the language">' + icon("globe", 16) + '</button><button class="island-start" id="island-start" aria-label="Start recording">Start</button></div>' +
       '<div class="island-block island-job"><span class="island-spin" aria-hidden="true"></span><span>Writing</span></div>' +
       '<div class="island-block island-done">' + icon("check", 14) + '<span class="island-done-text" id="island-done-text"></span></div>' +
       '<div class="island-block island-live"><span class="island-dot" aria-hidden="true"></span>' +
@@ -164,7 +164,6 @@
       if (node) node.addEventListener("click", function (event) { event.stopPropagation(); acts[id](); });
     });
     var pill = document.getElementById("island-pill");
-    if (pill) pill.addEventListener("click", function () { if (pill.dataset.phase === "ready") islandOptions(); });
     var polish = document.getElementById("island-polish");
     if (polish) {
       polish.checked = islandPolish();
@@ -179,7 +178,7 @@
       if (pill && prefs && prefs.compact_island) pill.classList.add("island-compact");
     });
     [["parloArm", "parloReady"], ["parloBegin", "parloHandsFree", "parloCommand", "parloTap"], ["parloStop"], ["parloCancel", "parloEscape"]].forEach(function (names) {
-      var handler = names[0] === "parloArm" ? islandArm : names[0] === "parloBegin" ? islandBegin : names[0] === "parloStop" ? islandWrite : islandCancel;
+      var handler = names[0] === "parloArm" ? islandOptions : names[0] === "parloBegin" ? islandBegin : names[0] === "parloStop" ? islandWrite : islandCancel;
       names.forEach(function (name) { window[name] = handler; });
     });
   }
