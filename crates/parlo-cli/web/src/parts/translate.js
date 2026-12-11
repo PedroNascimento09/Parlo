@@ -102,10 +102,10 @@
       esc(from && to ? from + " → " + to : "Choose two languages") +
       '</span></div><div class="panel" style="gap:var(--s-3)">' +
       '<label class="field"><span class="field-label">Text</span>' +
-      '<textarea class="textarea" id="translate-text-input" placeholder="Type or paste a sentence" spellcheck="true"></textarea></label>' +
+      '<textarea class="textarea" id="translate-text-input" maxlength="2000" placeholder="Type or paste a sentence" spellcheck="true"></textarea></label>' +
       '<div class="row-gap"><button class="btn btn-primary" data-act="translate-text">Translate</button>' +
       '<a class="btn btn-ghost" href="#/settings/dictation">Change the languages</a></div>' +
-      '<div class="translate-out" id="translate-text-out" hidden></div>' +
+      '<div class="translate-out" id="translate-text-out" aria-live="polite" hidden></div>' +
       "</div></section>"
     );
   }
