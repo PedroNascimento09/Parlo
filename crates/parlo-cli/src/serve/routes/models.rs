@@ -170,6 +170,7 @@ pub(crate) fn route_actions(
     ) && !(method == "POST"
         && [
             "/models/download/",
+            "/models/mode/",
             "/models/packs/",
             "/models/rollback/",
             "/models/remove/",
@@ -243,6 +244,85 @@ fn handle_action(
         let body = serde_json::json!({ "started": true, "installing": missing });
         return respond_json(stream, "202 Accepted", &body.to_string()).map(|()| Flow::Serve);
     }
+    if method == "POST" && path.starts_with("/models/mode/") {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", &error_json("wrong token"))
+                .map(|()| Flow::Serve);
+        }
+        let id = &path["/models/mode/".len()..];
+        let Some(pack) = models::packs::find(id) else {
+            let known: Vec<&str> = models::packs::PACKS.iter().map(|pack| pack.id).collect();
+            return respond_json(
+                stream,
+                "404 Not Found",
+                &error_json(&format!(
+                    "there is no mode called {id}; the modes are {}",
+                    known.join(", ")
+                )),
+            )
+            .map(|()| Flow::Serve);
+        };
+        if session.is_working() {
+            return respond_json(
+                stream,
+                "409 Conflict",
+                &error_json("a task is running; change the mode when it finishes"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let skip: Vec<String> = serde_json::from_slice::<serde_json::Value>(body)
+            .ok()
+            .and_then(|value| value.get("skip").cloned())
+            .and_then(|value| serde_json::from_value(value).ok())
+            .unwrap_or_default();
+        let kept: Vec<&'static str> = models::packs::models(pack)
+            .into_iter()
+            .filter(|unit| !skip.iter().any(|left| left == unit))
+            .collect();
+        let status = models::status();
+        let missing: Vec<&str> = kept
+            .iter()
+            .copied()
+            .filter(|id| {
+                !status
+                    .iter()
+                    .any(|model| model.id == *id && model.installed)
+            })
+            .collect();
+        if !missing.is_empty() {
+            let names: Vec<&str> = missing
+                .iter()
+                .map(|id| {
+                    status
+                        .iter()
+                        .find(|model| model.id == *id)
+                        .map(|model| model.name.as_str())
+                        .unwrap_or(*id)
+                })
+                .collect();
+            return respond_json(
+                stream,
+                "409 Conflict",
+                &serde_json::json!({
+                    "error": format!(
+                        "{} needs these models first: {}.",
+                        pack.name,
+                        names.join(", ")
+                    ),
+                    "missing": missing,
+                })
+                .to_string(),
+            )
+            .map(|()| Flow::Serve);
+        }
+        return match activate_mode(session, pack, &kept) {
+            Ok(answer) => respond_json(stream, "200 OK", &answer.to_string()).map(|()| Flow::Serve),
+            Err(error) => {
+                respond_json(stream, "409 Conflict", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
+    }
+
     if method == "POST" && path == "/models/rest" {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
@@ -617,6 +697,98 @@ fn handle_action_tail(
     }
 
     respond_json(stream, "404 Not Found", &error_json("unknown model route")).map(|()| Flow::Serve)
+}
+
+fn activate_mode(
+    session: &Session,
+    pack: &models::packs::Pack,
+    kept: &[&'static str],
+) -> Result<serde_json::Value, String> {
+    let mut units: Vec<&'static str> = Vec::new();
+    let mut recogniser: Option<&'static str> = None;
+    let mut translator: Option<&'static str> = None;
+    for id in kept {
+        let Some(spec) = crate::registry::model(id) else {
+            continue;
+        };
+        match spec.kind {
+            "voice" => {}
+            "translation" => translator = Some(spec.id),
+            _ => {
+                let Some(unit) = spec.unit else {
+                    continue;
+                };
+                if spec.kind == "recogniser" && crate::config::check_stt(unit).is_ok() {
+                    recogniser = Some(unit);
+                }
+                if !units.contains(&unit) {
+                    units.push(unit);
+                }
+            }
+        }
+    }
+    if let Some(unit) = recogniser {
+        let chosen = session.chosen();
+        if chosen.stt != unit {
+            let engine = chosen.engine.clone();
+            let from = chosen.from.clone();
+            let to = chosen.to.clone();
+            let write = chosen.write.clone();
+            drop(chosen);
+            session.switch(engine, unit.to_string(), from, to, write)?;
+        }
+    }
+    let mut stored = crate::config::load();
+    let mut changed = false;
+    if let Some(id) = translator {
+        if stored.translation != id {
+            stored.translation = id.to_string();
+            changed = true;
+        }
+    }
+    if let Some(unit) = recogniser {
+        if stored.stt != unit {
+            stored.stt = unit.to_string();
+            changed = true;
+        }
+    }
+    if changed {
+        crate::config::save(&stored)?;
+    }
+    let mut loaded: Vec<String> = Vec::new();
+    let mut failed: Vec<String> = Vec::new();
+    for unit in &units {
+        match session.load_unit(unit) {
+            Ok(()) => loaded.push(unit.to_string()),
+            Err(error) => failed.push(format!("{unit}: {error}")),
+        }
+    }
+    let released = session.release_unless(&units);
+    let mut voice = pack.voice.unwrap_or_default();
+    if !kept
+        .iter()
+        .any(|id| crate::registry::engine_of(id).is_some_and(|spec| spec.id == voice))
+    {
+        voice = "";
+    }
+    let mut engines = Vec::new();
+    if !voice.is_empty() {
+        match crate::voices::select(voice) {
+            Ok(_) => engines = crate::synth::release_except(voice),
+            Err(error) => failed.push(format!("{voice}: {error}")),
+        }
+    }
+    Ok(serde_json::json!({
+        "mode": pack.id,
+        "name": pack.name,
+        "voice": voice,
+        "recogniser": recogniser,
+        "translation": translator,
+        "loaded": loaded,
+        "released": released,
+        "engines": engines,
+        "failed": failed,
+    }))
 }
 
 fn install(

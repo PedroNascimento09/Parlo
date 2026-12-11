@@ -267,6 +267,23 @@ pub fn release_older_than(limit: Duration) -> Vec<String> {
     released
 }
 
+pub fn release_except(keep: &str) -> Vec<String> {
+    let Ok(mut slots) = engines().lock() else {
+        return Vec::new();
+    };
+    let mut released = Vec::new();
+    for (id, slot) in slots.iter_mut() {
+        if *id == keep || slot.synth.is_none() {
+            continue;
+        }
+        slot.synth = None;
+        slot.used = None;
+        slot.declared = None;
+        released.push(id.to_string());
+    }
+    released
+}
+
 /// Keeps the `keep` most recently used speech engines and lets the rest go.
 pub fn release_beyond(keep: usize) -> Vec<String> {
     let Ok(mut slots) = engines().lock() else {

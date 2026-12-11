@@ -92,6 +92,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- Choosing a mode that was already downloaded did nothing: the button read
+  "In place" and stayed disabled, and the sidebar still said "Not chosen".
+  Picking a complete mode now saves it, loads its models, frees the other
+  models and speech engines, and the app reloads its voices with it.
+
 - The packaged engine could not import numpy, so every dictation in the
   installed app ended in "argument docstring of add_docstring should be a
   str". The bundle now ships numpy as source files, and the engine reads the

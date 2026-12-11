@@ -156,6 +156,23 @@ impl Session {
             .map_err(|error| error.to_string())
     }
 
+    pub(crate) fn release_unless(&self, keep: &[&str]) -> Vec<String> {
+        let Ok(mut pipeline) = self.pipeline.try_lock() else {
+            return Vec::new();
+        };
+        let units = pipeline.lifecycle().unwrap_or_default();
+        let mut released = Vec::new();
+        for unit in units.iter().filter(|unit| unit.loaded) {
+            if keep.contains(&unit.unit.as_str()) {
+                continue;
+            }
+            if pipeline.unload_unit(&unit.unit).is_ok() {
+                released.push(unit.unit.clone());
+            }
+        }
+        released
+    }
+
     /// Lets go of every loaded unit unused for `limit`. A pipeline busy with a
     /// load or a sentence is left alone: a sweep during one would stop it
     /// halfway, and its units read as fresh anyway.

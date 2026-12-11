@@ -271,6 +271,8 @@ fn the_model_routes_refuse_an_unknown_unit() {
     assert!(empty.starts_with("HTTP/1.1 400"), "{empty}");
     let loading = send(port, "POST", "/models/load/unknown", "");
     assert!(loading.starts_with("HTTP/1.1 404"), "{loading}");
+    let mode = send(port, "POST", "/models/mode/unknown", "{}");
+    assert!(mode.starts_with("HTTP/1.1 404"), "{mode}");
     let policy = send(
         port,
         "POST",

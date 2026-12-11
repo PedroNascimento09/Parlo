@@ -6,6 +6,40 @@
       .filter(Boolean);
   }
 
+  var modeBusy = false;
+
+  function activateMode(id, skip) {
+    if (modeBusy) return Promise.resolve(false);
+    var name = MODE_NAMES[id] || id;
+    modeBusy = true;
+    return api("/models/mode/" + encodeURIComponent(id), {
+      method: "POST",
+      body: JSON.stringify({ skip: skip || [] })
+    })
+      .then(function (answer) {
+        rememberMode(id);
+        renderRail();
+        var released = ((answer && answer.released) || []).length + ((answer && answer.engines) || []).length;
+        var failed = (answer && answer.failed) || [];
+        var sentence = name + " is in use.";
+        if (released) sentence += " " + released + (released === 1 ? " other model left memory." : " other models left memory.");
+        if (failed.length) sentence += " " + failed.length + (failed.length === 1 ? " model did not load." : " models did not load.");
+        toast(sentence, failed.length ? "warn" : undefined);
+        return loadBase().then(function () {
+          route();
+          return true;
+        });
+      })
+      .catch(function (error) {
+        toast(error.message, "warn");
+        return false;
+      })
+      .then(function (ok) {
+        modeBusy = false;
+        return ok;
+      });
+  }
+
   async function staleUnitsFor(id) {
     var from = chosenMode();
     if (!from || from === id) return [];
@@ -68,31 +102,42 @@
   function installMode(id, skip) {
     var name = MODE_NAMES[id] || id;
     closePopovers();
-    staleUnitsFor(id).then(function (stale) {
-      var drop = [];
-      if (stale.length) {
-        var list = stale
-          .map(function (unit) {
-            return unit.name;
-          })
-          .join(", ");
-        var size = fmtBytes(
-          stale.reduce(function (total, unit) {
-            return total + unit.bytes;
-          }, 0)
-        );
-        var question =
-          name +
-          " does not use these models: " +
-          list +
-          " (" +
-          size +
-          "). Remove them from this computer? Cancel keeps them.";
-        if (window.confirm(question)) drop = stale;
-      }
-      dropUnits(drop);
-      startMode(id, name, skip);
-    });
+    api("/models/packs")
+      .then(function (answer) {
+        var pack = modePacksOf((answer && answer.packs) || []).filter(function (row) {
+          return row.id === id;
+        })[0];
+        if (!pack) return toast("This copy of Parlo has no mode called " + name + ".", "warn");
+        if (pack.complete) return activateMode(id, skip);
+        staleUnitsFor(id).then(function (stale) {
+          var drop = [];
+          if (stale.length) {
+            var list = stale
+              .map(function (unit) {
+                return unit.name;
+              })
+              .join(", ");
+            var size = fmtBytes(
+              stale.reduce(function (total, unit) {
+                return total + unit.bytes;
+              }, 0)
+            );
+            var question =
+              name +
+              " does not use these models: " +
+              list +
+              " (" +
+              size +
+              "). Remove them from this computer? Cancel keeps them.";
+            if (window.confirm(question)) drop = stale;
+          }
+          dropUnits(drop);
+          startMode(id, name, skip);
+        });
+      })
+      .catch(function (error) {
+        toast(error.message, "warn");
+      });
   }
 
   function startMode(id, name, skip) {
@@ -129,11 +174,6 @@
           return;
         }
         if (error.status !== 409) return toast(error.message, "warn");
-        rememberMode(id);
-        renderRail();
-        loadBase().then(function () {
-          toast(name + " is ready.");
-          route();
-        });
+        activateMode(id, skip);
       });
   }

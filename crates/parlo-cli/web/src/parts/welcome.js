@@ -263,7 +263,11 @@
         });
         return;
       }
-      toast(error.message, "warn");
+      if (error.status !== 409) return toast(error.message, "warn");
+      writeWelcomeStage(6);
+      renderRail();
+      activateMode(id);
+      pageWelcome();
     }
   }
 
@@ -300,6 +304,7 @@
           welcomeInstallMode(pack.id);
           return;
         }
+        if (pack) activateMode(pack.id);
       }
       writeWelcomeStage(stage + 1);
       pageWelcome();

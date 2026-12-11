@@ -22,6 +22,7 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("POST", "/media/normalise", true),
     ("POST", "/media/denoise", true),
     ("POST", "/models/packs/", true),
+    ("POST", "/models/mode/", true),
     ("GET", "/v1/voices", false),
     ("GET", "/v1/voices/", false),
     ("GET", "/v1/voices/preview", false),

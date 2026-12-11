@@ -142,6 +142,7 @@
       '</p><p class="mode-sheet-note">' +
       esc(pack.purpose || "") +
       '</p>' +
+      (pack.complete ? '<p class="field-hint">Every model is here. Pick this mode and it takes over in a moment.</p>' : "") +
       (pack.voice
         ? '<p class="mode-sheet-note">Voice: ' +
           esc(pack.voice.name) +
@@ -179,10 +180,8 @@
       (pack.complete ? "Installed" : missing + " to download · " + fmtBytes(pack.bytes || 0)) +
       '</span><button class="btn btn-primary btn-sm" data-act="mode-choose" data-id="' +
       esc(pack.id) +
-      '"' +
-      (pack.complete ? " disabled" : "") +
-      ">" +
-      (pack.complete ? "In place" : "Download this mode") +
+      '">' +
+      (pack.complete ? "Use this mode" : "Download this mode") +
       "</button></div>"
     );
   }
@@ -208,25 +207,42 @@
       })[0];
       var shown = current ? current.id : packs[0].id;
       if (sheet) {
-        sheet.innerHTML = modeSheetHtml(packs, units, shown);
-        placePopover(box, anchor);
-        clearOfTheRail(box, anchor);
-        sheet.addEventListener("input", function (event) {
-          if (!event.target.classList.contains("mode-range")) return;
-          sheet.innerHTML = modeSheetHtml(packs, units, packs[Number(event.target.value)].id);
+        var applyTimer = 0;
+        var applying = false;
+        var show = function (id) {
+          sheet.innerHTML = modeSheetHtml(packs, units, id);
           placePopover(box, anchor);
           clearOfTheRail(box, anchor);
           var range = sheet.querySelector(".mode-range");
           if (range) range.focus();
+        };
+        var schedule = function (pack) {
+          clearTimeout(applyTimer);
+          if (!pack || !pack.complete || applying || pack.id === chosenMode()) return;
+          applyTimer = setTimeout(function () {
+            applying = true;
+            activateMode(pack.id).then(function (ok) {
+              applying = false;
+              if (ok) closePopovers();
+              else if (document.contains(box)) show(pack.id);
+            });
+          }, 2000);
+        };
+        show(shown);
+        sheet.addEventListener("input", function (event) {
+          if (!event.target.classList.contains("mode-range")) return;
+          var pack = packs[Number(event.target.value)];
+          show(pack.id);
+          schedule(pack);
         });
         sheet.addEventListener("click", function (event) {
           var tick = event.target.closest('[data-act="mode-tick"]');
           if (!tick) return;
-          sheet.innerHTML = modeSheetHtml(packs, units, tick.dataset.id);
-          placePopover(box, anchor);
-          clearOfTheRail(box, anchor);
-          var range = sheet.querySelector(".mode-range");
-          if (range) range.focus();
+          var pack = packs.filter(function (row) {
+            return row.id === tick.dataset.id;
+          })[0];
+          show(tick.dataset.id);
+          schedule(pack);
         });
       }
     } catch (error) {

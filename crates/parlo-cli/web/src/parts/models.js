@@ -73,8 +73,8 @@
     var bytes = need.reduce(function (total, row) { return total + (row.bytes || 0); }, 0);
     return '<div class="mode-panel"><div class="mode-panel-head"><div><h2>' + esc(name) +
       '</h2><p class="field-hint">' + esc(pack.purpose || "") + "</p></div>" +
-      '<button class="btn btn-primary" data-act="mode-choose" data-id="' + esc(pack.id) + '"' + (need.length ? "" : " disabled") + ">" +
-      (need.length ? "Install " + need.length + " · " + fmtBytes(bytes) : "Everything is here") + "</button></div>" +
+      '<button class="btn btn-primary" data-act="mode-choose" data-id="' + esc(pack.id) + '">' +
+      (need.length ? "Install " + need.length + " · " + fmtBytes(bytes) : "Use this mode") + "</button></div>" +
       '<div class="mode-picks">' + rows.map(function (row) { return modePickRow(pack, row); }).join("") + "</div>" +
       '<div class="mode-more"><p class="field-hint">One model for each job. The bin leaves a model out or removes it, and the swap button opens that job in the library so you can choose another one. A red tag means the model asks for its licence to be accepted first; the Licence button opens the full terms.</p><div class="row-gap">' +
       MODEL_KINDS.map(function (kind) {
