@@ -23,6 +23,7 @@ export const jsParts = [
   "library",
   "speak",
   "read",
+  "read-stream",
   "read-tags",
   "voice-dialog",
   "dialogue",
@@ -76,7 +77,7 @@ export const jsParts = [
   "boot"
 ];
 
-export const windowParts = ["format", "format-2", "icons", "art", "api", "surfaces", "island", "surfaces-2", "surface-boot"];
+export const windowParts = ["format", "format-2", "icons", "art", "api", "surfaces", "island", "surfaces-2", "pad", "surface-boot"];
 
 export const cssParts = [
   "tokens",

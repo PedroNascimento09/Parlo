@@ -222,6 +222,23 @@ designed voice and the language sent by the selector:
 | The same sentence after the engine had left memory | pt | 123 224 bytes, 2.8 s | 36.1 s |
 | "Bo día. Esta é unha proba da voz do Parlo." | gl | 123 224 bytes, 2.8 s | 18.0 s |
 
+Measured again on 12 December 2026, the same page, a text of several
+sentences read while the rest is still being made. The player starts on the
+first sentence when its audio arrives, not at the end:
+
+| Read | First audio | Synthesis done | Audio |
+|---|---|---|---|
+| 3 sentences, pt | 12.46 s | 36.30 s | 255 224 B |
+| 2 sentences, gl | 12.89 s | 28.22 s | 158 744 B |
+
+Through the API with the engine already loaded, the first part arrived at
+9.42 s of a 37.79 s read in Portuguese and at 9.60 s of 24.16 s in Galician.
+The parts are the syntheses the model gives one sentence at a time, joined
+with 120 ms of silence, so a sentence does not run into the next. A text of
+one sentence keeps the older path and arrives once, after the whole
+synthesis. A language outside the 646, such as `zz`, is still refused with an
+error instead of silence.
+
 Galician is not one of the 24 app languages; the page listed it under
 "Declared by OmniVoice, not checked here", sent `language: "gl"`, and the
 player received the WAV. The page shows 24 app languages and the 646 declared

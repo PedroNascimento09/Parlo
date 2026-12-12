@@ -240,7 +240,7 @@ pub(crate) fn speech(
             Err("There is no text to read. Write a sentence first.".to_string());
         let mut streamed_rate = 0u32;
         let mut pending_pause_ms = 0u32;
-        for segment in &segments {
+        'segments: for segment in &segments {
             if segment.pause_ms > 0 {
                 pending_pause_ms += segment.pause_ms;
                 continue;
@@ -261,36 +261,45 @@ pub(crate) fn speech(
             let takes_emotion = crate::voice::engine_for(voice)
                 .map(|engine| engine.emotion)
                 .unwrap_or(true);
-            outcome = session.speak_each_with_voice_in(
-                voice,
-                &segment.text,
-                language,
-                segment.speed,
-                segment.emotion.filter(|_| takes_emotion),
-                &mut |pcm, rate| {
-                    if !opened {
-                        crate::serve::http::stream_audio_head(stream, content_type)?;
-                        if format == "wav" {
-                            crate::serve::http::stream_wav_head(stream, rate)?;
+            for piece in crate::synth::sentences_for_stream(&segment.text) {
+                outcome = session.speak_each_with_voice_in(
+                    voice,
+                    &piece,
+                    language,
+                    segment.speed,
+                    segment.emotion.filter(|_| takes_emotion),
+                    &mut |pcm, rate| {
+                        if !opened {
+                            crate::serve::http::stream_audio_head(stream, content_type)?;
+                            if format == "wav" {
+                                crate::serve::http::stream_wav_head(stream, rate)?;
+                            }
+                            opened = true;
+                        } else if rate != streamed_rate {
+                            return Err(format!(
+                                "the voice changed its sample rate from {streamed_rate} to {rate} inside one request"
+                            ));
+                        } else {
+                            let silence = vec![0u8; (rate as usize * 120 / 1000) * 2];
+                            crate::serve::http::stream_chunk(stream, &silence)?;
                         }
-                        opened = true;
-                    }
-                    streamed_rate = rate;
-                    let mut shaped;
-                    let audio = match segment.brightness {
-                        Some(amount) => {
-                            shaped = pcm.to_vec();
-                            crate::direction::shade(&mut shaped, rate, amount);
-                            shaped.as_slice()
-                        }
-                        None => pcm,
-                    };
-                    wrote += audio.len();
-                    crate::serve::http::stream_chunk(stream, audio)
-                },
-            );
-            if outcome.is_err() {
-                break;
+                        streamed_rate = rate;
+                        let mut shaped;
+                        let audio = match segment.brightness {
+                            Some(amount) => {
+                                shaped = pcm.to_vec();
+                                crate::direction::shade(&mut shaped, rate, amount);
+                                shaped.as_slice()
+                            }
+                            None => pcm,
+                        };
+                        wrote += audio.len();
+                        crate::serve::http::stream_chunk(stream, audio)
+                    },
+                );
+                if outcome.is_err() {
+                    break 'segments;
+                }
             }
         }
         return match outcome {

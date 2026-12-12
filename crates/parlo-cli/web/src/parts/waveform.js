@@ -117,7 +117,7 @@
     };
   }
 
-  function renderStudioPlayer(container, blob, seconds, downloadName) {
+  function renderStudioPlayer(container, blob, seconds, downloadName, autoplay) {
     if (!container) return;
     var url = URL.createObjectURL(blob);
     var peaks = seedPeaks(downloadName || String(seconds || 1), 120);
@@ -181,5 +181,5 @@
       player.audio.currentTime = ratio * player.audio.duration;
       drawStaticWave(canvas, ratio, peaks);
     });
-    playBlob(blob, view);
+    if (autoplay !== false) playBlob(blob, view);
   }

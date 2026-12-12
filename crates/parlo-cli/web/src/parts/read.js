@@ -264,13 +264,18 @@
     if (count) count.textContent = field.value.length + " characters";
   }
 
+  var readBusy = false;
+
   async function readAloud() {
     var field = document.getElementById("read-text");
     var text = ((field && field.value) || state.readText || "").trim();
     if (!text) return toast("Write something to read first.", "warn");
     var voice = readVoice();
     if (!voice) return toast("Install a voice in Models first.", "warn");
+    if (readBusy) return;
+    readBusy = true;
     state.readText = text;
+    stopReadStream();
     var button = document.getElementById("read-play");
     var progress = document.getElementById("read-progress");
     var status = document.getElementById("read-status");
@@ -288,7 +293,21 @@
       if (language) body.language = language;
       var direction = readDirection();
       if (Object.keys(direction).length) body.direction = direction;
-      var blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
+      var context = null;
+      var stream = !Object.keys(direction).length && /[.!?…;]\s+\S/.test(text);
+      if (stream) {
+        context = new (window.AudioContext || window.webkitAudioContext)();
+        if (context.state === "suspended") context.resume();
+        body.stream = true;
+      }
+      var blob;
+      if (stream) {
+        var heard = await readStreamed(body, context, status);
+        if (!heard) return;
+        blob = heard.blob;
+      } else {
+        blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
+      }
       markFirstStep("read");
       state.readBlob = blob;
       if (progress) progress.hidden = true;
@@ -299,13 +318,14 @@
         meta.textContent = [voice.name]
           .concat(readDirectionLabel() ? [readDirectionLabel()] : [])
           .join(" · ");
-      if (holder) renderStudioPlayer(holder, blob, 0, "parlo-read.wav");
+      if (holder) renderStudioPlayer(holder, blob, 0, "parlo-read.wav", !stream);
       else await playBlob(blob, null);
       toast("Reading " + voice.name + ".");
     } catch (error) {
       if (progress) progress.hidden = true;
       failed(error);
     } finally {
+      readBusy = false;
       buttons.forEach(function (node) {
         node.disabled = false;
       });
