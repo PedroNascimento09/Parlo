@@ -214,8 +214,10 @@ mod tests {
 
     #[test]
     fn a_per_engine_key_replaces_the_older_shared_one() {
-        let mut config = parlo_core::settings::Config::default();
-        config.translation_key = "shared-key".to_string();
+        let mut config = parlo_core::settings::Config {
+            translation_key: "shared-key".to_string(),
+            ..parlo_core::settings::Config::default()
+        };
         config
             .translation_keys
             .insert("amazon".to_string(), "amazon-key".to_string());

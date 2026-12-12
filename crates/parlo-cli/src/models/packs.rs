@@ -235,7 +235,7 @@ mod tests {
             missing(pack, &status),
             ["voice-omnivoice", "parakeet", "mt-m2m100-418m"]
         );
-        assert_eq!(missing(&find("maximo").unwrap(), &status).len(), 4);
+        assert_eq!(missing(find("maximo").unwrap(), &status).len(), 4);
         let json = as_json(pack, &status);
         assert_eq!(json["complete"], false);
         assert_eq!(json["models"][0]["installed"], false);

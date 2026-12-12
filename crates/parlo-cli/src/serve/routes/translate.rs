@@ -356,9 +356,11 @@ mod tests {
 
     #[test]
     fn an_engine_this_build_does_not_run_is_refused_in_a_sentence() {
-        let mut config = parlo_core::settings::Config::default();
-        config.translation_online = true;
-        config.translation_key = "abc:def".to_string();
+        let mut config = parlo_core::settings::Config {
+            translation_online: true,
+            translation_key: "abc:def".to_string(),
+            ..parlo_core::settings::Config::default()
+        };
         assert_eq!(
             pick(&mut config, "something-else"),
             Some("That engine is not in this build yet. Choose another one.")
@@ -367,9 +369,14 @@ mod tests {
 
     #[test]
     fn the_free_google_endpoint_needs_no_key_but_does_need_consent() {
-        let mut config = parlo_core::settings::Config::default();
-        assert_eq!(state("google-translate", &config), ("ready", "use"));
-        config.translation_online = true;
+        assert_eq!(
+            state("google-translate", &parlo_core::settings::Config::default()),
+            ("ready", "use")
+        );
+        let mut config = parlo_core::settings::Config {
+            translation_online: true,
+            ..parlo_core::settings::Config::default()
+        };
         assert_eq!(pick(&mut config, "google-translate"), None);
         assert_eq!(config.translation_provider, "google-translate");
         assert_eq!(state("microsoft", &config), ("needs-key", "key"));
@@ -377,8 +384,10 @@ mod tests {
 
     #[test]
     fn a_keyed_engine_becomes_ready_once_a_key_is_saved() {
-        let mut config = parlo_core::settings::Config::default();
-        config.translation_key = "abc".to_string();
+        let config = parlo_core::settings::Config {
+            translation_key: "abc".to_string(),
+            ..parlo_core::settings::Config::default()
+        };
         assert_eq!(state("amazon", &config), ("ready", "use"));
         assert_eq!(state("llm", &config), ("ready", "use"));
     }

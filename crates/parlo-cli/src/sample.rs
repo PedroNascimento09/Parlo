@@ -332,7 +332,7 @@ mod tests {
         let format = parlo_core::audio::AudioFormat::mono(RATE as u32).unwrap();
         let clip = || {
             parlo_core::wav::write_pcm16(&parlo_core::wav::Wav {
-                format: format.clone(),
+                format,
                 samples: tone(1.0, 0.2),
             })
         };

@@ -334,7 +334,8 @@ mod tests {
 
     #[test]
     fn every_word_the_page_offers_has_a_plan() {
-        let axes: [(fn(&str) -> Direction, &[&str]); 5] = [
+        type Axis<'a> = (fn(&str) -> Direction, &'a [&'a str]);
+        let axes: [Axis<'_>; 5] = [
             (
                 |word| Direction {
                     tone: Some(word.into()),

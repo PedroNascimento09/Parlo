@@ -201,9 +201,11 @@ mod tests {
 
     #[test]
     fn a_remote_server_hands_over_only_the_fields_that_are_set() {
-        let mut config = Config::default();
-        config.stt_url = " http://127.0.0.1:8000/v1 ".to_string();
-        config.stt_model = "whisper-1".to_string();
+        let config = Config {
+            stt_url: " http://127.0.0.1:8000/v1 ".to_string(),
+            stt_model: "whisper-1".to_string(),
+            ..Config::default()
+        };
         assert_eq!(
             remote_variables(&config),
             vec![
