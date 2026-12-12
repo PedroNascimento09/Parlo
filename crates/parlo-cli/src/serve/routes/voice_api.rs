@@ -19,6 +19,12 @@ pub(crate) fn route(
     body: &[u8],
     session: &Session,
 ) -> Option<Result<Flow, String>> {
+    if ask.method == "GET" && ask.path == "/v1/voices/preview-stats" {
+        return Some(preview_stats(ask, stream, headers, token, body, session));
+    }
+    if ask.method == "POST" && ask.path == "/v1/voices/preview-clear" {
+        return Some(preview_clear(ask, stream, headers, token, body, session));
+    }
     if ask.method == "GET" && ask.path == "/v1/voices" {
         return Some(voices_page(ask, stream, headers, token, body, session));
     }

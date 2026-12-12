@@ -129,6 +129,8 @@ struct Settings {
     #[serde(default)]
     compact_island: Option<bool>,
     #[serde(default)]
+    voice_previews: Option<bool>,
+    #[serde(default)]
     hold_threshold_ms: Option<u32>,
     #[serde(default)]
     tap_records: Option<bool>,

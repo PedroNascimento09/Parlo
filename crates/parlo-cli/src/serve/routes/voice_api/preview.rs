@@ -33,8 +33,10 @@ pub(crate) fn preview(
         .unwrap_or("")
         .to_ascii_lowercase();
     let sentence = crate::voices::preview_sentence(&language);
-    if let Some(cached) = crate::voices::read_preview(id, &language) {
-        return respond(stream, "200 OK", "audio/wav", &cached).map(|()| Flow::Serve);
+    if crate::config::load().voice_previews {
+        if let Some(cached) = crate::voices::read_preview(id, &language) {
+            return respond(stream, "200 OK", "audio/wav", &cached).map(|()| Flow::Serve);
+        }
     }
     let (pcm16, rate) = match session.speak_with_voice_reading(id, sentence, None, None) {
         Ok(speech) => speech,
@@ -60,6 +62,52 @@ pub(crate) fn preview(
             .map(|()| Flow::Serve)
         }
     };
-    let _ = crate::voices::write_preview(id, &language, &wav);
+    if crate::config::load().voice_previews {
+        let _ = crate::voices::write_preview(id, &language, &wav);
+    }
     respond(stream, "200 OK", "audio/wav", &wav).map(|()| Flow::Serve)
+}
+
+pub(crate) fn preview_stats(
+    ask: Ask<'_>,
+    stream: &mut dyn Stream,
+    headers: &[(String, String)],
+    token: &str,
+    _body: &[u8],
+    _session: &Session,
+) -> Result<Flow, String> {
+    if !authorised(headers, token) {
+        return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+            .map(|()| Flow::Serve);
+    }
+    let _ = ask;
+    let (files, bytes) = crate::voices::preview_stats();
+    respond_json(
+        stream,
+        "200 OK",
+        &serde_json::json!({ "files": files, "bytes": bytes }).to_string(),
+    )
+    .map(|()| Flow::Serve)
+}
+
+pub(crate) fn preview_clear(
+    ask: Ask<'_>,
+    stream: &mut dyn Stream,
+    headers: &[(String, String)],
+    token: &str,
+    _body: &[u8],
+    _session: &Session,
+) -> Result<Flow, String> {
+    if !authorised(headers, token) {
+        return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+            .map(|()| Flow::Serve);
+    }
+    let _ = ask;
+    let (files, bytes) = crate::voices::clear_previews();
+    respond_json(
+        stream,
+        "200 OK",
+        &serde_json::json!({ "files": files, "bytes": bytes }).to_string(),
+    )
+    .map(|()| Flow::Serve)
 }

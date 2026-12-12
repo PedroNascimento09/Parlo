@@ -172,6 +172,10 @@ pub struct Config {
     /// text, while the key is held.
     #[serde(default)]
     pub compact_island: bool,
+    /// Keeps a saved preview for every voice heard, so the next play is
+    /// instant. Off means every play is made on the spot and nothing is kept.
+    #[serde(default = "default_enabled")]
+    pub voice_previews: bool,
     /// The version whose release notes were already shown once, empty before
     /// the first update this install saw.
     #[serde(default)]
@@ -390,6 +394,7 @@ impl Default for Config {
             preserve_technical: false,
             echo_cancel: false,
             compact_island: false,
+            voice_previews: true,
             whats_new_seen: String::new(),
             engine_devices: BTreeMap::new(),
             unload: 30,

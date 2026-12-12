@@ -275,12 +275,16 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         || requested.preserve_technical.is_some()
         || requested.echo_cancel.is_some()
         || requested.compact_island.is_some()
+        || requested.voice_previews.is_some()
         || requested.hold_threshold_ms.is_some()
         || requested.tap_records.is_some()
         || requested.live_type.is_some()
         || requested.start_hidden.is_some()
     {
         let mut config = crate::config::load();
+        if let Some(on) = requested.voice_previews {
+            config.voice_previews = on;
+        }
         if let Some(on) = requested.trailing_space {
             config.trailing_space = on;
         }

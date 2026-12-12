@@ -187,24 +187,27 @@ pub(crate) fn post_voice_design(
         )
     };
     let cache = preview_key(&engine, &voice, &instruction, &text, &language);
-    if let Some(cached) = crate::voices::read_preview(&cache, &language) {
-        if wav_rate(&cached) > 0 {
-            use base64::Engine as _;
-            let rate = wav_rate(&cached);
-            let seconds = cached.len().saturating_sub(44) as f32 / 2.0 / rate as f32;
-            let body = serde_json::json!({
-                "audio": base64::engine::general_purpose::STANDARD.encode(&cached),
-                "engine": engine,
-                "voice": voice,
-                "licence": licence,
-                "designed": designed,
-                "instruction": instruction,
-                "seconds": seconds,
-                "rate": rate,
-                "sample_rate": rate,
-            })
-            .to_string();
-            return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    let caching = crate::config::load().voice_previews;
+    if caching {
+        if let Some(cached) = crate::voices::read_preview(&cache, &language) {
+            if wav_rate(&cached) > 0 {
+                use base64::Engine as _;
+                let rate = wav_rate(&cached);
+                let seconds = cached.len().saturating_sub(44) as f32 / 2.0 / rate as f32;
+                let body = serde_json::json!({
+                    "audio": base64::engine::general_purpose::STANDARD.encode(&cached),
+                    "engine": engine,
+                    "voice": voice,
+                    "licence": licence,
+                    "designed": designed,
+                    "instruction": instruction,
+                    "seconds": seconds,
+                    "rate": rate,
+                    "sample_rate": rate,
+                })
+                .to_string();
+                return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+            }
         }
     }
     let speech = if designed {
@@ -244,7 +247,9 @@ pub(crate) fn post_voice_design(
     };
     use base64::Engine as _;
     let seconds = pcm16.len() as f32 / 2.0 / rate as f32;
-    let _ = crate::voices::write_preview(&cache, &language, &wav);
+    if caching {
+        let _ = crate::voices::write_preview(&cache, &language, &wav);
+    }
     let body = serde_json::json!({
         "audio": base64::engine::general_purpose::STANDARD.encode(&wav),
         "engine": engine,

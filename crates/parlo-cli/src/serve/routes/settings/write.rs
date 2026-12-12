@@ -74,6 +74,7 @@ pub(crate) fn post_settings(
         && requested.preserve_technical.is_none()
         && requested.echo_cancel.is_none()
         && requested.compact_island.is_none()
+        && requested.voice_previews.is_none()
         && requested.hold_threshold_ms.is_none()
         && requested.tap_records.is_none()
         && requested.insert_mode.is_none()

@@ -26,6 +26,8 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/v1/voices", false),
     ("GET", "/v1/voices/", false),
     ("GET", "/v1/voices/preview", false),
+    ("GET", "/v1/voices/preview-stats", true),
+    ("POST", "/v1/voices/preview-clear", true),
     ("POST", "/v1/text-to-dialogue", true),
     ("POST", "/v1/text-to-speech/", true),
     ("GET", "/mcp/tools", true),

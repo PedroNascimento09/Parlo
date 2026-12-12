@@ -56,6 +56,39 @@ pub fn write_preview(id: &str, language: &str, bytes: &[u8]) -> std::io::Result<
     fs::write(path, bytes)
 }
 
+/// How many previews sit on disk and how many bytes they take, so the person
+/// can see what the instant plays cost.
+pub fn preview_stats() -> (u64, u64) {
+    let mut files = 0u64;
+    let mut bytes = 0u64;
+    if let Ok(entries) = fs::read_dir(previews_root()) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) == Some("wav") {
+                if let Ok(meta) = fs::metadata(&path) {
+                    files += 1;
+                    bytes += meta.len();
+                }
+            }
+        }
+    }
+    (files, bytes)
+}
+
+/// Reclaims the disk the previews took. Returns the files and bytes removed.
+pub fn clear_previews() -> (u64, u64) {
+    let (files, bytes) = preview_stats();
+    if let Ok(entries) = fs::read_dir(previews_root()) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) == Some("wav") {
+                let _ = fs::remove_file(&path);
+            }
+        }
+    }
+    (files, bytes)
+}
+
 pub(crate) fn selection_path() -> PathBuf {
     root().join("engine.txt")
 }
