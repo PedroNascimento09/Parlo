@@ -82,19 +82,33 @@ impl Session {
         speed: Option<f32>,
         emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
+        self.speak_with_voice_reading_in(voice, text, None, speed, emotion)
+    }
+
+    pub(crate) fn speak_with_voice_reading_in(
+        &self,
+        voice: &str,
+        text: &str,
+        language: Option<&str>,
+        speed: Option<f32>,
+        emotion: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
         let text = crate::pronounce_store::apply(text);
         if let Some(profile) = crate::voice::profile_named(voice)? {
-            return self.speak_profile(&profile, &text);
+            return self.speak_profile_in(&profile, &text, language);
         }
-        if let Some(outcome) = self.designed(voice, &text, speed) {
+        if let Some(outcome) = self.designed_in(voice, &text, language, speed) {
             return outcome;
         }
         let engine = crate::voice::engine_for(voice)
             .or_else(crate::voice::default_engine)
             .ok_or_else(|| "this build has no speech engine to read with".to_string())?;
         let choice = crate::voice::resolve(engine.id, voice)?;
-        let language = self.chosen().to.clone();
+        let language = match language {
+            Some(language) => language.to_string(),
+            None => self.chosen().to.clone(),
+        };
         crate::synth::speak_paced_in(
             engine.id,
             &text,
@@ -107,39 +121,57 @@ impl Session {
 
     /// A listed voice reads from its tags, and a listed voice whose engine is
     /// gone reads with the best voice on disk instead of failing in the app.
-    fn designed(
+    fn designed_in(
         &self,
         voice: &str,
         text: &str,
+        language: Option<&str>,
         speed: Option<f32>,
     ) -> Option<Result<(Vec<u8>, u32), String>> {
         let engine = crate::voice::design_engine();
         match crate::design::spoken(voice, engine.is_some()) {
             crate::design::Spoken::Designed(tags) => {
                 let engine = engine.expect("an engine was reported a moment ago");
-                Some(crate::synth::speak_designed(engine.id, text, &tags, speed))
+                Some(crate::synth::speak_designed_in(
+                    engine.id, text, &tags, language, speed,
+                ))
             }
-            crate::design::Spoken::Retired => Some(self.speak_with_fallback(text)),
+            crate::design::Spoken::Retired => Some(self.speak_with_fallback_in(text, language)),
             crate::design::Spoken::Voice => None,
         }
     }
 
-    fn speak_with_fallback(&self, text: &str) -> Result<(Vec<u8>, u32), String> {
-        let language = self.chosen().to.clone();
+    fn speak_with_fallback_in(
+        &self,
+        text: &str,
+        language: Option<&str>,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let language = match language {
+            Some(language) => language.to_string(),
+            None => self.chosen().to.clone(),
+        };
         let Some(best) = crate::voice::best_for_language(&language) else {
             return Err(
                 "the designing voice is not installed and no other voice can read this".to_string(),
             );
         };
-        crate::synth::speak_paced(best.engine.id, text, best.model.id, None, None)
+        crate::synth::speak_paced_in(
+            best.engine.id,
+            text,
+            best.model.id,
+            Some(&language),
+            None,
+            None,
+        )
     }
 
     /// The text read in a voice built from a description, through the engine
     /// this build ships for exactly that.
-    pub(crate) fn speak_directives(
+    pub(crate) fn speak_directives_in(
         &self,
         voice: &str,
         text: &str,
+        language: Option<&str>,
         speed: Option<f32>,
         emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
@@ -147,7 +179,7 @@ impl Session {
         if segments.is_empty() {
             return Err("there is nothing to speak".to_string());
         }
-        self.speak_segments(voice, &segments, 120)
+        self.speak_segments_in(voice, &segments, 120, language)
     }
 
     pub(crate) fn speak_dialogue(
@@ -189,6 +221,16 @@ impl Session {
         segments: &[crate::directive::Segment],
         gap_ms: usize,
     ) -> Result<(Vec<u8>, u32), String> {
+        self.speak_segments_in(voice, segments, gap_ms, None)
+    }
+
+    pub(crate) fn speak_segments_in(
+        &self,
+        voice: &str,
+        segments: &[crate::directive::Segment],
+        gap_ms: usize,
+        language: Option<&str>,
+    ) -> Result<(Vec<u8>, u32), String> {
         let mut audio: Vec<u8> = Vec::new();
         let mut rate = 0;
         let mut pending_ms = 0usize;
@@ -200,9 +242,10 @@ impl Session {
             if segment.text.trim().is_empty() {
                 continue;
             }
-            let (mut pcm, part_rate) = self.speak_with_voice_reading(
+            let (mut pcm, part_rate) = self.speak_with_voice_reading_in(
                 voice,
                 &segment.text,
+                language,
                 segment.speed,
                 segment.emotion,
             )?;
@@ -236,22 +279,33 @@ impl Session {
         text: &str,
         speed: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
+        self.speak_designed_in(description, text, None, speed)
+    }
+
+    pub(crate) fn speak_designed_in(
+        &self,
+        description: &str,
+        text: &str,
+        language: Option<&str>,
+        speed: Option<f32>,
+    ) -> Result<(Vec<u8>, u32), String> {
         let _working = self.working();
         let text = crate::pronounce_store::apply(text);
         let engine = crate::voice::design_engine().ok_or_else(|| {
             "voice design needs an engine this build can run: voxcpm or cosyvoice, both Apache-2.0, switched on with PARLO_TTS_DESIGN"
                 .to_string()
         })?;
-        crate::synth::speak_designed(engine.id, &text, description, speed)
+        crate::synth::speak_designed_in(engine.id, &text, description, language, speed)
     }
 
     /// The same read aloud, part by part, for a client that wants to start
     /// playing before the last sentence is made. A saved profile reads in one
     /// piece, because the cloning engine has no part boundary to hand over.
-    pub(crate) fn speak_each_with_voice(
+    pub(crate) fn speak_each_with_voice_in(
         &self,
         voice: &str,
         text: &str,
+        language: Option<&str>,
         speed: Option<f32>,
         emotion: Option<f32>,
         on_part: PartSink<'_>,
@@ -260,7 +314,8 @@ impl Session {
             return Err("a saved profile reads in one piece, not in parts".to_string());
         }
         if crate::voice::design_engine().is_some() && crate::design::by_id(voice).is_some() {
-            let (pcm, rate) = self.speak_with_voice_reading(voice, text, speed, emotion)?;
+            let (pcm, rate) =
+                self.speak_with_voice_reading_in(voice, text, language, speed, emotion)?;
             on_part(&pcm, rate)?;
             return Ok(rate);
         }
@@ -272,13 +327,15 @@ impl Session {
         crate::synth::speak_each(engine.id, &text, choice.model.id, speed, emotion, on_part)
     }
 
-    pub(crate) fn speak_profile(
+    pub(crate) fn speak_profile_in(
         &self,
         profile: &parlo_core::voice::Profile,
         text: &str,
+        language: Option<&str>,
     ) -> Result<(Vec<u8>, u32), String> {
         let text = crate::pronounce_store::apply(text);
         let cloner = crate::voice::cloner(&profile.language)?;
+        let language = language.unwrap_or(&profile.language);
         let store = parlo_core::voice::Store::new(crate::config::data_root().join("voices"));
         let sample = store
             .sample(&profile.id)
@@ -308,7 +365,7 @@ impl Session {
             &crate::clone::voice_id(&profile.id),
             1.0,
             &reference,
-            &profile.language,
+            language,
         );
         let _ = std::fs::remove_dir_all(&folder);
         outcome

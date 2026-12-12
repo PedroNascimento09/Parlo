@@ -308,11 +308,12 @@ impl Synth {
 
     /// One request for a text in a voice the engine builds from words: the
     /// description replaces the voice id, because there is no id to name.
-    pub fn speak_designed_with_id(
+    pub fn speak_designed_with_id_in(
         &self,
         id: u64,
         text: &str,
         design: &str,
+        language: Option<&str>,
         speed: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let text = text.trim();
@@ -351,6 +352,9 @@ impl Synth {
         });
         if let Some(pace) = speed {
             request["speed"] = json!(level_of(pace));
+        }
+        if let Some(language) = language {
+            request["language"] = json!(language);
         }
         self.ask(id, request)
     }
@@ -465,10 +469,11 @@ impl Synth {
 
     /// A text read in a voice the engine builds from words. The description
     /// rides on every part, so a long text keeps the voice it was given.
-    pub fn speak_designed(
+    pub fn speak_designed_in(
         &self,
         text: &str,
         design: &str,
+        language: Option<&str>,
         speed: Option<f32>,
         stretch: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
@@ -480,7 +485,15 @@ impl Synth {
             true,
             stretch,
             Expression::None,
-            |part, asked| self.speak_designed_with_id(self.next_request_id(), part, design, asked),
+            |part, asked| {
+                self.speak_designed_with_id_in(
+                    self.next_request_id(),
+                    part,
+                    design,
+                    language,
+                    asked,
+                )
+            },
             &mut |pcm, rate| {
                 let _ = rate;
                 audio.extend_from_slice(pcm);

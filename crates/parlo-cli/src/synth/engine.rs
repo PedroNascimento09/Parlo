@@ -383,6 +383,16 @@ pub fn speak_designed(
     design: &str,
     speed: Option<f32>,
 ) -> Result<(Vec<u8>, u32), String> {
+    speak_designed_in(engine, text, design, None, speed)
+}
+
+pub fn speak_designed_in(
+    engine: &str,
+    text: &str,
+    design: &str,
+    language: Option<&str>,
+    speed: Option<f32>,
+) -> Result<(Vec<u8>, u32), String> {
     let spec = engine_spec(engine)?;
     if !spec.design {
         let offers: Vec<&str> = crate::registry::SYNTHESIS
@@ -401,7 +411,7 @@ pub fn speak_designed(
         return Err("a designed voice needs a description".to_string());
     }
     pool_run(engine, None, speed, None, |synth, wire, _, _, stretch| {
-        synth.speak_designed(text, design, wire, stretch)
+        synth.speak_designed_in(text, design, language, wire, stretch)
     })
 }
 

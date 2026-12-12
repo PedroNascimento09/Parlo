@@ -234,6 +234,7 @@ pub(crate) fn speech(
         };
         let mut opened = false;
         let mut wrote = 0usize;
+        let language = spoken_language(&request);
         let segments = crate::directive::parse(input, pace, emotion);
         let mut outcome: Result<u32, String> =
             Err("There is no text to read. Write a sentence first.".to_string());
@@ -260,9 +261,10 @@ pub(crate) fn speech(
             let takes_emotion = crate::voice::engine_for(voice)
                 .map(|engine| engine.emotion)
                 .unwrap_or(true);
-            outcome = session.speak_each_with_voice(
+            outcome = session.speak_each_with_voice_in(
                 voice,
                 &segment.text,
+                language,
                 segment.speed,
                 segment.emotion.filter(|_| takes_emotion),
                 &mut |pcm, rate| {
@@ -364,9 +366,11 @@ pub(crate) fn speech(
         }
     }
     let speech = match (description, asked) {
-        (Some(words), _) => session.speak_designed(words, input, pace),
+        (Some(words), _) => {
+            session.speak_designed_in(words, input, spoken_language(&request), pace)
+        }
         (None, Some(voice)) if !is_client_voice(voice) => {
-            session.speak_directives(voice, input, pace, emotion)
+            session.speak_directives_in(voice, input, spoken_language(&request), pace, emotion)
         }
         (None, _) => match spoken_language(&request) {
             Some(language) => session.speak_in(input, language),

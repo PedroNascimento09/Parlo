@@ -50,16 +50,25 @@ struct SpeechRequest {
     /// The client field for a voice built from words, which is design.
     #[serde(default)]
     instructions: Option<String>,
+    #[serde(default)]
+    language: Option<String>,
 }
 
-fn spoken_language(request: &SpeechRequest) -> Option<&'static str> {
-    [request.voice.as_deref(), request.model.as_deref()]
-        .into_iter()
-        .flatten()
-        .find_map(|id| {
-            crate::registry::model(id)
-                .filter(|spec| spec.kind == "voice")
-                .and_then(|spec| spec.languages.first().copied())
+fn spoken_language(request: &SpeechRequest) -> Option<&str> {
+    request
+        .language
+        .as_deref()
+        .map(str::trim)
+        .filter(|language| !language.is_empty())
+        .or_else(|| {
+            [request.voice.as_deref(), request.model.as_deref()]
+                .into_iter()
+                .flatten()
+                .find_map(|id| {
+                    crate::registry::model(id)
+                        .filter(|spec| spec.kind == "voice")
+                        .and_then(|spec| spec.languages.first().copied())
+                })
         })
 }
 

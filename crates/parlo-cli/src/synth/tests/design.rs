@@ -25,7 +25,7 @@ fn a_designed_read_sends_the_words_and_names_no_voice() {
     )
     .expect("the fake engine starts");
     let (audio, rate) = synth
-        .speak_designed("Bom dia.", "a warm storyteller", None, None)
+        .speak_designed_in("Bom dia.", "a warm storyteller", None, None, None)
         .expect("the words are spoken");
     assert_eq!(rate, 16_000);
     assert!(!audio.is_empty());
@@ -54,7 +54,7 @@ fn a_speak_refuses_an_engine_that_designs_nothing() {
     )
     .expect("the fake engine starts");
     let refused = synth
-        .speak_designed_with_id(1, "Bom dia.", "a warm storyteller", None)
+        .speak_designed_with_id_in(1, "Bom dia.", "a warm storyteller", None, None)
         .expect_err("the engine has no design capability");
     assert!(refused.contains("builds no voice from words"), "{refused}");
     assert!(synth.shutdown().is_ok());

@@ -1,10 +1,12 @@
 use super::*;
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn streamed(
     stream: &mut dyn Stream,
     session: &Session,
     voice: &str,
     text: &str,
+    language: Option<&str>,
     speed: Option<f32>,
     emotion: Option<f32>,
     format: &str,
@@ -43,6 +45,7 @@ pub(crate) fn streamed(
                 stream,
                 voice,
                 &piece,
+                language,
                 segment.speed,
                 segment.emotion,
                 segment.brightness,
@@ -79,6 +82,7 @@ pub(crate) fn speak_piece(
     stream: &mut dyn Stream,
     voice: &str,
     text: &str,
+    language: Option<&str>,
     speed: Option<f32>,
     emotion: Option<f32>,
     brightness: Option<f32>,
@@ -86,7 +90,7 @@ pub(crate) fn speak_piece(
     opened: &mut bool,
     streamed_rate: &mut u32,
 ) -> Result<u32, String> {
-    session.speak_each_with_voice(voice, text, speed, emotion, &mut |pcm, rate| {
+    session.speak_each_with_voice_in(voice, text, language, speed, emotion, &mut |pcm, rate| {
         if !*opened {
             crate::serve::http::stream_audio_head(stream, content_type)?;
             if content_type == "audio/wav" {
@@ -257,21 +261,29 @@ pub(crate) fn speech(
     {
         return respond_json(stream, "403 Forbidden", &refusal.to_string()).map(|()| Flow::Serve);
     }
+    let language = request
+        .get("language")
+        .and_then(|value| value.as_str())
+        .map(str::trim)
+        .filter(|language| !language.is_empty());
     if ask.path.ends_with("/stream") {
-        return streamed(stream, session, &voice_id, &text, speed, emotion, &format);
+        return streamed(
+            stream, session, &voice_id, &text, language, speed, emotion, &format,
+        );
     }
-    let (pcm16, rate) = match session.speak_directives(&voice_id, &text, speed, emotion) {
-        Ok(speech) => speech,
-        Err(error) => {
-            return respond_json(
-                stream,
-                "500 Internal Server Error",
-                &serde_json::json!({ "detail": { "status": "error", "message": error } })
-                    .to_string(),
-            )
-            .map(|()| Flow::Serve)
-        }
-    };
+    let (pcm16, rate) =
+        match session.speak_directives_in(&voice_id, &text, language, speed, emotion) {
+            Ok(speech) => speech,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &serde_json::json!({ "detail": { "status": "error", "message": error } })
+                        .to_string(),
+                )
+                .map(|()| Flow::Serve)
+            }
+        };
     let effects = request
         .get("audio_effects")
         .and_then(|value| value.as_str())
