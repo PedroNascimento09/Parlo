@@ -332,22 +332,7 @@
   });
 
 
-  var LANGUAGES = [["en", "English"], ["es", "Spanish"], ["fr", "French"], ["de", "German"], ["it", "Italian"], ["pt", "Portuguese"], ["nl", "Dutch"], ["pl", "Polish"], ["ru", "Russian"], ["tr", "Turkish"], ["uk", "Ukrainian"], ["sv", "Swedish"], ["da", "Danish"], ["fi", "Finnish"], ["cs", "Czech"], ["el", "Greek"], ["hu", "Hungarian"], ["ro", "Romanian"], ["ca", "Catalan"], ["ar", "Arabic"], ["hi", "Hindi"], ["ja", "Japanese"], ["ko", "Korean"], ["zh", "Chinese"]];
-
   var INSTALLABLE = ["parakeet", "whisper", "voice-pt", "voice-en", "mt-pt-en", "mt-en-pt"];
-
-  function languageName(code) {
-    var found = LANGUAGES.filter(function (pair) { return pair[0] === code; })[0];
-    return found ? found[1] : String(code || "").toUpperCase();
-  }
-
-  function languageOptions(chosen) {
-    return LANGUAGES.map(function (pair) {
-      return (
-        '<option value="' + pair[0] + '"' + (pair[0] === chosen ? " selected" : "") + ">" + pair[1] + "</option>"
-      );
-    }).join("");
-  }
 
   function stateChip(state) {
     var labels = {

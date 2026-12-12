@@ -32,6 +32,7 @@ export const jsParts = [
   "voice-cards",
   "activity",
   "actions",
+  "lang-picker",
   "dubbing",
   "dubbing-project",
   "dubbing-compose",

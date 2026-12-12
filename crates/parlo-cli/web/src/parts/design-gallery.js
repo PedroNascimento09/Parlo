@@ -83,11 +83,11 @@
   }
 
   var COUNTRY_NAMES = { US: "United States", GB: "United Kingdom", AU: "Australia", CA: "Canada", CN: "China", IN: "India", JP: "Japan", KR: "South Korea", PT: "Portugal", RU: "Russia", UN: "Other" };
-  var LANGUAGE_NAMES = { en: "English", zh: "Chinese", hi: "Hindi", ja: "Japanese", ko: "Korean", pt: "Portuguese", ru: "Russian" };
+
   function designSelects(picked, choices) {
     var groups = [
       { key: "country", label: "Country", values: choices.countries, name: function (value) { return COUNTRY_NAMES[value] || value; } },
-      { key: "language", label: "Language", values: choices.languages, name: function (value) { return LANGUAGE_NAMES[value] || value; } },
+      { key: "language", label: "Language", values: choices.languages, name: languageName },
       { key: "gender", label: "Voice", values: choices.genders, name: capitalise },
       { key: "age", label: "Age", values: choices.ages, name: capitalise },
       { key: "pitch", label: "Pitch", values: choices.pitches, name: pitchLabel },
@@ -127,7 +127,11 @@
                 );
               })
               .join("") +
-            "</select></label>"
+            "</select>" +
+            (group.key === "language" && group.values.length > 30
+              ? '<span class="field-hint">' + group.values.length + " declared by OmniVoice; not checked here.</span>"
+              : "") +
+            "</label>"
           );
         })
         .join("") +

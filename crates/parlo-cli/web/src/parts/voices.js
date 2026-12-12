@@ -38,6 +38,10 @@
       if (country && country !== "" && choices.countries.indexOf(country) === -1) choices.countries.push(country);
       if (voice.language && choices.languages.indexOf(voice.language) === -1) choices.languages.push(voice.language);
     });
+    var declared = declaredLanguages();
+    if (declared.length) {
+      choices.languages = declared.map(function (row) { return row.code; });
+    }
     Object.keys(choices).forEach(function (key) {
       choices[key].sort();
     });
@@ -87,7 +91,7 @@
       if (picked.accent && voice.accent !== picked.accent) return false;
       if (picked.dialect && voice.dialect !== picked.dialect) return false;
       if (picked.country && voiceCountry(voice) !== picked.country) return false;
-      if (picked.language && voice.language !== picked.language) return false;
+      if (picked.language && voice.language !== picked.language && !voice.any_language) return false;
       if (!query) return true;
       return (voice.name + " " + (voice.tags || "")).toLowerCase().indexOf(query) !== -1;
     });

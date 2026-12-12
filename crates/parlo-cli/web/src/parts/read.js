@@ -175,6 +175,9 @@
           "</button>"
         : '<button class="voice-field" type="button" id="read-voice" disabled>No voice installed</button>') +
       "</div>" +
+      '<label class="field"><span class="field-label">Reads in</span><select class="select" id="read-language">' +
+      voiceLanguageOptions(state.readLanguage || ((state.settings && state.settings.to) || "pt")) +
+      "</select></label>" +
       '<div class="read-dials">' +
       readDials() +
       "</div>" +
@@ -213,6 +216,9 @@
       if (!event.target.value) return;
       readInsert(event.target.value);
       event.target.value = "";
+    });
+    document.getElementById("read-language").addEventListener("change", function (event) {
+      state.readLanguage = event.target.value;
     });
     Array.prototype.slice.call(document.querySelectorAll("[data-read-axis]")).forEach(function (node) {
       node.addEventListener("input", function (event) {
@@ -276,7 +282,10 @@
     if (progress) progress.hidden = false;
     if (status) status.textContent = "Making the voice with " + voice.name + "…";
     try {
+      var field = document.getElementById("read-language");
+      var language = (field && field.value) || state.readLanguage || ((state.settings && state.settings.to) || "");
       var body = { input: text, voice: voice.id, response_format: "wav" };
+      if (language) body.language = language;
       var direction = readDirection();
       if (Object.keys(direction).length) body.direction = direction;
       var blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
@@ -313,6 +322,8 @@
       var blob = state.readBlob;
       if (!blob) {
         var body = { input: text, voice: voice.id, response_format: "wav" };
+        var language = state.readLanguage || ((state.settings && state.settings.to) || "");
+        if (language) body.language = language;
         var direction = readDirection();
         if (Object.keys(direction).length) body.direction = direction;
         blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });

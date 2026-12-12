@@ -2,6 +2,17 @@ use super::*;
 
 const NOT_OFFERED: &[&str] = &["pocket"];
 
+fn declared_languages() -> &'static Value {
+    use std::sync::OnceLock;
+    static DECLARED: OnceLock<Value> = OnceLock::new();
+    DECLARED.get_or_init(|| {
+        serde_json::from_str(include_str!(
+            "../../../../engines/tts-omnivoice/languages.json"
+        ))
+        .unwrap_or_else(|_| json!([]))
+    })
+}
+
 fn engine_ready(spec: &SynthSpec) -> bool {
     spec.voices
         .iter()
@@ -96,6 +107,9 @@ pub fn catalogue() -> Value {
         })
         .or_else(crate::voice::design_engine);
     let ready = design.is_some_and(engine_ready);
+    let declared = design
+        .filter(|spec| spec.id == "omnivoice")
+        .map(|_| declared_languages());
     let installed = crate::models::status();
     let on_disk = |id: &str| {
         installed
@@ -170,6 +184,7 @@ pub fn catalogue() -> Value {
                     "whisper": voice.whisper,
                     "languages": spec.languages(),
                     "language": voice.language,
+                    "any_language": spec.id == "omnivoice",
                     "licence": spec.licence,
                     "installed": true,
                 }));
@@ -248,6 +263,8 @@ pub fn catalogue() -> Value {
             })),
         })),
         "blocked": blocked,
+        "declared_languages": declared.cloned().unwrap_or_else(|| json!([])),
+        "declared_engine": declared.map(|_| "omnivoice"),
         "voices": rows,
         "best": best,
         "presets": presets().iter().map(Preset::value).collect::<Vec<_>>(),
