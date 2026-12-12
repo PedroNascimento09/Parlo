@@ -271,7 +271,7 @@
           }).join("")
         : '<p class="field-hint">Nothing typed yet. What you write here stays out of the follow-up and the export.</p>') +
       '<div class="thought-add"><label class="field-label" for="meet-thought-input">Add a note</label>' +
-      '<textarea class="input" id="meet-thought-input" rows="3" placeholder="Perguntar o preço, mandar a proposta, falar com a Ana…" aria-label="Add a note to this meeting"></textarea>' +
+      '<textarea class="input" id="meet-thought-input" rows="3" placeholder="Ask about the price, send the proposal, call Ana…" aria-label="Add a note to this meeting"></textarea>' +
       '<div class="row-gap"><button class="btn btn-sm btn-primary" data-act="meet-thought-save" data-id="' + esc(id) + '" data-total="' + seconds * 1000 + '">Save note</button>' +
       '<span class="field-hint">Saved with the moment you wrote it.</span></div></div></div></section>' +
       '<section class="meet-panel" data-panel="transcript" hidden>' +
