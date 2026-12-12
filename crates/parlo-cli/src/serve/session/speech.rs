@@ -347,6 +347,7 @@ impl Session {
         let sample = store
             .sample(&profile.id)
             .map_err(|error| format!("cannot read the reference of {}: {error}", profile.label))?;
+        let sample = trimmed_reference(&sample);
         let folder = std::env::temp_dir().join(format!(
             "parlo-voice-{}-{}",
             std::process::id(),
@@ -387,4 +388,136 @@ fn centred(pcm: &[u8]) -> bool {
         count += 1;
     }
     count == 0 || (sum / count).abs() < 600
+}
+
+/// A reference recording a cloning engine reads carries the silence its person
+/// recorded with. The engine hears that silence as part of the voice, so the
+/// wave is cut to the first and last sample that is clearly not silence. A
+/// frame that is below 400 of 32768 counts as silence; a wave that cannot be
+/// read, or that is all silence, comes back unchanged.
+fn trimmed_reference(bytes: &[u8]) -> Vec<u8> {
+    let Some((channels, start, end, riff_at, size_at)) = data_span(bytes) else {
+        return bytes.to_vec();
+    };
+    let frame = 2_usize * channels.max(1);
+    let frames = (end - start) / frame;
+    if frames == 0 {
+        return bytes.to_vec();
+    }
+    let loud = |at: usize| {
+        let offset = start + at * frame;
+        (0..channels.max(1)).any(|channel| {
+            let sample =
+                i16::from_le_bytes([bytes[offset + channel * 2], bytes[offset + channel * 2 + 1]]);
+            sample.abs() >= 400
+        })
+    };
+    let mut first = frames;
+    for at in 0..frames {
+        if loud(at) {
+            first = at;
+            break;
+        }
+    }
+    if first == frames {
+        return bytes.to_vec();
+    }
+    let mut last = first;
+    for at in (first..frames).rev() {
+        if loud(at) {
+            last = at;
+            break;
+        }
+    }
+    if first == 0 && last + 1 == frames {
+        return bytes.to_vec();
+    }
+    let kept = (last + 1 - first) * frame;
+    let mut out = Vec::with_capacity(start + kept);
+    out.extend_from_slice(&bytes[..start]);
+    out.extend_from_slice(&bytes[start + first * frame..start + (last + 1) * frame]);
+    let riff = (out.len() - 8) as u32;
+    out[riff_at..riff_at + 4].copy_from_slice(&riff.to_le_bytes());
+    out[size_at..size_at + 4].copy_from_slice(&(kept as u32).to_le_bytes());
+    out
+}
+
+fn data_span(bytes: &[u8]) -> Option<(usize, usize, usize, usize, usize)> {
+    if bytes.len() < 44 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
+        return None;
+    }
+    let mut channels = 1usize;
+    let mut at = 12;
+    while at + 8 <= bytes.len() {
+        let name = &bytes[at..at + 4];
+        let size = u32::from_le_bytes([bytes[at + 4], bytes[at + 5], bytes[at + 6], bytes[at + 7]])
+            as usize;
+        let body = at + 8;
+        if body + size > bytes.len() {
+            return None;
+        }
+        if name == b"fmt " && size >= 2 {
+            channels = u16::from_le_bytes([bytes[body], bytes[body + 1]]).max(1) as usize;
+        } else if name == b"data" {
+            return Some((channels, body, body + size, 4, body - 4));
+        }
+        at = body + size + (size % 2);
+    }
+    None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn wave(samples: &[i16], rate: u32) -> Vec<u8> {
+        let pcm: Vec<u8> = samples
+            .iter()
+            .flat_map(|sample| sample.to_le_bytes())
+            .collect();
+        crate::voices::wav(&pcm, rate)
+    }
+
+    #[test]
+    fn silence_at_both_ends_comes_out_and_the_sizes_are_patched() {
+        let mut samples = vec![0i16; 100];
+        samples.extend([1_000i16; 50]);
+        samples.extend([0i16; 100]);
+        let cut = trimmed_reference(&wave(&samples, 16_000));
+        assert!(cut.len() < wave(&samples, 16_000).len());
+        let (_, start, end, riff_at, size_at) = data_span(&cut).expect("a wave");
+        assert_eq!(end - start, 100);
+        assert_eq!(
+            u32::from_le_bytes([
+                cut[riff_at],
+                cut[riff_at + 1],
+                cut[riff_at + 2],
+                cut[riff_at + 3]
+            ]),
+            (cut.len() - 8) as u32
+        );
+        assert_eq!(
+            u32::from_le_bytes([
+                cut[size_at],
+                cut[size_at + 1],
+                cut[size_at + 2],
+                cut[size_at + 3]
+            ]),
+            100
+        );
+    }
+
+    #[test]
+    fn an_all_silence_and_an_unreadable_wave_come_back_as_they_were() {
+        let silence = wave(&[0i16; 50], 16_000);
+        assert_eq!(trimmed_reference(&silence).len(), silence.len());
+        let nothing = b"not a wave at all";
+        assert_eq!(trimmed_reference(nothing).as_slice(), nothing);
+    }
+
+    #[test]
+    fn a_recording_with_no_silence_is_not_rewritten() {
+        let speech = wave(&[900i16; 50], 16_000);
+        assert_eq!(trimmed_reference(&speech).len(), speech.len());
+    }
 }
