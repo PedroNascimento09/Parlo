@@ -212,6 +212,21 @@
   function designGallery(list, total, picked, choices, current, notice) {
     if (!total) {
       var other = Boolean(state.voiceAll) || !activeEngineId();
+      var blocked = ((state.catalogue && state.catalogue.blocked) || []).filter(function (engine) {
+        return engine.id === activeEngineId();
+      })[0];
+      if (!other && blocked) {
+        return (
+          '<div class="notice" data-tone="warn">' +
+          icon("alert", 16) +
+          "<span>" +
+          esc(blocked.name) +
+          (blocked.reason === "licence"
+            ? " is installed, and its voices appear once its licence is accepted above."
+            : " is installed, and its voices appear once it is switched on above.") +
+          "</span></div>"
+        );
+      }
       return (
         '<div class="notice">' +
         icon("box", 16) +
