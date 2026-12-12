@@ -38,6 +38,22 @@ meeting with the question box, actions, decisions and the notes. The list search
 reads the title and the transcript, so a person can find the meeting by a word
 that was said in it.
 
+## What the page says when a model is missing
+
+The page reads `local_model_url` from `/settings`, which mirrors the intelligence
+setting, so the question "is a model set?" never starts an engine. When it is
+empty, the meeting page carries one notice above the recap and the Meetings page
+carries the same notice under what a meeting holds: the rules still read the
+conversation, they still find the line that answers a question, and a local
+model would write the recap and answer in its own words. The notice holds the
+link to Settings, so the sentence and the way out of it sit together. The byline
+under the recap stays plain, because the notice already offers the model.
+
+The island never invents a line. A microphone that does not answer, and a
+recogniser that does not answer, both speak in the island's own hint under the
+clock, with a pointer to the settings that fix it. Writing a line called Parlo
+into the transcript made a broken microphone look like a quiet meeting.
+
 ## Where the sound comes from
 
 Two streams feed a meeting. The microphone comes from the page, through

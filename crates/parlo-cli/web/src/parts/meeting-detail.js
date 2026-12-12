@@ -24,9 +24,7 @@
         if (answer && answer.by === "local") {
           by.textContent = "Written by " + (answer.model || "the local model") + " on this computer.";
         } else {
-          by.innerHTML =
-            esc("Written by the rules, with no model installed." + (note ? " " + note : "")) +
-            ' <a class="link" href="#/settings/intelligence">Add a local model</a> and the summary comes from it.';
+          by.textContent = "Written by the rules, with no model installed." + (note ? " " + note : "");
         }
       }
     } catch (error) {
@@ -195,6 +193,15 @@
     });
     if (!meeting) return pageError(new Error("That meeting is not here."));
     state.meeting = meeting;
+    if (!state.settings) await loadBase();
+    var model = String((state.settings || {}).local_model_url || "").trim();
+    var guidance = model
+      ? ""
+      : '<div class="notice" style="margin-bottom:var(--s-4)">' +
+        icon("sliders", 16) +
+        "<span><strong>A model is not set, so the rules read this meeting.</strong> Parlo still finds the decisions, the tasks and the line that answers you. " +
+        'A local model writes the recap and the answers in its own words, on this computer.</span>' +
+        '<a class="btn btn-sm btn-primary" href="#/settings/intelligence">Set up a local model</a></div>';
     var spoken = meetingSpoken(meeting);
     var thoughts = meetingThoughts(meeting);
     var actions = meeting.actions || [];
@@ -218,6 +225,7 @@
       ) +
       meetingTabs("summary", thoughts.length, decisions.length, actions.length) +
       '<section class="meet-panel" data-panel="summary">' +
+      guidance +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Summary</span>' +
       '<button class="btn btn-sm" data-act="meeting-summary-refresh" data-id="' + esc(id) + '">Refresh</button></div>' +
       '<p class="meet-summary" id="meet-summary-text">Reading the meeting…</p>' +
@@ -242,7 +250,11 @@
       '<span class="chip-tag">on this computer</span></div>' +
       '<div class="meeting-ask-row"><input class="input" id="meeting-question" placeholder="Who owns what? What did we decide?" aria-label="Ask this meeting a question" autocomplete="off" />' +
       '<button class="btn btn-sm btn-primary" data-act="meeting-ask" data-id="' + esc(id) + '">Ask</button></div>' +
-      '<div class="meeting-answer" id="meeting-answer" data-state="empty"><p>Ask about a decision, an owner or a moment. Parlo reads only this transcript.</p></div></div>' +
+      '<div class="meeting-answer" id="meeting-answer" data-state="empty"><p>' +
+      (model
+        ? "Ask about a decision, an owner or a moment. Parlo reads only this transcript."
+        : "Ask with the words someone used, and Parlo finds the line that answers you. A local model writes the answer in its own words.") +
+      "</p></div></div>" +
       '<div class="panel"><div class="panel-head"><span class="panel-title">The follow-up</span></div>' +
       '<p class="field-hint">A short email with the decisions and the next steps. Your own notes stay out of it.</p>' +
       '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="meeting-followup" data-id="' + esc(id) + '">Write follow-up</button>' +

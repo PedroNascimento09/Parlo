@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A meeting says when no model is set, on the meeting page and on the Meetings
+  page, in one sentence a person can act on: what the rules still do, what a
+  local model would add, and one link that opens the page that sets it up.
+
+- The meeting island says when the microphone or the recogniser does not answer,
+  and points at the settings that fix it. Before, a missing microphone wrote a
+  line into the transcript under the name Parlo, and a silent failure looked
+  like a call nobody spoke in.
+
 - A meeting is found by what was said in it. The search on the Meetings page
   reads the title and the whole transcript, so a word from the conversation
   opens the call it came from.
