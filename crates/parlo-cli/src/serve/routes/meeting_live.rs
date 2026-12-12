@@ -178,14 +178,17 @@ fn handle(
             .get("id")
             .and_then(serde_json::Value::as_str)
             .unwrap_or("");
-        if crate::meeting::load(id).is_err() {
-            return respond_json(
-                stream,
-                "404 Not Found",
-                "{\"error\":\"there is no meeting to listen to\"}",
-            )
-            .map(|()| Flow::Serve);
-        }
+        let started_at = match crate::meeting::load(id) {
+            Ok(meeting) => meeting.started_at,
+            Err(_) => {
+                return respond_json(
+                    stream,
+                    "404 Not Found",
+                    "{\"error\":\"there is no meeting to listen to\"}",
+                )
+                .map(|()| Flow::Serve);
+            }
+        };
         let host = header(headers, "host")
             .unwrap_or_default()
             .trim()
@@ -195,7 +198,7 @@ fn handle(
         } else {
             host
         };
-        return match crate::meet_system::start(id, &host, token) {
+        return match crate::meet_system::start(id, &host, token, started_at) {
             Ok(()) => respond_json(stream, "200 OK", "{\"capturing\":true}").map(|()| Flow::Serve),
             Err(error) => respond_json(
                 stream,

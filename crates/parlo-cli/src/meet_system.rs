@@ -46,10 +46,10 @@ pub fn stop_for(meeting: &str) {
     }
 }
 
-pub fn start(meeting: &str, host: &str, token: &str) -> Result<(), String> {
+pub fn start(meeting: &str, host: &str, token: &str, started_at: u64) -> Result<(), String> {
     #[cfg(not(windows))]
     {
-        let _ = (meeting, host, token);
+        let _ = (meeting, host, token, started_at);
         return Err("capturing what the computer plays is only available on Windows".to_string());
     }
     #[cfg(windows)]
@@ -60,6 +60,7 @@ pub fn start(meeting: &str, host: &str, token: &str) -> Result<(), String> {
         let id = meeting.to_string();
         let target = host.to_string();
         let key = token.to_string();
+        let started = started_at;
         std::thread::spawn(move || loop {
             if flag.load(Ordering::Relaxed) {
                 break;
@@ -78,7 +79,7 @@ pub fn start(meeting: &str, host: &str, token: &str) -> Result<(), String> {
                 format: recording.format,
                 samples,
             };
-            if let Err(error) = send(&id, &target, &key, &trimmed) {
+            if let Err(error) = send(&id, &target, &key, started, &trimmed) {
                 println!("meeting audio: {error}");
                 break;
             }
@@ -117,16 +118,18 @@ fn send(
     meeting: &str,
     host: &str,
     token: &str,
+    started_at: u64,
     recording: &crate::record::Recording,
 ) -> Result<(), String> {
     let wav = parlo_core::wav::write_pcm16(&parlo_core::Wav {
         format: recording.format,
         samples: recording.samples.clone(),
     });
-    let at: u64 = std::time::SystemTime::now()
+    let now: u64 = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|elapsed| elapsed.as_millis() as u64)
         .unwrap_or_default();
+    let at = now.saturating_sub(started_at);
     let head = format!(
         "POST /meeting/window HTTP/1.1\r\nHost: {host}\r\nx-parlo-token: {token}\r\nx-parlo-meeting: {meeting}\r\nx-parlo-at: {at}\r\nx-parlo-source: system\r\ncontent-type: audio/wav\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         wav.len()
