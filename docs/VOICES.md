@@ -193,11 +193,32 @@ Measured again on 12 December 2026, same machine, a Portuguese sentence of
 | 12 | 17 s |
 
 A cloned voice took 34 s for each sentence while the reference was handed to
-the model again. With the clone prompt made once, each sentence took 14 s.
-Making that prompt takes 24 to 26 s, and Parlo keeps it next to the reference.
-Twelve threads did not help: 47 s against 45 s at 32 steps. The default stays
-at 32 steps; `PARLO_OMNIVOICE_STEPS` sets another count from 4 to 64 for a
-measured comparison.
+the model again. With the clone prompt made once, each sentence took 11.3 s in
+the same process and 26.5 s in a new one, which includes loading the model and
+reading the prompt from disk. Making that prompt takes 24 to 26 s, and Parlo
+keeps it next to the reference. Twelve threads did not help: 47 s against 45 s
+at 32 steps.
+
+The default is 16 steps. It halves the 45 s of 32 steps to 22 s on the 3.4 s
+sentence, and the audio is valid; `PARLO_OMNIVOICE_STEPS` sets another count
+from 4 to 64. Measured in the app on 12 December 2026, one designed voice,
+16 steps, the model already loaded:
+
+| Language | Audio | Time |
+|---|---|---|
+| pt | 2.08 s | 16.0 s |
+| es | 2.32 s | 13.9 s |
+
+The first request after the server starts took 70.8 s for two sentences,
+because it loaded the model. Parakeet read the Spanish audio back word for
+word and the Portuguese as "Bom dia, esta é uma prova da voz do Paro."
+
+OmniVoice declares 646 languages in `engines/tts-omnivoice/languages.json`.
+The app lists all of them and marks the ones beyond its own 24 as declared by
+the model, not checked on this machine. The 26 languages on the voice rows are
+the ones the designed voices were built for, not the model's limit. Arabic is
+declared as `arb`; `ar` is mapped to it. A language outside the 646 is refused
+with an error instead of falling back to no language.
 
 A designed row is listed only when a design engine's weights are on disk. The
 Parlo v1 fine-tune has no checkpoint yet, so these voices read with the base
