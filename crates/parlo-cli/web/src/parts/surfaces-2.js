@@ -104,6 +104,8 @@
   async function bootMeetingPad() {
     var meet = { id: "", started: 0, speakers: [], lines: [] };
     var timer = null;
+    var padCall = "";
+    var padNotice = "";
     surfaceRoot.innerHTML =
       '<div class="meet-island" id="meet-island" data-phase="idle">' +
       '<div class="meet-head"><span class="meet-dot" aria-hidden="true"></span>' +
@@ -169,6 +171,20 @@
         .join("");
     }
 
+    function padSay() {
+      var hint = document.getElementById("meet-hint");
+      if (hint) hint.textContent = padNotice || (padCall ? padCall + " is in a call." : "Only this computer hears it.");
+    }
+
+    async function padLookForCall() {
+      if (meet.id) return;
+      var found = await api("/call?at=" + Date.now()).catch(function () {
+        return {};
+      });
+      padCall = String((found && found.app) || "");
+      padSay();
+    }
+
     function padIdle(message) {
       clearInterval(timer);
       timer = null;
@@ -187,8 +203,9 @@
       padPaint([]);
       padPhase("idle");
       padClock();
-      var hint = document.getElementById("meet-hint");
-      if (hint) hint.textContent = message || "Only this computer hears it.";
+      padNotice = message || "";
+      padSay();
+      padLookForCall();
     }
 
     async function padSegment(text, speaker) {
@@ -227,7 +244,7 @@
       padPhase("live");
       padPaint([]);
       try {
-        var meeting = await api("/meeting/start", { method: "POST", body: JSON.stringify({ title: "Meeting" }) });
+        var meeting = await api("/meeting/start", { method: "POST", body: JSON.stringify({ title: padCall || "Meeting" }) });
         meet.id = (meeting && meeting.id) || "";
         meet.started = Date.now();
       } catch (error) {
@@ -339,6 +356,7 @@
     });
 
     padIdle();
+    setInterval(padLookForCall, 9000);
   }
 
   document.addEventListener("click", async function (event) {

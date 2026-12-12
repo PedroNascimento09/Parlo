@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The meeting island notices a call: when Discord, Zoom, Teams, Meet, Webex,
+  Skype, Slack or Whereby is on screen it says so under `Start a meeting`, and
+  the meeting it starts takes the name of the application.
+
 - Catch up, in the meeting island: one press reads the call so far and shows
   what was decided and what is still to do, without leaving the call.
 
