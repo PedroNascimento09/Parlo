@@ -9,6 +9,27 @@
   var modeBusy = false;
   var modeDownloading = "";
 
+  function licenceGate(error, name, retry) {
+    if (!error || (error.status !== 403 && error.status !== 409) || !error.licence) return false;
+    var engine = error.engine || "";
+    showLicenceDialog(engine, {
+      name: name,
+      licence: error.licence,
+      button: "I agree, use it",
+      onAccept: function () {
+        api("/voices/engines/licence", {
+          method: "POST",
+          body: JSON.stringify({ id: engine, accept: true }),
+        })
+          .then(retry)
+          .catch(function (failure) {
+            toast(failure.message, "warn");
+          });
+      },
+    });
+    return true;
+  }
+
   function activateMode(id, skip) {
     if (modeBusy) {
       toast("A mode change is already running.", "warn");
@@ -27,6 +48,7 @@
         var released = ((answer && answer.released) || []).length + ((answer && answer.engines) || []).length;
         var failed = (answer && answer.failed) || [];
         var sentence = name + " is in use.";
+        if (answer && answer.voice) sentence += " " + voiceEngineLabel(answer.voice) + " reads now.";
         if (released) sentence += " " + released + (released === 1 ? " other model left memory." : " other models left memory.");
         if (failed.length) sentence += " " + failed.length + (failed.length === 1 ? " model did not load." : " models did not load.");
         toast(sentence, failed.length ? "warn" : undefined);
@@ -36,6 +58,7 @@
         });
       })
       .catch(function (error) {
+        if (licenceGate(error, name, function () { return activateMode(id, skip); })) return false;
         toast(error.message, "warn");
         return false;
       })
@@ -176,26 +199,7 @@
         waitUntilReady(id);
       })
       .catch(function (error) {
-        if (error.status === 409 && error.licence) {
-          showLicenceDialog(error.engine || "omnivoice", {
-            name: name,
-            licence: "Non-commercial",
-            button: "I agree, install it",
-            onAccept: function () {
-              api("/voices/engines/licence", {
-                method: "POST",
-                body: JSON.stringify({ id: error.engine || "omnivoice", accept: true }),
-              })
-                .then(function () {
-                  startMode(id, name, skip);
-                })
-                .catch(function (failure) {
-                  toast(failure.message, "warn");
-                });
-            }
-          });
-          return;
-        }
+        if (licenceGate(error, name, function () { return startMode(id, name, skip); })) return;
         if (error.status !== 409) return toast(error.message, "warn");
         activateMode(id, skip);
       });

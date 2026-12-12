@@ -127,6 +127,10 @@ pub(super) fn handle_action(
             )
             .map(|()| Flow::Serve);
         }
+        if let Some(gate) = gated_engine(&kept) {
+            return respond_json(stream, "403 Forbidden", &licence_json(&gate))
+                .map(|()| Flow::Serve);
+        }
         return match activate_mode(session, pack, &kept) {
             Ok(answer) => respond_json(stream, "200 OK", &answer.to_string()).map(|()| Flow::Serve),
             Err(error) => {
