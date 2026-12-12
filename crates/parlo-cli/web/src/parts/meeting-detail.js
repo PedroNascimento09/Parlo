@@ -1,3 +1,5 @@
+  var meetingAnswer = "";
+
   function showMeetingTab(wanted) {
     var tabs = document.querySelectorAll(".meet-tab");
     for (var index = 0; index < tabs.length; index += 1) {
@@ -61,8 +63,14 @@
         return '<span class="meeting-cite"><strong>' + esc(citation.speaker || "Meeting") + "</strong><span>" +
           esc(fmtDuration(Math.round((citation.at_ms || 0) / 1000))) + " · " + esc(citation.text) + "</span></span>";
       }).join("");
+      meetingAnswer = String(answer.answer || "");
       output.dataset.state = answer.found ? "ready" : "empty";
-      output.innerHTML = "<p>" + esc(answer.answer || "No answer.") + "</p>" + (citations ? '<div class="meeting-citations">' + citations + "</div>" : "");
+      output.innerHTML =
+        "<p>" + esc(answer.answer || "No answer.") + "</p>" +
+        (citations ? '<div class="meeting-citations">' + citations + "</div>" : "") +
+        (answer.found && meetingAnswer
+          ? '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="meet-keep">Keep as a note</button><span class="field-hint">Goes to My thoughts, out of the follow-up.</span></div>'
+          : "");
     } catch (error) {
       output.dataset.state = "error";
       output.innerHTML = "<p>" + esc((error && error.message) || "The local model did not answer.") + "</p>";
@@ -143,6 +151,24 @@
     }
     if (node.dataset.act === "meet-thought-save") return addThought(node.dataset.id, node.dataset.total);
     if (node.dataset.act === "meet-tab") return showMeetingTab(node.dataset.tab);
+    if (node.dataset.act === "meet-keep") {
+      var kept = state.meeting;
+      if (!kept || !meetingAnswer) return;
+      var spoken = meetingSpoken(kept);
+      var at = spoken.length ? spoken[spoken.length - 1].at_ms || 0 : 0;
+      api("/meeting/segment", {
+        method: "POST",
+        body: JSON.stringify({ id: kept.id, speaker: "Note", text: meetingAnswer, at_ms: at })
+      })
+        .then(function () {
+          toast("Kept in My thoughts.");
+          pageMeeting({ parts: ["meetings", kept.id], tab: "thoughts" });
+        })
+        .catch(function (error) {
+          toast(String((error && error.message) || "That answer did not save."), "warn");
+        });
+      return;
+    }
     if (node.dataset.act === "meet-name") {
       fieldDialog("Name this speaker", "Name", "", "Name", function (name) {
         api("/meeting/name", {
