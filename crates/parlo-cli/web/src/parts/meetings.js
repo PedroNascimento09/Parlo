@@ -59,6 +59,7 @@
     page.innerHTML = header("Meetings", "Record once, then read the decisions, your own notes and the transcript here.") + skeleton(4);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
+    var model = String(settings.local_model_url || "").trim();
     var key = settings.meeting || "Ctrl+Alt+Shift+M";
     var meetings = await api("/meetings").catch(function () {
       return [];
@@ -137,7 +138,15 @@
       meetingPoint("My thoughts", "What you type during the call stays yours, in its own tab, out of the follow-up.") +
       meetingPoint("Transcript", "Each line keeps its speaker and its time, so you can copy the conversation.") +
       "</div>" +
-      '<p class="field-hint" style="margin-top:var(--s-4)">Audio never leaves this computer, and every meeting exports as notes.</p></section>' +
+      '<p class="field-hint" style="margin-top:var(--s-4)">Audio never leaves this computer, and every meeting exports as notes.</p>' +
+      (model
+        ? ""
+        :           '<div class="notice" style="margin-top:var(--s-4)">' +
+          icon("sliders", 16) +
+          "<span>Parlo reads a meeting without a model: the decisions, the tasks and the line that answers you. " +
+          "A local model writes the recap for you, on this computer.</span>" +
+          '<a class="btn btn-sm btn-primary" href="#/settings/intelligence">Set up a local model</a></div>') +
+      "</section>" +
       '<div class="notice" style="margin-top:var(--s-5)">' + icon("keyboard", 16) +
       "<span>The pad and its key live in <a class=\"link\" href=\"#/settings/dictation\">Dictation settings</a>, together with the microphone.</span></div>";
 
