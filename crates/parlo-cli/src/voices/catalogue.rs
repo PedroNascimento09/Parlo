@@ -115,6 +115,8 @@ pub fn catalogue() -> Value {
         installed
             .iter()
             .any(|model| model.id == id && model.installed)
+            || crate::registry::model(id)
+                .is_some_and(|model| crate::voice::model_path(model).is_file())
     };
     let stored = crate::config::load();
     let mode = crate::models::packs::find(&stored.mode);
@@ -157,6 +159,7 @@ pub fn catalogue() -> Value {
                 "whisper": false,
                 "languages": model.languages,
                 "language": language,
+                "speak": model.capabilities.contains(&"speak"),
                 "licence": model.licence,
                 "installed": true,
             }));
