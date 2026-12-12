@@ -120,6 +120,36 @@
     return found.concat(later);
   }
 
+  function enableVoiceEngine(id, name, reason) {
+    var turnOn = function () {
+      return api("/voice/switch", { method: "POST", body: JSON.stringify({ engine: id, on: true }) });
+    };
+    var done = function () {
+      return loadBase().then(pageVoices);
+    };
+    if (reason !== "licence") {
+      turnOn()
+        .then(done)
+        .catch(function (error) {
+          toast(error.message, "warn");
+        });
+      return;
+    }
+    showLicenceDialog(id, {
+      name: name || voiceEngineLabel(id),
+      licence: "",
+      button: "I agree, use it",
+      onAccept: function () {
+        acceptLicence(id)
+          .then(turnOn)
+          .then(done)
+          .catch(function (error) {
+            toast(error.message, "warn");
+          });
+      },
+    });
+  }
+
   async function pageVoices() {
     page.innerHTML = header("Voices", "The voices on this computer. They read anything you write, offline.") + skeleton(4);
     if (!state.catalogue) await loadBase();
@@ -131,6 +161,28 @@
       return voice.installed !== false;
     }));
     var notice = (state.catalogue && state.catalogue.notice) || "";
+    var modeInfo = state.catalogue && state.catalogue.mode;
+    var blocked = (state.catalogue && state.catalogue.blocked) || [];
+    var modeNotice =
+      modeInfo && modeInfo.voice
+        ? '<div class="notice">' + icon("sliders", 16) + "<span>" + esc(modeInfo.name) + " reads with " + esc(voiceEngineLabel(modeInfo.voice.id)) +
+          (modeInfo.voice.accepted ? "." : ", but its licence is not accepted on this computer.") + "</span></div>"
+        : "";
+    var blockedNotice = blocked.length
+      ? '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" +
+        blocked
+          .map(function (engine) {
+            return esc(engine.name) +
+              (engine.reason === "licence"
+                ? " is installed. Its licence is not accepted, so its voices stay hidden."
+                : " is installed but switched off, so its voices stay hidden.") +
+              ' <button class="btn btn-sm" data-act="voice-engine-enable" data-engine="' + esc(engine.id) + '" data-name="' + esc(engine.name) + '" data-reason="' + esc(engine.reason) + '">' +
+              (engine.reason === "licence" ? "Read and accept" : "Turn on") +
+              "</button>";
+          })
+          .join(" ") +
+        "</span></div>"
+      : "";
     var choices = voiceChoices(all);
     var picked = pickedDesigns();
     var query = (state.voiceQuery || "").trim().toLowerCase();
@@ -155,6 +207,8 @@
           all.length +
           " voices</span>"
       ) +
+      modeNotice +
+      blockedNotice +
       '<div class="toolbar"><div class="search">' +
       icon("search", 16) +
       '<input class="input" id="voice-search" placeholder="Search voices…" aria-label="Search voices" value="' +
@@ -220,6 +274,8 @@
     if (act === "voice-favourites") {
       state.voiceFav = !state.voiceFav;
       pageVoices();
+    } else if (act === "voice-engine-enable") {
+      enableVoiceEngine(node.dataset.engine, node.dataset.name, node.dataset.reason);
     } else if (act === "voice-favourite") {
       toggleFavourite(node.dataset.voice || "");
       pageVoices();

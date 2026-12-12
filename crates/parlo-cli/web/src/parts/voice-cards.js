@@ -174,6 +174,7 @@
       cymaticAvatar(voice, 58) +
       '<div class="voice-copy" style="gap:2px"><p class="voice-name" style="font-size:15.5px">' +
       esc(voice.name) +
+      (voice.engine ? ' <span class="chip-tag">' + esc(voiceEngineLabel(voice.engine)) + "</span>" : "") +
       '</p>' +
       (voice.character ? '<p class="voice-character">' + esc(voice.character) + '</p>' : '') +
       '<p class="voice-desc">' +

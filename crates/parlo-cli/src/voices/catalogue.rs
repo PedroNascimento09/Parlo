@@ -2,6 +2,14 @@ use super::*;
 
 const NOT_OFFERED: &[&str] = &["pocket"];
 
+fn engine_ready(spec: &SynthSpec) -> bool {
+    spec.voices
+        .iter()
+        .copied()
+        .filter_map(crate::registry::model)
+        .any(|model| crate::voice::model_path(model).is_file())
+}
+
 pub fn engines() -> Value {
     let chosen = active().map(|spec| spec.id);
     let rows: Vec<Value> = crate::registry::SYNTHESIS
@@ -80,14 +88,25 @@ pub fn accept_licence(id: &str) -> Result<Value, String> {
 
 pub fn catalogue() -> Value {
     let engine = active();
-    let design = crate::voice::design_engine();
-    let ready = weights_on_disk();
+    let design = engine
+        .filter(|spec| {
+            spec.design
+                && crate::registry::enabled(spec)
+                && (spec.commercial || crate::licence::accepted(spec))
+        })
+        .or_else(crate::voice::design_engine);
+    let ready = design.is_some_and(engine_ready);
     let installed = crate::models::status();
     let on_disk = |id: &str| {
         installed
             .iter()
             .any(|model| model.id == id && model.installed)
     };
+    let stored = crate::config::load();
+    let mode = crate::models::packs::find(&stored.mode);
+    let mode_voice = mode
+        .and_then(|pack| pack.voice)
+        .and_then(crate::registry::engine);
     let mut voices = std::collections::HashSet::<String>::new();
     let mut rows = Vec::new();
     for spec in crate::registry::SYNTHESIS.iter().filter(|spec| {
@@ -102,10 +121,10 @@ pub fn catalogue() -> Value {
             };
             if model.unit.is_none() || !on_disk(model.id) {
                 continue;
-            };
+            }
             if !voices.insert(model.id.to_string()) {
                 continue;
-            };
+            }
             let language = model.languages.first().copied().unwrap_or("").to_string();
             rows.push(json!({
                 "id": model.id,
@@ -115,6 +134,7 @@ pub fn catalogue() -> Value {
                 "locale": locale_of(model),
                 "engine": spec.id,
                 "tier": crate::registry::tier(spec),
+                "mode": mode_voice.is_some_and(|chosen| chosen.id == spec.id),
                 "gender": "",
                 "age": "",
                 "pitch": "",
@@ -129,7 +149,7 @@ pub fn catalogue() -> Value {
         }
     }
     if ready {
-        if let Some(spec) = crate::registry::engine("omnivoice").filter(|spec| spec.design) {
+        if let Some(spec) = design {
             for voice in crate::design::all() {
                 if !voices.insert(voice.id.clone()) {
                     continue;
@@ -141,13 +161,14 @@ pub fn catalogue() -> Value {
                     "tags": voice.tags,
                     "engine": spec.id,
                     "tier": crate::registry::tier(spec),
+                    "mode": mode_voice.is_some_and(|chosen| chosen.id == spec.id),
                     "gender": voice.gender,
                     "age": voice.age,
                     "pitch": voice.pitch,
                     "accent": voice.accent,
                     "dialect": voice.dialect,
                     "whisper": voice.whisper,
-                    "languages": [voice.language],
+                    "languages": spec.languages(),
                     "language": voice.language,
                     "licence": spec.licence,
                     "installed": true,
@@ -155,6 +176,25 @@ pub fn catalogue() -> Value {
             }
         }
     }
+    let blocked: Vec<Value> = crate::registry::SYNTHESIS
+        .iter()
+        .filter(|spec| !NOT_OFFERED.contains(&spec.id) && engine_ready(spec))
+        .filter_map(|spec| {
+            let reason = if !crate::registry::enabled(spec) {
+                "off"
+            } else if !spec.commercial && !crate::licence::accepted(spec) {
+                "licence"
+            } else {
+                return None;
+            };
+            Some(json!({
+                "id": spec.id,
+                "name": spec.name,
+                "reason": reason,
+                "licence": crate::licence::licence_text(spec),
+            }))
+        })
+        .collect();
     let speaks: std::collections::HashSet<&str> = rows
         .iter()
         .filter_map(|voice| voice["id"].as_str())
@@ -196,6 +236,18 @@ pub fn catalogue() -> Value {
             "licence": spec.licence,
             "commercial": spec.commercial,
         })),
+        "mode": mode.map(|pack| json!({
+            "id": pack.id,
+            "name": pack.name,
+            "voice": mode_voice.map(|spec| json!({
+                "id": spec.id,
+                "name": spec.name,
+                "installed": engine_ready(spec),
+                "accepted": crate::licence::accepted(spec),
+                "switched_on": crate::licence::switch_on(spec.id),
+            })),
+        })),
+        "blocked": blocked,
         "voices": rows,
         "best": best,
         "presets": presets().iter().map(Preset::value).collect::<Vec<_>>(),
@@ -213,15 +265,4 @@ fn locale_of(model: &crate::registry::ModelSpec) -> String {
             .unwrap_or_default(),
         _ => String::new(),
     }
-}
-
-fn weights_on_disk() -> bool {
-    crate::voice::design_engine().is_some_and(|engine| {
-        engine
-            .voices
-            .iter()
-            .copied()
-            .filter_map(crate::registry::model)
-            .any(|model| crate::voice::model_path(model).is_file())
-    })
 }
