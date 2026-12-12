@@ -34,7 +34,9 @@ and appends what came back. Mark writes a line by hand, Summary asks the local
 model, and a stop saves the meeting and opens it in the app. The page is
 `crates/parlo-cli/web/src/parts/meetings.js`: the list with its counts and a
 search by title, and `crates/parlo-cli/web/src/parts/meeting-detail.js`, one
-meeting with the question box, actions, decisions and the notes.
+meeting with the question box, actions, decisions and the notes. The list search
+reads the title and the transcript, so a person can find the meeting by a word
+that was said in it.
 
 ## Where the sound comes from
 
@@ -71,7 +73,12 @@ transcript shared one column, and the eye had no order to follow.
   person's.
 - **Transcript** is the conversation as bubbles, one side per speaker, with the
   moment beside the name and one control that copies the whole thing as
-  `Speaker: text` lines.
+  `Speaker: text` lines. The name on a bubble opens the field that names that
+  voice, so `Speaker 2` becomes the person it was.
+- **An answer can stay.** The answer to a question carries one control that
+  keeps it as one of the person's own notes, which is what the reference does:
+  the useful sentence from the conversation lands in the notes, not in the chat
+  that disappears.
 
 ## The pad is an island
 
@@ -108,6 +115,10 @@ Ana`, `aqui é o Bruno`. An article after the marker is skipped.
 2. **An address and its answer.** A line that starts with a name and a comma, or
 ends with a comma and a name, calls that person; the next line by another
 speaker, within eight seconds, takes the name.
+
+A name is also given by hand. The name on every bubble is a control: it opens
+one field, and `/meeting/name` writes the name on every line of that voice with
+the evidence the person gave. The guess never replaces it.
 
 Guards keep the guess honest: a single word only, never a common word from a
 stop list (`Ótimo`, `vamos`, `the`, `aqui`), one name belongs to one speaker, a

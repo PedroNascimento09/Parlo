@@ -45,7 +45,7 @@
     var preview = (meeting.decisions || [])[0];
     var line = preview ? preview.text : (spoken[0] ? spoken[0].text : "");
     return (
-      '<article class="meeting-card" data-title="' + esc(String(meeting.title || "").toLowerCase()) + '">' +
+      '<article class="meeting-card" data-id="' + esc(meeting.id) + '" data-title="' + esc(String(meeting.title || "").toLowerCase()) + '">' +
       '<a class="meeting-card-main" href="#/meetings/' + esc(meeting.id) + '">' +
       '<span class="meeting-card-icon">' + icon("people", 18) + "</span>" +
       '<span class="meeting-card-copy"><strong>' + esc(meeting.title || "Meeting") + "</strong><span>" + esc(meta) + "</span>" +
@@ -87,6 +87,18 @@
         return (b.started_at || 0) - (a.started_at || 0);
       })
       .slice(0, 24);
+    var words = {};
+    meetings.forEach(function (meeting) {
+      words[meeting.id] = (
+        String(meeting.title || "") +
+        " " +
+        meetingSpoken(meeting)
+          .map(function (segment) {
+            return String(segment.text || "");
+          })
+          .join(" ")
+      ).toLowerCase();
+    });
 
     page.innerHTML =
       header(
@@ -110,13 +122,13 @@
       '<section class="section"><div class="section-head"><h2>Past notes</h2>' +
       '<span class="counter">' + totalMeetings + "</span></div>" +
       (meetings.length
-        ? '<div class="meeting-search"><input class="input" id="meeting-search" type="search" placeholder="Search a meeting by title" aria-label="Search meetings by title" autocomplete="off" /></div>' +
+        ? '<div class="meeting-search"><input class="input" id="meeting-search" type="search" placeholder="Search a meeting, or what was said" aria-label="Search meetings by title or by what was said" autocomplete="off" /></div>' +
           '<div class="meeting-grid" id="meeting-grid">' +
           meetings.map(function (meeting) {
             return meetingCard(meeting, key);
           }).join("") +
           "</div>" +
-          '<p class="field-hint" id="meeting-search-empty" hidden>No meeting has that word in its title.</p>'
+          '<p class="field-hint" id="meeting-search-empty" hidden>No meeting has that word, in its title or in the transcript.</p>'
         : empty("No notes yet", "Press " + key + " to start a meeting. Parlo keeps the words, the people and your notes here.")) +
       "</section>" +
       '<section class="section"><div class="section-head"><h2>After the call</h2><span class="counter">on this computer</span></div>' +
@@ -136,7 +148,7 @@
         var shown = 0;
         var cards = document.querySelectorAll("#meeting-grid .meeting-card");
         for (var index = 0; index < cards.length; index += 1) {
-          var hit = !wanted || String(cards[index].dataset.title || "").indexOf(wanted) !== -1;
+          var hit = !wanted || String(words[cards[index].dataset.id] || "").indexOf(wanted) !== -1;
           cards[index].hidden = !hit;
           if (hit) shown += 1;
         }

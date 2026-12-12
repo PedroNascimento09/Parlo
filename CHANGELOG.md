@@ -6,6 +6,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A meeting is found by what was said in it. The search on the Meetings page
+  reads the title and the whole transcript, so a word from the conversation
+  opens the call it came from.
+
+- The name on a line of the transcript is a control. It opens one field, and the
+  real name replaces `Speaker 2` on every line of that voice; the guess Parlo
+  makes never overwrites a name a person gave.
+
+- The answer to a question can be kept as one of your own notes with one click,
+  so the sentence that mattered lands in My thoughts and stays out of the
+  follow-up.
+
 - A meeting hears what the computer plays, not only the microphone: the engine
   records the sound of the call, keeps only the parts that carry speech, and
   transcribes them as their own speakers, so a Zoom or a Teams call leaves the
