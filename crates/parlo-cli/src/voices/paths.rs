@@ -89,6 +89,34 @@ pub fn clear_previews() -> (u64, u64) {
     (files, bytes)
 }
 
+/// A short recording of a voice that has no file of its own, kept so an engine
+/// that acts an emotion reads the same speaker instead of a new one.
+pub fn read_reference(id: &str) -> Option<Vec<u8>> {
+    fs::read(reference_path(id)).ok()
+}
+
+pub fn write_reference(id: &str, bytes: &[u8]) -> std::io::Result<()> {
+    let path = reference_path(id);
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::write(path, bytes)
+}
+
+fn reference_path(id: &str) -> PathBuf {
+    let safe: String = id
+        .chars()
+        .map(|letter| {
+            if letter.is_ascii_alphanumeric() || letter == '-' || letter == '_' {
+                letter
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    base().join("references").join(format!("{safe}.wav"))
+}
+
 pub(crate) fn selection_path() -> PathBuf {
     root().join("engine.txt")
 }

@@ -11,6 +11,8 @@ mod cloning;
 pub(crate) use cloning::*;
 mod choosing;
 pub(crate) use choosing::*;
+mod emotion;
+pub(crate) use emotion::*;
 mod paths;
 pub(crate) use paths::*;
 
