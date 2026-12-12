@@ -65,6 +65,42 @@
     portuguese: "pt", brazilian: "pt-BR",
   };
   var DESIGN_PAGE_SIZE = 30;
+  var DESIGN_PREWARM = 4;
+  var prewarmed = {};
+
+  async function prewarmDesign(node) {
+    var voiceId = (node && node.dataset && node.dataset.voice) || "";
+    if (voiceId.indexOf("design-") !== 0 || prewarmed[voiceId]) return;
+    prewarmed[voiceId] = true;
+    try {
+      await api("/voice/design", {
+        method: "POST",
+        body: JSON.stringify({
+          text: demoLineFor(node.dataset),
+          instruction: node.dataset.tags || "",
+          language: demoLanguageFor(node.dataset).split("-")[0],
+        }),
+      });
+    } catch (error) {
+      delete prewarmed[voiceId];
+    }
+  }
+
+  function prewarmShown() {
+    var gallery = document.getElementById("voice-gallery");
+    if (!gallery) return;
+    var buttons = Array.prototype.slice.call(
+      gallery.querySelectorAll('[data-act="design-hear"]')
+    );
+    buttons
+      .filter(function (node) {
+        return (node.dataset.voice || "").indexOf("design-") === 0;
+      })
+      .slice(0, DESIGN_PREWARM)
+      .forEach(function (node) {
+        prewarmDesign(node);
+      });
+  }
 
   function demoLanguageFor(voice) {
     var locale = String(voice.locale || "");
@@ -198,7 +234,7 @@
         list.length +
         " voices</span></div>";
     }
-    return (
+    var html =
       '<p class="field-hint">' +
       esc(notice || "") +
       "</p>" +
@@ -213,8 +249,13 @@
       pagination +
       (list.length
         ? ""
-        : empty("No voice matches", "Clear a filter or search for another word."))
-    );
+        : empty("No voice matches", "Clear a filter or search for another word."));
+    if (typeof queueMicrotask === "function" && shown.length) {
+      queueMicrotask(function () {
+        if (document.getElementById("voice-gallery")) prewarmShown();
+      });
+    }
+    return html;
   }
 
   async function hearDesign(node) {

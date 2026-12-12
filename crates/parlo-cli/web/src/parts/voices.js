@@ -167,6 +167,12 @@
     var all = (((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
       return voice.installed !== false;
     }));
+    var chosenEngine = state.catalogue && state.catalogue.engine && state.catalogue.engine.id;
+    if (chosenEngine) {
+      all = all.filter(function (voice) {
+        return voice.engine === chosenEngine;
+      });
+    }
     var notice = (state.catalogue && state.catalogue.notice) || "";
     var modeInfo = state.catalogue && state.catalogue.mode;
     var blocked = (state.catalogue && state.catalogue.blocked) || [];
