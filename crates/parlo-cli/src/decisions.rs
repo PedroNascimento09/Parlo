@@ -100,6 +100,7 @@ mod tests {
             title: "Product Sync".to_string(),
             started_at: 0,
             speaker_hint: None,
+            done: Vec::new(),
             segments: lines
                 .iter()
                 .map(|(at_ms, speaker, text)| Segment {

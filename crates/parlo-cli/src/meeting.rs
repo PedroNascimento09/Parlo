@@ -46,9 +46,22 @@ pub struct Meeting {
     pub segments: Vec<Segment>,
     #[serde(default)]
     pub speaker_hint: Option<usize>,
+    #[serde(default)]
+    pub done: Vec<u64>,
 }
 
 impl Meeting {
+    pub fn set_done(&mut self, at_ms: u64, done: bool) {
+        self.done.retain(|moment| *moment != at_ms);
+        if done {
+            self.done.push(at_ms);
+        }
+    }
+
+    pub fn is_done(&self, at_ms: u64) -> bool {
+        self.done.contains(&at_ms)
+    }
+
     pub fn speakers(&self) -> Vec<String> {
         let mut speakers: Vec<String> = Vec::new();
         for segment in &self.segments {
@@ -163,6 +176,7 @@ pub fn import(title: &str, text: &str) -> Result<Meeting, String> {
         started_at,
         segments,
         speaker_hint: None,
+        done: Vec::new(),
     })
 }
 
@@ -187,6 +201,7 @@ fn build(title: &str, speaker_hint: Option<usize>) -> Meeting {
         started_at: now(),
         segments: Vec::new(),
         speaker_hint,
+        done: Vec::new(),
     }
 }
 

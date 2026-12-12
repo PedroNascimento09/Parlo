@@ -14,6 +14,7 @@ fn the_library_payloads_carry_the_fields_the_panels_read() {
             name: None,
         }],
         speaker_hint: None,
+        done: Vec::new(),
     };
     let payload = meeting_json(meeting);
     for key in [

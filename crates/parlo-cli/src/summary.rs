@@ -261,6 +261,7 @@ Connection: close
             title: "Planning".to_string(),
             started_at: 0,
             speaker_hint: None,
+            done: Vec::new(),
             segments: Vec::new(),
         };
         let value: serde_json::Value =
@@ -296,6 +297,7 @@ Connection: close
             title: "Planning".to_string(),
             started_at: 0,
             speaker_hint: None,
+            done: Vec::new(),
             segments: Vec::new(),
         };
         let url = format!("http://127.0.0.1:{port}/v1/chat/completions");
@@ -313,6 +315,7 @@ Connection: close
             title: "Planning".to_string(),
             started_at: 0,
             speaker_hint: None,
+            done: Vec::new(),
             segments: Vec::new(),
         };
         let value: serde_json::Value =
@@ -329,6 +332,7 @@ Connection: close
             title: "Planning".to_string(),
             started_at: 0,
             speaker_hint: None,
+            done: Vec::new(),
             segments: vec![crate::meeting::Segment {
                 at_ms: 12_000,
                 speaker: "Ana".to_string(),

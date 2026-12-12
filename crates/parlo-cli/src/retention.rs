@@ -30,6 +30,7 @@ mod tests {
             title: "Sync".to_string(),
             started_at,
             speaker_hint: None,
+            done: Vec::new(),
             segments: Vec::new(),
         }
     }
