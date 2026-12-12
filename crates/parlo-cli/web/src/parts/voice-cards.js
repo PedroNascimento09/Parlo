@@ -9,6 +9,7 @@
     return capitalise(String(pitch || "").replace(" pitch", ""));
   }
   function countryCode(voice) {
+    if (voice.country) return String(voice.country);
     var locale = String(voice.locale || "");
     var region = locale.indexOf("-") === -1 ? "" : locale.split("-")[1].toUpperCase();
     if (region.length === 2) return region;

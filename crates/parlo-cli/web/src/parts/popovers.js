@@ -108,7 +108,7 @@
 
   async function openVoicePicker(anchor) {
     if (!state.catalogue) await loadBase();
-    var voices = (state.catalogue && state.catalogue.voices) || [];
+    var voices = scopedVoices((state.catalogue && state.catalogue.voices) || []);
     var engines = (state.models && state.models.engines) || [];
     var current = selectedVoice();
     var box = popover(

@@ -65,8 +65,10 @@
     portuguese: "pt", brazilian: "pt-BR",
   };
   var DESIGN_PAGE_SIZE = 30;
-  var DESIGN_PREWARM = 4;
+  var DESIGN_PREWARM = 30;
   var prewarmed = {};
+  var prewarmQueue = [];
+  var prewarmBusy = false;
 
   async function prewarmDesign(node) {
     var voiceId = (node && node.dataset && node.dataset.voice) || "";
@@ -86,20 +88,29 @@
     }
   }
 
-  function prewarmShown() {
+  async function runPrewarm() {
+    if (prewarmBusy) return;
+    prewarmBusy = true;
+    while (prewarmQueue.length) {
+      if (!document.getElementById("voice-gallery")) break;
+      var node = prewarmQueue.shift();
+      await prewarmDesign(node);
+    }
+    prewarmQueue = [];
+    prewarmBusy = false;
+  }
+
+  function queuePrewarm() {
     var gallery = document.getElementById("voice-gallery");
     if (!gallery) return;
-    var buttons = Array.prototype.slice.call(
-      gallery.querySelectorAll('[data-act="design-hear"]')
-    );
-    buttons
+    var waiting = Array.prototype.slice
+      .call(gallery.querySelectorAll('[data-act="design-hear"]'))
       .filter(function (node) {
         return (node.dataset.voice || "").indexOf("design-") === 0;
       })
-      .slice(0, DESIGN_PREWARM)
-      .forEach(function (node) {
-        prewarmDesign(node);
-      });
+      .slice(0, DESIGN_PREWARM);
+    prewarmQueue = waiting;
+    runPrewarm();
   }
 
   function demoLanguageFor(voice) {
@@ -164,8 +175,8 @@
               })
               .join("") +
             "</select>" +
-            (group.key === "language" && group.values.length > 30
-              ? '<span class="field-hint">' + group.values.length + " declared by OmniVoice; not checked here.</span>"
+            (group.key === "language"
+              ? '<span class="field-hint">' + languageHint(group.values.length) + "</span>"
               : "") +
             "</label>"
           );
@@ -175,14 +186,29 @@
     );
   }
 
+  function languageHint(count) {
+    var declared = ((state.catalogue && state.catalogue.declared_languages) || []).length;
+    if (!declared) return count === 1 ? "The language this voice reads." : "The language each voice reads.";
+    return (
+      "OmniVoice declares " +
+      declared +
+      " languages and reads all of them with any voice here. This filter picks the voice itself: " +
+      count +
+      (count === 1 ? " language in this list." : " languages in this list.")
+    );
+  }
+
   function designGallery(list, total, picked, choices, current, notice) {
     if (!total) {
+      var other = Boolean(state.voiceAll) || !activeEngineId();
       return (
         '<div class="notice">' +
         icon("box", 16) +
-        "<span>No voice is installed yet. Choose a mode to install one. " +
-        (notice ? esc(notice) + " " : "") +
-        '<button class="btn btn-sm" data-act="mode-picker">Choose a mode</button> and Parlo installs it.</span></div>'
+        "<span>" +
+        (other
+          ? "No voice is installed yet. Choose a mode to install one. " + (notice ? esc(notice) + " " : "") + '<button class="btn btn-sm" data-act="mode-picker">Choose a mode</button> and Parlo installs it.'
+          : esc(voiceEngineLabel(activeEngineId())) + " has no voice on this computer yet. Pick another model, or install this one.") +
+        '</span><button class="btn btn-sm" data-act="voice-scope-models">Models</button></div>'
       );
     }
     var totalPages = Math.max(1, Math.ceil(list.length / DESIGN_PAGE_SIZE));
@@ -249,10 +275,13 @@
       pagination +
       (list.length
         ? ""
-        : empty("No voice matches", "Clear a filter or search for another word."));
+        : '<div class="notice">' +
+          icon("search", 16) +
+          "<span>No voice matches these filters. OmniVoice reads every language, so the language filter only picks the voice's own accent.</span>" +
+          '<button class="btn btn-sm" data-act="voice-clear-filters">Clear the filters</button></div>');
     if (typeof queueMicrotask === "function" && shown.length) {
       queueMicrotask(function () {
-        if (document.getElementById("voice-gallery")) prewarmShown();
+        if (document.getElementById("voice-gallery")) queuePrewarm();
       });
     }
     return html;

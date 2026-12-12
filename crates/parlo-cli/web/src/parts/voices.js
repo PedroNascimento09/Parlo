@@ -38,10 +38,6 @@
       if (country && country !== "" && choices.countries.indexOf(country) === -1) choices.countries.push(country);
       if (voice.language && choices.languages.indexOf(voice.language) === -1) choices.languages.push(voice.language);
     });
-    var declared = declaredLanguages();
-    if (declared.length) {
-      choices.languages = declared.map(function (row) { return row.code; });
-    }
     Object.keys(choices).forEach(function (key) {
       choices[key].sort();
     });
@@ -49,6 +45,7 @@
   }
 
   function voiceCountry(voice) {
+    if (voice.country) return String(voice.country);
     var locale = String(voice.locale || "");
     var region = locale.indexOf("-") === -1 ? "" : locale.split("-")[1].toUpperCase();
     if (region.length === 2) return region;
@@ -60,7 +57,7 @@
     };
     var key = String(voice.accent || "").replace(" accent", "").toLowerCase();
     if (map[key]) return map[key];
-    var langMap = { en: "US", zh: "CN", hi: "IN", ja: "JP", ko: "KR", pt: "PT", ru: "RU" };
+    var langMap = { en: "US", zh: "CN", hi: "IN", ja: "JP", ko: "KR", pt: "BR", ru: "RU" };
     return langMap[voice.language] || "";
   }
   function pickedDesigns() {
@@ -75,6 +72,14 @@
     };
   }
 
+  function clearDesignFilters() {
+    ["Gender", "Age", "Pitch", "Accent", "Dialect", "Country", "Language"].forEach(function (key) {
+      state["design" + key] = "";
+    });
+    state.voicePage = 1;
+    pageVoices();
+  }
+
   var PORTUGUESE_IN_FRONT = 6;
 
   function portugueseVoice(voice) {
@@ -83,6 +88,7 @@
   }
 
   function spokenDesigns(list, picked, query, favourites, onlyFavourites) {
+    var active = activeEngineId();
     var found = list.filter(function (voice) {
       if (onlyFavourites && favourites.indexOf(voice.id) === -1) return false;
       if (picked.gender && voice.gender !== picked.gender) return false;
@@ -91,9 +97,9 @@
       if (picked.accent && voice.accent !== picked.accent) return false;
       if (picked.dialect && voice.dialect !== picked.dialect) return false;
       if (picked.country && voiceCountry(voice) !== picked.country) return false;
-      if (picked.language && voice.language !== picked.language && !voice.any_language) return false;
+      if (picked.language && voice.language !== picked.language) return false;
       if (!query) return true;
-      return (voice.name + " " + (voice.tags || "")).toLowerCase().indexOf(query) !== -1;
+      return (voice.name + " " + (voice.tags || "") + " " + voiceEngineLabel(voice.engine)).toLowerCase().indexOf(query) !== -1;
     });
     found.sort(function (a, b) {
       var aFav = favourites.indexOf(a.id) === -1 ? 1 : 0;
@@ -102,8 +108,11 @@
       var aMode = a.mode ? 0 : 1;
       var bMode = b.mode ? 0 : 1;
       if (aMode !== bMode) return aMode - bMode;
-      var aUS = (a.accent === "american") ? 0 : 1;
-      var bUS = (b.accent === "american") ? 0 : 1;
+      var aEngine = a.engine === active ? 0 : 1;
+      var bEngine = b.engine === active ? 0 : 1;
+      if (aEngine !== bEngine) return aEngine - bEngine;
+      var aUS = (voiceCountry(a) === "US") ? 0 : 1;
+      var bUS = (voiceCountry(b) === "US") ? 0 : 1;
       if (aUS !== bUS) return aUS - bUS;
       function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
       var ha = hash(String(a.id || ""));
@@ -164,22 +173,16 @@
       return { profiles: [] };
     });
     var profiles = answer.profiles || [];
-    var all = (((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
+    var every = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
       return voice.installed !== false;
-    }));
-    var chosenEngine = state.catalogue && state.catalogue.engine && state.catalogue.engine.id;
-    if (chosenEngine) {
-      all = all.filter(function (voice) {
-        return voice.engine === chosenEngine;
-      });
-    }
+    });
+    var all = scopedVoices(every);
     var notice = (state.catalogue && state.catalogue.notice) || "";
     var modeInfo = state.catalogue && state.catalogue.mode;
     var blocked = (state.catalogue && state.catalogue.blocked) || [];
     var modeNotice =
-      modeInfo && modeInfo.voice
-        ? '<div class="notice">' + icon("sliders", 16) + "<span>" + esc(modeInfo.name) + " reads with " + esc(voiceEngineLabel(modeInfo.voice.id)) +
-          (modeInfo.voice.accepted ? "." : ", but its licence is not accepted on this computer.") + "</span></div>"
+      modeInfo && modeInfo.voice && !modeInfo.voice.accepted
+        ? '<div class="notice">' + icon("sliders", 16) + "<span>" + esc(modeInfo.name) + " reads with " + esc(voiceEngineLabel(modeInfo.voice.id)) + ", but its licence is not accepted on this computer.</span></div>"
         : "";
     var blockedNotice = blocked.length
       ? '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" +
@@ -216,10 +219,9 @@
           icon("sliders", 14) +
           " Mode" +
           (modeLabel() ? ' <span class="dim">' + esc(modeLabel()) + "</span>" : "") +
-          '</button><span class="counter">' +
-          all.length +
-          " voices</span>"
+          "</button>"
       ) +
+      voiceScopeBar(every) +
       modeNotice +
       blockedNotice +
       '<div class="toolbar"><div class="search">' +
@@ -286,7 +288,16 @@
     var act = node.dataset.act;
     if (act === "voice-favourites") {
       state.voiceFav = !state.voiceFav;
+      state.voicePage = 1;
       pageVoices();
+    } else if (act === "voice-scope-all") {
+      state.voiceAll = !state.voiceAll;
+      state.voicePage = 1;
+      pageVoices();
+    } else if (act === "voice-scope-models") {
+      openEnginePicker(node);
+    } else if (act === "voice-clear-filters") {
+      clearDesignFilters();
     } else if (act === "voice-engine-enable") {
       enableVoiceEngine(node.dataset.engine, node.dataset.name, node.dataset.reason);
     } else if (act === "voice-favourite") {
@@ -294,10 +305,6 @@
       pageVoices();
     } else if (act === "design-hear") {
       hearDesign(node);
-    } else if (act === "design-whisper") {
-      state.designWhisper = !state.designWhisper;
-      state.voicePage = 1;
-      pageVoices();
     } else if (act === "design-page") {
       var gallery = document.getElementById("voice-gallery");
       var anchor = gallery ? gallery.offsetTop : page.scrollTop;

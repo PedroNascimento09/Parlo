@@ -110,9 +110,11 @@
   }
 
   function readVoices() {
-    var voices = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
-      return voice.installed !== false;
-    });
+    var voices = scopedVoices(
+      ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
+        return voice.installed !== false;
+      })
+    );
     var best = (state.catalogue && state.catalogue.best) || {};
     var language = (state.settings && state.settings.to) || "";
     var recommended = best[language] || "";

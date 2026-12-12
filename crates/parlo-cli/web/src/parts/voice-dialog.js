@@ -41,10 +41,12 @@
 
   function openVoiceDialog(anchor, onPick, currentId) {
     if (!state.catalogue) return;
-    var voices = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
-      return voice.installed !== false;
-    });
-    if (!voices.length) return toast("Install a voice in Models first.", "warn");
+    var voices = scopedVoices(
+      ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
+        return voice.installed !== false;
+      })
+    );
+    if (!voices.length) return toast("This voice model has no voice yet. Open Voices and pick a model.", "warn");
     var here = (state.settings && state.settings.to) || "";
     var current = currentId ? voices.filter(function (voice) { return voice.id === currentId; })[0] : readVoice();
     var picked = { language: "", gender: "", age: "", accent: "" };
