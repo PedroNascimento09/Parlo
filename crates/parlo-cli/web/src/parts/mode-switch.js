@@ -52,6 +52,11 @@
         if (released) sentence += " " + released + (released === 1 ? " other model left memory." : " other models left memory.");
         if (failed.length) sentence += " " + failed.length + (failed.length === 1 ? " model did not load." : " models did not load.");
         toast(sentence, failed.length ? "warn" : undefined);
+        if (typeof prewarmRows === "function" && answer && answer.voice) {
+          prewarmRows(((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
+            return voice.engine === answer.voice;
+          }));
+        }
         return loadBase().then(function () {
           route();
           return true;

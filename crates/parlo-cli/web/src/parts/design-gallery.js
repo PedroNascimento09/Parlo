@@ -99,11 +99,22 @@
     }
   }
 
+  function prewarmRows(rows) {
+    (rows || [])
+      .filter(function (voice) {
+        return voice && (voice.id || "").indexOf("design-") === 0;
+      })
+      .slice(0, 8)
+      .forEach(function (voice) {
+        prewarmQueue.push({ dataset: { voice: voice.id, tags: voice.tags || "", language: voice.language || "", locale: voice.locale || "", accent: voice.accent || "", age: voice.age || "" } });
+      });
+    runPrewarm();
+  }
+
   async function runPrewarm() {
     if (prewarmBusy) return;
     prewarmBusy = true;
     while (prewarmQueue.length && !prewarmHold) {
-      if (!document.getElementById("voice-gallery")) break;
       var node = prewarmQueue.shift();
       await prewarmDesign(node);
     }
@@ -338,14 +349,9 @@
         var blob = await (await fetch(base64Audio(answer.audio, answer.rate))).blob();
         await playBlob(blob, { button: node, onEnd: function () { orbSetState(orbCanvas, 0); } });
       } else {
-        var said = await api("/voices/say", {
-          method: "POST",
-          body: JSON.stringify({ text: line, voice: voiceId }),
-        });
-        var clip = (said.spoken && (said.spoken.id || said.spoken.file)) || "";
-        if (!clip) throw new Error("The voice answered without a file.");
-        var audio = await apiBlob("/voices/audio/" + encodeURIComponent(clip));
-        await playBlob(audio, { button: node, onEnd: function () { orbSetState(orbCanvas, 0); } });
+        var blob = await apiBlob(previewUrl(voiceId));
+        orbSetState(orbCanvas, 2);
+        await playBlob(blob, { button: node, onEnd: function () { orbSetState(orbCanvas, 0); } });
       }
     } catch (error) {
       orbSetState(orbCanvas, 0);

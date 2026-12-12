@@ -87,6 +87,31 @@
     return voice.language === "pt" || accent === "portuguese" || accent === "brazilian";
   }
 
+  function naturalWords(word) {
+    var word = String(word || "").toLowerCase();
+    var seen = [word];
+    function add(more) {
+      more.forEach(function (item) {
+        if (seen.indexOf(item) === -1) seen.push(item);
+      });
+    }
+    if (["woman", "women", "girl", "girls"].indexOf(word) !== -1) add(["female"]);
+    if (["man", "men", "boy", "boys"].indexOf(word) !== -1) add(["male"]);
+    if (["old", "olds", "elderly", "grandma", "grandpa"].indexOf(word) !== -1) add(["elderly"]);
+    if (["young", "youth", "teen"].indexOf(word) !== -1) add(["young adult", "teenager"]);
+    if (["deep", "deeper"].indexOf(word) !== -1) add(["low pitch"]);
+    if (["bright", "high", "sharp"].indexOf(word) !== -1) add(["high pitch"]);
+    if (word === "warm") add(["warm"]);
+    if (["soft", "whisper", "quiet"].indexOf(word) !== -1) add(["whisper"]);
+    return seen;
+  }
+
+  function voiceMatchWords(voice) {
+    var fields = [voice.name || "", voice.tags || "", voice.id || "", voice.accent || "", voice.dialect || "", voice.character || "", voiceEngineLabel(voice.engine)];
+    fields.push(voice.gender || "", voice.age || "", voice.pitch || "");
+    return fields.join(" ").toLowerCase();
+  }
+
   function spokenDesigns(list, picked, query, favourites, onlyFavourites) {
     var active = activeEngineId();
     var found = list.filter(function (voice) {
@@ -99,8 +124,14 @@
       if (picked.country && voiceCountry(voice) !== picked.country) return false;
       if (picked.language && voice.language !== picked.language) return false;
       if (!query) return true;
-      var hay = [voice.name, voice.tags, voice.id, voice.accent, voice.dialect, voice.character, voiceEngineLabel(voice.engine)].join(" ").toLowerCase();
-      return hay.indexOf(query) !== -1;
+      var wanted = query.split(/\s+/).filter(Boolean);
+      return wanted.every(function (word) {
+        var forms = naturalWords(word);
+        var haystack = voiceMatchWords(voice);
+        return forms.some(function (form) {
+          return haystack.indexOf(form) !== -1;
+        });
+      });
     });
     found.sort(function (a, b) {
       var aFav = favourites.indexOf(a.id) === -1 ? 1 : 0;
