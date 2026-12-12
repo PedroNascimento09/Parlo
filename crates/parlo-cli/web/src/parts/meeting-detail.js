@@ -1,3 +1,14 @@
+  function showMeetingTab(wanted) {
+    var tabs = document.querySelectorAll(".meet-tab");
+    for (var index = 0; index < tabs.length; index += 1) {
+      tabs[index].setAttribute("aria-selected", String(tabs[index].dataset.tab === wanted));
+    }
+    var panels = document.querySelectorAll(".meet-panel");
+    for (var other = 0; other < panels.length; other += 1) {
+      panels[other].hidden = panels[other].dataset.panel !== wanted;
+    }
+  }
+
   async function showMeetingSummary(id) {
     var box = document.getElementById("meet-summary-text");
     var by = document.getElementById("meet-summary-by");
@@ -131,16 +142,21 @@
       return;
     }
     if (node.dataset.act === "meet-thought-save") return addThought(node.dataset.id, node.dataset.total);
-    if (node.dataset.act === "meet-tab") {
-      var wanted = node.dataset.tab;
-      var tabs = document.querySelectorAll(".meet-tab");
-      for (var index = 0; index < tabs.length; index += 1) {
-        tabs[index].setAttribute("aria-selected", String(tabs[index].dataset.tab === wanted));
-      }
-      var panels = document.querySelectorAll(".meet-panel");
-      for (var other = 0; other < panels.length; other += 1) {
-        panels[other].hidden = panels[other].dataset.panel !== wanted;
-      }
+    if (node.dataset.act === "meet-tab") return showMeetingTab(node.dataset.tab);
+    if (node.dataset.act === "meet-name") {
+      fieldDialog("Name this speaker", "Name", "", "Name", function (name) {
+        api("/meeting/name", {
+          method: "POST",
+          body: JSON.stringify({ id: node.dataset.id, speaker: node.dataset.speaker, name: name, evidence: "Named by hand in the transcript." })
+        })
+          .then(function (meeting) {
+            toast("Named " + name + ".");
+            pageMeeting({ parts: ["meetings", meeting.id], tab: "transcript" });
+          })
+          .catch(function (error) {
+            toast(String((error && error.message) || "That name did not save."), "warn");
+          });
+      });
       return;
     }
   });
@@ -225,7 +241,7 @@
       spoken.length + (spoken.length === 1 ? " line" : " lines") + " · " + people + (people === 1 ? " speaker" : " speakers") + "</span></div>" +
       '<button class="btn btn-sm" data-act="meeting-copy-all" data-id="' + esc(id) + '">' + icon("copy", 14) + " Copy all</button></div>" +
       (spoken.length
-        ? '<div class="meeting-chat" id="meeting-chat">' + spoken.map(function (segment) { return chatBubble(segment, sides[meetingSpeaker(segment)] || "left"); }).join("") + "</div>"
+        ? '<div class="meeting-chat" id="meeting-chat">' + spoken.map(function (segment) { return chatBubble(segment, sides[meetingSpeaker(segment)] || "left", id); }).join("") + "</div>"
         : empty("No transcript yet", "Record this meeting again and the conversation will appear here.")) +
       "</div></section>";
 
@@ -247,6 +263,7 @@
     }
     var chat = document.getElementById("meeting-chat");
     if (chat) chat.scrollTop = chat.scrollHeight;
+    if (here.tab) showMeetingTab(here.tab);
     showMeetingSummary(id);
     api("/meetings/" + encodeURIComponent(id) + "/markdown")
       .then(function (text) {
