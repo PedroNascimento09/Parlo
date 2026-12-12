@@ -5,6 +5,25 @@ use crate::serve::auth::authorised;
 use crate::serve::http::{error_json, respond_json, Stream};
 use crate::serve::{json_string, synthesized_wav, Flow, Session};
 
+fn preview_key(engine: &str, voice: &str, instruction: &str, text: &str, language: &str) -> String {
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for part in [engine, voice, instruction, text, language] {
+        for byte in part.as_bytes() {
+            hash ^= u64::from(*byte);
+            hash = hash.wrapping_mul(0x100000001b3);
+        }
+        hash ^= 0xff;
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    format!("{hash:016x}")
+}
+
+fn wav_rate(wav: &[u8]) -> u32 {
+    wav.get(24..28)
+        .map(|bytes| u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
+        .unwrap_or_default()
+}
+
 pub(crate) fn get_voice_design(stream: &mut dyn Stream, _body: &[u8]) -> Result<Flow, String> {
     let root = crate::config::data_root();
     let presets: Vec<serde_json::Value> = crate::design::load(&root)
@@ -167,6 +186,27 @@ pub(crate) fn post_voice_design(
             instruction,
         )
     };
+    let cache = preview_key(&engine, &voice, &instruction, &text, &language);
+    if let Some(cached) = crate::voices::read_preview(&cache, &language) {
+        if wav_rate(&cached) > 0 {
+            use base64::Engine as _;
+            let rate = wav_rate(&cached);
+            let seconds = cached.len().saturating_sub(44) as f32 / 2.0 / rate as f32;
+            let body = serde_json::json!({
+                "audio": base64::engine::general_purpose::STANDARD.encode(&cached),
+                "engine": engine,
+                "voice": voice,
+                "licence": licence,
+                "designed": designed,
+                "instruction": instruction,
+                "seconds": seconds,
+                "rate": rate,
+                "sample_rate": rate,
+            })
+            .to_string();
+            return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+        }
+    }
     let speech = if designed {
         session.speak_designed(&instruction, &text, request.speed)
     } else {
@@ -204,6 +244,7 @@ pub(crate) fn post_voice_design(
     };
     use base64::Engine as _;
     let seconds = pcm16.len() as f32 / 2.0 / rate as f32;
+    let _ = crate::voices::write_preview(&cache, &language, &wav);
     let body = serde_json::json!({
         "audio": base64::engine::general_purpose::STANDARD.encode(&wav),
         "engine": engine,
