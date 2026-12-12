@@ -179,6 +179,17 @@ const NOT_A_NAME: &[&str] = &[
     "dia",
     "tarde",
     "noite",
+    "agreed",
+    "concordo",
+    "exactly",
+    "absolutely",
+    "definitely",
+    "correct",
+    "exato",
+    "exatamente",
+    "verdade",
+    "combinado",
+    "pronto",
 ];
 
 const INTROS: &[&[&str]] = &[

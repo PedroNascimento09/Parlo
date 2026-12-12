@@ -235,10 +235,24 @@ fn a_phrase_with_a_comma_is_not_a_name() {
     )
     .unwrap();
     append(&mut meeting, "Speaker 3", "Eu trato.", 0).unwrap();
+    append(
+        &mut meeting,
+        "Speaker 4",
+        "Agreed, we ship on Monday morning.",
+        0,
+    )
+    .unwrap();
+    append(&mut meeting, "Speaker 5", "Yes, I will review it.", 0).unwrap();
     assert_eq!(infer_names(&mut meeting), 0);
     assert_eq!(
         meeting.speakers(),
-        vec!["Speaker 1", "Speaker 2", "Speaker 3"]
+        vec![
+            "Speaker 1",
+            "Speaker 2",
+            "Speaker 3",
+            "Speaker 4",
+            "Speaker 5"
+        ]
     );
 }
 
