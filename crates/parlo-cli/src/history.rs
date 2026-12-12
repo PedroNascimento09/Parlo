@@ -482,7 +482,9 @@ fn write_entries(path: &Path, entries: &[Entry]) -> Result<(), String> {
         text.push_str(&serde_json::to_string(entry).map_err(|error| error.to_string())?);
         text.push('\n');
     }
-    fs::write(path, text).map_err(|error| format!("{}: {error}", path.display()))
+    let temporary = path.with_extension("jsonl.tmp");
+    fs::write(&temporary, text).map_err(|error| format!("{}: {error}", temporary.display()))?;
+    fs::rename(&temporary, path).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 fn entries_at(path: &Path) -> Vec<Entry> {
