@@ -79,14 +79,6 @@
     state.voicePage = 1;
     pageVoices();
   }
-
-  var PORTUGUESE_IN_FRONT = 6;
-
-  function portugueseVoice(voice) {
-    var accent = String(voice.accent || "").replace(" accent", "").toLowerCase();
-    return voice.language === "pt" || accent === "portuguese" || accent === "brazilian";
-  }
-
   function naturalWords(word) {
     var word = String(word || "").toLowerCase();
     var seen = [word];
@@ -110,6 +102,16 @@
     var fields = [voice.name || "", voice.tags || "", voice.id || "", voice.accent || "", voice.dialect || "", voice.character || "", voiceEngineLabel(voice.engine)];
     fields.push(voice.gender || "", voice.age || "", voice.pitch || "");
     return fields.join(" ").toLowerCase();
+  }
+
+  var LANGUAGE_RANK = { en: 0, es: 1, zh: 2, hi: 3, ar: 4, fr: 5, pt: 6, ru: 7, de: 8, ja: 9, it: 10, ko: 11, nl: 12, tr: 13, pl: 14 };
+  var ENGLISH_ACCENTS = ["american", "australian", "british", "canadian"];
+
+  function languageRank(voice) {
+    var accent = String(voice.accent || "").replace(" accent", "").toLowerCase();
+    if (voice.language === "en" || ENGLISH_ACCENTS.indexOf(accent) !== -1) return 0;
+    var rank = LANGUAGE_RANK[voice.language];
+    return rank === undefined ? 20 : rank;
   }
 
   function spokenDesigns(list, picked, query, favourites, onlyFavourites) {
@@ -143,29 +145,16 @@
       var aEngine = a.engine === active ? 0 : 1;
       var bEngine = b.engine === active ? 0 : 1;
       if (aEngine !== bEngine) return aEngine - bEngine;
-      var aUS = (voiceCountry(a) === "US") ? 0 : 1;
-      var bUS = (voiceCountry(b) === "US") ? 0 : 1;
-      if (aUS !== bUS) return aUS - bUS;
+      var aRank = languageRank(a);
+      var bRank = languageRank(b);
+      if (aRank !== bRank) return aRank - bRank;
       function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
       var ha = hash(String(a.id || ""));
       var hb = hash(String(b.id || ""));
       if (ha !== hb) return ha - hb;
       return String(a.id).localeCompare(String(b.id));
     });
-    var kept = 0;
-    var later = [];
-    found = found.filter(function (voice) {
-      if (voice.engine === "piper") {
-        later.push(voice);
-        return false;
-      }
-      if (!portugueseVoice(voice)) return true;
-      kept += 1;
-      if (kept <= PORTUGUESE_IN_FRONT) return true;
-      later.push(voice);
-      return false;
-    });
-    return found.concat(later);
+    return found;
   }
 
   function enableVoiceEngine(id, name, reason) {

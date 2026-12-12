@@ -114,3 +114,12 @@ test("a voice keeps the country the server gave it", () => {
   assert.equal(api.voiceCountry({ locale: "en-GB" }), "GB");
   assert.equal(api.voiceCountry({ language: "hi" }), "IN");
 });
+
+test("english voices come first, then the most spoken languages", () => {
+  const api = load(catalogue);
+  const all = api.scopedVoices(rows, true);
+  const found = api.spokenDesigns(all, none, "", [], false);
+  assert.equal(found[0].language, "en");
+  const henan = found.findIndex((voice) => voice.id === "design-female-adult-low-henan");
+  assert.ok(henan > 0, "non english voices come after the english block");
+});
