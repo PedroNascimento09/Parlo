@@ -58,10 +58,6 @@ impl Meeting {
         }
     }
 
-    pub fn is_done(&self, at_ms: u64) -> bool {
-        self.done.contains(&at_ms)
-    }
-
     pub fn speakers(&self) -> Vec<String> {
         let mut speakers: Vec<String> = Vec::new();
         for segment in &self.segments {
