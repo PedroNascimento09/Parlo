@@ -456,3 +456,36 @@ mod tests {
         assert_eq!(design_country(plain, "en"), "US");
     }
 }
+
+#[cfg(test)]
+mod counts {
+    use super::*;
+
+    #[test]
+    fn kokoro_carries_fifty_four_speakers_beside_its_one_file() {
+        let speakers = crate::registry::MODELS
+            .iter()
+            .filter(|spec| {
+                matches!(
+                    spec.source,
+                    crate::registry::Source::Preset("kokoro-v1.0.onnx", _)
+                )
+            })
+            .count();
+        assert_eq!(speakers, 54);
+        let engine = crate::registry::engine("kokoro").expect("the Kokoro engine");
+        assert!(engine.voices.contains(&"voice-kokoro-bf-alice"));
+    }
+
+    #[test]
+    fn the_designed_gallery_is_one_thousand_and_ninety_eight_voices_for_one_engine() {
+        let gallery = crate::design::all();
+        assert_eq!(gallery.len(), 1098);
+        let engines: std::collections::HashSet<&str> = crate::registry::SYNTHESIS
+            .iter()
+            .filter(|engine| engine.design)
+            .map(|engine| engine.id)
+            .collect();
+        assert!(engines.contains("omnivoice"));
+    }
+}
