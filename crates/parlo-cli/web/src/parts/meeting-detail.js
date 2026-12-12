@@ -73,6 +73,9 @@
         (citations ? '<div class="meeting-citations">' + citations + "</div>" : "") +
         (answer.found && meetingAnswer
           ? '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="meet-keep">Keep as a note</button><span class="field-hint">Goes to My thoughts, out of the follow-up.</span></div>'
+          : "") +
+        (!answer.found
+          ? '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="meet-tab" data-tab="summary">Show what the meeting settled</button></div>'
           : "");
     } catch (error) {
       output.dataset.state = "error";
@@ -105,6 +108,24 @@
   }
 
   async function meetingFollowup(id) {
+    var body = document.getElementById("meet-followup-body");
+    var edited = body && body.value.trim() && meetingFollowupDraft && body.value !== meetingFollowupDraft.body;
+    if (edited) {
+      showConfirmDialog(
+        "Write it again?",
+        "This replaces the follow-up you edited.",
+        "Write again",
+        function () {
+          writeFollowup(id);
+        },
+        false
+      );
+      return;
+    }
+    writeFollowup(id);
+  }
+
+  async function writeFollowup(id) {
     var output = document.getElementById("meet-followup-out");
     if (output) {
       output.dataset.state = "loading";
@@ -320,7 +341,7 @@
       '<div class="thought-add"><label class="field-label" for="meet-thought-input">Add a note</label>' +
       '<textarea class="input" id="meet-thought-input" rows="3" placeholder="Ask about the price, send the proposal, call Ana…" aria-label="Add a note to this meeting"></textarea>' +
       '<div class="row-gap"><button class="btn btn-sm btn-primary" data-act="meet-thought-save" data-id="' + esc(id) + '" data-total="' + seconds * 1000 + '">Save note</button>' +
-      '<span class="field-hint">Saved with the moment you wrote it.</span></div></div></div></section>';
+      '<span class="field-hint">Ctrl+Enter saves it, stamped with this moment.</span></div></div></div></section>';
     var question = document.getElementById("meeting-question");
     if (question) {
       question.addEventListener("keydown", function (event) {
