@@ -21,7 +21,7 @@
     }
   }
   function voiceEngineLabel(engine) {
-    var names = { omnivoice: "OmniVoice", kokoro: "Kokoro 82M", piper: "Piper", "piper-gpl": "Piper", sherpa: "Sherpa", chatterbox: "Chatterbox" };
+    var names = { omnivoice: "OmniVoice", kokoro: "Kokoro 82M", piper: "Piper", "piper-gpl": "Piper", sherpa: "Sherpa", chatterbox: "Chatterbox", moss: "MOSS-TTS-Nano", supertonic: "Supertonic-3", qwen3: "Qwen3-TTS", fish: "Fish S2-Pro", "parlo-v1": "Parlo v1", voxcpm: "VoxCPM2", cosyvoice: "CosyVoice-2" };
     var id = String(engine || "");
     return names[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Local");
   }
@@ -99,6 +99,9 @@
       var aFav = favourites.indexOf(a.id) === -1 ? 1 : 0;
       var bFav = favourites.indexOf(b.id) === -1 ? 1 : 0;
       if (aFav !== bFav) return aFav - bFav;
+      var aMode = a.mode ? 0 : 1;
+      var bMode = b.mode ? 0 : 1;
+      if (aMode !== bMode) return aMode - bMode;
       var aUS = (a.accent === "american") ? 0 : 1;
       var bUS = (b.accent === "american") ? 0 : 1;
       if (aUS !== bUS) return aUS - bUS;

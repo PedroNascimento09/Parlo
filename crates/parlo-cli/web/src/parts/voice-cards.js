@@ -162,6 +162,34 @@
     var id = esc(voice.id);
     var selected = Boolean(current && current.id === voice.id);
     var favourite = isFavourite(voice.id);
+    var speak = voice.speak !== false;
+    var modeChip = voice.mode ? '<span class="chip-tag">This mode</span>' : "";
+    var hear = speak
+      ? '<button class="voice-play" data-act="design-hear" data-voice="' +
+        id +
+        '" data-language="' +
+        esc(voice.language || "") +
+        '" data-locale="' +
+        esc(voice.locale || "") +
+        '" data-accent="' +
+        esc(voice.accent || "") +
+        '" data-age="' +
+        esc(voice.age || "") +
+        '" data-tags="' +
+        esc(voice.tags || "") +
+        '" data-label="Hear" aria-label="Hear ' +
+        esc(voice.name) +
+        '" title="Hear ' +
+        esc(voice.name) +
+        '" style="flex:none;inline-size:36px;block-size:36px;border:0;background:#f4f2ec;color:#191d17">' +
+        icon("play", 14) +
+        "</button>"
+      : '<a class="btn btn-sm" href="#/clone">Clone</a>';
+    var use = selected
+      ? '<span class="voice-inuse">' + icon("check", 12) + " In use</span>"
+      : speak
+        ? '<button class="btn btn-sm" data-act="voice-use" data-voice="' + id + '">Use</button>'
+        : "";
     return (
       '<article class="voice-card" data-voice="' +
       id +
@@ -175,6 +203,7 @@
       '<div class="voice-copy" style="gap:2px"><p class="voice-name" style="font-size:15.5px">' +
       esc(voice.name) +
       (voice.engine ? ' <span class="chip-tag">' + esc(voiceEngineLabel(voice.engine)) + "</span>" : "") +
+      (modeChip ? " " + modeChip : "") +
       '</p>' +
       (voice.character ? '<p class="voice-character">' + esc(voice.character) + '</p>' : '') +
       '<p class="voice-desc">' +
@@ -197,27 +226,8 @@
       '" title="Favourites stay at the top">' +
       icon("star", 15) +
       "</button>" +
-      (selected
-        ? '<span class="voice-inuse">' + icon("check", 12) + " In use</span>"
-        : '<button class="btn btn-sm" data-act="voice-use" data-voice="' + id + '">Use</button>') +
-      '<button class="voice-play" data-act="design-hear" data-voice="' +
-      id +
-      '" data-language="' +
-      esc(voice.language || "") +
-      '" data-locale="' +
-      esc(voice.locale || "") +
-      '" data-accent="' +
-      esc(voice.accent || "") +
-      '" data-age="' +
-      esc(voice.age || "") +
-      '" data-tags="' +
-      esc(voice.tags || "") +
-      '" data-label="Hear" aria-label="Hear ' +
-      esc(voice.name) +
-      '" title="Hear ' +
-      esc(voice.name) +
-      '" style="flex:none;inline-size:36px;block-size:36px;border:0;background:#f4f2ec;color:#191d17">' +
-      icon("play", 14) +
-      "</button></div></div></article>"
+      use +
+      hear +
+      "</div></div></article>"
     );
   }
