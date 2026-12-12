@@ -213,6 +213,22 @@ The first request after the server starts took 70.8 s for two sentences,
 because it loaded the model. Parakeet read the Spanish audio back word for
 word and the Portuguese as "Bom dia, esta é uma prova da voz do Paro."
 
+Measured through the Text to speech page on 12 December 2026, with the same
+designed voice and the language sent by the selector:
+
+| Read | Language | Audio | Time |
+|---|---|---|---|
+| "Bom dia. Esta é uma prova da voz do Parlo." | pt | 123 224 bytes, 2.8 s | 18.4 s |
+| The same sentence after the engine had left memory | pt | 123 224 bytes, 2.8 s | 36.1 s |
+| "Bo día. Esta é unha proba da voz do Parlo." | gl | 123 224 bytes, 2.8 s | 18.0 s |
+
+Galician is not one of the 24 app languages; the page listed it under
+"Declared by OmniVoice, not checked here", sent `language: "gl"`, and the
+player received the WAV. The page shows 24 app languages and the 646 declared
+ones, each group labelled. The 36.1 s read is the model load, not a slower
+sentence: the engine leaves memory when the window has been behind for three
+minutes, and the next read loads it again.
+
 OmniVoice declares 646 languages in `engines/tts-omnivoice/languages.json`.
 The app lists all of them and marks the ones beyond its own 24 as declared by
 the model, not checked on this machine. The 26 languages on the voice rows are
