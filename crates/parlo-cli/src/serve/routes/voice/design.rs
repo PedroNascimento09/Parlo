@@ -289,3 +289,56 @@ pub(crate) fn get_voice_engines(stream: &mut dyn Stream, _body: &[u8]) -> Result
     let body = serde_json::json!({ "engines": rows }).to_string();
     respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_same_preview_asks_for_the_same_key_and_another_line_does_not() {
+        let key = preview_key(
+            "omnivoice",
+            "design-female-adult-low",
+            "female, adult, low pitch",
+            "Hello there.",
+            "en",
+        );
+        assert_eq!(
+            key,
+            preview_key(
+                "omnivoice",
+                "design-female-adult-low",
+                "female, adult, low pitch",
+                "Hello there.",
+                "en"
+            )
+        );
+        assert_ne!(
+            key,
+            preview_key(
+                "omnivoice",
+                "design-female-adult-low",
+                "female, adult, low pitch",
+                "Hello there!",
+                "en"
+            )
+        );
+        assert_ne!(
+            key,
+            preview_key(
+                "omnivoice",
+                "design-male-adult-low",
+                "female, adult, low pitch",
+                "Hello there.",
+                "en"
+            )
+        );
+    }
+
+    #[test]
+    fn a_cached_wave_keeps_the_rate_the_engine_wrote() {
+        let wav = crate::voices::wav(&[0u8; 400], 24000);
+        assert_eq!(wav_rate(&wav), 24000);
+        assert_eq!(wav_rate(&[]), 0);
+    }
+}
