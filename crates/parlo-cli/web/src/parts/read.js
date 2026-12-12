@@ -208,17 +208,14 @@
     field.addEventListener("input", function () {
       state.readText = field.value;
       count.textContent = field.value.length + " characters";
+      tagMenuUpdate(field);
     });
     field.addEventListener("keydown", function (event) {
+      if (tagMenuKey(field, event)) return;
       if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
         readAloud();
       }
-    });
-    document.getElementById("read-tag").addEventListener("change", function (event) {
-      if (!event.target.value) return;
-      readInsert(event.target.value);
-      event.target.value = "";
     });
     document.getElementById("read-language").addEventListener("change", function (event) {
       state.readLanguage = event.target.value;
@@ -247,24 +244,6 @@
         state.readDirection = chosen;
       });
     });
-  }
-
-  function readInsert(tag) {
-    var field = document.getElementById("read-text");
-    if (!field) return;
-    var start = field.selectionStart || 0;
-    var end = field.selectionEnd || start;
-    var value = field.value;
-    var before = value.slice(0, start);
-    var after = value.slice(end);
-    var space = before && !/\s$/.test(before) ? " " : "";
-    field.value = before + space + tag + " " + after;
-    state.readText = field.value;
-    field.focus();
-    var at = (before + space + tag + " ").length;
-    field.setSelectionRange(at, at);
-    var count = document.getElementById("read-count");
-    if (count) count.textContent = field.value.length + " characters";
   }
 
   var readBusy = false;
