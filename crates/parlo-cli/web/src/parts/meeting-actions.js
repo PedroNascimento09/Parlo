@@ -1,5 +1,21 @@
 
 
+  function playClip(node) {
+    var at = String(node.dataset.at || "0");
+    var url = "/meeting/clip/" + encodeURIComponent(node.dataset.id) + "/" + at;
+    node.disabled = true;
+    apiBlob(url)
+      .then(function (blob) {
+        return playBlob(blob, null);
+      })
+      .catch(function (error) {
+        toast(String((error && error.message) || "This line keeps no sound."), "warn");
+      })
+      .then(function () {
+        node.disabled = false;
+      });
+  }
+
   function listenRecap(node) {
     if (!meetingRecap) return toast("The recap is not ready yet.", "warn");
     node.disabled = true;

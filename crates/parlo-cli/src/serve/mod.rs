@@ -280,6 +280,7 @@ fn meeting_json(meeting: crate::meeting::Meeting) -> serde_json::Value {
         "speakers": meeting.speakers(),
         "done": meeting.done,
         "speaker_hint": meeting.speaker_hint,
+        "clips": crate::meeting::clips(&meeting.id),
         "segments": segments,
         "actions": crate::actions::for_meeting(&meeting),
         "decisions": crate::decisions::for_meeting(&meeting),

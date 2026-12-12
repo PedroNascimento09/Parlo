@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use super::super::auth::authorised;
-use super::super::http::respond_json;
+use super::super::http::{respond, respond_json};
 use super::super::{meeting_json, respond_named, Flow};
 use crate::serve::http::Stream;
 
@@ -11,7 +11,10 @@ pub(crate) fn route(
     headers: &[(String, String)],
     token: &str,
 ) -> Option<Result<Flow, String>> {
-    if method != "GET" || (path != "/meetings" && !path.starts_with("/meetings/")) {
+    let other = path == "/meeting/live"
+        || path.starts_with("/meeting/clips/")
+        || path.starts_with("/meeting/clip/");
+    if method != "GET" || (path != "/meetings" && !path.starts_with("/meetings/") && !other) {
         return None;
     }
     if !authorised(headers, token) {
@@ -19,6 +22,9 @@ pub(crate) fn route(
             respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
                 .map(|()| Flow::Serve),
         );
+    }
+    if other {
+        return Some(clips(stream, path));
     }
     if path == "/meetings" {
         let meetings: Vec<serde_json::Value> = crate::meeting::list()
@@ -43,6 +49,38 @@ pub(crate) fn route(
         }
     }
     Some(markdown(stream, path))
+}
+
+fn clips(stream: &mut dyn Stream, path: &str) -> Result<Flow, String> {
+    if path == "/meeting/live" {
+        let body = super::meeting_live::live_json().to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+    if let Some(id) = path.strip_prefix("/meeting/clips/") {
+        let moments = crate::meeting::clips(id);
+        let body = serde_json::json!({ "moments": moments }).to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+    let rest = path.trim_start_matches("/meeting/clip/");
+    let (id, at) = match rest.split_once('/') {
+        Some(pair) => pair,
+        None => {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"a clip needs a moment\"}",
+            )
+            .map(|()| Flow::Serve)
+        }
+    };
+    let at_ms = at.trim_end_matches('/').parse::<u64>().unwrap_or(0);
+    match crate::meeting::clip(id, at_ms) {
+        Ok(wav) => respond(stream, "200 OK", "audio/wav", &wav).map(|()| Flow::Serve),
+        Err(error) => {
+            let body = serde_json::json!({ "error": error }).to_string();
+            respond_json(stream, "404 Not Found", &body).map(|()| Flow::Serve)
+        }
+    }
 }
 
 fn is_markdown(path: &str) -> bool {

@@ -319,3 +319,39 @@ fn a_long_decision_is_cut_to_a_title() {
     assert!(title.chars().count() <= 61);
     assert!(title.ends_with('…'));
 }
+
+fn wav_bytes() -> Vec<u8> {
+    let mut wav = Vec::new();
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&100u32.to_le_bytes());
+    wav.extend_from_slice(b"WAVEfmt ");
+    wav.extend_from_slice(&[0u8; 32]);
+    wav
+}
+
+#[test]
+fn a_clip_round_trips_and_leaves_with_its_meeting() {
+    let folder = scratch("clip");
+    let meeting = sample();
+    save_in(&folder, &meeting).unwrap();
+    let wav = wav_bytes();
+    save_clip_in(&folder, &meeting.id, 12_000, &wav).unwrap();
+    assert_eq!(clips_in(&folder, &meeting.id), vec![12_000]);
+    assert_eq!(clip_in(&folder, &meeting.id, 12_000).unwrap(), wav);
+    delete_in(&folder, &meeting.id).unwrap();
+    assert!(clips_in(&folder, &meeting.id).is_empty());
+}
+
+#[test]
+fn a_clip_must_be_a_wav_file() {
+    let folder = scratch("clip-bad");
+    let meeting = sample();
+    save_in(&folder, &meeting).unwrap();
+    assert!(save_clip_in(&folder, &meeting.id, 1_000, b"not a wav").is_err());
+}
+
+#[test]
+fn a_clip_for_an_unknown_meeting_is_refused() {
+    let folder = scratch("clip-absent");
+    assert!(save_clip_in(&folder, "m404", 1_000, &wav_bytes()).is_err());
+}

@@ -5,7 +5,50 @@ use super::super::{json_string, meeting_json, rooms, Flow, Session};
 use crate::serve::http::Stream;
 use parlo_core::wav::read_pcm16;
 
-const PATHS: [&str; 16] = [
+struct Live {
+    id: String,
+    seen: std::time::Instant,
+}
+
+static LIVE: std::sync::Mutex<Option<Live>> = std::sync::Mutex::new(None);
+
+pub(crate) fn touch_live(id: &str) {
+    if let Ok(mut slot) = LIVE.lock() {
+        *slot = Some(Live {
+            id: id.to_string(),
+            seen: std::time::Instant::now(),
+        });
+    }
+}
+
+pub(crate) fn end_live() {
+    if let Ok(mut slot) = LIVE.lock() {
+        *slot = None;
+    }
+}
+
+pub(crate) fn live_json() -> serde_json::Value {
+    let found = LIVE.lock().ok().and_then(|slot| {
+        slot.as_ref()
+            .filter(|live| live.seen.elapsed().as_secs() < 45)
+            .map(|live| live.id.clone())
+    });
+    let Some(id) = found else {
+        return serde_json::json!({ "live": false });
+    };
+    match crate::meeting::load(&id) {
+        Ok(meeting) => serde_json::json!({
+            "live": true,
+            "id": meeting.id,
+            "title": meeting.title,
+            "started_at": meeting.started_at,
+            "lines": meeting.segments.len(),
+        }),
+        Err(_) => serde_json::json!({ "live": false }),
+    }
+}
+
+const PATHS: [&str; 18] = [
     "/meeting/edit",
     "/meeting/done",
     "/meeting/system/start",
@@ -22,6 +65,8 @@ const PATHS: [&str; 16] = [
     "/meeting/start",
     "/meeting/segment",
     "/meeting/ask",
+    "/meeting/audio",
+    "/meeting/live",
 ];
 
 pub(crate) fn route(
@@ -211,6 +256,66 @@ fn handle(
         };
     }
 
+    if method == "POST" && path == "/meeting/live" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let request: serde_json::Value =
+            serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
+        let id = request
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        if id.is_empty() {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json("no meeting is running"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        touch_live(&id);
+        return respond_json(stream, "200 OK", "{\"live\":true}").map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/meeting/audio" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let id = header(headers, "x-parlo-meeting")
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        let at_ms = header(headers, "x-parlo-at")
+            .unwrap_or_default()
+            .trim()
+            .parse::<u64>()
+            .unwrap_or(0);
+        if id.is_empty() || at_ms == 0 {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json("a clip needs the meeting and the moment"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        return match crate::meeting::save_clip(&id, at_ms, body) {
+            Ok(()) => respond_json(
+                stream,
+                "200 OK",
+                &format!("{{\"stored\":true,\"at_ms\":{at_ms}}}"),
+            )
+            .map(|()| Flow::Serve),
+            Err(error) => {
+                respond_json(stream, "400 Bad Request", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
+    }
+
     if method == "POST" && path == "/meeting/system/stop" {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
@@ -309,6 +414,7 @@ fn handle(
             .trim()
             .to_string();
         crate::meet_system::stop_for(&id);
+        end_live();
         let mut meeting = match crate::meeting::load(&id) {
             Ok(meeting) => meeting,
             Err(error) => {
@@ -476,6 +582,7 @@ fn handle(
         }
 
         if path == "/meeting/delete" {
+            end_live();
             return match crate::meeting::delete(&field("id")) {
                 Ok(()) => {
                     respond_json(stream, "200 OK", "{\"deleted\":true}").map(|()| Flow::Serve)
@@ -555,6 +662,7 @@ fn handle(
             if let Ok(mut open) = rooms().lock() {
                 open.remove(&meeting.id);
             }
+            touch_live(&meeting.id);
             if let Err(error) = crate::meeting::save(&meeting) {
                 return respond_json(stream, "500 Internal Server Error", &error_json(&error))
                     .map(|()| Flow::Serve);
@@ -630,9 +738,28 @@ fn handle(
             };
             chosen.into_iter().collect()
         };
-        let answer = crate::ask::ask(question, &meetings);
-        let body =
-            serde_json::to_string(&answer).unwrap_or_else(|error| error_json(&error.to_string()));
+        let settings = crate::config::load().intelligence;
+        let model_ready = settings.mode != "off" && !settings.local_url.trim().is_empty();
+        let body = if model_ready && path == "/meeting/ask" && meetings.len() == 1 {
+            let url = settings.local_url.clone();
+            let model = if settings.local_model.trim().is_empty() {
+                "local-model".to_string()
+            } else {
+                settings.local_model.clone()
+            };
+            crate::ask::grounded(question, &meetings, &model, |prompt| {
+                crate::summary::chat(&url, &model, crate::ask::ASK_SYSTEM, prompt, 60).map_err(
+                    |_| {
+                        "The local model did not answer, so this comes from the transcript."
+                            .to_string()
+                    },
+                )
+            })
+            .to_string()
+        } else {
+            let answer = crate::ask::ask(question, &meetings);
+            serde_json::to_string(&answer).unwrap_or_else(|error| error_json(&error.to_string()))
+        };
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }
 

@@ -12,6 +12,7 @@ The local API is the extension point. No plugin runtime ships today, and this do
 | `POST /dictate`, `POST /dictate/begin`, `POST /insert` | Transcribe a clip, choose the field to write into, type the text there |
 | `POST /translate`, `POST /listen`, `POST /stream` | Translate audio, read it aloud, publish partial and final text |
 | `POST /meeting/ask`, `POST /memory/ask`, `POST /dub` | Ask a stored meeting, ask every meeting, dub a file |
+| `POST /meeting/audio`, `GET /meeting/clip/` | Keep the sound of one line and play it back |
 | `GET /settings`, `POST /settings`, `GET /update` | Read and change the pair, the recogniser, the shortcuts, the cleanup and the update check |
 
 Anything outside the list is not a contract and may change between releases. The token is per launch, and a caller that loses it must be restarted, which is deliberate: nothing on the machine reaches the engine without the file it is stored in.

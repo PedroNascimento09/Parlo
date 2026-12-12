@@ -58,6 +58,50 @@ const ACTION_MARKS: &[&str] = &[
     "i will",
 ];
 
+pub const ASK_SYSTEM: &str = "You answer one question about one meeting transcript. Answer in one or two short sentences, only from the transcript. Name the person when the transcript names one. If the transcript does not answer the question, say that you cannot find it there. Never invent a name, a date or a decision.";
+
+pub fn grounded(
+    question: &str,
+    meetings: &[Meeting],
+    model: &str,
+    ask_model: impl Fn(&str) -> Result<String, String>,
+) -> serde_json::Value {
+    let rules = ask(question, meetings);
+    let mut value = serde_json::json!({
+        "found": rules.found,
+        "answer": rules.answer,
+        "citations": rules.citations,
+        "by": "transcript",
+        "model": "",
+        "note": "",
+    });
+    let Some(meeting) = meetings.first() else {
+        return value;
+    };
+    let prompt = format!(
+        "Question: {}\n\nTranscript:\n{}",
+        question.trim(),
+        crate::summary::prompt(&meeting.title, &meeting.segments)
+    );
+    match ask_model(&prompt) {
+        Ok(text) if !text.trim().is_empty() => {
+            value["answer"] = serde_json::json!(text.trim());
+            value["found"] = serde_json::json!(true);
+            value["by"] = serde_json::json!("local");
+            value["model"] = serde_json::json!(model);
+        }
+        Ok(_) => {
+            value["note"] = serde_json::json!(
+                "The local model gave no words, so this answer comes from the transcript."
+            );
+        }
+        Err(error) => {
+            value["note"] = serde_json::json!(error);
+        }
+    }
+    value
+}
+
 pub fn ask(question: &str, meetings: &[Meeting]) -> Answer {
     let folded = fold(question);
     let keywords = content_words(&folded);
@@ -368,5 +412,51 @@ mod tests {
             .citations
             .iter()
             .all(|citation| citation.speaker == "Miguel"));
+    }
+
+    #[test]
+    fn the_model_answer_wins_and_keeps_the_lines() {
+        let meetings = vec![meeting(
+            "m1",
+            "Product Sync",
+            &[(5_000, "Jorge", "Então fica combinado: sexta-feira.")],
+        )];
+        let value = grounded("O que ficou decidido?", &meetings, "llama", |prompt| {
+            assert!(prompt.contains("Jorge"));
+            Ok("Jorge said Friday.".to_string())
+        });
+        assert_eq!(value["by"], "local");
+        assert_eq!(value["model"], "llama");
+        assert_eq!(value["answer"], "Jorge said Friday.");
+        assert_eq!(value["citations"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_silent_model_leaves_the_rules_in_place() {
+        let meetings = vec![meeting(
+            "m1",
+            "Product Sync",
+            &[(5_000, "Jorge", "Então fica combinado: sexta-feira.")],
+        )];
+        let value = grounded("O que ficou decidido?", &meetings, "llama", |_| {
+            Ok(String::new())
+        });
+        assert_eq!(value["by"], "transcript");
+        assert_eq!(value["found"], true);
+        assert!(value["note"].as_str().unwrap().contains("transcript"));
+    }
+
+    #[test]
+    fn a_broken_model_says_why_and_still_answers() {
+        let meetings = vec![meeting(
+            "m1",
+            "Product Sync",
+            &[(5_000, "Jorge", "Então fica combinado: sexta-feira.")],
+        )];
+        let value = grounded("What did we settle?", &meetings, "llama", |_| {
+            Err("cannot reach the local model".to_string())
+        });
+        assert_eq!(value["by"], "transcript");
+        assert_eq!(value["note"], "cannot reach the local model");
     }
 }

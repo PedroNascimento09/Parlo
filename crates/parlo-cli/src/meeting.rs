@@ -131,6 +131,67 @@ pub fn delete(id: &str) -> Result<(), String> {
     delete_in(&folder(), id)
 }
 
+const CLIP_LIMIT: usize = 8 * 1024 * 1024;
+
+pub fn save_clip(id: &str, at_ms: u64, wav: &[u8]) -> Result<(), String> {
+    save_clip_in(&folder(), id, at_ms, wav)
+}
+
+pub fn clip(id: &str, at_ms: u64) -> Result<Vec<u8>, String> {
+    clip_in(&folder(), id, at_ms)
+}
+
+pub fn clips(id: &str) -> Vec<u64> {
+    clips_in(&folder(), id)
+}
+
+fn save_clip_in(folder: &Path, id: &str, at_ms: u64, wav: &[u8]) -> Result<(), String> {
+    if wav.len() <= 44 || wav.len() > CLIP_LIMIT {
+        return Err("a clip is a wav file of at most 8 MB".to_string());
+    }
+    if &wav[..4] != b"RIFF" || &wav[8..12] != b"WAVE" {
+        return Err("a clip must be a wav file".to_string());
+    }
+    load_in(folder, id)?;
+    let dir = folder.join("audio").join(id);
+    fs::create_dir_all(&dir).map_err(|error| format!("{}: {error}", dir.display()))?;
+    let path = dir.join(format!("{at_ms}.wav"));
+    fs::write(&path, wav).map_err(|error| format!("{}: {error}", path.display()))
+}
+
+fn clip_in(folder: &Path, id: &str, at_ms: u64) -> Result<Vec<u8>, String> {
+    path_for(folder, id)?;
+    let path = folder.join("audio").join(id).join(format!("{at_ms}.wav"));
+    fs::read(&path).map_err(|_| "this meeting keeps no sound for that line".to_string())
+}
+
+fn clips_in(folder: &Path, id: &str) -> Vec<u64> {
+    if path_for(folder, id).is_err() {
+        return Vec::new();
+    }
+    let Ok(entries) = fs::read_dir(folder.join("audio").join(id)) else {
+        return Vec::new();
+    };
+    let mut found: Vec<u64> = entries
+        .flatten()
+        .filter(|entry| {
+            entry
+                .path()
+                .extension()
+                .map(|extension| extension == "wav")
+                .unwrap_or(false)
+        })
+        .filter_map(|entry| {
+            entry
+                .path()
+                .file_stem()
+                .and_then(|stem| stem.to_str().and_then(|stem| stem.parse().ok()))
+        })
+        .collect();
+    found.sort_unstable();
+    found
+}
+
 pub fn clear() -> Result<(), String> {
     clear_in(&folder())
 }
@@ -380,6 +441,7 @@ fn list_in(folder: &Path) -> Vec<Meeting> {
 
 fn delete_in(folder: &Path, id: &str) -> Result<(), String> {
     let path = path_for(folder, id)?;
+    let _ = fs::remove_dir_all(folder.join("audio").join(id));
     match fs::remove_file(&path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -388,6 +450,7 @@ fn delete_in(folder: &Path, id: &str) -> Result<(), String> {
 }
 
 fn clear_in(folder: &Path) -> Result<(), String> {
+    let _ = fs::remove_dir_all(folder.join("audio"));
     let Ok(entries) = fs::read_dir(folder) else {
         return Ok(());
     };

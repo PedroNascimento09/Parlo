@@ -42,6 +42,7 @@ Status legend: **verified** means the evidence exists in the repository; **pendi
 | Telemetry | None, with no opt-in path that collects by default | code and docs | verified |
 | Network calls | Only the release and catalogue check, carrying no content or identifiers | plan sections 37 and 46 | verified for updates, pending for catalogue client |
 | Retention | User-controlled, deletable per artefact | `GET/POST /retention`, Settings > Data | verified |
+| Meeting sound | Each line keeps its own clip, on this computer only, deleted with the meeting | `POST /meeting/audio`, `GET /meeting/clip/` | verified: the clip leaves with the meeting |
 | Voice representations | Treated as personal data; biometric qualification depends on purpose | plan section 38 | interpretation |
 | Training | No use of user audio for training | docs and code | verified |
 

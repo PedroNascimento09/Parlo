@@ -89,7 +89,7 @@
         return '<button class="btn btn-sm" data-act="meet-ask-example" data-question="' + esc(word) + '">' + esc(word) + "</button>";
       }).join("") +
       "</div>" +
-      '<div class="meeting-answer" id="meeting-answer" data-state="empty"><p>Every answer cites the line it came from. Keep one as a note and it stays out of the follow-up.</p></div></div>'
+      '<div class="meeting-answer" id="meeting-answer" data-state="empty"><p>When Parlo finds the line, the answer shows it. Keep one as a note and it stays out of the follow-up.</p></div></div>'
     );
   }
 

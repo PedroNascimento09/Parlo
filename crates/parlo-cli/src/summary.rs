@@ -34,18 +34,6 @@ pub fn parse_target(url: &str) -> Result<Target, String> {
     Ok(Target { host, port, path })
 }
 
-pub fn body(model: &str, prompt: &str) -> String {
-    serde_json::json!({
-        "model": model,
-        "temperature": 0,
-        "messages": [
-            { "role": "system", "content": SYSTEM },
-            { "role": "user", "content": prompt }
-        ]
-    })
-    .to_string()
-}
-
 pub fn extract(answer: &str) -> Result<String, String> {
     let (head, payload) = answer
         .split_once("\r\n\r\n")
@@ -55,7 +43,15 @@ pub fn extract(answer: &str) -> Result<String, String> {
     if !status.contains(" 200") {
         return Err(format!("the model answered with {status}"));
     }
-    let value: serde_json::Value = serde_json::from_str(payload.trim())
+    let chunked = head
+        .to_ascii_lowercase()
+        .contains("transfer-encoding: chunked");
+    let body = if chunked {
+        unchunk(payload.as_bytes())
+    } else {
+        payload.trim().as_bytes().to_vec()
+    };
+    let value: serde_json::Value = serde_json::from_slice(&body)
         .map_err(|error| format!("the model answered with something else: {error}"))?;
     value
         .get("choices")
@@ -66,6 +62,28 @@ pub fn extract(answer: &str) -> Result<String, String> {
         .map(|text| text.trim().to_string())
         .filter(|text| !text.is_empty())
         .ok_or_else(|| "the model answered without text".to_string())
+}
+
+fn unchunk(body: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(body.len());
+    let mut rest = body;
+    while let Some(at) = rest.windows(2).position(|pair| pair == b"\r\n") {
+        let line = String::from_utf8_lossy(&rest[..at]).to_string();
+        let size_text = line.split(';').next().unwrap_or("").trim().to_string();
+        let Ok(size) = usize::from_str_radix(&size_text, 16) else {
+            break;
+        };
+        let start = at + 2;
+        if size == 0 || rest.len() < start + size {
+            break;
+        }
+        out.extend_from_slice(&rest[start..start + size]);
+        rest = &rest[start + size..];
+        if rest.starts_with(b"\r\n") {
+            rest = &rest[2..];
+        }
+    }
+    out
 }
 
 pub fn answer(meeting: &crate::meeting::Meeting, url: &str, model: &str) -> String {
@@ -154,11 +172,29 @@ pub fn prompt(title: &str, segments: &[crate::meeting::Segment]) -> String {
 }
 
 pub fn ask(url: &str, model: &str, text: &str) -> Result<String, String> {
+    chat(url, model, SYSTEM, text, 120)
+}
+
+pub fn chat(
+    url: &str,
+    model: &str,
+    system: &str,
+    text: &str,
+    seconds: u64,
+) -> Result<String, String> {
     let target = parse_target(url)?;
-    let payload = body(model, text);
+    let payload = serde_json::json!({
+        "model": model,
+        "temperature": 0,
+        "messages": [
+            { "role": "system", "content": system },
+            { "role": "user", "content": text }
+        ]
+    })
+    .to_string();
     let mut stream = TcpStream::connect((target.host.as_str(), target.port))
         .map_err(|error| format!("cannot reach the local model: {error}"))?;
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(120)));
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(seconds)));
     let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
     let request = format!(
         "POST {} HTTP/1.1\r\nHost: {}:{}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
@@ -239,6 +275,17 @@ Connection: close
     fn a_text_answer_is_unwrapped() {
         let answer = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"choices\":[{\"message\":{\"content\":\"Decisions:\\n- none\"}}]}";
         assert_eq!(extract(answer).unwrap(), "Decisions:\n- none");
+    }
+
+    #[test]
+    fn a_chunked_answer_is_joined_back_together() {
+        let body = "{\"choices\":[{\"message\":{\"content\":\"Jorge sends the price.\"}}]}";
+        let answer = format!(
+            "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n{:x}\r\n{}\r\n0\r\n\r\n",
+            body.len(),
+            body
+        );
+        assert_eq!(extract(&answer).unwrap(), "Jorge sends the price.");
     }
 
     #[test]

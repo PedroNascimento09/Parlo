@@ -70,7 +70,9 @@
       }).join("");
       meetingAnswer = String(answer.answer || "");
       output.dataset.state = answer.found ? "ready" : "empty";
+      var by = answer.by === "local" ? "Answered by " + (answer.model || "the local model") + " on this computer." : String(answer.note || "");
       output.innerHTML =
+        (by ? '<p class="field-hint" style="margin-block:0 var(--s-2)">' + esc(by) + "</p>" : "") +
         "<p>" + esc(answer.answer || "No answer.") + "</p>" +
         (citations ? '<div class="meeting-citations">' + citations + "</div>" : "") +
         (answer.found && meetingAnswer
@@ -205,6 +207,7 @@
     if (node.dataset.act === "meet-filter-speaker") return filterSpeaker(node); if (node.dataset.act === "meet-edit") return editLine(node);
     if (node.dataset.act === "meet-listen") return listenRecap(node); if (node.dataset.act === "meet-translate") return translateMeeting(node);
     if (node.dataset.act === "meet-jump") return jumpToMoment(node);
+    if (node.dataset.act === "meet-clip") return playClip(node);
     if (node.dataset.act === "meet-followup-copy") return copyFollowupBody();
     if (node.dataset.act === "meeting-example") return openExampleMeeting(node);
     if (node.dataset.act === "meeting-share") return shareCurrentMeeting();
@@ -282,6 +285,10 @@
       return (meeting.done || []).indexOf(action.at_ms) !== -1;
     }).length;
     var seconds = meetingSeconds(meeting);
+    var clipSet = {};
+    (meeting.clips || []).forEach(function (at) {
+      clipSet[String(at)] = true;
+    });
     var people = (meeting.speakers || []).filter(function (name) { return name !== "Note"; }).length;
     meetingSpeakerFilter = "";
     var sides = {};
@@ -320,7 +327,7 @@
       '<div class="row-gap" style="flex-wrap:wrap;padding:0 var(--s-4) var(--s-3)" aria-label="Filter by speaker"><button class="btn btn-sm" data-act="meet-filter-speaker" data-speaker="" aria-pressed="true">All</button>' +
       order.map(function (name) { return '<button class="btn btn-sm" data-act="meet-filter-speaker" data-speaker="' + esc(name) + '" aria-pressed="false">' + esc(name) + "</button>"; }).join("") + "</div>" +
       (spoken.length
-        ? '<div class="meeting-chat" id="meeting-chat">' + spoken.map(function (segment) { return chatBubble(segment, sides[meetingSpeaker(segment)] || "left", id); }).join("") + "</div>"
+        ? '<div class="meeting-chat" id="meeting-chat">' + spoken.map(function (segment) { return chatBubble(segment, sides[meetingSpeaker(segment)] || "left", id, !!clipSet[String(segment.at_ms || 0)]); }).join("") + "</div>"
         : empty("No transcript yet", "Record this meeting again and the conversation will appear here.")) +
       "</div>" +
       meetingTranslateDetails(meeting) +

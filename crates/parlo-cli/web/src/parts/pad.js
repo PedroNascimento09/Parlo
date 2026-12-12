@@ -1,8 +1,8 @@
   var padPalette = ["#6fd2c0", "#e8b166", "#9a97f2", "#ef8a9a", "#88bdf0", "#c9ce68"];
-
   async function bootMeetingPad() {
     var meet = { id: "", started: 0, speakers: [], lines: [] };
     var timer = null;
+    var beat = null;
     var padCall = "";
     var padNotice = "";
     surfaceRoot.innerHTML =
@@ -24,7 +24,6 @@
       "<span>Start a meeting</span></button>" +
       '<p class="meet-hint" id="meet-hint">Only this computer hears it.</p>' +
       "</div></div>";
-
     function padPhase(phase) {
       var island = document.getElementById("meet-island");
       if (island) island.dataset.phase = phase;
@@ -39,12 +38,10 @@
       var name = document.getElementById("meet-name");
       if (name) name.hidden = phase === "idle";
     }
-
     function padClock() {
       var clock = document.getElementById("meet-clock");
       if (clock) clock.textContent = meet.id ? fmtDuration(Math.round((Date.now() - meet.started) / 1000)) : "";
     }
-
     function padPaint(segments) {
       meet.speakers = [];
       (segments || []).forEach(function (segment) {
@@ -74,12 +71,10 @@
         })
         .join("");
     }
-
     function padSay() {
       var hint = document.getElementById("meet-hint");
       if (hint) hint.textContent = padNotice || (padCall ? padCall + " is in a call." : "Only this computer hears it.");
     }
-
     async function padLookForCall() {
       if (meet.id) return;
       var found = await api("/call?at=" + Date.now()).catch(function () {
@@ -88,7 +83,6 @@
       padCall = String((found && found.app) || "");
       padSay();
     }
-
     function padIdle(message) {
       clearInterval(timer);
       timer = null;
@@ -111,18 +105,26 @@
       padSay();
       padLookForCall();
     }
-
-    async function padSegment(text, speaker) {
+    async function padSegment(text, speaker, at) {
       if (!meet.id || !text) return;
       try {
         var meeting = await api("/meeting/segment", {
           method: "POST",
-          body: JSON.stringify({ id: meet.id, speaker: speaker || "", text: text, at_ms: Date.now() - meet.started })
+          body: JSON.stringify({ id: meet.id, speaker: speaker || "", text: text, at_ms: at || Date.now() - meet.started })
         });
         padPaint((meeting && meeting.segments) || []);
       } catch (error) {
         void error;
       }
+    }
+    async function padClip(wav, at) {
+      if (!meet.id || !wav) return;
+      try { await api("/meeting/audio", { method: "POST", body: wav, headers: { "content-type": "audio/wav", "x-parlo-meeting": meet.id, "x-parlo-at": String(at) } }); } catch (error) { void error; }
+    }
+
+    function padBeat() {
+      if (!meet.id) return;
+      api("/meeting/live", { method: "POST", body: JSON.stringify({ id: meet.id }) }).catch(function () { void 0; });
     }
 
     function padNote() {
@@ -177,8 +179,9 @@
         padIdle(String((error && error.message) || "The meeting did not start."));
         return;
       }
-      padClock();
+      padClock(); padBeat();
       timer = setInterval(padClock, 1000);
+      beat = setInterval(padBeat, 5000);
       try {
         liveMic = await surfaceListen(4, async function (frame) {
           if (!frame.wav || liveBusy) return;
@@ -190,7 +193,10 @@
               headers: { "content-type": "audio/wav", "x-parlo-clean": "off" }
             });
             var text = String((heard && heard.text) || "").trim();
-            if (text) await padSegment(text);
+            if (text) {
+              var at = Date.now() - meet.started;
+              await padSegment(text, "", at); await padClip(frame.wav, at);
+            }
           } catch (error) {
             if (!padNotice) {
               padNotice = String((error && error.message) || "Parlo could not write this line.") + " Check Models for the recogniser.";
@@ -212,9 +218,8 @@
         liveMic.stop(false);
         liveMic = null;
       }
-      clearInterval(timer);
-      timer = null;
-      meet.id = "";
+      clearInterval(timer); clearInterval(beat);
+      timer = null; beat = null; meet.id = "";
       padPhase("saved");
       api("/meeting/system/stop", { method: "POST", body: "{}" }).catch(function () {
         void 0;

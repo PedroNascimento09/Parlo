@@ -65,6 +65,43 @@
     if (savedRoute && (!location.hash || location.hash === "#" || location.hash === "#/")) location.hash = savedRoute;
   } catch (e) {}
   route();
+  function meetLivePill() {
+    var pill = document.getElementById("meet-live-pill");
+    if (pill) return pill;
+    pill = document.createElement("a");
+    pill.id = "meet-live-pill";
+    pill.hidden = true;
+    pill.setAttribute("role", "status");
+    pill.title = "Open the meeting pad";
+    pill.style.cssText = "position:fixed;right:var(--s-5);bottom:var(--s-5);z-index:60;display:flex;align-items:center;gap:var(--s-2);padding:10px 16px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-pop);font-size:var(--t-body-2);color:var(--ink);text-decoration:none";
+    pill.innerHTML = '<span aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#e5544b"></span><span id="meet-live-text"></span>';
+    pill.addEventListener("click", function (event) {
+      event.preventDefault();
+      openMeetingPad();
+    });
+    document.body.appendChild(pill);
+    return pill;
+  }
+  async function meetLiveCheck() {
+    var pill = meetLivePill();
+    var answer = null;
+    try {
+      var response = await fetch("/meeting/live", { headers: { "x-parlo-token": token } });
+      if (response.ok) answer = await response.json();
+    } catch (error) {
+      void error;
+    }
+    if (!answer || !answer.live) {
+      pill.hidden = true;
+      return;
+    }
+    var elapsed = Math.max(0, Math.round((Date.now() - (answer.started_at || Date.now())) / 1000));
+    var text = document.getElementById("meet-live-text");
+    if (text) text.textContent = "Recording " + (answer.title || "a meeting") + " · " + fmtDuration(elapsed) + " · Open pad";
+    pill.hidden = false;
+  }
+  meetLivePill();
+  setInterval(meetLiveCheck, 5000);
   loadBase()
     .then(function () {
       renderRail();

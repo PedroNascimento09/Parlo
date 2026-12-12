@@ -42,6 +42,19 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - An answer that finds nothing offers one way forward: `Show what the meeting
   settled` opens the Summary screen.
 
+- A meeting keeps the sound of each line on this computer. The Transcript
+  shows a play button on a line that has sound, and the sound leaves with the
+  meeting when it is deleted.
+
+- Ask answers in the words of a local model when one is set: the question and
+  the transcript go to the model on this computer, and the answer arrives with
+  the lines that support it. A model that does not answer leaves the answer from
+  the transcript and says so in one sentence.
+
+- The main window shows a pill while a meeting records: `Recording Weekly
+  pricing sync · 0:09 · Open pad`. It opens the pad, it counts the minutes, and
+  it leaves when the meeting ends or when the pad stops answering.
+
 - The five meeting tabs answer the arrow keys and name the screen they open,
   so a keyboard reaches Follow-up without tabbing through every tab.
 
@@ -264,6 +277,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Asking an unrelated question no longer answers with a line from someone whose
   name sits inside another word. `quantum banana zebra` held `ana`, so every
   line by Ana came back as the answer; a name now matches only as a whole word.
+
+- A local model that answers in chunks is read to the end. The reply used to
+  stop at the size line and the person saw `the model answered with something
+  else`.
 
 - Write asks before it replaces a follow-up the person edited by hand.
 
