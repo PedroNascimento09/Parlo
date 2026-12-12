@@ -6,6 +6,20 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Listen reads the recap out loud with a voice installed on this computer, so a
+  person can hear the meeting while walking or driving. Nothing is sent away.
+
+- Share page writes the meeting as one clean page: the recap, the decisions, the
+  tasks that are done and the transcript. It opens in any browser and prints, and
+  the person's own notes stay out of it.
+
+- A task can be closed from the meeting page. The row turns to `Done`, the count
+  says how many of how many, and the card in the list says the same.
+
+- The first meeting list offers an example call. One press writes a short call to
+  the folder, so a person sees the recap, the decisions, the tasks and the
+  transcript before recording anything. It deletes like any other meeting.
+
 - Ask all your meetings: one box on the Meetings page reads every transcript on
   this computer and answers with the lines that carry the answer, each one a
   link to the meeting it came from. No model is needed.

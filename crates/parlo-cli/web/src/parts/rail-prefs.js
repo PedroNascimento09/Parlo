@@ -353,7 +353,7 @@
 
     if (action === "meeting-download") {
       try {
-        saveBlobUrl(await apiBlob("/meetings/" + encodeURIComponent(node.dataset.id) + "/markdown"), "meeting-" + node.dataset.id + ".md");
+        saveBlobUrl(await apiBlob("/meetings/" + encodeURIComponent(node.dataset.id) + "/markdown"), node.dataset.file || "meeting-" + node.dataset.id + ".md");
       } catch (error) {
         failed(error);
       }

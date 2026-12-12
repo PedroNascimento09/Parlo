@@ -1,4 +1,5 @@
   var meetingAnswer = "";
+  var meetingRecap = "";
 
   function showMeetingTab(wanted) {
     var tabs = document.querySelectorAll(".meet-tab");
@@ -18,6 +19,7 @@
     box.textContent = "Reading the meeting…";
     try {
       var answer = await api("/meeting/summary", { method: "POST", body: JSON.stringify({ id: id }) });
+      meetingRecap = String((answer && answer.summary) || "");
       box.textContent = String((answer && answer.summary) || "Nothing was said yet.");
       if (by) {
         var note = String((answer && answer.note) || "");
@@ -162,6 +164,10 @@
     if (!node) return;
     if (node.dataset.act === "meeting-pad-open") return openMeetingPad();
     if (node.dataset.act === "meeting-ask") return askMeeting(node.dataset.id);
+    if (node.dataset.act === "meet-listen") return listenRecap(node);
+    if (node.dataset.act === "meeting-example") return openExampleMeeting(node);
+    if (node.dataset.act === "meeting-share") return shareCurrentMeeting();
+    if (node.dataset.act === "meet-task") return toggleMeetingTask(node);
     if (node.dataset.act === "memory-ask") return askAllMeetings();
     if (node.dataset.act === "meeting-followup") return meetingFollowup(node.dataset.id);
     if (node.dataset.act === "meeting-summary-refresh") return showMeetingSummary(node.dataset.id);
@@ -231,6 +237,9 @@
     var thoughts = meetingThoughts(meeting);
     var actions = meeting.actions || [];
     var decisions = meeting.decisions || [];
+    var doneTasks = actions.filter(function (action) {
+      return (meeting.done || []).indexOf(action.at_ms) !== -1;
+    }).length;
     var seconds = meetingSeconds(meeting);
     var people = (meeting.speakers || []).filter(function (name) { return name !== "Note"; }).length;
     var sides = {};
@@ -246,13 +255,15 @@
       header(
         meeting.title || "Meeting",
         esc(fmtWhen(Math.round((meeting.started_at || 0) / 1000))) + (seconds ? " · " + esc(fmtDuration(seconds)) : "") + (people ? " · " + people + (people === 1 ? " speaker" : " speakers") : ""),
-        '<button class="btn btn-sm" data-act="meeting-download" data-id="' + esc(id) + '">' + icon("download", 14) + " Export notes</button>"
+        '<div class="row-gap"><button class="btn btn-sm" data-act="meeting-share" data-id="' + esc(id) + '">Share page</button>' +
+        '<button class="btn btn-sm" data-act="meeting-download" data-id="' + esc(id) + '" data-file="' + esc(safeMeetingName(meeting.title)) + '.md">' + icon("download", 14) + " Export notes</button></div>"
       ) +
       meetingTabs("summary", thoughts.length, decisions.length, actions.length) +
       '<section class="meet-panel" data-panel="summary">' +
       guidance +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Summary</span>' +
-      '<button class="btn btn-sm" data-act="meeting-summary-refresh" data-id="' + esc(id) + '">Refresh</button></div>' +
+      '<div class="panel"><div class="panel-head"><span class="panel-title">Summary</span><div class="row-gap">' +
+      '<button class="btn btn-sm" data-act="meet-listen">' + icon("play", 13) + " Listen</button>" +
+      '<button class="btn btn-sm" data-act="meeting-summary-refresh" data-id="' + esc(id) + '">Refresh</button></div></div>' +
       '<p class="meet-summary" id="meet-summary-text">Reading the meeting…</p>' +
       '<p class="meet-by" id="meet-summary-by"></p></div>' +
       '<div class="meeting-detail-grid"><section class="meeting-chat-panel">' +
@@ -264,10 +275,14 @@
           }).join("")
         : '<p class="field-hint" style="padding:var(--s-4)">No decision was marked in this meeting.</p>') +
       '<div class="pop-sep"></div><div class="meeting-chat-head"><div><strong>Actions</strong><span>Who took what</span></div>' +
-      '<span class="counter">' + actions.length + "</span></div>" +
+      '<span class="counter" id="meet-task-count">' + (actions.length ? doneTasks + " of " + actions.length + " done" : "0") + "</span></div>" +
       (actions.length
         ? actions.map(function (action) {
-            return meetFact(fmtDuration(Math.round((action.at_ms || 0) / 1000)), (action.owner || action.speaker || "Someone") + (action.due ? " · " + action.due : ""), action.text);
+            var finished = (meeting.done || []).indexOf(action.at_ms) !== -1;
+            return '<div class="meet-fact" style="grid-template-columns:44px minmax(0,1fr) auto;align-items:center">' +
+              "<time>" + esc(fmtDuration(Math.round((action.at_ms || 0) / 1000))) + "</time>" +
+              "<div><strong>" + esc((action.owner || action.speaker || "Someone") + (action.due ? " · " + action.due : "")) + "</strong><p>" + esc(action.text) + "</p></div>" +
+              '<button class="btn btn-sm" data-act="meet-task" data-id="' + esc(id) + '" data-at="' + (action.at_ms || 0) + '" data-done="' + finished + '" aria-pressed="' + finished + '">' + (finished ? "Done" : "Mark done") + "</button></div>";
           }).join("")
         : '<p class="field-hint" style="padding:var(--s-4)">No task was picked up from this call.</p>') +
       '</section><aside class="meeting-side">' +

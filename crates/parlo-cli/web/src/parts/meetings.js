@@ -34,6 +34,7 @@
       return name !== "Note";
     }).length;
     var actions = (meeting.actions || []).length;
+    var closed = (meeting.done || []).length;
     var decisions = (meeting.decisions || []).length;
     var length = meetingSeconds(meeting);
     var meta =
@@ -41,7 +42,7 @@
       (length ? " · " + fmtDuration(length) : "") +
       (people ? " · " + people + (people === 1 ? " speaker" : " speakers") : "") +
       (decisions ? " · " + decisions + (decisions === 1 ? " decision" : " decisions") : "") +
-      (actions ? " · " + actions + (actions === 1 ? " task" : " tasks") : "");
+      (actions ? " · " + (closed ? closed + " of " + actions + " task" : actions + (actions === 1 ? " task" : " tasks")) + (closed ? (actions === 1 ? " done" : "s done") : "") : "");
     var preview = (meeting.decisions || [])[0];
     var line = preview ? preview.text : (spoken[0] ? spoken[0].text : "");
     return (
@@ -130,7 +131,10 @@
           }).join("") +
           "</div>" +
           '<p class="field-hint" id="meeting-search-empty" hidden>No meeting has that word, in its title or in the transcript.</p>'
-        : empty("No notes yet", "Press " + key + " to start a meeting. Parlo keeps the words, the people and your notes here.")) +
+        : empty("No notes yet", "Press " + key + " to start a meeting. Parlo keeps the words, the people and your notes here.") +
+          '<div class="panel" style="margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">See one first</span></div>' +
+          '<p class="field-hint">Open an example call to see the recap, the decisions, the tasks and the transcript. You can delete it afterwards.</p>' +
+          '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="meeting-example">Open an example meeting</button></div></div>') +
       "</section>" +
       '<section class="section"><div class="section-head"><h2>Ask all your meetings</h2><span class="counter">on this computer</span></div>' +
       '<div class="panel meeting-ask"><div class="meeting-ask-row">' +

@@ -39,6 +39,24 @@ meeting with the question box, actions, decisions and the notes. The list search
 reads the title and the transcript, so a person can find the meeting by a word
 that was said in it.
 
+## The page gives work back
+
+A meeting is not only read, it is used. Four controls carry it out of the page.
+
+- **Listen** reads the recap with `say` and `playBlob`, the same voice the Read
+  page uses, so the recap leaves the screen without the meeting leaving the
+  computer.
+- **Share page** builds one HTML document in the browser and downloads it:
+  `crates/parlo-cli/web/src/parts/meeting-share.js` writes the recap, the
+  decisions, the tasks with their state and the transcript, with the styles in
+  the document itself. The person's notes stay out, as they do in the follow-up.
+- **Mark done** closes a task. The moment of the line is the key, and
+  `POST /meeting/done` keeps the closed moments in the meeting, so the count
+  survives a restart and travels to the card in the list.
+- **An example meeting** writes a short call into the folder from the empty list.
+  A person sees what a meeting is before giving one, and deletes the example like
+  any other.
+
 ## What the page says when a model is missing
 
 The page reads `local_model_url` from `/settings`, which mirrors the intelligence
