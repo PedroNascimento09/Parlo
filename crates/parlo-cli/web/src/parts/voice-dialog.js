@@ -84,7 +84,9 @@
       '<div class="voice-sheet-main"><div class="voice-sheet-search">' +
       icon("search", 16) +
       '<input id="voice-sheet-search" placeholder="Search by name or language" aria-label="Search voices" autocomplete="off" />' +
-      '</div><div class="voice-sheet-list" id="voice-sheet-list"></div></div></div></div>';
+      '</div>' +
+      '<button class="btn btn-sm" type="button" id="voice-sheet-auto" aria-pressed="' + String(!state.readVoice) + '" style="margin-block-end:var(--s-2);align-self:flex-start">Auto — best for the text</button>' +
+      '<div class="voice-sheet-list" id="voice-sheet-list"></div></div></div></div>';
     document.body.appendChild(scrim);
     var listNode = document.getElementById("voice-sheet-list");
     var searchNode = document.getElementById("voice-sheet-search");
@@ -200,6 +202,19 @@
       if (event.target === scrim) close();
     });
     closeButton.addEventListener("click", close);
+    document.getElementById("voice-sheet-auto").addEventListener("click", function () {
+      if (onPick) {
+        onPick(null);
+        close();
+        return;
+      }
+      state.readVoice = null;
+      close();
+      pageRead().then(function () {
+        var field = document.getElementById("read-voice");
+        if (field) field.focus();
+      });
+    });
     document.getElementById("voice-sheet-reset").addEventListener("click", reset);
     searchNode.addEventListener("input", function () {
       query = searchNode.value.trim().toLowerCase();
