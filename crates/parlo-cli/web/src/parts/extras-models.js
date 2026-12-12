@@ -15,9 +15,7 @@
     var models = answers[1];
     var settings = answers[2] || {};
     if (!models) return pageError(new Error("The models could not be read."));
-    var modes = packs.filter(function (pack) {
-      return MODES.indexOf(pack.id) !== -1;
-    });
+    var modes = modePacksOf(packs);
     var installed = (models.models || []).filter(function (unit) {
       return unit.installed;
     });

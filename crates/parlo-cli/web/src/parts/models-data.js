@@ -77,14 +77,11 @@
     }
   }
   function modeLabel() {
-    return MODE_NAMES[chosenMode()] || "";
+    var mode = state.catalogue && state.catalogue.mode;
+    return (mode && mode.name) || MODE_NAMES[chosenMode()] || "";
   }
   function modePacksOf(packs) {
-    return MODES.map(function (id) {
-      return packs.filter(function (pack) {
-        return pack.id === id;
-      })[0];
-    }).filter(Boolean);
+    return (packs || []).slice();
   }
   function modeOptionsHtml(packs) {
     var chosen = chosenMode();

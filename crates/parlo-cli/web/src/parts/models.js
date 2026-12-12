@@ -8,7 +8,6 @@
     score: "Text editing"
   };
   var MODEL_KINDS = ["voice", "recogniser", "stream", "diariser", "translation"];
-  var MODES = ["rapido", "equilibrado", "qualidade", "maximo", "estudio"];
   var MODE_NAMES = { rapido: "Light", equilibrado: "Balanced", qualidade: "Rich", maximo: "Complete", estudio: "Studio" };
   function modeSkips(packId) {
     return (state.modeSkips && state.modeSkips[packId]) || [];
