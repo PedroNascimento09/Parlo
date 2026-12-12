@@ -8,9 +8,13 @@
       box.textContent = String((answer && answer.summary) || "Nothing was said yet.");
       if (by) {
         var note = String((answer && answer.note) || "");
-        by.textContent = answer && answer.by === "local"
-          ? "Written by " + (answer.model || "the local model") + " on this computer."
-          : "Written by the rules, with no model installed." + (note ? " " + note : "");
+        if (answer && answer.by === "local") {
+          by.textContent = "Written by " + (answer.model || "the local model") + " on this computer.";
+        } else {
+          by.innerHTML =
+            esc("Written by the rules, with no model installed." + (note ? " " + note : "")) +
+            ' <a class="link" href="#/settings/intelligence">Add a local model</a> and the summary comes from it.';
+        }
       }
     } catch (error) {
       box.textContent = String((error && error.message) || "Parlo could not read this meeting.");
