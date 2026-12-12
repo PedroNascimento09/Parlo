@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::serve::auth::authorised;
-use crate::serve::http::{respond, Stream};
+use crate::serve::http::{respond, respond_marked, Stream};
 use crate::serve::{Flow, Session};
 use parlo_core::wav::write_pcm16;
 use parlo_core::{AudioFormat, Wav};
@@ -374,17 +374,26 @@ pub(crate) fn speech(
             .map(|()| Flow::Serve);
         }
     }
-    let speech = match (description, asked) {
-        (Some(words), _) => {
-            session.speak_designed_in(words, input, spoken_language(&request), pace)
-        }
+    let (speech, acted) = match (description, asked) {
+        (Some(words), _) => (
+            session.speak_designed_in(words, input, spoken_language(&request), pace),
+            None,
+        ),
         (None, Some(voice)) if !is_client_voice(voice) => {
-            session.speak_directives_in(voice, input, spoken_language(&request), pace, emotion)
+            let outcome =
+                session.speak_directives_in(voice, input, spoken_language(&request), pace, emotion);
+            match outcome {
+                Ok(read) => (Ok((read.pcm, read.rate)), read.acted),
+                Err(error) => (Err(error), None),
+            }
         }
-        (None, _) => match spoken_language(&request) {
-            Some(language) => session.speak_in(input, language),
-            None => session.speak(input),
-        },
+        (None, _) => (
+            match spoken_language(&request) {
+                Some(language) => session.speak_in(input, language),
+                None => session.speak(input),
+            },
+            None,
+        ),
     };
     let (pcm16, rate) = match speech {
         Ok(speech) => speech,
@@ -414,7 +423,7 @@ pub(crate) fn speech(
         .map(|()| Flow::Serve);
     }
     if format == "pcm" {
-        return respond(stream, "200 OK", "audio/pcm", &pcm16).map(|()| Flow::Serve);
+        return marked(stream, "audio/pcm", &pcm16, acted).map(|()| Flow::Serve);
     }
     let audio_format = match AudioFormat::mono(rate) {
         Ok(format) => format,
@@ -455,7 +464,7 @@ pub(crate) fn speech(
     };
     if format == "mp3" {
         return match encode_mp3(&wav) {
-            Ok(audio) => respond(stream, "200 OK", "audio/mpeg", &audio).map(|()| Flow::Serve),
+            Ok(audio) => marked(stream, "audio/mpeg", &audio, acted).map(|()| Flow::Serve),
             Err(error) => fail(
                 stream,
                 "500 Internal Server Error",
@@ -466,5 +475,28 @@ pub(crate) fn speech(
             .map(|()| Flow::Serve),
         };
     }
-    respond(stream, "200 OK", "audio/wav", &wav).map(|()| Flow::Serve)
+    marked(stream, "audio/wav", &wav, acted).map(|()| Flow::Serve)
+}
+
+/// The audio, and the engine that acted the emotion in it when one did, so the
+/// app can tell the person why the voice sounds the way it does.
+fn marked(
+    stream: &mut dyn Stream,
+    content_type: &str,
+    body: &[u8],
+    acted: Option<&'static str>,
+) -> Result<(), String> {
+    match acted {
+        Some(name) => {
+            let value: String = name.chars().filter(|letter| !letter.is_control()).collect();
+            respond_marked(
+                stream,
+                "200 OK",
+                content_type,
+                body,
+                &[("x-parlo-emotion", &value)],
+            )
+        }
+        None => respond(stream, "200 OK", content_type, body),
+    }
 }

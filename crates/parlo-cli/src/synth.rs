@@ -27,6 +27,12 @@ use crate::registry::{Source, SynthSpec};
 /// were made at.
 type PartSink<'a> = &'a mut dyn FnMut(&[u8], u32) -> Result<(), String>;
 
+fn trace(event: &str) {
+    if std::env::var_os("PARLO_SYNTH_TRACE").is_some() {
+        eprintln!("synth {event}");
+    }
+}
+
 struct Inner {
     stdin: Mutex<ChildStdin>,
     lines: Mutex<Receiver<String>>,
@@ -146,6 +152,11 @@ impl Synth {
             return Err("the speech engine is not running".to_string());
         }
         let line = format!("{value}\n");
+        trace(&format!(
+            "send id={} bytes={}",
+            value.get("id").map_or(0, |id| id.as_u64().unwrap_or(0)),
+            line.len()
+        ));
         let mut stdin = self
             .inner
             .stdin
@@ -166,7 +177,16 @@ impl Synth {
             .lines
             .lock()
             .map_err(|_| "the speech engine reader is poisoned".to_string())?;
+        let started = Instant::now();
         let outcome = read_line(&lines, timeout);
+        trace(&format!(
+            "read ms={} {}",
+            started.elapsed().as_millis(),
+            match &outcome {
+                Ok(line) => format!("bytes={}", line.len()),
+                Err(error) => format!("error={error}"),
+            }
+        ));
         if outcome.is_err() {
             self.inner.dead.store(true, Ordering::SeqCst);
         }
@@ -254,6 +274,49 @@ impl Synth {
         if let Some(level) = emotion {
             request["emotion"] = json!(level_of(level));
         }
+        if let Some(language) = language {
+            request["language"] = json!(language);
+        }
+        self.ask(id, request)
+    }
+
+    /// One request for a text read in the emotion an engine acts, in a voice
+    /// held by a reference recording. The reference is the voice itself, so
+    /// the emotion moves and the speaker does not.
+    pub fn speak_toned_in(
+        &self,
+        id: u64,
+        text: &str,
+        voice: &str,
+        language: Option<&str>,
+        tone: &str,
+    ) -> Result<(Vec<u8>, u32), String> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err("there is nothing to speak".to_string());
+        }
+        if text.chars().count() > MAX_TEXT {
+            return Err(format!("the text is longer than {MAX_TEXT} characters"));
+        }
+        if tone.trim().is_empty() {
+            return Err("an acted read needs the emotion it acts".to_string());
+        }
+        if !self
+            .inner
+            .hello
+            .capabilities
+            .iter()
+            .any(|capability| capability == "speak")
+        {
+            return Err("the speech engine does not offer speak".to_string());
+        }
+        let mut request = json!({
+            "op": "speak",
+            "id": id,
+            "text": text,
+            "voice": voice,
+            "tone": tone.trim(),
+        });
         if let Some(language) = language {
             request["language"] = json!(language);
         }
@@ -477,6 +540,12 @@ impl Synth {
         speed: Option<f32>,
         stretch: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
+        trace(&format!(
+            "designed chars={} language={} speed={:?}",
+            text.chars().count(),
+            language.unwrap_or(""),
+            speed
+        ));
         let mut audio: Vec<u8> = Vec::new();
         let rate = self.speak_parts(
             parts_of(text),

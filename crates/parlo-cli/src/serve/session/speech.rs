@@ -174,12 +174,93 @@ impl Session {
         language: Option<&str>,
         speed: Option<f32>,
         emotion: Option<f32>,
-    ) -> Result<(Vec<u8>, u32), String> {
+    ) -> Result<Read, String> {
         let segments = crate::directive::parse(text, speed, emotion);
         if segments.is_empty() {
             return Err("there is nothing to speak".to_string());
         }
-        self.speak_segments_in(voice, &segments, 120, language)
+        let spoken_language = match language {
+            Some(language) => language.to_string(),
+            None => self.chosen().to.clone(),
+        };
+        if let Some(written) = self.acted_tone(voice, &segments, &spoken_language)? {
+            return Ok(Read {
+                pcm: written.pcm,
+                rate: written.rate,
+                acted: Some(written.engine),
+            });
+        }
+        let (pcm, rate) = self.speak_segments_in(voice, &segments, 120, language)?;
+        Ok(Read {
+            pcm,
+            rate,
+            acted: None,
+        })
+    }
+
+    /// A text that names an emotion is read whole by the engine that acts one,
+    /// in the voice of the same reference recording, because each engine has its
+    /// own sample rate and a read never mixes two of them.
+    fn acted_tone(
+        &self,
+        voice: &str,
+        segments: &[crate::directive::Segment],
+        language: &str,
+    ) -> Result<Option<Acted>, String> {
+        let Some(tone) = crate::directive::tone_of(segments) else {
+            return Ok(None);
+        };
+        let Some(engine) = crate::voice::tone_engine(language) else {
+            return Ok(None);
+        };
+        let Some(sample) = self.tone_reference(voice, language)? else {
+            return Ok(None);
+        };
+        let words = crate::directive::plain_text(segments);
+        if words.trim().is_empty() {
+            return Ok(None);
+        }
+        let folder = temp_folder("tone");
+        std::fs::create_dir_all(&folder)
+            .map_err(|error| format!("cannot prepare the read: {error}"))?;
+        let reference = folder.join("voice.wav");
+        if let Err(error) = std::fs::write(&reference, &sample) {
+            let _ = std::fs::remove_dir_all(&folder);
+            return Err(format!("cannot keep the voice for this read: {error}"));
+        }
+        let outcome =
+            crate::synth::speak_toned(engine.id, &words, voice, tone, &reference, language);
+        let _ = std::fs::remove_dir_all(&folder);
+        outcome.map(|(pcm, rate)| {
+            Some(Acted {
+                pcm,
+                rate,
+                engine: engine.name,
+            })
+        })
+    }
+
+    /// The recording of the voice an engine needs to act an emotion. A saved
+    /// profile has one; a designed voice gets a short sample rendered once with
+    /// its own design and kept, so the emotion lands on the same speaker.
+    fn tone_reference(&self, voice: &str, language: &str) -> Result<Option<Vec<u8>>, String> {
+        if let Some(profile) = crate::voice::profile_named(voice)? {
+            let store = parlo_core::voice::Store::new(crate::config::data_root().join("voices"));
+            return store.sample(&profile.id).map(Some).map_err(|error| {
+                format!("cannot read the reference of {}: {error}", profile.label)
+            });
+        }
+        if let Some(kept) = crate::voices::read_reference(voice) {
+            return Ok(Some(kept));
+        }
+        if crate::voice::design_engine().is_none() || crate::design::by_id(voice).is_none() {
+            return Ok(None);
+        }
+        let (pcm, rate) =
+            self.speak_with_voice_reading_in(voice, LANGUAGE_SAMPLE, Some(language), None, None)?;
+        let wav = crate::voices::wav(&pcm, rate);
+        let _ = crate::voices::write_reference(voice, &wav);
+        Ok(Some(wav))
     }
 
     pub(crate) fn speak_dialogue(
@@ -388,6 +469,35 @@ impl Session {
         let _ = std::fs::remove_dir_all(&folder);
         outcome
     }
+}
+
+struct Acted {
+    pcm: Vec<u8>,
+    rate: u32,
+    engine: &'static str,
+}
+
+/// What a read produced, and which engine acted the emotion in it, so the app
+/// can say why the voice sounds the way it does.
+pub(crate) struct Read {
+    pub(crate) pcm: Vec<u8>,
+    pub(crate) rate: u32,
+    pub(crate) acted: Option<&'static str>,
+}
+
+/// The sentence a designed voice reads once so an engine that acts an emotion
+/// has a recording of it. Short, plain, and free of sounds a reader would hear.
+const LANGUAGE_SAMPLE: &str = "This is my voice, and I am happy to read for you.";
+
+fn temp_folder(tag: &str) -> std::path::PathBuf {
+    std::env::temp_dir().join(format!(
+        "parlo-{tag}-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|elapsed| elapsed.as_nanos())
+            .unwrap_or_default()
+    ))
 }
 
 fn sound_for(engine: &str, key: &str) -> Option<&'static str> {

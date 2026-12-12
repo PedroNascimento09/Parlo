@@ -440,6 +440,31 @@ pub fn speak_cloned(
     )
 }
 
+/// A text read in the emotion an engine acts, in the voice of a reference
+/// recording, so the same speaker comes back with another delivery.
+pub fn speak_toned(
+    engine: &str,
+    text: &str,
+    voice: &str,
+    tone: &str,
+    reference: &Path,
+    language: &str,
+) -> Result<(Vec<u8>, u32), String> {
+    let held = Reference {
+        file: reference,
+        language,
+    };
+    pool_run(
+        engine,
+        Some((voice, &held)),
+        None,
+        None,
+        |synth, _, _, _, _| {
+            synth.speak_toned_in(synth.next_request_id(), text, voice, Some(language), tone)
+        },
+    )
+}
+
 pub(crate) fn speak_with(
     engine: &str,
     text: &str,

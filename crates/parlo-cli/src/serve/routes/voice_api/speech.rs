@@ -273,7 +273,7 @@ pub(crate) fn speech(
     }
     let (pcm16, rate) =
         match session.speak_directives_in(&voice_id, &text, language, speed, emotion) {
-            Ok(speech) => speech,
+            Ok(speech) => (speech.pcm, speech.rate),
             Err(error) => {
                 return respond_json(
                     stream,

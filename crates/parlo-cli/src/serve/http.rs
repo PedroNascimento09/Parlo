@@ -116,6 +116,16 @@ pub(crate) fn respond(
     content_type: &str,
     body: &[u8],
 ) -> Result<(), String> {
+    respond_marked(stream, status, content_type, body, &[])
+}
+
+pub(crate) fn respond_marked(
+    stream: &mut dyn Stream,
+    status: &str,
+    content_type: &str,
+    body: &[u8],
+    extra: &[(&str, &str)],
+) -> Result<(), String> {
     crate::serve::record::finish(status);
     let cache = if content_type.starts_with("text/")
         || content_type.starts_with("application/json")
@@ -125,8 +135,12 @@ pub(crate) fn respond(
     } else {
         ""
     };
+    let mut marked = String::new();
+    for (name, value) in extra {
+        marked.push_str(&format!("{name}: {value}\r\n"));
+    }
     let head = format!(
-        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\n{cache}Connection: close\r\n\r\n",
+        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\n{cache}{marked}Connection: close\r\n\r\n",
         body.len()
     );
     stream
