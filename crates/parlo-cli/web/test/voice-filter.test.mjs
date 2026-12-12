@@ -33,6 +33,7 @@ const catalogue = {
     { id: "kokoro", name: "Kokoro 82M", voices: 1, installed: true, active: false, recommended: false, commercial: true },
   ],
   voices: rows,
+  best: { en: "design-female-adult-low", zh: "design-female-adult-low-henan", za: "voice-kokoro-bm-daniel" },
 };
 
 const none = { gender: "", age: "", pitch: "", accent: "", dialect: "", country: "", language: "" };
@@ -122,4 +123,10 @@ test("english voices come first, then the most spoken languages", () => {
   assert.equal(found[0].language, "en");
   const henan = found.findIndex((voice) => voice.id === "design-female-adult-low-henan");
   assert.ok(henan > 0, "non english voices come after the english block");
+});
+
+test("the best voices strip picks one voice per language", () => {
+  const api = load(catalogue, { voiceAll: true });
+  const found = api.bestVoiceRows(api.scopedVoices(rows), catalogue.best);
+  assert.deepEqual(Array.from(found, (voice) => voice.id), ["design-female-adult-low", "design-female-adult-low-henan", "voice-kokoro-bm-daniel"]);
 });

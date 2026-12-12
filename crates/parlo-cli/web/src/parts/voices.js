@@ -187,6 +187,26 @@
     });
   }
 
+    function bestVoiceRows(all, best) {
+    var byId = {};
+    all.forEach(function (voice) {
+      byId[voice.id] = voice;
+    });
+    return Object.keys(best || {})
+      .filter(function (code) {
+        return byId[best[code]];
+      })
+      .sort(function (a, b) {
+        var ra = LANGUAGE_RANK[a] === undefined ? 20 : LANGUAGE_RANK[a];
+        var rb = LANGUAGE_RANK[b] === undefined ? 20 : LANGUAGE_RANK[b];
+        return ra - rb;
+      })
+      .slice(0, 8)
+      .map(function (code) {
+        return byId[best[code]];
+      });
+  }
+
   async function pageVoices() {
     page.innerHTML = header("Voices", "The voices on this computer. They read anything you write, offline.") + skeleton(4);
     if (!state.catalogue) await loadBase();
@@ -227,6 +247,37 @@
     var onlyFavourites = Boolean(state.voiceFav);
     var designs = spokenDesigns(all, picked, query, favourites, onlyFavourites);
     var current = selectedVoice();
+    var bestRows = bestVoiceRows(all, (state.catalogue && state.catalogue.best) || {});
+    var bestStrip = bestRows.length
+      ? '<section class="section"><div class="section-head"><h2>Best voices</h2><span class="counter">one per language</span></div><div class="rows">' +
+        bestRows
+          .map(function (voice) {
+            var selected = Boolean(current && current.id === voice.id);
+            var languages = voice.languages || [];
+            return (
+              '<div class="kv" style="align-items:center">' +
+              '<span class="kv-key" style="display:flex;align-items:center;gap:8px;min-width:0">' +
+              cymaticAvatar(voice, 26) +
+              '<span style="min-width:0"><span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+              esc(voice.name) +
+              (voice.character ? " — " + esc(voice.character) : "") +
+              "</span>" +
+              '<span style="display:flex;align-items:center;gap:5px;color:var(--ink-2);font-size:var(--t-cell)">' +
+              voiceFlag(voice) +
+              esc(accentLabel(voice.accent || "")) +
+              (languages.length > 1 ? " · " + languages.length + " languages" : "") +
+              "</span></span></span>" +
+              '<span class="kv-value" style="display:flex;align-items:center;gap:8px">' +
+              (selected ? '<span class="chip-tag" style="display:inline-flex;align-items:center;gap:4px">' + icon("check", 12) + "On</span>" : "") +
+              (voice.speak !== false
+                ? '<button class="icon-button" data-act="design-hear" data-voice="' + esc(voice.id) + '" data-language="' + esc(voice.language || "") + '" data-locale="' + esc(voice.locale || "") + '" data-accent="' + esc(voice.accent || "") + '" data-age="' + esc(voice.age || "") + '" data-gender="' + esc(voice.gender || "") + '" data-character="' + esc(voice.character || "") + '" data-whisper="' + String(voice.whisper === true) + '" data-tags="' + esc(voice.tags || "") + '" aria-label="Hear ' + esc(voice.name) + '" title="Hear ' + esc(voice.name) + '">' + icon("play", 14) + "</button>"
+                : "") +
+              "</span></div>"
+            );
+          })
+          .join("") +
+        "</div></section>"
+      : "";
 
     page.innerHTML =
       header(
@@ -259,6 +310,7 @@
       '</button><a class="btn btn-sm" href="#/clone">' +
       icon("plus", 14) +
       "Clone a voice</a></div></div>" +
+      bestStrip +
       designGallery(designs, all.length, picked, choices, current, notice) +
       (profiles.length
         ? '<section class="section"><div class="section-head"><h2>Your voices</h2><span class="counter">' +
