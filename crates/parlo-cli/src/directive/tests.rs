@@ -93,3 +93,21 @@ fn a_base_pace_survives_a_tag() {
     let speed = segments[0].speed.unwrap();
     assert!((0.95..=0.97).contains(&speed), "{speed}");
 }
+
+#[test]
+fn laugh_and_sigh_carry_their_sound_key() {
+    let segments = parse("[laughing] Ria. [sigh] Respira.", None, None);
+    assert_eq!(segments.len(), 3);
+    assert_eq!(segments[0].sound, Some("laughter"));
+    assert_eq!(segments[1].pause_ms, 300);
+    assert_eq!(segments[2].text, "Respira.");
+    assert_eq!(segments[2].sound, Some("sigh"));
+}
+
+#[test]
+fn whispering_carries_its_sound_key() {
+    let segments = parse("[whispering] Segredo.", None, None);
+    assert_eq!(segments.len(), 1);
+    assert_eq!(segments[0].sound, Some("whisper"));
+    assert_eq!(segments[0].text, "Segredo.");
+}

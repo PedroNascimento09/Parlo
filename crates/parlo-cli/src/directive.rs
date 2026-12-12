@@ -5,8 +5,6 @@ pub struct Segment {
     pub volume_db: Option<f32>,
     pub brightness: Option<f32>,
     pub pause_ms: u32,
-    /// A sound the engine makes by itself, like a laugh, when it can. The
-    /// engines that cannot make it read the fallback they always had.
     pub sound: Option<&'static str>,
 }
 
@@ -317,6 +315,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             emotion = Some(emotion.unwrap_or(0.5).min(0.5));
                             volume_db = -10.0;
                             brightness = Some(-0.3);
+                            sound = Some("whisper");
                         }
                         "shouting"
                         | "shout"
@@ -396,7 +395,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         | "smějíc se" | "gülerek" | "γελώντας" | "смеясь" | "сміючись"
                         | "nevetve" | "râzând" | "rient" => {
                             emotion = Some(1.6);
-                            sound = Some("[laughter]");
+                            sound = Some("laughter");
                         }
                         "slow" | "devagar" | "lento" | "lenta" | "ralentando" | "lentement"
                         | "langsam" | "lentamente" | "langzaam" | "langsamt" | "langsomt"
@@ -466,7 +465,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                                 pause_ms: 300,
                                 sound: None,
                             });
-                            sound = Some("[sigh]");
+                            sound = Some("sigh");
                         }
                         "very slow" | "muito devagar" => {
                             speed = (speed * 0.7).clamp(0.5, 2.0);

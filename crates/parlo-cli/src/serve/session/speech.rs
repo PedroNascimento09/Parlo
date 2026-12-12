@@ -248,7 +248,7 @@ impl Session {
                     .or_else(crate::voice::default_engine)
                     .map(|engine| engine.id)
                     .unwrap_or("");
-                if engine == "chatterbox" {
+                if let Some(token) = sound_for(engine, token) {
                     text = format!("{token} {text}");
                 }
             }
@@ -387,6 +387,23 @@ impl Session {
         );
         let _ = std::fs::remove_dir_all(&folder);
         outcome
+    }
+}
+
+fn sound_for(engine: &str, key: &str) -> Option<&'static str> {
+    match engine {
+        "omnivoice" => match key {
+            "laughter" => Some("[laughter]"),
+            "sigh" => Some("[sigh]"),
+            _ => None,
+        },
+        "fish" => match key {
+            "laughter" => Some("[laughing]"),
+            "sigh" => Some("[sigh]"),
+            "whisper" => Some("[whispering]"),
+            _ => None,
+        },
+        _ => None,
     }
 }
 
@@ -529,5 +546,18 @@ mod tests {
     fn a_recording_with_no_silence_is_not_rewritten() {
         let speech = wave(&[900i16; 50], 16_000);
         assert_eq!(trimmed_reference(&speech).len(), speech.len());
+    }
+
+    #[test]
+    fn only_the_engines_with_tokens_get_them() {
+        assert_eq!(sound_for("omnivoice", "laughter"), Some("[laughter]"));
+        assert_eq!(sound_for("omnivoice", "sigh"), Some("[sigh]"));
+        assert_eq!(sound_for("omnivoice", "whisper"), None);
+        assert_eq!(sound_for("fish", "laughter"), Some("[laughing]"));
+        assert_eq!(sound_for("fish", "sigh"), Some("[sigh]"));
+        assert_eq!(sound_for("fish", "whisper"), Some("[whispering]"));
+        assert_eq!(sound_for("chatterbox", "laughter"), None);
+        assert_eq!(sound_for("kokoro", "laughter"), None);
+        assert_eq!(sound_for("piper", "sigh"), None);
     }
 }
