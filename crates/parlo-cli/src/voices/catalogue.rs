@@ -142,12 +142,14 @@ pub fn catalogue() -> Value {
                 continue;
             }
             let language = model.languages.first().copied().unwrap_or("").to_string();
+            let locale = locale_of(model);
             rows.push(json!({
                 "id": model.id,
                 "name": model.name,
                 "character": "",
                 "tags": "",
-                "locale": locale_of(model),
+                "country": country_of(&locale, &language),
+                "locale": locale,
                 "engine": spec.id,
                 "tier": crate::registry::tier(spec),
                 "mode": mode_voice.is_some_and(|chosen| chosen.id == spec.id),
@@ -187,6 +189,7 @@ pub fn catalogue() -> Value {
                     "whisper": voice.whisper,
                     "languages": spec.languages(),
                     "language": voice.language,
+                    "country": design_country(voice, voice.language),
                     "any_language": spec.id == "omnivoice",
                     "licence": spec.licence,
                     "installed": true,
@@ -221,7 +224,10 @@ pub fn catalogue() -> Value {
         })
         .collect();
     let mut best = serde_json::Map::new();
-    for voice in &rows {
+    let active_id = engine.map(|spec| spec.id);
+    let mut ranked: Vec<&Value> = rows.iter().collect();
+    ranked.sort_by_key(|voice| voice["engine"].as_str() != active_id);
+    for voice in ranked {
         if !voice["id"].as_str().is_some_and(|id| speaks.contains(id)) {
             continue;
         }
@@ -234,6 +240,30 @@ pub fn catalogue() -> Value {
                 .or_insert_with(|| voice["id"].clone());
         }
     }
+    let mut engines: Vec<Value> = crate::registry::SYNTHESIS
+        .iter()
+        .filter_map(|spec| {
+            let count = rows
+                .iter()
+                .filter(|row| row["engine"].as_str() == Some(spec.id))
+                .count();
+            if count == 0 {
+                return None;
+            }
+            Some(json!({
+                "id": spec.id,
+                "name": spec.name,
+                "licence": spec.licence,
+                "commercial": spec.commercial,
+                "voices": count,
+                "installed": engine_ready(spec),
+                "active": active_id == Some(spec.id),
+                "recommended": mode_voice.is_some_and(|chosen| chosen.id == spec.id),
+                "accepted": crate::licence::accepted(spec),
+            }))
+        })
+        .collect();
+    engines.sort_by_key(|row| std::cmp::Reverse(row["voices"].as_u64().unwrap_or(0)));
     let notice = if rows.is_empty() {
         "No voice is installed yet. Choose a mode in Models and Parlo installs it."
     } else if ready {
@@ -265,6 +295,7 @@ pub fn catalogue() -> Value {
                 "switched_on": crate::licence::switch_on(spec.id),
             })),
         })),
+        "engines": engines,
         "blocked": blocked,
         "declared_languages": declared.cloned().unwrap_or_else(|| json!([])),
         "declared_engine": declared.map(|_| "omnivoice"),
@@ -275,14 +306,153 @@ pub fn catalogue() -> Value {
     })
 }
 
+/// The locale a voice was recorded in, as `ll-CC`. A Piper file carries it in
+/// its name (`pt_BR-faber-medium.onnx`), a Kokoro speaker carries it in the two
+/// letters before its first underscore (`bf_alice` is British English), and a
+/// voice with neither keeps no locale at all.
 fn locale_of(model: &crate::registry::ModelSpec) -> String {
     match model.source {
+        crate::registry::Source::Preset(_, speaker) => speaker_locale(speaker).to_string(),
         crate::registry::Source::Voice(file) => file
             .rsplit('/')
             .next()
             .and_then(|name| name.split('-').next())
+            .filter(|part| {
+                part.split_once('_')
+                    .is_some_and(|(language, region)| language.len() == 2 && region.len() == 2)
+            })
             .map(|part| part.replace('_', "-"))
             .unwrap_or_default(),
         _ => String::new(),
+    }
+}
+
+fn speaker_locale(speaker: &str) -> &'static str {
+    match speaker.split('_').next().unwrap_or("") {
+        "af" | "am" => "en-US",
+        "bf" | "bm" => "en-GB",
+        "ef" | "em" => "es-ES",
+        "ff" => "fr-FR",
+        "hf" | "hm" => "hi-IN",
+        "if" | "im" => "it-IT",
+        "jf" | "jm" => "ja-JP",
+        "pf" | "pm" => "pt-BR",
+        "zf" | "zm" => "zh-CN",
+        _ => "",
+    }
+}
+
+/// The country whose flag stands beside a voice. It is read from the locale,
+/// then from the language, so a Brazilian Kokoro voice never wears the flag of
+/// Portugal and a Swiss German voice is not promised a German one.
+fn country_of(locale: &str, language: &str) -> String {
+    let region = locale.split('-').nth(1).unwrap_or("");
+    if region.len() == 2 && region.chars().all(|letter| letter.is_ascii_uppercase()) {
+        return region.to_string();
+    }
+    match language {
+        "en" => "US",
+        "pt" => "PT",
+        "es" => "ES",
+        "fr" => "FR",
+        "de" => "DE",
+        "it" => "IT",
+        "nl" => "NL",
+        "pl" => "PL",
+        "ru" => "RU",
+        "tr" => "TR",
+        "uk" => "UA",
+        "hi" => "IN",
+        "zh" => "CN",
+        "ja" => "JP",
+        "ko" => "KR",
+        "ar" => "SA",
+        "cs" => "CZ",
+        "da" => "DK",
+        "fi" => "FI",
+        "el" => "GR",
+        "hu" => "HU",
+        "ro" => "RO",
+        "sv" => "SE",
+        "ca" => "ES-CT",
+        _ => "UN",
+    }
+    .to_string()
+}
+
+/// A designed voice carries an accent or a dialect, and that is what the flag
+/// beside it must show.
+fn design_country(voice: &crate::design::Designed, language: &str) -> String {
+    let accent = voice.accent.to_ascii_lowercase();
+    let region = match accent.trim_end_matches(" accent") {
+        "american" => "US",
+        "australian" => "AU",
+        "british" => "GB",
+        "canadian" => "CA",
+        "chinese" => "CN",
+        "indian" => "IN",
+        "japanese" => "JP",
+        "korean" => "KR",
+        "portuguese" => "PT",
+        "russian" => "RU",
+        _ => "",
+    };
+    if !region.is_empty() {
+        return region.to_string();
+    }
+    if !voice.dialect.is_empty() {
+        return "CN".to_string();
+    }
+    country_of("", language)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_kokoro_speaker_keeps_the_country_it_was_recorded_in() {
+        let british = crate::registry::model("voice-kokoro-bf-alice").expect("a British voice");
+        assert_eq!(locale_of(british), "en-GB");
+        let american = crate::registry::model("voice-kokoro-am-adam").expect("an American voice");
+        assert_eq!(locale_of(american), "en-US");
+        let brazilian = crate::registry::model("voice-kokoro-pm-alex").expect("a Portuguese voice");
+        assert_eq!(country_of(&locale_of(brazilian), "pt"), "BR");
+    }
+
+    #[test]
+    fn a_piper_voice_reads_its_locale_from_the_file_name() {
+        let portugal = crate::registry::model("voice-pt").expect("the Portugal voice");
+        assert_eq!(locale_of(portugal), "pt-PT");
+        let brasil = crate::registry::model("voice-br").expect("the Brasil voice");
+        assert_eq!(country_of(&locale_of(brasil), "pt"), "BR");
+        let english = crate::registry::model("voice-en").expect("the English voice");
+        assert_eq!(country_of(&locale_of(english), "en"), "US");
+    }
+
+    #[test]
+    fn a_voice_with_no_locale_falls_back_to_its_language() {
+        assert_eq!(country_of("", "pt"), "PT");
+        assert_eq!(country_of("", "hi"), "IN");
+        assert_eq!(country_of("", "unknown"), "UN");
+    }
+
+    #[test]
+    fn a_designed_voice_wears_the_flag_of_its_accent() {
+        let british = crate::design::all()
+            .iter()
+            .find(|voice| voice.accent == "British accent")
+            .expect("a British accent");
+        assert_eq!(design_country(british, "en"), "GB");
+        let chinese = crate::design::all()
+            .iter()
+            .find(|voice| !voice.dialect.is_empty())
+            .expect("a Chinese dialect");
+        assert_eq!(design_country(chinese, "zh"), "CN");
+        let plain = crate::design::all()
+            .iter()
+            .find(|voice| voice.accent.is_empty() && voice.dialect.is_empty())
+            .expect("a plain English voice");
+        assert_eq!(design_country(plain, "en"), "US");
     }
 }
