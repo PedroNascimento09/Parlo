@@ -162,6 +162,25 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- A meeting is five short screens instead of one long page: Summary holds the
+  recap, the decisions and the tasks; Transcript holds the words, the speaker
+  filter and the line editor; Ask holds the question box on its own; Follow-up
+  holds the email; My thoughts holds the person's notes. Tabs sit under the
+  title and wrap on a narrow window.
+
+- The recap made by the rules is folded under `What the rules read`, because it
+  repeated the decisions and the tasks listed beside it. A recap written by a
+  local model stays open.
+
+- The "Who spoke" panel and the translation of the transcript are folded into
+  the Transcript screen, and the separate "Key moments" panel is gone: every
+  decision and task now has a time that opens its line in the transcript.
+
+- The Meetings page drops the three explanatory cards under the list, so the
+  page is the meetings, the search and one question box.
+
+### Changed
+
 - The mode list runs from the lightest to the fullest: Light, Balanced, Rich,
   Complete, Studio.
 

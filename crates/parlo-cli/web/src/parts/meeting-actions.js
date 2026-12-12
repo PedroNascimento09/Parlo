@@ -1,39 +1,4 @@
-  function speakersPanel(meeting, id) {
-    var spoken = meetingSpoken(meeting);
-    var seen = {};
-    var groups = [];
-    spoken.forEach(function (segment) {
-      var raw = segment.speaker || "Speaker";
-      if (!seen[raw]) {
-        seen[raw] = { raw: raw, shown: meetingSpeaker(segment), lines: 0, evidence: segment.name_evidence || "", inferred: !!segment.name_inferred };
-        groups.push(seen[raw]);
-      }
-      seen[raw].lines += 1;
-      if (segment.name_evidence && !seen[raw].evidence) seen[raw].evidence = segment.name_evidence;
-    });
-    if (!groups.length) return "";
-    var rows = groups.map(function (group) {
-      var why = group.evidence ? '<p class="field-hint">Why this name: ' + esc(group.evidence) + (group.inferred ? " (guessed from the words)" : "") + "</p>" : "";
-      return '<div class="meet-fact" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><strong>' + esc(group.shown) + '</strong><p>' + group.lines + (group.lines === 1 ? " line" : " lines") + (group.raw !== group.shown ? " · voice " + esc(group.raw) : "") + "</p>" + why + '</div><button class="btn btn-sm" data-act="meet-name" data-id="' + esc(id) + '" data-speaker="' + esc(group.raw) + '">Name</button></div>';
-    }).join("");
-    return '<div class="panel"><div class="panel-head"><span class="panel-title">Who spoke</span><span class="counter">' + groups.length + '</span></div><p class="field-hint">The voice that spoke each line, with the name Parlo knows and why. Tap Name to correct it.</p>' + rows + "</div>";
-  }
 
-  function keyMomentsPanel(meeting, id) {
-    var moments = [];
-    (meeting.decisions || []).forEach(function (decision) {
-      moments.push({ at_ms: decision.at_ms || 0, label: "Decision", text: decision.text || String(decision), speaker: decision.speaker || "Meeting" });
-    });
-    (meeting.actions || []).forEach(function (action) {
-      moments.push({ at_ms: action.at_ms || 0, label: "Task", text: action.text || "", speaker: action.owner || action.speaker || "Someone" });
-    });
-    if (!moments.length) return "";
-    moments.sort(function (a, b) { return a.at_ms - b.at_ms; });
-    var rows = moments.map(function (moment) {
-      return '<div class="meet-fact" style="grid-template-columns:44px minmax(0,1fr) auto;align-items:center"><time>' + esc(fmtDuration(Math.round((moment.at_ms || 0) / 1000))) + '</time><div><strong>' + esc(moment.label + " · " + moment.speaker) + '</strong><p>' + esc(moment.text) + '</p></div><button class="btn btn-sm" data-act="meet-jump" data-at="' + (moment.at_ms || 0) + '">Find</button></div>';
-    }).join("");
-    return '<div class="panel"><div class="panel-head"><span class="panel-title">Key moments</span><span class="counter">' + moments.length + '</span></div><p class="field-hint">Each decision and task with its moment. Find jumps to that line.</p>' + rows + "</div>";
-  }
 
   function listenRecap(node) {
     if (!meetingRecap) return toast("The recap is not ready yet.", "warn");
@@ -168,7 +133,15 @@
       });
   }
 
-    function titleBanner(meeting, id) {
+  function askExample(node) {
+    var field = document.getElementById("meeting-question");
+    var meeting = state.meeting;
+    if (!field || !meeting) return;
+    field.value = node.dataset.question || "";
+    askMeeting(meeting.id);
+  }
+
+  function titleBanner(meeting, id) {
     var suggested = suggestTitle(meeting);
     if (!suggested || (meeting.title && String(meeting.title).trim() !== "Meeting")) return "";
     return '<div class="notice" style="margin-bottom:var(--s-4)"><span>Suggested title from the first decision: <strong>' + esc(suggested) + '</strong></span><button class="btn btn-sm btn-primary" data-act="meet-title-apply" data-id="' + esc(id) + '" data-title="' + esc(suggested) + '">Use title</button></div>';
@@ -197,23 +170,11 @@
       });
   }
 
-  var MEET_TEMPLATES = {
-    standup: ["What did you finish since yesterday?", "What will you work on today?", "What is blocking you?"],
-    oneone: ["What is going well?", "What is hard right now?", "What do you need from me?"],
-    review: ["What shipped?", "What did not?", "What changes next time?"]
-  };
-  var MEET_TEMPLATE_LABELS = { standup: "Standup", oneone: "1:1", review: "Review" };
 
-  function templatesPanel() {
-    var buttons = Object.keys(MEET_TEMPLATES).map(function (key) {
-      return '<button class="btn btn-sm" data-act="meet-template" data-key="' + key + '">' + MEET_TEMPLATE_LABELS[key] + "</button>";
-    }).join("");
-    return '<div class="panel"><div class="panel-head"><span class="panel-title">Meeting guide</span><span class="counter">3 guides</span></div><p class="field-hint">Pick a guide and read its questions to close the meeting. The guide only shows questions; it writes nothing.</p><div class="row-gap" style="margin-top:var(--s-3)">' + buttons + '</div><div id="meet-template-out"></div></div>';
-  }
 
   function showTemplate(node) {
     var out = document.getElementById("meet-template-out");
-    var questions = MEET_TEMPLATES[node.dataset.key] || [];
+    var questions = recurringGuides()[node.dataset.key] || [];
     if (!out) return;
     out.innerHTML = '<p class="field-hint" style="margin-top:var(--s-3)">' + esc(MEET_TEMPLATE_LABELS[node.dataset.key] || "Guide") + "</p><ol>" + questions.map(function (question) { return "<li>" + esc(question) + "</li>"; }).join("") + "</ol>";
   }
@@ -255,7 +216,6 @@
   }
 
   function toggleMeetingTask(node) {
-
     var at = Number(node.dataset.at || 0);
     var wanted = node.dataset.done !== "true";
     api("/meeting/done", { method: "POST", body: JSON.stringify({ id: node.dataset.id, at_ms: at, done: wanted }) })

@@ -89,6 +89,30 @@ the microphone. The thread stops on `/meeting/system/stop`, on the end of the
 meeting, or when the capture fails. Silence is dropped before the recogniser
 sees it: a model given a quiet room writes words that were never said.
 
+## The note has five short screens
+
+One page with everything in a column was the problem: the recap, the speakers,
+the guide, the decisions, the ask box, the follow-up and the transcript shared a
+single scroll, and the eye had no order to follow. The page is now five panels
+under one tab bar, each with one job.
+
+- **Summary**: the recap, then the decisions and the actions side by side in
+  `.meeting-facts-grid`, then the guide and the notes in folded rows. The recap
+  from the rules is folded, because it repeated those two lists; a recap from a
+  local model stays open. Every decision and task opens its line through
+  `meet-jump`, so the old Key moments panel was removed.
+- **Transcript**: the find field, the copy control, a chip per speaker, the
+  bubbles, the translation and Who spoke, both folded.
+- **Ask**: a full width question box, four example questions, the answer with
+  its citations, and the control that keeps an answer as a note.
+- **Follow-up**: the subject, the body, Write, Copy and the mail link.
+- **My thoughts**: the person's own notes.
+
+`meeting-panels.js` builds the panels, `meeting-actions.js` holds the actions and
+`meeting-detail.js` assembles the page and wires the controls, so no part passes
+the 400 line limit. The tab bar is a `.meet-tabs` row that wraps, and it sits on
+the left edge because `.page > *` centres every child.
+
 ## The note has three tabs
 
 The reference opens a meeting on three tabs and never mixes them: the person's

@@ -13,24 +13,27 @@
   }
 
   async function showMeetingSummary(id) {
-    var box = document.getElementById("meet-summary-text");
+    var body = document.getElementById("meet-summary-body");
     var by = document.getElementById("meet-summary-by");
-    if (!box) return;
-    box.textContent = "Reading the meeting…";
+    if (!body) return;
+    body.innerHTML = '<p class="meet-summary" id="meet-summary-text">Reading the meeting…</p>';
     try {
       var answer = await api("/meeting/summary", { method: "POST", body: JSON.stringify({ id: id }) });
       meetingRecap = String((answer && answer.summary) || "");
-      box.textContent = String((answer && answer.summary) || "Nothing was said yet.");
+      var text = esc(meetingRecap || "Nothing was said yet.");
+      var local = !!answer && answer.by === "local";
+      body.innerHTML = local
+        ? '<p class="meet-summary" id="meet-summary-text">' + text + "</p>"
+        : '<details><summary style="cursor:pointer;font-size:var(--t-body-2);font-weight:550">What the rules read</summary><p class="meet-summary" id="meet-summary-text">' + text + "</p></details>";
       if (by) {
         var note = String((answer && answer.note) || "");
-        if (answer && answer.by === "local") {
-          by.textContent = "Written by " + (answer.model || "the local model") + " on this computer.";
-        } else {
-          by.textContent = "Written by the rules, with no model installed." + (note ? " " + note : "");
-        }
+        by.hidden = !local;
+        by.textContent = local
+          ? "Written by " + (answer.model || "the local model") + " on this computer."
+          : note;
       }
     } catch (error) {
-      box.textContent = String((error && error.message) || "Parlo could not read this meeting.");
+      body.innerHTML = '<p class="meet-summary" id="meet-summary-text">' + esc(String((error && error.message) || "Parlo could not read this meeting.")) + "</p>";
     }
   }
 
@@ -174,6 +177,7 @@
     if (!node) return;
     if (node.dataset.act === "meeting-pad-open") return openMeetingPad();
     if (node.dataset.act === "meeting-ask") return askMeeting(node.dataset.id);
+    if (node.dataset.act === "meet-ask-example") return askExample(node);
     if (node.dataset.act === "meet-title-apply") return applySuggestedTitle(node); if (node.dataset.act === "meet-template") return showTemplate(node);
     if (node.dataset.act === "meet-filter-speaker") return filterSpeaker(node); if (node.dataset.act === "meet-edit") return editLine(node);
     if (node.dataset.act === "meet-listen") return listenRecap(node); if (node.dataset.act === "meet-translate") return translateMeeting(node);
@@ -244,9 +248,9 @@
       ? ""
       : '<div class="notice" style="margin-bottom:var(--s-4)">' +
         icon("sliders", 16) +
-        "<span><strong>A model is not set, so the rules read this meeting.</strong> Parlo still finds the decisions, the tasks and the line that answers you. " +
-        'A local model writes the recap and the answers in its own words, on this computer.</span>' +
-        '<a class="btn btn-sm btn-primary" href="#/settings/intelligence">Set up a local model</a></div>';
+        "<span><strong>No local model is set.</strong> The rules still find the decisions, the tasks and the line that answers you. " +
+        "A local model writes the recap and the answers in its own words, here on this computer.</span>" +
+        '<a class="btn btn-sm btn-primary" href="#/settings/intelligence">Set up a model</a></div>';
     var spoken = meetingSpoken(meeting);
     var thoughts = meetingThoughts(meeting);
     var actions = meeting.actions || [];
@@ -271,63 +275,40 @@
         meeting.title || "Meeting",
         esc(fmtWhen(Math.round((meeting.started_at || 0) / 1000))) + (seconds ? " · " + esc(fmtDuration(seconds)) : "") + (people ? " · " + people + (people === 1 ? " speaker" : " speakers") : ""),
         '<div class="row-gap"><button class="btn btn-sm" data-act="meeting-share" data-id="' + esc(id) + '">Share page</button>' +
-        '<button class="btn btn-sm" data-act="meeting-download" data-id="' + esc(id) + '" data-file="' + esc(safeMeetingName(meeting.title)) + '.md">' + icon("download", 14) + " Export notes</button></div>"
+        '<button class="btn btn-sm" data-act="meeting-download" data-id="' + esc(id) + '" data-file="' + esc(safeMeetingName(meeting.title)) + '.md">' + icon("download", 14) + " Export</button>" +
+        '<button class="btn btn-sm" data-act="meeting-rename" data-id="' + esc(id) + '" data-title="' + esc(meeting.title || "") + '">Rename</button>' +
+        '<button class="btn btn-sm btn-danger" data-act="meeting-delete" data-id="' + esc(id) + '">Delete</button></div>'
       ) +
       titleBanner(meeting, id) +
       meetingTabs("summary", thoughts.length, decisions.length, actions.length) +
       '<section class="meet-panel" data-panel="summary">' +
       guidance +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">Summary</span><div class="row-gap">' +
-      '<button class="btn btn-sm" data-act="meet-listen">' + icon("play", 13) + " Listen</button>" +
-      '<button class="btn btn-sm" data-act="meet-translate">Translate</button>' +
-      '<button class="btn btn-sm" data-act="meeting-summary-refresh" data-id="' + esc(id) + '">Refresh</button></div></div>' +
-      '<p class="meet-summary" id="meet-summary-text">Reading the meeting…</p>' +
-      '<p class="meet-by" id="meet-summary-by"></p></div>' +
-      '<div class="panel" id="meet-translated" hidden></div>' +
-      speakersPanel(meeting, id) +
-      keyMomentsPanel(meeting, id) +
-      templatesPanel() +
-      '<div class="meeting-detail-grid"><section class="meeting-chat-panel">' +
-      '<div class="meeting-chat-head"><div><strong>Decisions</strong><span>What the meeting settled</span></div>' +
-      '<span class="counter">' + decisions.length + "</span></div>" +
-      (decisions.length
-        ? decisions.map(function (decision) {
-            return meetFact(fmtDuration(Math.round((decision.at_ms || 0) / 1000)), decision.speaker || "Meeting", decision.text || String(decision));
-          }).join("")
-        : '<p class="field-hint" style="padding:var(--s-4)">No decision was marked in this meeting.</p>') +
-      '<div class="pop-sep"></div><div class="meeting-chat-head"><div><strong>Actions</strong><span>Who took what</span></div>' +
-      '<span class="counter" id="meet-task-count">' + (actions.length ? doneTasks + " of " + actions.length + " done" : "0") + "</span></div>" +
-      (actions.length
-        ? actions.map(function (action) {
-            var finished = (meeting.done || []).indexOf(action.at_ms) !== -1;
-            return '<div class="meet-fact" style="grid-template-columns:44px minmax(0,1fr) auto;align-items:center">' +
-              "<time>" + esc(fmtDuration(Math.round((action.at_ms || 0) / 1000))) + "</time>" +
-              "<div><strong>" + esc((action.owner || action.speaker || "Someone") + (action.due ? " · " + action.due : "")) + "</strong><p>" + esc(action.text) + "</p></div>" +
-              '<button class="btn btn-sm" data-act="meet-task" data-id="' + esc(id) + '" data-at="' + (action.at_ms || 0) + '" data-done="' + finished + '" aria-pressed="' + finished + '">' + (finished ? "Done" : "Mark done") + "</button></div>";
-          }).join("")
-        : '<p class="field-hint" style="padding:var(--s-4)">No task was picked up from this call.</p>') +
-      '</section><aside class="meeting-side">' +
-      '<div class="panel meeting-ask"><div class="panel-head"><span class="panel-title">Ask this meeting</span>' +
-      '<span class="chip-tag">on this computer</span></div>' +
-      '<div class="meeting-ask-row"><input class="input" id="meeting-question" placeholder="Who owns what? What did we decide?" aria-label="Ask this meeting a question" autocomplete="off" />' +
-      '<button class="btn btn-sm btn-primary" data-act="meeting-ask" data-id="' + esc(id) + '">Ask</button></div>' +
-      '<div class="meeting-answer" id="meeting-answer" data-state="empty"><p>' +
-      (model
-        ? "Ask about a decision, an owner or a moment. Parlo reads only this transcript."
-        : "Ask with the words someone used, and Parlo finds the line that answers you. A local model writes the answer in its own words.") +
-      "</p></div></div>" +
-      '<div class="panel"><div class="panel-head"><span class="panel-title">The follow-up</span></div>' +
-      '<p class="field-hint">A short email with the decisions and the next steps. Your own notes stay out of it.</p>' +
-      '<label class="field"><span class="field-label">Subject</span><input class="input" id="meet-followup-subject" aria-label="Follow-up subject" autocomplete="off" /></label>' +
-      '<label class="field"><span class="field-label">Body</span><textarea class="textarea" id="meet-followup-body" rows="6" aria-label="Follow-up body"></textarea></label>' +
-      '<div class="meeting-answer" id="meet-followup-out" data-state="empty"><p>Press Write follow-up to fill this in.</p></div>' +
-      '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm btn-primary" data-act="meeting-followup" data-id="' + esc(id) + '">Write follow-up</button>' +
-      '<button class="btn btn-sm" data-act="meet-followup-copy">Copy</button>' +
-      '<a class="btn btn-sm" href="mailto:?subject=" id="meet-followup-mail">Open in mail</a>' +
-      '<button class="btn btn-sm" data-act="meeting-rename" data-id="' + esc(id) + '" data-title="' + esc(meeting.title || "") + '">Rename</button>' +
-      '<button class="btn btn-sm btn-danger" data-act="meeting-delete" data-id="' + esc(id) + '">Delete</button></div></div>' +
-      '<details class="panel meeting-notes"><summary>Notes Parlo wrote</summary><pre class="mono" id="meet-notes-pre">Loading…</pre></details>' +
-      "</aside></div></section>" +
+      meetingRecapPanel(id) +
+      meetingFactsPanel(meeting, id, decisions, actions, doneTasks) +
+      meetingMorePanel() +
+      "</section>" +
+      '<section class="meet-panel" data-panel="transcript" hidden>' +
+      '<div class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Transcript</strong><span>' +
+      spoken.length + (spoken.length === 1 ? " line" : " lines") + " · " + people + (people === 1 ? " speaker" : " speakers") + " · Tap a name to rename it.</span></div></div>" +
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);padding:0 var(--s-4) var(--s-2)">' +
+      '<input class="input" id="meet-find" type="search" placeholder="Find a word" aria-label="Find a word in this transcript" autocomplete="off" style="flex:1 1 200px;max-inline-size:280px" />' +
+      '<button class="btn btn-sm" data-act="meeting-copy-all" data-id="' + esc(id) + '">' + icon("copy", 14) + " Copy all</button></div>" +
+      '<p class="field-hint" id="meet-find-count" style="padding:0 var(--s-4)"></p>' +
+      '<div class="row-gap" style="flex-wrap:wrap;padding:0 var(--s-4) var(--s-3)" aria-label="Filter by speaker"><button class="btn btn-sm" data-act="meet-filter-speaker" data-speaker="" aria-pressed="true">All</button>' +
+      order.map(function (name) { return '<button class="btn btn-sm" data-act="meet-filter-speaker" data-speaker="' + esc(name) + '" aria-pressed="false">' + esc(name) + "</button>"; }).join("") + "</div>" +
+      (spoken.length
+        ? '<div class="meeting-chat" id="meeting-chat">' + spoken.map(function (segment) { return chatBubble(segment, sides[meetingSpeaker(segment)] || "left", id); }).join("") + "</div>"
+        : empty("No transcript yet", "Record this meeting again and the conversation will appear here.")) +
+      "</div>" +
+      meetingTranslateDetails(meeting) +
+      meetingSpeakersDetails(meeting, id) +
+      "</section>" +
+      '<section class="meet-panel" data-panel="ask" hidden>' +
+      meetingAskPanel(meeting, model) +
+      "</section>" +
+      '<section class="meet-panel" data-panel="followup" hidden>' +
+      meetingFollowupPanel(meeting) +
+      "</section>" +
       '<section class="meet-panel" data-panel="thoughts" hidden>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">My thoughts</span>' +
       '<span class="counter">' + thoughts.length + "</span></div>" +
@@ -339,23 +320,11 @@
       '<div class="thought-add"><label class="field-label" for="meet-thought-input">Add a note</label>' +
       '<textarea class="input" id="meet-thought-input" rows="3" placeholder="Ask about the price, send the proposal, call Ana…" aria-label="Add a note to this meeting"></textarea>' +
       '<div class="row-gap"><button class="btn btn-sm btn-primary" data-act="meet-thought-save" data-id="' + esc(id) + '" data-total="' + seconds * 1000 + '">Save note</button>' +
-      '<span class="field-hint">Saved with the moment you wrote it.</span></div></div></div></section>' +
-      '<section class="meet-panel" data-panel="transcript" hidden>' +
-      '<div class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Transcript</strong><span>' +
-      spoken.length + (spoken.length === 1 ? " line" : " lines") + " · " + people + (people === 1 ? " speaker" : " speakers") + " · Tap a name to replace it.</span></div>" +
-      '<div class="row-gap"><input class="input" id="meet-find" type="search" placeholder="Find a word" aria-label="Find a word in this transcript" autocomplete="off" style="max-inline-size:200px" />' +
-      '<button class="btn btn-sm" data-act="meeting-copy-all" data-id="' + esc(id) + '">' + icon("copy", 14) + " Copy all</button></div></div>" +
-      '<p class="field-hint" id="meet-find-count" style="padding:0 var(--s-4)"></p>' +
-      '<div class="row-gap" style="padding:0 var(--s-4)" aria-label="Filter by speaker"><button class="btn btn-sm" data-act="meet-filter-speaker" data-speaker="" aria-pressed="true">All</button>' + order.map(function (name) { return '<button class="btn btn-sm" data-act="meet-filter-speaker" data-speaker="' + esc(name) + '" aria-pressed="false">' + esc(name) + "</button>"; }).join("") + "</div>" +
-      (spoken.length
-        ? '<div class="meeting-chat" id="meeting-chat">' + spoken.map(function (segment) { return chatBubble(segment, sides[meetingSpeaker(segment)] || "left", id); }).join("") + "</div>"
-        : empty("No transcript yet", "Record this meeting again and the conversation will appear here.")) +
-      "</div></section>";
-
+      '<span class="field-hint">Saved with the moment you wrote it.</span></div></div></div></section>';
     var question = document.getElementById("meeting-question");
     if (question) {
       question.addEventListener("keydown", function (event) {
-        if (event.key !== "Enter") return;
+        if (event.key !== "Enter" || !event.ctrlKey) return;
         event.preventDefault();
         askMeeting(id);
       });

@@ -3,9 +3,6 @@
     var last = segments[segments.length - 1];
     return last ? Math.round((last.at_ms || 0) / 1000) : 0;
   }
-  function meetingPoint(title, body) {
-    return '<div class="meeting-point"><strong>' + esc(title) + "</strong><span>" + esc(body) + "</span></div>";
-  }
   function meetingNote(segment) {
     return segment.speaker === "Note";
   }
@@ -72,13 +69,9 @@
     var totalMeetings = meetings.length;
     var lines = 0;
     var seconds = 0;
-    var names = [];
     meetings.forEach(function (meeting) {
       lines += meetingSpoken(meeting).length;
       seconds += meetingSeconds(meeting);
-      (meeting.speakers || []).forEach(function (name) {
-        if (name !== "Note" && names.indexOf(name) === -1) names.push(name);
-      });
     });
     var latest = meetings.slice().sort(function (a, b) {
       return (b.started_at || 0) - (a.started_at || 0);
@@ -119,16 +112,8 @@
       "<div><strong>The pad stays on top of the call, and Parlo is never in the way.</strong>" +
       "<p>Type in it while people talk. Closing it does not stop the meeting.</p></div>" +
       '<span class="chip-tag mono">' + esc(key) + "</span></section>" +
-      (totalMeetings
-        ? '<div class="meeting-stats">' +
-          '<div class="meeting-stat"><strong>' + totalMeetings + '</strong><span>' + (totalMeetings === 1 ? "Meeting" : "Meetings") + "</span></div>" +
-          '<div class="meeting-stat"><strong>' + lines + '</strong><span>Lines kept</span></div>' +
-          '<div class="meeting-stat"><strong>' + fmtDuration(seconds) + '</strong><span>Listened</span></div>' +
-          '<div class="meeting-stat"><strong>' + (names.length || 1) + '</strong><span>' + (names.length === 1 ? "Speaker" : "Speakers") + "</span></div>" +
-          "</div>"
-        : "") +
       '<section class="section"><div class="section-head"><h2>Past notes</h2>' +
-      '<span class="counter">' + totalMeetings + "</span></div>" +
+      '<span class="counter">' + (totalMeetings ? totalMeetings + " · " + lines + " lines · " + fmtDuration(seconds) + " listened" : "0") + "</span></div>" +
       (meetings.length
         ? '<div class="meeting-search"><input class="input" id="meeting-search" type="search" placeholder="Search a meeting, or what was said" aria-label="Search meetings by title or by what was said" autocomplete="off" /></div>' +
           '<div class="meeting-grid" id="meeting-grid">' +
@@ -147,21 +132,6 @@
       '<input class="input" id="memory-question" placeholder="What did we decide about the launch?" aria-label="Ask all your meetings a question" autocomplete="off" />' +
       '<button class="btn btn-sm btn-primary" data-act="memory-ask">Ask</button></div>' +
       '<div class="meeting-answer" id="memory-answer" data-state="empty"><p>Parlo reads the transcripts kept on this computer. Ask with the words someone used, and every meeting is searched.</p></div></div></section>' +
-      '<section class="section"><div class="section-head"><h2>After the call</h2><span class="counter">on this computer</span></div>' +
-      '<div class="meeting-after">' +
-      meetingPoint("Summary", "A short recap with the decisions and who took each task, with the moment it was said.") +
-      meetingPoint("My thoughts", "What you type during the call stays yours, in its own tab, out of the follow-up.") +
-      meetingPoint("Transcript", "Each line keeps its speaker and its time, so you can copy the conversation.") +
-      "</div>" +
-      '<p class="field-hint" style="margin-top:var(--s-4)">Audio never leaves this computer, and every meeting exports as notes.</p>' +
-      (model
-        ? ""
-        :           '<div class="notice" style="margin-top:var(--s-4)">' +
-          icon("sliders", 16) +
-          "<span>Parlo reads a meeting without a model: the decisions, the tasks and the line that answers you. " +
-          "A local model writes the recap for you, on this computer.</span>" +
-          '<a class="btn btn-sm btn-primary" href="#/settings/intelligence">Set up a local model</a></div>') +
-      "</section>" +
       '<div class="notice" style="margin-top:var(--s-5)">' + icon("keyboard", 16) +
       "<span>The pad and its key live in <a class=\"link\" href=\"#/settings/dictation\">Dictation settings</a>, together with the microphone.</span></div>";
 
@@ -218,8 +188,8 @@
       '<span class="chat-avatar" aria-hidden="true">' + esc(speakerInitials(speaker)) + "</span>" +
       '<div class="chat-bubble"><div class="chat-meta"><button style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer" data-act="meet-name" data-id="' + esc(id) + '" data-speaker="' + esc(segment.speaker || speaker) + '" title="Name this speaker"><strong>' + esc(speaker) + "</strong></button><time>" +
       meetingClock(segment) + '</time></div><p>' + highlightText(segment.text) + "</p>" +
-      '<div class="row-gap"><button class="chat-copy" data-act="copy" data-copy="' + esc(segment.text) + '" aria-label="Copy this line">' + icon("copy", 13) + "</button>" +
-      '<button class="chat-copy" data-act="meet-edit" data-id="' + esc(id) + '" data-at="' + (segment.at_ms || 0) + '" data-speaker="' + esc(segment.speaker || speaker) + '" aria-label="Edit this line">Edit</button></div></div></div>'
+      '<div class="chat-tools"><button class="chat-copy" data-act="copy" data-copy="' + esc(segment.text) + '" aria-label="Copy this line">' + icon("copy", 13) + "</button>" +
+      '<button class="chat-copy chat-edit" data-act="meet-edit" data-id="' + esc(id) + '" data-at="' + (segment.at_ms || 0) + '" data-speaker="' + esc(segment.speaker || speaker) + '" aria-label="Edit this line">Edit</button></div></div></div>'
     );
   }
 
@@ -232,12 +202,17 @@
   }
 
   function meetingTabs(active, thoughts, decisions, actions) {
+    var tab = function (key, label, count) {
+      return '<button class="meet-tab" role="tab" data-act="meet-tab" data-tab="' + key + '" aria-selected="' + (active === key) + '">' + label +
+        (count ? '<span class="meet-tab-count">' + count + "</span>" : "") + "</button>";
+    };
     return (
       '<div class="meet-tabs" role="tablist">' +
-      '<button class="meet-tab" role="tab" data-act="meet-tab" data-tab="summary" aria-selected="' + (active === "summary") + '">Summary' +
-      (decisions || actions ? '<span class="meet-tab-count">' + (decisions + actions) + "</span>" : "") + "</button>" +
-      '<button class="meet-tab" role="tab" data-act="meet-tab" data-tab="thoughts" aria-selected="' + (active === "thoughts") + '">My thoughts' +
-      (thoughts ? '<span class="meet-tab-count">' + thoughts + "</span>" : "") + "</button>" +
-      '<button class="meet-tab" role="tab" data-act="meet-tab" data-tab="transcript" aria-selected="' + (active === "transcript") + '">Transcript</button></div>'
+      tab("summary", "Summary", decisions + actions) +
+      tab("transcript", "Transcript") +
+      tab("ask", "Ask") +
+      tab("followup", "Follow-up") +
+      tab("thoughts", "My thoughts", thoughts) +
+      "</div>"
     );
   }
