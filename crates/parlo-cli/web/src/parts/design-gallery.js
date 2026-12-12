@@ -69,6 +69,17 @@
   var prewarmed = {};
   var prewarmQueue = [];
   var prewarmBusy = false;
+  var prewarmHold = false;
+
+  function holdPrewarm() {
+    prewarmHold = true;
+    prewarmQueue = [];
+  }
+
+  function releasePrewarm() {
+    prewarmHold = false;
+    queuePrewarm();
+  }
 
   async function prewarmDesign(node) {
     var voiceId = (node && node.dataset && node.dataset.voice) || "";
@@ -91,12 +102,12 @@
   async function runPrewarm() {
     if (prewarmBusy) return;
     prewarmBusy = true;
-    while (prewarmQueue.length) {
+    while (prewarmQueue.length && !prewarmHold) {
       if (!document.getElementById("voice-gallery")) break;
       var node = prewarmQueue.shift();
       await prewarmDesign(node);
     }
-    prewarmQueue = [];
+    if (!prewarmQueue.length) prewarmQueue = [];
     prewarmBusy = false;
   }
 
@@ -289,6 +300,7 @@
 
   async function hearDesign(node) {
     if (node.dataset.busy === "1") return;
+    holdPrewarm();
     node.dataset.busy = "1";
     node.disabled = true;
     var card = node.closest ? node.closest(".voice-card") : null;
@@ -326,5 +338,6 @@
     } finally {
       delete node.dataset.busy;
       node.disabled = false;
+      releasePrewarm();
     }
   }
