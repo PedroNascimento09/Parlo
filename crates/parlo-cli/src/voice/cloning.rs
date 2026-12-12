@@ -72,7 +72,7 @@ pub fn cloner_in<'a>(engines: &'a [SynthSpec], language: &str) -> Result<Cloner<
         }
         ready.push((engine, model));
     }
-    ready.sort_by_key(|(engine, _)| !engine.commercial);
+    ready.sort_by_key(|(engine, _)| (!engine.design, !engine.commercial));
     if let Some((engine, model)) = ready.first().copied() {
         return Ok(Cloner { engine, model });
     }
