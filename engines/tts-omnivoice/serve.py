@@ -12,6 +12,8 @@ MAX_TEXT = 400
 MAX_DESIGN = 600
 MAX_SPEED = 2.0
 MIN_SPEED = 0.5
+DEFAULT_STEPS = 16
+LANGUAGE_ALIASES = {"ar": "arb"}
 BUSY_WAIT = 2.0
 SAMPLE_RATE = 24000
 FOLDER = "omnivoice"
@@ -298,11 +300,22 @@ def language_of(request: dict) -> str:
         raise EngineError("bad_language", "language must be a language code")
     if len(language) > 32:
         raise EngineError("bad_language", "language is longer than 32 characters")
-    return language.strip().lower()
+    language = language.strip().lower()
+    if not language:
+        return ""
+    language = LANGUAGE_ALIASES.get(language, language)
+    from omnivoice.utils.lang_map import LANG_IDS, LANG_NAME_TO_ID
+
+    if language not in LANG_IDS and language not in LANG_NAME_TO_ID:
+        raise EngineError(
+            "unknown_language",
+            f'OmniVoice does not declare "{language}"; it declares {len(LANG_IDS)} languages',
+        )
+    return language
 
 
 def steps_of():
-    raw = os.environ.get("PARLO_OMNIVOICE_STEPS")
+    raw = os.environ.get("PARLO_OMNIVOICE_STEPS", str(DEFAULT_STEPS))
     if not raw:
         return None
     try:

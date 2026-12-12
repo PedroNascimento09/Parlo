@@ -89,6 +89,21 @@ class SpeakTest(unittest.TestCase):
         self.assertEqual(model.calls[0]["language"], "pt")
         self.assertEqual(model.calls[0]["speed"], 1.2)
 
+    def test_a_language_the_model_does_not_declare_is_refused(self):
+        module = load()
+        with self.assertRaises(module.EngineError) as caught:
+            module.language_of({"language": "xx"})
+        self.assertEqual(caught.exception.code, "unknown_language")
+
+    def test_arabic_is_read_as_standard_arabic(self):
+        module = load()
+        self.assertEqual(module.language_of({"language": "AR"}), "arb")
+
+    def test_sixteen_steps_is_the_default(self):
+        module = load()
+        with mock.patch.dict(module.os.environ, {}, clear=True):
+            self.assertEqual(module.steps_of(), 16)
+
     def test_no_language_is_language_agnostic(self):
         module = load()
         model = Model()
