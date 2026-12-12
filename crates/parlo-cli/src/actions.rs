@@ -156,7 +156,47 @@ fn capitalised(prefix: &str) -> Option<String> {
         return None;
     }
     let first = clean.chars().next()?;
-    let refused = ["eu", "i", "o", "a", "os", "as", "nos", "we", "the"];
+    let refused = [
+        "eu",
+        "i",
+        "o",
+        "a",
+        "os",
+        "as",
+        "nos",
+        "we",
+        "the",
+        "and",
+        "but",
+        "so",
+        "sim",
+        "nao",
+        "não",
+        "yes",
+        "no",
+        "ok",
+        "okay",
+        "sure",
+        "agreed",
+        "great",
+        "good",
+        "perfect",
+        "nice",
+        "correct",
+        "exactly",
+        "claro",
+        "certo",
+        "ótimo",
+        "otimo",
+        "perfeito",
+        "concordo",
+        "combinado",
+        "pronto",
+        "bom",
+        "boa",
+        "então",
+        "entao",
+    ];
     if first.is_uppercase() && !refused.iter().any(|stop| clean.eq_ignore_ascii_case(stop)) {
         return Some(clean);
     }
@@ -261,6 +301,17 @@ mod tests {
             "Não vou enviar nada esta semana.",
         )]));
         assert!(actions.is_empty());
+    }
+
+    #[test]
+    fn an_agreement_is_not_the_owner() {
+        let actions = for_meeting(&meeting(&[(
+            0,
+            "Miguel",
+            "Yes, I will review the page before Friday.",
+        )]));
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].owner, "Miguel");
     }
 
     #[test]

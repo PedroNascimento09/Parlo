@@ -143,6 +143,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - A filler word is no longer taken for a name: `Agreed, we ship on Monday` left
   the speaker called Agreed, and the answer after it took the same name.
 
+- An action that opens with an agreement no longer takes that word as the
+  owner: `Yes, I will review it` now belongs to the speaker.
+
 - The window that feeds a live meeting sent its audio as four byte numbers
   where the recogniser reads two, so every line came back empty. It also left
   the words and the speaker without quotes, so the answer was not a JSON
