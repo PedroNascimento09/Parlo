@@ -182,6 +182,23 @@ a hundred years.":
 | male, elderly, very low pitch | 2.82 s | 104 Hz | 27 s |
 | female, young adult, high pitch, american accent | 2.66 s | 235 Hz | 27 s |
 
+Measured again on 12 December 2026, same machine, a Portuguese sentence of
+3.4 s at 6 threads, with the decoding steps changed:
+
+| Steps | Time |
+|---|---|
+| 32, the default | 45 s |
+| 24 | 33 s |
+| 16 | 22 s |
+| 12 | 17 s |
+
+A cloned voice took 34 s for each sentence while the reference was handed to
+the model again. With the clone prompt made once, each sentence took 14 s.
+Making that prompt takes 24 to 26 s, and Parlo keeps it next to the reference.
+Twelve threads did not help: 47 s against 45 s at 32 steps. The default stays
+at 32 steps; `PARLO_OMNIVOICE_STEPS` sets another count from 4 to 64 for a
+measured comparison.
+
 A designed row is listed only when a design engine's weights are on disk. The
 Parlo v1 fine-tune has no checkpoint yet, so these voices read with the base
 model and the engine's name sits next to them. Pitch and pace were not rated by
