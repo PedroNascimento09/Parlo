@@ -58,6 +58,20 @@ impl Meeting {
         }
     }
 
+    pub fn edit_segment(&mut self, at_ms: u64, speaker: &str, text: &str) -> Result<(), String> {
+        let spoken = text.trim();
+        if spoken.is_empty() {
+            return Err("a segment needs a sentence".to_string());
+        }
+        let segment = self
+            .segments
+            .iter_mut()
+            .find(|segment| segment.at_ms == at_ms && segment.speaker == speaker)
+            .ok_or_else(|| "no line carries that moment".to_string())?;
+        segment.text = spoken.to_string();
+        Ok(())
+    }
+
     pub fn speakers(&self) -> Vec<String> {
         let mut speakers: Vec<String> = Vec::new();
         for segment in &self.segments {

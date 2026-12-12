@@ -5,7 +5,8 @@ use super::super::{json_string, meeting_json, rooms, Flow, Session};
 use crate::serve::http::Stream;
 use parlo_core::wav::read_pcm16;
 
-const PATHS: [&str; 15] = [
+const PATHS: [&str; 16] = [
+    "/meeting/edit",
     "/meeting/done",
     "/meeting/system/start",
     "/meeting/system/stop",
@@ -334,6 +335,7 @@ fn handle(
             || path == "/meeting/name"
             || path == "/meeting/delete"
             || path == "/meeting/title"
+            || path == "/meeting/edit"
             || path == "/meeting/done")
     {
         if !authorised(headers, token) {
@@ -391,6 +393,37 @@ fn handle(
                 .map(|()| Flow::Serve);
             }
             meeting.title = title;
+            return match crate::meeting::save(&meeting) {
+                Ok(()) => respond_json(stream, "200 OK", &meeting_json(meeting).to_string())
+                    .map(|()| Flow::Serve),
+                Err(error) => {
+                    respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                        .map(|()| Flow::Serve)
+                }
+            };
+        }
+
+        if path == "/meeting/edit" {
+            let mut meeting = match crate::meeting::load(&field("id")) {
+                Ok(meeting) => meeting,
+                Err(error) => {
+                    return respond_json(stream, "404 Not Found", &error_json(&error))
+                        .map(|()| Flow::Serve);
+                }
+            };
+            let at_ms = request
+                .get("at_ms")
+                .and_then(serde_json::Value::as_u64)
+                .unwrap_or_default();
+            if let Err(error) = meeting.edit_segment(at_ms, &field("speaker"), &field("text")) {
+                let status = if error == "no line carries that moment" {
+                    "404 Not Found"
+                } else {
+                    "400 Bad Request"
+                };
+                return respond_json(stream, status, &error_json(&error)).map(|()| Flow::Serve);
+            }
+            crate::meeting::infer_names(&mut meeting);
             return match crate::meeting::save(&meeting) {
                 Ok(()) => respond_json(stream, "200 OK", &meeting_json(meeting).to_string())
                     .map(|()| Flow::Serve),

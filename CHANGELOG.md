@@ -145,6 +145,21 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The meeting search reads titles, transcripts, speakers, decisions and
   tasks, so a name or an owner opens the meeting it came from.
 
+- A meeting without a real title suggests one from its first decision, and
+  Use title saves it through the title route.
+
+- A meeting filters its transcript by speaker: All and each shown name
+  filter the lines, beside the word search.
+
+- Numbers, money, times and weekdays are highlighted in the transcript, so
+  a price or a deadline is seen without reading the whole line.
+
+- A meeting carries three guides, Standup, 1:1 and Review. Pick one and it
+  lists the questions to close the meeting; it writes nothing.
+
+- A transcript line can be edited. Edit saves through `/meeting/edit`,
+  and decisions, tasks and the summary are read again from the new words.
+
 ### Changed
 
 - The mode list runs from the lightest to the fullest: Light, Balanced, Rich,

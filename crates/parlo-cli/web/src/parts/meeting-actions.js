@@ -168,7 +168,94 @@
       });
   }
 
+    function titleBanner(meeting, id) {
+    var suggested = suggestTitle(meeting);
+    if (!suggested || (meeting.title && String(meeting.title).trim() !== "Meeting")) return "";
+    return '<div class="notice" style="margin-bottom:var(--s-4)"><span>Suggested title from the first decision: <strong>' + esc(suggested) + '</strong></span><button class="btn btn-sm btn-primary" data-act="meet-title-apply" data-id="' + esc(id) + '" data-title="' + esc(suggested) + '">Use title</button></div>';
+  }
+
+  function suggestTitle(meeting) {
+    var first = (meeting.decisions || [])[0];
+    if (!first || !first.text) return "";
+    var text = String(first.text).trim().replace(/^(we agreed|agreed|decidimos|foi decidido|entao fica combinado|então fica combinado)[:\s]+/i, "").trim();
+    if (!text) return "";
+    text = text.charAt(0).toUpperCase() + text.slice(1);
+    if (text.length > 60) text = text.slice(0, 60).trim() + "…";
+    return text;
+  }
+
+  function applySuggestedTitle(node) {
+    var meeting = state.meeting;
+    if (!meeting) return;
+    api("/meeting/title", { method: "POST", body: JSON.stringify({ id: meeting.id, title: node.dataset.title }) })
+      .then(function (saved) {
+        toast("Title set from the first decision.");
+        pageMeeting({ parts: ["meetings", saved.id], tab: "summary" });
+      })
+      .catch(function (error) {
+        toast(String((error && error.message) || "The title did not save."), "warn");
+      });
+  }
+
+  var MEET_TEMPLATES = {
+    standup: ["What did you finish since yesterday?", "What will you work on today?", "What is blocking you?"],
+    oneone: ["What is going well?", "What is hard right now?", "What do you need from me?"],
+    review: ["What shipped?", "What did not?", "What changes next time?"]
+  };
+  var MEET_TEMPLATE_LABELS = { standup: "Standup", oneone: "1:1", review: "Review" };
+
+  function templatesPanel() {
+    var buttons = Object.keys(MEET_TEMPLATES).map(function (key) {
+      return '<button class="btn btn-sm" data-act="meet-template" data-key="' + key + '">' + MEET_TEMPLATE_LABELS[key] + "</button>";
+    }).join("");
+    return '<div class="panel"><div class="panel-head"><span class="panel-title">Meeting guide</span><span class="counter">3 guides</span></div><p class="field-hint">Pick a guide and read its questions to close the meeting. The guide only shows questions; it writes nothing.</p><div class="row-gap" style="margin-top:var(--s-3)">' + buttons + '</div><div id="meet-template-out"></div></div>';
+  }
+
+  function showTemplate(node) {
+    var out = document.getElementById("meet-template-out");
+    var questions = MEET_TEMPLATES[node.dataset.key] || [];
+    if (!out) return;
+    out.innerHTML = '<p class="field-hint" style="margin-top:var(--s-3)">' + esc(MEET_TEMPLATE_LABELS[node.dataset.key] || "Guide") + "</p><ol>" + questions.map(function (question) { return "<li>" + esc(question) + "</li>"; }).join("") + "</ol>";
+  }
+
+  var meetingSpeakerFilter = "";
+
+  function filterSpeaker(node) {
+    meetingSpeakerFilter = node.dataset.speaker || "";
+    var chips = document.querySelectorAll('[data-act="meet-filter-speaker"]');
+    for (var index = 0; index < chips.length; index += 1) {
+      chips[index].setAttribute("aria-pressed", String((chips[index].dataset.speaker || "") === meetingSpeakerFilter));
+    }
+    var find = document.getElementById("meet-find");
+    if (find) find.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function editLine(node) {
+    var meeting = state.meeting;
+    if (!meeting) return;
+    var at = Number(node.dataset.at || 0);
+    var raw = node.dataset.speaker || "";
+    var line = (meeting.segments || []).find(function (segment) {
+      return segment.at_ms === at && segment.speaker === raw;
+    });
+    if (!line) return toast("That line is not here.", "warn");
+    fieldDialog("Edit this line", "Line", line.text, "Save", function (text) {
+      api("/meeting/edit", {
+        method: "POST",
+        body: JSON.stringify({ id: node.dataset.id, at_ms: at, speaker: raw, text: text })
+      })
+        .then(function (saved) {
+          toast("Line saved. Decisions and tasks were read again.");
+          pageMeeting({ parts: ["meetings", saved.id], tab: "transcript" });
+        })
+        .catch(function (error) {
+          toast(String((error && error.message) || "That line did not save."), "warn");
+        });
+    });
+  }
+
   function toggleMeetingTask(node) {
+
     var at = Number(node.dataset.at || 0);
     var wanted = node.dataset.done !== "true";
     api("/meeting/done", { method: "POST", body: JSON.stringify({ id: node.dataset.id, at_ms: at, done: wanted }) })

@@ -271,6 +271,15 @@ fn a_leading_timestamp_keeps_the_speaker_and_the_name() {
 }
 
 #[test]
+fn a_segment_can_be_edited_and_read_again() {
+    let mut meeting = sample();
+    meeting.edit_segment(0, "Jorge", "Ola, tudo bem?").unwrap();
+    assert_eq!(meeting.segments[0].text, "Ola, tudo bem?");
+    assert!(meeting.edit_segment(0, "Nobody", "x").is_err());
+    assert!(meeting.edit_segment(0, "Jorge", "  ").is_err());
+}
+
+#[test]
 fn an_id_cannot_walk_out_of_the_folder() {
     let folder = scratch("id");
     assert!(path_for(&folder, "../escape").is_err());

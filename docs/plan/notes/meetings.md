@@ -182,6 +182,18 @@ sentence that proves it, so the page can show why.
   is installed, the server error is shown and the meeting is untouched.
 - **Search across meetings** reads speaker names, decision text and task
   owners beside the title and transcript, still locally in the page.
+- **Title from the first decision** shows a banner only when the title is
+  the default `Meeting`. Use title posts to `/meeting/title`.
+- **Speaker filter** keeps chips for each shown name and All. The word
+  search and the speaker filter apply together.
+- **Highlights** wrap numbers, money, times and weekday words in `mark`
+  after escaping, in `highlightText` in `meetings.js`.
+- **Meeting guides** are three lists of questions in `meeting-actions.js`.
+  A guide only lists questions; it never writes a note.
+- **Edit a line** posts to `/meeting/edit`. The server finds the line by
+  moment and raw speaker, replaces the words, re-runs name inference and
+  saves. Decisions and actions are computed on read, so they follow the
+  edit without a recalculation step.
 
 ## Decisions
 

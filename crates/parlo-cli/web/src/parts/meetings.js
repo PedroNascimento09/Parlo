@@ -203,14 +203,23 @@
     return total % 5;
   }
 
+  function highlightText(text) {
+    var plain = esc(text);
+    plain = plain.replace(/(["'])([0-9]+(?:[.,][0-9]+)?)(["']?)/g, "$1<mark>$2</mark>$3");
+    plain = plain.replace(/\b(\d+(?:[.,:]\d+)*\s?(?:euros?|\$|€|%|kg|km|hours?|minutes?|days?)?)\b/gi, "<mark>$1</mark>");
+    plain = plain.replace(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|today|segunda|terça|terca|quarta|quinta|sexta|sábado|sabado|domingo|amanhã|amanha|hoje|segunda-feira|sexta-feira)\b/gi, "<mark>$1</mark>");
+    return plain;
+  }
+
   function chatBubble(segment, side, id) {
     var speaker = meetingSpeaker(segment);
     return (
-      '<div class="chat-row" data-side="' + side + '" data-tone="' + speakerTone(speaker) + '" data-at="' + (segment.at_ms || 0) + '">' +
+      '<div class="chat-row" data-side="' + side + '" data-tone="' + speakerTone(speaker) + '" data-at="' + (segment.at_ms || 0) + '" data-shown="' + esc(speaker) + '">' +
       '<span class="chat-avatar" aria-hidden="true">' + esc(speakerInitials(speaker)) + "</span>" +
       '<div class="chat-bubble"><div class="chat-meta"><button style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer" data-act="meet-name" data-id="' + esc(id) + '" data-speaker="' + esc(segment.speaker || speaker) + '" title="Name this speaker"><strong>' + esc(speaker) + "</strong></button><time>" +
-      meetingClock(segment) + '</time></div><p>' + esc(segment.text) + "</p>" +
-      '<button class="chat-copy" data-act="copy" data-copy="' + esc(segment.text) + '" aria-label="Copy this line">' + icon("copy", 13) + "</button></div></div>"
+      meetingClock(segment) + '</time></div><p>' + highlightText(segment.text) + "</p>" +
+      '<div class="row-gap"><button class="chat-copy" data-act="copy" data-copy="' + esc(segment.text) + '" aria-label="Copy this line">' + icon("copy", 13) + "</button>" +
+      '<button class="chat-copy" data-act="meet-edit" data-id="' + esc(id) + '" data-at="' + (segment.at_ms || 0) + '" data-speaker="' + esc(segment.speaker || speaker) + '" aria-label="Edit this line">Edit</button></div></div></div>'
     );
   }
 

@@ -174,8 +174,9 @@
     if (!node) return;
     if (node.dataset.act === "meeting-pad-open") return openMeetingPad();
     if (node.dataset.act === "meeting-ask") return askMeeting(node.dataset.id);
-    if (node.dataset.act === "meet-listen") return listenRecap(node);
-    if (node.dataset.act === "meet-translate") return translateMeeting(node);
+    if (node.dataset.act === "meet-title-apply") return applySuggestedTitle(node); if (node.dataset.act === "meet-template") return showTemplate(node);
+    if (node.dataset.act === "meet-filter-speaker") return filterSpeaker(node); if (node.dataset.act === "meet-edit") return editLine(node);
+    if (node.dataset.act === "meet-listen") return listenRecap(node); if (node.dataset.act === "meet-translate") return translateMeeting(node);
     if (node.dataset.act === "meet-jump") return jumpToMoment(node);
     if (node.dataset.act === "meet-followup-copy") return copyFollowupBody();
     if (node.dataset.act === "meeting-example") return openExampleMeeting(node);
@@ -255,6 +256,7 @@
     }).length;
     var seconds = meetingSeconds(meeting);
     var people = (meeting.speakers || []).filter(function (name) { return name !== "Note"; }).length;
+    meetingSpeakerFilter = "";
     var sides = {};
     var order = [];
     spoken.forEach(function (segment) {
@@ -271,6 +273,7 @@
         '<div class="row-gap"><button class="btn btn-sm" data-act="meeting-share" data-id="' + esc(id) + '">Share page</button>' +
         '<button class="btn btn-sm" data-act="meeting-download" data-id="' + esc(id) + '" data-file="' + esc(safeMeetingName(meeting.title)) + '.md">' + icon("download", 14) + " Export notes</button></div>"
       ) +
+      titleBanner(meeting, id) +
       meetingTabs("summary", thoughts.length, decisions.length, actions.length) +
       '<section class="meet-panel" data-panel="summary">' +
       guidance +
@@ -283,6 +286,7 @@
       '<div class="panel" id="meet-translated" hidden></div>' +
       speakersPanel(meeting, id) +
       keyMomentsPanel(meeting, id) +
+      templatesPanel() +
       '<div class="meeting-detail-grid"><section class="meeting-chat-panel">' +
       '<div class="meeting-chat-head"><div><strong>Decisions</strong><span>What the meeting settled</span></div>' +
       '<span class="counter">' + decisions.length + "</span></div>" +
@@ -342,6 +346,7 @@
       '<div class="row-gap"><input class="input" id="meet-find" type="search" placeholder="Find a word" aria-label="Find a word in this transcript" autocomplete="off" style="max-inline-size:200px" />' +
       '<button class="btn btn-sm" data-act="meeting-copy-all" data-id="' + esc(id) + '">' + icon("copy", 14) + " Copy all</button></div></div>" +
       '<p class="field-hint" id="meet-find-count" style="padding:0 var(--s-4)"></p>' +
+      '<div class="row-gap" style="padding:0 var(--s-4)" aria-label="Filter by speaker"><button class="btn btn-sm" data-act="meet-filter-speaker" data-speaker="" aria-pressed="true">All</button>' + order.map(function (name) { return '<button class="btn btn-sm" data-act="meet-filter-speaker" data-speaker="' + esc(name) + '" aria-pressed="false">' + esc(name) + "</button>"; }).join("") + "</div>" +
       (spoken.length
         ? '<div class="meeting-chat" id="meeting-chat">' + spoken.map(function (segment) { return chatBubble(segment, sides[meetingSpeaker(segment)] || "left", id); }).join("") + "</div>"
         : empty("No transcript yet", "Record this meeting again and the conversation will appear here.")) +
@@ -370,7 +375,8 @@
         var rows = document.querySelectorAll("#meeting-chat .chat-row");
         var shown = 0;
         for (var index = 0; index < rows.length; index += 1) {
-          var hit = !wanted || rows[index].textContent.toLowerCase().indexOf(wanted) !== -1;
+          var bySpeaker = !meetingSpeakerFilter || rows[index].dataset.shown === meetingSpeakerFilter;
+          var hit = bySpeaker && (!wanted || rows[index].textContent.toLowerCase().indexOf(wanted) !== -1);
           rows[index].style.display = hit ? "" : "none";
           if (hit) shown += 1;
         }
