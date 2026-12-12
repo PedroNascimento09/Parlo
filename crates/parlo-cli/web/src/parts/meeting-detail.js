@@ -264,7 +264,7 @@
       '<span class="field-hint">Saved with the moment you wrote it.</span></div></div></div></section>' +
       '<section class="meet-panel" data-panel="transcript" hidden>' +
       '<div class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Transcript</strong><span>' +
-      spoken.length + (spoken.length === 1 ? " line" : " lines") + " · " + people + (people === 1 ? " speaker" : " speakers") + "</span></div>" +
+      spoken.length + (spoken.length === 1 ? " line" : " lines") + " · " + people + (people === 1 ? " speaker" : " speakers") + " · Tap a name to replace it.</span></div>" +
       '<button class="btn btn-sm" data-act="meeting-copy-all" data-id="' + esc(id) + '">' + icon("copy", 14) + " Copy all</button></div>" +
       (spoken.length
         ? '<div class="meeting-chat" id="meeting-chat">' + spoken.map(function (segment) { return chatBubble(segment, sides[meetingSpeaker(segment)] || "left", id); }).join("") + "</div>"
