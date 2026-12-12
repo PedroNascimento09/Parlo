@@ -6,6 +6,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The meeting island takes a note while the call runs: press `Note`, type,
+  press Enter, and the line lands in My thoughts with its moment. The button that
+  wrote the words `Marked here.` into the transcript is gone.
+
 - A meeting says when no model is set, on the meeting page and on the Meetings
   page, in one sentence a person can act on: what the rules still do, what a
   local model would add, and one link that opens the page that sets it up.
@@ -34,7 +38,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - A meeting opens on three tabs, as the reference does. Summary holds the recap,
   the decisions and the actions; My thoughts holds the words you type during the
-  call, in a tab of their own, out of the follow-up and the export; Transcript
+  call, in a tab of their own, out of the follow-up and apart in the export;
+  Transcript
   holds the conversation as bubbles with one control that copies all of it.
 
 - The meetings list has a search by title and shows the first decision under
@@ -165,6 +170,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   could understand, are gone from the app and from the tree.
 
 ### Fixed
+
+- A note is no longer written twice in the exported notes. It sits under
+  `## Notes`, and the transcript holds only the words someone said.
+
+- The sound of the computer is timed from the start of the meeting. Its lines
+  carried the wall clock as a moment, so a five minute call read as half a
+  million hours in the transcript, in the export and in the length of the
+  meeting.
 
 - A filler word is no longer taken for a name: `Agreed, we ship on Monday` left
   the speaker called Agreed, and the answer after it took the same name.

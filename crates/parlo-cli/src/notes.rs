@@ -47,9 +47,17 @@ pub fn markdown(meeting: &Meeting) -> String {
         }
         out.push('\n');
     }
-    if !meeting.segments.is_empty() {
+    if meeting
+        .segments
+        .iter()
+        .any(|segment| segment.speaker != "Note")
+    {
         out.push_str("## Transcript\n\n");
-        for segment in &meeting.segments {
+        for segment in meeting
+            .segments
+            .iter()
+            .filter(|segment| segment.speaker != "Note")
+        {
             out.push_str(&format!(
                 "- [{}] {}: {}\n",
                 stamp(segment.at_ms),
@@ -208,7 +216,8 @@ mod tests {
             text.contains("## Notes\n\n- 00:00 · Perguntar o preço.\n"),
             "{text}"
         );
-        assert!(text.contains("## Transcript\n\n- [00:00] Note: Perguntar o preço.\n"));
+        assert!(!text.contains("## Transcript"), "{text}");
+        assert!(!text.contains("[00:00] Note:"), "{text}");
     }
 
     #[test]

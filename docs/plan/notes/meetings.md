@@ -30,7 +30,8 @@ action items and the transcript, and names the file after the meeting.
 
 The pad is `crates/parlo-cli/web/src/parts/surfaces-2.js`: it starts a meeting,
 listens on the microphone in four second frames, sends each frame to `/dictate`
-and appends what came back. Mark writes a line by hand, Summary asks the local
+and appends what came back. `Note` opens one field and writes what the person
+types as a note of their own, Summary asks the local
 model, and a stop saves the meeting and opens it in the app. The page is
 `crates/parlo-cli/web/src/parts/meetings.js`: the list with its counts and a
 search by title, and `crates/parlo-cli/web/src/parts/meeting-detail.js`, one
@@ -84,7 +85,8 @@ transcript shared one column, and the eye had no order to follow.
   installed, so the page never passes one for the other.
 - **My thoughts** is the person's own text, kept as segments whose speaker is
   `Note`. It is written during the call and after it, it has its own tab, and the
-  follow-up and the export leave it out. The reference keeps typed words exact
+  follow-up leaves it out, and the export keeps it under `## Notes`, never as a
+  line someone spoke. The reference keeps typed words exact
   and separate for the same reason: the machine's version must not overwrite the
   person's.
 - **Transcript** is the conversation as bubbles, one side per speaker, with the
@@ -107,7 +109,7 @@ engine to finish, closes, and the app opens on the meeting it just wrote, with t
 conversation, the people, the questions, the actions and the decisions.
 
 - **One control per moment.** While a meeting runs the island shows the clock,
-the live dot, the last lines, `Mark` and `End`. When it is idle it is a compact
+the live dot, the last lines, `Catch up`, `Note` and `End`. When it is idle it is a compact
 pill with `Start a meeting` and one sentence about privacy. No tab, no panel, no
 colour picker.
 - **The shortcut is the end.** In the app, pressing the meeting shortcut while
