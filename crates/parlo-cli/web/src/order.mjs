@@ -40,6 +40,7 @@ export const jsParts = [
   "story-wizard",
   "story-actions",
   "meetings",
+  "meeting-detail",
   "models-data",
   "mode-sheet",
   "mode-switch",

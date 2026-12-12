@@ -32,8 +32,30 @@ The pad is `crates/parlo-cli/web/src/parts/surfaces-2.js`: it starts a meeting,
 listens on the microphone in four second frames, sends each frame to `/dictate`
 and appends what came back. Mark writes a line by hand, Summary asks the local
 model, and a stop saves the meeting and opens it in the app. The page is
-`crates/parlo-cli/web/src/parts/meetings.js`: the list with its counts, and one
-meeting with the conversation, the question box, actions, decisions and the notes.
+`crates/parlo-cli/web/src/parts/meetings.js`: the list with its counts and a
+search by title, and `crates/parlo-cli/web/src/parts/meeting-detail.js`, one
+meeting with the question box, actions, decisions and the notes.
+
+## The note has three tabs
+
+The reference opens a meeting on three tabs and never mixes them: the person's
+own notes, the generated summary and the transcript. Ours follows that shape,
+because the mix was the problem: the summary, the ask box, the actions and the
+transcript shared one column, and the eye had no order to follow.
+
+- **Summary** first, because it answers the question a person opens the page
+  with. It holds the recap written by `/meeting/summary`, then the decisions and
+  the actions with their moment, then the ask box and the follow-up. The recap
+  says who wrote it: a model on this computer, or the rules when none is
+  installed, so the page never passes one for the other.
+- **My thoughts** is the person's own text, kept as segments whose speaker is
+  `Note`. It is written during the call and after it, it has its own tab, and the
+  follow-up and the export leave it out. The reference keeps typed words exact
+  and separate for the same reason: the machine's version must not overwrite the
+  person's.
+- **Transcript** is the conversation as bubbles, one side per speaker, with the
+  moment beside the name and one control that copies the whole thing as
+  `Speaker: text` lines.
 
 ## The pad is an island
 

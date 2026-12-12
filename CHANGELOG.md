@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A meeting opens on three tabs, as the reference does. Summary holds the recap,
+  the decisions and the actions; My thoughts holds the words you type during the
+  call, in a tab of their own, out of the follow-up and the export; Transcript
+  holds the conversation as bubbles with one control that copies all of it.
+
+- The meetings list has a search by title and shows the first decision under
+  each meeting, so the right note is found without opening it.
+
 - The meeting island notices a call: when Discord, Zoom, Teams, Meet, Webex,
   Skype, Slack or Whereby is on screen it says so under `Start a meeting`, and
   the meeting it starts takes the name of the application.
