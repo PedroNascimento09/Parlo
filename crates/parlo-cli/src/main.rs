@@ -65,6 +65,7 @@ mod loopback;
 mod manuscript;
 mod mcp;
 mod media;
+mod meet_system;
 mod meeting;
 mod mic;
 mod models;

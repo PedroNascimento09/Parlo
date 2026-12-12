@@ -36,6 +36,22 @@ model, and a stop saves the meeting and opens it in the app. The page is
 search by title, and `crates/parlo-cli/web/src/parts/meeting-detail.js`, one
 meeting with the question box, actions, decisions and the notes.
 
+## Where the sound comes from
+
+Two streams feed a meeting. The microphone comes from the page, through
+`/dictate`, because the pad already holds it. The sound of the call itself
+comes from the engine: Windows lets a program record what the speakers play
+(WASAPI loopback), and the engine can already do it for a file, so a meeting
+uses the same capture in the background.
+
+`crates/parlo-cli/src/meet_system.rs` starts one thread per meeting. Every four
+seconds it records the speakers, keeps only the part that carries speech, and
+posts it back to `/meeting/window` with `x-parlo-source: system`. The route then
+puts those voices in their own room, so a remote speaker is numbered apart from
+the microphone. The thread stops on `/meeting/system/stop`, on the end of the
+meeting, or when the capture fails. Silence is dropped before the recogniser
+sees it: a model given a quiet room writes words that were never said.
+
 ## The note has three tabs
 
 The reference opens a meeting on three tabs and never mixes them: the person's

@@ -247,6 +247,9 @@
         var meeting = await api("/meeting/start", { method: "POST", body: JSON.stringify({ title: padCall || "Meeting" }) });
         meet.id = (meeting && meeting.id) || "";
         meet.started = Date.now();
+        api("/meeting/system/start", { method: "POST", body: JSON.stringify({ id: meet.id }) }).catch(function () {
+          void 0;
+        });
       } catch (error) {
         padIdle(String((error && error.message) || "The meeting did not start."));
         return;
@@ -286,6 +289,9 @@
       timer = null;
       meet.id = "";
       padPhase("saved");
+      api("/meeting/system/stop", { method: "POST", body: "{}" }).catch(function () {
+        void 0;
+      });
       var verdict = await api("/meeting/finish", { method: "POST", body: JSON.stringify({ id: id }) }).catch(
         function () {
           return { kept: true };

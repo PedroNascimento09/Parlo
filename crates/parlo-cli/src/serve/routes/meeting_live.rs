@@ -5,7 +5,9 @@ use super::super::{json_string, meeting_json, rooms, Flow, Session};
 use crate::serve::http::Stream;
 use parlo_core::wav::read_pcm16;
 
-const PATHS: [&str; 12] = [
+const PATHS: [&str; 14] = [
+    "/meeting/system/start",
+    "/meeting/system/stop",
     "/meeting/followup",
     "/meeting/window",
     "/meeting/title",
@@ -104,12 +106,21 @@ fn handle(
                 .map(|()| Flow::Serve);
         }
         let hint = meeting.speaker_hint;
+        let system = header(headers, "x-parlo-source")
+            .map(|source| source.trim().eq_ignore_ascii_case("system"))
+            .unwrap_or(false);
+        let room = if system {
+            format!("{id}/system")
+        } else {
+            id.clone()
+        };
+        let fallback = if system { "Them" } else { "Mic" };
         let label = match session.embed(&pcm16) {
             Ok(vector) => rooms()
                 .lock()
                 .ok()
                 .and_then(|mut open| {
-                    open.entry(id.clone())
+                    open.entry(room)
                         .or_insert_with(|| match hint {
                             Some(count) => crate::speakers::Room::with_limit(count),
                             None => crate::speakers::Room::new(),
@@ -117,8 +128,9 @@ fn handle(
                         .label(&vector)
                         .ok()
                 })
-                .unwrap_or_else(|| "Mic".to_string()),
-            Err(_) => "Mic".to_string(),
+                .map(|label| label.replace("Mic", fallback).replace("Speaker", fallback))
+                .unwrap_or_else(|| fallback.to_string()),
+            Err(_) => fallback.to_string(),
         };
         if let Err(error) = crate::meeting::append(&mut meeting, &label, &text, at_ms) {
             return respond_json(stream, "400 Bad Request", &error_json(&error))
@@ -147,6 +159,58 @@ fn handle(
             Err(error) => respond_json(stream, "500 Internal Server Error", &error_json(&error))
                 .map(|()| Flow::Serve),
         };
+    }
+
+    if method == "POST" && path == "/meeting/system/start" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let request: serde_json::Value =
+            serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
+        let id = request
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("");
+        if crate::meeting::load(id).is_err() {
+            return respond_json(
+                stream,
+                "404 Not Found",
+                "{\"error\":\"there is no meeting to listen to\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
+        let host = header(headers, "host")
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        let host = if host.is_empty() {
+            "127.0.0.1".to_string()
+        } else {
+            host
+        };
+        return match crate::meet_system::start(id, &host, token) {
+            Ok(()) => respond_json(stream, "200 OK", "{\"capturing\":true}").map(|()| Flow::Serve),
+            Err(error) => respond_json(
+                stream,
+                "409 Conflict",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve),
+        };
+    }
+
+    if method == "POST" && path == "/meeting/system/stop" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        return respond_json(
+            stream,
+            "200 OK",
+            &format!("{{\"capturing\":{}}}", crate::meet_system::stop()),
+        )
+        .map(|()| Flow::Serve);
     }
 
     if method == "POST" && path == "/meeting/summary" {
@@ -233,6 +297,7 @@ fn handle(
             .unwrap_or("")
             .trim()
             .to_string();
+        crate::meet_system::stop_for(&id);
         let meeting = match crate::meeting::load(&id) {
             Ok(meeting) => meeting,
             Err(error) => {

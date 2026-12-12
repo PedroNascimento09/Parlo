@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A meeting hears what the computer plays, not only the microphone: the engine
+  records the sound of the call, keeps only the parts that carry speech, and
+  transcribes them as their own speakers, so a Zoom or a Teams call leaves the
+  whole conversation. Windows only, and nothing leaves the machine.
+
 - A meeting opens on three tabs, as the reference does. Summary holds the recap,
   the decisions and the actions; My thoughts holds the words you type during the
   call, in a tab of their own, out of the follow-up and the export; Transcript
