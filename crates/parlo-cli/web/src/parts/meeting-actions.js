@@ -68,6 +68,18 @@
     });
   }
 
+  document.addEventListener("keydown", function (event) {
+    var tab = event.target && event.target.closest ? event.target.closest(".meet-tab") : null;
+    if (!tab || (event.key !== "ArrowRight" && event.key !== "ArrowLeft")) return;
+    event.preventDefault();
+    var tabs = document.querySelectorAll(".meet-tab");
+    var at = Array.prototype.indexOf.call(tabs, tab);
+    var next = tabs[(at + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+    if (!next) return;
+    showMeetingTab(next.dataset.tab);
+    next.focus();
+  });
+
   function jumpToMoment(node) {
     var at = node.dataset.at || "0";
     showMeetingTab("transcript");

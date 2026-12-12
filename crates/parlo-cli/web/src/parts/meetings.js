@@ -76,12 +76,9 @@
     var latest = meetings.slice().sort(function (a, b) {
       return (b.started_at || 0) - (a.started_at || 0);
     })[0];
-    meetings = meetings
-      .slice()
-      .sort(function (a, b) {
-        return (b.started_at || 0) - (a.started_at || 0);
-      })
-      .slice(0, 24);
+    meetings = meetings.slice().sort(function (a, b) {
+      return (b.started_at || 0) - (a.started_at || 0);
+    });
     var words = {};
     meetings.forEach(function (meeting) {
       words[meeting.id] = (
@@ -203,7 +200,7 @@
 
   function meetingTabs(active, thoughts, decisions, actions) {
     var tab = function (key, label, count) {
-      return '<button class="meet-tab" role="tab" data-act="meet-tab" data-tab="' + key + '" aria-selected="' + (active === key) + '">' + label +
+      return '<button class="meet-tab" role="tab" id="meet-tab-' + key + '" data-act="meet-tab" data-tab="' + key + '" aria-selected="' + (active === key) + '" aria-controls="meet-panel-' + key + '">' + label +
         (count ? '<span class="meet-tab-count">' + count + "</span>" : "") + "</button>";
     };
     return (

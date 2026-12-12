@@ -42,6 +42,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - An answer that finds nothing offers one way forward: `Show what the meeting
   settled` opens the Summary screen.
 
+- The five meeting tabs answer the arrow keys and name the screen they open,
+  so a keyboard reaches Follow-up without tabbing through every tab.
+
 - The meeting island says when the microphone or the recogniser does not answer,
   and points at the settings that fix it. Before, a missing microphone wrote a
   line into the transcript under the name Parlo, and a silent failure looked
@@ -185,6 +188,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - The Meetings page drops the three explanatory cards under the list, so the
   page is the meetings, the search and one question box.
+
+- The meeting list shows every note instead of the newest 24, so the search
+  reaches an old meeting and a note never hides from its own list.
 
 - Every card on a meeting screen is spaced by one shared gap, so no summary,
   transcript panel or folded section sits against its neighbour.

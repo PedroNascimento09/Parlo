@@ -4,7 +4,9 @@
   function showMeetingTab(wanted) {
     var tabs = document.querySelectorAll(".meet-tab");
     for (var index = 0; index < tabs.length; index += 1) {
-      tabs[index].setAttribute("aria-selected", String(tabs[index].dataset.tab === wanted));
+      var chosen = tabs[index].dataset.tab === wanted;
+      tabs[index].setAttribute("aria-selected", String(chosen));
+      tabs[index].tabIndex = chosen ? 0 : -1;
     }
     var panels = document.querySelectorAll(".meet-panel");
     for (var other = 0; other < panels.length; other += 1) {
@@ -302,13 +304,13 @@
       ) +
       titleBanner(meeting, id) +
       meetingTabs("summary", thoughts.length, decisions.length, actions.length) +
-      '<section class="meet-panel" data-panel="summary">' +
+      '<section class="meet-panel" role="tabpanel" id="meet-panel-summary" aria-labelledby="meet-tab-summary" data-panel="summary">' +
       guidance +
       meetingRecapPanel(id) +
       meetingFactsPanel(meeting, id, decisions, actions, doneTasks) +
       meetingMorePanel() +
       "</section>" +
-      '<section class="meet-panel" data-panel="transcript" hidden>' +
+      '<section class="meet-panel" role="tabpanel" id="meet-panel-transcript" aria-labelledby="meet-tab-transcript" data-panel="transcript" hidden>' +
       '<div class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Transcript</strong><span>' +
       spoken.length + (spoken.length === 1 ? " line" : " lines") + " · " + people + (people === 1 ? " speaker" : " speakers") + " · Tap a name to rename it.</span></div></div>" +
       '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);padding:0 var(--s-4) var(--s-2)">' +
@@ -324,13 +326,13 @@
       meetingTranslateDetails(meeting) +
       meetingSpeakersDetails(meeting, id) +
       "</section>" +
-      '<section class="meet-panel" data-panel="ask" hidden>' +
+      '<section class="meet-panel" role="tabpanel" id="meet-panel-ask" aria-labelledby="meet-tab-ask" data-panel="ask" hidden>' +
       meetingAskPanel(meeting, model) +
       "</section>" +
-      '<section class="meet-panel" data-panel="followup" hidden>' +
+      '<section class="meet-panel" role="tabpanel" id="meet-panel-followup" aria-labelledby="meet-tab-followup" data-panel="followup" hidden>' +
       meetingFollowupPanel(meeting) +
       "</section>" +
-      '<section class="meet-panel" data-panel="thoughts" hidden>' +
+      '<section class="meet-panel" role="tabpanel" id="meet-panel-thoughts" aria-labelledby="meet-tab-thoughts" data-panel="thoughts" hidden>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">My thoughts</span>' +
       '<span class="counter">' + thoughts.length + "</span></div>" +
       (thoughts.length
@@ -376,7 +378,7 @@
     }
     var chat = document.getElementById("meeting-chat");
     if (chat) chat.scrollTop = chat.scrollHeight;
-    if (here.tab) showMeetingTab(here.tab);
+    showMeetingTab(here.tab || "summary");
     showMeetingSummary(id);
     api("/meetings/" + encodeURIComponent(id) + "/markdown")
       .then(function (text) {
