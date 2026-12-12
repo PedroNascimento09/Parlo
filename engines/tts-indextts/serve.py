@@ -1,23 +1,51 @@
 # SPDX-License-Identifier: AGPL-3.0-only
+"""IndexTTS-2 as a Parlo emotion engine.
+
+IndexTTS-2 separates the timbre of a reference recording from the emotion of
+the delivery, so a read keeps the voice it came with and only the emotion
+moves. The emotion is an eight number vector, in the model's own order:
+happy, angry, sad, afraid, disgusted, melancholic, surprised, calm.
+
+The engine is asked for a tone by name. A name it does not know is refused
+before the model loads, so a tag never reaches the model as silence.
+"""
+
 import base64
 import contextlib
+import inspect
 import json
 import os
-import shutil
-import subprocess
 import sys
 import tempfile
 import threading
 import wave
 
 PROTOCOL = 1
-RATE = 22_050
 MAX_TEXT = 1_500
 BUSY_WAIT = 2.0
-COMMAND = "indextts2"
-VOICE = "voice-indextts-clone"
+FOLDER = "indextts"
 DEFAULT_LANGUAGE = "en"
 LANGUAGES = ("zh", "en")
+ORDER = ("happy", "angry", "sad", "afraid", "disgusted", "melancholic", "surprised", "calm")
+
+TONES = {
+    "excited": {"happy": 0.9, "surprised": 0.1},
+    "happy": {"happy": 1.0},
+    "sad": {"sad": 1.0},
+    "angry": {"angry": 1.0},
+    "calm": {"calm": 1.0},
+    "surprised": {"surprised": 1.0},
+    "tired": {"melancholic": 1.0},
+    "melancholic": {"melancholic": 1.0},
+    "warm": {"happy": 0.35, "calm": 0.6},
+    "tender": {"happy": 0.25, "calm": 0.7},
+    "bright": {"happy": 0.7, "surprised": 0.3},
+    "serious": {"calm": 0.8, "sad": 0.2},
+    "confident": {"calm": 0.6, "happy": 0.3},
+    "playful": {"happy": 0.75, "surprised": 0.25},
+    "dramatic": {"happy": 0.4, "angry": 0.35, "surprised": 0.25},
+    "friendly": {"happy": 0.6, "calm": 0.4},
+}
 
 sys.stdin.reconfigure(encoding="utf-8", errors="replace")
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -43,25 +71,44 @@ def models_dir() -> str:
 
 
 def folder() -> str:
-    return os.path.join(models_dir(), "indextts") if models_dir() else ""
+    return os.path.join(models_dir(), FOLDER) if models_dir() else ""
 
 
 def declared() -> list:
-    path = os.path.join(folder(), "voices.json")
-    if not os.path.isfile(path):
+    raw = os.environ.get("PARLO_TTS_MODELS")
+    if not raw:
         return []
-    with contextlib.suppress(Exception):
-        with open(path, encoding="utf-8") as handle:
-            return json.load(handle) or []
-    return []
+    try:
+        entries = json.loads(raw)
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(entries, list):
+        return []
+    return [entry for entry in entries if isinstance(entry, dict) and entry.get("id")]
+
+
+def vector_of(tone: str) -> list:
+    if not tone:
+        return []
+    weights = TONES.get(tone.strip().lower())
+    if weights is None:
+        known = ", ".join(sorted(TONES))
+        raise EngineError(
+            "unknown_tone",
+            f'"{tone}" is not an emotion this engine knows; it acts {known}',
+        )
+    return [float(weights.get(name, 0.0)) for name in ORDER]
 
 
 class Engine:
     def __init__(self) -> None:
         self.lock = threading.Lock()
+        self.model = None
         self.voices = {}
         for entry in declared():
-            reference = entry.get("reference") or ""
+            reference = entry.get("reference") or os.path.join(
+                models_dir(), entry.get("file") or ""
+            )
             if not reference or not os.path.isfile(reference):
                 continue
             languages = entry.get("languages") or []
@@ -77,27 +124,40 @@ class Engine:
         ]
 
     def capabilities(self) -> list:
-        return ["speak", "clone"]
+        return ["speak", "clone", "emotion"]
 
-    def program(self) -> str:
-        found = shutil.which(COMMAND)
-        if found:
-            return found
-        raise EngineError(
-            "indextts_missing",
-            "IndexTTS-2 is not installed: install it from "
-            "https://github.com/index-tts/index-tts with uv, download its weights in "
-            "Models, then try again",
-        )
+    def config(self) -> str:
+        path = os.path.join(folder(), "config.yaml")
+        if not os.path.isfile(path):
+            raise EngineError(
+                "weights_missing",
+                f"the IndexTTS-2 weights are not in {folder()}; download them in Models",
+            )
+        return path
 
-    def weights(self) -> str:
-        if folder() and os.path.isdir(folder()) and os.listdir(folder()):
-            return folder()
-        raise EngineError(
-            "weights_missing",
-            f"the IndexTTS-2 weights folder {folder()} is not installed; download "
-            "them in Models and point indextts2 at it with indextts2 config",
-        )
+    def load(self):
+        if self.model is not None:
+            return self.model
+        with contextlib.redirect_stdout(sys.stderr):
+            try:
+                from indextts.infer_v2 import IndexTTS2
+            except Exception as error:
+                raise EngineError(
+                    "indextts_missing", f"IndexTTS-2 is not installed: {error}"
+                )
+            config = self.config()
+            try:
+                self.model = IndexTTS2(
+                    cfg_path=config,
+                    model_dir=os.path.dirname(config),
+                    use_fp16=False,
+                    device="cpu",
+                )
+            except Exception as error:
+                raise EngineError(
+                    "voice_unreadable", f"cannot load IndexTTS-2: {error}"
+                )
+        return self.model
 
     def language(self, asked) -> str:
         if asked is None or asked == "":
@@ -106,72 +166,55 @@ class Engine:
             raise EngineError("bad_language", "language must be an ISO code")
         language = asked.strip().lower().replace("_", "-").split("-")[0]
         if language not in LANGUAGES:
-            known = ", ".join(LANGUAGES)
             raise EngineError(
                 "bad_language",
-                f"IndexTTS-2 reads no {asked}; it reads {known}",
+                f"IndexTTS-2 reads no {asked}; it reads {', '.join(LANGUAGES)}",
             )
         return language
 
-    def voice(self, asked: str):
+    def voice(self, asked: str) -> str:
         held = self.voices.get(asked)
         if held is None:
             known = ", ".join(sorted(self.voices)) or "none"
             raise EngineError(
                 "unknown_voice",
-                f"the engine has no reference recording named {asked}; add one to "
-                f"{os.path.join(folder(), 'voices.json')} and restart; known voices: {known}",
+                f"the engine has no reference recording named {asked}; known voices: {known}",
             )
-        return held
+        return held[0]
 
-    def speak(self, text: str, voice: str, language: str):
-        reference, _ = self.voice(voice)
-        self.weights()
-        with tempfile.TemporaryDirectory(prefix="parlo-indextts-") as scratch:
-            target = os.path.join(scratch, "out.wav")
-            command = [
-                self.program(),
-                "synth",
-                "--text",
-                text,
-                "--voice",
-                reference,
-                "--output",
-                target,
-                "--force",
-            ]
-            finished = subprocess.run(
-                command, capture_output=True, text=True, encoding="utf-8", timeout=900
-            )
-            if finished.returncode != 0 or not os.path.isfile(target):
-                detail = (finished.stderr or finished.stdout or "").strip()
-                raise EngineError(
-                    "engine_error",
-                    f"IndexTTS-2 failed: {detail[:400] or 'no output'}",
-                )
+    def speak(self, text: str, voice: str, tone: str) -> tuple:
+        reference = self.voice(voice)
+        vector = vector_of(tone)
+        model = self.load()
+        name = f"parlo-indextts-{os.getpid()}-{threading.get_ident()}.wav"
+        target = os.path.join(tempfile.gettempdir(), name)
+        options = {
+            "spk_audio_prompt": reference,
+            "text": text,
+            "output_path": target,
+            "verbose": False,
+        }
+        accepted = inspect.signature(model.infer).parameters
+        if vector and "emo_vector" in accepted:
+            options["emo_vector"] = vector
+        elif vector and "use_emo_text" in accepted:
+            options["use_emo_text"] = True
+            options["emo_text"] = tone
+        with contextlib.redirect_stdout(sys.stderr):
+            model.infer(**options)
+        try:
             with wave.open(target, "rb") as audio:
                 rate = audio.getframerate()
                 frames = audio.readframes(audio.getnframes())
+        finally:
+            with contextlib.suppress(OSError):
+                os.remove(target)
         if rate <= 0:
             raise EngineError("bad_rate", "IndexTTS-2 returned no sample rate")
         return frames, rate
 
 
 ENGINE = Engine()
-
-
-def hello() -> None:
-    reply(
-        {
-            "op": "hello",
-            "protocol": PROTOCOL,
-            "id": "indextts",
-            "name": "IndexTTS-2",
-            "capabilities": ENGINE.capabilities(),
-            "voices": ENGINE.listed(),
-            "sample_rate": RATE,
-        }
-    )
 
 
 def request_id(request: dict) -> int:
@@ -189,12 +232,15 @@ def speak_job(request: dict, done: threading.Event) -> None:
             raise EngineError("bad_text", "a speak needs text")
         if len(text) > MAX_TEXT:
             raise EngineError("too_long", f"text must be at most {MAX_TEXT} characters")
-        voice = request.get("voice") or VOICE
-        if not isinstance(voice, str):
-            raise EngineError("bad_voice", "voice must be a string")
-        language = ENGINE.language(request.get("language"))
+        voice = request.get("voice")
+        if not isinstance(voice, str) or not voice:
+            raise EngineError("bad_voice", "voice must be a non empty string")
+        ENGINE.language(request.get("language"))
+        tone = request.get("tone")
+        if tone is not None and not isinstance(tone, str):
+            raise EngineError("bad_tone", "tone must be a string")
         with ENGINE.lock:
-            pcm16, rate = ENGINE.speak(text.strip(), voice, language)
+            pcm16, rate = ENGINE.speak(text.strip(), voice, tone or "")
         reply(
             {
                 "op": "speak",
@@ -211,15 +257,32 @@ def speak_job(request: dict, done: threading.Event) -> None:
         done.set()
 
 
-def main() -> None:
-    hello()
+def main() -> int:
+    detail = None
+    if not models_dir():
+        detail = "PARLO_TTS_MODELS_DIR is not set, so no voice can be loaded"
+    elif not os.path.isfile(os.path.join(folder(), "config.yaml")):
+        detail = f"the IndexTTS-2 weights are not in {folder()}"
+    reply(
+        {
+            "op": "hello",
+            "protocol": PROTOCOL,
+            "engine": "indextts",
+            "voices": ENGINE.listed(),
+            "capabilities": ENGINE.capabilities(),
+            "detail": detail,
+        }
+    )
+    worker = None
+    done = threading.Event()
+    done.set()
     for line in sys.stdin:
         line = line.strip()
         if not line:
             continue
         try:
             request = json.loads(line)
-        except Exception:
+        except json.JSONDecodeError:
             reply({"op": "error", "code": "bad_json", "message": "the request is not valid JSON"})
             continue
         if not isinstance(request, dict):
@@ -227,17 +290,23 @@ def main() -> None:
             continue
         op = request.get("op")
         if op == "bye":
+            if worker is not None and worker.is_alive():
+                worker.join(timeout=30)
             reply({"op": "bye"})
-            return
+            return 0
         if op != "speak":
-            reply({"op": "error", "code": "bad_op", "message": f"unknown op {op}"})
+            reply({"op": "error", "code": "unknown_op", "message": f"unknown op: {op}"})
+            continue
+        if not done.is_set():
+            done.wait(timeout=BUSY_WAIT)
+        if not done.is_set():
+            reply({"op": "busy", "id": request.get("id"), "phase": "speaking"})
             continue
         done = threading.Event()
         worker = threading.Thread(target=speak_job, args=(request, done), daemon=True)
         worker.start()
-        while not done.wait(BUSY_WAIT):
-            reply({"op": "busy", "id": request.get("id"), "phase": "speaking"})
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

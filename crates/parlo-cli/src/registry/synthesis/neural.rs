@@ -283,7 +283,7 @@
         protocol: 1,
         voices: &["voice-indextts-clone"],
         window: RefWindow::Best,
-        emotion: false,
+        emotion: true,
         design: false,
         speed: Speed::Native,
         tune: None,
