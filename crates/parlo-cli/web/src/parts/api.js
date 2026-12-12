@@ -107,7 +107,10 @@
     var headers = { "x-parlo-token": token };
     if (typeof settings.body === "string") headers["content-type"] = "application/json";
     var response = await fetch(path, { method: settings.method || "GET", headers: headers, body: settings.body });
-    if (response.ok) return response.blob();
+    if (response.ok) {
+      apiBlob.engine = response.headers.get("x-parlo-emotion") || "";
+      return response.blob();
+    }
     var failure = await failureOf(response, "That sound could not be made. Try again, or pick another voice in Voices.");
     if (typeof readWithLicence !== "function" || !failure.licence) throw failure;
     return readWithLicence(path, settings, failure);

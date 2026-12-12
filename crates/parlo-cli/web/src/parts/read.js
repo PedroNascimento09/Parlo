@@ -276,7 +276,8 @@
       var direction = readDirection();
       if (Object.keys(direction).length) body.direction = direction;
       var context = null;
-      var stream = !Object.keys(direction).length && /[.!?…;]\s+\S/.test(text);
+      var tagged = /\[[^\]]+\]/.test(text);
+      var stream = !tagged && !Object.keys(direction).length && /[.!?…;]\s+\S/.test(text);
       if (stream) {
         context = new (window.AudioContext || window.webkitAudioContext)();
         if (context.state === "suspended") context.resume();
@@ -296,9 +297,11 @@
       var result = document.getElementById("read-result");
       var meta = document.getElementById("read-result-meta");
       if (result) result.hidden = false;
+      var acted = !stream && apiBlob.engine ? apiBlob.engine : "";
       if (meta)
         meta.textContent = [voice.name]
           .concat(readDirectionLabel() ? [readDirectionLabel()] : [])
+          .concat(acted ? ["emotion acted by " + acted + ", same voice"] : [])
           .join(" · ");
       if (holder) renderStudioPlayer(holder, blob, 0, "parlo-read.wav", !stream);
       else await playBlob(blob, null);
