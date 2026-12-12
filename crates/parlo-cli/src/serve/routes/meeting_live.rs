@@ -309,13 +309,19 @@ fn handle(
             .trim()
             .to_string();
         crate::meet_system::stop_for(&id);
-        let meeting = match crate::meeting::load(&id) {
+        let mut meeting = match crate::meeting::load(&id) {
             Ok(meeting) => meeting,
             Err(error) => {
                 return respond_json(stream, "404 Not Found", &error_json(&error))
                     .map(|()| Flow::Serve);
             }
         };
+        if meeting.title == "Meeting" {
+            if let Some(title) = crate::meeting::suggested_title(&meeting) {
+                meeting.title = title;
+                let _ = crate::meeting::save(&meeting);
+            }
+        }
         if meeting.segments.is_empty() {
             return match crate::meeting::delete(&id) {
                 Ok(()) => respond_json(stream, "200 OK", "{\"kept\":false}").map(|()| Flow::Serve),

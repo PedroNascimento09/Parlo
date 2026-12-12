@@ -288,3 +288,34 @@ fn an_id_cannot_walk_out_of_the_folder() {
     assert!(path_for(&folder, "m123-abc").is_ok());
     fs::remove_dir_all(&folder).unwrap();
 }
+
+#[test]
+fn the_first_decision_names_the_meeting() {
+    let meeting = import(
+        "Meeting",
+        "Ana: We agreed to launch on fourteen days.\nJoao: I will send the pricing numbers.",
+    )
+    .unwrap();
+    assert_eq!(
+        suggested_title(&meeting).as_deref(),
+        Some("To launch on fourteen days.")
+    );
+}
+
+#[test]
+fn no_decision_means_no_suggested_title() {
+    let meeting = import("Meeting", "Ana: Olá, tudo bem?").unwrap();
+    assert_eq!(suggested_title(&meeting), None);
+}
+
+#[test]
+fn a_long_decision_is_cut_to_a_title() {
+    let meeting = import(
+        "Meeting",
+        "Ana: Decidimos aprovar o orçamento para o lançamento do produto na próxima sexta-feira.",
+    )
+    .unwrap();
+    let title = suggested_title(&meeting).unwrap();
+    assert!(title.chars().count() <= 61);
+    assert!(title.ends_with('…'));
+}

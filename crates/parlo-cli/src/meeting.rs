@@ -199,6 +199,48 @@ pub fn start_with(title: &str, hint: Option<usize>) -> Result<Meeting, String> {
     Ok(build(title, hint))
 }
 
+const TITLE_PREFIXES: &[&str] = &[
+    "we agreed",
+    "agreed",
+    "decidimos",
+    "foi decidido",
+    "entao fica combinado",
+    "então fica combinado",
+];
+
+pub fn suggested_title(meeting: &Meeting) -> Option<String> {
+    let first = crate::decisions::for_meeting(meeting).into_iter().next()?;
+    let lowered = first.text.to_lowercase();
+    let mut rest = first.text.as_str();
+    for prefix in TITLE_PREFIXES {
+        if lowered.starts_with(prefix) {
+            rest = &first.text[prefix.len()..];
+            break;
+        }
+    }
+    let rest =
+        rest.trim_start_matches(|character: char| character == ':' || character.is_whitespace());
+    if rest.is_empty() {
+        return None;
+    }
+    let mut title = String::with_capacity(rest.len());
+    let mut chars = rest.chars();
+    if let Some(head) = chars.next() {
+        title.extend(head.to_uppercase());
+        title.extend(chars);
+    }
+    if title.chars().count() > 60 {
+        title = title
+            .chars()
+            .take(60)
+            .collect::<String>()
+            .trim_end()
+            .to_string()
+            + "…";
+    }
+    Some(title)
+}
+
 fn build(title: &str, speaker_hint: Option<usize>) -> Meeting {
     let label = title.trim();
     Meeting {
