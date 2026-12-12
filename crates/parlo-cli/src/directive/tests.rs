@@ -16,7 +16,7 @@ fn a_tag_changes_the_following_words_and_is_not_spoken() {
     assert_eq!(segments.len(), 2);
     assert!(!segments[0].text.contains("whispering"));
     let speed = segments[0].speed.unwrap();
-    assert!((0.84..=0.86).contains(&speed), "{speed}");
+    assert!((0.79..=0.81).contains(&speed), "{speed}");
     assert_eq!(segments[0].emotion, Some(0.5));
     assert_eq!(segments[1].text, "Boa tarde.");
     assert_eq!(segments[1].emotion, Some(0.45));
@@ -48,11 +48,7 @@ fn tags_in_other_languages_direct_the_words_they_precede() {
     assert_eq!(segments.len(), 2);
     assert!((1.1..=1.2).contains(&segments[0].speed.unwrap()));
     assert_eq!(segments[1].text, "Merhaba.");
-    assert!((0.75..=0.82).contains(&segments[1].speed.unwrap()));
-}
-
-#[test]
-fn volume_tags_lift_and_lower_the_words_they_precede() {
+        assert!((0.63..=0.65).contains(&segments[1].speed.unwrap()));
     let segments = parse(
         "Normal. [louder] Alto. [quieter] Baixo. [normal] Outra vez.",
         None,

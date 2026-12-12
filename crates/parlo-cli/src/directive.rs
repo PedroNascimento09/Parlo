@@ -5,6 +5,9 @@ pub struct Segment {
     pub volume_db: Option<f32>,
     pub brightness: Option<f32>,
     pub pause_ms: u32,
+    /// A sound the engine makes by itself, like a laugh, when it can. The
+    /// engines that cannot make it read the fallback they always had.
+    pub sound: Option<&'static str>,
 }
 
 const KNOWN: &[&str] = &[
@@ -255,6 +258,8 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
     let mut emotion = base_emotion;
     let mut volume_db = 0.0f32;
     let mut brightness: Option<f32> = None;
+    let mut sound: Option<&'static str> = None;
+    #[allow(clippy::too_many_arguments)]
     fn flush(
         words: &mut String,
         segments: &mut Vec<Segment>,
@@ -263,6 +268,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
         emotion: Option<f32>,
         volume_db: f32,
         brightness: Option<f32>,
+        sound: Option<&'static str>,
     ) {
         let text = words.trim().to_string();
         words.clear();
@@ -279,6 +285,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
             volume_db: (volume_db.abs() > 0.01).then_some(volume_db),
             brightness,
             pause_ms: 0,
+            sound,
         });
     }
     let bytes = text.as_bytes();
@@ -297,16 +304,19 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         emotion,
                         volume_db,
                         brightness,
+                        sound,
                     );
+                    sound = None;
                     match tag.as_str() {
                         "whispering" | "whisper" | "sussurrando" | "sussurro" | "susurrando"
                         | "chuchotant" | "fluesternd" | "fluisterend" | "viskande"
                         | "hviskende" | "hitaen" | "szeptem" | "sepotem" | "fısıltıyla"
                         | "ψιθυριστά" | "шёпотом" | "пошепки" | "suttogva" | "xiuxiuejant" =>
                         {
-                            speed = (speed * 0.85).clamp(0.5, 2.0);
+                            speed = (speed * 0.8).clamp(0.5, 2.0);
                             emotion = Some(emotion.unwrap_or(0.5).min(0.5));
                             volume_db = -10.0;
+                            brightness = Some(-0.3);
                         }
                         "shouting"
                         | "shout"
@@ -386,6 +396,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         | "smějíc se" | "gülerek" | "γελώντας" | "смеясь" | "сміючись"
                         | "nevetve" | "râzând" | "rient" => {
                             emotion = Some(1.6);
+                            sound = Some("[laughter]");
                         }
                         "slow" | "devagar" | "lento" | "lenta" | "ralentando" | "lentement"
                         | "langsam" | "lentamente" | "langzaam" | "langsamt" | "langsomt"
@@ -409,6 +420,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             volume_db: None,
                             brightness: None,
                             pause_ms: 400,
+                            sound: None,
                         }),
                         "long pause" | "pausa longa" => segments.push(Segment {
                             text: String::new(),
@@ -417,6 +429,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             volume_db: None,
                             brightness: None,
                             pause_ms: 900,
+                            sound: None,
                         }),
                         "short pause" | "pausa curta" => segments.push(Segment {
                             text: String::new(),
@@ -425,6 +438,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             volume_db: None,
                             brightness: None,
                             pause_ms: 200,
+                            sound: None,
                         }),
                         "sigh"
                         | "suspiro"
@@ -442,14 +456,18 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         | "sóhaj"
                         | "suspin"
                         | "suspir"
-                        | "vzdech" => segments.push(Segment {
-                            text: String::new(),
-                            speed: None,
-                            emotion: None,
-                            volume_db: None,
-                            brightness: None,
-                            pause_ms: 300,
-                        }),
+                        | "vzdech" => {
+                            segments.push(Segment {
+                                text: String::new(),
+                                speed: None,
+                                emotion: None,
+                                volume_db: None,
+                                brightness: None,
+                                pause_ms: 300,
+                                sound: None,
+                            });
+                            sound = Some("[sigh]");
+                        }
                         "very slow" | "muito devagar" => {
                             speed = (speed * 0.7).clamp(0.5, 2.0);
                             brightness = Some(-0.1);
@@ -530,6 +548,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
         emotion,
         volume_db,
         brightness,
+        sound,
     );
     segments
 }

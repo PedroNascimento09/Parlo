@@ -242,9 +242,19 @@ impl Session {
             if segment.text.trim().is_empty() {
                 continue;
             }
+            let mut text = segment.text.clone();
+            if let Some(token) = segment.sound {
+                let engine = crate::voice::engine_for(voice)
+                    .or_else(crate::voice::default_engine)
+                    .map(|engine| engine.id)
+                    .unwrap_or("");
+                if engine == "chatterbox" {
+                    text = format!("{token} {text}");
+                }
+            }
             let (mut pcm, part_rate) = self.speak_with_voice_reading_in(
                 voice,
-                &segment.text,
+                &text,
                 language,
                 segment.speed,
                 segment.emotion,
