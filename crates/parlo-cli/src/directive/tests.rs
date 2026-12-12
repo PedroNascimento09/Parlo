@@ -113,15 +113,33 @@ fn whispering_carries_its_sound_key() {
 }
 
 #[test]
-fn named_emotions_mark_the_segment() {
-    for word in ["[excited]", "[sad]", "[angry]", "[calm]", "[warm]"] {
+fn named_emotions_carry_their_tone() {
+    for (word, tone) in [
+        ("[excited]", "excited"),
+        ("[sad]", "sad"),
+        ("[angry]", "angry"),
+        ("[calm]", "calm"),
+        ("[warm]", "warm"),
+        ("[tired]", "tired"),
+        ("[dramatic]", "dramatic"),
+    ] {
         let text = format!("{word} Cotidiano.");
         let segments = parse(&text, None, None);
         assert_eq!(segments.len(), 1, "{word}");
-        assert!(segments[0].named, "{word}");
+        assert_eq!(segments[0].tone, Some(tone), "{word}");
     }
-    let segments = parse("[slow] Cotidiano.", None, None);
-    assert!(!segments[0].named);
-    let segments = parse("[laughing] Cotidiano.", None, None);
-    assert!(segments[0].named == false);
+    for plain in ["[slow] Cotidiano.", "[laughing] Cotidiano."] {
+        let segments = parse(plain, None, None);
+        assert_eq!(segments[0].tone, None, "{plain}");
+    }
+}
+
+#[test]
+fn the_first_tone_carries_the_read_and_the_words_leave_their_tags() {
+    let segments = parse("[excited] Bom dia. [sad] Adeus.", None, None);
+    assert_eq!(tone_of(&segments), Some("excited"));
+    assert_eq!(plain_text(&segments), "Bom dia. Adeus.");
+    let segments = parse("Sem tags.", None, None);
+    assert_eq!(tone_of(&segments), None);
+    assert_eq!(plain_text(&segments), "Sem tags.");
 }

@@ -6,7 +6,8 @@ pub struct Segment {
     pub brightness: Option<f32>,
     pub pause_ms: u32,
     pub sound: Option<&'static str>,
-    pub named: bool,
+    /// The emotion a tag names, in the spelling the emotion engine reads.
+    pub tone: Option<&'static str>,
 }
 
 const KNOWN: &[&str] = &[
@@ -258,7 +259,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
     let mut volume_db = 0.0f32;
     let mut brightness: Option<f32> = None;
     let mut sound: Option<&'static str> = None;
-    let mut named = false;
+    let mut tone: Option<&'static str> = None;
     #[allow(clippy::too_many_arguments)]
     fn flush(
         words: &mut String,
@@ -269,7 +270,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
         volume_db: f32,
         brightness: Option<f32>,
         sound: Option<&'static str>,
-        named: bool,
+        tone: Option<&'static str>,
     ) {
         let text = words.trim().to_string();
         words.clear();
@@ -287,7 +288,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
             brightness,
             pause_ms: 0,
             sound,
-            named,
+            tone,
         });
     }
     let bytes = text.as_bytes();
@@ -307,10 +308,10 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         volume_db,
                         brightness,
                         sound,
-                        named,
+                        tone,
                     );
                     sound = None;
-                    named = false;
+                    tone = None;
                     match tag.as_str() {
                         "whispering" | "whisper" | "sussurrando" | "sussurro" | "susurrando"
                         | "chuchotant" | "fluesternd" | "fluisterend" | "viskande"
@@ -375,7 +376,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             speed = (speed * 1.1).clamp(0.5, 2.0);
                             emotion = Some(1.7);
                             volume_db = 2.0;
-                            named = true;
+                            tone = Some("excited");
                         }
                         "sad" | "triste" | "tristeza" | "melancholic" | "melancolico"
                         | "melancólico" | "traurig" | "verdrietig" | "ledsen" | "ked af det"
@@ -383,14 +384,14 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         | "грустно" | "сумно" | "szomorúan" | "trist" => {
                             speed = (speed * 0.9).clamp(0.5, 2.0);
                             emotion = Some(0.2);
-                            named = true;
+                            tone = Some("sad");
                         }
                         "calm" | "calmo" | "calma" | "tranquilo" | "calme" | "ruhig" | "lugn"
                         | "rolig" | "rauhasti" | "spokojnie" | "klidně" | "sakin sakin"
                         | "ήρεμος" | "спокойно" | "спокійно" | "nyugodtan" => {
                             speed = (speed * 0.95).clamp(0.5, 2.0);
                             emotion = Some(0.45);
-                            named = true;
+                            tone = Some("calm");
                         }
                         "angry" | "zangado" | "irritado" | "furioso" | "colere" | "en colere"
                         | "wutend" | "arrabbiato" | "boos" | "arg" | "vred" | "vihaisesti"
@@ -398,7 +399,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         | "dühösen" | "furios" | "enfadat" => {
                             speed = (speed * 1.05).clamp(0.5, 2.0);
                             emotion = Some(1.8);
-                            named = true;
+                            tone = Some("angry");
                         }
                         "laughing" | "laugh" | "riso" | "rindo" | "riant" | "lachend"
                         | "risata" | "skrattande" | "grinende" | "nauraen" | "smiejac sie"
@@ -430,7 +431,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             brightness: None,
                             pause_ms: 400,
                             sound: None,
-                            named: false,
+                            tone: None,
                         }),
                         "long pause" | "pausa longa" => segments.push(Segment {
                             text: String::new(),
@@ -440,7 +441,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             brightness: None,
                             pause_ms: 900,
                             sound: None,
-                            named: false,
+                            tone: None,
                         }),
                         "short pause" | "pausa curta" => segments.push(Segment {
                             text: String::new(),
@@ -450,7 +451,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             brightness: None,
                             pause_ms: 200,
                             sound: None,
-                            named: false,
+                            tone: None,
                         }),
                         "sigh"
                         | "suspiro"
@@ -477,7 +478,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                                 brightness: None,
                                 pause_ms: 300,
                                 sound: None,
-                                named: false,
+                                tone: None,
                             });
                             sound = Some("sigh");
                         }
@@ -488,61 +489,61 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         "warm" | "calorosa" => {
                             brightness = Some(-0.35);
                             emotion = Some(emotion.unwrap_or(0.9));
-                            named = true;
+                            tone = Some("warm");
                         }
                         "bright" | "brilhante" => {
                             brightness = Some(0.35);
                             emotion = Some(emotion.unwrap_or(1.1));
-                            named = true;
+                            tone = Some("bright");
                         }
                         "serious" | "séria" => {
                             speed = (speed * 0.95).clamp(0.5, 2.0);
                             brightness = Some(-0.15);
                             emotion = Some(0.6);
-                            named = true;
+                            tone = Some("serious");
                         }
                         "playful" | "brincalhona" => {
                             speed = (speed * 1.05).clamp(0.5, 2.0);
                             brightness = Some(0.2);
                             emotion = Some(1.4);
-                            named = true;
+                            tone = Some("playful");
                         }
                         "surprised" | "surpreendida" => {
                             speed = (speed * 1.1).clamp(0.5, 2.0);
                             brightness = Some(0.15);
                             emotion = Some(1.5);
-                            named = true;
+                            tone = Some("surprised");
                         }
                         "tender" | "meiga" => {
                             speed = (speed * 0.9).clamp(0.5, 2.0);
                             brightness = Some(-0.3);
                             emotion = Some(0.4);
                             volume_db = -3.0;
-                            named = true;
+                            tone = Some("tender");
                         }
                         "confident" | "confiante" => {
                             speed = (speed * 0.95).clamp(0.5, 2.0);
                             brightness = Some(0.1);
                             emotion = Some(1.1);
-                            named = true;
+                            tone = Some("confident");
                         }
                         "dramatic" | "dramática" => {
                             speed = (speed * 0.85).clamp(0.5, 2.0);
                             brightness = Some(-0.1);
                             emotion = Some(1.4);
-                            named = true;
+                            tone = Some("dramatic");
                         }
                         "tired" | "cansada" => {
                             speed = (speed * 0.85).clamp(0.5, 2.0);
                             brightness = Some(-0.2);
                             emotion = Some(0.2);
                             volume_db = -4.0;
-                            named = true;
+                            tone = Some("tired");
                         }
                         "friendly" | "amigável" => {
                             brightness = Some(0.1);
                             emotion = Some(1.1);
-                            named = true;
+                            tone = Some("friendly");
                         }
                         _ => {}
                     }
@@ -572,9 +573,32 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
         volume_db,
         brightness,
         sound,
-        named,
+        tone,
     );
     segments
+}
+
+/// The emotion the whole text asks for, if it asks for one. One tone carries a
+/// read: an engine acts one emotion at a time, so the first tag names it and
+/// the last tag before the end does not override it.
+pub fn tone_of(segments: &[Segment]) -> Option<&'static str> {
+    segments.iter().find_map(|segment| segment.tone)
+}
+
+/// The words without their tags, in order, for an engine that acts the emotion
+/// instead of reading a tag.
+pub fn plain_text(segments: &[Segment]) -> String {
+    let mut text = String::new();
+    for segment in segments {
+        if segment.text.trim().is_empty() {
+            continue;
+        }
+        if !text.is_empty() {
+            text.push(' ');
+        }
+        text.push_str(segment.text.trim());
+    }
+    text
 }
 
 #[cfg(test)]
