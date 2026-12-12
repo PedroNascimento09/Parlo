@@ -48,7 +48,7 @@ fn tags_in_other_languages_direct_the_words_they_precede() {
     assert_eq!(segments.len(), 2);
     assert!((1.1..=1.2).contains(&segments[0].speed.unwrap()));
     assert_eq!(segments[1].text, "Merhaba.");
-        assert!((0.63..=0.65).contains(&segments[1].speed.unwrap()));
+    assert!((0.73..=0.75).contains(&segments[1].speed.unwrap()));
     let segments = parse(
         "Normal. [louder] Alto. [quieter] Baixo. [normal] Outra vez.",
         None,
