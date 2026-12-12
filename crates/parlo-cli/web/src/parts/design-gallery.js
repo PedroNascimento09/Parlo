@@ -65,11 +65,19 @@
     portuguese: "pt", brazilian: "pt-BR",
   };
   var DESIGN_PAGE_SIZE = 30;
-  var DESIGN_PREWARM = 30;
+  var DESIGN_PREWARM = 12;
   var prewarmed = {};
   var prewarmQueue = [];
   var prewarmBusy = false;
   var prewarmHold = false;
+
+  function previewsOn() {
+    return !state.settings || state.settings.voice_previews !== false;
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && !prewarmHold) runPrewarm();
+  });
 
   function holdPrewarm() {
     prewarmHold = true;
@@ -100,6 +108,7 @@
   }
 
   function prewarmRows(rows) {
+    if (!previewsOn()) return;
     (rows || [])
       .filter(function (voice) {
         return voice && (voice.id || "").indexOf("design-") === 0;
@@ -114,7 +123,7 @@
   async function runPrewarm() {
     if (prewarmBusy) return;
     prewarmBusy = true;
-    while (prewarmQueue.length && !prewarmHold) {
+    while (prewarmQueue.length && !prewarmHold && !document.hidden) {
       var node = prewarmQueue.shift();
       await prewarmDesign(node);
     }
@@ -123,6 +132,7 @@
   }
 
   function queuePrewarm() {
+    if (!previewsOn()) return;
     var gallery = document.getElementById("voice-gallery");
     if (!gallery) return;
     var waiting = Array.prototype.slice

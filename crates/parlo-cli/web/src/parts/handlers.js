@@ -13,6 +13,27 @@
       }
       return;
     }
+    if (action === "preview-clear") {
+      showConfirmDialog(
+        "Clear saved previews",
+        "Every saved voice preview is removed from this computer. The next play of each voice is made again.",
+        "Clear previews",
+        async function () {
+          try {
+            var cleared = await api("/v1/voices/preview-clear", { method: "POST", body: "{}" });
+            var count = cleared && typeof cleared.files === "number" ? cleared.files : 0;
+            var room = cleared && typeof cleared.bytes === "number" ? cleared.bytes : 0;
+            toast(count + (count === 1 ? " saved play" : " saved plays") + " cleared · " + fmtBytes(room) + " back.");
+            var line = document.getElementById("preview-stats");
+            if (line) line.textContent = "0 saved plays · 0 B on disk";
+          } catch (error) {
+            failed(error);
+          }
+        },
+        true
+      );
+      return;
+    }
     if (action === "batch-open") {
       try {
         saveBlobUrl(await apiBlob("/batch/" + encodeURIComponent(node.dataset.batch) + "/items/" + encodeURIComponent(node.dataset.item)), node.dataset.item);

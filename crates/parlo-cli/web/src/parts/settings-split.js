@@ -43,6 +43,22 @@
         return kv(languageName(code), (found && found.name) || best[code]);
       })
       .join("");
+    var stats = await api("/v1/voices/preview-stats").catch(function () {
+      return null;
+    });
+    var kept = settings.voice_previews !== false;
+    var statsLine = stats
+      ? stats.files + (stats.files === 1 ? " saved play · " : " saved plays · ") + fmtBytes(stats.bytes) + " on disk"
+      : "Nothing saved yet.";
+    var previews = '<div class="panel" style="margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">Voice previews</span><span class="counter" id="preview-stats">' +
+      esc(statsLine) +
+      '</span></div>' +
+      '<label class="switch"><input type="checkbox" id="preview-toggle"' +
+      (kept ? " checked" : "") +
+      ' /><span class="switch-track"></span>Keep saved previews</label>' +
+      '<p class="field-hint">On: the first play of a voice is saved, so the next play is instant, and the first screen of voices is made in the background while you browse. Each saved play is about a quarter of a megabyte. Off: nothing is saved and nothing is made in the background. Each play is made on the spot, which takes about six seconds, and the disk is left alone.</p>' +
+      '<div class="row-gap"><button class="btn btn-sm btn-danger" data-act="preview-clear">Clear saved previews</button></div>' +
+      "</div>";
     page.innerHTML =
       header("Voice", "The voice that reads text aloud.") +
       settingsTabs("voice") +
@@ -63,7 +79,20 @@
       "Choose a mode</button>" +
       '<a class="btn btn-sm" href="#/models">Open Models ' +
       icon("arrow", 14) +
-      "</a></div></div>";
+      "</a></div></div>" +
+      previews;
+    var toggle = document.getElementById("preview-toggle");
+    if (toggle) {
+      toggle.addEventListener("change", async function () {
+        var patch = {};
+        patch.voice_previews = toggle.checked;
+        try {
+          await saveSettings(patch);
+        } catch (error) {
+          failed(error);
+        }
+      });
+    }
   }
 
   async function pageSettingsMic() {

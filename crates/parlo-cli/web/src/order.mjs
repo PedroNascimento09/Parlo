@@ -25,6 +25,7 @@ export const jsParts = [
   "read",
   "read-stream",
   "read-tags",
+  "read-favourites",
   "voice-dialog",
   "dialogue",
   "dialogue-speaker",
