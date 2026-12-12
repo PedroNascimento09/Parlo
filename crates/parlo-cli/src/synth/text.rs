@@ -58,9 +58,40 @@ pub fn parts_for_stream(text: &str) -> Vec<String> {
     parts
 }
 
+const SHORTEST_STREAM_PART: usize = 20;
+
 /// The text as a stream speaks it: one piece per sentence, so the first sound
-/// starts after the first sentence instead of after the last one.
+/// starts after the first sentence instead of after the last one. A sentence
+/// shorter than the engine can speak on its own goes with the next one.
 pub fn sentences_for_stream(text: &str) -> Vec<String> {
+    let mut parts: Vec<String> = Vec::new();
+    let mut pending = String::new();
+    for part in sentences_at_a_time(text) {
+        if pending.is_empty() && part.chars().count() >= SHORTEST_STREAM_PART {
+            parts.push(part);
+            continue;
+        }
+        if !pending.is_empty() {
+            pending.push(' ');
+        }
+        pending.push_str(&part);
+        if pending.chars().count() >= SHORTEST_STREAM_PART {
+            parts.push(std::mem::take(&mut pending));
+        }
+    }
+    if !pending.is_empty() {
+        match parts.last_mut() {
+            Some(last) => {
+                last.push(' ');
+                last.push_str(&pending);
+            }
+            None => parts.push(pending),
+        }
+    }
+    parts
+}
+
+fn sentences_at_a_time(text: &str) -> Vec<String> {
     let mut parts = Vec::new();
     let mut rest = text.trim();
     while !rest.is_empty() {

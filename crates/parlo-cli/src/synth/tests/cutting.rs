@@ -36,15 +36,35 @@ fn a_stream_keeps_a_short_text_in_one_part() {
 }
 
 #[test]
-fn a_stream_speaks_one_sentence_at_a_time() {
+fn a_stream_joins_a_short_sentence_with_its_neighbour() {
     let parts = sentences_for_stream("Bom dia. Está tudo bem? Até logo.");
-    assert_eq!(parts, ["Bom dia.", "Está tudo bem?", "Até logo."]);
+    assert_eq!(parts, ["Bom dia. Está tudo bem? Até logo."]);
+}
+
+#[test]
+fn a_stream_speaks_long_sentences_one_at_a_time() {
+    let parts =
+        sentences_for_stream("Esta é uma prova da voz do Parlo. O áudio começa antes do fim.");
+    assert_eq!(
+        parts,
+        [
+            "Esta é uma prova da voz do Parlo.",
+            "O áudio começa antes do fim."
+        ]
+    );
 }
 
 #[test]
 fn a_stream_keeps_an_abbreviation_inside_its_sentence() {
-    let parts = sentences_for_stream("O Dr. Silva chegou. Ficou pouco tempo.");
-    assert_eq!(parts, ["O Dr. Silva chegou.", "Ficou pouco tempo."]);
+    let parts =
+        sentences_for_stream("O Dr. Silva chegou de manhã cedo. Ficou pouco tempo por aqui mesmo.");
+    assert_eq!(
+        parts,
+        [
+            "O Dr. Silva chegou de manhã cedo.",
+            "Ficou pouco tempo por aqui mesmo."
+        ]
+    );
 }
 
 #[test]
