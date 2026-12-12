@@ -269,12 +269,16 @@
             var text = String((heard && heard.text) || "").trim();
             if (text) await padSegment(text);
           } catch (error) {
-            void error;
+            if (!padNotice) {
+              padNotice = String((error && error.message) || "Parlo could not write this line.") + " Check Models for the recogniser.";
+              padSay();
+            }
           }
           liveBusy = false;
         });
       } catch (error) {
-        padSegment(String((error && error.message) || "No microphone answered."), "Parlo");
+        padNotice = String((error && error.message) || "No microphone answered.") + " Open Settings and pick a microphone.";
+        padSay();
       }
     }
 
