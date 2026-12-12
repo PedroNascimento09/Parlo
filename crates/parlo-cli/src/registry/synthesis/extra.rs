@@ -90,7 +90,7 @@
         window: RefWindow::Best,
         emotion: false,
         design: true,
-        speed: Speed::Stretched,
+        speed: Speed::Native,
         tune: None,
         default: false,
     },

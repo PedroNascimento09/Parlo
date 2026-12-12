@@ -128,6 +128,7 @@ class Engine:
         self.directory = os.environ.get("PARLO_TTS_MODELS_DIR") or ""
         self.folder = os.path.join(self.directory, FOLDER) if self.directory else ""
         self.voices = {}
+        self.prompts = {}
         self.model = None
         self.synthesize_lock = threading.Lock()
         self._scan()
@@ -171,11 +172,48 @@ class Engine:
                     raise EngineError("voice_unreadable", f"cannot load OmniVoice: {error}")
         return self.model
 
-    def speak(self, text: str, voice: str, design: str = ""):
+    def prompt_for(self, reference: str):
+        if reference in self.prompts:
+            return self.prompts[reference]
         model = self.load()
+        cache = reference + ".prompt"
+        fresh = os.path.isfile(cache) and os.path.getmtime(cache) >= os.path.getmtime(
+            reference
+        )
+        with contextlib.redirect_stdout(sys.stderr):
+            if fresh:
+                try:
+                    from omnivoice import VoiceClonePrompt
+
+                    prompt = VoiceClonePrompt.load(cache)
+                except Exception:
+                    fresh = False
+            if not fresh:
+                prompt = model.create_voice_clone_prompt(reference)
+                try:
+                    prompt.save(cache)
+                except Exception as error:
+                    print(f"cannot keep the clone prompt: {error}", file=sys.stderr)
+        self.prompts[reference] = prompt
+        return prompt
+
+    def speak(
+        self,
+        text: str,
+        voice: str,
+        design: str = "",
+        language: str = "",
+        speed: float = 1.0,
+    ):
+        model = self.load()
+        language = (language or "").strip().lower()
+        options = {"text": text, "language": language or None, "speed": speed}
+        steps = steps_of()
+        if steps is not None:
+            options["num_step"] = steps
         with contextlib.redirect_stdout(sys.stderr):
             if design:
-                result = model.generate(text=text, instruct=design_of(design))
+                result = model.generate(instruct=design_of(design), **options)
             else:
                 held = self.voices.get(voice)
                 if held is None:
@@ -184,7 +222,9 @@ class Engine:
                         "unknown_voice",
                         f"the engine has no voice named {voice}; installed voices: {known}",
                     )
-                result = model.generate(text=text, ref_audio=held[1])
+                result = model.generate(
+                    voice_clone_prompt=self.prompt_for(held[1]), **options
+                )
         if isinstance(result, tuple) and len(result) == 2:
             wav, rate = result
         else:
@@ -199,11 +239,18 @@ class Engine:
 
 
 def speak_job(
-    engine: Engine, request_id: int, text: str, voice: str, design: str, done: threading.Event
+    engine: Engine,
+    request_id: int,
+    text: str,
+    voice: str,
+    design: str,
+    language: str,
+    speed: float,
+    done: threading.Event,
 ) -> None:
     try:
         with engine.synthesize_lock:
-            pcm16, rate = engine.speak(text, voice, design)
+            pcm16, rate = engine.speak(text, voice, design, language, speed)
         reply(
             {
                 "op": "speak",
@@ -240,12 +287,29 @@ def speed_of(request: dict) -> float:
         or not MIN_SPEED <= float(speed) <= MAX_SPEED
     ):
         raise EngineError("bad_speed", "speed must be a number between 0.5 and 2.0")
-    if abs(float(speed) - 1.0) > 1e-6:
-        raise EngineError(
-            "unsupported_speed",
-            "the omnivoice engine has no speed control, so it refuses a speed other than 1.0",
-        )
     return float(speed)
+
+
+def language_of(request: dict) -> str:
+    language = request.get("language")
+    if language is None:
+        return ""
+    if not isinstance(language, str):
+        raise EngineError("bad_language", "language must be a language code")
+    if len(language) > 32:
+        raise EngineError("bad_language", "language is longer than 32 characters")
+    return language.strip().lower()
+
+
+def steps_of():
+    raw = os.environ.get("PARLO_OMNIVOICE_STEPS")
+    if not raw:
+        return None
+    try:
+        value = int(raw)
+    except ValueError:
+        return None
+    return value if 4 <= value <= 64 else None
 
 
 def main() -> int:
@@ -317,6 +381,7 @@ def main() -> int:
             elif not isinstance(voice, str):
                 voice = ""
             speed = speed_of(request)
+            language = language_of(request)
             if not done.is_set():
                 done.wait(timeout=BUSY_WAIT)
             if not done.is_set():
@@ -325,7 +390,7 @@ def main() -> int:
             done = threading.Event()
             worker = threading.Thread(
                 target=speak_job,
-                args=(engine, request["id"], text, voice, design, done),
+                args=(engine, request["id"], text, voice, design, language, speed, done),
                 daemon=True,
             )
             worker.start()

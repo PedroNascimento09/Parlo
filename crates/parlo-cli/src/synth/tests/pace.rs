@@ -96,6 +96,7 @@ fn every_engine_says_where_its_pace_comes_from() {
             "coqui",
             "kokoro-cli",
             "mbrola",
+            "omnivoice",
         ]
     );
     let stretched: Vec<&str> = crate::registry::SYNTHESIS
@@ -116,7 +117,6 @@ fn every_engine_says_where_its_pace_comes_from() {
             "outetts",
             "voxcpm",
             "qwen3",
-            "omnivoice",
             "parlo-v1",
             "fish"
         ]

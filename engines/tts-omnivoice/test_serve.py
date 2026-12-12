@@ -18,9 +18,23 @@ def load():
     return module
 
 
+class Prompt:
+    def __init__(self, reference):
+        self.reference = reference
+        self.saved = []
+
+    def save(self, path):
+        self.saved.append(path)
+
+
 class Model:
     def __init__(self):
         self.calls = []
+        self.prompts = []
+
+    def create_voice_clone_prompt(self, reference):
+        self.prompts.append(reference)
+        return Prompt(reference)
 
     def generate(self, **options):
         self.calls.append(options)
@@ -53,8 +67,34 @@ class SpeakTest(unittest.TestCase):
         engine = self.engine(module, model)
         engine.voices = {"ana": ("pt", "ana.wav")}
         engine.speak("Bom dia.", "ana")
-        self.assertEqual(model.calls[0]["ref_audio"], "ana.wav")
+        self.assertIsInstance(model.calls[0]["voice_clone_prompt"], Prompt)
+        self.assertNotIn("ref_audio", model.calls[0])
         self.assertNotIn("instruct", model.calls[0])
+
+    def test_a_clone_prompt_is_made_once_and_reused(self):
+        module = load()
+        model = Model()
+        engine = self.engine(module, model)
+        engine.voices = {"ana": ("pt", "ana.wav")}
+        engine.speak("Bom dia.", "ana")
+        engine.speak("Boa noite.", "ana")
+        self.assertEqual(model.prompts, ["ana.wav"])
+        self.assertEqual(len(model.calls[0]["voice_clone_prompt"].saved), 1)
+
+    def test_a_read_is_told_the_language_and_the_pace(self):
+        module = load()
+        model = Model()
+        engine = self.engine(module, model)
+        engine.speak("Bom dia.", "", "british accent, female", "PT", 1.2)
+        self.assertEqual(model.calls[0]["language"], "pt")
+        self.assertEqual(model.calls[0]["speed"], 1.2)
+
+    def test_no_language_is_language_agnostic(self):
+        module = load()
+        model = Model()
+        engine = self.engine(module, model)
+        engine.speak("Bom dia.", "", "british accent, female")
+        self.assertIsNone(model.calls[0]["language"])
 
     def test_a_tag_the_model_does_not_know_is_refused_by_name(self):
         module = load()
