@@ -314,10 +314,17 @@ impl Session {
             return Err("a saved profile reads in one piece, not in parts".to_string());
         }
         if crate::voice::design_engine().is_some() && crate::design::by_id(voice).is_some() {
-            let (pcm, rate) =
-                self.speak_with_voice_reading_in(voice, text, language, speed, emotion)?;
-            on_part(&pcm, rate)?;
-            return Ok(rate);
+            for attempt in 0..3 {
+                let (pcm, rate) =
+                    self.speak_with_voice_reading_in(voice, text, language, speed, emotion)?;
+                if centred(&pcm) {
+                    on_part(&pcm, rate)?;
+                    return Ok(rate);
+                }
+                if attempt == 2 {
+                    return Err("the voice returned a sound that is not speech".to_string());
+                }
+            }
         }
         let engine = crate::voice::engine_for(voice)
             .or_else(crate::voice::default_engine)
@@ -370,4 +377,14 @@ impl Session {
         let _ = std::fs::remove_dir_all(&folder);
         outcome
     }
+}
+
+fn centred(pcm: &[u8]) -> bool {
+    let mut sum = 0i64;
+    let mut count = 0i64;
+    for pair in pcm.chunks_exact(2) {
+        sum += i16::from_le_bytes([pair[0], pair[1]]) as i64;
+        count += 1;
+    }
+    count == 0 || (sum / count).abs() < 600
 }

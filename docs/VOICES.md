@@ -222,22 +222,28 @@ designed voice and the language sent by the selector:
 | The same sentence after the engine had left memory | pt | 123 224 bytes, 2.8 s | 36.1 s |
 | "Bo día. Esta é unha proba da voz do Parlo." | gl | 123 224 bytes, 2.8 s | 18.0 s |
 
-Measured again on 12 December 2026, the same page, a text of several
-sentences read while the rest is still being made. The player starts on the
-first sentence when its audio arrives, not at the end:
+Measured again on 12 December 2026, the same page, hot engine, a text of
+several sentences read while the rest is still being made. A sentence the
+engine cannot speak on its own, under 20 characters, goes with the next one.
+A take whose samples are not centred is made again, up to three times:
 
 | Read | First audio | Synthesis done | Audio |
 |---|---|---|---|
-| 3 sentences, pt | 12.46 s | 36.30 s | 255 224 B |
-| 2 sentences, gl | 12.89 s | 28.22 s | 158 744 B |
+| 3 sentences, pt | 15.89 s | 28.29 s | 228 524 B |
+| 2 sentences, gl | 15.32 s | 28.33 s | 201 164 B |
 
-Through the API with the engine already loaded, the first part arrived at
-9.42 s of a 37.79 s read in Portuguese and at 9.60 s of 24.16 s in Galician.
-The parts are the syntheses the model gives one sentence at a time, joined
-with 120 ms of silence, so a sentence does not run into the next. A text of
-one sentence keeps the older path and arrives once, after the whole
-synthesis. A language outside the 646, such as `zz`, is still refused with an
-error instead of silence.
+Whisper medium, on the WAV the page received, read the Portuguese back as
+"Bom dia, esta é uma prova da voz do Parlo. O áudio começa antes do fim." and
+the Galician as "Esta é uma prova da voz do parlo. O audio começa antes do
+final.": both sentences, in order. A text that starts with "Bom dia." alone
+used to lose that sentence, because the engine answered with a DC offset
+instead of speech and the page played it. The Galician "Bo día" made the
+engine answer that way in all three tries, so it is refused with an error;
+the two-sentence Galician text above is the one measured. A language outside
+the 646, such as `zz`, is still refused with an error instead of silence.
+
+The single-sentence path is unchanged: 27.26 s cold and 12.47 s hot on this
+machine, and its request carries no stream.
 
 Galician is not one of the 24 app languages; the page listed it under
 "Declared by OmniVoice, not checked here", sent `language: "gl"`, and the
