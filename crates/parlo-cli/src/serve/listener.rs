@@ -43,14 +43,13 @@ fn write_address(port: u16, token: &str) {
     }
 }
 
-/// The window answers only after the voice previews are ready, so the voice
-/// library plays at once. The pipeline warms in parallel with the previews.
+/// The pipeline and the speech engine warm behind the window. A voice preview
+/// is made the first time it is played and kept, so the start stays short.
 fn warm(session: &Arc<Session>) {
     let session = Arc::clone(session);
     std::thread::spawn(move || {
         let pipeline = Arc::clone(&session);
         let pipeline_handle = std::thread::spawn(move || pipeline.warm());
-        session.warm_voice_previews();
         if crate::synth::resident_report().is_empty() {
             session.warm_speech();
         }
