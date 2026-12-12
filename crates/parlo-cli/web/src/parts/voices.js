@@ -99,7 +99,8 @@
       if (picked.country && voiceCountry(voice) !== picked.country) return false;
       if (picked.language && voice.language !== picked.language) return false;
       if (!query) return true;
-      return (voice.name + " " + (voice.tags || "") + " " + voiceEngineLabel(voice.engine)).toLowerCase().indexOf(query) !== -1;
+      var hay = [voice.name, voice.tags, voice.id, voice.accent, voice.dialect, voice.character, voiceEngineLabel(voice.engine)].join(" ").toLowerCase();
+      return hay.indexOf(query) !== -1;
     });
     found.sort(function (a, b) {
       var aFav = favourites.indexOf(a.id) === -1 ? 1 : 0;
