@@ -156,14 +156,14 @@
       })
       .join("");
     return (
-      '<details class="meeting-chat-panel" style="margin-bottom:var(--s-4)"><summary style="padding:var(--s-3) var(--s-4);cursor:pointer;font-weight:550">Who spoke · ' +
+      '<details class="meeting-chat-panel"><summary style="padding:var(--s-3) var(--s-4);cursor:pointer;font-weight:550">Who spoke · ' +
       groups.length + '</summary><p class="field-hint" style="padding:0 var(--s-4)">The voice behind each name, with the sentence that proved it.</p>' + rows + "</details>"
     );
   }
 
   function meetingTranslateDetails(meeting) {
     return (
-      '<details class="meeting-chat-panel" style="margin-top:var(--s-4)"><summary style="padding:var(--s-3) var(--s-4);cursor:pointer;font-weight:550">Translate this transcript</summary>' +
+      '<details class="meeting-chat-panel"><summary style="padding:var(--s-3) var(--s-4);cursor:pointer;font-weight:550">Translate this transcript</summary>' +
       '<p class="field-hint" style="padding:var(--s-2) var(--s-4)">Uses the translator in Translation. Without one installed, Parlo says so and changes nothing.</p>' +
       '<div class="row-gap" style="padding:0 var(--s-4)"><button class="btn btn-sm" data-act="meet-translate">Translate</button></div>' +
       '<div class="panel" id="meet-translated" hidden></div></details>'

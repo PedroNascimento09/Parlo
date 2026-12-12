@@ -108,7 +108,7 @@ html[data-power="hidden"] *, html[data-power="paused"] * {animation-play-state: 
 .meeting-card-line {font-size: var(--t-caption); color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .meet-tabs {display: flex; flex-wrap: wrap; gap: 2px; width: fit-content; max-inline-size: 100%; margin-bottom: var(--s-4); padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2);}
 .page > .meet-tabs {margin-inline: 0;}
-.meeting-facts-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: start; gap: var(--s-4); margin-bottom: var(--s-4);}
+.meeting-facts-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); align-items: start; gap: var(--s-4);}
 .meeting-ask-big {display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: flex-end; margin-top: var(--s-2);}
 .meeting-ask-big textarea {flex: 1 1 320px; min-inline-size: 0; min-block-size: 62px;}
 .meet-jump {padding: 0; border: 0; background: none; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); text-align: start; cursor: pointer;}
@@ -121,6 +121,7 @@ html[data-power="hidden"] *, html[data-power="paused"] * {animation-play-state: 
 .meet-tab:hover {color: var(--ink);}
 .meet-tab[aria-selected="true"] {background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1);}
 .meet-tab-count {font-family: var(--font-mono); font-size: 10px; color: var(--ink-3);}
+.meet-panel {display: flex; flex-direction: column; gap: var(--s-4);}
 .meet-panel[hidden] {display: none;}
 .meet-summary {margin-top: 0; font-size: var(--t-body-2); line-height: 1.6; color: var(--ink); white-space: pre-wrap;}
 .meet-by {margin-top: var(--s-2); font-size: var(--t-caption); color: var(--ink-3);}

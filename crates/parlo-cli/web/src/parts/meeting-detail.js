@@ -246,7 +246,7 @@
     var model = String((state.settings || {}).local_model_url || "").trim();
     var guidance = model
       ? ""
-      : '<div class="notice" style="margin-bottom:var(--s-4)">' +
+      : '<div class="notice">' +
         icon("sliders", 16) +
         "<span><strong>No local model is set.</strong> The rules still find the decisions, the tasks and the line that answers you. " +
         "A local model writes the recap and the answers in its own words, here on this computer.</span>" +
