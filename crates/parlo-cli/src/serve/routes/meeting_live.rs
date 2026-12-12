@@ -89,7 +89,8 @@ fn handle(
         }
         let mut pcm16 = Vec::with_capacity(wav.samples.len() * 2);
         for sample in &wav.samples {
-            pcm16.extend_from_slice(&sample.to_le_bytes());
+            let value = (sample.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
+            pcm16.extend_from_slice(&value.to_le_bytes());
         }
         let text = match session.dictate(&pcm16) {
             Ok(text) => text.trim().to_string(),
@@ -136,7 +137,7 @@ fn handle(
                 stream,
                 "200 OK",
                 &format!(
-                    "{{\"text\":{},\"speaker\":{},\"meeting\":{}}}",
+                    "{{\"text\":\"{}\",\"speaker\":\"{}\",\"meeting\":{}}}",
                     json_string(&text),
                     json_string(&label),
                     meeting_json(meeting)

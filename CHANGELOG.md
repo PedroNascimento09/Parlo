@@ -132,6 +132,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- The window that feeds a live meeting sent its audio as four byte numbers
+  where the recogniser reads two, so every line came back empty. It also left
+  the words and the speaker without quotes, so the answer was not a JSON
+  document. A test now holds both.
+
 - On very narrow windows, cards in Credits and Voices spilled past the edge,
   and header buttons could push out of the page. Those grids now fit the
   window, and Dubbing keeps the timecode beside the segment text.
