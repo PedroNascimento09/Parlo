@@ -111,3 +111,17 @@ fn whispering_carries_its_sound_key() {
     assert_eq!(segments[0].sound, Some("whisper"));
     assert_eq!(segments[0].text, "Segredo.");
 }
+
+#[test]
+fn named_emotions_mark_the_segment() {
+    for word in ["[excited]", "[sad]", "[angry]", "[calm]", "[warm]"] {
+        let text = format!("{word} Cotidiano.");
+        let segments = parse(&text, None, None);
+        assert_eq!(segments.len(), 1, "{word}");
+        assert!(segments[0].named, "{word}");
+    }
+    let segments = parse("[slow] Cotidiano.", None, None);
+    assert!(!segments[0].named);
+    let segments = parse("[laughing] Cotidiano.", None, None);
+    assert!(segments[0].named == false);
+}
