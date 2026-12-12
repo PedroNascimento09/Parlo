@@ -56,6 +56,10 @@ fn path() -> PathBuf {
 fn store() -> &'static Mutex<Vec<Token>> {
     static STORE: OnceLock<Mutex<Vec<Token>>> = OnceLock::new();
     STORE.get_or_init(|| {
+        #[cfg(test)]
+        if let Some(parent) = path().parent() {
+            let _ = fs::remove_dir_all(parent);
+        }
         let text = fs::read_to_string(path()).unwrap_or_default();
         Mutex::new(serde_json::from_str(&text).unwrap_or_default())
     })
