@@ -165,6 +165,24 @@ stop list (`Ótimo`, `vamos`, `the`, `aqui`), one name belongs to one speaker, a
 name applied by hand is never overwritten, and a name is written with the
 sentence that proves it, so the page can show why.
 
+## Who spoke, key moments, follow-up, translation
+
+- **Who spoke** lists each raw voice with the name Parlo shows, its line
+  count and the sentence kept as evidence. The server now answers `name`,
+  `name_evidence` and `name_inferred` per line. A bubble rename sends the
+  raw voice label, not the shown name, so a second rename reaches the server
+  instead of failing with no line spoken by the shown name.
+- **Key moments** sorts decisions and actions by moment. Find switches to
+  Transcript and highlights the nearest line at or after that moment.
+- **The follow-up** is editable on the page: subject and body are fields,
+  Write fills them from `/meeting/followup`, Copy copies them, and the mail
+  link opens the mail app with both set. Nothing leaves by Parlo itself.
+- **Translate** chunks spoken lines with speaker prefixes under 1500
+  characters and posts each to `/translate/text` in order. When no engine
+  is installed, the server error is shown and the meeting is untouched.
+- **Search across meetings** reads speaker names, decision text and task
+  owners beside the title and transcript, still locally in the page.
+
 ## Decisions
 
 - **A meeting that heard nothing is not kept.** A start writes the record, because

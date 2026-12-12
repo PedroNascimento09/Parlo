@@ -102,21 +102,29 @@
   }
 
   async function meetingFollowup(id) {
-    var output = document.getElementById("meeting-answer");
+    var output = document.getElementById("meet-followup-out");
     if (output) {
       output.dataset.state = "loading";
       output.innerHTML = "<p>Writing the follow-up…</p>";
     }
     try {
       var draft = await api("/meeting/followup", { method: "POST", body: JSON.stringify({ id: id }) });
-      try {
-        await navigator.clipboard.writeText(String(draft.subject || "") + "\n\n" + String(draft.body || ""));
-      } catch (error) {
-        void error;
-      }
+      meetingFollowupDraft = draft;
+      var subject = document.getElementById("meet-followup-subject");
+      var body = document.getElementById("meet-followup-body");
+      if (subject) subject.value = String(draft.subject || "Follow-up");
+      if (body) body.value = String(draft.body || "");
+      var mail = document.getElementById("meet-followup-mail");
+      if (mail) mail.href = "mailto:?subject=" + encodeURIComponent(String(draft.subject || "Follow-up")) + "&body=" + encodeURIComponent(String(draft.body || ""));
       if (output) {
         output.dataset.state = "ready";
-        output.innerHTML = "<p><strong>" + esc(draft.subject || "Follow-up") + "</strong></p><p>" + esc(draft.body || "") + "</p><p>Copied to the clipboard. Your own notes stay out of it.</p>";
+        output.innerHTML = "<p>Edit it, copy it or open it in your mail app. Your own notes stay out of it.</p>";
+      }
+      try {
+        await navigator.clipboard.writeText(String(draft.subject || "") + "\n\n" + String(draft.body || ""));
+        toast("The follow-up is on the clipboard.");
+      } catch (error) {
+        void error;
       }
     } catch (error) {
       if (output) {
@@ -125,6 +133,8 @@
       }
     }
   }
+
+  var meetingFollowupDraft = null;
 
   function openMeetingPad() {
     var core = window.__TAURI__ && window.__TAURI__.core;
@@ -165,6 +175,9 @@
     if (node.dataset.act === "meeting-pad-open") return openMeetingPad();
     if (node.dataset.act === "meeting-ask") return askMeeting(node.dataset.id);
     if (node.dataset.act === "meet-listen") return listenRecap(node);
+    if (node.dataset.act === "meet-translate") return translateMeeting(node);
+    if (node.dataset.act === "meet-jump") return jumpToMoment(node);
+    if (node.dataset.act === "meet-followup-copy") return copyFollowupBody();
     if (node.dataset.act === "meeting-example") return openExampleMeeting(node);
     if (node.dataset.act === "meeting-share") return shareCurrentMeeting();
     if (node.dataset.act === "meet-task") return toggleMeetingTask(node);
@@ -263,9 +276,13 @@
       guidance +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Summary</span><div class="row-gap">' +
       '<button class="btn btn-sm" data-act="meet-listen">' + icon("play", 13) + " Listen</button>" +
+      '<button class="btn btn-sm" data-act="meet-translate">Translate</button>' +
       '<button class="btn btn-sm" data-act="meeting-summary-refresh" data-id="' + esc(id) + '">Refresh</button></div></div>' +
       '<p class="meet-summary" id="meet-summary-text">Reading the meeting…</p>' +
       '<p class="meet-by" id="meet-summary-by"></p></div>' +
+      '<div class="panel" id="meet-translated" hidden></div>' +
+      speakersPanel(meeting, id) +
+      keyMomentsPanel(meeting, id) +
       '<div class="meeting-detail-grid"><section class="meeting-chat-panel">' +
       '<div class="meeting-chat-head"><div><strong>Decisions</strong><span>What the meeting settled</span></div>' +
       '<span class="counter">' + decisions.length + "</span></div>" +
@@ -297,7 +314,12 @@
       "</p></div></div>" +
       '<div class="panel"><div class="panel-head"><span class="panel-title">The follow-up</span></div>' +
       '<p class="field-hint">A short email with the decisions and the next steps. Your own notes stay out of it.</p>' +
-      '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="meeting-followup" data-id="' + esc(id) + '">Write follow-up</button>' +
+      '<label class="field"><span class="field-label">Subject</span><input class="input" id="meet-followup-subject" aria-label="Follow-up subject" autocomplete="off" /></label>' +
+      '<label class="field"><span class="field-label">Body</span><textarea class="textarea" id="meet-followup-body" rows="6" aria-label="Follow-up body"></textarea></label>' +
+      '<div class="meeting-answer" id="meet-followup-out" data-state="empty"><p>Press Write follow-up to fill this in.</p></div>' +
+      '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm btn-primary" data-act="meeting-followup" data-id="' + esc(id) + '">Write follow-up</button>' +
+      '<button class="btn btn-sm" data-act="meet-followup-copy">Copy</button>' +
+      '<a class="btn btn-sm" href="mailto:?subject=" id="meet-followup-mail">Open in mail</a>' +
       '<button class="btn btn-sm" data-act="meeting-rename" data-id="' + esc(id) + '" data-title="' + esc(meeting.title || "") + '">Rename</button>' +
       '<button class="btn btn-sm btn-danger" data-act="meeting-delete" data-id="' + esc(id) + '">Delete</button></div></div>' +
       '<details class="panel meeting-notes"><summary>Notes Parlo wrote</summary><pre class="mono" id="meet-notes-pre">Loading…</pre></details>' +

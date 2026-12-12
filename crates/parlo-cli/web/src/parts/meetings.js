@@ -94,6 +94,12 @@
       words[meeting.id] = (
         String(meeting.title || "") +
         " " +
+        (meeting.speakers || []).join(" ") +
+        " " +
+        (meeting.decisions || []).map(function (d) { return d.text || ""; }).join(" ") +
+        " " +
+        (meeting.actions || []).map(function (a) { return (a.owner || "") + " " + (a.text || ""); }).join(" ") +
+        " " +
         meetingSpoken(meeting)
           .map(function (segment) {
             return String(segment.text || "");
@@ -200,9 +206,9 @@
   function chatBubble(segment, side, id) {
     var speaker = meetingSpeaker(segment);
     return (
-      '<div class="chat-row" data-side="' + side + '" data-tone="' + speakerTone(speaker) + '">' +
+      '<div class="chat-row" data-side="' + side + '" data-tone="' + speakerTone(speaker) + '" data-at="' + (segment.at_ms || 0) + '">' +
       '<span class="chat-avatar" aria-hidden="true">' + esc(speakerInitials(speaker)) + "</span>" +
-      '<div class="chat-bubble"><div class="chat-meta"><button style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer" data-act="meet-name" data-id="' + esc(id) + '" data-speaker="' + esc(speaker) + '" title="Name this speaker"><strong>' + esc(speaker) + "</strong></button><time>" +
+      '<div class="chat-bubble"><div class="chat-meta"><button style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer" data-act="meet-name" data-id="' + esc(id) + '" data-speaker="' + esc(segment.speaker || speaker) + '" title="Name this speaker"><strong>' + esc(speaker) + "</strong></button><time>" +
       meetingClock(segment) + '</time></div><p>' + esc(segment.text) + "</p>" +
       '<button class="chat-copy" data-act="copy" data-copy="' + esc(segment.text) + '" aria-label="Copy this line">' + icon("copy", 13) + "</button></div></div>"
     );

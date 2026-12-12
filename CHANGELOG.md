@@ -126,6 +126,25 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   page sliders stay as the default for a new speaker, and the server reads
   each turn at its own pace and style.
 
+- A meeting shows who spoke, and why that name is on the voice. A panel lists
+  each speaker with line counts and the sentence that proved the name, and a
+  name given by hand survives a rename. Renaming from a bubble sends the
+  raw voice label, so a second rename no longer fails.
+
+- A meeting lists its key moments: each decision and task with its moment,
+  and Find jumps to that line in the transcript.
+
+- A meeting's follow-up is editable on the page. Write follow-up fills the
+  subject and body, Copy copies them, and Open in mail opens the mail app
+  with both filled in. Nothing is sent by Parlo itself.
+
+- A meeting can be translated in place. Translate reads the transcript in
+  chunks under the translator limit through the translator in use, and says
+  so when no translator is installed.
+
+- The meeting search reads titles, transcripts, speakers, decisions and
+  tasks, so a name or an owner opens the meeting it came from.
+
 ### Changed
 
 - The mode list runs from the lightest to the fullest: Light, Balanced, Rich,

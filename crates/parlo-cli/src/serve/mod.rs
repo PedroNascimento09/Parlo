@@ -265,6 +265,9 @@ fn meeting_json(meeting: crate::meeting::Meeting) -> serde_json::Value {
                 "spoken_by": segment.spoken_by(),
                 "text": segment.text,
                 "named": segment.name.is_some(),
+                "name": segment.name.as_ref().map(|name| name.name.clone()),
+                "name_evidence": segment.name.as_ref().map(|name| name.evidence.clone()),
+                "name_inferred": segment.name.as_ref().map(|name| name.inferred).unwrap_or(false),
             })
         })
         .collect();
