@@ -140,23 +140,21 @@
     if (!voice.character) return voiceEngineLabel(voice.engine);
     return voice.language === "zh" ? "Mandarin" : "Neutral";
   }
+  function ageLabel(age) {
+    return capitalise(age);
+  }
   function voiceDescriptor(voice) {
-    return [voicePlace(voice), pitchLabel(voice.pitch)].filter(Boolean).join(" · ");
+    var parts = [voicePlace(voice)];
+    if (voice.gender) parts.push(capitalise(voice.gender));
+    if (voice.age) parts.push(ageLabel(voice.age));
+    if (voice.character) parts.push(voice.character);
+    else if (voice.pitch) parts.push(pitchLabel(voice.pitch));
+    if (voice.whisper) parts.push("Whisper");
+    return parts.filter(Boolean).join(" · ");
   }
   function voiceTags(voice) {
-    var tags = [];
-    if (voice.age) tags.push(capitalise(voice.age));
-    if (voice.gender) tags.push(capitalise(voice.gender));
-    if (voice.whisper) tags.push("Whisper");
-    return (
-      '<div class="voice-tags">' +
-      tags
-        .map(function (tag) {
-          return '<span class="voice-tag">' + esc(tag) + "</span>";
-        })
-        .join("") +
-      "</div>"
-    );
+    if (!voice.whisper) return "";
+    return '<div class="voice-tags"><span class="voice-tag">Whisper</span></div>';
   }
 
   function voiceCard(voice, current) {
@@ -176,6 +174,12 @@
         esc(voice.accent || "") +
         '" data-age="' +
         esc(voice.age || "") +
+        '" data-gender="' +
+        esc(voice.gender || "") +
+        '" data-character="' +
+        esc(voice.character || "") +
+        '" data-whisper="' +
+        String(voice.whisper === true) +
         '" data-tags="' +
         esc(voice.tags || "") +
         '" data-label="Hear" aria-label="Hear ' +
@@ -206,7 +210,6 @@
       (voice.engine ? ' <span class="chip-tag">' + esc(voiceEngineLabel(voice.engine)) + "</span>" : "") +
       (modeChip ? " " + modeChip : "") +
       '</p>' +
-      (voice.character ? '<p class="voice-character">' + esc(voice.character) + '</p>' : '') +
       '<p class="voice-desc">' +
       '<span class="voice-flag" style="display:inline-flex;align-items:center;vertical-align:-2px;margin-inline-end:5px">' +
       voiceFlag(voice) +
