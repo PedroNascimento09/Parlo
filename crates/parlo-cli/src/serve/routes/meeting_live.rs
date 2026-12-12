@@ -128,7 +128,13 @@ fn handle(
                         .label(&vector)
                         .ok()
                 })
-                .map(|label| label.replace("Mic", fallback).replace("Speaker", fallback))
+                .map(|label| {
+                    if system {
+                        label.replace("Mic", fallback).replace("Speaker", fallback)
+                    } else {
+                        label
+                    }
+                })
                 .unwrap_or_else(|| fallback.to_string()),
             Err(_) => fallback.to_string(),
         };

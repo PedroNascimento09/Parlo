@@ -7,8 +7,8 @@ use std::sync::{Arc, Mutex, OnceLock};
 const CHUNK_SECONDS: f32 = 6.0;
 const FRAME: usize = 1_600;
 const QUIET: f32 = 0.01;
-const LOUD_FRAMES: usize = 2;
-const MARGIN: usize = 3;
+const LOUD_FRAMES: usize = 5;
+const MARGIN: usize = 2;
 
 struct Worker {
     stop: Arc<AtomicBool>,
