@@ -35,6 +35,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   page, in one sentence a person can act on: what the rules still do, what a
   local model would add, and one link that opens the page that sets it up.
 
+- A finished meeting names itself from its first decision. A meeting that ended
+  as `Meeting` becomes `To launch on fourteen days.`, and a name the person
+  typed is never replaced.
+
+- An answer that finds nothing offers one way forward: `Show what the meeting
+  settled` opens the Summary screen.
+
 - The meeting island says when the microphone or the recogniser does not answer,
   and points at the settings that fix it. Before, a missing microphone wrote a
   line into the transcript under the name Parlo, and a silent failure looked
@@ -179,6 +186,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The Meetings page drops the three explanatory cards under the list, so the
   page is the meetings, the search and one question box.
 
+- Every card on a meeting screen is spaced by one shared gap, so no summary,
+  transcript panel or folded section sits against its neighbour.
+
 ### Changed
 
 - The mode list runs from the lightest to the fullest: Light, Balanced, Rich,
@@ -244,6 +254,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   could understand, are gone from the app and from the tree.
 
 ### Fixed
+
+- Asking an unrelated question no longer answers with a line from someone whose
+  name sits inside another word. `quantum banana zebra` held `ana`, so every
+  line by Ana came back as the answer; a name now matches only as a whole word.
+
+- Write asks before it replaces a follow-up the person edited by hand.
 
 - A note is no longer written twice in the exported notes. It sits under
   `## Notes`, and the transcript holds only the words someone said.
