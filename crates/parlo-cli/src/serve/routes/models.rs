@@ -269,6 +269,17 @@ fn activate_mode(
     }
     let mut engines = Vec::new();
     if !voice.is_empty() {
+        if let Some(spec) = crate::registry::engine(voice) {
+            let on_disk = spec
+                .voices
+                .iter()
+                .copied()
+                .filter_map(crate::registry::model)
+                .any(|model| crate::voice::model_path(model).is_file());
+            if on_disk && crate::registry::flag_for(voice).is_some() {
+                let _ = crate::licence::turn(voice, true);
+            }
+        }
         match crate::voices::select(voice) {
             Ok(_) => engines = crate::synth::release_except(voice),
             Err(error) => failed.push(format!("{voice}: {error}")),
