@@ -206,10 +206,11 @@ fn promises(text: &str) -> bool {
 }
 
 fn speaker_in(folded: &str, meeting: &Meeting) -> Option<String> {
-    meeting
-        .speakers()
-        .into_iter()
-        .find(|speaker| folded.contains(&fold(speaker)))
+    let asked = tokenize(folded);
+    meeting.speakers().into_iter().find(|speaker| {
+        let name = tokenize(speaker);
+        !name.is_empty() && name.iter().all(|word| asked.contains(word))
+    })
 }
 
 fn score(segment: &Segment, keywords: &[String], intent: Intent, speaker: Option<&str>) -> i32 {
@@ -337,6 +338,18 @@ mod tests {
         assert_eq!(answer.citations[0].speaker, "Miguel");
         assert_eq!(answer.citations[0].at_ms, 3_000);
         assert!(answer.answer.contains("0:03"));
+    }
+
+    #[test]
+    fn a_word_that_only_contains_a_name_is_not_the_name() {
+        let meetings = vec![meeting(
+            "m1",
+            "Product Sync",
+            &[(0, "Ana", "O prazo é sexta.")],
+        )];
+        let answer = ask("quantum banana zebra", &meetings);
+        assert!(!answer.found);
+        assert!(answer.citations.is_empty());
     }
 
     #[test]
