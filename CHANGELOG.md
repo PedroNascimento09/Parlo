@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Ask all your meetings: one box on the Meetings page reads every transcript on
+  this computer and answers with the lines that carry the answer, each one a
+  link to the meeting it came from. No model is needed.
+
+- A meeting can be searched while you read it: the field beside Copy all keeps
+  the lines that carry the word and says how many of them do.
+
 - The meeting island takes a note while the call runs: press `Note`, type,
   press Enter, and the line lands in My thoughts with its moment. The button that
   wrote the words `Marked here.` into the transcript is gone.

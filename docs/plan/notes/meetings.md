@@ -89,6 +89,10 @@ transcript shared one column, and the eye had no order to follow.
   line someone spoke. The reference keeps typed words exact
   and separate for the same reason: the machine's version must not overwrite the
   person's.
+The Meetings page carries one box that asks every meeting at once: `/memory/ask`
+reads the transcripts on this computer, and each citation links to the meeting
+it came from, so the answer is always one click from the words behind it.
+
 - **Transcript** is the conversation as bubbles, one side per speaker, with the
   moment beside the name and one control that copies the whole thing as
   `Speaker: text` lines. The name on a bubble opens the field that names that

@@ -132,6 +132,11 @@
           '<p class="field-hint" id="meeting-search-empty" hidden>No meeting has that word, in its title or in the transcript.</p>'
         : empty("No notes yet", "Press " + key + " to start a meeting. Parlo keeps the words, the people and your notes here.")) +
       "</section>" +
+      '<section class="section"><div class="section-head"><h2>Ask all your meetings</h2><span class="counter">on this computer</span></div>' +
+      '<div class="panel meeting-ask"><div class="meeting-ask-row">' +
+      '<input class="input" id="memory-question" placeholder="What did we decide about the launch?" aria-label="Ask all your meetings a question" autocomplete="off" />' +
+      '<button class="btn btn-sm btn-primary" data-act="memory-ask">Ask</button></div>' +
+      '<div class="meeting-answer" id="memory-answer" data-state="empty"><p>Parlo reads the transcripts kept on this computer. Ask with the words someone used, and every meeting is searched.</p></div></div></section>' +
       '<section class="section"><div class="section-head"><h2>After the call</h2><span class="counter">on this computer</span></div>' +
       '<div class="meeting-after">' +
       meetingPoint("Summary", "A short recap with the decisions and who took each task, with the moment it was said.") +
@@ -163,6 +168,14 @@
         }
         var none = document.getElementById("meeting-search-empty");
         if (none) none.hidden = shown !== 0;
+      });
+    }
+    var memory = document.getElementById("memory-question");
+    if (memory) {
+      memory.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        event.preventDefault();
+        askAllMeetings();
       });
     }
   }

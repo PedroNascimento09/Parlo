@@ -75,6 +75,30 @@
     }
   }
 
+  async function askAllMeetings() {
+    var input = document.getElementById("memory-question");
+    var output = document.getElementById("memory-answer");
+    var question = input ? input.value.trim() : "";
+    if (!question || !output) return;
+    output.dataset.state = "loading";
+    output.innerHTML = "<p>Reading your meetings…</p>";
+    try {
+      var answer = await api("/memory/ask", { method: "POST", body: JSON.stringify({ question: question }) });
+      var citations = (answer.citations || []).map(function (citation) {
+        return (
+          '<a class="meeting-cite" style="color:inherit;text-decoration:none" href="#/meetings/' + esc(citation.meeting) + '">' +
+          "<strong>" + esc(citation.title || "Meeting") + "</strong><span>" +
+          esc(citation.speaker) + " · " + esc(fmtDuration(Math.round((citation.at_ms || 0) / 1000))) + " · " + esc(citation.text) + "</span></a>"
+        );
+      }).join("");
+      output.dataset.state = answer.found ? "ready" : "empty";
+      output.innerHTML = "<p>" + esc(answer.answer || "No answer.") + "</p>" + (citations ? '<div class="meeting-citations">' + citations + "</div>" : "");
+    } catch (error) {
+      output.dataset.state = "error";
+      output.innerHTML = "<p>" + esc((error && error.message) || "Parlo could not read your meetings.") + "</p>";
+    }
+  }
+
   async function meetingFollowup(id) {
     var output = document.getElementById("meeting-answer");
     if (output) {
@@ -138,6 +162,7 @@
     if (!node) return;
     if (node.dataset.act === "meeting-pad-open") return openMeetingPad();
     if (node.dataset.act === "meeting-ask") return askMeeting(node.dataset.id);
+    if (node.dataset.act === "memory-ask") return askAllMeetings();
     if (node.dataset.act === "meeting-followup") return meetingFollowup(node.dataset.id);
     if (node.dataset.act === "meeting-summary-refresh") return showMeetingSummary(node.dataset.id);
     if (node.dataset.act === "meeting-copy-all") {
