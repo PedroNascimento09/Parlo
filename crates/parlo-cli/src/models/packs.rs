@@ -14,29 +14,48 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "rapido",
         name: "Light",
-        purpose: "Whisper tiny dictation, MOSS-TTS-Nano, and translation into English.",
-        models: &["voice-moss-nano", "whisper-tiny", "mt-opus-mul-en"],
-        voice: Some("moss"),
+        purpose: "OmniVoice, Whisper tiny dictation, and Whisper base.",
+        models: &["voice-omnivoice", "sherpa-whisper-tiny", "whisper"],
+        voice: Some("omnivoice"),
     },
     Pack {
         id: "equilibrado",
         name: "Balanced",
-        purpose: "Whisper base dictation, Supertonic-3, and translation between 100 languages.",
-        models: &["voice-supertonic-3", "whisper", "mt-m2m100-418m"],
-        voice: Some("supertonic"),
+        purpose: "OmniVoice, Whisper tiny dictation, Whisper large v3 turbo, and Parakeet.",
+        models: &[
+            "voice-omnivoice",
+            "sherpa-whisper-tiny",
+            "whisper-large-v3-turbo",
+            "parakeet",
+        ],
+        voice: Some("omnivoice"),
     },
     Pack {
         id: "qualidade",
         name: "Rich",
-        purpose: "One voice for 600+ languages and one translator for every pair.",
-        models: &["voice-omnivoice", "parakeet", "mt-m2m100-418m"],
+        purpose:
+            "OmniVoice, Whisper tiny dictation, Whisper large v3, Parakeet, and NLLB translation.",
+        models: &[
+            "voice-omnivoice",
+            "sherpa-whisper-tiny",
+            "whisper-large-v3",
+            "parakeet",
+            "mt-nllb-200",
+        ],
         voice: Some("omnivoice"),
     },
     Pack {
         id: "maximo",
         name: "Complete",
-        purpose: "Parakeet dictation, the same voice, NLLB translation, and who spoke.",
-        models: &["voice-omnivoice", "parakeet", "mt-nllb-200", "speakers"],
+        purpose:
+            "OmniVoice, Whisper tiny dictation, Whisper large v3, Parakeet, and NLLB translation.",
+        models: &[
+            "voice-omnivoice",
+            "sherpa-whisper-tiny",
+            "whisper-large-v3",
+            "parakeet",
+            "mt-nllb-200",
+        ],
         voice: Some("omnivoice"),
     },
     Pack {
@@ -188,22 +207,48 @@ mod tests {
     }
 
     #[test]
-    fn every_mode_carries_one_model_per_job() {
+    fn every_mode_carries_one_voice_and_one_translator() {
         for pack in PACKS {
-            let mut kinds: Vec<&str> = Vec::new();
+            let mut voices = 0;
+            let mut translators = 0;
+            let mut recognisers = 0;
             for id in pack.models {
                 let Some(spec) = crate::registry::model(id) else {
                     continue;
                 };
-                assert!(
-                    !kinds.contains(&spec.kind),
-                    "{} carries two models for {}",
-                    pack.id,
-                    spec.kind
-                );
-                kinds.push(spec.kind);
+                match spec.kind {
+                    "voice" => voices += 1,
+                    "translation" => translators += 1,
+                    "recogniser" => recognisers += 1,
+                    _ => {}
+                }
             }
-            assert!(kinds.contains(&"voice"), "{} has no voice", pack.id);
+            assert_eq!(voices, 1, "{} has {} voices", pack.id, voices);
+            assert!(translators <= 1, "{} carries two translators", pack.id);
+            assert!(recognisers >= 1, "{} has no recogniser", pack.id);
+        }
+    }
+
+    #[test]
+    fn every_mode_reads_with_omnivoice() {
+        for pack in PACKS {
+            let voice = pack
+                .models
+                .iter()
+                .filter_map(|id| crate::registry::model(id))
+                .find(|spec| spec.kind == "voice")
+                .expect("a voice");
+            assert_eq!(
+                voice.id, "voice-omnivoice",
+                "{} names another voice",
+                pack.id
+            );
+            assert_eq!(
+                pack.voice,
+                Some("omnivoice"),
+                "{} names another engine",
+                pack.id
+            );
         }
     }
 
@@ -233,9 +278,15 @@ mod tests {
         let pack = find("qualidade").expect("the rich mode");
         assert_eq!(
             missing(pack, &status),
-            ["voice-omnivoice", "parakeet", "mt-m2m100-418m"]
+            [
+                "voice-omnivoice",
+                "sherpa-whisper-tiny",
+                "whisper-large-v3",
+                "parakeet",
+                "mt-nllb-200"
+            ]
         );
-        assert_eq!(missing(find("maximo").unwrap(), &status).len(), 4);
+        assert_eq!(missing(find("maximo").unwrap(), &status).len(), 5);
         let json = as_json(pack, &status);
         assert_eq!(json["complete"], false);
         assert_eq!(json["models"][0]["installed"], false);
@@ -246,9 +297,9 @@ mod tests {
     #[test]
     fn a_left_out_model_is_not_installed() {
         let pack = find("qualidade").expect("the rich mode");
-        let skip = vec!["mt-m2m100-418m".to_string()];
+        let skip = vec!["mt-nllb-200".to_string()];
         let left = absent(pack, &[], &skip);
-        assert!(!left.contains(&"mt-m2m100-418m"), "{left:?}");
+        assert!(!left.contains(&"mt-nllb-200"), "{left:?}");
         assert!(left.contains(&"parakeet"));
     }
 
@@ -257,15 +308,22 @@ mod tests {
         let pack = find("qualidade").expect("the rich mode");
         let status = carried(&[
             ("voice-omnivoice", true),
+            ("sherpa-whisper-tiny", true),
+            ("whisper-large-v3", true),
             ("parakeet", true),
-            ("mt-m2m100-418m", true),
+            ("mt-nllb-200", true),
         ]);
         assert!(missing(pack, &status).is_empty());
         assert_eq!(as_json(pack, &status)["complete"], true);
         let half_known = carried(&[("parakeet", true)]);
         assert_eq!(
             missing(pack, &half_known),
-            ["voice-omnivoice", "mt-m2m100-418m"]
+            [
+                "voice-omnivoice",
+                "sherpa-whisper-tiny",
+                "whisper-large-v3",
+                "mt-nllb-200"
+            ]
         );
     }
 }
