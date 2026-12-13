@@ -160,7 +160,18 @@ Cross-engine prosody transfer was rejected on published results: it leaks
 timbre and drops prosody similarity against one expressive engine reading
 in context. The RX 6500 XT helps nothing for torch on Windows; these two
 engines run on the CPU here and that sets the sentence time, which is
-honest in the table.
+honest in the table. The DirectML route is closed by three independent facts,
+all measured on 13 December 2026 on this machine: torch-directml 0.2.5 pins
+torch==2.4.1, omnivoice (every published version, 0.1.0 to 0.2.1) requires
+transformers>=5.3.0, and transformers 5.x refuses torch below 2.6 and uses
+its newer APIs (DTensor lives at torch.distributed.tensor there, not at
+torch.distributed._tensor, and placement modules need _StridedShard), so the
+gate bypass reveals a second missing API. No combination installs. The only
+route that remains is an ONNX export of the 28 layer model run by ONNX
+Runtime's DirectML execution provider, which has no torch version at all.
+That is a export and runtime build of its own, and it stays unbuilt until
+it is written as its own milestone: shipping a half-replicated sampler
+would change the audio it reads.
 
 Measured on this machine (16 GB of memory, no GPU that torch can use):
 
