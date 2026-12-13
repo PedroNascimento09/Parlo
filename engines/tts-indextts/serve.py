@@ -134,6 +134,30 @@ def weights_from_disk():
     return torch
 
 
+def tune(model) -> None:
+    raw = os.environ.get("PARLO_TTS_STEPS", "").strip()
+    steps = int(raw) if raw.isdigit() else 0
+    if steps <= 0:
+        if not str(model.device).startswith("cpu"):
+            return
+        steps = 16
+    with contextlib.suppress(Exception):
+        cfm = model.s2mel.models["cfm"]
+        original = cfm.inference
+        if getattr(original, "parlo_tuned", False):
+            return
+
+        def inference(*args, **kwargs):
+            if len(args) > 5:
+                args = args[:5] + (steps,) + args[6:]
+            else:
+                kwargs["n_timesteps"] = steps
+            return original(*args, **kwargs)
+
+        inference.parlo_tuned = True
+        cfm.inference = inference
+
+
 def vector_of(tone: str) -> list:
     if not tone:
         return []
@@ -212,6 +236,7 @@ class Engine:
                 raise EngineError(
                     "voice_unreadable", f"cannot load IndexTTS-2: {error}"
                 )
+        tune(self.model)
         return self.model
 
     def language(self, asked) -> str:

@@ -123,8 +123,8 @@ torch runs on the CPU.
 | Read | Seconds | What pays for the wait |
 | --- | --- | --- |
 | First, the engine cold | 84.8 | Model load, voice conditioning and the sentence |
-| First, after `POST /warm` finished | 41.0 | The sentence only |
-| Second, other text, engine resident | 41.0 | The sentence only |
+| First, after `POST /warm` finished | 38.7 | The sentence only |
+| Second, other text, engine resident | 40.8 | The sentence only |
 | Third, the first text again | 0.04 | The cache, from disk |
 
 An earlier run of the same bench, before the voice file got a stable path, read
@@ -149,9 +149,18 @@ loaded, so the bench waits for the server line that says the engine is loaded;
 the earlier 99.2 s in this note was a read that arrived while the model was
 still loading, not a second load.
 
-Dynamic `int8` was tried on the s2mel stack and dropped: 45.3 s against 41.2 s
-for the same sentence in fp32 on this CPU, with the weights copied again at
-load. The engine is memory bound here, not matmul bound.
+The diffusion stack runs 16 steps on the CPU instead of the 25 it ships with.
+The sidecar wraps `s2mel.models['cfm'].inference` and sets `n_timesteps`
+(`tune` in `engines/tts-indextts/serve.py`); `PARLO_TTS_STEPS` overrides the
+number, and a GPU keeps 25. On one 1.4 s sentence the s2mel stage fell from
+18.7 s to 10.5 s at 12 steps, with the same voice and the same tone. The whole
+read moves less than that stage, because the auto-regressive part and the voice
+conditioning take the rest.
+
+Dynamic `int8` was tried twice and dropped. On the s2mel stack of a 0.8 s
+sentence it gave 45.3 s against 41.2 s in fp32; on the gpt stack it gave 38.2 s
+against 44.0 s on a longer sentence, and the length of what the model generated
+moved more than the gain. The engine is memory bound here, not matmul bound.
 
 On this machine, with this card, an acted read stays at tens of seconds per
 sentence. The levers that fit today are the cheap ones: keep the engine
