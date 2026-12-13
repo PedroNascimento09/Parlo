@@ -93,7 +93,7 @@ class Engine:
                     raise EngineError("voice_unreadable", f"cannot load Fish S2-Pro: {error}")
         return self.engine
 
-    def speak(self, text: str, voice: str):
+    def speak(self, text: str, voice: str, tone: str = ""):
         held = self.voices.get(voice)
         if held is None:
             known = ", ".join(sorted(self.voices)) or "none"
@@ -110,7 +110,7 @@ class Engine:
             except Exception as error:
                 raise EngineError("fish_missing", f"fish-speech is not installed: {error}")
             request = ServeTTSRequest(
-                text=text,
+                text=tone_prefix(tone) + text,
                 references=[{"audio": audio, "text": ""}],
                 format="wav",
                 streaming=False,
@@ -130,10 +130,12 @@ class Engine:
         return pcm16, rate
 
 
-def speak_job(engine: Engine, request_id: int, text: str, voice: str, done: threading.Event) -> None:
+def speak_job(
+    engine: Engine, request_id: int, text: str, voice: str, tone: str, done: threading.Event
+) -> None:
     try:
         with engine.synthesize_lock:
-            pcm16, rate = engine.speak(text, voice)
+            pcm16, rate = engine.speak(text, voice, tone)
         reply(
             {
                 "op": "speak",
@@ -149,6 +151,17 @@ def speak_job(engine: Engine, request_id: int, text: str, voice: str, done: thre
         reply({"op": "error", "id": request_id, "code": "engine_error", "message": str(error)})
     finally:
         done.set()
+
+
+def tone_prefix(tone) -> str:
+    if tone is None or tone == "":
+        return ""
+    if not isinstance(tone, str):
+        raise EngineError("bad_tone", "tone must be a string")
+    words = tone.strip().lower()
+    if not words or len(words) > 40 or any(letter not in "abcdefghijklmnopqrstuvwxyz " for letter in words):
+        raise EngineError("bad_tone", "tone must be letters and spaces, at most 40")
+    return f"[{words}] "
 
 
 def request_id(request: dict):
@@ -229,7 +242,8 @@ def main() -> int:
             text = request.get("text")
             if not isinstance(text, str) or not text.strip():
                 raise EngineError("bad_text", "text must be a non empty string")
-            if len(text) > MAX_TEXT:
+            tone = request.get("tone", "")
+            if len(tone_prefix(tone) + text) > MAX_TEXT:
                 raise EngineError("text_too_long", f"text is longer than {MAX_TEXT} characters")
             voice = request.get("voice")
             if not isinstance(voice, str) or not voice:
@@ -243,7 +257,7 @@ def main() -> int:
             done = threading.Event()
             worker = threading.Thread(
                 target=speak_job,
-                args=(engine, request["id"], text, voice, done),
+                args=(engine, request["id"], text, voice, tone, done),
                 daemon=True,
             )
             worker.start()
