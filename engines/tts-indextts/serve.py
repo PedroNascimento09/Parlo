@@ -87,6 +87,26 @@ def declared() -> list:
     return [entry for entry in entries if isinstance(entry, dict) and entry.get("id")]
 
 
+def weights_from_disk():
+    import torch
+
+    if getattr(torch.load, "parlo_mapped", False):
+        return torch
+    original = torch.load
+
+    def mapped(*args, **kwargs):
+        kwargs.setdefault("mmap", True)
+        try:
+            return original(*args, **kwargs)
+        except (RuntimeError, ValueError, TypeError):
+            kwargs.pop("mmap", None)
+            return original(*args, **kwargs)
+
+    mapped.parlo_mapped = True
+    torch.load = mapped
+    return torch
+
+
 def vector_of(tone: str) -> list:
     if not tone:
         return []
@@ -138,6 +158,7 @@ class Engine:
     def load(self):
         if self.model is not None:
             return self.model
+        weights_from_disk()
         with contextlib.redirect_stdout(sys.stderr):
             try:
                 from indextts.infer_v2 import IndexTTS2

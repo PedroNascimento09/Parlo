@@ -60,6 +60,22 @@ class ToneTest(unittest.TestCase):
         ]:
             self.assertEqual(len(module.vector_of(tone)), 8, tone)
 
+    def test_the_weights_are_read_from_disk_once_and_not_wrapped_twice(self):
+        module = load()
+        try:
+            import torch
+        except ImportError:
+            self.skipTest("torch is not installed")
+        original = torch.load
+        try:
+            module.weights_from_disk()
+            first = torch.load
+            module.weights_from_disk()
+            self.assertIs(torch.load, first)
+            self.assertTrue(getattr(torch.load, "parlo_mapped", False))
+        finally:
+            torch.load = original
+
     def test_the_language_is_one_the_model_reads(self):
         module = load()
         engine = module.Engine()
