@@ -78,6 +78,7 @@ export const jsParts = [
   "credits",
   "updates",
   "shortcuts",
+  "settings-voice",
   "settings-split",
   "routes",
   "handlers-2",
