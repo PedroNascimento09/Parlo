@@ -270,7 +270,11 @@
       node.disabled = true;
     });
     if (progress) progress.hidden = false;
-    if (status) status.textContent = "Making the voice with " + voice.name + "…";
+    var acted = readEmotionEngine() && /\[[^\]]+\]/.test(text) ? readEmotionEngine() : "";
+    if (status)
+      status.textContent = acted
+        ? acted + " is warming up and acts the emotion. The first read of a session takes a minute or two."
+        : "Making the voice with " + voice.name + "…";
     try {
       var field = document.getElementById("read-language");
       var language = (field && field.value) || state.readLanguage || ((state.settings && state.settings.to) || "");

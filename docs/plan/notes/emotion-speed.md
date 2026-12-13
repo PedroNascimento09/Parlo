@@ -1,0 +1,97 @@
+# Speed of an acted read
+
+The emotion engine is slower than the reading engines by a wide margin, and the
+gap is the model, not the plumbing. This note measures what this machine does,
+then lists every lever that could shorten the wait, with what each lever costs
+and what it is known to give.
+
+## Measured here
+
+Machine: 16 GB of memory, AMD RX 6500 XT, Windows, `torch` 2.8.0+cpu, Python
+3.11.9. `torch.cuda.is_available()` is `False`; `fp16` is forced off by the
+engine itself when the device is not a GPU.
+
+- Load, with the weights read from disk by `mmap`: 28.5 s. Without `mmap` the
+  free memory fell from 8.6 GB to 0.3 GB and the process died, because the
+  loader holds the 3.4 GB checkpoint and its copy in the model at the same
+  time.
+- Speak, one sentence: 2.51 s of audio in 77.2 s, 3.34 s of audio in 86.5 s, at
+  22 050 Hz. That is about 30 times the length of what it reads.
+- The numbers are single runs on a machine with other apps open. They are
+  enough to rank the levers, not to promise a number.
+
+For comparison, the reading engines on the same machine: Piper and Kokoro are
+faster than real time, and Pocket measured a warm real-time factor of 0.51 in
+Portuguese on 12 cores.
+
+## Every lever, cheapest first
+
+1. Do less work.
+   - Sentences already go out one at a time downstream, so the first sentence
+     can be heard while the rest is written.
+   - Cache the audio of a sentence that was read before with the same voice and
+     the same tone. A repeated read then costs nothing. This needs a key of
+     text, voice and tone, and a size cap.
+   - Keep the engine resident between reads. Parlo already keeps a sidecar
+     alive, so only the first read of a session pays the 28.5 s load.
+   Cost: our code. Gain: the whole wait for a repeat, and the load for every
+   read after the first.
+
+2. Tune the CPU path.
+   - Thread count: `torch.set_num_threads` near the physical core count. The
+     default already uses the machine, so the gain is small and must be
+     measured per machine.
+   - `torch.compile` is exposed by the engine (`use_torch_compile`) and needs a
+     C++ toolchain on Windows. It is known to help large batched work and to
+     hurt short autoregressive steps because of guard and shape overhead; it
+     must be measured on one sentence.
+   - Dynamic int8 quantization of the linear layers (`torch.ao.quantization`)
+     cuts memory by about 4 times and often gives 1.5 to 3 times on CPU for
+     transformer blocks. The published numbers come from AMD's int8 work on
+     Llama-class models, where compile plus int8 gave 1.3 to 1.4 times over
+     compile alone. Quality must be listened to, not assumed.
+   Cost: our code plus a listening pass. Gain: the only lever that can reach
+   single-digit seconds per sentence without new hardware.
+
+3. Use this graphics card through DirectML.
+   - `torch-directml` runs PyTorch on any DirectX 12 GPU, the RX 6500 XT
+     included, and is the only supported path for RDNA2 on Windows today.
+     Microsoft keeps DirectML in maintenance mode, and the package pins an
+     older `torch` (2.4.x), so it needs its own virtual environment beside the
+     engine.
+   - Risk: operators the model needs may fall back to CPU or fail. The engine
+     mixes a GPT decoder, a diffusion decoder and a vocoder, so coverage has to
+     be proven by running a sentence, not by reading a table.
+   Cost: a second environment and one run. Gain: unknown until measured; this
+   is the cheapest experiment that can move the work off the CPU.
+
+4. Native ROCm or ZLUDA on this card.
+   - AMD's HIP SDK support matrix for Windows lists RDNA2 as runtime-only:
+     gfx1030 (RX 6800/6900) has the SDK, gfx1031 and gfx1032 (RX 6600/6650) do
+     not, and the RX 6500 XT is gfx1032. ROCm's official Windows support starts
+     at RDNA3.
+   - Someone did build ROCm 7.11 with PyTorch 2.9 from source for a 6650 XT and
+     measured only 1.7 to 2.0 times over CPU on a 0.6B model, with low GPU use,
+     because batch 1 autoregressive decode leaves the card idle.
+   Cost: a from-source build of ROCm and PyTorch, with no official support.
+   Gain: too small to be worth it for a 2B model, and the card would still
+   spend most of a sentence waiting on one token at a time.
+
+5. Change the model, not the machine.
+   - A smaller acting engine: Chatterbox is 500M and runs on CPU; Fish S2-Pro
+     covers the wider languages; Kokoro and Pocket read plainly in real time.
+   - A published int8 or distilled checkpoint of the emotion engine, if the
+     authors ship one. None is published today.
+   - A GPU the frameworks support: an NVIDIA card, or an RX 7000/9000 on
+     Windows with ROCm, which is the only route that keeps this model and makes
+     it fast.
+   Cost: a download, or different hardware. Gain: the largest, and the only one
+   that settles the question.
+
+## What this means
+
+On this machine, with this card, an acted read stays at tens of seconds per
+sentence. The levers that fit today are the cheap ones: keep the engine
+resident, cache repeated sentences, and measure int8. The levers that change
+the order of magnitude are DirectML (unknown, one experiment), and a supported
+GPU or a smaller engine (certain, but not free).
