@@ -162,6 +162,25 @@ sentence it gave 45.3 s against 41.2 s in fp32; on the gpt stack it gave 38.2 s
 against 44.0 s on a longer sentence, and the length of what the model generated
 moved more than the gain. The engine is memory bound here, not matmul bound.
 
+## Only the acted stretch pays for the emotion
+
+A read is split into runs of consecutive segments that share a tone. A run with
+a tone goes to the emotion engine; a run without one reads with the voice the
+page chose, in its own engine. A paragraph with one acted sentence therefore
+pays the emotion engine once, for that sentence, not for the paragraph
+(`serve/session/speech.rs`, `runs_of`). The two engines work at different rates,
+22 050 Hz for IndexTTS-2 and 24 000 Hz for the reading engines, so the parts are
+joined at the higher rate with a cubic resampler (`resample`, `join_runs`).
+
+The split is tested on its own. It is not measured end to end on this machine,
+because no reading engine here has its runtime installed: Kokoro has its 55
+voice models and Pocket its 26, but `kokoro_onnx` and `pocket_tts` are missing,
+and `piper` is not installed either. A plain part therefore answers 500 with the
+name of the missing package, which is what the app shows today.
+
+A read of one acted sentence, with the engine already warm and 16 steps, is
+29.5 s in the last run.
+
 On this machine, with this card, an acted read stays at tens of seconds per
 sentence. The levers that fit today are the cheap ones: keep the engine
 resident, cache repeated sentences, and measure int8. The levers that change

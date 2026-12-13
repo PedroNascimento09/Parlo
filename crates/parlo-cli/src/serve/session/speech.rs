@@ -183,19 +183,23 @@ impl Session {
             Some(language) => language.to_string(),
             None => self.chosen().to.clone(),
         };
-        if let Some(written) = self.acted_tone(voice, &segments, &spoken_language)? {
-            return Ok(Read {
-                pcm: written.pcm,
-                rate: written.rate,
-                acted: Some(written.engine),
-            });
+        let mut acted: Option<&'static str> = None;
+        let mut parts: Vec<(Vec<u8>, u32)> = Vec::new();
+        for run in runs_of(&segments) {
+            let written = match run.tone {
+                Some(tone) => self.acted_run(voice, &run.segments, &spoken_language, tone)?,
+                None => None,
+            };
+            match written {
+                Some((pcm, rate, engine)) => {
+                    acted = Some(engine);
+                    parts.push((pcm, rate));
+                }
+                None => parts.push(self.speak_segments_in(voice, &run.segments, 120, language)?),
+            }
         }
-        let (pcm, rate) = self.speak_segments_in(voice, &segments, 120, language)?;
-        Ok(Read {
-            pcm,
-            rate,
-            acted: None,
-        })
+        let (pcm, rate) = join_runs(parts, 120);
+        Ok(Read { pcm, rate, acted })
     }
 
     /// The engine a read will hand its emotion to, so the caller can ask for
@@ -214,18 +218,17 @@ impl Session {
         crate::voice::tone_engine(&spoken)
     }
 
-    /// A text that names an emotion is read whole by the engine that acts one,
-    /// in the voice of the same reference recording, because each engine has its
-    /// own sample rate and a read never mixes two of them.
-    fn acted_tone(
+    /// Only the stretch that names an emotion goes to the engine that acts one.
+    /// The rest reads with the voice the page chose, in its own engine, so a
+    /// paragraph with one acted sentence does not pay the emotion engine for
+    /// the whole paragraph.
+    fn acted_run(
         &self,
         voice: &str,
         segments: &[crate::directive::Segment],
         language: &str,
-    ) -> Result<Option<Acted>, String> {
-        let Some(tone) = crate::directive::tone_of(segments) else {
-            return Ok(None);
-        };
+        tone: &'static str,
+    ) -> Result<Option<ActedRun>, String> {
         let Some(engine) = crate::voice::tone_engine(language) else {
             return Ok(None);
         };
@@ -246,11 +249,7 @@ impl Session {
             &words,
         );
         if let Some(kept) = cache.get(&key) {
-            return Ok(Some(Acted {
-                pcm: kept.pcm,
-                rate: kept.rate,
-                engine: engine.name,
-            }));
+            return Ok(Some((kept.pcm, kept.rate, engine.name)));
         }
         let reference = reference_file(voice, language, &sample)?;
         let outcome =
@@ -264,11 +263,7 @@ impl Session {
                         rate,
                     },
                 );
-                Some(Acted {
-                    pcm,
-                    rate,
-                    engine: engine.name,
-                })
+                Some((pcm, rate, engine.name))
             })
             .map_err(|error| {
                 format!(
@@ -509,10 +504,81 @@ impl Session {
     }
 }
 
-struct Acted {
-    pcm: Vec<u8>,
-    rate: u32,
-    engine: &'static str,
+/// Consecutive segments that share a tone, so a read hands only the acted
+/// stretch to the emotion engine and keeps the rest with the chosen voice.
+type ActedRun = (Vec<u8>, u32, &'static str);
+
+struct Run {
+    tone: Option<&'static str>,
+    segments: Vec<crate::directive::Segment>,
+}
+
+fn runs_of(segments: &[crate::directive::Segment]) -> Vec<Run> {
+    let mut runs: Vec<Run> = Vec::new();
+    for segment in segments {
+        match runs.last_mut() {
+            Some(run) if run.tone == segment.tone => run.segments.push(segment.clone()),
+            _ => runs.push(Run {
+                tone: segment.tone,
+                segments: vec![segment.clone()],
+            }),
+        }
+    }
+    runs
+}
+
+fn join_runs(parts: Vec<(Vec<u8>, u32)>, gap_ms: usize) -> (Vec<u8>, u32) {
+    let rate = parts.iter().map(|part| part.1).max().unwrap_or(0);
+    let mut audio: Vec<u8> = Vec::new();
+    for (pcm, part_rate) in parts {
+        let pcm = if part_rate == rate {
+            pcm
+        } else {
+            resample(&pcm, part_rate, rate)
+        };
+        if !audio.is_empty() {
+            audio.resize(audio.len() + (rate as usize * gap_ms / 1000) * 2, 0);
+        }
+        audio.extend_from_slice(&pcm);
+    }
+    (audio, rate)
+}
+
+/// Moves mono PCM16 between two nearby rates, which is what mixing an engine at
+/// 24 kHz with one at 22.05 kHz needs. Cubic interpolation keeps the formants
+/// that a straight line between samples smears.
+fn resample(pcm: &[u8], from: u32, to: u32) -> Vec<u8> {
+    if from == to || from == 0 || to == 0 {
+        return pcm.to_vec();
+    }
+    let samples: Vec<f32> = pcm
+        .chunks_exact(2)
+        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32)
+        .collect();
+    if samples.is_empty() {
+        return Vec::new();
+    }
+    let step = from as f64 / to as f64;
+    let count = (samples.len() as f64 / step) as usize;
+    let at = |index: isize| -> f32 {
+        let index = index.clamp(0, samples.len() as isize - 1) as usize;
+        samples[index]
+    };
+    let mut out: Vec<u8> = Vec::with_capacity(count * 2);
+    for index in 0..count {
+        let position = index as f64 * step;
+        let base = position.floor() as isize;
+        let t = (position - base as f64) as f32;
+        let (p0, p1, p2, p3) = (at(base - 1), at(base), at(base + 1), at(base + 2));
+        let value = p1
+            + 0.5
+                * t
+                * (p2 - p0
+                    + t * (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3 + t * (3.0 * (p1 - p2) + p3 - p0)));
+        let sample = value.clamp(i16::MIN as f32, i16::MAX as f32) as i16;
+        out.extend_from_slice(&sample.to_le_bytes());
+    }
+    out
 }
 
 /// What a read produced, and which engine acted the emotion in it, so the app
@@ -713,6 +779,64 @@ mod tests {
     fn a_recording_with_no_silence_is_not_rewritten() {
         let speech = wave(&[900i16; 50], 16_000);
         assert_eq!(trimmed_reference(&speech).len(), speech.len());
+    }
+
+    fn segment(text: &str, tone: Option<&'static str>) -> crate::directive::Segment {
+        crate::directive::Segment {
+            text: text.to_string(),
+            speed: None,
+            emotion: None,
+            volume_db: None,
+            brightness: None,
+            pause_ms: 0,
+            sound: None,
+            tone,
+        }
+    }
+
+    #[test]
+    fn only_the_acted_stretches_become_a_run_of_their_own() {
+        let segments = vec![
+            segment("Good morning.", None),
+            segment("What a day.", Some("excited")),
+            segment("I am glad.", Some("excited")),
+            segment("See you.", None),
+        ];
+        let runs = runs_of(&segments);
+        assert_eq!(runs.len(), 3);
+        assert_eq!(runs[0].tone, None);
+        assert_eq!(runs[0].segments.len(), 1);
+        assert_eq!(runs[1].tone, Some("excited"));
+        assert_eq!(runs[1].segments.len(), 2);
+        assert_eq!(runs[2].tone, None);
+    }
+
+    #[test]
+    fn a_plain_text_stays_one_run() {
+        let segments = vec![segment("One.", None), segment("Two.", None)];
+        let runs = runs_of(&segments);
+        assert_eq!(runs.len(), 1);
+        assert_eq!(runs[0].segments.len(), 2);
+    }
+
+    #[test]
+    fn two_rates_join_at_the_higher_one_with_a_gap() {
+        let slow = vec![0u8; 2_205 * 2];
+        let fast = vec![1u8; 2_400 * 2];
+        let (audio, rate) = join_runs(vec![(slow, 22_050), (fast, 24_000)], 100);
+        assert_eq!(rate, 24_000);
+        assert_eq!(audio.len(), 2_400 * 3 * 2);
+    }
+
+    #[test]
+    fn a_resampled_tone_keeps_its_length_and_its_edges() {
+        let pcm: Vec<u8> = (0..2_205i16)
+            .flat_map(|sample| (sample * 4).to_le_bytes())
+            .collect();
+        let up = resample(&pcm, 22_050, 24_000);
+        assert_eq!(up.len(), 2_400 * 2);
+        let same = resample(&pcm, 22_050, 22_050);
+        assert_eq!(same, pcm);
     }
 
     #[test]

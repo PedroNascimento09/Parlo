@@ -1,3 +1,4 @@
+#[derive(Clone)]
 pub struct Segment {
     pub text: String,
     pub speed: Option<f32>,

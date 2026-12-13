@@ -21,7 +21,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 BINARY = os.path.join(ROOT, "target", "debug", "parlo.exe")
 MODELS = os.path.join(ROOT, "engines", "cascade", "models")
-VOICE = "voice-kokoro-af-heart"
+VOICE = "voice-omnivoice"
 TEXT = "[excited] Hello there."
 LICENCE = (
     "bilibili IndexTTS2 model licence; "
@@ -29,6 +29,7 @@ LICENCE = (
 )
 PORT = 47300 + (os.getpid() % 300)
 LIMIT = 900
+OMNIVOICE_LICENCE = "OmniVoice is CC-BY-NC-4.0: it may not be used for commercial purposes, and neither may the audio it generates. Accepting these terms lets you use it for your own non commercial work; it does not make commercial use allowed. You are responsible for how you use it, not the maintainer."
 TOKEN = "parlo-bench-token-0001"
 
 
@@ -69,9 +70,10 @@ def prepare(data: str) -> None:
     }
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(config, handle, indent=2)
-    os.environ["PARLO_PYTHON"] = os.path.join(
-        ROOT, "engines", "tts-indextts", ".venv", "Scripts", "python.exe"
-    )
+    config["acceptances"]["omnivoice"] = {
+        "licence": OMNIVOICE_LICENCE,
+        "accepted_at": int(time.time()),
+    }
 
 
 def start(data: str):
@@ -179,8 +181,8 @@ def warm_and_cached() -> None:
         print("RESULT warm_loaded yes", flush=True)
         first = read(TOKEN, LIMIT)
         print("RESULT cold_first_read %.1f" % first, flush=True)
-        other = read(TOKEN, LIMIT, "[excited] Good evening everyone.")
-        print("RESULT warm_other_read %.1f" % other, flush=True)
+        other = read(TOKEN, LIMIT, "Good evening everyone. [excited] What a night!")
+        print("RESULT mixed_read %.1f" % other, flush=True)
         second = read(TOKEN, LIMIT)
         print("RESULT cached_second_read %.2f" % second, flush=True)
     finally:
