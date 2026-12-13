@@ -178,8 +178,15 @@ voice models and Pocket its 26, but `kokoro_onnx` and `pocket_tts` are missing,
 and `piper` is not installed either. A plain part therefore answers 500 with the
 name of the missing package, which is what the app shows today.
 
-A read of one acted sentence, with the engine already warm and 16 steps, is
-29.5 s in the last run.
+With Kokoro installed for the plain part, a read of twenty plain words and one
+acted sentence took 34.8 s; the acted sentence alone took 29.5 s, so the plain
+part cost about 5 s where the emotion engine would have taken tens. The same
+text asked again came from the cache in 0.04 s.
+
+`POST /warm` took 21 s to answer in that run, before the engine had even been
+asked to load. The page does not freeze, but the warm starts late, and that is
+open: the endpoint shares the request loop with the work the server starts for
+itself, and it has to answer first and start nothing else.
 
 On this machine, with this card, an acted read stays at tens of seconds per
 sentence. The levers that fit today are the cheap ones: keep the engine

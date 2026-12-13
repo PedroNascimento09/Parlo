@@ -21,7 +21,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 BINARY = os.path.join(ROOT, "target", "debug", "parlo.exe")
 MODELS = os.path.join(ROOT, "engines", "cascade", "models")
-VOICE = "voice-omnivoice"
+VOICE = "voice-kokoro-af-heart"
 TEXT = "[excited] Hello there."
 LICENCE = (
     "bilibili IndexTTS2 model licence; "
@@ -181,7 +181,7 @@ def warm_and_cached() -> None:
         print("RESULT warm_loaded yes", flush=True)
         first = read(TOKEN, LIMIT)
         print("RESULT cold_first_read %.1f" % first, flush=True)
-        other = read(TOKEN, LIMIT, "Good evening everyone. [excited] What a night!")
+        other = read(TOKEN, LIMIT, "Good evening everyone, welcome to the show tonight, sit down and make yourself at home. [excited] What a night!")
         print("RESULT mixed_read %.1f" % other, flush=True)
         second = read(TOKEN, LIMIT)
         print("RESULT cached_second_read %.2f" % second, flush=True)
