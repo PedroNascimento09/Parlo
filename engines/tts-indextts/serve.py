@@ -87,6 +87,33 @@ def declared() -> list:
     return [entry for entry in entries if isinstance(entry, dict) and entry.get("id")]
 
 
+def directml_device():
+    try:
+        import torch_directml
+    except Exception:
+        return None
+    with contextlib.suppress(Exception):
+        if torch_directml.is_available():
+            return torch_directml.device()
+    return None
+
+
+def device_of(torch_module) -> str:
+    with contextlib.suppress(Exception):
+        if torch_module.cuda.is_available():
+            return "cuda:0"
+    with contextlib.suppress(Exception):
+        if torch_module.backends.mps.is_available():
+            return "mps"
+    with contextlib.suppress(Exception):
+        if torch_module.xpu.is_available():
+            return "xpu"
+    shared = directml_device()
+    if shared is not None:
+        return shared
+    return "cpu"
+
+
 def weights_from_disk():
     import torch
 
@@ -124,6 +151,7 @@ class Engine:
     def __init__(self) -> None:
         self.lock = threading.Lock()
         self.model = None
+        self.device = os.environ.get("PARLO_TTS_DEVICE", "").strip() or None
         self.voices = {}
         for entry in declared():
             reference = entry.get("reference") or os.path.join(
@@ -158,7 +186,11 @@ class Engine:
     def load(self):
         if self.model is not None:
             return self.model
-        weights_from_disk()
+        torch = weights_from_disk()
+        device = self.device or device_of(torch)
+        with contextlib.suppress(Exception):
+            if device == "cpu":
+                torch.set_num_threads(max(1, (os.cpu_count() or 2) - 1))
         with contextlib.redirect_stdout(sys.stderr):
             try:
                 from indextts.infer_v2 import IndexTTS2
@@ -171,8 +203,8 @@ class Engine:
                 self.model = IndexTTS2(
                     cfg_path=config,
                     model_dir=os.path.dirname(config),
-                    use_fp16=False,
-                    device="cpu",
+                    use_fp16=device != "cpu",
+                    device=device,
                 )
             except Exception as error:
                 raise EngineError(

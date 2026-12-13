@@ -76,6 +76,27 @@ class ToneTest(unittest.TestCase):
         finally:
             torch.load = original
 
+    def test_the_fastest_card_that_answers_wins(self):
+        module = load()
+
+        class Backend:
+            def __init__(self, answers):
+                self.answers = answers
+
+            def is_available(self):
+                return self.answers
+
+        class Torch:
+            def __init__(self, cuda, mps, xpu):
+                self.cuda = Backend(cuda)
+                self.backends = type("B", (), {"mps": Backend(mps)})()
+                self.xpu = Backend(xpu)
+
+        self.assertEqual(module.device_of(Torch(True, True, True)), "cuda:0")
+        self.assertEqual(module.device_of(Torch(False, True, True)), "mps")
+        self.assertEqual(module.device_of(Torch(False, False, True)), "xpu")
+        self.assertEqual(module.device_of(Torch(False, False, False)), "cpu")
+
     def test_the_language_is_one_the_model_reads(self):
         module = load()
         engine = module.Engine()
