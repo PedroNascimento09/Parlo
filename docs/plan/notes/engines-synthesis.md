@@ -171,7 +171,23 @@ route that remains is an ONNX export of the 28 layer model run by ONNX
 Runtime's DirectML execution provider, which has no torch version at all.
 That is a export and runtime build of its own, and it stays unbuilt until
 it is written as its own milestone: shipping a half-replicated sampler
-would change the audio it reads.
+would change the audio it reads. Half of that build was written today and
+killed by measurement. The right export is the dynamo one (torch.onnx with
+onnxscript, dynamic batch and sequence): with a wrapper that calls the
+embeddings, the transformer and the audio heads, its logits match torch
+fp16 (argmax agreement 1.0, mean absolute difference 0.0008) on CPU ONNX
+Runtime, at 180 tokens as at 32. The classic TorchScript export runs on the
+DirectML provider (0.075 s per forward against 0.266 s on the CPU provider
+for a 2x32 prompt) but its values are uncorrelated with torch, because the
+tracer freezes the causal-mask rule and the cache in the way transformers
+5.27 builds them. The dynamo graph runs correctly on the CPU provider and
+the DirectML provider rejects one of its Reshape nodes at run time
+(E_INVALIDARG on node_view_2), with the mem-pattern and the graph optimizer
+both off, and at opset 19 as at 18. So the runtime exists on paper and the
+execution provider cannot run it: the graphs that are right do not run,
+and the graphs that run are wrong. What is left is a graph surgery on the
+attention reshapes, or a different provider snap, and neither is a fix I
+can pose as engineering today.
 
 Measured on this machine (16 GB of memory, no GPU that torch can use):
 
