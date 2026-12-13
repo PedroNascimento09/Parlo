@@ -7,7 +7,7 @@ use super::*;
 pub const TONE_ENGINES: &[&str] = &["indextts"];
 
 pub(crate) fn acts_tone(spec: &SynthSpec, language: &str) -> bool {
-    if !TONE_ENGINES.contains(&spec.id) || !spec.emotion {
+    if !TONE_ENGINES.contains(&spec.id) {
         return false;
     }
     let code = language.trim().split(['-', '_']).next().unwrap_or("");
