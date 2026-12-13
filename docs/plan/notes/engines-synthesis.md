@@ -159,12 +159,18 @@ Measured on this machine (16 GB of memory, no GPU that torch can use):
 - IndexTTS-2 weights plus its auxiliary models (w2v-BERT 2.0, MaskGCT
   semantic codec, CAMPPlus, BigVGAN) take 10.7 GB on disk, 5.2 GB of it in
   `hf_cache`.
-- Loading the model in `fp32` on the CPU empties the free memory (8.6 GB
-  free before, 0.3 GB at the lowest sample) and the process dies with
-  code 139 before it reads one word. `torch` is 2.8.0+cpu, Python 3.11.9.
-  So this computer cannot hold the engine the way it loads today, in
-  `fp32` or in `fp16`, and the read that asks for it fails with a message
-  that says so instead of reading with a voice that lost its emotion.
+- Its own loader calls `torch.load` on `gpt.pth` (3.4 GB) and on `s2mel.pth`
+  (1.2 GB) and then copies them into the model, so the free memory fell to
+  0.3 GB of 8.6 GB and the process died with code 139.
+- Reading the two checkpoints with `mmap=True` removes that second copy: the
+  tensors come from the file and Windows can reclaim those pages. With the
+  same weights and the same machine the model then loads in 28.5 s and the
+  lowest free memory stays at 2.9 GB. `torch` is 2.8.0+cpu, Python 3.11.9.
+- On this CPU a 2.51 s sentence takes 77.2 s and a 3.34 s sentence 86.5 s,
+  at 22 050 Hz. So the engine runs here, and it is slow: about 30 times the
+  length of what it reads.
+- `use_fp16` does nothing on the CPU, because the engine forces it off when
+  the device is not a GPU.
 - Because of that, the read page names the engine that acts the emotion in
   the chosen language, or says plainly that no installed engine acts one
   there. The choice follows `/engines`, which reports each engine's
