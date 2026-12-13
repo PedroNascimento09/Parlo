@@ -142,6 +142,7 @@ def hello() -> None:
         {
             "op": "hello",
             "protocol": PROTOCOL,
+            "engine": "csm",
             "id": "csm",
             "name": "CSM-1B",
             "capabilities": ENGINE.capabilities(),

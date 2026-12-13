@@ -83,6 +83,10 @@ pub(crate) fn models_with(engine: &SynthSpec, cloned: Option<(&str, &Reference<'
             "languages": [reference.language],
             "reference": reference.file.display().to_string(),
             "cloned": true,
+            "steps": crate::config::load().voice_steps,
+            "guidance": crate::config::load().voice_guidance,
+            "class_temperature": crate::config::load().voice_class_temperature,
+            "audio_chunk": crate::config::load().voice_chunk,
         }));
     }
     Value::Array(rows).to_string()
@@ -205,11 +209,17 @@ pub(crate) fn release_for(
     slots: &mut HashMap<&'static str, Slot>,
     incoming: &SynthSpec,
 ) -> Result<(), String> {
+    if slots.values().all(|slot| slot.synth.is_none()) {
+        return Ok(());
+    }
     let models = crate::models::status();
     let residents: Vec<Resident> = slots
         .iter()
         .filter_map(|(id, slot)| {
             slot.synth.as_ref()?;
+            if id == &incoming.id {
+                return None;
+            }
             let engine = crate::registry::engine(id)?;
             Some(Resident {
                 id,
@@ -440,6 +450,41 @@ pub fn speak_cloned(
     )
 }
 
+/// The same read in a cloned voice, at a step count an engine that makes a
+/// voice in steps can follow. Other engines ignore the field.
+#[allow(clippy::too_many_arguments)]
+pub fn speak_cloned_at(
+    engine: &str,
+    text: &str,
+    voice: &str,
+    speed: f32,
+    reference: &Path,
+    language: &str,
+    steps: Option<u32>,
+) -> Result<(Vec<u8>, u32), String> {
+    let held = Reference {
+        file: reference,
+        language,
+    };
+    pool_run(
+        engine,
+        Some((voice, &held)),
+        Some(speed),
+        None,
+        |synth, wire, _, _, _| {
+            synth.speak_with_id_in_at(
+                synth.next_request_id(),
+                text,
+                voice,
+                Some(language),
+                wire,
+                None,
+                steps,
+            )
+        },
+    )
+}
+
 /// A text read in the emotion an engine acts, in the voice of a reference
 /// recording, so the same speaker comes back with another delivery.
 pub fn speak_toned(
@@ -482,7 +527,7 @@ pub fn warm_toned(
         Some((voice, &held)),
         None,
         None,
-        |synth, _, _, _, _| synth.load_in(synth.next_request_id()),
+        |synth, _, _, _, _| synth.load_in(synth.next_request_id(), Some(voice)),
     )
 }
 

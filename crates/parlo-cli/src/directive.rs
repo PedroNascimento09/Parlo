@@ -248,11 +248,139 @@ const KNOWN: &[&str] = &[
     "шёпотом",
 ];
 
+/// The reaction tokens the OmniVoice tokenizer reads. The tag is the token,
+/// because the model takes it verbatim and a name of our own would only blur it.
+const REACTIONS: &[&str] = &[
+    "confirmation-en",
+    "dissatisfaction-hnn",
+    "question-ah",
+    "question-ei",
+    "question-en",
+    "question-oh",
+    "question-yi",
+    "surprise-ah",
+    "surprise-oh",
+    "surprise-wa",
+    "surprise-yo",
+];
+
+/// Tags that open a scope and close it again: `[emphasis]` and `[spell]`.
+const SCOPED: &[&str] = &["emphasis", "spell"];
+
 fn is_known(raw: &str) -> bool {
-    KNOWN.contains(&raw.trim().to_ascii_lowercase().as_str())
+    let tag = raw.trim().to_ascii_lowercase();
+    KNOWN.contains(&tag.as_str())
+        || REACTIONS.contains(&tag.as_str())
+        || SCOPED.contains(&tag.as_str())
 }
 
+/// A word read letter by letter: `[spell]Parlo[/spell]` says P, a, r, l, o.
+fn spelled(text: &str) -> String {
+    let mut out = String::new();
+    for character in text.chars() {
+        if character.is_whitespace() {
+            if !out.is_empty() && !out.ends_with(' ') {
+                out.push(' ');
+            }
+            continue;
+        }
+        if !out.is_empty() && !out.ends_with(' ') {
+            out.push(' ');
+        }
+        out.push(character);
+    }
+    out
+}
+
+/// The silence a pause tag asks for: `[pause 500ms]`, `[pause 1.5s]` or
+/// `[pause 500]`, up to ten seconds. A bare `[pause]` is not this function.
+fn pause_ms_of(raw: &str) -> Option<u32> {
+    let lower = raw.trim().to_ascii_lowercase();
+    let rest = lower
+        .strip_prefix("pause")
+        .or_else(|| lower.strip_prefix("pausa"))?
+        .trim();
+    let (number, seconds) = if let Some(number) = rest.strip_suffix("ms") {
+        (number.trim(), false)
+    } else if let Some(number) = rest.strip_suffix('s') {
+        (number.trim(), true)
+    } else {
+        (rest, false)
+    };
+    let value: f32 = number.parse().ok()?;
+    let millis = if seconds { value * 1000.0 } else { value };
+    if !(0.0..=10_000.0).contains(&millis) {
+        return None;
+    }
+    Some(millis.round() as u32)
+}
+
+/// The silence a blank line asks for, so a long read breathes at its paragraphs.
+const PARAGRAPH_PAUSE_MS: u32 = 600;
+
+fn pause_segment(pause_ms: u32) -> Segment {
+    Segment {
+        text: String::new(),
+        speed: None,
+        emotion: None,
+        volume_db: None,
+        brightness: None,
+        pause_ms,
+        sound: None,
+        tone: None,
+    }
+}
+
+/// The longest paragraph gap a request may ask for, in milliseconds.
+pub const MAX_PARAGRAPH_GAP_MS: u32 = 5_000;
+
+/// How a long read is laid out between its paragraphs, and whether the engine's
+/// own silence at the head and the tail of the read is cut away.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Narration {
+    pub paragraph_gap_ms: u32,
+    pub trim: bool,
+}
+
+impl Default for Narration {
+    fn default() -> Self {
+        Self {
+            paragraph_gap_ms: PARAGRAPH_PAUSE_MS,
+            trim: false,
+        }
+    }
+}
+
+/// A blank line starts a new paragraph: the words of one paragraph keep their
+/// tags, and every paragraph opens neutral, so a mood never runs into the next
+/// one by accident.
 pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> Vec<Segment> {
+    parse_with(text, base_speed, base_emotion, PARAGRAPH_PAUSE_MS)
+}
+
+pub fn parse_with(
+    text: &str,
+    base_speed: Option<f32>,
+    base_emotion: Option<f32>,
+    paragraph_gap_ms: u32,
+) -> Vec<Segment> {
+    let gap = paragraph_gap_ms.min(MAX_PARAGRAPH_GAP_MS);
+    let normalised = text.replace("\r\n", "\n").replace('\r', "\n");
+    let mut segments: Vec<Segment> = Vec::new();
+    for paragraph in normalised.split("\n\n") {
+        let paragraph = paragraph.trim();
+        if paragraph.is_empty() {
+            continue;
+        }
+        if !segments.is_empty() && gap > 0 {
+            segments.push(pause_segment(gap));
+        }
+        segments.extend(parse_paragraph(paragraph, base_speed, base_emotion));
+    }
+    segments
+}
+
+fn parse_paragraph(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> Vec<Segment> {
     let mut segments: Vec<Segment> = Vec::new();
     let mut words = String::new();
     let mut speed = base_speed.unwrap_or(1.0).clamp(0.5, 2.0);
@@ -261,6 +389,8 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
     let mut brightness: Option<f32> = None;
     let mut sound: Option<&'static str> = None;
     let mut tone: Option<&'static str> = None;
+    let mut spell = false;
+    let mut scopes: Vec<(&'static str, f32)> = Vec::new();
     #[allow(clippy::too_many_arguments)]
     fn flush(
         words: &mut String,
@@ -272,12 +402,14 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
         brightness: Option<f32>,
         sound: Option<&'static str>,
         tone: Option<&'static str>,
+        spell: bool,
     ) {
         let text = words.trim().to_string();
         words.clear();
         if text.is_empty() {
             return;
         }
+        let text = if spell { spelled(&text) } else { text };
         let pace = (base_speed.is_some() || (speed - 1.0).abs() > 0.01)
             .then_some((speed * 100.0).round() / 100.0)
             .filter(|pace| (0.5..=2.0).contains(pace));
@@ -298,6 +430,66 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
         if bytes[index] == b'[' {
             if let Some(close) = text[index..].find(']') {
                 let raw = &text[index + 1..index + close];
+                if let Some(ms) = pause_ms_of(raw) {
+                    flush(
+                        &mut words,
+                        &mut segments,
+                        base_speed,
+                        speed,
+                        emotion,
+                        volume_db,
+                        brightness,
+                        sound,
+                        tone,
+                        spell,
+                    );
+                    segments.push(Segment {
+                        text: String::new(),
+                        speed: None,
+                        emotion: None,
+                        volume_db: None,
+                        brightness: None,
+                        pause_ms: ms,
+                        sound: None,
+                        tone: None,
+                    });
+                    index += close + 1;
+                    continue;
+                }
+                if let Some(name) = raw.trim().strip_prefix('/') {
+                    let name = name.trim().to_ascii_lowercase();
+                    if matches!(name.as_str(), "slow" | "fast" | "emphasis" | "spell") {
+                        flush(
+                            &mut words,
+                            &mut segments,
+                            base_speed,
+                            speed,
+                            emotion,
+                            volume_db,
+                            brightness,
+                            sound,
+                            tone,
+                            spell,
+                        );
+                        sound = None;
+                        tone = None;
+                        if name == "spell" {
+                            spell = false;
+                        } else {
+                            let open = match name.as_str() {
+                                "slow" => "slow",
+                                "fast" => "fast",
+                                _ => "emphasis",
+                            };
+                            if let Some(position) = scopes.iter().rposition(|(tag, _)| *tag == open)
+                            {
+                                speed = scopes.remove(position).1;
+                            }
+                        }
+                        index += close + 1;
+                        continue;
+                    }
+                }
                 if is_known(raw) {
                     let tag = raw.trim().to_ascii_lowercase();
                     flush(
@@ -310,6 +502,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         brightness,
                         sound,
                         tone,
+                        spell,
                     );
                     sound = None;
                     tone = None;
@@ -413,14 +606,21 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                         | "langsam" | "lentamente" | "langzaam" | "langsamt" | "langsomt"
                         | "hitaasti" | "wolno" | "pomalu" | "yavaşça" | "αργά" | "медленно"
                         | "повільно" | "lassan" | "încet" | "a poc a poc" => {
+                            scopes.push(("slow", speed));
                             speed = (speed * 0.8).clamp(0.5, 2.0);
                         }
                         "fast" | "rapido" | "rápido" | "rapida" | "depressa" | "acelerando"
                         | "vite" | "schnell" | "velocemente" | "snel" | "snabbt" | "hurtigt"
                         | "nopeasti" | "szybko" | "rychle" | "hızlıca" | "γρήγορα" | "быстро"
                         | "швидко" | "gyorsan" | "repede" | "de pressa" => {
+                            scopes.push(("fast", speed));
                             speed = (speed * 1.25).clamp(0.5, 2.0);
                         }
+                        "emphasis" => {
+                            scopes.push(("emphasis", speed));
+                            speed = (speed * 0.92).clamp(0.5, 2.0);
+                        }
+                        "spell" => spell = true,
                         "louder" | "mais alto" => volume_db = 6.0,
                         "quieter" | "mais baixo" => volume_db = -6.0,
                         "normal" | "neutral" => volume_db = 0.0,
@@ -546,6 +746,19 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
                             emotion = Some(1.1);
                             tone = Some("friendly");
                         }
+                        token @ ("confirmation-en"
+                        | "dissatisfaction-hnn"
+                        | "question-ah"
+                        | "question-ei"
+                        | "question-en"
+                        | "question-oh"
+                        | "question-yi"
+                        | "surprise-ah"
+                        | "surprise-oh"
+                        | "surprise-wa"
+                        | "surprise-yo") => {
+                            sound = REACTIONS.iter().copied().find(|known| *known == token)
+                        }
                         _ => {}
                     }
                     index += close + 1;
@@ -575,6 +788,7 @@ pub fn parse(text: &str, base_speed: Option<f32>, base_emotion: Option<f32>) -> 
         brightness,
         sound,
         tone,
+        spell,
     );
     segments
 }

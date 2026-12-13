@@ -8,7 +8,7 @@ use super::json_string;
 
 type PartSink<'a> = &'a mut dyn FnMut(&[u8], u32) -> Result<(), String>;
 
-fn scale_volume(pcm: &mut [u8], decibels: f32) {
+pub(crate) fn scale_volume(pcm: &mut [u8], decibels: f32) {
     let gain = 10.0_f32.powf(decibels / 20.0);
     for pair in pcm.chunks_exact_mut(2) {
         let sample = i16::from_le_bytes([pair[0], pair[1]]);
@@ -106,6 +106,7 @@ mod lifecycle;
 mod read_cache;
 pub(crate) use read_cache::shared as read_cache;
 mod speech;
+pub(crate) use speech::{resample, trim_edges};
 mod state;
 mod stream;
 mod target;

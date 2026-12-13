@@ -146,6 +146,7 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/voice/design", false),
     ("POST", "/voice/design", true),
     ("POST", "/voice/clone", true),
+    ("POST", "/voice/match", true),
     ("POST", "/voice/setup", true),
     ("GET", "/voice/setup", false),
     ("POST", "/voice/setup/cancel", true),

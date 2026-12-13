@@ -3,7 +3,13 @@ use super::super::http::{respond, respond_json};
 use super::super::{Flow, Session};
 use crate::serve::http::Stream;
 
-const FORMATS: [&str; 4] = ["mp3_44100_128", "mp3_44100_192", "wav_16000", "pcm_16000"];
+const FORMATS: [&str; 5] = [
+    "mp3_44100_128",
+    "mp3_44100_192",
+    "wav_16000",
+    "pcm_16000",
+    "wav_44100",
+];
 
 pub(crate) struct Ask<'a> {
     pub method: &'a str,

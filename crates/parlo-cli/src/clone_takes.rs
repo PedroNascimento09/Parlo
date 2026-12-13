@@ -33,6 +33,8 @@ pub struct Take {
     /// How much of the reference speaker the take kept, from 0 to 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub voice_match: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub steps: Option<u32>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -168,6 +170,7 @@ mod tests {
             speed: 1.0,
             quality: None,
             voice_match: None,
+            steps: None,
         }
     }
 
@@ -250,5 +253,16 @@ mod tests {
         measured.voice_match = Some(0.71);
         let read: Take = serde_json::from_str(&serde_json::to_string(&measured).unwrap()).unwrap();
         assert_eq!(read.voice_match, Some(0.71));
+    }
+
+    #[test]
+    fn a_step_count_comes_back_with_the_take() {
+        let older = r#"{"id":"take-1-0","profile":"ana","label":"Ana","language":"pt-PT","engine":"OmniVoice","text":"Bom dia.","seconds":1.5,"bytes":12,"created_at":1,"speed":1.0,"quality":null,"voice_match":0.58}"#;
+        let read: Take = serde_json::from_str(older).unwrap();
+        assert_eq!(read.steps, None);
+        let mut measured = take("take-1-0", 1);
+        measured.steps = Some(16);
+        let read: Take = serde_json::from_str(&serde_json::to_string(&measured).unwrap()).unwrap();
+        assert_eq!(read.steps, Some(16));
     }
 }

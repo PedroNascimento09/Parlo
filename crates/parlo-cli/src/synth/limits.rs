@@ -2,6 +2,24 @@ use std::time::Duration;
 
 pub const PROTOCOL: u8 = 1;
 pub(crate) const MAX_TEXT: usize = 4_000;
+
+pub(crate) fn text_bound(engine: &str) -> usize {
+    match engine {
+        "omnivoice" | "fish" | "chatterbox" | "qwen" | "xtts" => 400,
+        "confucius" | "cosyvoice" | "csm" | "dia" | "dots" | "gpt-sovits" | "indextts"
+        | "kitten" | "melotts" | "ming" | "moss" | "moss-v15" | "outetts" | "supertonic"
+        | "voxcpm" => 1_500,
+        _ => MAX_TEXT,
+    }
+}
+
+pub(crate) fn reply_timeout(engine: &str) -> Duration {
+    if text_bound(engine) < MAX_TEXT {
+        Duration::from_secs(1_800)
+    } else {
+        REQUEST_TIMEOUT
+    }
+}
 pub(crate) const STREAM_TEXT: usize = 220;
 pub(crate) const MAX_PARTS: usize = 512;
 pub(crate) const PART_PAUSE_MS: u32 = 180;

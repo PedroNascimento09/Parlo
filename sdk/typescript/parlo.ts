@@ -31,6 +31,8 @@ export interface SpeechRequest {
   speed?: number;
   emotion?: number;
   instructions?: string;
+  paragraph_gap_ms?: number;
+  trim_silence?: boolean;
   stream?: boolean;
 }
 
@@ -127,7 +129,7 @@ export class Parlo {
     return this.send("GET", `/v1/voices/${encodeURIComponent(voiceId)}`);
   }
 
-  async createVoiceSpeech(voiceId: string, body: { text: string; model_id?: string; output_format?: string; seed?: number; voice_settings?: { speed?: number; style_exaggeration?: number; style?: number; stability?: number; similarity?: number; similarity_boost?: number; use_speaker_boost?: boolean; }; }, query?: { output_format?: "mp3_44100_128" | "mp3_44100_192" | "wav_16000" | "pcm_16000"; }): Promise<Blob> {
+  async createVoiceSpeech(voiceId: string, body: { text: string; model_id?: string; output_format?: string; seed?: number; paragraph_gap_ms?: number; trim_silence?: boolean; voice_settings?: { speed?: number; style_exaggeration?: number; style?: number; stability?: number; similarity?: number; similarity_boost?: number; use_speaker_boost?: boolean; }; }, query?: { output_format?: "mp3_44100_128" | "mp3_44100_192" | "wav_16000" | "pcm_16000"; }): Promise<Blob> {
     return this.send("POST", `/v1/text-to-speech/${encodeURIComponent(voiceId)}`, query, body);
   }
 

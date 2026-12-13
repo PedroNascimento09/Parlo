@@ -82,6 +82,21 @@ pub(crate) fn speech(
             .map(|()| Flow::Serve);
         }
     }
+    if let Some(gap) = request.paragraph_gap_ms {
+        if gap > crate::directive::MAX_PARAGRAPH_GAP_MS {
+            return fail(
+                stream,
+                "400 Bad Request",
+                &format!(
+                    "paragraph_gap_ms must be at most {}",
+                    crate::directive::MAX_PARAGRAPH_GAP_MS
+                ),
+                "invalid_request_error",
+                Some("paragraph_gap_ms"),
+            )
+            .map(|()| Flow::Serve);
+        }
+    }
     let format = request
         .response_format
         .as_deref()
@@ -168,6 +183,12 @@ pub(crate) fn speech(
         )
         .map(|()| Flow::Serve);
     }
+    let narration = crate::directive::Narration {
+        paragraph_gap_ms: request
+            .paragraph_gap_ms
+            .unwrap_or(crate::directive::Narration::default().paragraph_gap_ms),
+        trim: request.trim_silence.unwrap_or(false),
+    };
     let pace = request.speed;
     let asks_for_a_pace = pace.is_some_and(|level| (level - 1.0).abs() > 0.01);
     if asks_for_a_pace && !matches!(asked, Some(voice) if !is_client_voice(voice)) {
@@ -225,6 +246,7 @@ pub(crate) fn speech(
     let emotion = request
         .emotion
         .or_else(|| plan.and_then(|plan| plan.emotion));
+
     if request.stream == Some(true) && matches!(format.as_str(), "wav" | "pcm") {
         let voice = match asked {
             Some(voice) if !is_client_voice(voice) => voice,
@@ -247,7 +269,8 @@ pub(crate) fn speech(
         let mut opened = false;
         let mut wrote = 0usize;
         let language = spoken_language(&request);
-        let segments = crate::directive::parse(input, pace, emotion);
+        let segments =
+            crate::directive::parse_with(input, pace, emotion, narration.paragraph_gap_ms);
         let mut outcome: Result<u32, String> =
             Err("There is no text to read. Write a sentence first.".to_string());
         let mut streamed_rate = 0u32;
@@ -274,6 +297,7 @@ pub(crate) fn speech(
                 .map(|engine| engine.emotion)
                 .unwrap_or(true);
             for piece in crate::synth::sentences_for_stream(&segment.text) {
+                let piece = session.with_sound(voice, &piece, segment.sound);
                 outcome = session.speak_each_with_voice_in(
                     voice,
                     &piece,
@@ -297,13 +321,26 @@ pub(crate) fn speech(
                         }
                         streamed_rate = rate;
                         let mut shaped;
-                        let audio = match segment.brightness {
-                            Some(amount) => {
+                        let mut trimmed;
+                        let audio = match (segment.volume_db, segment.brightness) {
+                            (None, None) => pcm,
+                            _ => {
                                 shaped = pcm.to_vec();
-                                crate::direction::shade(&mut shaped, rate, amount);
+                                session.shape_piece(
+                                    &mut shaped,
+                                    rate,
+                                    segment.volume_db,
+                                    segment.brightness,
+                                );
                                 shaped.as_slice()
                             }
-                            None => pcm,
+                        };
+                        let audio = if narration.trim {
+                            trimmed = audio.to_vec();
+                            crate::serve::session::trim_edges(&mut trimmed, rate);
+                            trimmed.as_slice()
+                        } else {
+                            audio
                         };
                         wrote += audio.len();
                         crate::serve::http::stream_chunk(stream, audio)
@@ -392,8 +429,14 @@ pub(crate) fn speech(
             None,
         ),
         (None, Some(voice)) if !is_client_voice(voice) => {
-            let outcome =
-                session.speak_directives_in(voice, input, spoken_language(&request), pace, emotion);
+            let outcome = session.speak_directives_in(
+                voice,
+                input,
+                spoken_language(&request),
+                pace,
+                emotion,
+                narration,
+            );
             match outcome {
                 Ok(read) => (Ok((read.pcm, read.rate)), read.acted),
                 Err(error) => (Err(error), None),

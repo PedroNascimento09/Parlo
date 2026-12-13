@@ -8,6 +8,7 @@ mod consent;
 mod design;
 mod engines;
 mod help;
+mod match_score;
 mod packs;
 mod profiles;
 mod transfer;
@@ -137,6 +138,10 @@ fn handle(
 
     if method == "POST" && path == "/voice/clone" {
         return clone::post_voice_clone(stream, headers, token, body);
+    }
+
+    if method == "POST" && path == "/voice/match" {
+        return match_score::post_voice_match(stream, headers, token, body);
     }
 
     if method == "GET" && path == "/voice/packs" {

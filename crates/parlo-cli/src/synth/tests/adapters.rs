@@ -206,6 +206,11 @@ fn a_cloned_voice_is_added_beside_the_engines_own_voices() {
     assert_eq!(added["languages"][0], "pt");
     assert_eq!(added["reference"], "reference.wav");
     assert!(!added["file"].as_str().unwrap().is_empty());
+    assert_eq!(
+        added["steps"].as_u64(),
+        Some(u64::from(crate::config::load().voice_steps)),
+        "a cloned voice is declared with the reading steps the person chose"
+    );
 }
 
 #[test]

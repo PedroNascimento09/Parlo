@@ -47,7 +47,7 @@ fn a_part_cut_mid_sentence_is_not_read_as_the_end_of_one() {
 fn a_cut_never_falls_after_an_abbreviation() {
     let text = "O Sr. Silva chegou cedo de manhã. ".repeat(250);
     assert!(text.chars().count() > MAX_TEXT);
-    let parts = parts_of(&text);
+    let parts = parts_of_within(&text, MAX_TEXT);
     assert!(parts.len() > 1);
     assert!(parts.iter().all(|part| part != "O Sr."), "{parts:?}");
     assert!(!parts[0].ends_with("Sr."), "{parts:?}");
@@ -56,7 +56,7 @@ fn a_cut_never_falls_after_an_abbreviation() {
 #[test]
 fn a_cut_never_splits_a_letter() {
     let text = "ãéíóúç ".repeat(1_200);
-    let parts = parts_of(&text);
+    let parts = parts_of_within(&text, MAX_TEXT);
     assert!(parts.len() >= 3);
     for part in &parts {
         assert!(part.chars().count() <= MAX_TEXT);
@@ -86,7 +86,7 @@ fn the_parts_of_one_request_are_joined_with_a_pause() {
         .speak_all(&text, "a", Some(1.0), Expression::None, true, None)
         .expect("the text is spoken");
     assert_eq!(rate, 16_000);
-    let expected = parts_of(&text);
+    let expected = parts_of_within(&text, MAX_TEXT);
     assert_eq!(expected.len(), 2);
     let (_, pause) = manner(&expected[1], 1);
     assert_eq!(audio.len(), 16 * 2 + pause_bytes(16_000, pause));

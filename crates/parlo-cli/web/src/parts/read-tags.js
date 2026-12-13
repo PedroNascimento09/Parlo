@@ -1,8 +1,9 @@
   var READ_TAG_GROUPS = [
-    ["Pauses", [["Pause", "[pause]"], ["Long pause", "[long pause]"], ["Short pause", "[short pause]"], ["Sigh", "[sigh]"]]],
+    ["Pauses", [["Pause", "[pause]"], ["Pause 500 ms", "[pause 500ms]"], ["Pause 1 s", "[pause 1s]"], ["Long pause", "[long pause]"], ["Short pause", "[short pause]"], ["Sigh", "[sigh]"]]],
+    ["Reactions", [["Confirmation", "[confirmation-en]"], ["Question", "[question-en]"], ["Question, rising", "[question-ah]"], ["Surprise", "[surprise-ah]"], ["Surprise, long", "[surprise-oh]"], ["Doubt", "[dissatisfaction-hnn]"]]],
     ["Volume", [["Louder", "[louder]"], ["Quieter", "[quieter]"], ["Normal", "[normal]"]]],
     ["Delivery", [["Whispering", "[whispering]"], ["Shouting", "[shouting]"], ["Excited", "[excited]"], ["Calm", "[calm]"], ["Sad", "[sad]"], ["Angry", "[angry]"], ["Laughing", "[laughing]"]]],
-    ["Pace", [["Very slow", "[very slow]"], ["Slow", "[slow]"], ["Fast", "[fast]"]]],
+    ["Pace", [["Very slow", "[very slow]"], ["Slow", "[slow]"], ["Fast", "[fast]"], ["Slow, then back", "[slow]", "[/slow]"], ["Fast, then back", "[fast]", "[/fast]"], ["Emphasis", "[emphasis]", "[/emphasis]"], ["Spell", "[spell]", "[/spell]"]]],
     ["Tone", [["Warm", "[warm]"], ["Bright", "[bright]"], ["Serious", "[serious]"], ["Playful", "[playful]"], ["Surprised", "[surprised]"], ["Tender", "[tender]"], ["Confident", "[confident]"], ["Dramatic", "[dramatic]"], ["Tired", "[tired]"]]]
   ];
 
@@ -21,7 +22,7 @@
   var READ_TAG_CHOICES = [];
   READ_TAG_GROUPS.forEach(function (group) {
     group[1].forEach(function (tag) {
-      READ_TAG_CHOICES.push({ name: tag[0], tag: tag[1], group: group[0] });
+      READ_TAG_CHOICES.push({ name: tag[0], tag: tag[1], tail: tag[2] || "", group: group[0] });
     });
   });
 
@@ -117,10 +118,10 @@
     if (!tagMenuState) return;
     var choice = tagMenuState.items[tagMenuState.index];
     if (!choice) { tagMenuClose(); return; }
-    var insert = choice.tag + " ";
+    var insert = choice.tag + " " + (choice.tail || "");
     field.value = field.value.slice(0, tagMenuState.start) + insert + field.value.slice(field.selectionEnd || 0);
     state.readText = field.value;
-    var at = tagMenuState.start + insert.length;
+    var at = tagMenuState.start + choice.tag.length + 1;
     field.setSelectionRange(at, at);
     var count = document.getElementById("read-count");
     if (count) count.textContent = field.value.length + " characters";

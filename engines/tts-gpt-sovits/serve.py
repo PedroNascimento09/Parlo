@@ -165,6 +165,7 @@ def hello() -> None:
         {
             "op": "hello",
             "protocol": PROTOCOL,
+            "engine": "gpt-sovits",
             "id": "gpt-sovits",
             "name": "GPT-SoVITS",
             "capabilities": ENGINE.capabilities(),

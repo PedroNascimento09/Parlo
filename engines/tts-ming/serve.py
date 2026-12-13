@@ -194,6 +194,7 @@ def hello() -> None:
         {
             "op": "hello",
             "protocol": PROTOCOL,
+            "engine": "ming",
             "id": "ming",
             "name": "Ming-3.0-tts 0.5B",
             "capabilities": ENGINE.capabilities(),

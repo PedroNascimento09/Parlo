@@ -179,12 +179,40 @@ fn a_session_can_be_shared_between_threads() {
     shareable::<Session>();
 }
 
+fn wave(extra_format_bytes: usize, rate: u32, seconds: u32) -> Vec<u8> {
+    let frames = rate * 2 * seconds;
+    let mut bytes = b"RIFF".to_vec();
+    bytes.extend_from_slice(&0u32.to_le_bytes());
+    bytes.extend_from_slice(b"WAVEfmt ");
+    bytes.extend_from_slice(&((16 + extra_format_bytes) as u32).to_le_bytes());
+    bytes.extend_from_slice(&1u16.to_le_bytes());
+    bytes.extend_from_slice(&1u16.to_le_bytes());
+    bytes.extend_from_slice(&rate.to_le_bytes());
+    bytes.extend_from_slice(&(rate * 2).to_le_bytes());
+    bytes.extend_from_slice(&2u16.to_le_bytes());
+    bytes.extend_from_slice(&16u16.to_le_bytes());
+    bytes.resize(bytes.len() + extra_format_bytes, 0);
+    bytes.extend_from_slice(b"data");
+    bytes.extend_from_slice(&frames.to_le_bytes());
+    bytes.resize(bytes.len() + frames as usize, 0);
+    let size = (bytes.len() - 8) as u32;
+    bytes[4..8].copy_from_slice(&size.to_le_bytes());
+    bytes
+}
+
 #[test]
 fn a_wav_length_is_read_from_its_header() {
-    let mut bytes = vec![0u8; 44];
-    bytes[24..28].copy_from_slice(&16000u32.to_le_bytes());
-    bytes[40..44].copy_from_slice(&(16000u32 * 2 * 5).to_le_bytes());
-    assert!((wav_seconds(&bytes) - 5.0).abs() < 0.01);
+    assert!((wav_seconds(&wave(0, 16_000, 5)) - 5.0).abs() < 0.01);
+}
+
+#[test]
+fn an_eighteen_byte_format_block_still_reports_its_length() {
+    assert!((wav_seconds(&wave(2, 22_050, 10)) - 10.0).abs() < 0.01);
+}
+
+#[test]
+fn a_broken_wav_reports_no_length() {
+    assert!(wav_seconds(b"not a wave at all").abs() < 0.01);
 }
 
 #[test]

@@ -249,7 +249,7 @@ fn a_long_text_at_a_pace_with_a_level_keeps_one_pace_and_one_pause() {
         )
         .expect("the whole request is spoken");
     assert_eq!(rate, 22_400);
-    let expected = parts_of(&text);
+    let expected = parts_of_within(&text, MAX_TEXT);
     assert_eq!(expected.len(), 2);
     let (_, millis) = manner(&expected[1], 1);
     let pause = pause_bytes(22_400, millis);

@@ -53,10 +53,8 @@
       void error;
     }
   }
-  function islandPaint(phase) {
-    var pill = document.getElementById("island-pill");
-    if (pill) pill.dataset.phase = phase;
-  }
+  function islandPaint(phase) { var pill = document.getElementById("island-pill"); if (pill) pill.dataset.phase = phase; }
+  function islandFail(text) { islandPaint("error"); var node = document.querySelector(".island-error-text"); if (node) node.textContent = text; }
   function islandDraw() {
     var canvas = document.getElementById("island-wave");
     if (!canvas || !canvas.getContext) return;
@@ -116,8 +114,8 @@
       var prefs = await api("/settings");
       if (prefs.live_type && prefs.insert_mode !== "clipboard") islandLiveTimer = setInterval(islandLiveStep, 1600);
     } catch (error) {
-      islandPaint("error");
-      setTimeout(islandHide, 2400);
+      islandFail("No microphone answered. Check Windows sound settings, then press the key again.");
+      setTimeout(islandHide, 4000);
     }
     surfaceBusy = false;
   }
@@ -131,7 +129,7 @@
     try {
       var heard = await api("/dictate", { method: "POST", body: wav, headers: { "content-type": "audio/wav", "x-parlo-clean": islandPolish() ? "on" : "off" } });
       var text = String((heard && (heard.translation || heard.text)) || "").trim();
-      if (!text) throw new Error("No words heard");
+      if (!text) throw new Error("No words were heard. Try again, closer to the microphone.");
       await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText }) });
       islandLiveText = "";
       var written = document.getElementById("island-done-text");
@@ -140,9 +138,9 @@
       setTimeout(islandHide, 3200);
       return;
     } catch (error) {
-      islandPaint("error");
+      islandFail((error && error.status === 409 ? "The words are in Dictate, ready to copy. " : "") + ((error && error.message) || "That did not work."));
     }
-    setTimeout(islandHide, 2400);
+    setTimeout(islandHide, 4000);
   }
   function islandHide() {
     islandPaint("idle");

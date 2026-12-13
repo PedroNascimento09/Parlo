@@ -151,6 +151,7 @@ def hello() -> None:
         {
             "op": "hello",
             "protocol": PROTOCOL,
+            "engine": "supertonic",
             "id": "supertonic",
             "name": "Supertonic-3",
             "capabilities": ENGINE.capabilities(),

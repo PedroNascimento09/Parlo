@@ -17,7 +17,7 @@
       (latest && latest.error ? '<p class="field-hint" data-tone="warn">' + esc(latest.error) + "</p>" : "") +
       '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="update-check">Check again</button></div></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">How it arrives</span></div>' +
-      '<p class="field-hint">The installer is signed. It downloads in the background, checks the signature, and only then replaces this copy. If anything fails, you keep the version you are reading now.</p>' +
+      '<p class="field-hint">The file downloads in the background and is checked against the published SHA-256 checksum before anything changes. The restart then replaces every program in this copy (parlo, parlo-app and parlo-engine) and starts again. If anything fails, you keep the version you are reading now.</p>' +
       (latest && latest.available
         ? '<div class="notice">' + icon("download", 16) + "<span>Parlo " + esc(latest.latest) + " is ready. You have Parlo " + esc(VERSION) + ".</span></div>"
         : '<p class="field-hint">No newer version right now.</p>') +

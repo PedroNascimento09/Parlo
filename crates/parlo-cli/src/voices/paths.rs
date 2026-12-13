@@ -96,11 +96,18 @@ pub fn read_reference(id: &str) -> Option<Vec<u8>> {
 }
 
 pub fn write_reference(id: &str, bytes: &[u8]) -> std::io::Result<()> {
+    keep_reference(id, bytes).map(|_| ())
+}
+
+pub fn keep_reference(id: &str, bytes: &[u8]) -> std::io::Result<PathBuf> {
     let path = reference_path(id);
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
-    fs::write(path, bytes)
+    if fs::read(&path).ok().as_deref() != Some(bytes) {
+        fs::write(&path, bytes)?;
+    }
+    Ok(path)
 }
 
 fn reference_path(id: &str) -> PathBuf {

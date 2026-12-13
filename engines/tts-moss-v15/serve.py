@@ -180,6 +180,7 @@ def hello() -> None:
         {
             "op": "hello",
             "protocol": PROTOCOL,
+            "engine": "moss-v15",
             "id": "moss-v15",
             "name": "MOSS-TTS-v1.5",
             "capabilities": ENGINE.capabilities(),

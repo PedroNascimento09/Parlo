@@ -5,9 +5,9 @@ use super::fakes::*;
 
 #[test]
 fn a_text_that_fits_is_one_part() {
-    let parts = parts_of("Uma frase. Outra frase!");
+    let parts = parts_of_within("Uma frase. Outra frase!", MAX_TEXT);
     assert_eq!(parts, vec!["Uma frase. Outra frase!".to_string()]);
-    assert!(parts_of("   ").is_empty());
+    assert!(parts_of_within("   ", MAX_TEXT).is_empty());
 }
 
 #[test]
@@ -18,7 +18,7 @@ fn a_stream_asks_for_the_first_sentence_before_the_rest() {
         text_of(90),
         text_of(90)
     );
-    let parts = parts_for_stream(&text);
+    let parts = parts_for_stream_within(&text, MAX_TEXT);
     assert_eq!(parts.len(), 2, "{parts:?}");
     assert!(parts[0].ends_with("fim."));
     assert!(parts[0].chars().count() <= STREAM_TEXT);
@@ -30,9 +30,9 @@ fn a_stream_asks_for_the_first_sentence_before_the_rest() {
 
 #[test]
 fn a_stream_keeps_a_short_text_in_one_part() {
-    let parts = parts_for_stream("Uma frase. Outra.");
+    let parts = parts_for_stream_within("Uma frase. Outra.", MAX_TEXT);
     assert_eq!(parts, vec!["Uma frase. Outra.".to_string()]);
-    assert!(parts_for_stream("   ").is_empty());
+    assert!(parts_for_stream_within("   ", MAX_TEXT).is_empty());
 }
 
 #[test]
@@ -69,7 +69,7 @@ fn a_stream_keeps_an_abbreviation_inside_its_sentence() {
 
 #[test]
 fn a_stream_without_a_sentence_end_cuts_on_a_word() {
-    let parts = parts_for_stream(&text_of(600));
+    let parts = parts_for_stream_within(&text_of(600), MAX_TEXT);
     assert_eq!(parts.len(), 2, "{parts:?}");
     assert!(parts[0].chars().count() <= STREAM_TEXT);
     assert!(!parts[0].ends_with(' '));
@@ -79,7 +79,7 @@ fn a_stream_without_a_sentence_end_cuts_on_a_word() {
 fn a_long_text_is_cut_after_the_sentences_that_fit() {
     let sentence = format!("{}fim.\n", text_of(1_400));
     let text = sentence.repeat(4);
-    let parts = parts_of(&text);
+    let parts = parts_of_within(&text, MAX_TEXT);
     assert_eq!(
         parts.len(),
         2,
@@ -101,7 +101,7 @@ fn a_long_text_is_cut_after_the_sentences_that_fit() {
 #[test]
 fn a_run_without_a_sentence_end_is_cut_at_a_space() {
     let text = text_of(9_000);
-    let parts = parts_of(&text);
+    let parts = parts_of_within(&text, MAX_TEXT);
     assert!(parts.len() >= 3);
     assert!(parts.iter().all(|part| part.chars().count() <= MAX_TEXT));
     assert_eq!(

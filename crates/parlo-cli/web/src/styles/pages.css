@@ -179,8 +179,8 @@
 .home-hero-cta {display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-block-start: var(--s-5);}
 .btn-hero {border-color: #d5e5cf; background: #d5e5cf; color: #2e4034; block-size: 38px; padding: 0 16px; font-weight: 650;}
 .btn-hero:hover {border-color: #e4efe0; background: #e4efe0;}
-.btn-hero-ghost {border-color: transparent; background: transparent; color: #dce6d8; block-size: 38px; padding: 0 12px;}
-.btn-hero-ghost:hover {border-color: transparent; background: #26332a; color: #eef2e8;}
+.btn-hero-ghost {border-color: #4a5d4e; background: transparent; color: #dce6d8; block-size: 38px; padding: 0 12px;}
+.btn-hero-ghost:hover {border-color: #7f9a80; background: #26332a; color: #eef2e8;}
 .home-hero-meta {display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); margin-block-start: var(--s-4); font-size: var(--t-caption); color: #9fb29d;}
 .home-hero .home-key {border-color: #4a5d4e; background: #26332a; color: #eef2e8; box-shadow: none;}
 .home-hero-art {display: grid; place-items: center; min-inline-size: 0;}

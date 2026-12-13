@@ -214,6 +214,9 @@
       return { profiles: [] };
     });
     var profiles = answer.profiles || [];
+    var takes = (await api("/voice/takes").catch(function () {
+      return { takes: [] };
+    })).takes || [];
     var every = ((state.catalogue && state.catalogue.voices) || []).filter(function (voice) {
       return voice.installed !== false;
     });
@@ -328,7 +331,8 @@
             })
             .join("") +
           "</div></section>"
-        : "");
+        : "") +
+      (profiles.length ? voiceMatchSection(profiles, takes) : "");
 
     Array.prototype.forEach.call(page.querySelectorAll("[data-design]"), function (select) {
       select.addEventListener("change", function () {

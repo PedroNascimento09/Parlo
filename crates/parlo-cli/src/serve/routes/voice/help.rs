@@ -31,6 +31,7 @@ pub(crate) fn keep_clip(
     engine: &str,
     text: &str,
     speed: f32,
+    steps: Option<u32>,
     audio: &[u8],
     voice_match: Option<f64>,
 ) -> Option<String> {
@@ -58,6 +59,7 @@ pub(crate) fn keep_clip(
         speed: (speed * 100.0).round() / 100.0,
         quality,
         voice_match,
+        steps,
     };
     crate::clone_takes::save(&take, audio).ok().map(|()| id)
 }

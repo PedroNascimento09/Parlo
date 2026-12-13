@@ -178,6 +178,45 @@
       }
       return;
     }
+    if (action === "voice-match-run") {
+      var profile = document.getElementById("match-profile");
+      var steps = document.getElementById("match-steps");
+      var denoise = document.getElementById("match-denoise");
+      var stateLine = document.getElementById("match-state");
+      var out = document.getElementById("match-out");
+      if (!profile || !steps || !out) return;
+      node.disabled = true;
+      node.textContent = "Measuring…";
+      if (stateLine) stateLine.textContent = "Reading one sentence at " + steps.value + " steps. A processor needs minutes.";
+      try {
+        var measured = await api("/voice/match", {
+          method: "POST",
+          body: JSON.stringify({ profile: profile.value, steps: Number(steps.value), denoise: Boolean(denoise && denoise.checked) })
+        });
+        out.innerHTML = voiceMatchResultHtml(measured);
+        var list = document.getElementById("match-list");
+        if (list && measured.take) {
+          list.insertAdjacentHTML("afterbegin", voiceMatchRowHtml({ id: measured.take, steps: measured.steps, voice_match: measured.voice_match }));
+        }
+        if (stateLine) stateLine.textContent = "";
+      } catch (error) {
+        if (stateLine) stateLine.textContent = "";
+        out.innerHTML = '<p class="field-hint" data-tone="warn">' + esc(error.message) + "</p>";
+      }
+      node.disabled = false;
+      node.textContent = "Measure the voice";
+      return;
+    }
+    if (action === "voice-match-hear") {
+      try {
+        var heard = await fetch("/voice/takes/" + encodeURIComponent(node.dataset.id));
+        if (!heard.ok) throw new Error("The take is not on this computer any more.");
+        await playBlob(await heard.blob(), null);
+      } catch (error) {
+        failed(error);
+      }
+      return;
+    }
     if (action === "hear-url") {
       try {
         await playBlob(await (await fetch(node.dataset.url)).blob(), null);
@@ -258,9 +297,16 @@
         "The window closes for a moment and opens again with the new version.",
         "Restart",
         function () {
-          api("/update/restart", { method: "POST", body: "{}" }).catch(function (error) {
-            toast(error.message, "warn");
-          });
+          api("/update/restart", { method: "POST", body: "{}" })
+            .then(function () {
+              var tauri = window.__TAURI__ && window.__TAURI__.window;
+              var currentWindow = tauri && tauri.getCurrentWindow ? tauri.getCurrentWindow() : null;
+              if (currentWindow && currentWindow.close) currentWindow.close();
+              else toast("Parlo stopped. Open it again to finish the update.");
+            })
+            .catch(function (error) {
+              toast(error.message, "warn");
+            });
         },
         false
       );

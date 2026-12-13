@@ -53,6 +53,98 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         }
     }
 
+    if let Some(steps) = requested.voice_steps {
+        if !(4..=64).contains(&steps) {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"A cloned voice is read at 4 to 64 steps. Choose a count in that range.\"}",
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+        let mut config = crate::config::load();
+        config.voice_steps = steps;
+        if let Err(error) = crate::config::save(&config) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+    }
+
+    if let Some(guidance) = requested.voice_guidance {
+        if !(0.0..=3.0).contains(&guidance) {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"A cloned voice follows its reference at a guidance from 0 to 3. Choose a value in that range.\"}",
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+        let mut config = crate::config::load();
+        config.voice_guidance = guidance;
+        if let Err(error) = crate::config::save(&config) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+    }
+
+    if let Some(temperature) = requested.voice_class_temperature {
+        if !(0.0..=1.0).contains(&temperature) {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"A cloned voice departs from its likeliest sound at a temperature from 0 to 1. Choose a value in that range.\"}",
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+        let mut config = crate::config::load();
+        config.voice_class_temperature = temperature;
+        if let Err(error) = crate::config::save(&config) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+    }
+
+    if let Some(chunk) = requested.voice_chunk {
+        if !(0.0..=60.0).contains(&chunk) {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"A long cloned read is cut into blocks of at most 60 seconds, or kept in one piece with 0. Choose a value in that range.\"}",
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+        let mut config = crate::config::load();
+        config.voice_chunk = chunk;
+        if let Err(error) = crate::config::save(&config) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+    }
+
     if let Some(days) = requested.history_days {
         if days > 3_650 {
             return respond_json(

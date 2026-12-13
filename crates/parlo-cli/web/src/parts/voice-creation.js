@@ -96,7 +96,9 @@
     var share = Math.min(seconds / CLONE_TARGET_SECONDS, 1);
     var enough = quality ? quality.enough : seconds >= 10;
     var verdict =
-      seconds < 10
+      quality && quality.verdict
+        ? quality.verdict
+        : seconds < 10
         ? "A clone wants ten seconds of speech. Add another clip."
         : seconds < 30
         ? "Enough to clone. Thirty seconds makes the voice steadier."

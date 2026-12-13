@@ -202,6 +202,7 @@ def hello() -> None:
         {
             "op": "hello",
             "protocol": PROTOCOL,
+            "engine": "outetts",
             "id": "outetts",
             "name": "OuteTTS 1.0",
             "capabilities": ENGINE.capabilities(),

@@ -38,11 +38,15 @@
       }),
       api("/batch").catch(function () {
         return { batches: [] };
+      }),
+      api("/health").catch(function () {
+        return null;
       })
     ]);
     var history = answers[0] || [];
     var clips = (answers[1] && answers[1].entries) || [];
     var batches = (answers[2] && answers[2].batches) || [];
+    var health = answers[3] || null;
     state.history = history;
     state.clips = clips;
     state.batches = batches;
@@ -62,14 +66,17 @@
       '<section class="home-hero" style="' + orb.tint + '"><div class="home-hero-copy">' +
       '<p class="home-hero-eyebrow">Start now</p>' +
       '<h2 class="home-hero-title">Your voice, on this computer.</h2>' +
-      '<p class="home-hero-note">Dictate with a key press, or hear any text read aloud. Audio never leaves this machine.</p>' +
+      '<p class="home-hero-note">Dictate with a key press, read any text aloud, or translate a sentence. Audio never leaves this machine.</p>' +
       '<div class="home-hero-cta">' +
       '<a class="btn btn-hero" href="#/speak">' +
       icon("mic", 16) +
       'Start dictation</a>' +
       '<a class="btn btn-hero-ghost" href="#/read">' +
       icon("speaker", 16) +
-      'Read text aloud</a></div>' +
+      'Read text aloud</a>' +
+      '<a class="btn btn-hero-ghost" href="#/translate">' +
+      icon("globe", 16) +
+      'Translate a sentence</a></div>' +
       '<p class="home-hero-meta"><kbd class="home-key">' +
       esc(shortcut) +
       '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></p>' +
@@ -112,6 +119,21 @@
         );
       }).join("") +
       "</div>";
+
+    var lastLine = history[0] || null;
+    var status =
+      '<section class="section"><div class="section-head"><h2>Right now</h2><a class="section-link" href="#/models">Open Models ' +
+      icon("arrow", 14) +
+      '</a></div><div class="dictate-facts">' +
+      dictateFact("State", health ? (health.ready ? "Ready" : "Starting the engine") : "Not answered") +
+      dictateFact("Engine", health ? String(health.engine || "") + " · " + String(health.stt || "") : "Unknown") +
+      dictateFact("Microphone", (state.settings && state.settings.microphone) || "System default") +
+      dictateFact("Last line", lastLine ? String(lastLine.translation || lastLine.text || "") : "Nothing yet") +
+      "</div>" +
+      (health && !health.ready
+        ? '<p class="field-hint" style="margin-top:var(--s-3)">The engine is still loading. Wait a few seconds, or open <a class="link" href="#/models">Models</a> to see what is missing.</p>'
+        : "") +
+      "</section>";
 
     var older = history.slice(0, 5);
     var recentSection = older.length
@@ -165,7 +187,7 @@
           "</a></div></section>"
         : "";
 
-    page.innerHTML = welcome + hero + features + tools + recentSection + continueSection + emptySection;
+    page.innerHTML = welcome + hero + status + features + tools + recentSection + continueSection + emptySection;
   }
 
   document.addEventListener("keydown", function (event) {

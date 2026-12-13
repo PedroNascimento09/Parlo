@@ -115,6 +115,23 @@ numbers of its audio (peak in dBFS, share clipped, share silence). The recorded
 permission goes up as a wav with `X-Parlo-Voice` on `POST /voice/consent`, and
 `POST /voice/consent/play` gives it back.
 
+`POST /voice/match` takes `{"profile":"ana","steps":16}`, reads one short
+sentence at that step count and answers the time, the speaker similarity and the
+take. The count goes from 4 to 64, and `text` can name the sentence; without it
+the route picks a short line in the profile's language. `denoise: true` gates the
+reference before the read, so the same voice can be measured with and without a
+cleaned reference. Only a profile cloned by OmniVoice is measured, because the
+step count is that engine's. The take joins `GET /voice/takes` like any other
+clip, and it carries the step count and the similarity it was measured at.
+
+A read uses the step count the voice was declared with, and the default is 32.
+`voice_steps` on `POST /settings` sets it for every cloned voice, from 4 to 64;
+the app offers 8, 16, 24 and 32 under Voice settings. On a processor, 32 steps
+cost about 93 seconds for a 3.7 second sentence and 16 cost about 48, and the
+similarity measured on this machine fell from 0.72 to 0.58 between them. The
+engine restarts when the count changes, because it is declared when the engine
+starts.
+
 `POST /voice/setup` answers `400` with the licence text until the acceptance is
 sent, and so does `POST /voice/clone` for a non commercial engine. A window can
 therefore offer one button, show the licence before it, and send the acceptance

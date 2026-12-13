@@ -96,7 +96,7 @@ impl Session {
         let _working = self.working();
         let text = crate::pronounce_store::apply(text);
         if let Some(profile) = crate::voice::profile_named(voice)? {
-            return self.speak_profile_in(&profile, &text, language);
+            return self.speak_profile_in(&profile, &text, language, speed.unwrap_or(1.0), emotion);
         }
         if let Some(outcome) = self.designed_in(voice, &text, language, speed) {
             return outcome;
@@ -109,14 +109,45 @@ impl Session {
             Some(language) => language.to_string(),
             None => self.chosen().to.clone(),
         };
-        crate::synth::speak_paced_in(
+        let signature = format!(
+            "{};{}",
+            speed
+                .map(|pace| (pace * 100.0).round() / 100.0)
+                .unwrap_or(1.0),
+            emotion
+                .map(|level| (level * 100.0).round() / 100.0)
+                .unwrap_or(1.0)
+        );
+        let cache = super::read_cache();
+        let key = crate::serve::session::read_cache::Cache::key(
+            engine.id,
+            choice.model.id,
+            voice,
+            &language,
+            &signature,
+            &text,
+        );
+        if let Some(kept) = cache.get(&key) {
+            return Ok((kept.pcm, kept.rate));
+        }
+        let outcome = crate::synth::speak_paced_in(
             engine.id,
             &text,
             choice.model.id,
             Some(&language),
             speed,
             emotion,
-        )
+        );
+        if let Ok((pcm, rate)) = &outcome {
+            cache.put(
+                &key,
+                &crate::serve::session::read_cache::Entry {
+                    pcm: pcm.clone(),
+                    rate: *rate,
+                },
+            );
+        }
+        outcome
     }
 
     /// A listed voice reads from its tags, and a listed voice whose engine is
@@ -174,8 +205,10 @@ impl Session {
         language: Option<&str>,
         speed: Option<f32>,
         emotion: Option<f32>,
+        narration: crate::directive::Narration,
     ) -> Result<Read, String> {
-        let segments = crate::directive::parse(text, speed, emotion);
+        let segments =
+            crate::directive::parse_with(text, speed, emotion, narration.paragraph_gap_ms);
         if segments.is_empty() {
             return Err("there is nothing to speak".to_string());
         }
@@ -198,7 +231,10 @@ impl Session {
                 None => parts.push(self.speak_segments_in(voice, &run.segments, 120, language)?),
             }
         }
-        let (pcm, rate) = join_runs(parts, 120);
+        let (mut pcm, rate) = join_runs(parts, 120);
+        if narration.trim {
+            trim_edges(&mut pcm, rate);
+        }
         Ok(Read { pcm, rate, acted })
     }
 
@@ -240,37 +276,50 @@ impl Session {
             return Ok(None);
         }
         let cache = super::read_cache();
-        let key = crate::serve::session::read_cache::Cache::key(
-            engine.id,
-            engine.name,
-            voice,
-            language,
-            tone,
-            &words,
-        );
-        if let Some(kept) = cache.get(&key) {
-            return Ok(Some((kept.pcm, kept.rate, engine.name)));
-        }
-        let reference = reference_file(voice, language, &sample)?;
-        let outcome =
-            crate::synth::speak_toned(engine.id, &words, voice, tone, &reference, language);
-        outcome
-            .map(|(pcm, rate)| {
-                cache.put(
-                    &key,
-                    &crate::serve::session::read_cache::Entry {
-                        pcm: pcm.clone(),
-                        rate,
-                    },
-                );
-                Some((pcm, rate, engine.name))
-            })
+        let reference = crate::voices::keep_reference(voice, &sample)
+            .map_err(|error| format!("cannot keep the voice for this read: {error}"))?;
+        let parts: Vec<String> =
+            crate::synth::parts_of_within(&words, crate::synth::text_bound(engine.id))
+                .into_iter()
+                .filter(|part| !part.trim().is_empty())
+                .collect();
+        let mut written: Vec<(Vec<u8>, u32)> = Vec::new();
+        for part in &parts {
+            let key = crate::serve::session::read_cache::Cache::key(
+                engine.id,
+                engine.name,
+                voice,
+                language,
+                tone,
+                part,
+            );
+            if let Some(kept) = cache.get(&key) {
+                written.push((kept.pcm, kept.rate));
+                continue;
+            }
+            let (pcm, rate) = crate::synth::speak_toned(
+                engine.id, part, voice, tone, &reference, language,
+            )
             .map_err(|error| {
                 format!(
                     "the emotion engine {} stopped before it read this text: {error}. It holds about 9 GB of memory while it reads, so close other apps, or read without the emotion tag",
                     engine.name
                 )
-            })
+            })?;
+            cache.put(
+                &key,
+                &crate::serve::session::read_cache::Entry {
+                    pcm: pcm.clone(),
+                    rate,
+                },
+            );
+            written.push((pcm, rate));
+        }
+        if written.is_empty() {
+            return Ok(None);
+        }
+        let (pcm, rate) = join_runs(written, 120);
+        Ok(Some((pcm, rate, engine.name)))
     }
 
     /// The recording of the voice an engine needs to act an emotion. A saved
@@ -424,7 +473,8 @@ impl Session {
 
     /// The same read aloud, part by part, for a client that wants to start
     /// playing before the last sentence is made. A saved profile reads in one
-    /// piece, because the cloning engine has no part boundary to hand over.
+    /// piece and hands that piece over, because the cloning engine has no
+    /// part boundary to hand over.
     pub(crate) fn speak_each_with_voice_in(
         &self,
         voice: &str,
@@ -435,7 +485,10 @@ impl Session {
         on_part: PartSink<'_>,
     ) -> Result<u32, String> {
         if crate::voice::profile_named(voice)?.is_some() {
-            return Err("a saved profile reads in one piece, not in parts".to_string());
+            let (pcm, rate) =
+                self.speak_with_voice_reading_in(voice, text, language, speed, emotion)?;
+            on_part(&pcm, rate)?;
+            return Ok(rate);
         }
         if crate::voice::design_engine().is_some() && crate::design::by_id(voice).is_some() {
             for attempt in 0..3 {
@@ -463,44 +516,88 @@ impl Session {
         profile: &parlo_core::voice::Profile,
         text: &str,
         language: Option<&str>,
+        speed: f32,
+        emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let text = crate::pronounce_store::apply(text);
         let cloner = crate::voice::cloner(&profile.language)?;
         let language = language.unwrap_or(&profile.language);
+        let voice = crate::clone::voice_id(&profile.id);
+        let pace = (speed * 100.0).round() / 100.0;
+        let level = emotion
+            .map(|value| (value * 100.0).round() / 100.0)
+            .unwrap_or(1.0);
+        let signature = format!("profile;{pace};{level}");
+        let key = crate::serve::session::read_cache::Cache::key(
+            cloner.engine.id,
+            cloner.engine.name,
+            &voice,
+            language,
+            &signature,
+            &text,
+        );
+        let cache = super::read_cache();
+        if let Some(kept) = cache.get(&key) {
+            return Ok((kept.pcm, kept.rate));
+        }
         let store = parlo_core::voice::Store::new(crate::config::data_root().join("voices"));
         let sample = store
             .sample(&profile.id)
             .map_err(|error| format!("cannot read the reference of {}: {error}", profile.label))?;
         let sample = trimmed_reference(&sample);
-        let folder = std::env::temp_dir().join(format!(
-            "parlo-voice-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|elapsed| elapsed.as_nanos())
-                .unwrap_or_default()
-        ));
-        std::fs::create_dir_all(&folder).map_err(|error| {
-            format!("cannot prepare the reference of {}: {error}", profile.label)
-        })?;
-        let reference = folder.join("reference.wav");
-        if let Err(error) = std::fs::write(&reference, &sample) {
-            let _ = std::fs::remove_dir_all(&folder);
-            return Err(format!(
-                "cannot write the reference of {}: {error}",
-                profile.label
-            ));
-        }
+        let reference = crate::voices::keep_reference(&voice, &sample)
+            .map_err(|error| format!("cannot keep the reference of {}: {error}", profile.label))?;
         let outcome = crate::synth::speak_cloned(
             cloner.engine.id,
             &text,
-            &crate::clone::voice_id(&profile.id),
-            1.0,
+            &voice,
+            speed,
             &reference,
             language,
-        );
-        let _ = std::fs::remove_dir_all(&folder);
+        )
+        .map(|(mut pcm, rate)| {
+            crate::synth::even_level(&mut pcm, crate::synth::target_level(emotion));
+            (pcm, rate)
+        });
+        if let Ok((pcm, rate)) = &outcome {
+            cache.put(
+                &key,
+                &crate::serve::session::read_cache::Entry {
+                    pcm: pcm.clone(),
+                    rate: *rate,
+                },
+            );
+        }
         outcome
+    }
+
+    pub(crate) fn with_sound(&self, voice: &str, text: &str, sound: Option<&str>) -> String {
+        let Some(sound) = sound else {
+            return text.to_string();
+        };
+        let engine = crate::voice::engine_for(voice)
+            .or_else(crate::voice::default_engine)
+            .map(|engine| engine.id)
+            .unwrap_or("");
+        match sound_for(engine, sound) {
+            Some(token) => format!("{token} {text}"),
+            None => text.to_string(),
+        }
+    }
+
+    pub(crate) fn shape_piece(
+        &self,
+        pcm: &mut [u8],
+        rate: u32,
+        volume_db: Option<f32>,
+        brightness: Option<f32>,
+    ) {
+        if let Some(volume_db) = volume_db {
+            scale_volume(pcm, volume_db);
+        }
+        if let Some(amount) = brightness {
+            crate::direction::shade(pcm, rate, amount);
+        }
     }
 }
 
@@ -527,6 +624,28 @@ fn runs_of(segments: &[crate::directive::Segment]) -> Vec<Run> {
     runs
 }
 
+/// An engine leads and trails with silence of its own. Left alone it makes the
+/// read sound late; cut to 30 ms at each end it sounds right.
+pub(crate) fn trim_edges(pcm: &mut Vec<u8>, rate: u32) {
+    const THRESHOLD: u16 = 328;
+    const KEEP_MS: usize = 30;
+    let count = pcm.len() / 2;
+    if count == 0 {
+        return;
+    }
+    let loud = |index: usize| {
+        i16::from_le_bytes([pcm[index * 2], pcm[index * 2 + 1]]).unsigned_abs() > THRESHOLD
+    };
+    let Some(first) = (0..count).find(|index| loud(*index)) else {
+        return;
+    };
+    let last = (0..count).rev().find(|index| loud(*index)).unwrap_or(first);
+    let margin = (rate as usize * KEEP_MS / 1000).min(count);
+    let start = first.saturating_sub(margin);
+    let end = (last + 1 + margin).min(count);
+    *pcm = pcm[start * 2..end * 2].to_vec();
+}
+
 fn join_runs(parts: Vec<(Vec<u8>, u32)>, gap_ms: usize) -> (Vec<u8>, u32) {
     let rate = parts.iter().map(|part| part.1).max().unwrap_or(0);
     let mut audio: Vec<u8> = Vec::new();
@@ -547,7 +666,7 @@ fn join_runs(parts: Vec<(Vec<u8>, u32)>, gap_ms: usize) -> (Vec<u8>, u32) {
 /// Moves mono PCM16 between two nearby rates, which is what mixing an engine at
 /// 24 kHz with one at 22.05 kHz needs. Cubic interpolation keeps the formants
 /// that a straight line between samples smears.
-fn resample(pcm: &[u8], from: u32, to: u32) -> Vec<u8> {
+pub(crate) fn resample(pcm: &[u8], from: u32, to: u32) -> Vec<u8> {
     if from == to || from == 0 || to == 0 {
         return pcm.to_vec();
     }
@@ -593,41 +712,22 @@ pub(crate) struct Read {
 /// has a recording of it. Short, plain, and free of sounds a reader would hear.
 const LANGUAGE_SAMPLE: &str = "This is my voice, and I am happy to read for you.";
 
-/// Keeps the recording of a voice at one stable path. The engine caches the
-/// speaker conditioning of a reference by path, so a file that changes name on
-/// every read throws that cache away and pays seconds of preparation again.
-pub(super) fn reference_file(
-    voice: &str,
-    language: &str,
-    sample: &[u8],
-) -> Result<std::path::PathBuf, String> {
-    let safe: String = voice
-        .chars()
-        .map(|letter| {
-            if letter.is_alphanumeric() || letter == '-' || letter == '_' {
-                letter
-            } else {
-                '-'
-            }
-        })
-        .collect();
-    let folder = crate::config::data_root().join("emotion-references");
-    std::fs::create_dir_all(&folder)
-        .map_err(|error| format!("cannot prepare the read: {error}"))?;
-    let path = folder.join(format!("{safe}-{language}.wav"));
-    let kept = std::fs::read(&path).ok().as_deref() == Some(sample);
-    if !kept {
-        std::fs::write(&path, sample)
-            .map_err(|error| format!("cannot keep the voice for this read: {error}"))?;
-    }
-    Ok(path)
-}
-
 fn sound_for(engine: &str, key: &str) -> Option<&'static str> {
     match engine {
         "omnivoice" => match key {
             "laughter" => Some("[laughter]"),
             "sigh" => Some("[sigh]"),
+            "confirmation-en" => Some("[confirmation-en]"),
+            "dissatisfaction-hnn" => Some("[dissatisfaction-hnn]"),
+            "question-ah" => Some("[question-ah]"),
+            "question-ei" => Some("[question-ei]"),
+            "question-en" => Some("[question-en]"),
+            "question-oh" => Some("[question-oh]"),
+            "question-yi" => Some("[question-yi]"),
+            "surprise-ah" => Some("[surprise-ah]"),
+            "surprise-oh" => Some("[surprise-oh]"),
+            "surprise-wa" => Some("[surprise-wa]"),
+            "surprise-yo" => Some("[surprise-yo]"),
             _ => None,
         },
         "fish" => match key {
@@ -840,10 +940,35 @@ mod tests {
     }
 
     #[test]
+    fn the_silence_of_the_engine_loses_its_edges() {
+        let mut pcm: Vec<u8> = Vec::new();
+        for _ in 0..100 {
+            pcm.extend_from_slice(&0i16.to_le_bytes());
+        }
+        for _ in 0..500 {
+            pcm.extend_from_slice(&4_000i16.to_le_bytes());
+        }
+        for _ in 0..200 {
+            pcm.extend_from_slice(&0i16.to_le_bytes());
+        }
+        trim_edges(&mut pcm, 1_000);
+        assert_eq!(pcm.len(), 560 * 2, "30 ms at each end, nothing more");
+        let quiet = vec![0u8; 400];
+        let mut silence = quiet.clone();
+        trim_edges(&mut silence, 1_000);
+        assert_eq!(silence, quiet, "a failed take is left as it came");
+    }
+
+    #[test]
     fn only_the_engines_with_tokens_get_them() {
         assert_eq!(sound_for("omnivoice", "laughter"), Some("[laughter]"));
         assert_eq!(sound_for("omnivoice", "sigh"), Some("[sigh]"));
         assert_eq!(sound_for("omnivoice", "whisper"), None);
+        assert_eq!(sound_for("omnivoice", "question-oh"), Some("[question-oh]"));
+        assert_eq!(
+            sound_for("omnivoice", "dissatisfaction-hnn"),
+            Some("[dissatisfaction-hnn]")
+        );
         assert_eq!(sound_for("fish", "laughter"), Some("[laughing]"));
         assert_eq!(sound_for("fish", "sigh"), Some("[sigh]"));
         assert_eq!(sound_for("fish", "whisper"), Some("[whispering]"));

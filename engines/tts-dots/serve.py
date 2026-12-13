@@ -176,6 +176,7 @@ def hello() -> None:
         {
             "op": "hello",
             "protocol": PROTOCOL,
+            "engine": "dots",
             "id": "dots",
             "name": "dots.tts",
             "capabilities": ENGINE.capabilities(),

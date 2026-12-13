@@ -83,6 +83,7 @@ pub(crate) fn post_voice_clone(
             DEMO_ENGINE_NAME,
             &request.text,
             request.speed,
+            None,
             &audio,
             None,
         );
@@ -132,16 +133,19 @@ pub(crate) fn post_voice_clone(
         )
         .map(|()| Flow::Serve);
     }
-    let reference = folder.join("reference.wav");
-    if let Err(error) = std::fs::write(&reference, &sample) {
-        let _ = std::fs::remove_dir_all(&folder);
-        return respond_json(
-            stream,
-            "500 Internal Server Error",
-            &error_json(&format!("cannot write the reference: {error}")),
-        )
-        .map(|()| Flow::Serve);
-    }
+    let reference =
+        match crate::voices::keep_reference(&crate::clone::voice_id(&profile.id), &sample) {
+            Ok(path) => path,
+            Err(error) => {
+                let _ = std::fs::remove_dir_all(&folder);
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &error_json(&format!("cannot keep the reference: {error}")),
+                )
+                .map(|()| Flow::Serve);
+            }
+        };
     let voice = crate::clone::Voice {
         engine: cloner.engine.id,
         engine_name: cloner.engine.name,
@@ -177,6 +181,7 @@ pub(crate) fn post_voice_clone(
                 cloner.engine.name,
                 &request.text,
                 request.speed,
+                None,
                 &audio,
                 voice_match,
             );

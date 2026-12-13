@@ -6,16 +6,22 @@ import math
 import os
 import sys
 import threading
+import time
 
 PROTOCOL = 1
 MAX_TEXT = 400
 MAX_DESIGN = 600
 MAX_SPEED = 2.0
 MIN_SPEED = 0.5
-DEFAULT_STEPS = 16
+DEFAULT_STEPS = 32
 LANGUAGE_ALIASES = {"ar": "arb"}
 BUSY_WAIT = 2.0
 SAMPLE_RATE = 24000
+BLOCK_SAMPLES = 2400
+STRONG_BLOCK = 0.09
+STRONG_MIN = 3
+TAKE_ATTEMPTS = 3
+TAKE_MIN_CHARS = 80
 FOLDER = "omnivoice"
 
 DESIGN_TAGS = {
@@ -58,6 +64,17 @@ OUT = sys.stdout
 write_lock = threading.Lock()
 
 
+def log(event: str) -> None:
+    path = os.environ.get("PARLO_ENGINE_LOG")
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write("%.3f %d %s\n" % (time.time(), os.getpid(), event))
+    except OSError:
+        pass
+
+
 def reply(payload: dict) -> None:
     with write_lock:
         OUT.write(json.dumps(payload) + "\n")
@@ -83,12 +100,59 @@ def declared() -> list:
     return [entry for entry in entries if isinstance(entry, dict) and entry.get("id")]
 
 
+def directml_device():
+    try:
+        import torch_directml
+    except Exception:
+        return None
+    with contextlib.suppress(Exception):
+        if torch_directml.is_available():
+            return "privateuseone:0"
+    return None
+
+
+def dtype_of(where: str):
+    """Half precision on a card, the processor's own width on a processor."""
+    import torch
+
+    chosen = os.environ.get("PARLO_TTS_DTYPE", "").strip().lower()
+    if chosen in ("float32", "bfloat16", "float16"):
+        return getattr(torch, chosen)
+    return torch.float32 if where.startswith("cpu") else torch.float16
+
+
 def device() -> tuple:
     import torch
 
+    chosen = os.environ.get("PARLO_TTS_DEVICE", "").strip()
+    if chosen:
+        return (chosen, dtype_of(chosen))
     if torch.cuda.is_available():
-        return ("cuda:0", torch.float16)
-    return ("cpu", torch.float32)
+        return ("cuda:0", dtype_of("cuda:0"))
+    with contextlib.suppress(Exception):
+        if torch.backends.mps.is_available():
+            return ("mps", dtype_of("mps"))
+    with contextlib.suppress(Exception):
+        if torch.xpu.is_available():
+            return ("xpu", dtype_of("xpu"))
+    shared = directml_device()
+    if shared is not None:
+        return (shared, dtype_of(shared))
+    return ("cpu", dtype_of("cpu"))
+
+
+def threads_for() -> int:
+    chosen = os.environ.get("PARLO_TTS_THREADS", "").strip()
+    if chosen.isdigit() and int(chosen) > 0:
+        return int(chosen)
+    with contextlib.suppress(Exception):
+        import psutil
+
+        physical = psutil.cpu_count(logical=False)
+        logical = psutil.cpu_count(logical=True) or os.cpu_count() or 2
+        if physical and logical > physical:
+            return physical
+    return max(1, (os.cpu_count() or 2) - 1)
 
 
 def design_of(raw: str) -> str:
@@ -130,8 +194,10 @@ class Engine:
         self.directory = os.environ.get("PARLO_TTS_MODELS_DIR") or ""
         self.folder = os.path.join(self.directory, FOLDER) if self.directory else ""
         self.voices = {}
+        self.tuning = {}
         self.prompts = {}
         self.model = None
+        self.asr = None
         self.synthesize_lock = threading.Lock()
         self._scan()
 
@@ -143,16 +209,39 @@ class Engine:
             if not reference or not os.path.isfile(reference):
                 continue
             languages = entry.get("languages") or []
-            self.voices[entry["id"]] = (languages[0] if languages else "", reference)
+            steps = entry.get("steps")
+            if isinstance(steps, bool) or not isinstance(steps, int) or not 4 <= steps <= 64:
+                steps = None
+            self.voices[entry["id"]] = (
+                languages[0] if languages else "",
+                reference,
+                steps,
+            )
+            shown = {}
+            for name, low, high in (
+                ("guidance", 0.0, 3.0),
+                ("class_temperature", 0.0, 1.0),
+                ("audio_chunk", 0.0, 60.0),
+            ):
+                value = entry.get(name)
+                if (
+                    isinstance(value, bool)
+                    or not isinstance(value, (int, float))
+                    or not math.isfinite(float(value))
+                    or not low <= float(value) <= high
+                ):
+                    continue
+                shown[name] = value
+            self.tuning[entry["id"]] = shown
 
     def listed(self) -> list:
         return [
             {"id": voice, "language": language, "installed": True, "cloned": True}
-            for voice, (language, _) in sorted(self.voices.items())
+            for voice, (language, _, _) in sorted(self.voices.items())
         ]
 
     def capabilities(self) -> list:
-        return ["speak", "clone", "design"]
+        return ["speak", "clone", "design", "load"]
 
     def load(self):
         if self.model is None:
@@ -166,13 +255,65 @@ class Engine:
                         "voice_unreadable", f"the OmniVoice folder {self.folder} is not installed"
                     )
                 where, dtype = device()
+                log("load device=%s dtype=%s" % (where, str(dtype).split(".")[-1]))
+                if where == "cpu":
+                    with contextlib.suppress(Exception):
+                        import torch
+
+                        torch.set_num_threads(threads_for())
+                        torch.set_num_interop_threads(1)
+                started = time.monotonic()
                 try:
                     self.model = OmniVoice.from_pretrained(
                         self.folder, device_map=where, dtype=dtype
                     )
                 except Exception as error:
                     raise EngineError("voice_unreadable", f"cannot load OmniVoice: {error}")
+                log(
+                    "load ready ms=%d" % int((time.monotonic() - started) * 1000)
+                )
         return self.model
+
+    def warm(self, voice: str = ""):
+        model = self.load()
+        if voice:
+            held = self.voices.get(voice)
+            if held is not None:
+                self.prompt_for(held[1])
+            return model
+        for _, reference, _ in self.voices.values():
+            self.prompt_for(reference)
+        return model
+
+    def prompt_of(self, model, reference: str):
+        """The clone prompt of a reference, with its transcript when it can be made.
+
+        Transcription loads Whisper, which needs about 3 GB more than the
+        weights and is not always possible on a small machine, so a reference
+        that cannot be transcribed still gets a prompt, without its text.
+        """
+        if self.asr is not False:
+            try:
+                prompt = model.create_voice_clone_prompt(reference)
+                self.asr = True
+                self.free_asr(model)
+                return prompt
+            except Exception as error:
+                self.asr = False
+                self.free_asr(model)
+                print(
+                    f"the reference was not transcribed, so its clone prompt has no text: {error}",
+                    file=sys.stderr,
+                )
+        return model.create_voice_clone_prompt(reference, ref_text="")
+
+    def free_asr(self, model) -> None:
+        if getattr(model, "_asr_pipe", None) is None:
+            return
+        model._asr_pipe = None
+        import gc
+
+        gc.collect()
 
     def prompt_for(self, reference: str):
         if reference in self.prompts:
@@ -182,6 +323,8 @@ class Engine:
         fresh = os.path.isfile(cache) and os.path.getmtime(cache) >= os.path.getmtime(
             reference
         )
+        reused = fresh
+        started = time.monotonic()
         with contextlib.redirect_stdout(sys.stderr):
             if fresh:
                 try:
@@ -191,12 +334,20 @@ class Engine:
                 except Exception:
                     fresh = False
             if not fresh:
-                prompt = model.create_voice_clone_prompt(reference)
+                prompt = self.prompt_of(model, reference)
                 try:
                     prompt.save(cache)
                 except Exception as error:
                     print(f"cannot keep the clone prompt: {error}", file=sys.stderr)
         self.prompts[reference] = prompt
+        log(
+            "prompt ms=%d reused=%s reference=%s"
+            % (
+                int((time.monotonic() - started) * 1000),
+                reused,
+                os.path.basename(reference),
+            )
+        )
         return prompt
 
     def speak(
@@ -206,27 +357,79 @@ class Engine:
         design: str = "",
         language: str = "",
         speed: float = 1.0,
+        steps: int | None = None,
+        reading: dict | None = None,
     ):
         model = self.load()
         language = (language or "").strip().lower()
         options = {"text": text, "language": language or None, "speed": speed}
-        steps = steps_of()
+        held = self.voices.get(voice)
+        if not language and held is not None:
+            options["language"] = held[0]
+        if steps is None:
+            steps = held[2] if held is not None and held[2] is not None else steps_of()
         if steps is not None:
             options["num_step"] = steps
-        with contextlib.redirect_stdout(sys.stderr):
-            if design:
-                result = model.generate(instruct=design_of(design), **options)
-            else:
-                held = self.voices.get(voice)
-                if held is None:
-                    known = ", ".join(sorted(self.voices)) or "none"
-                    raise EngineError(
-                        "unknown_voice",
-                        f"the engine has no voice named {voice}; installed voices: {known}",
-                    )
-                result = model.generate(
-                    voice_clone_prompt=self.prompt_for(held[1]), **options
+        chosen = dict(self.tuning.get(voice) or {})
+        if reading:
+            chosen.update(reading)
+        if "guidance" in chosen:
+            options["guidance_scale"] = chosen["guidance"]
+        if "class_temperature" in chosen:
+            options["class_temperature"] = chosen["class_temperature"]
+        if chosen.get("audio_chunk"):
+            options["audio_chunk_duration"] = chosen["audio_chunk"]
+            options["audio_chunk_threshold"] = chosen["audio_chunk"]
+        if design:
+            options["instruct"] = design_of(design)
+        else:
+            if held is None:
+                known = ", ".join(sorted(self.voices)) or "none"
+                raise EngineError(
+                    "unknown_voice",
+                    f"the engine has no voice named {voice}; installed voices: {known}",
                 )
+            options["voice_clone_prompt"] = self.prompt_for(held[1])
+        best = None
+        attempts = TAKE_ATTEMPTS if len(text) >= TAKE_MIN_CHARS else 1
+        for attempt in range(attempts):
+            started = time.monotonic()
+            samples, rate = self.render(model, options)
+            score = strong_blocks(samples)
+            log(
+                "render attempt=%d of=%d ms=%d score=%d chars=%d steps=%s"
+                % (
+                    attempt + 1,
+                    attempts,
+                    int((time.monotonic() - started) * 1000),
+                    score,
+                    len(text),
+                    steps,
+                )
+            )
+            if best is None or score > best[0]:
+                best = (score, samples, rate)
+            if score >= STRONG_MIN:
+                break
+        _, samples, rate = best
+        started = time.monotonic()
+        pcm16 = (samples * 32767).clip(-32768, 32767).astype("<i2").tobytes()
+        log(
+            "encode ms=%d bytes=%d rate=%d"
+            % (
+                int((time.monotonic() - started) * 1000),
+                len(pcm16),
+                int(rate or SAMPLE_RATE),
+            )
+        )
+        return pcm16, int(rate or SAMPLE_RATE)
+
+    def render(self, model, options: dict):
+        import numpy as np
+        import torch
+
+        with contextlib.redirect_stdout(sys.stderr), torch.inference_mode():
+            result = model.generate(**options)
         if isinstance(result, tuple) and len(result) == 2:
             wav, rate = result
         else:
@@ -236,8 +439,41 @@ class Engine:
             samples = samples.squeeze()
         if hasattr(samples, "cpu"):
             samples = samples.cpu().numpy()
-        pcm16 = (samples * 32767).clip(-32768, 32767).astype("<i2").tobytes()
-        return pcm16, int(rate or SAMPLE_RATE)
+        samples = np.asarray(samples, dtype=np.float32)
+        samples = samples - float(samples.mean())
+        peak = float(np.abs(samples).max()) if samples.size else 0.0
+        rms = float(np.sqrt((samples * samples).mean())) if samples.size else 0.0
+        if peak > 0.0 and rms > 1e-5:
+            gain = min(0.12 / rms, 0.9 / peak)
+            samples = samples * gain
+        return samples, int(rate or SAMPLE_RATE)
+
+
+def strong_blocks(samples) -> int:
+    import numpy as np
+
+    count = 0
+    total = samples.size // BLOCK_SAMPLES
+    for index in range(2, max(2, total - 2)):
+        chunk = samples[index * BLOCK_SAMPLES : (index + 1) * BLOCK_SAMPLES]
+        level = float(np.sqrt((chunk * chunk).mean())) if chunk.size else 0.0
+        if level >= STRONG_BLOCK:
+            count += 1
+    return count
+
+
+def speak_once(
+    engine: Engine,
+    request_id: int,
+    text: str,
+    voice: str,
+    design: str,
+    language: str,
+    speed: float,
+    steps: int | None,
+    reading: dict | None,
+):
+    return engine.speak(text, voice, design, language, speed, steps, reading)
 
 
 def speak_job(
@@ -248,11 +484,17 @@ def speak_job(
     design: str,
     language: str,
     speed: float,
+    steps: int | None,
+    reading: dict | None,
     done: threading.Event,
 ) -> None:
     try:
+        log("generate id=%s start chars=%s lang=%s" % (request_id, len(text), language))
         with engine.synthesize_lock:
-            pcm16, rate = engine.speak(text, voice, design, language, speed)
+            pcm16, rate = speak_once(
+                engine, request_id, text, voice, design, language, speed, steps, reading
+            )
+        log("generate id=%s done bytes=%s" % (request_id, len(pcm16)))
         reply(
             {
                 "op": "speak",
@@ -264,10 +506,13 @@ def speak_job(
             }
         )
     except EngineError as error:
+        log("error id=%s code=%s %s" % (request_id, error.code, error))
         reply({"op": "error", "id": request_id, "code": error.code, "message": str(error)})
     except Exception as error:
+        log("error id=%s engine_error %s" % (request_id, error))
         reply({"op": "error", "id": request_id, "code": "engine_error", "message": str(error)})
     finally:
+        log("generate id=%s released" % request_id)
         done.set()
 
 
@@ -325,6 +570,33 @@ def steps_of():
     return value if 4 <= value <= 64 else None
 
 
+def steps_of_request(request: dict):
+    """The steps this request asks for, or nothing when it asks for none."""
+    value = request.get("steps")
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int) or not 4 <= value <= 64:
+        raise EngineError("bad_steps", "steps must be a whole number between 4 and 64")
+    return value
+
+
+def number_of(request: dict, name: str, low: float, high: float):
+    """One reading knob this request asks for, or nothing when it asks for none."""
+    value = request.get(name)
+    if value is None:
+        return None
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(float(value))
+        or not low <= float(value) <= high
+    ):
+        raise EngineError(
+            f"bad_{name}", f"{name} must be a number between {low} and {high}"
+        )
+    return value
+
+
 def main() -> int:
     engine = Engine()
     detail = None
@@ -361,12 +633,23 @@ def main() -> int:
             reply({"op": "error", "code": "bad_request", "message": "the request must be an object"})
             continue
         op = request.get("op")
+        log("request op=%s id=%s chars=%s" % (op, request.get("id"), len(str(request.get("text") or ""))))
         try:
             if op == "bye":
                 if worker is not None and worker.is_alive():
                     worker.join(timeout=30)
                 reply({"op": "bye"})
                 return 0
+            if op == "load":
+                request_id(request)
+                if not done.is_set():
+                    raise EngineError("busy", "the engine is still speaking the previous request")
+                if not engine.directory:
+                    raise EngineError("weights_missing", detail or "no models folder is set")
+                voice = request.get("voice")
+                engine.warm(voice if isinstance(voice, str) else "")
+                reply({"op": "load", "id": request["id"], "ready": True})
+                continue
             if op == "cancel":
                 request_id(request)
                 reply({"op": "cancelled", "id": request["id"], "running": True})
@@ -395,6 +678,18 @@ def main() -> int:
                 voice = ""
             speed = speed_of(request)
             language = language_of(request)
+            steps = steps_of_request(request)
+            reading = {
+                name: number_of(request, name, low, high)
+                for name, low, high in (
+                    ("guidance", 0.0, 3.0),
+                    ("class_temperature", 0.0, 1.0),
+                    ("audio_chunk", 0.0, 60.0),
+                )
+            }
+            reading = {
+                name: value for name, value in reading.items() if value is not None
+            }
             if not done.is_set():
                 done.wait(timeout=BUSY_WAIT)
             if not done.is_set():
@@ -403,7 +698,18 @@ def main() -> int:
             done = threading.Event()
             worker = threading.Thread(
                 target=speak_job,
-                args=(engine, request["id"], text, voice, design, language, speed, done),
+                args=(
+                    engine,
+                    request["id"],
+                    text,
+                    voice,
+                    design,
+                    language,
+                    speed,
+                    steps,
+                    reading,
+                    done,
+                ),
                 daemon=True,
             )
             worker.start()

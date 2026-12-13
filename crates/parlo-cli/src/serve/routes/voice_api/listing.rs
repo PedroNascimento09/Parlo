@@ -44,7 +44,34 @@ pub(crate) fn voice_rows() -> Vec<serde_json::Value> {
             })
         })
         .collect();
+    let mut rows = rows;
+    rows.extend(profile_rows());
     rows
+}
+
+/// The saved profiles a person cloned, so they are readable through the same
+/// door as the catalogue voices: named here, listed here, and spoken here.
+pub(crate) fn profile_rows() -> Vec<serde_json::Value> {
+    let store = parlo_core::voice::Store::new(crate::config::data_root().join("voices"));
+    let profiles = store.list().unwrap_or_default();
+    profiles
+        .into_iter()
+        .filter(|profile| profile.usable())
+        .map(|profile| {
+            let mut labels = serde_json::Map::new();
+            labels.insert("source".to_string(), "parlo".into());
+            labels.insert("language".to_string(), profile.language.clone().into());
+            labels.insert("cloned".to_string(), true.into());
+            labels.insert("installed".to_string(), true.into());
+            serde_json::json!({
+                "voice_id": crate::clone::voice_id(&profile.id),
+                "name": profile.label,
+                "category": "clone",
+                "labels": serde_json::Value::Object(labels),
+                "tags": [],
+            })
+        })
+        .collect()
 }
 
 pub(crate) fn voice_row(id: &str) -> Option<serde_json::Value> {
@@ -62,6 +89,11 @@ pub(crate) fn voices_here() -> String {
                 .collect()
         })
         .unwrap_or_default();
+    ids.extend(
+        profile_rows()
+            .iter()
+            .filter_map(|row| row["voice_id"].as_str().map(|id| id.to_string())),
+    );
     ids.sort_unstable();
     ids.dedup();
     ids.join(", ")

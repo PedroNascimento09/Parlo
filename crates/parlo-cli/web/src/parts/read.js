@@ -186,6 +186,7 @@
       "</div>" +
       '<div class="read-choices">' +
       readCategoricalFields() +
+      readLayoutFields() +
       "</div>" +
       readEmotionHint() +
       '<button class="btn btn-primary btn-lg read-go" id="read-play" data-act="read-play"' + (voice ? "" : " disabled") + ">" +
@@ -240,6 +241,7 @@
         if (label) label.textContent = chosen[axis];
       });
     });
+    readLayoutWire();
     Array.prototype.slice.call(document.querySelectorAll("[data-read-direction]")).forEach(function (node) {
       node.addEventListener("change", function (event) {
         var chosen = Object.assign({}, readDirection());
@@ -284,9 +286,12 @@
       if (language) body.language = language;
       var direction = readDirection();
       if (Object.keys(direction).length) body.direction = direction;
+      var narration = readNarration();
+      body.paragraph_gap_ms = narration.paragraph_gap_ms;
+      if (narration.trim_silence) body.trim_silence = true;
       var context = null;
       var tagged = /\[[^\]]+\]/.test(text);
-      var stream = !tagged && !Object.keys(direction).length && /[.!?…;]\s+\S/.test(text);
+      var stream = !narration.trim_silence && !tagged && !Object.keys(direction).length && /[.!?…;]\s+\S/.test(text);
       if (stream) {
         context = new (window.AudioContext || window.webkitAudioContext)();
         if (context.state === "suspended") context.resume();
@@ -340,6 +345,9 @@
         if (language) body.language = language;
         var direction = readDirection();
         if (Object.keys(direction).length) body.direction = direction;
+        var narration = readNarration();
+        body.paragraph_gap_ms = narration.paragraph_gap_ms;
+        if (narration.trim_silence) body.trim_silence = true;
         blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
         state.readBlob = blob;
         markFirstStep("read");

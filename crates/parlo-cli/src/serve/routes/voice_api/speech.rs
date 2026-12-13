@@ -9,6 +9,7 @@ pub(crate) fn streamed(
     language: Option<&str>,
     speed: Option<f32>,
     emotion: Option<f32>,
+    narration: crate::directive::Narration,
     format: &str,
 ) -> Result<Flow, String> {
     let content_type = if format.starts_with("pcm") {
@@ -16,7 +17,7 @@ pub(crate) fn streamed(
     } else {
         "audio/wav"
     };
-    let segments = crate::directive::parse(text, speed, emotion);
+    let segments = crate::directive::parse_with(text, speed, emotion, narration.paragraph_gap_ms);
     let mut opened = false;
     let mut outcome: Result<u32, String> =
         Err("There is no text to read. Write a sentence first.".to_string());
@@ -40,18 +41,18 @@ pub(crate) fn streamed(
             pending_pause_ms = 0;
         }
         for piece in crate::synth::sentences_for_stream(&segment.text) {
+            let piece = session.with_sound(voice, &piece, segment.sound);
             outcome = speak_piece(
                 session,
                 stream,
                 voice,
                 &piece,
                 language,
-                segment.speed,
-                segment.emotion,
-                segment.brightness,
+                segment,
                 content_type,
                 &mut opened,
                 &mut streamed_rate,
+                narration.trim,
             );
             if outcome.is_err() {
                 break;
@@ -83,33 +84,47 @@ pub(crate) fn speak_piece(
     voice: &str,
     text: &str,
     language: Option<&str>,
-    speed: Option<f32>,
-    emotion: Option<f32>,
-    brightness: Option<f32>,
+    segment: &crate::directive::Segment,
     content_type: &str,
     opened: &mut bool,
     streamed_rate: &mut u32,
+    trim: bool,
 ) -> Result<u32, String> {
-    session.speak_each_with_voice_in(voice, text, language, speed, emotion, &mut |pcm, rate| {
-        if !*opened {
-            crate::serve::http::stream_audio_head(stream, content_type)?;
-            if content_type == "audio/wav" {
-                crate::serve::http::stream_wav_head(stream, rate)?;
+    session.speak_each_with_voice_in(
+        voice,
+        text,
+        language,
+        segment.speed,
+        segment.emotion,
+        &mut |pcm, rate| {
+            let mut trimmed;
+            let pcm = if trim {
+                trimmed = pcm.to_vec();
+                crate::serve::session::trim_edges(&mut trimmed, rate);
+                trimmed.as_slice()
+            } else {
+                pcm
+            };
+            if !*opened {
+                crate::serve::http::stream_audio_head(stream, content_type)?;
+                if content_type == "audio/wav" {
+                    crate::serve::http::stream_wav_head(stream, rate)?;
+                }
+                *opened = true;
             }
-            *opened = true;
-        }
-        *streamed_rate = rate;
-        let mut shaped;
-        let audio = match brightness {
-            Some(amount) => {
-                shaped = pcm.to_vec();
-                crate::direction::shade(&mut shaped, rate, amount);
-                shaped.as_slice()
-            }
-            None => pcm,
-        };
-        crate::serve::http::stream_chunk(stream, audio)
-    })
+            *streamed_rate = rate;
+            let mut shaped;
+            let audio = match (segment.volume_db, segment.brightness) {
+                (None, None) => pcm,
+                _ => {
+                    shaped = pcm.to_vec();
+                    session.shape_piece(&mut shaped, rate, segment.volume_db, segment.brightness);
+                    shaped.as_slice()
+                }
+            };
+            crate::serve::http::stream_chunk(stream, audio)
+        },
+    )
 }
 
 pub(crate) fn refuse(
@@ -129,6 +144,16 @@ pub(crate) fn refuse(
     .map(|()| Flow::Serve)
 }
 
+/// The sample rate a format name promises, so a client that asks for
+/// `wav_44100` or `pcm_16000` gets audio at that rate and not the engine's.
+fn target_rate(format: &str) -> Option<u32> {
+    match format {
+        "wav_16000" | "pcm_16000" => Some(16_000),
+        "wav_44100" => Some(44_100),
+        _ => None,
+    }
+}
+
 pub(crate) fn audio(
     stream: &mut dyn Stream,
     format: &str,
@@ -136,6 +161,14 @@ pub(crate) fn audio(
     rate: u32,
     effects: Option<&str>,
 ) -> Result<Flow, String> {
+    let moved;
+    let (pcm16, rate) = match target_rate(format) {
+        Some(target) if target != rate => {
+            moved = crate::serve::session::resample(pcm16, rate, target);
+            (moved.as_slice(), target)
+        }
+        _ => (pcm16, rate),
+    };
     if format.starts_with("pcm") {
         return respond(stream, "200 OK", "audio/pcm", pcm16).map(|()| Flow::Serve);
     }
@@ -190,6 +223,29 @@ pub(crate) fn encode_wav(pcm16: &[u8], rate: u32) -> Result<Vec<u8>, String> {
         format,
         samples,
     }))
+}
+
+/// The paragraph gap and the silence trim a request asks for, or the defaults.
+fn narration_of(request: &serde_json::Value) -> Result<crate::directive::Narration, String> {
+    let default = crate::directive::Narration::default();
+    let gap = request
+        .get("paragraph_gap_ms")
+        .and_then(|value| value.as_u64())
+        .unwrap_or(default.paragraph_gap_ms as u64);
+    if gap > crate::directive::MAX_PARAGRAPH_GAP_MS as u64 {
+        return Err(format!(
+            "paragraph_gap_ms must be at most {}",
+            crate::directive::MAX_PARAGRAPH_GAP_MS
+        ));
+    }
+    let trim = request
+        .get("trim_silence")
+        .and_then(|value| value.as_bool())
+        .unwrap_or(default.trim);
+    Ok(crate::directive::Narration {
+        paragraph_gap_ms: gap as u32,
+        trim,
+    })
 }
 
 pub(crate) fn request_of(body: &[u8]) -> Result<serde_json::Value, String> {
@@ -256,6 +312,10 @@ pub(crate) fn speech(
         Ok(settings) => settings,
         Err(error) => return refuse(stream, "400 Bad Request", error.param, &error.message),
     };
+    let narration = match narration_of(&request) {
+        Ok(narration) => narration,
+        Err(message) => return refuse(stream, "400 Bad Request", "paragraph_gap_ms", &message),
+    };
     if let Some(refusal) =
         crate::licence::reader(Some(&voice_id), None).and_then(crate::licence::demand)
     {
@@ -274,11 +334,11 @@ pub(crate) fn speech(
     }
     if ask.path.ends_with("/stream") {
         return streamed(
-            stream, session, &voice_id, &text, language, speed, emotion, &format,
+            stream, session, &voice_id, &text, language, speed, emotion, narration, &format,
         );
     }
     let (pcm16, rate) =
-        match session.speak_directives_in(&voice_id, &text, language, speed, emotion) {
+        match session.speak_directives_in(&voice_id, &text, language, speed, emotion, narration) {
             Ok(speech) => (speech.pcm, speech.rate),
             Err(error) => {
                 return respond_json(

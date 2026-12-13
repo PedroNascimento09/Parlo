@@ -3,7 +3,11 @@
 Synthesis in Parlo is a client that speaks JSON lines to a persistent
 engine process (`speak` one part, `bye` at the end), streams 16-bit PCM
 back, and joins the parts with silence. Text is cut into parts at sentence
-ends (`parts_of` in `crates/parlo-cli/src/synth.rs`) and each part is at most `MAX_TEXT` characters. The silence between parts is drawn from the
+ends (`parts_of_within` in `crates/parlo-cli/src/synth.rs`) and each part is at
+most the characters the engine declares (`text_bound`, 400 for OmniVoice, Fish,
+Chatterbox, Qwen and XTTS, 6 000 for none of them and 4 000 everywhere else).
+A part the engine would refuse is never sent: the text is asked in two pieces
+instead. The silence between parts is drawn from the
 part itself, never random, so the same text always reads with the same
 pauses. The character the part ends on sets how long that silence is: a
 question hangs longest, then an exclamation, then a full stop, a colon, a
@@ -124,6 +128,10 @@ once per read:
   the name the engine reads (`directive.rs`, `directive/tests.rs`). The first
   tone carries the whole read, because an engine acts one emotion at a time;
   `tone_of` returns it and `plain_text` joins the words without their tags.
+  The acted stretch is then cut at sentence ends and asked one part at a time,
+  so the first sentence is joined before the last one is written, and each part
+  is cached on its own, so a paragraph that changes one sentence keeps the
+  audio of the others.
 - The tone engine is chosen by the language the read asks for. IndexTTS-2
   covers English and Chinese, where it takes the emotion as an eight number
   vector beside the reference recording. Fish S2-Pro covers the wider list
@@ -274,3 +282,93 @@ Measured here on 9 December 2026 on one sentence per pair: pt to en answers
 in 3.38 s after an 8.32 s load, en to fr in 6.77 s after 11.59 s, both on the
 processor, and the pt to en sentence loses its verb. One sentence is not a
 pair, so `docs/LANGUAGES.md` claims these two and nothing else.
+
+## What the remaining audio controls would cost
+
+Three controls are left from the reference: a bit depth menu, a denoise pass
+over the reference, and a panel that shows what a step count costs the voice.
+None of them ships yet, and each has a reason.
+
+Bit depth. OmniVoice returns 16-bit samples at 24 kHz. Writing 24 or 32 bits
+from that data adds bytes and no detail, because the information was never
+there. Depth pays when a chain sums many channels or moves a fader by tens of
+dB; a read from one model goes straight to a player. The file stays 16-bit.
+
+Reference denoise. A spectral gate removes room noise, and with it the breath
+and the sibilants that carry a clone. The 15 s reference used in the clone
+tests scores 0.72 against its own reading at 32 steps; no pair has been
+measured with a gate in front of it, so the change would be a guess with a
+real chance of lowering that number. The gate is now reachable as
+`denoise: true` on `POST /voice/match`, which measures the same reference with
+and without it, and it stays off by default until that run shows it keeps the
+similarity.
+
+Parlo Afina. The endpoint and the panel ship. `POST /voice/match` reads one
+short sentence at the requested count and runs `voice_match::score` on it, and
+the Voices page offers 8, 16, 24 and 32 steps beside the number. On this
+machine that probe costs 67.9 s at 8 steps, 104.8 s at 16 and 229.7 s at 32, so
+the panel names the wait instead of caching a guess, and every number it shows
+was measured on the person's own reference. The engine takes `steps` on the
+wire, so no restart sits between two counts.
+
+Measured on 13 December 2026, Ryzen 5 3600, 15.9 GB, processor only, a 15 s
+reference: 32 steps read in 229.7 s and matched 0.72, 16 in 104.8 s and 0.58,
+8 in 67.9 s and 0.13.
+
+Where the time goes. A read at 32 steps costs 229.7 s on this processor, and
+one total says nothing about which stage to attack. The adapter now writes the
+model load, the clone prompt, every take and the encoding to its log with a
+millisecond count, so the next run answers that question with four numbers
+instead of one. The same run showed the wire is not the problem: base64 costs
+about 3 ms for a five second sentence, 0.006% of the wait, so the protocol
+keeps its shape.
+
+Warming one voice. `load` used to build the clone prompt of every installed
+reference. Each cold prompt transcribes its reference, and the adapter frees
+the transcriber after each one, so a start with three cold references loaded
+the same 3 GB model three times. The request now carries the voice it is about
+to read, and only that prompt is built. A request with no voice still warms
+them all, which is what the setup screen wants.
+
+The weights are on this machine after all, under `engines/cascade/models/omnivoice`,
+which `models_root()` finds through its cascade fallback. Measured there on
+13 December 2026, Ryzen 5 3600, 15.9 GB, processor only, six threads, fp32, a
+5.26 s reference and a 3.7 s sentence: the load is 5.97 s, the clone prompt is
+35.28 s, and the read is 23.89 s at 8 steps, 47.98 s at 16, 72.65 s at 24 and
+93.46 s at 32. The step count is the whole cost, at about 3 s per step, and the
+prompt is paid once per reference because it is cached beside it.
+
+Four levers were measured and all four are closed. Guidance at 0 instead of 2.0
+saves 4%, so the guided and unguided passes are not two full runs here. Twelve
+threads against six is inside the run-to-run spread and four is 25% slower, so
+the physical core count is already the knee. Dynamic int8 on the language model
+saves 5% and changes the audio, which is the wrong trade for a clone. What is
+left is the step count, which costs similarity, and a runtime faster than this
+processor.
+
+The retry loop is not a cost in practice. A normal take scores 4 strong blocks
+against the 3 it needs, so the second and third takes almost never run.
+
+Reading steps. A cloned voice is made in steps, and the count decides both the
+wait and how much of the reference survives. It now travels with the voice: the
+client declares it on the cloned row of `PARLO_TTS_MODELS`, the adapter holds it
+beside the reference, and a request that names its own count still wins. A voice
+that declares none falls back to `PARLO_OMNIVOICE_STEPS` and then to 32. The
+count is a setting in the app and the engine restarts when it changes, because
+the declaration it was started with is the one it keeps.
+
+Measured with the declaration carrying 16 and a request carrying none: the log
+says `steps=16`, and the read of `Bom dia.` took 28.6 s against 58.3 s at 32.
+
+The sentence now reaches the model as written. The adapter used to drop the
+closing full stop and to raise a short opening one to an exclamation. Both were
+measured: the full stop adds no trailing silence (0.114 s against 0.113 s), and
+1.53 s of audio against 1.71 s. A rewrite that changes what the model reads
+needs a reason, and this one had none on the numbers. The ear has not been
+consulted, so this is a change to re-check with headphones before a release.
+
+The clone prompt is paid once per reference and no earlier read pays it. A clone
+writes the reference with `keep_reference` and then narrates through it, so the
+prompt is built and saved inside the clone request. `/voice/match` keeps its
+cleaned reference at a stable path (`<voice>-denoised`), so the denoised variant
+caches the same way.

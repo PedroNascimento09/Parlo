@@ -7,7 +7,7 @@
     { keys: ["Esc"], label: "Close what is open", where: "Anywhere", source: "popovers" },
     { keys: ["Ctrl", "Enter"], label: "Read the text aloud", where: "Text to speech", source: "read" },
     { keys: ["Ctrl", "Alt", "A"], label: "Show or hide the cast", where: "Audiobook", source: "story-page" },
-    { keys: ["Ctrl", "Alt", "Shift", "M"], label: "Open the meeting pad", where: "Meetings", source: "meetings" }
+    { keys: ["Ctrl", "Alt", "Shift", "M"], label: "Open the meeting pad", where: "Meetings", source: "meeting-detail" }
   ];
 
   function shortcutKeys(keys) {

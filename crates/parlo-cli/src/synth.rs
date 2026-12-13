@@ -221,6 +221,22 @@ impl Synth {
         speed: Option<f32>,
         emotion: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
+        self.speak_with_id_in_at(id, text, voice, language, speed, emotion, None)
+    }
+
+    /// The same request, at a step count an engine that makes a voice in steps
+    /// can follow. An engine that has no steps ignores the field.
+    #[allow(clippy::too_many_arguments)]
+    pub fn speak_with_id_in_at(
+        &self,
+        id: u64,
+        text: &str,
+        voice: &str,
+        language: Option<&str>,
+        speed: Option<f32>,
+        emotion: Option<f32>,
+        steps: Option<u32>,
+    ) -> Result<(Vec<u8>, u32), String> {
         let text = text.trim();
         if text.is_empty() {
             return Err("there is nothing to speak".to_string());
@@ -277,6 +293,12 @@ impl Synth {
         if let Some(language) = language {
             request["language"] = json!(language);
         }
+        if let Some(steps) = steps {
+            if !(4..=64).contains(&steps) {
+                return Err("the steps must be between 4 and 64".to_string());
+            }
+            request["steps"] = json!(steps);
+        }
         self.ask(id, request)
     }
 
@@ -326,7 +348,7 @@ impl Synth {
     fn ask(&self, id: u64, request: Value) -> Result<(Vec<u8>, u32), String> {
         self.send(&request)?;
         loop {
-            let line = self.read(REQUEST_TIMEOUT)?;
+            let line = self.read(reply_timeout(&self.inner.hello.engine))?;
             let reply: Value = serde_json::from_str(&line).map_err(|error| {
                 self.inner.dead.store(true, Ordering::SeqCst);
                 format!("the speech engine sent an invalid answer: {error}")
@@ -372,7 +394,7 @@ impl Synth {
     /// Loads the model behind a sidecar without reading a word, so the first
     /// read does not pay for the load. The engine answers `ready` when it holds
     /// the model, and an engine that cannot be warmed says so before the wait.
-    pub fn load_in(&self, id: u64) -> Result<(), String> {
+    pub fn load_in(&self, id: u64, voice: Option<&str>) -> Result<(), String> {
         if !self
             .inner
             .hello
@@ -382,9 +404,13 @@ impl Synth {
         {
             return Err("the speech engine cannot be warmed".to_string());
         }
-        self.send(&json!({ "op": "load", "id": id }))?;
+        let mut request = json!({ "op": "load", "id": id });
+        if let Some(voice) = voice {
+            request["voice"] = json!(voice);
+        }
+        self.send(&request)?;
         loop {
-            let line = self.read(REQUEST_TIMEOUT)?;
+            let line = self.read(reply_timeout(&self.inner.hello.engine))?;
             let reply: Value = serde_json::from_str(&line).map_err(|error| {
                 self.inner.dead.store(true, Ordering::SeqCst);
                 format!("the speech engine sent an invalid answer: {error}")
@@ -497,9 +523,10 @@ impl Synth {
         stretch: Option<f32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let mut audio: Vec<u8> = Vec::new();
+        let bound = text_bound(&self.inner.hello.engine);
         let rate = self.speak_part_list(
             text,
-            parts_of(text),
+            parts_of_within(text, bound),
             voice,
             language,
             speed,
@@ -529,9 +556,10 @@ impl Synth {
         stretch: Option<f32>,
         on_part: PartSink<'_>,
     ) -> Result<u32, String> {
+        let bound = text_bound(&self.inner.hello.engine);
         self.speak_part_list(
             text,
-            parts_for_stream(text),
+            parts_for_stream_within(text, bound),
             voice,
             None,
             speed,
@@ -594,7 +622,7 @@ impl Synth {
         ));
         let mut audio: Vec<u8> = Vec::new();
         let rate = self.speak_parts(
-            parts_of(text),
+            parts_of_within(text, text_bound(&self.inner.hello.engine)),
             text,
             speed,
             true,

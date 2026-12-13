@@ -175,10 +175,18 @@ fn the_voice_routes_refuse_an_unknown_profile() {
         ("/voice/delete", "{\"id\":\"missing\"}"),
         ("/voice/sample/play", "{\"id\":\"missing\"}"),
         ("/voice/export", "{\"id\":\"missing\"}"),
+        ("/voice/match", "{\"profile\":\"missing\"}"),
     ] {
         let answer = send(port, "POST", path, body);
         assert!(answer.starts_with("HTTP/1.1 404"), "{path}: {answer}");
     }
+    let bad_steps = send(
+        port,
+        "POST",
+        "/voice/match",
+        "{\"profile\":\"missing\",\"steps\":2}",
+    );
+    assert!(bad_steps.starts_with("HTTP/1.1 400"), "{bad_steps}");
     let no_id = send(port, "POST", "/voice/sample", "");
     assert!(no_id.starts_with("HTTP/1.1 400"), "{no_id}");
     let foreign = send(port, "POST", "/voice/import", "not a voice file");

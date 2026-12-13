@@ -47,18 +47,27 @@ impl Session {
             Some(language) if !language.trim().is_empty() => language.to_string(),
             _ => self.chosen().to.clone(),
         };
-        let engine = crate::voice::tone_engine(&spoken)?;
         let voice = voice.filter(|voice| !voice.trim().is_empty())?;
-        let sample = crate::voice::profile_named(voice)
-            .ok()
-            .flatten()
+        let profile = crate::voice::profile_named(voice).ok().flatten();
+        let sample = profile
+            .as_ref()
             .and_then(|profile| {
                 parlo_core::voice::Store::new(crate::config::data_root().join("voices"))
                     .sample(&profile.id)
                     .ok()
             })
             .or_else(|| crate::voices::read_reference(voice))?;
-        self.start_tone_warm(engine, voice, &spoken, sample);
+        let named = match &profile {
+            Some(profile) => crate::clone::voice_id(&profile.id),
+            None => voice.to_string(),
+        };
+        let engine = crate::voice::tone_engine(&spoken).or_else(|| match &profile {
+            Some(profile) => crate::voice::cloner(&profile.language)
+                .ok()
+                .map(|cloner| cloner.engine),
+            None => crate::voice::engine_for(&named).or_else(crate::voice::default_engine),
+        })?;
+        self.start_tone_warm(engine, &named, &spoken, sample);
         Some(engine.name)
     }
 
@@ -69,7 +78,7 @@ impl Session {
         language: &str,
         sample: Vec<u8>,
     ) {
-        let reference = match super::speech::reference_file(voice, language, &sample) {
+        let reference = match crate::voices::keep_reference(voice, &sample) {
             Ok(path) => path,
             Err(error) => {
                 println!(

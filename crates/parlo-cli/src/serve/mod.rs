@@ -99,6 +99,14 @@ struct Settings {
     #[serde(default)]
     chunk: Option<u32>,
     #[serde(default)]
+    voice_steps: Option<u32>,
+    #[serde(default)]
+    voice_guidance: Option<f32>,
+    #[serde(default)]
+    voice_class_temperature: Option<f32>,
+    #[serde(default)]
+    voice_chunk: Option<f32>,
+    #[serde(default)]
     manage_memory: Option<bool>,
     #[serde(default)]
     compute: Option<String>,
@@ -315,9 +323,14 @@ pub(crate) fn respond_file(stream: &mut dyn Stream, path: &Path, name: &str) -> 
 }
 
 fn wav_seconds(bytes: &[u8]) -> f64 {
-    let rate = u32::from_le_bytes([bytes[24], bytes[25], bytes[26], bytes[27]]).max(1);
-    let data = u32::from_le_bytes([bytes[40], bytes[41], bytes[42], bytes[43]]) as f64;
-    data / 2.0 / f64::from(rate)
+    let Ok(wav) = parlo_core::wav::read_pcm16(bytes) else {
+        return 0.0;
+    };
+    let rate = wav.format.sample_rate();
+    if rate == 0 {
+        return 0.0;
+    }
+    wav.samples.len() as f64 / f64::from(wav.format.channels()) / f64::from(rate)
 }
 
 pub(crate) fn respond_named(

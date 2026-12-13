@@ -133,6 +133,18 @@
             "maxLength": 600,
             "description": "A voice built from words, for an engine that declares voice design."
           },
+          "paragraph_gap_ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000,
+            "default": 600,
+            "description": "Silence between paragraphs, in milliseconds. A value outside the range answers 400."
+          },
+          "trim_silence": {
+            "type": "boolean",
+            "default": false,
+            "description": "Cut the engine's own silence at the head and tail of the read, and at each part of a stream."
+          },
           "stream": {
             "type": "boolean",
             "description": "Answer with chunked audio as each part of the text is read."
@@ -412,6 +424,8 @@
                   "model_id": { "type": "string" },
                   "output_format": { "type": "string" },
                   "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+                  "paragraph_gap_ms": { "type": "integer", "minimum": 0, "maximum": 5000, "default": 600 },
+                  "trim_silence": { "type": "boolean", "default": false },
                   "voice_settings": {
                     "type": "object",
                     "properties": {

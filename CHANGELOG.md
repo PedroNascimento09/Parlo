@@ -4,7 +4,90 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- A cloned read sends the sentence as it was written. The engine used to drop
+  the closing full stop, and to turn the full stop of a short opening into an
+  exclamation, so every sentence reached the model without its ending. Measured
+  on the same reference and sentence, the full stop adds no trailing silence
+  (0.114 s against 0.113 s), which is the reason the rewrite existed.
+
 ### Added
+
+- A cloned voice is read at a step count the person chooses, 8, 16, 24 or 32,
+  under Voice settings. The engine is declared with that count, so the voice
+  keeps it and an engine that has no steps ignores it. 32 is the default and
+  keeps the most of the voice; 16 reads about twice as fast and keeps less.
+
+- The OmniVoice engine writes the time each stage takes to its log: the model
+  load, the clone prompt, every take of a read and the encoding. A slow read is
+  now a number per stage instead of one total.
+
+- Warming a cloned voice builds the prompt of the voice that was asked for and
+  no other, so a start no longer transcribes every installed reference.
+
+- A take says the step count it was read at, so the clips of one voice can be
+  compared by what made them. `POST /voice/match` writes it, and the Voices page
+  lists the measurements with their similarity and a play button.
+
+- The same measurement can clean the reference first: `denoise: true` gates the
+  room noise out of the reference before the read, so one voice is measured with
+  and without a cleaned reference instead of trusting a guess.
+
+- `trim_silence` works with `stream: true`: each part loses the engine's own
+  silence at its head and tail, so a streamed read no longer answers 400.
+
+- A voice is measured against its reference at a chosen step count: `POST
+  /voice/match` reads one short sentence at 4 to 64 steps and answers the
+  speaker similarity, the time it took and the take. The Voices page shows the
+  number beside 8, 16, 24 and 32 steps, so the price of a faster read is a
+  measurement on the person's own reference.
+
+- A pause says how long it is: `[pause 500ms]`, `[pause 1.5s]` or `[pause 250]`,
+  up to ten seconds, and a longer one stays as text instead of swallowing the
+  rest of the line. A bare `[pause]` keeps its 400 ms.
+
+- A request can set the paragraph gap with `paragraph_gap_ms` (0 to 5000, by
+  default 600) and cut the engine's own silence at the head and tail of the
+  read with `trim_silence`. Both speak on `/v1/audio/speech` and on
+  `/v1/text-to-speech/{voice}`.
+
+- A blank line is a paragraph. It gets 600 ms of silence, and each paragraph
+  opens neutral, so a mood set in one never runs into the next by accident.
+
+- A tag can close: `[slow]…[/slow]`, `[fast]…[/fast]` and
+  `[emphasis]…[/emphasis]`, so one phrase slows down and the next one does not.
+  Scopes stack and unwind, and an unclosed one simply ends with the text.
+
+- `[spell]…[/spell]` reads a word letter by letter, for a code, a name or a
+  serial number that a voice would otherwise swallow.
+
+- Every reaction the OmniVoice tokenizer reads is a tag: `[sigh]` and
+  `[laughter]`, then `[confirmation-en]`, `[question-en]`, `[question-ah]`,
+  `[question-oh]`, `[question-ei]`, `[question-yi]`, `[surprise-ah]`,
+  `[surprise-oh]`, `[surprise-wa]`, `[surprise-yo]` and
+  `[dissatisfaction-hnn]`. The tag is the token, so the model receives exactly
+  what it was trained to read, and the tag menu offers the six that carry their
+  weight in English.
+
+- OmniVoice reads in full precision on a processor and in half precision on a
+  card, picks CUDA, Metal, XPU or DirectML, and takes one thread per physical
+  core. Full precision read the same sentence 7.4 times faster than bfloat16 on
+  a Ryzen 5 3600, which has no bfloat16 arithmetic, so a processor no longer
+  pays for arithmetic done in software.
+
+- OmniVoice keeps the model's own 32 steps. Cutting them made the read faster
+  and the clone worse: the same sentence kept a speaker similarity of 0.72 at 32
+  steps, 0.58 at 16, 0.13 at 8 and 0.06 at 4, measured against the reference
+  with the cascade speaker model. `PARLO_OMNIVOICE_STEPS` still sets a number
+  for a machine that prefers the speed.
+
+- The clone prompt of a voice is kept beside its reference and read from there,
+  and a reference that cannot be transcribed still gets a prompt, so a small
+  machine adds a voice instead of reporting a paging file error.
+
+- OmniVoice is warmed by `/warm` and answers `load`, so the model and the clone
+  prompt of the chosen voice are ready before the first read.
 
 - Listen reads the recap out loud with a voice installed on this computer, so a
   person can hear the meeting while walking or driving. Nothing is sent away.
@@ -209,6 +292,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   transcript panel or folded section sits against its neighbour.
 
 ### Changed
+
+- A part of a read is cut at the engine's own text limit, so OmniVoice reads a
+  paragraph instead of refusing anything past 400 characters.
+
+- A read without a tag comes from the cache too, and an acted read is written
+  and cached one sentence at a time, so a repeated read costs nothing.
+
+- A voice keeps one reference recording at one path, so an engine no longer
+  restarts and rebuilds the clone prompt on every read of a profile.
 
 - The mode list runs from the lightest to the fullest: Light, Balanced, Rich,
   Complete, Studio.
@@ -1623,6 +1715,20 @@ Portuguese names for the new tags and one example that shows them.
 - The setup guide offers one way forward per step. The three extra **Skip** buttons that duplicated **Skip the guide** are gone, an empty name field no longer blocks the first step, and the step counter shares its row with the way out of the guide.
 
 ### Fixed
+
+- Eleven sidecars name themselves in the hello, so MOSS, CSM, Dia, Dots,
+  Kitten, MeloTTS, Ming, OuteTTS, Supertonic, Confucius and GPT-SoVITS start
+  instead of failing with `missing field engine`.
+
+- A wav length is read from its own chunks, so a recording whose format block
+  is 18 bytes long is accepted; before, a 10.3 s sample read as 87572 s.
+
+- `[louder]`, `[quieter]` and `[sigh]` act in a streamed read, and a read that
+  carries a tag is no longer killed at 180 seconds by an engine that needs
+  longer than that.
+
+- A warmed read warms the engine that will read it, not only an emotion engine,
+  so `/warm` with a saved profile loads the voice it will use.
 
 - The Python cascade path speaks to the piper adapter again, on the
   protocol v1 the P1 adapter already speaks; one adapter process can hold

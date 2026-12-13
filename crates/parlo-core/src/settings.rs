@@ -185,6 +185,21 @@ pub struct Config {
     /// Seconds of one block in a long recording; 0 keeps it in one piece.
     #[serde(default = "default_chunk")]
     pub chunk: u32,
+    /// The steps a cloned voice is read at. Fewer steps read faster and keep
+    /// less of the voice, and 32 is the count the model was tuned for.
+    #[serde(default = "default_voice_steps")]
+    pub voice_steps: u32,
+    /// How strongly a cloned voice follows its reference. 2.0 is the strength
+    /// the model was tuned for; lower loosens it, higher holds it closer.
+    #[serde(default = "default_voice_guidance")]
+    pub voice_guidance: f32,
+    /// How much a cloned voice may depart from its most likely sound. 0.0
+    /// keeps the model's own choice; higher lets it vary more.
+    #[serde(default)]
+    pub voice_class_temperature: f32,
+    /// Seconds of one block in a long cloned read; 0 keeps it in one piece.
+    #[serde(default)]
+    pub voice_chunk: f32,
     pub manage_memory: bool,
     pub policies: BTreeMap<String, u32>,
     #[serde(default)]
@@ -399,6 +414,10 @@ impl Default for Config {
             engine_devices: BTreeMap::new(),
             unload: 30,
             chunk: default_chunk(),
+            voice_steps: default_voice_steps(),
+            voice_guidance: default_voice_guidance(),
+            voice_class_temperature: 0.0,
+            voice_chunk: 0.0,
             manage_memory: true,
             policies: BTreeMap::new(),
             switches: BTreeMap::new(),
@@ -412,6 +431,14 @@ impl Default for Config {
 
 fn default_chunk() -> u32 {
     10
+}
+
+fn default_voice_steps() -> u32 {
+    32
+}
+
+fn default_voice_guidance() -> f32 {
+    2.0
 }
 
 fn default_insert() -> String {

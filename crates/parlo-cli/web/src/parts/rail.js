@@ -139,6 +139,14 @@
       "</button></div>" +
       "</div>";
 
+    var sheetGroups = groups
+      .map(function (group) {
+        return { name: group.name, items: group.items.filter(function (item) { return !item.primary; }) };
+      })
+      .filter(function (group) {
+        return group.items.length;
+      });
+
     var appNode = document.querySelector(".app");
     var sheet = document.getElementById("rail-sheet");
     if (!sheet) {
@@ -147,13 +155,13 @@
       sheet.className = "rail-sheet";
       sheet.setAttribute("role", "dialog");
       sheet.setAttribute("aria-modal", "true");
-      sheet.setAttribute("aria-label", "All sections");
+      sheet.setAttribute("aria-label", "More");
       sheet.innerHTML =
-        '<div class="rail-sheet-head"><span class="rail-sheet-title">All sections</span>' +
+        '<div class="rail-sheet-head"><span class="rail-sheet-title">More</span>' +
         '<button class="icon-button" data-act="rail-sheet-close" aria-label="Close the menu">' +
         icon("close", 16) +
         "</button></div>" +
-        groups
+        sheetGroups
           .map(function (group) {
             var links = group.items
               .map(function (item) {

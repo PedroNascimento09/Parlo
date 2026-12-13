@@ -65,6 +65,56 @@ A clone needs a number before it is offered as a voice, and the number is the sp
 
 On Windows 11 with 12 logical CPUs, Parakeet int8 and four threads, the fixed 5.00 s Portuguese speech clip was decoded three times after one warm-up using `bench_dictate.py --runs 3 --threads 4 --clip speech --no-compare --json`. Cold model load took 4906.5 ms, the first write 523.4 ms, and the three later totals were 576.0, 530.5 and 556.0 ms (median 556.0 ms). This measures the recogniser script, not microphone capture, the app window or clipboard delivery. There was no same-session control, so it does not establish a speedup.
 
+## OmniVoice on a processor, 13 December 2026
+
+The cloned voice is the slow one, and this is where its seconds sit. Windows 11, Ryzen 5 3600, 15.9 GB, processor only, six threads, fp32, one process, a 5.26 s reference and the sentence `A cidade ficou em silêncio quando o comboio partiu às oito da manhã.`
+
+| Stage | Time |
+|---|---|
+| Model load | 5.97 s |
+| Clone prompt from the reference | 35.28 s |
+| Read at 8 steps, 3.83 s of audio | 23.89 s |
+| Read at 16 steps, 3.67 s of audio | 47.98 s |
+| Read at 24 steps, 3.86 s of audio | 72.65 s |
+| Read at 32 steps, 3.70 s of audio | 93.46 s |
+
+The step count is the whole cost: about 3 s per step, and the audio length barely moves it. The clone prompt is paid once per reference and then read from the `.prompt` file beside it.
+
+Four other levers were tried at 16 steps, one process each, same reference and sentence:
+
+| Change | Time | Against |
+|---|---|---|
+| Guidance 0 instead of 2.0 | 50.66 s | 52.73 s, 4% |
+| Twelve threads instead of six | 50.24 s | 52.73 s, inside the run-to-run spread |
+| Four threads instead of six | 65.85 s | 52.73 s, 25% slower |
+| int8 dynamic on the language model | 40.86 s | 43.09 s, 5%, and the audio changed |
+
+Reading: none of them is worth a change. Guidance does not double the work here, the thread count is already at its knee, and dynamic int8 saves a twentieth while changing the output. The remaining levers are the step count, which costs similarity, and a faster runtime than this processor.
+
+The step count also reaches the engine from the voice, not from the sentence. The same reference and the sentence `Bom dia.` at six threads: 28.6 s at 16 steps and 58.3 s at 32, and the second run read the clone prompt from its file in 15 ms instead of 33.7 s.
+
+### The closing full stop
+
+The engine used to send every sentence without its final full stop. The reason a rewrite like that usually exists is a trailing silence that the full stop causes, so it was measured on the same reference, one process, six threads, 8 steps:
+
+| Text sent | Audio | Trailing silence | Last pitch |
+|---|---|---|---|
+| `Bom dia, tudo bem.` | 1.53 s | 0.114 s | 120 Hz |
+| `Bom dia, tudo bem` | 1.71 s | 0.113 s | 115 Hz |
+
+The full stop adds no silence: the two differ by a millisecond in the tail. It shortens the read a little and lifts the last pitch slightly. Nothing here justifies moving the punctuation, so the sentence now reaches the model as it was written. What this cannot say is how the two sound, which needs a person with headphones.
+
+## What the wire costs, 13 December 2026
+
+The sidecar hands audio back as base64 inside one JSON line. Before changing that protocol, the cost was measured on this machine, Python 3.12, median of 30 runs, random 16-bit samples at 24 kHz:
+
+| Audio | PCM | base64 | Encode and frame | Parse the line | Decode the field |
+|---|---|---|---|---|---|
+| 2 s | 94 KB | 125 KB | 0.51 ms | 0.23 ms | 0.35 ms |
+| 5 s | 234 KB | 312 KB | 1.55 ms | 0.40 ms | 1.25 ms |
+
+Reading: a five second sentence pays about 3 ms across both sides, against the 54 s the model itself takes for one short sentence at 8 steps. The field is 0.006% of the wait, so the protocol stays as it is and the bytes are not the problem.
+
 ## Published results
 
 Reference machine: 12 core desktop CPU, no GPU, Windows 11, Python 3.12. Engine: Parakeet TDT 0.6B v3 int8 via sherpa-onnx, the OPUS-MT Portuguese to English package, Piper medium. Test audio: 4.95 s of Portuguese synthetic speech.
@@ -1247,6 +1297,81 @@ Measured on 2026-11-06 on the Windows 11 reference laptop with a debug build, th
 | parlo-v1 | cpu, gpu | not measured: no checkpoint is published, so there is nothing to run |
 
 Conditions: Windows 11 reference laptop, 12 cores, 15 GB of memory, no gpu, build `5b2b7ef`, debug profile, Parakeet 0.6B v3 and the European Portuguese Piper voice on disk. The echo row measures the frame path without a recogniser, so it is not a dictation speed; the cascade row is one 2.5 s sentence through the installed recogniser.
+
+## OmniVoice on a processor, 13 December 2026
+
+On Windows 11 with a Ryzen 5 3600 (6 cores, 12 threads), 15.9 GB of memory and
+no card in use, OmniVoice from `engines/cascade/models/omnivoice` through
+`engines/tts-omnivoice/.venv` (torch 2.15.0+cpu), 16 steps in these rows, one
+thread per physical core, a 10.3 s Windows voice recording as the reference, the
+sentence `Good morning.` (13 characters, 1.0 s of audio), and the peak taken
+from the process with `psutil`. The default is 32 steps: the clone check further
+down shows what fewer steps cost the voice.
+
+| Step | Full precision | Bfloat16 |
+|---|---|---|
+| Load the weights | 8.6 s, 3.75 GB | 12.1 s, 2.53 GB |
+| Build the clone prompt of a new reference | 46.5 s, 9.93 GB | 31.0 s, 8.82 GB |
+| Build it again when the reference cannot be transcribed | 2.6 s, 6.70 GB | not measured |
+| Load again with the prompt on disk | 0.0 s, 3.75 GB | 0.0 s, 2.53 GB |
+| Read `Good morning.`, 16 steps | 43.8 s, 3.97 GB | 324.1 s, 2.68 GB |
+| The same read, 8 steps | 22.0 s, 3.98 GB | not measured |
+
+A longer sentence (`Good morning. This is a test of the reading voice, in
+English.`) at full precision, same reference, through `POST /voice/clone`, each
+row a fresh server so it includes the load of the weights. The last column is
+`X-Parlo-Match`: the cosine between the speaker embedding of the reference and
+of the take, made by the cascade speaker model on the same machine.
+
+| Steps | Request | Similarity |
+|---|---|---|
+| 32 | 229.7 s | 0.72 |
+| 16 | 104.8 s | 0.58 |
+| 8 | 67.9 s | 0.13 |
+| 4 | 51.2 s | 0.06 |
+
+`POST /voice/match` repeats one row on demand on the person's own reference: it
+reads a short sentence at the count in `steps`, measures the similarity itself
+and keeps the take, so the answer is this table for that voice instead of a guess.
+With `denoise: true` it gates the reference first, which is the before and after
+this table still needs: no pair has been measured with a gate in front of it, so
+the gate stays off until a run here shows it keeps the similarity.
+
+The cost is the number of steps and almost nothing else: half the steps, half
+the time. The price is the voice: below 32 steps the take stops sounding like
+the reference, and at 8 steps it is nearly gone. The default is therefore the
+model's own 32, and `PARLO_OMNIVOICE_STEPS` is the only way down. Turning the
+guidance off measured no change (52.6 s against 51.8 s), so it stays on. Twelve
+threads measured 28.4 s where six measured 26.0 s, so the processor's physical
+cores stay the default. A reference cut to 6 s measured 18.0 s where the 10.3 s
+reference measured 23.2 s at 8 steps; Parlo keeps the reference a person
+recorded.
+
+Full precision is 7.4 times faster than bfloat16 on this processor, which has no
+bfloat16 arithmetic: every bfloat16 multiply is done in software. Full precision
+is therefore the default on a processor and half precision is used on a card,
+where the arithmetic is native.
+
+Through `parlo serve`, with a saved profile whose prompt was already on disk:
+`POST /warm` answered in 0.0 s and loaded the engine. With a 15 s reference and
+16 steps, the first `POST /v1/audio/speech` of `Good morning.` answered 200 with
+76 844 bytes of wav in 43.8 s, and the same request again answered 200 with the
+same bytes in 0.0 s from the read cache. With the same 15 s reference at 8 steps,
+that first read took 31.8 s and 78 764 bytes, and its repeat took 0.0 s. The log
+held no line about a restart in either run.
+
+The clone prompt uses the transcript of the reference, and making that transcript
+loads Whisper-large-v3-turbo: that is the 46 s and the 9.9 GB row. It is paid
+once per voice and never again, because the prompt is written beside the
+reference as `<reference>.prompt`, and the recogniser is freed as soon as the
+prompt exists, so an engine that sits loaded holds 3.97 GB and not 9.9 GB.
+
+When the machine cannot load the recogniser, the engine says so in its log and
+builds the prompt without the transcript: 2.6 s and 6.70 GB. That is the row
+that matters on this machine, where Windows answered the 9.9 GB load with
+`the paging file is too small for this operation to complete (os error 1455)`
+while other programs were open. A larger paging file raises that ceiling, and
+`PARLO_TTS_DEVICE` and `PARLO_TTS_DTYPE` are how a run picks its own.
 
 ## Speech engines that run as a command
 

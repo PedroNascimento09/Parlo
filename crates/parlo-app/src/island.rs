@@ -132,15 +132,16 @@ mod bridge_tests {
 
     #[test]
     fn the_island_is_revealed_without_activating() {
-        let hook = include_str!("island.rs");
+        let island = include_str!("island.rs");
         assert!(
-            hook.contains("parlo_core::focus::reveal(raw)"),
+            island.contains("parlo_core::focus::reveal(raw)"),
             "the island is shown through an activating call"
         );
         assert!(
-            hook.contains("parlo_core::focus::no_activate(raw, true)"),
+            island.contains("parlo_core::focus::no_activate(raw, true)"),
             "the island is not marked as non activating before it appears"
         );
+        let hook = include_str!("island/listen.rs");
         let start = hook.find("fn open(").expect("there is no open hook");
         let end = hook
             .find("fn hands_free()")
@@ -160,7 +161,7 @@ mod bridge_tests {
 
     #[test]
     fn the_hold_thread_arms_the_island_before_it_begins() {
-        let hook = include_str!("island.rs");
+        let hook = include_str!("island/listen.rs");
         let start = hook.find("fn hold(").expect("there is no hold thread");
         let end = hook.find("fn armed()").expect("there is no armed handler");
         let body = &hook[start..end];
@@ -178,7 +179,7 @@ mod bridge_tests {
 
     #[test]
     fn the_recording_key_starts_without_a_visible_wait() {
-        let hook = include_str!("island.rs");
+        let hook = include_str!("island/listen.rs");
         let line = hook
             .lines()
             .find(|line| line.contains("const HOLD_DEFAULT"))

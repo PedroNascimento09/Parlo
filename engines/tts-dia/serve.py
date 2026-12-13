@@ -133,6 +133,7 @@ def hello() -> None:
         {
             "op": "hello",
             "protocol": PROTOCOL,
+            "engine": "dia",
             "id": "dia",
             "name": "Dia-1.6B",
             "capabilities": ENGINE.capabilities(),

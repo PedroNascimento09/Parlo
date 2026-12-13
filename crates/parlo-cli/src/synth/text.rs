@@ -28,16 +28,7 @@ pub(crate) fn abbreviated(text: &str, index: usize) -> bool {
     ABBREVIATIONS.contains(&word.to_lowercase().as_str())
 }
 
-/// The text as the engine will be asked for it: one part while it fits under
-/// the per request bound, and otherwise the longest run of sentences that fits,
-/// so a chapter is read instead of refused.
-pub fn parts_of(text: &str) -> Vec<String> {
-    parts_of_within(text, MAX_TEXT)
-}
-
-/// A sound starts after the first sentence instead of after the first block, so
-/// a machine that takes half the audio's length to make it still answers quickly.
-pub fn parts_for_stream(text: &str) -> Vec<String> {
+pub fn parts_for_stream_within(text: &str, bound: usize) -> Vec<String> {
     let mut parts = Vec::new();
     let mut rest = text.trim();
     if rest.chars().count() > STREAM_TEXT {
@@ -51,7 +42,7 @@ pub fn parts_for_stream(text: &str) -> Vec<String> {
             rest = rest[cut..].trim_start();
         }
     }
-    parts.extend(parts_of(rest));
+    parts.extend(parts_of_within(rest, bound));
     if parts.len() > MAX_PARTS {
         return Vec::new();
     }

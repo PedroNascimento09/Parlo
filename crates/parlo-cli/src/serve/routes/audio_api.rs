@@ -52,6 +52,10 @@ struct SpeechRequest {
     instructions: Option<String>,
     #[serde(default)]
     language: Option<String>,
+    #[serde(default)]
+    paragraph_gap_ms: Option<u32>,
+    #[serde(default)]
+    trim_silence: Option<bool>,
 }
 
 fn spoken_language(request: &SpeechRequest) -> Option<&str> {
