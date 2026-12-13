@@ -231,13 +231,20 @@ impl Session {
         let outcome =
             crate::synth::speak_toned(engine.id, &words, voice, tone, &reference, language);
         let _ = std::fs::remove_dir_all(&folder);
-        outcome.map(|(pcm, rate)| {
-            Some(Acted {
-                pcm,
-                rate,
-                engine: engine.name,
+        outcome
+            .map(|(pcm, rate)| {
+                Some(Acted {
+                    pcm,
+                    rate,
+                    engine: engine.name,
+                })
             })
-        })
+            .map_err(|error| {
+                format!(
+                    "the emotion engine {} stopped before it read this text: {error}. It holds about 9 GB of memory while it reads, so close other apps, or read without the emotion tag",
+                    engine.name
+                )
+            })
     }
 
     /// The recording of the voice an engine needs to act an emotion. A saved
