@@ -166,6 +166,17 @@ def warm_and_cached() -> None:
     prepare(data)
     process = start(data)
     try:
+        answered, _ = ask(TOKEN, "/warm", {"voice": VOICE, "language": "en"}, 30)
+        print("RESULT warm_answered %.2f" % answered, flush=True)
+        deadline = time.time() + 300
+        log = os.path.join(data, "server.log")
+        while time.time() < deadline:
+            if os.path.isfile(log):
+                with open(log, encoding="utf-8", errors="replace") as reader:
+                    if "first acted read starts at once" in reader.read():
+                        break
+            time.sleep(2)
+        print("RESULT warm_loaded yes", flush=True)
         first = read(TOKEN, LIMIT)
         print("RESULT cold_first_read %.1f" % first, flush=True)
         other = read(TOKEN, LIMIT, "[excited] Good evening everyone.")

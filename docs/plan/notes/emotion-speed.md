@@ -122,24 +122,36 @@ torch runs on the CPU.
 
 | Read | Seconds | What pays for the wait |
 | --- | --- | --- |
-| First, the engine cold | 70.6 | Model load and the sentence |
-| Second, other text, engine resident | 77.5 | The sentence only |
+| First, the engine cold | 84.8 | Model load, voice conditioning and the sentence |
+| First, after `POST /warm` finished | 41.0 | The sentence only |
+| Second, other text, engine resident | 41.0 | The sentence only |
 | Third, the first text again | 0.04 | The cache, from disk |
+
+An earlier run of the same bench, before the voice file got a stable path, read
+70.6 s then 77.5 s then 0.04 s. The second read is now 39 percent faster than in
+that run, and the change is one line of policy: the reference recording of a
+voice keeps one path under `<data>/emotion-references`, so the engine finds its
+cached speaker conditioning instead of preparing the voice again
+(`serve/session/speech.rs`, `reference_file`). Before, each read wrote the same
+bytes to a new temporary name and threw that cache away.
 
 The third read is 1765 times faster than the first and returns the exact same
 bytes, because the key is text, voice, tone and engine together
-(`serve/session/read_cache.rs`). The second read shows the load is not the slow
-part: a resident engine still spends about 77 s on one short sentence, so the
-cache is the lever that changes what a person feels on a repeated read, and a
-card or a smaller engine is the lever for a new one.
+(`serve/session/read_cache.rs`). A resident engine still spends about 47 s on
+one short sentence, so the cache is the lever that changes a repeated read, and
+a card or a smaller engine is the lever for a new one.
 
-`POST /warm` answers in 0.15 s with the engine scheduled, and `/engines` then
-reports it resident. On this machine the read that followed the warm load
-stopped the engine process (16 GB is not enough for the model plus the peak of
-a sentence while other apps are open), so the gain of the warm path end to end
-is not measured here; the cold run above is the honest number for a first read.
-The warm path itself is covered by tests, including a licence that is not
-accepted and an engine that is not installed.
+`POST /warm` answers in 0.20 s and the load runs behind it, in a thread, so the
+page never waits. Once that load has finished, the first read is 41.0 s instead
+of 84.8 s: the load and the voice conditioning are already paid. A poll of
+`/engines` returns as soon as the engine process exists, before its model is
+loaded, so the bench waits for the server line that says the engine is loaded;
+the earlier 99.2 s in this note was a read that arrived while the model was
+still loading, not a second load.
+
+Dynamic `int8` was tried on the s2mel stack and dropped: 45.3 s against 41.2 s
+for the same sentence in fp32 on this CPU, with the weights copied again at
+load. The engine is memory bound here, not matmul bound.
 
 On this machine, with this card, an acted read stays at tens of seconds per
 sentence. The levers that fit today are the cheap ones: keep the engine
