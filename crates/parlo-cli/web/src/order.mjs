@@ -23,6 +23,7 @@ export const jsParts = [
   "library",
   "speak",
   "read",
+  "read-emotion",
   "read-stream",
   "read-tags",
   "read-favourites",
