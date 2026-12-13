@@ -98,6 +98,70 @@ Limits, stated plainly:
 - Cloning engines (Chatterbox, XTTS, VoxCPM, CosyVoice) wait behind a
   switch in the app; Pocket does not clone.
 
+Emotion rides a second engine, never the read engine, with the same voice.
+
+VoiceStudio 0.5.8 states it plainly, in our words: emotion is not available
+with OmniVoice; IndexTTS2 offers graduated emotion; CosyVoice 3 and VoxCPM2
+take a written direction. The reason is measured, not aesthetic: OmniVoice
+`generate()` has no emotion knob and its maintainer calls emotion "out of
+scope" without annotated data (issue #78) — the model only knows 13 inline
+non-verbal tags `[laughter]`, `[sigh]`, `[question-*]`, `[surprise-*]`,
+`[confirmation-en]`, `[dissatisfaction-hnn]` (its `_NONVERBAL_PATTERN`).
+Measured here on 12 December 2026 with the model on this CPU (bfloat16,
+16 steps, no GPU): `[laughter]` changes the read (2.24 s against 1.87 s,
+frequency band under 300 Hz falls from 0.258 to 0.007); `[sigh]` is breathier
+(high band 0.249 against 0.071). So sounds the model owns ride its own text.
+Named emotions ride a different one. Chatterbox is MIT but its plain 500M
+model has no inline tags at all — only the Turbo class reads `[laugh]` — so
+our earlier `[laughter]` pass into it was dropped; the `emotion` flag stays
+the only thing it receives.
+
+The routing in `speak_directives_in` (`serve/session/speech.rs`) decides
+once per read:
+
+- Segments that carry a named emotion (`[excited]`, `[sad]`, `[angry]`,
+  `[calm]`, and their equivalents in the word list) set `Segment.tone` to
+  the name the engine reads (`directive.rs`, `directive/tests.rs`). The first
+  tone carries the whole read, because an engine acts one emotion at a time;
+  `tone_of` returns it and `plain_text` joins the words without their tags.
+- A written direction the caller sends rides CosyVoice with that direction
+  and the same voice.
+- Sample rates differ per engine (IndexTTS2 22 050 Hz), so a read never
+  mixes engines mid-text: one read, one engine, joined afterwards by the
+  same silence plan as every other read.
+
+"Same voice" is the voice's reference recording: built-in voices carry one
+in the voice store, and an OmniVoice designed voice gets a short sample
+rendered with that design and cached, because the design string alone is
+not a recording. IndexTTS2 disentangles timbre from emotion, so the voice
+stays and only the emotion moves. The read result names the engine that
+acted the emotion, and the read page asks without `stream` when the text
+carries a tag, because a tagged read is acted in one piece.
+
+Not fine-tuning OmniVoice for this: it needs GPU-days of annotated data,
+its weights are CC-BY-NC but its audio tokenizer carries the Higgs Audio 2
+community licence and a Llama 3 licence with a 100 k users a year ceiling.
+Cross-engine prosody transfer was rejected on published results: it leaks
+timbre and drops prosody similarity against one expressive engine reading
+in context. The RX 6500 XT helps nothing for torch on Windows; these two
+engines run on the CPU here and that sets the sentence time, which is
+honest in the table.
+
+Measured on this machine (16 GB of memory, no GPU that torch can use):
+
+- IndexTTS-2 weights plus its auxiliary models (w2v-BERT 2.0, MaskGCT
+  semantic codec, CAMPPlus, BigVGAN) take 10.7 GB on disk, 5.2 GB of it in
+  `hf_cache`.
+- Loading the model in `fp32` on the CPU empties the free memory (8.6 GB
+  free before, 0.3 GB at the lowest sample) and the process dies with
+  code 139 before it reads one word. `torch` is 2.8.0+cpu, Python 3.11.9.
+  So this computer cannot hold the engine the way it loads today, and the
+  read that asks for it fails with a message that says so instead of
+  reading with a voice that lost its emotion.
+- The sidecar's tone table needs no model: `vector_of` turns each of the 14
+  tags the reader sends into the eight number vector, and the Python tests
+  run in 0.03 s.
+
 ## How a small set of models gives a large voice catalogue
 
 VoiceStudio 0.5.8 installs three to five models per level and still offers
