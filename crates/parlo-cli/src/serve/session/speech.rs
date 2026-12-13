@@ -252,17 +252,9 @@ impl Session {
                 engine: engine.name,
             }));
         }
-        let folder = temp_folder("tone");
-        std::fs::create_dir_all(&folder)
-            .map_err(|error| format!("cannot prepare the read: {error}"))?;
-        let reference = folder.join("voice.wav");
-        if let Err(error) = std::fs::write(&reference, &sample) {
-            let _ = std::fs::remove_dir_all(&folder);
-            return Err(format!("cannot keep the voice for this read: {error}"));
-        }
+        let reference = reference_file(voice, language, &sample)?;
         let outcome =
             crate::synth::speak_toned(engine.id, &words, voice, tone, &reference, language);
-        let _ = std::fs::remove_dir_all(&folder);
         outcome
             .map(|(pcm, rate)| {
                 cache.put(
@@ -535,15 +527,34 @@ pub(crate) struct Read {
 /// has a recording of it. Short, plain, and free of sounds a reader would hear.
 const LANGUAGE_SAMPLE: &str = "This is my voice, and I am happy to read for you.";
 
-pub(super) fn temp_folder(tag: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!(
-        "parlo-{tag}-{}-{}",
-        std::process::id(),
-        std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|elapsed| elapsed.as_nanos())
-            .unwrap_or_default()
-    ))
+/// Keeps the recording of a voice at one stable path. The engine caches the
+/// speaker conditioning of a reference by path, so a file that changes name on
+/// every read throws that cache away and pays seconds of preparation again.
+pub(super) fn reference_file(
+    voice: &str,
+    language: &str,
+    sample: &[u8],
+) -> Result<std::path::PathBuf, String> {
+    let safe: String = voice
+        .chars()
+        .map(|letter| {
+            if letter.is_alphanumeric() || letter == '-' || letter == '_' {
+                letter
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    let folder = crate::config::data_root().join("emotion-references");
+    std::fs::create_dir_all(&folder)
+        .map_err(|error| format!("cannot prepare the read: {error}"))?;
+    let path = folder.join(format!("{safe}-{language}.wav"));
+    let kept = std::fs::read(&path).ok().as_deref() == Some(sample);
+    if !kept {
+        std::fs::write(&path, sample)
+            .map_err(|error| format!("cannot keep the voice for this read: {error}"))?;
+    }
+    Ok(path)
 }
 
 fn sound_for(engine: &str, key: &str) -> Option<&'static str> {

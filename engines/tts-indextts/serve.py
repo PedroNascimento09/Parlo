@@ -191,6 +191,8 @@ class Engine:
         with contextlib.suppress(Exception):
             if device == "cpu":
                 torch.set_num_threads(max(1, (os.cpu_count() or 2) - 1))
+                torch.set_num_interop_threads(1)
+                torch.set_flush_denormal(True)
         with contextlib.redirect_stdout(sys.stderr):
             try:
                 from indextts.infer_v2 import IndexTTS2

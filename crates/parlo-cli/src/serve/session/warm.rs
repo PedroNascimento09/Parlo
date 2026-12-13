@@ -69,15 +69,16 @@ impl Session {
         language: &str,
         sample: Vec<u8>,
     ) {
-        let folder = super::speech::temp_folder("warm");
-        if std::fs::create_dir_all(&folder).is_err() {
-            return;
-        }
-        let reference = folder.join("voice.wav");
-        if std::fs::write(&reference, &sample).is_err() {
-            let _ = std::fs::remove_dir_all(&folder);
-            return;
-        }
+        let reference = match super::speech::reference_file(voice, language, &sample) {
+            Ok(path) => path,
+            Err(error) => {
+                println!(
+                    "  warm       {engine_name} stays cold: {error}",
+                    engine_name = engine.name
+                );
+                return;
+            }
+        };
         let voice = voice.to_string();
         let language = language.to_string();
         let id = engine.id;
@@ -89,7 +90,6 @@ impl Session {
                 ),
                 Err(error) => println!("  warm       {name} stays cold: {error}"),
             }
-            let _ = std::fs::remove_dir_all(&folder);
         });
     }
 
