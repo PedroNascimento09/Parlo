@@ -19,7 +19,7 @@ Parlo is dictation for your own computer. Hold one key, speak, let go, and the s
 It also translates what you say, shows captions, keeps a meeting and dubs a file. Those are extra keys on the same offline engine, not the reason to install it. Typing into other applications has not been validated end to end on Windows yet; macOS and Linux build from the same source.
 
 <p align="center">
-  <img src="docs/screenshots/home.png" width="520" alt="Parlo home, with Read it aloud, Dictate anywhere and Clone a voice">
+  <img src="docs/screenshots/home.png" width="760" alt="Parlo home: Start dictation, Read text aloud and Translate a sentence, with the engine, microphone and last line below">
 </p>
 
 ## Install
