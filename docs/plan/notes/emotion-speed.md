@@ -183,10 +183,10 @@ acted sentence took 34.8 s; the acted sentence alone took 29.5 s, so the plain
 part cost about 5 s where the emotion engine would have taken tens. The same
 text asked again came from the cache in 0.04 s.
 
-`POST /warm` took 21 s to answer in that run, before the engine had even been
-asked to load. The page does not freeze, but the warm starts late, and that is
-open: the endpoint shares the request loop with the work the server starts for
-itself, and it has to answer first and start nothing else.
+`POST /warm` answers in 374 ms on a server started on an empty data folder
+(114 ms on the second call). The 21 s seen in one bench run came from the bench
+itself, which starts the server and calls warm in the same second, not from the
+endpoint.
 
 On this machine, with this card, an acted read stays at tens of seconds per
 sentence. The levers that fit today are the cheap ones: keep the engine
