@@ -13,6 +13,31 @@
     ["Library", "Everything you have made here.", "#/library", "stack"]
   ];
 
+  var homeHealthTimer = 0;
+
+  function homeWatchHealth() {
+    if (homeHealthTimer) clearInterval(homeHealthTimer);
+    homeHealthTimer = setInterval(async function () {
+      if (currentRoute().id !== "home") {
+        clearInterval(homeHealthTimer);
+        homeHealthTimer = 0;
+        return;
+      }
+      var health = await api("/health").catch(function () {
+        return null;
+      });
+      var box = document.getElementById("home-status");
+      if (!health || !health.ready || !box) return;
+      clearInterval(homeHealthTimer);
+      homeHealthTimer = 0;
+      var facts = box.querySelectorAll(".dictate-fact strong");
+      if (facts[0]) facts[0].textContent = "Ready";
+      if (facts[1]) facts[1].textContent = String(health.engine || "") + " · " + String(health.stt || "");
+      var hint = box.querySelector(".field-hint");
+      if (hint) hint.remove();
+    }, 3000);
+  }
+
   function homeOrb() {
     var voice = selectedVoice() || { id: "parlo" };
     var style = cymaticStyleNearHue(45);
@@ -27,6 +52,10 @@
   }
 
   async function pageHome() {
+    if (homeHealthTimer) {
+      clearInterval(homeHealthTimer);
+      homeHealthTimer = 0;
+    }
     page.innerHTML = header("Home", "") + skeleton(4);
     if (!state.settings) await loadBase();
     var answers = await Promise.all([
@@ -122,7 +151,7 @@
 
     var lastLine = history[0] || null;
     var status =
-      '<section class="section"><div class="section-head"><h2>Right now</h2><a class="section-link" href="#/models">Open Models ' +
+      '<section class="section" id="home-status"><div class="section-head"><h2>Right now</h2><a class="section-link" href="#/models">Open Models ' +
       icon("arrow", 14) +
       '</a></div><div class="dictate-facts">' +
       dictateFact("State", health ? (health.ready ? "Ready" : "Starting the engine") : "Not answered") +
@@ -188,6 +217,7 @@
         : "";
 
     page.innerHTML = welcome + hero + status + features + tools + recentSection + continueSection + emptySection;
+    if (health && !health.ready) homeWatchHealth();
   }
 
   document.addEventListener("keydown", function (event) {
