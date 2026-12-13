@@ -98,9 +98,12 @@ engine forces it off there. `PARLO_TTS_DEVICE` overrides the pick, so a machine
 with two cards is not stuck with the wrong one. On the CPU the sidecar leaves
 one core for the app.
 
-None of the card paths has been measured on this machine: it has no card the
-frameworks can use, so `torch.cuda.is_available()` is `False`. The order and the
-fallback are tested with a fake device, the speed on a real card is not.
+DirectML was measured on this machine, on the RX 6500 XT, and it does not fit:
+`torch-directml` 0.2.5 with `torch` 2.4.1 sees the card, the engine starts to
+place its weights, and the load stops with "Could not allocate tensor with
+26214400 bytes. There is not enough GPU video memory available". The card does
+not hold the model next to its working set. CUDA and MPS were not measured: this
+machine has no card either framework can use.
 
 ## What this means
 
