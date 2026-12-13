@@ -124,6 +124,13 @@ once per read:
   the name the engine reads (`directive.rs`, `directive/tests.rs`). The first
   tone carries the whole read, because an engine acts one emotion at a time;
   `tone_of` returns it and `plain_text` joins the words without their tags.
+- The tone engine is chosen by the language the read asks for. IndexTTS-2
+  covers English and Chinese, where it takes the emotion as an eight number
+  vector beside the reference recording. Fish S2-Pro covers the wider list
+  (Portuguese, Spanish, French, German, Italian, Japanese, Korean, Russian,
+  Dutch and more), where the emotion rides as a cue at the start of the text
+  (`[excited]`) and the timbre still comes from the same reference. Both
+  are non commercial, so each needs its licence accepted here.
 - A written direction the caller sends rides CosyVoice with that direction
   and the same voice.
 - Sample rates differ per engine (IndexTTS2 22 050 Hz), so a read never
@@ -155,9 +162,13 @@ Measured on this machine (16 GB of memory, no GPU that torch can use):
 - Loading the model in `fp32` on the CPU empties the free memory (8.6 GB
   free before, 0.3 GB at the lowest sample) and the process dies with
   code 139 before it reads one word. `torch` is 2.8.0+cpu, Python 3.11.9.
-  So this computer cannot hold the engine the way it loads today, and the
-  read that asks for it fails with a message that says so instead of
-  reading with a voice that lost its emotion.
+  So this computer cannot hold the engine the way it loads today, in
+  `fp32` or in `fp16`, and the read that asks for it fails with a message
+  that says so instead of reading with a voice that lost its emotion.
+- Because of that, the read page names the engine that acts the emotion in
+  the chosen language, or says plainly that no installed engine acts one
+  there. The choice follows `/engines`, which reports each engine's
+  languages, instalment and `tone` flag.
 - The sidecar's tone table needs no model: `vector_of` turns each of the 14
   tags the reader sends into the eight number vector, and the Python tests
   run in 0.03 s.
