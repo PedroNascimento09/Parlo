@@ -218,7 +218,10 @@ fn the_voice_list_offers_the_installed_voices_and_filters_them() {
         let here = installed
             .iter()
             .any(|model| model.id == id && model.installed);
-        assert!(designed || cloned || here, "{id} is offered without its weights");
+        assert!(
+            designed || cloned || here,
+            "{id} is offered without its weights"
+        );
         assert_eq!(row["labels"]["installed"], true, "{id}");
     }
 
