@@ -1,18 +1,23 @@
 use super::*;
 
 /// The engines that act a named emotion, best first. IndexTTS-2 takes the
-/// reference recording and an emotion separately, so a read keeps the voice it
-/// came with and only the delivery moves. Its weights are non commercial, so it
-/// is offered only after the licence is accepted here.
-pub const TONE_ENGINES: &[&str] = &["indextts"];
+/// emotion as a vector beside the reference recording, and reads English and
+/// Chinese. Fish S2-Pro reads the emotion as a cue in the text, keeps the voice
+/// of the reference it clones, and reads the wider list of languages. Both are
+/// non commercial, so each is offered only after its licence is accepted here.
+pub const TONE_ENGINES: &[&str] = &["indextts", "fish"];
+
+fn code_of(language: &str) -> &str {
+    language.trim().split(['-', '_']).next().unwrap_or("")
+}
 
 pub(crate) fn acts_tone(spec: &SynthSpec, language: &str) -> bool {
-    if !TONE_ENGINES.contains(&spec.id) {
+    let code = code_of(language);
+    if code.is_empty() || !TONE_ENGINES.contains(&spec.id) {
         return false;
     }
-    let code = language.trim().split(['-', '_']).next().unwrap_or("");
-    if code.is_empty() {
-        return false;
+    if spec.id == "indextts" {
+        return matches!(code, "en" | "zh");
     }
     spec.voices
         .iter()
@@ -22,7 +27,7 @@ pub(crate) fn acts_tone(spec: &SynthSpec, language: &str) -> bool {
 
 /// The engine that acts an emotion in this language and can run here now: on
 /// disk, switched on and licensed. `None` means the read keeps the delivery it
-/// always had, and nothing is promised that the model cannot do.
+/// always had, and the app says that no engine acts an emotion in the language.
 pub fn tone_engine(language: &str) -> Option<&'static SynthSpec> {
     let status = crate::models::status();
     TONE_ENGINES
@@ -45,15 +50,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_the_engine_that_separates_emotion_from_the_voice_acts_a_tone() {
-        let ind = crate::registry::engine("indextts").expect("indextts is in this build");
-        assert!(acts_tone(ind, "en"));
-        assert!(acts_tone(ind, "zh-CN"));
-        assert!(!acts_tone(ind, "pt"));
-        assert!(!acts_tone(ind, ""));
+    fn the_engine_that_reads_the_emotion_as_a_vector_covers_english_and_chinese() {
+        let index = crate::registry::engine("indextts").expect("indextts is in this build");
+        assert!(acts_tone(index, "en"));
+        assert!(acts_tone(index, "en-US"));
+        assert!(acts_tone(index, "zh-CN"));
+        assert!(!acts_tone(index, "pt"));
+        assert!(!acts_tone(index, ""));
+    }
+
+    #[test]
+    fn the_engine_that_reads_the_emotion_as_a_cue_covers_the_wider_list() {
+        let fish = crate::registry::engine("fish").expect("fish is in this build");
+        for language in [
+            "pt", "pt-BR", "es", "fr", "de", "it", "ja", "ko", "ru", "nl",
+        ] {
+            assert!(acts_tone(fish, language), "{language}");
+        }
+        assert!(!acts_tone(fish, "xx"));
+    }
+
+    #[test]
+    fn no_other_engine_claims_a_tone() {
         for id in ["kokoro", "piper", "chatterbox", "omnivoice", "cosyvoice"] {
             let spec = crate::registry::engine(id).expect(id);
             assert!(!acts_tone(spec, "en"), "{id}");
+            assert!(!acts_tone(spec, "pt"), "{id}");
         }
     }
 }
