@@ -236,6 +236,22 @@ impl Session {
         if words.trim().is_empty() {
             return Ok(None);
         }
+        let cache = super::read_cache();
+        let key = crate::serve::session::read_cache::Cache::key(
+            engine.id,
+            engine.name,
+            voice,
+            language,
+            tone,
+            &words,
+        );
+        if let Some(kept) = cache.get(&key) {
+            return Ok(Some(Acted {
+                pcm: kept.pcm,
+                rate: kept.rate,
+                engine: engine.name,
+            }));
+        }
         let folder = temp_folder("tone");
         std::fs::create_dir_all(&folder)
             .map_err(|error| format!("cannot prepare the read: {error}"))?;
@@ -249,6 +265,13 @@ impl Session {
         let _ = std::fs::remove_dir_all(&folder);
         outcome
             .map(|(pcm, rate)| {
+                cache.put(
+                    &key,
+                    &crate::serve::session::read_cache::Entry {
+                        pcm: pcm.clone(),
+                        rate,
+                    },
+                );
                 Some(Acted {
                     pcm,
                     rate,
@@ -512,7 +535,7 @@ pub(crate) struct Read {
 /// has a recording of it. Short, plain, and free of sounds a reader would hear.
 const LANGUAGE_SAMPLE: &str = "This is my voice, and I am happy to read for you.";
 
-fn temp_folder(tag: &str) -> std::path::PathBuf {
+pub(super) fn temp_folder(tag: &str) -> std::path::PathBuf {
     std::env::temp_dir().join(format!(
         "parlo-{tag}-{}-{}",
         std::process::id(),

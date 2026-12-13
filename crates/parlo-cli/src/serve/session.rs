@@ -103,6 +103,8 @@ pub(super) fn spoken_text(text: &str, language: &str) -> String {
 }
 
 mod lifecycle;
+mod read_cache;
+pub(crate) use read_cache::shared as read_cache;
 mod speech;
 mod state;
 mod stream;
