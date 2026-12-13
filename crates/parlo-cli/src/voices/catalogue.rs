@@ -459,8 +459,6 @@ mod tests {
 
 #[cfg(test)]
 mod counts {
-    use super::*;
-
     #[test]
     fn kokoro_carries_fifty_four_speakers_beside_its_one_file() {
         let speakers = crate::registry::MODELS
