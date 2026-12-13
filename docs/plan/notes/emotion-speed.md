@@ -88,7 +88,28 @@ Portuguese on 12 cores.
    Cost: a download, or different hardware. Gain: the largest, and the only one
    that settles the question.
 
+## What the engine already does about it
+
+The sidecar picks the fastest device the engine can use, in this order: an
+NVIDIA card through CUDA, an Apple GPU through MPS, an Intel GPU through XPU,
+any DirectX 12 card through DirectML when `torch-directml` is installed, and the
+CPU last. Half precision is on for every device except the CPU, because the
+engine forces it off there. `PARLO_TTS_DEVICE` overrides the pick, so a machine
+with two cards is not stuck with the wrong one. On the CPU the sidecar leaves
+one core for the app.
+
+None of the card paths has been measured on this machine: it has no card the
+frameworks can use, so `torch.cuda.is_available()` is `False`. The order and the
+fallback are tested with a fake device, the speed on a real card is not.
+
 ## What this means
+
+The licence of an acted read is asked before the engine loads: a read that names
+an emotion and would use a non commercial engine answers 403 with the exact
+licence text, the app shows its dialog, and the receipt is pinned to that text
+(`serve/routes/audio_api/speech.rs`, `serve/session/speech.rs`). The read page
+says which engine acts the emotion, or that its licence is missing, from the
+`accepted` field of `/engines`.
 
 On this machine, with this card, an acted read stays at tens of seconds per
 sentence. The levers that fit today are the cheap ones: keep the engine
