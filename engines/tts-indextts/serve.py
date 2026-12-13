@@ -323,6 +323,7 @@ def main() -> int:
         if not done.is_set():
             reply({"op": "busy", "id": request.get("id"), "phase": "speaking"})
             continue
+        ENGINE.load()
         done = threading.Event()
         worker = threading.Thread(target=speak_job, args=(request, done), daemon=True)
         worker.start()
