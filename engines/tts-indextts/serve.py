@@ -134,6 +134,20 @@ def weights_from_disk():
     return torch
 
 
+def threads_for() -> int:
+    chosen = os.environ.get("PARLO_TTS_THREADS", "").strip()
+    if chosen.isdigit() and int(chosen) > 0:
+        return int(chosen)
+    with contextlib.suppress(Exception):
+        import psutil
+
+        physical = psutil.cpu_count(logical=False)
+        logical = psutil.cpu_count(logical=True) or os.cpu_count() or 2
+        if physical and logical > physical:
+            return physical
+    return max(1, (os.cpu_count() or 2) - 1)
+
+
 def tune(model) -> None:
     raw = os.environ.get("PARLO_TTS_STEPS", "").strip()
     steps = int(raw) if raw.isdigit() else 0
@@ -214,7 +228,7 @@ class Engine:
         device = self.device or device_of(torch)
         with contextlib.suppress(Exception):
             if device == "cpu":
-                torch.set_num_threads(max(1, (os.cpu_count() or 2) - 1))
+                torch.set_num_threads(threads_for())
                 torch.set_num_interop_threads(1)
                 torch.set_flush_denormal(True)
         with contextlib.redirect_stdout(sys.stderr):

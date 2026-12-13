@@ -157,6 +157,11 @@ number, and a GPU keeps 25. On one 1.4 s sentence the s2mel stage fell from
 read moves less than that stage, because the auto-regressive part and the voice
 conditioning take the rest.
 
+The CPU runs one thread per physical core, six here, not one per logical core,
+twelve. On one sentence the two compute stages took 30.4 s for each second of
+audio with eleven threads and 24.3 s with six, a fifth less work, and the load
+is a little shorter too (`threads_for`, `PARLO_TTS_THREADS` overrides it).
+
 Dynamic `int8` was tried twice and dropped. On the s2mel stack of a 0.8 s
 sentence it gave 45.3 s against 41.2 s in fp32; on the gpt stack it gave 38.2 s
 against 44.0 s on a longer sentence, and the length of what the model generated
