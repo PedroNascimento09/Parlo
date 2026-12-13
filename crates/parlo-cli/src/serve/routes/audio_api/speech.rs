@@ -146,6 +146,18 @@ pub(crate) fn speech(
         )
         .map(|()| Flow::Serve);
     }
+    if let Some(refusal) = session
+        .tone_engine_for(input, spoken_language(&request))
+        .and_then(crate::licence::demand)
+    {
+        return respond(
+            stream,
+            "403 Forbidden",
+            "application/json",
+            refusal.to_string().as_bytes(),
+        )
+        .map(|()| Flow::Serve);
+    }
     if request.emotion.is_some() && !matches!(asked, Some(voice) if !is_client_voice(voice)) {
         return fail(
             stream,

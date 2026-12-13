@@ -266,6 +266,12 @@ pub(crate) fn speech(
         .and_then(|value| value.as_str())
         .map(str::trim)
         .filter(|language| !language.is_empty());
+    if let Some(refusal) = session
+        .tone_engine_for(&text, language)
+        .and_then(crate::licence::demand)
+    {
+        return respond_json(stream, "403 Forbidden", &refusal.to_string()).map(|()| Flow::Serve);
+    }
     if ask.path.ends_with("/stream") {
         return streamed(
             stream, session, &voice_id, &text, language, speed, emotion, &format,

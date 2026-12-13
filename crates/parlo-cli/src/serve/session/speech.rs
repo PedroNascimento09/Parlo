@@ -198,6 +198,22 @@ impl Session {
         })
     }
 
+    /// The engine a read will hand its emotion to, so the caller can ask for
+    /// the licence before the engine loads instead of after it refuses.
+    pub(crate) fn tone_engine_for(
+        &self,
+        text: &str,
+        language: Option<&str>,
+    ) -> Option<&'static crate::registry::SynthSpec> {
+        let segments = crate::directive::parse(text, None, None);
+        crate::directive::tone_of(&segments)?;
+        let spoken = match language {
+            Some(language) => language.to_string(),
+            None => self.chosen().to.clone(),
+        };
+        crate::voice::tone_engine(&spoken)
+    }
+
     /// A text that names an emotion is read whole by the engine that acts one,
     /// in the voice of the same reference recording, because each engine has its
     /// own sample rate and a read never mixes two of them.
