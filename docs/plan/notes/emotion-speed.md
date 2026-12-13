@@ -111,6 +111,36 @@ licence text, the app shows its dialog, and the receipt is pinned to that text
 says which engine acts the emotion, or that its licence is missing, from the
 `accepted` field of `/engines`.
 
+## Warm engine and repeated reads, measured
+
+The bench is `crates/parlo-cli/benches/measure_acted_read.py`. It starts
+`parlo serve` on a throwaway data folder, accepts the engine licence, copies a
+reference recording, and times the HTTP answer of `/v1/audio/speech` with the
+text `[excited] Hello there.`, the voice `voice-kokoro-af-heart`, English. Same
+machine as above: 16 GB, AMD RX 6500 XT present and unusable by this build, so
+torch runs on the CPU.
+
+| Read | Seconds | What pays for the wait |
+| --- | --- | --- |
+| First, the engine cold | 70.6 | Model load and the sentence |
+| Second, other text, engine resident | 77.5 | The sentence only |
+| Third, the first text again | 0.04 | The cache, from disk |
+
+The third read is 1765 times faster than the first and returns the exact same
+bytes, because the key is text, voice, tone and engine together
+(`serve/session/read_cache.rs`). The second read shows the load is not the slow
+part: a resident engine still spends about 77 s on one short sentence, so the
+cache is the lever that changes what a person feels on a repeated read, and a
+card or a smaller engine is the lever for a new one.
+
+`POST /warm` answers in 0.15 s with the engine scheduled, and `/engines` then
+reports it resident. On this machine the read that followed the warm load
+stopped the engine process (16 GB is not enough for the model plus the peak of
+a sentence while other apps are open), so the gain of the warm path end to end
+is not measured here; the cold run above is the honest number for a first read.
+The warm path itself is covered by tests, including a licence that is not
+accepted and an engine that is not installed.
+
 On this machine, with this card, an acted read stays at tens of seconds per
 sentence. The levers that fit today are the cheap ones: keep the engine
 resident, cache repeated sentences, and measure int8. The levers that change
