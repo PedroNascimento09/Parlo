@@ -465,6 +465,27 @@ pub fn speak_toned(
     )
 }
 
+/// Loads the engine an acted read will use, in the voice of a reference
+/// recording it will hold, so the first read finds the model already warm.
+pub fn warm_toned(
+    engine: &str,
+    voice: &str,
+    reference: &Path,
+    language: &str,
+) -> Result<(), String> {
+    let held = Reference {
+        file: reference,
+        language,
+    };
+    pool_run(
+        engine,
+        Some((voice, &held)),
+        None,
+        None,
+        |synth, _, _, _, _| synth.load_in(synth.next_request_id()),
+    )
+}
+
 pub(crate) fn speak_with(
     engine: &str,
     text: &str,

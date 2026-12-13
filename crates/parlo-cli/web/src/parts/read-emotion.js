@@ -26,6 +26,21 @@
     return null;
   }
 
+  function warmEmotionEngine() {
+    var voice = typeof readVoice === "function" ? readVoice() : null;
+    var field = document.getElementById("read-language");
+    var language =
+      (field && field.value) ||
+      state.readLanguage ||
+      ((state.settings && state.settings.to) || "");
+    if (!voice || !language) return;
+    if (!readEmotionEngine(false) && !readEmotionEngine(true)) return;
+    api("/warm", {
+      method: "POST",
+      body: JSON.stringify({ voice: voice.id, language: language }),
+    }).catch(function () {});
+  }
+
   function readEmotionHint() {
     var engine = readEmotionEngine(false);
     if (engine) {

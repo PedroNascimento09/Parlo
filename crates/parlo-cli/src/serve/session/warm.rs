@@ -34,6 +34,65 @@ impl Session {
         warm_speech_for(&language);
     }
 
+    /// Loads the engine an acted read will use, in the background, so the first
+    /// read does not pay for the model. It returns at once, never blocks the
+    /// page, and never loads an engine the licence or the disk does not allow:
+    /// `tone_engine` is the only chooser, and it keeps both gates.
+    pub(crate) fn warm_tone(
+        &self,
+        voice: Option<&str>,
+        language: Option<&str>,
+    ) -> Option<&'static str> {
+        let spoken = match language {
+            Some(language) if !language.trim().is_empty() => language.to_string(),
+            _ => self.chosen().to.clone(),
+        };
+        let engine = crate::voice::tone_engine(&spoken)?;
+        let voice = voice.filter(|voice| !voice.trim().is_empty())?;
+        let sample = crate::voice::profile_named(voice)
+            .ok()
+            .flatten()
+            .and_then(|profile| {
+                parlo_core::voice::Store::new(crate::config::data_root().join("voices"))
+                    .sample(&profile.id)
+                    .ok()
+            })
+            .or_else(|| crate::voices::read_reference(voice))?;
+        self.start_tone_warm(engine, voice, &spoken, sample);
+        Some(engine.name)
+    }
+
+    fn start_tone_warm(
+        &self,
+        engine: &'static crate::registry::SynthSpec,
+        voice: &str,
+        language: &str,
+        sample: Vec<u8>,
+    ) {
+        let folder = super::speech::temp_folder("warm");
+        if std::fs::create_dir_all(&folder).is_err() {
+            return;
+        }
+        let reference = folder.join("voice.wav");
+        if std::fs::write(&reference, &sample).is_err() {
+            let _ = std::fs::remove_dir_all(&folder);
+            return;
+        }
+        let voice = voice.to_string();
+        let language = language.to_string();
+        let id = engine.id;
+        let name = engine.name;
+        std::thread::spawn(move || {
+            match crate::synth::warm_toned(id, &voice, &reference, &language) {
+                Ok(()) => println!(
+                    "  warm       {name} is loaded, so the first acted read starts at once"
+                ),
+                Err(error) => println!("  warm       {name} stays cold: {error}"),
+            }
+            let _ = std::fs::remove_dir_all(&folder);
+        });
+    }
+
     pub(crate) fn do_warm(&self) {
         let stt = self.chosen().stt.clone();
         let format = match AudioFormat::mono(16_000) {

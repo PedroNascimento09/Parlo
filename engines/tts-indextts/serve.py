@@ -172,7 +172,7 @@ class Engine:
         ]
 
     def capabilities(self) -> list:
-        return ["speak", "clone", "emotion"]
+        return ["speak", "clone", "emotion", "load"]
 
     def config(self) -> str:
         path = os.path.join(folder(), "config.yaml")
@@ -347,6 +347,23 @@ def main() -> int:
                 worker.join(timeout=30)
             reply({"op": "bye"})
             return 0
+        if op == "load":
+            try:
+                request_id(request)
+                ENGINE.language(request.get("language"))
+                ENGINE.load()
+            except EngineError as error:
+                reply(
+                    {
+                        "op": "error",
+                        "id": request.get("id"),
+                        "code": error.code,
+                        "message": str(error),
+                    }
+                )
+                continue
+            reply({"op": "load", "id": request["id"], "ready": True})
+            continue
         if op != "speak":
             reply({"op": "error", "code": "unknown_op", "message": f"unknown op: {op}"})
             continue

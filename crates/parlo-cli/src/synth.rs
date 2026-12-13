@@ -369,6 +369,52 @@ impl Synth {
         }
     }
 
+    /// Loads the model behind a sidecar without reading a word, so the first
+    /// read does not pay for the load. The engine answers `ready` when it holds
+    /// the model, and an engine that cannot be warmed says so before the wait.
+    pub fn load_in(&self, id: u64) -> Result<(), String> {
+        if !self
+            .inner
+            .hello
+            .capabilities
+            .iter()
+            .any(|capability| capability == "load")
+        {
+            return Err("the speech engine cannot be warmed".to_string());
+        }
+        self.send(&json!({ "op": "load", "id": id }))?;
+        loop {
+            let line = self.read(REQUEST_TIMEOUT)?;
+            let reply: Value = serde_json::from_str(&line).map_err(|error| {
+                self.inner.dead.store(true, Ordering::SeqCst);
+                format!("the speech engine sent an invalid answer: {error}")
+            })?;
+            if reply.get("id").and_then(Value::as_u64) != Some(id) {
+                continue;
+            }
+            match reply.get("op").and_then(Value::as_str).unwrap_or("") {
+                "load" => {
+                    if reply.get("ready").and_then(Value::as_bool) == Some(true) {
+                        return Ok(());
+                    }
+                    return Err("the speech engine did not say it is ready".to_string());
+                }
+                "error" => {
+                    let code = reply
+                        .get("code")
+                        .and_then(Value::as_str)
+                        .unwrap_or("engine_error");
+                    let message = reply
+                        .get("message")
+                        .and_then(Value::as_str)
+                        .unwrap_or("the speech engine failed");
+                    return Err(format!("{message} ({code})"));
+                }
+                other => return Err(format!("the speech engine sent an unknown answer: {other}")),
+            }
+        }
+    }
+
     /// One request for a text in a voice the engine builds from words: the
     /// description replaces the voice id, because there is no id to name.
     pub fn speak_designed_with_id_in(

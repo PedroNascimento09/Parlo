@@ -222,7 +222,9 @@
       state.readLanguage = event.target.value;
       var hint = document.getElementById("read-emotion-hint");
       if (hint) hint.outerHTML = readEmotionHint();
+      warmEmotionEngine();
     });
+    setTimeout(warmEmotionEngine, 0);
     Array.prototype.slice.call(document.querySelectorAll("[data-read-axis]")).forEach(function (node) {
       node.addEventListener("input", function (event) {
         var axis = event.target.dataset.readAxis;

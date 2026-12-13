@@ -25,6 +25,14 @@ pub(crate) fn acts_tone(spec: &SynthSpec, language: &str) -> bool {
         .any(|model| model.languages.contains(&code))
 }
 
+/// What a read needs before an engine may act its emotion: the language it
+/// reads, the model on disk, the switch on and the licence accepted. A warm
+/// start and a read go through the same gate, so nothing loads before its
+/// licence is accepted.
+pub(crate) fn ready(spec: &SynthSpec, language: &str, installed: bool, accepted: bool) -> bool {
+    acts_tone(spec, language) && installed && accepted && crate::registry::enabled(spec)
+}
+
 /// The engine that acts an emotion in this language and can run here now: on
 /// disk, switched on and licensed. `None` means the read keeps the delivery it
 /// always had, and the app says that no engine acts an emotion in the language.
@@ -34,14 +42,12 @@ pub fn tone_engine(language: &str) -> Option<&'static SynthSpec> {
         .iter()
         .filter_map(|id| crate::registry::engine(id))
         .find(|spec| {
-            acts_tone(spec, language)
-                && crate::registry::enabled(spec)
-                && crate::licence::accepted(spec)
-                && spec.voices.iter().any(|id| {
-                    status
-                        .iter()
-                        .any(|model| model.id == *id && model.installed)
-                })
+            let installed = spec.voices.iter().any(|id| {
+                status
+                    .iter()
+                    .any(|model| model.id == *id && model.installed)
+            });
+            ready(spec, language, installed, crate::licence::accepted(spec))
         })
 }
 
@@ -68,6 +74,18 @@ mod tests {
             assert!(acts_tone(fish, language), "{language}");
         }
         assert!(!acts_tone(fish, "xx"));
+    }
+
+    #[test]
+    fn a_warm_start_and_a_read_share_the_same_gates() {
+        let index = crate::registry::engine("indextts").expect("indextts is in this build");
+        assert!(ready(index, "en", true, true));
+        assert!(!ready(index, "en", true, false), "no licence, no load");
+        assert!(!ready(index, "en", false, true), "no weights, no load");
+        assert!(!ready(index, "pt", true, true), "the language is not read");
+        let fish = crate::registry::engine("fish").expect("fish is in this build");
+        assert!(ready(fish, "pt", true, true));
+        assert!(!ready(fish, "pt", true, false));
     }
 
     #[test]

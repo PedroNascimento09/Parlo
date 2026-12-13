@@ -121,10 +121,16 @@ fn handle(
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
                 .map(|()| Flow::Serve);
         }
+        let asked: serde_json::Value =
+            serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
+        let voice = asked.get("voice").and_then(|value| value.as_str());
+        let language = asked.get("language").and_then(|value| value.as_str());
+        let tone = session.warm_tone(voice, language);
         session.warm();
         session.warm_speech();
         session.mark_ready();
-        return respond_json(stream, "200 OK", "{\"warm\":true}").map(|()| Flow::Serve);
+        let body = serde_json::json!({ "warm": true, "tone": tone }).to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }
 
     if method == "POST" && path == "/insert" {
