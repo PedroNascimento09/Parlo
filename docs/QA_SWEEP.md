@@ -7,6 +7,13 @@ What a build checks, in `crates/parlo-cli/web/test/`:
 - `assets.test.mjs` fails when a part is not in one of the bundles.
 - `format.test.mjs` covers escaping, byte sizes, durations, word counts and the local day boundary.
 
-Blocked, and not covered by any check: each route rendered at two widths, a keyboard-only walk through the running window, the focus order after the app moves focus itself, and the console error count. Pages are built at runtime from `src/parts`, so no source string can prove where a route lands. Each check needs a browser that runs the page, and this repository has no browser driver, no Playwright or WebDriver dependency, and CI installs none.
+`scripts/check-routes.mjs` renders every route in a real browser at two widths. It drives the Chrome or Edge already on the machine over the debugging protocol, so it needs no dependency and no driver install. Start the server with a token, then run it:
 
-What a person can do by hand, until a driver exists: open `parlo app`, visit `#read`, `#speak`, `#voices`, `#library`, `#settings` and each Settings tab at a window width and at a narrow width, press `Tab` from the top of each page without touching the mouse, and read the developer console. A route that cannot be reached with `Tab`, a focus ring that is invisible, or a console error is a bug worth an issue.
+```
+parlo serve --port 4177 --token check-token
+node scripts/check-routes.mjs --url=http://127.0.0.1:4177 --token=check-token
+```
+
+For each of the fourteen routes at 1440 and 420 px it fails when the page draws no `h1`, scrolls sideways, shows a failure banner, offers fewer than two elements that can take focus, sends `Tab` to a zero-size element or to fewer than two elements, or logs a console error, an exception, or a response of 400 or more. It exits 1 and names the route and the width. Set `PARLO_BROWSER` when Chrome and Edge are not in their usual place.
+
+Still by hand, because no check covers it: whether the focus ring is visible, the focus order after the app moves focus itself, the Settings tabs (only `#/settings` is checked), and the console of the packaged window. Open `parlo app`, visit each page at a window width and at a narrow width, press `Tab` from the top without touching the mouse, and read the developer console. A route that cannot be reached with `Tab`, a focus ring that is invisible, or a console error is a bug worth an issue.
