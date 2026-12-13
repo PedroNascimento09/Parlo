@@ -93,6 +93,20 @@ Reading: none of them is worth a change. Guidance does not double the work here,
 
 The step count also reaches the engine from the voice, not from the sentence. The same reference and the sentence `Bom dia.` at six threads: 28.6 s at 16 steps and 58.3 s at 32, and the second run read the clone prompt from its file in 15 ms instead of 33.7 s.
 
+### The reading knobs, 13 December 2026
+
+Guidance (how hard the voice follows its reference), variety (how far it may depart from its most likely sound) and the long-text block now reach the model from the voice declaration and from a request, and they were verified against the real model, one process, same reference, 16 steps, the sentence `Bom dia. Esta é uma frase de teste para medir o que cada controlo muda na voz.`:
+
+| Request | Audio | Time |
+|---|---|---|
+| nothing, the model's own numbers | 4.40 s | 122.8 s, first read, prompt included |
+| guidance 1.0 | 4.42 s | 45.5 s |
+| guidance 3.0 | 4.37 s | 48.2 s |
+| variety 0.5 | 4.44 s | 58.3 s |
+| block of 8 seconds, on `Bom dia.` | 0.92 s | 55.9 s, prompt included |
+
+The controls are wired end to end and reach `generate`, and the audio length does not move with them in this sentence. What the table cannot say is how the voices differ, which is a similarity question: `POST /voice/match` measures it on the person's own reference, and the knobs exist so that measurement can be repeated at a chosen value instead of guessed.
+
 ### The closing full stop
 
 The engine used to send every sentence without its final full stop. The reason a rewrite like that usually exists is a trailing silence that the full stop causes, so it was measured on the same reference, one process, six threads, 8 steps:

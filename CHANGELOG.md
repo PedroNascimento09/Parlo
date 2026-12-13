@@ -6,6 +6,21 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The Home page offers translation beside dictation and reading, so the three
+  things the app does are one click from the start instead of one behind a tile.
+
+- The Updates page says what a restart does. It used to claim the installer is
+  signed, which is not true: the download is checked against the SHA-256
+  published with it, and the swap replaces `parlo`, `parlo-app` and
+  `parlo-engine`.
+
+- Restarting after an update closes the window. The swap script waits for the
+  process to end before it replaces the programs, so a window that stayed open
+  held the files it had to replace.
+
+- A failed dictation says why it failed, and the notice stays four seconds
+  instead of 2.4, which was too short to read.
+
 - A cloned read sends the sentence as it was written. The engine used to drop
   the closing full stop, and to turn the full stop of a short opening into an
   exclamation, so every sentence reached the model without its ending. Measured
@@ -13,6 +28,40 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   (0.114 s against 0.113 s), which is the reason the rewrite existed.
 
 ### Added
+
+- The Home page shows what the machine is doing right now: whether the engine
+  is ready, which engine and speech model answer, the chosen microphone and the
+  last line. It keeps asking until the engine is ready, so a start that takes a
+  few seconds no longer leaves the page saying it is still loading.
+
+- A cloned voice reads over a stream and shows in the voice list. A saved
+  profile is handed over in one piece, because the cloning engine has no part
+  boundary, so `/v1/text-to-speech/<clone-id>/stream` and `/v1/audio/speech`
+  answer for a profile instead of refusing to. `GET /v1/voices` lists each
+  usable profile with its language and `installed: true`, so a client can
+  discover a cloned voice the same way it discovers a catalogue one.
+
+- A cloned voice carries how hard it follows its reference (guidance, 0 to 3,
+  default 2.0), how much it may depart from its most likely sound (variety,
+  0 to 1, default the model's own choice) and how a long text is cut into
+  blocks (0 keeps it in one piece). Under Voice settings, beside the step
+  count. A request may set any of them itself, and what it asks wins.
+
+- `wav_44100` is a writer in `/v1/text-to-speech`: the audio is resampled to
+  44.1 kHz before it is wrapped. `wav_16000` and `pcm_16000` now also carry
+  the rate their name promises, instead of the engine's.
+
+- Speak tags reach a cloned voice now. `[slow]`, `[fast]` and the level tags
+  set the pace and the loudness of a profile read, which used to be read at
+  one fixed pace with no shaping. The engine's inline tags (`[laughter]`,
+  `[sigh]`) already reached it.
+
+- A cloned read without a language is told the language the voice was
+  declared with, instead of leaving the model to guess.
+
+- The cloning wizard shows the verdict the server measured for the reference:
+  clipping and silence, which the window could not know, now decide the
+  words it shows.
 
 - A cloned voice is read at a step count the person chooses, 8, 16, 24 or 32,
   under Voice settings. The engine is declared with that count, so the voice
