@@ -9,11 +9,15 @@
       }),
       api("/models").catch(function () {
         return null;
+      }),
+      api("/engines").catch(function () {
+        return null;
       })
     ]);
     state.settings = answers[0];
     state.catalogue = answers[1];
     state.models = answers[2];
+    state.engines = answers[3];
     syncModeRail();
   }
 
