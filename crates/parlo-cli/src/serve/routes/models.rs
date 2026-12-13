@@ -57,6 +57,8 @@ pub(crate) fn route(
                     crate::registry::Speed::Unsupported => "unsupported",
                 },
                 "emotion": spec.emotion,
+                "languages": spec.languages(),
+                "tone": crate::voice::TONE_ENGINES.contains(&spec.id),
                 "resident": status.running,
                 "declared": status.declared,
                 "installed": status.installed,
