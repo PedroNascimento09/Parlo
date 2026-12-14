@@ -233,12 +233,13 @@
         (blocked.length === 1 ? "One model needs you" : blocked.length + " models need you") +
         '</h2><span class="counter">installed, not in use</span></div><div class="rows">' +
         blocked.map(function (engine) {
-          return '<div class="kv" style="align-items:center"><span class="kv-key" style="display:block;min-width:0"><span style="display:block;font-weight:600">' + esc(engine.name) +
-            '</span><span style="display:block;color:var(--ink-2);font-size:var(--t-cell)">' +
-            (engine.reason === "licence" ? "Its licence is not accepted yet, so its voices stay hidden." : "It is switched off, so its voices stay hidden.") +
-            '</span></span><span class="kv-value"><button class="btn btn-primary btn-sm" data-act="voice-engine-enable" data-engine="' + esc(engine.id) +
-            '" data-name="' + esc(engine.name) + '" data-reason="' + esc(engine.reason) + '">' +
-            (engine.reason === "licence" ? "Read the licence" : "Turn on") + "</button></span></div>";
+          return rowHtml(
+            esc(engine.name),
+            engine.reason === "licence" ? "Its licence is not accepted yet, so its voices stay hidden." : "It is switched off, so its voices stay hidden.",
+            "",
+            '<button class="btn btn-primary btn-sm" data-act="voice-engine-enable" data-engine="' + esc(engine.id) + '" data-name="' + esc(engine.name) + '" data-reason="' + esc(engine.reason) + '">' +
+              (engine.reason === "licence" ? "Read the licence" : "Turn on") + "</button>"
+          );
         }).join("") +
         "</div></section>"
       : "";
