@@ -34,7 +34,7 @@
       '<select class="select" id="design-language">' +
       languageOptions((state.settings && state.settings.to) || "pt") +
       '</select></label><label class="field" style="flex:1"><span class="field-label">Speed <output id="design-speed-out" for="design-speed">1.00×</output></span>' +
-      '<input class="input" id="design-speed" type="range" min="0.5" max="2" step="0.05" value="1" aria-label="Speed" /></label></div>' +
+      '<input class="mode-range" id="design-speed" type="range" min="0.5" max="2" step="0.05" value="1" style="--fill:33.33%" aria-label="Speed" /></label></div>' +
       (engines.length
         ? '<p class="field-hint">Designed with ' + esc(engines.map(function (engine) { return engine.name; }).join(", ")) + ".</p>"
         : '<p class="field-hint">No designed-voice engine is on yet; Parlo falls back to the installed voices.</p>') +
@@ -108,6 +108,7 @@
       speed.addEventListener("input", function () {
         var out = document.getElementById("design-speed-out");
         if (out) out.textContent = Number(speed.value).toFixed(2) + "×";
+        speed.style.setProperty("--fill", ((Number(speed.value) - 0.5) / 1.5) * 100 + "%");
       });
     }
     var language = document.getElementById("design-language");

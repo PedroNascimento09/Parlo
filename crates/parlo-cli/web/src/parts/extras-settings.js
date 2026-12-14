@@ -13,13 +13,18 @@
       '<p class="field-hint">The chime plays on this computer, from the same engine that records. It never plays while another app is holding the microphone.</p></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Volume</span></div>' +
       '<label class="field"><span class="field-label">Chime volume <span id="sound-value">' + volume + "%</span></span>" +
-      '<input type="range" id="sound-volume" min="0" max="100" step="5" value="' + volume + '" /></label>' +
+      '<input class="mode-range" type="range" id="sound-volume" min="0" max="100" step="5" value="' +
+      volume +
+      '" style="--fill:' +
+      volume +
+      '%" aria-label="Chime volume" /></label>' +
       '<p class="field-hint">Separate from the volume of the computer, so a quiet chime stays quiet.</p>' +
       '<div class="row-gap"><button class="btn btn-primary" data-act="sound-save">Save</button></div></div>' +
       "</div>";
     var slider = document.getElementById("sound-volume");
     slider.addEventListener("input", function () {
       document.getElementById("sound-value").textContent = slider.value + "%";
+      slider.style.setProperty("--fill", slider.value + "%");
     });
   }
 
