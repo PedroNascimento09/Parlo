@@ -93,6 +93,20 @@ Reading: none of them is worth a change. Guidance does not double the work here,
 
 The step count also reaches the engine from the voice, not from the sentence. The same reference and the sentence `Bom dia.` at six threads: 28.6 s at 16 steps and 58.3 s at 32, and the second run read the clone prompt from its file in 15 ms instead of 33.7 s.
 
+### The reference recording costs every step, 14 December 2026
+
+The reference is not paid once. Its tokens sit in the sequence that every step reads, in both branches of the guidance, so a longer recording makes every read slower. Same machine, six threads, fp32, 16 steps, the sentence `Bom dia.`, the clone prompt made from each cut with the engine's own transcription:
+
+| Reference | Tokens | Clone prompt | Read |
+|---|---|---|---|
+| 5.26 s, the whole clip | 131 | 26.4 s | 25.5 s, 0.90 s of audio |
+| 4.37 s, cut at a pause | 109 | 22.3 s | 22.2 s, 1.36 s of audio |
+| 2.75 s, cut at a pause | 68 | 20.1 s | 16.5 s, 1.36 s of audio |
+
+Reading: the shortest reference reads in 16.5 s where the longest takes 25.5 s, a third less, and that is with more audio in the answer, so the saving is in the sequence and not in the sentence. What this file cannot say is whether the voice is the same one: the takes were not compared by a speaker model, and the author did not hear them. Similarity is measured by `POST /voice/match`, which takes a profile and a step count, and it was not run for these three cuts.
+
+The model's own note recommends a reference of three to ten seconds, and its preprocessing trims anything above twenty. So the practical rule is the model's: a reference near five seconds reads fastest, and every extra second of reference is paid on every sentence read with that voice, not once.
+
 ### The reading knobs, 13 December 2026
 
 Guidance (how hard the voice follows its reference), variety (how far it may depart from its most likely sound) and the long-text block now reach the model from the voice declaration and from a request, and they were verified against the real model, one process, same reference, 16 steps, the sentence `Bom dia. Esta é uma frase de teste para medir o que cada controlo muda na voz.`:
