@@ -39,6 +39,31 @@
     );
   }
 
+  function voiceFilterSelect(label, key, values, picked, name) {
+    if (values.length < 2) return "";
+    return (
+      '<label class="voice-filter"><span class="field-label">' +
+      esc(label) +
+      '</span><select class="select" data-voice-select="' +
+      key +
+      '"><option value="">Any</option>' +
+      values
+        .map(function (value) {
+          return (
+            '<option value="' +
+            esc(value) +
+            '"' +
+            (picked[key] === value ? " selected" : "") +
+            ">" +
+            esc(name(value)) +
+            "</option>"
+          );
+        })
+        .join("") +
+      "</select></label>"
+    );
+  }
+
   function openVoiceDialog(anchor, onPick, currentId) {
     if (!state.catalogue) return;
     var voices = scopedVoices(
@@ -47,7 +72,6 @@
       })
     );
     if (!voices.length) return toast("This voice model has no voice yet. Open Voices and pick a model.", "warn");
-    var here = (state.settings && state.settings.to) || "";
     var current = currentId ? voices.filter(function (voice) { return voice.id === currentId; })[0] : readVoice();
     var picked = { language: "", gender: "", age: "", accent: "" };
     var query = "";
@@ -64,17 +88,7 @@
       icon("close", 18) +
       "</button></div>" +
       '<div class="voice-sheet-body"><aside class="voice-sheet-filters" aria-label="Voice filters">' +
-      voiceFilterChips(
-        "Language",
-        "language",
-        voiceFilterValues(voices, "language").sort(function (a, b) {
-          if (a === here) return -1;
-          if (b === here) return 1;
-          return languageName(a).localeCompare(languageName(b));
-        }),
-        picked,
-        languageName
-      ) +
+      voiceFilterSelect("Language", "language", allLanguageCodes(), picked, languageName) +
       voiceFilterChips("Voice", "gender", voiceFilterValues(voices, "gender"), picked, capitalise) +
       voiceFilterChips("Age", "age", voiceFilterValues(voices, "age"), picked, capitalise) +
       voiceFilterChips("Accent", "accent", voiceFilterValues(voices, "accent"), picked, function (value) {
@@ -93,7 +107,7 @@
     var closeButton = document.getElementById("voice-sheet-close");
 
     function matches(voice) {
-      if (picked.language && (voice.languages || []).indexOf(picked.language) === -1) return false;
+      if (!voiceReadsLanguage(voice, picked.language)) return false;
       if (picked.gender && voice.gender !== picked.gender) return false;
       if (picked.age && voice.age !== picked.age) return false;
       if (picked.accent && voice.accent !== picked.accent) return false;
@@ -176,6 +190,9 @@
       Array.prototype.forEach.call(scrim.querySelectorAll("[data-voice-filter]"), function (chip) {
         chip.setAttribute("aria-pressed", String(!chip.dataset.value));
       });
+      Array.prototype.forEach.call(scrim.querySelectorAll("[data-voice-select]"), function (select) {
+        select.value = "";
+      });
       draw();
       searchNode.focus();
     }
@@ -218,6 +235,13 @@
     document.getElementById("voice-sheet-reset").addEventListener("click", reset);
     searchNode.addEventListener("input", function () {
       query = searchNode.value.trim().toLowerCase();
+      pageNo = 1;
+      draw();
+    });
+    scrim.addEventListener("change", function (event) {
+      var select = event.target.closest("[data-voice-select]");
+      if (!select) return;
+      picked[select.dataset.voiceSelect] = select.value;
       pageNo = 1;
       draw();
     });

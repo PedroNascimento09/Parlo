@@ -36,10 +36,10 @@
       if (voice.dialect && choices.dialects.indexOf(voice.dialect) === -1) choices.dialects.push(voice.dialect);
       var country = voiceCountry(voice);
       if (country && country !== "" && choices.countries.indexOf(country) === -1) choices.countries.push(country);
-      if (voice.language && choices.languages.indexOf(voice.language) === -1) choices.languages.push(voice.language);
     });
+    choices.languages = allLanguageCodes();
     Object.keys(choices).forEach(function (key) {
-      choices[key].sort();
+      if (key !== "languages") choices[key].sort();
     });
     return choices;
   }
@@ -124,7 +124,7 @@
       if (picked.accent && voice.accent !== picked.accent) return false;
       if (picked.dialect && voice.dialect !== picked.dialect) return false;
       if (picked.country && voiceCountry(voice) !== picked.country) return false;
-      if (picked.language && voice.language !== picked.language) return false;
+      if (!voiceReadsLanguage(voice, picked.language)) return false;
       if (!query) return true;
       var wanted = query.split(/\s+/).filter(Boolean);
       return wanted.every(function (word) {
@@ -229,19 +229,18 @@
         ? '<div class="notice">' + icon("sliders", 16) + "<span>" + esc(modeInfo.name) + " reads with " + esc(voiceEngineLabel(modeInfo.voice.id)) + ", but its licence is not accepted on this computer.</span></div>"
         : "";
     var blockedNotice = blocked.length
-      ? '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" +
-        blocked
-          .map(function (engine) {
-            return esc(engine.name) +
-              (engine.reason === "licence"
-                ? " is installed. Its licence is not accepted, so its voices stay hidden."
-                : " is installed but switched off, so its voices stay hidden.") +
-              ' <button class="btn btn-sm" data-act="voice-engine-enable" data-engine="' + esc(engine.id) + '" data-name="' + esc(engine.name) + '" data-reason="' + esc(engine.reason) + '">' +
-              (engine.reason === "licence" ? "Read and accept" : "Turn on") +
-              "</button>";
-          })
-          .join(" ") +
-        "</span></div>"
+      ? '<section class="section"><div class="section-head"><h2>' +
+        (blocked.length === 1 ? "One model needs you" : blocked.length + " models need you") +
+        '</h2><span class="counter">installed, not in use</span></div><div class="rows">' +
+        blocked.map(function (engine) {
+          return '<div class="kv" style="align-items:center"><span class="kv-key" style="display:block;min-width:0"><span style="display:block;font-weight:600">' + esc(engine.name) +
+            '</span><span style="display:block;color:var(--ink-2);font-size:var(--t-cell)">' +
+            (engine.reason === "licence" ? "Its licence is not accepted yet, so its voices stay hidden." : "It is switched off, so its voices stay hidden.") +
+            '</span></span><span class="kv-value"><button class="btn btn-primary btn-sm" data-act="voice-engine-enable" data-engine="' + esc(engine.id) +
+            '" data-name="' + esc(engine.name) + '" data-reason="' + esc(engine.reason) + '">' +
+            (engine.reason === "licence" ? "Read the licence" : "Turn on") + "</button></span></div>";
+        }).join("") +
+        "</div></section>"
       : "";
     var choices = voiceChoices(all);
     var picked = pickedDesigns();

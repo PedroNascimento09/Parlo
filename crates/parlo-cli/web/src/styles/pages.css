@@ -316,7 +316,9 @@
 .voice-actions {display: flex; align-items: center; gap: 6px;}
 .voice-play {display: grid; place-items: center; inline-size: 30px; block-size: 30px; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--ink-2); transition: color var(--dur-fast) var(--ease-soft), border-color var(--dur-fast) var(--ease-soft), background-color var(--dur-fast) var(--ease-soft);}
 .voice-play:hover {border-color: var(--line-2); background: var(--surface-2); color: var(--ink);}
-.voice-play:disabled {opacity: 0.5;}
+.voice-play:disabled {opacity: 0.7;}
+.voice-play[data-busy="1"] {cursor: progress; color: var(--ink); border-color: var(--line-2);}
+.voice-play[data-busy="1"] svg {animation: island-spin 0.9s linear infinite;}
 .voice-inuse {display: inline-flex; align-items: center; gap: 4px; color: var(--tint-mint); font-size: var(--t-caption);}
 
 

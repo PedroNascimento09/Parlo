@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const scope = readFileSync(new URL("../src/parts/voice-scope.js", import.meta.url), "utf8");
+const lang = readFileSync(new URL("../src/parts/lang-picker.js", import.meta.url), "utf8");
 const voices = readFileSync(new URL("../src/parts/voices.js", import.meta.url), "utf8");
 
 function load(catalogue, extra) {
@@ -15,6 +16,7 @@ function load(catalogue, extra) {
   };
   vm.createContext(context);
   vm.runInContext(scope, context);
+  vm.runInContext(lang, context);
   vm.runInContext(voices, context);
   return context;
 }
@@ -106,7 +108,21 @@ test("the filter choices are built from the voices that are shown", () => {
   const api = load(catalogue);
   const choices = api.voiceChoices(api.scopedVoices(rows));
   assert.deepEqual(Array.from(choices.countries), ["CN", "GB", "US"]);
-  assert.deepEqual(Array.from(choices.languages), ["en", "zh"]);
+  assert.ok(choices.languages.length >= 24);
+  assert.ok(choices.languages.includes("en") && choices.languages.includes("zh"));
+});
+
+test("a declared language keeps the voices of the engine that declares it", () => {
+  const api = load(
+    Object.assign({}, catalogue, { declared_engine: "omnivoice", declared_languages: [{ code: "sw", name: "swahili" }] })
+  );
+  const found = api.spokenDesigns(api.scopedVoices(rows), Object.assign({}, none, { language: "sw" }), "", [], false);
+  assert.deepEqual(Array.from(found, (voice) => voice.id).sort(), [
+    "design-female-adult-low",
+    "design-female-adult-low-henan",
+    "design-male-elderly-high",
+  ]);
+  assert.ok(api.allLanguageCodes().includes("sw"));
 });
 
 test("a voice keeps the country the server gave it", () => {

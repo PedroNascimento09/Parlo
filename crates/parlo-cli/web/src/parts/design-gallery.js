@@ -175,7 +175,7 @@
     return (line && line[gender]) || (typeof line === "string" ? line : lines.plain);
   }
 
-  var COUNTRY_NAMES = { US: "United States", GB: "United Kingdom", AU: "Australia", CA: "Canada", CN: "China", IN: "India", JP: "Japan", KR: "South Korea", PT: "Portugal", RU: "Russia", UN: "Other" };
+  var COUNTRY_NAMES = { US: "United States", GB: "United Kingdom", AU: "Australia", CA: "Canada", CN: "China", IN: "India", JP: "Japan", KR: "South Korea", PT: "Portugal", RU: "Russia", ES: "Spain", FR: "France", IT: "Italy", DE: "Germany", BR: "Brazil", MX: "Mexico", AR: "Argentina", CL: "Chile", CO: "Colombia", UN: "Other" };
 
   function designSelects(picked, choices) {
     var groups = [
@@ -208,6 +208,10 @@
             group.key +
             '"><option value="">Any</option>' +
             group.values
+              .slice()
+              .sort(function (a, b) {
+                return group.name(a).localeCompare(group.name(b));
+              })
               .map(function (value) {
                 return (
                   '<option value="' +
@@ -236,11 +240,9 @@
     var declared = ((state.catalogue && state.catalogue.declared_languages) || []).length;
     if (!declared) return count === 1 ? "The language this voice reads." : "The language each voice reads.";
     return (
-      "OmniVoice declares " +
-      declared +
-      " languages and reads all of them with any voice here. This filter picks the voice itself: " +
+      "The " +
       count +
-      (count === 1 ? " language in this list." : " languages in this list.")
+      " languages here are the ones OmniVoice declares, and it reads all of them with any of its voices. Another engine keeps only the languages it was trained on."
     );
   }
 
@@ -352,6 +354,7 @@
     if (node.dataset.busy === "1") return;
     holdPrewarm();
     node.dataset.busy = "1";
+    node.setAttribute("aria-busy", "true");
     node.disabled = true;
     var card = node.closest ? node.closest(".voice-card") : null;
     var orbCanvas = card ? card.querySelector("[data-orb]") : null;
@@ -359,7 +362,6 @@
     var voiceId = node.dataset.voice || "";
     var designed = voiceId.indexOf("design-") === 0;
     var line = demoLineFor(node.dataset) || DESIGN_SAMPLE_LINES.en.plain;
-    toast(designed ? "Parlo builds this voice now. It takes a moment." : "Parlo reads a line now.");
     try {
       if (designed) {
         var answer = await api("/voice/design", {
@@ -382,6 +384,7 @@
       toast(error.message, "warn");
     } finally {
       delete node.dataset.busy;
+      node.removeAttribute("aria-busy");
       node.disabled = false;
       releasePrewarm();
     }

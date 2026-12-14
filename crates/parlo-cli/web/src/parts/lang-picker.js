@@ -18,6 +18,25 @@
     return declared ? declaredName(declared) : String(code || "").toUpperCase();
   }
 
+  function voiceReadsLanguage(voice, code) {
+    if (!code) return true;
+    if (voice.language === code || (voice.languages || []).indexOf(code) !== -1) return true;
+    var declared = (state.catalogue && state.catalogue.declared_engine) || "";
+    return Boolean(declared) && voice.engine === declared;
+  }
+
+  function allLanguageCodes() {
+    var codes = LANGUAGES.map(function (pair) {
+      return pair[0];
+    });
+    declaredLanguages().forEach(function (row) {
+      if (codes.indexOf(row.code) === -1) codes.push(String(row.code));
+    });
+    return codes.sort(function (a, b) {
+      return languageName(a).localeCompare(languageName(b));
+    });
+  }
+
   function voiceLanguageOptions(chosen) {
     var base = LANGUAGES.map(function (pair) {
       return '<option value="' + pair[0] + '"' + (pair[0] === chosen ? " selected" : "") + ">" + pair[1] + "</option>";
