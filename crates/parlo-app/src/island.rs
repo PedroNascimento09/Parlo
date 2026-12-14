@@ -154,8 +154,8 @@ mod bridge_tests {
             .find("remember_target(&handle);")
             .expect("the open hook never remembers the target");
         assert!(
-            shown < remembered,
-            "the target is captured before the island is revealed, which delays the island"
+            remembered < shown,
+            "the island is revealed before the target is captured, so it writes into itself"
         );
     }
 

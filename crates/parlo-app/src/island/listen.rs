@@ -149,10 +149,10 @@ pub fn listen(handle: AppHandle) {
     fn open(handle: &AppHandle, script: &'static str) {
         let handle = handle.clone();
         std::thread::spawn(move || {
+            remember_target(&handle);
             show(&handle);
             crate::fit_island(&handle, crate::ISLAND_LIVE);
             tell(&handle, script);
-            remember_target(&handle);
         });
     }
 
@@ -171,7 +171,6 @@ pub fn listen(handle: AppHandle) {
             if !current() {
                 return;
             }
-            remember_target(&handle);
             let hold_ms = u128::from(HOLD.load(Ordering::Relaxed));
             loop {
                 let elapsed = PRESSED_AT
@@ -215,8 +214,8 @@ pub fn listen(handle: AppHandle) {
             *slot = None;
         }
         with_app(|handle| {
-            show(handle);
             remember_target(handle);
+            show(handle);
             crate::fit_island(handle, crate::ISLAND_LIVE);
             tell(handle, "window.parloBegin && window.parloBegin()");
         });
@@ -232,6 +231,12 @@ pub fn listen(handle: AppHandle) {
         if let Ok(mut slot) = PRESSED_AT.lock() {
             *slot = Some(Instant::now());
         }
+        with_app(|handle| {
+            remember_target(handle);
+            show(handle);
+            crate::fit_island(handle, crate::ISLAND_OPTIONS);
+            tell(handle, "window.parloReady && window.parloReady()");
+        });
         with_app(|handle| hold(handle, press));
     }
 

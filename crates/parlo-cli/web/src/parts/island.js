@@ -32,7 +32,7 @@
         var text = hearText(await hearPieces(surfaceMic.take(from), "6"));
         islandLiveSent = end;
         if (text && text !== islandLiveShown) {
-          islandLiveShown = text; islandShowLive(text);
+          islandLiveShown = text;
           if (islandLiveInsert) try { await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) }); islandLiveText = text; } catch (error) { islandLiveInsert = false; }
         }
       }
@@ -107,14 +107,13 @@
       var text = String((heard && (heard.translation || heard.text)) || "").trim();
       if (!text) throw new Error("No words were heard. Try again, closer to the microphone.");
       if (islandAI) { await islandWriteAI(text); return; }
-      islandShowLive(text);
       var ins = await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, polish: islandPolish(), double_enter: islandNewline() })});
       islandLiveText = ""; islandLastText = text; islandShowLive("");
       var stamp = [], heardLang = heard && heard.language ? String(heard.language) : ""; if (heard && heard.blocks && heard.blocks.length > 1) stamp.push(heard.blocks.length + " blocks (" + heard.blocks.join(", ") + "s).");
       if (heard && heard.detected && heardLang) stamp.push("Detected " + heardLang + ".");
       if (heard && heard.note) stamp.push(String(heard.note));
       if (ins && ins.polished) stamp.push("Polished in " + ins.polish_ms + " ms.");
-      var written = document.getElementById("island-done-text"); if (written) written.textContent = (islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : text) + (stamp.length ? " " + stamp.join(" ") : "");
+      var written = document.getElementById("island-done-text"); if (written) written.textContent = (islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : "Done.") + (stamp.length ? " " + stamp.join(" ") : "");
       islandPaint("done"); setTimeout(islandHide, 3200);
       return;
     } catch (error) { islandFail((error && error.status === 409 ? "The words are in Dictate, ready to copy. " : "") + ((error && error.message) || "That did not work.")); }
