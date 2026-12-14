@@ -212,6 +212,7 @@ pub fn catalogue() -> Value {
                 "id": spec.id,
                 "name": spec.name,
                 "reason": reason,
+                "designed": json!(if spec.design { crate::design::all().len() } else { 0 }),
                 "licence": crate::licence::licence_text(spec),
             }))
         })

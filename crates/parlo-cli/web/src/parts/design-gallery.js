@@ -259,7 +259,9 @@
           "<span>" +
           esc(blocked.name) +
           (blocked.reason === "licence"
-            ? " is installed, and its voices appear once its licence is accepted above."
+            ? " is installed, and its " +
+              (blocked.designed ? blocked.designed.toLocaleString("en") + " " : "") +
+              "voices appear once its licence is accepted above."
             : " is installed, and its voices appear once it is switched on above.") +
           "</span></div>"
         );

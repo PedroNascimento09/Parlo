@@ -235,7 +235,8 @@
         blocked.map(function (engine) {
           return rowHtml(
             esc(engine.name),
-            engine.reason === "licence" ? "Its licence is not accepted yet, so its voices stay hidden." : "It is switched off, so its voices stay hidden.",
+            (engine.reason === "licence" ? "Its licence is not accepted yet, so its voices stay hidden." : "It is switched off, so its voices stay hidden.") +
+              (engine.designed ? " That is " + engine.designed.toLocaleString("en") + " voices." : ""),
             "",
             '<button class="btn btn-primary btn-sm" data-act="voice-engine-enable" data-engine="' + esc(engine.id) + '" data-name="' + esc(engine.name) + '" data-reason="' + esc(engine.reason) + '">' +
               (engine.reason === "licence" ? "Read the licence" : "Turn on") + "</button>"
