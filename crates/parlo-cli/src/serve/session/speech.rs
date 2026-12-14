@@ -228,6 +228,7 @@ impl Session {
             None => self.chosen().to.clone(),
         };
         let mut acted: Option<&'static str> = None;
+        let mut note: Option<String> = None;
         let mut parts: Vec<(Vec<u8>, u32)> = Vec::new();
         for run in runs_of(&segments) {
             let written = match run.tone {
@@ -235,9 +236,14 @@ impl Session {
                 None => None,
             };
             match written {
-                Some((pcm, rate, engine)) => {
-                    acted = Some(engine);
-                    parts.push((pcm, rate));
+                Some(run) => {
+                    if run.acted.is_some() {
+                        acted = run.acted;
+                    }
+                    if run.note.is_some() {
+                        note = run.note;
+                    }
+                    parts.push((run.pcm, run.rate));
                 }
                 None => parts.push(self.speak_segments_in(voice, &run.segments, 120, language)?),
             }
@@ -246,7 +252,12 @@ impl Session {
         if narration.trim {
             trim_edges(&mut pcm, rate);
         }
-        Ok(Read { pcm, rate, acted })
+        Ok(Read {
+            pcm,
+            rate,
+            acted,
+            note,
+        })
     }
 
     /// The engine a read will hand its emotion to, so the caller can ask for
@@ -308,15 +319,24 @@ impl Session {
                 written.push((kept.pcm, kept.rate));
                 continue;
             }
-            let (pcm, rate) = crate::synth::speak_toned(
+            let (pcm, rate) = match crate::synth::speak_toned(
                 engine.id, part, voice, tone, &reference, language,
-            )
-            .map_err(|error| {
-                format!(
-                    "the emotion engine {} stopped before it read this text: {error}. It holds about 9 GB of memory while it reads, so close other apps, or read without the emotion tag",
-                    engine.name
-                )
-            })?;
+            ) {
+                Ok(read) => read,
+                Err(error) => {
+                    let (pcm, rate) =
+                        self.speak_segments_in(voice, segments, 120, Some(language))?;
+                    return Ok(Some(ActedRun {
+                        pcm,
+                        rate,
+                        acted: None,
+                        note: Some(format!(
+                            "{} holds about 9 GB of memory and could not load, so this part reads without the emotion. Close other apps and read again to hear it: {error}",
+                            engine.name
+                        )),
+                    }));
+                }
+            };
             cache.put(
                 &key,
                 &crate::serve::session::read_cache::Entry {
@@ -330,7 +350,12 @@ impl Session {
             return Ok(None);
         }
         let (pcm, rate) = join_runs(written, 120);
-        Ok(Some((pcm, rate, engine.name)))
+        Ok(Some(ActedRun {
+            pcm,
+            rate,
+            acted: Some(engine.name),
+            note: None,
+        }))
     }
 
     /// The recording of the voice an engine needs to act an emotion. A saved
@@ -617,7 +642,12 @@ impl Session {
 
 /// Consecutive segments that share a tone, so a read hands only the acted
 /// stretch to the emotion engine and keeps the rest with the chosen voice.
-type ActedRun = (Vec<u8>, u32, &'static str);
+struct ActedRun {
+    pcm: Vec<u8>,
+    rate: u32,
+    acted: Option<&'static str>,
+    note: Option<String>,
+}
 
 struct Run {
     tone: Option<&'static str>,
@@ -715,11 +745,13 @@ pub(crate) fn resample(pcm: &[u8], from: u32, to: u32) -> Vec<u8> {
 }
 
 /// What a read produced, and which engine acted the emotion in it, so the app
-/// can say why the voice sounds the way it does.
+/// can say why the voice sounds the way it does. A note carries the reason a
+/// run that asked for an emotion did not get one, and the words still play.
 pub(crate) struct Read {
     pub(crate) pcm: Vec<u8>,
     pub(crate) rate: u32,
     pub(crate) acted: Option<&'static str>,
+    pub(crate) note: Option<String>,
 }
 
 /// The sentence a designed voice reads once so an engine that acts an emotion

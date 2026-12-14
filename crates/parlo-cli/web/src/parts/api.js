@@ -109,6 +109,7 @@
     var response = await fetch(path, { method: settings.method || "GET", headers: headers, body: settings.body });
     if (response.ok) {
       apiBlob.engine = response.headers.get("x-parlo-emotion") || "";
+      apiBlob.note = response.headers.get("x-parlo-emotion-note") || "";
       return response.blob();
     }
     var failure = await failureOf(response, "That sound could not be made. Try again, or pick another voice in Voices.");

@@ -423,9 +423,10 @@ pub(crate) fn speech(
             .map(|()| Flow::Serve);
         }
     }
-    let (speech, acted) = match (description, asked) {
+    let (speech, acted, note) = match (description, asked) {
         (Some(words), _) => (
             session.speak_designed_in(words, input, spoken_language(&request), pace),
+            None,
             None,
         ),
         (None, Some(voice)) if !is_client_voice(voice) => {
@@ -438,8 +439,8 @@ pub(crate) fn speech(
                 narration,
             );
             match outcome {
-                Ok(read) => (Ok((read.pcm, read.rate)), read.acted),
-                Err(error) => (Err(error), None),
+                Ok(read) => (Ok((read.pcm, read.rate)), read.acted, read.note),
+                Err(error) => (Err(error), None, None),
             }
         }
         (None, _) => (
@@ -447,6 +448,7 @@ pub(crate) fn speech(
                 Some(language) => session.speak_in(input, language),
                 None => session.speak(input),
             },
+            None,
             None,
         ),
     };
@@ -478,7 +480,7 @@ pub(crate) fn speech(
         .map(|()| Flow::Serve);
     }
     if format == "pcm" {
-        return marked(stream, "audio/pcm", &pcm16, acted).map(|()| Flow::Serve);
+        return marked(stream, "audio/pcm", &pcm16, acted, note.as_deref()).map(|()| Flow::Serve);
     }
     let audio_format = match AudioFormat::mono(rate) {
         Ok(format) => format,
@@ -519,7 +521,9 @@ pub(crate) fn speech(
     };
     if format == "mp3" {
         return match encode_mp3(&wav) {
-            Ok(audio) => marked(stream, "audio/mpeg", &audio, acted).map(|()| Flow::Serve),
+            Ok(audio) => {
+                marked(stream, "audio/mpeg", &audio, acted, note.as_deref()).map(|()| Flow::Serve)
+            }
             Err(error) => fail(
                 stream,
                 "500 Internal Server Error",
@@ -530,7 +534,7 @@ pub(crate) fn speech(
             .map(|()| Flow::Serve),
         };
     }
-    marked(stream, "audio/wav", &wav, acted).map(|()| Flow::Serve)
+    marked(stream, "audio/wav", &wav, acted, note.as_deref()).map(|()| Flow::Serve)
 }
 
 /// The audio, and the engine that acted the emotion in it when one did, so the
@@ -540,18 +544,21 @@ fn marked(
     content_type: &str,
     body: &[u8],
     acted: Option<&'static str>,
+    note: Option<&str>,
 ) -> Result<(), String> {
-    match acted {
-        Some(name) => {
-            let value: String = name.chars().filter(|letter| !letter.is_control()).collect();
-            respond_marked(
-                stream,
-                "200 OK",
-                content_type,
-                body,
-                &[("x-parlo-emotion", &value)],
-            )
-        }
-        None => respond(stream, "200 OK", content_type, body),
+    let clean =
+        |text: &str| -> String { text.chars().filter(|letter| !letter.is_control()).collect() };
+    let acted = acted.map(clean);
+    let note = note.map(clean);
+    let mut headers: Vec<(&str, &str)> = Vec::new();
+    if let Some(name) = acted.as_deref() {
+        headers.push(("x-parlo-emotion", name));
     }
+    if let Some(reason) = note.as_deref() {
+        headers.push(("x-parlo-emotion-note", reason));
+    }
+    if headers.is_empty() {
+        return respond(stream, "200 OK", content_type, body);
+    }
+    respond_marked(stream, "200 OK", content_type, body, &headers)
 }

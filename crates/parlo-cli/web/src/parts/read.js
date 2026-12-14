@@ -314,11 +314,14 @@
       var meta = document.getElementById("read-result-meta");
       if (result) result.hidden = false;
       var acted = !stream && apiBlob.engine ? apiBlob.engine : "";
+      var note = !stream && apiBlob.note ? apiBlob.note : "";
       if (meta)
         meta.textContent = [voice.name]
           .concat(readDirectionLabel() ? [readDirectionLabel()] : [])
           .concat(acted ? ["emotion acted by " + acted + ", same voice"] : [])
+          .concat(note ? [note] : [])
           .join(" · ");
+      if (note) toast(note, "warn");
       if (holder) renderStudioPlayer(holder, blob, 0, "parlo-read.wav", !stream);
       else await playBlob(blob, null);
       toast("Reading " + voice.name + ".");
