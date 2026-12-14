@@ -19,6 +19,10 @@ pub fn check(value: u32) -> Result<u32, String> {
     Ok(value)
 }
 
+pub fn floor(db: f32) -> f32 {
+    10f32.powf(db / 20.0)
+}
+
 pub fn windows(pcm16: &[u8], seconds: u32) -> Vec<Range<usize>> {
     let samples = pcm16.len() / 2;
     if samples == 0 {
@@ -28,7 +32,18 @@ pub fn windows(pcm16: &[u8], seconds: u32) -> Vec<Range<usize>> {
     let mut ranges = Vec::new();
     let mut start = 0;
     if seconds >= MIN_SECONDS {
-        while samples - start > chunk {
+        loop {
+            if samples - start <= chunk {
+                let from = start + MIN_SECONDS as usize * RATE;
+                match pause_after(pcm16, from, samples) {
+                    Some(cut) => {
+                        ranges.push(start..cut);
+                        start = cut;
+                    }
+                    None => break,
+                }
+                continue;
+            }
             let target = start + chunk;
             let earliest = start + MIN_SECONDS as usize * RATE;
             let from = target.saturating_sub(REACH).max(earliest);
@@ -71,6 +86,31 @@ fn pause_before(pcm16: &[u8], from: usize, to: usize) -> Option<usize> {
     best.map(|(_, at)| at)
 }
 
+fn pause_after(pcm16: &[u8], from: usize, to: usize) -> Option<usize> {
+    const LONG: usize = 75;
+    if to <= from {
+        return None;
+    }
+    let mut run = 0usize;
+    let mut run_at = 0usize;
+    let mut at = from;
+    while at + FRAME <= to {
+        if rms_at(pcm16, at) < FLOOR {
+            if run == 0 {
+                run_at = at;
+            }
+            run += 1;
+            if run >= LONG {
+                return Some(run_at + LONG / 2 * FRAME);
+            }
+        } else {
+            run = 0;
+        }
+        at += FRAME;
+    }
+    None
+}
+
 fn rms_at(pcm16: &[u8], at: usize) -> f32 {
     let count = pcm16.len() / 2;
     let from = at.min(count);
@@ -86,12 +126,12 @@ fn rms_at(pcm16: &[u8], at: usize) -> f32 {
     ((sum as f64 / (to - from) as f64).sqrt() / 32_768.0) as f32
 }
 
-pub fn trim(pcm16: &[u8]) -> Range<usize> {
+pub fn trim(pcm16: &[u8], floor: f32) -> Range<usize> {
     let frames = pcm16.len() / 2 / FRAME;
     let mut first = frames;
     let mut last = 0;
     for frame in 0..frames {
-        if rms_at(pcm16, frame * FRAME) >= FLOOR {
+        if rms_at(pcm16, frame * FRAME) >= floor {
             if first == frames {
                 first = frame;
             }
@@ -142,7 +182,7 @@ fn repeated_tail(previous: &[String], next: &[&str]) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::{join, trim, windows, RATE};
+    use super::{join, trim, windows, FLOOR, RATE};
 
     fn speech(seconds: f64, pauses: &[(f64, f64)]) -> Vec<u8> {
         let count = (seconds * RATE as f64) as usize;
@@ -198,13 +238,13 @@ mod tests {
     #[test]
     fn silence_at_the_edges_is_cut_and_the_middle_keeps() {
         let pcm = speech(10.0, &[(0.0, 2.0), (8.0, 10.0)]);
-        assert_eq!(trim(&pcm), 2 * RATE..8 * RATE);
+        assert_eq!(trim(&pcm, FLOOR), 2 * RATE..8 * RATE);
     }
 
     #[test]
     fn all_quiet_audio_trims_to_nothing() {
         let pcm = speech(3.0, &[(0.0, 3.0)]);
-        assert_eq!(trim(&pcm), 0..0);
+        assert_eq!(trim(&pcm, FLOOR), 0..0);
     }
 
     #[test]
@@ -214,6 +254,16 @@ mod tests {
             "Amanhã continuo a ler.".to_string(),
         ];
         assert_eq!(join(&texts), "Estou a ler o livro. Amanhã continuo a ler.");
+    }
+
+    #[test]
+    fn silence_between_sentences_splits_a_short_recording() {
+        let pcm = speech(12.0, &[(5.0, 7.0)]);
+        let ranges = windows(&pcm, 12);
+        assert_eq!(ranges.len(), 2);
+        let cut = ranges[0].end as f64 / RATE as f64;
+        assert!((5.0..7.0).contains(&cut), "cut at {cut} s");
+        assert_eq!(ranges.last().map(|range| range.end), Some(12 * RATE));
     }
 
     #[test]

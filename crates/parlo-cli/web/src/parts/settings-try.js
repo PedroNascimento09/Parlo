@@ -138,7 +138,16 @@
       '<label class="switch"><input type="checkbox" id="set-echo-cancel"' + (settings.echo_cancel ? " checked" : "") + ' /><span class="switch-track"></span>Enable echo cancellation</label>' +
       '<p class="field-hint">While the live stream runs, the speakers stay silent, so the microphone does not hear them.</p>' +
       '<label class="switch"><input type="checkbox" id="set-compact-island"' + (settings.compact_island ? " checked" : "") + ' /><span class="switch-track"></span>Compact island</label>' +
-      '<p class="field-hint">While the key is held, the island shows only the live level and the elapsed seconds, no live text.</p></div>' +
+      '<p class="field-hint">While the key is held, the island shows only the live level and the elapsed seconds, no live text.</p>' +
+      '<label class="field"><span class="field-label">Silence</span>' +
+      '<select class="select" id="set-silence">' +
+      [-60, -55, -50, -45, -40, -35, -30, -25, -20]
+        .map(function (value) {
+          return '<option value="' + value + '"' + ((typeof settings.silence_db === "number" ? settings.silence_db : -45) === value ? " selected" : "") + ">" + value + " dB</option>";
+        })
+        .join("") +
+      "</select></label>" +
+      '<p class="field-hint">How quiet audio has to be before Parlo cuts it. Lower keeps more, higher cuts more.</p></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Filler words</span><span class="counter">' +
       (settings.fillers || []).length +
       "</span></div>" +
@@ -169,6 +178,7 @@
     bindToggle("set-preserve-technical", "preserve_technical");
     bindToggle("set-echo-cancel", "echo_cancel");
     bindToggle("set-compact-island", "compact_island");
+    bindSelect("set-silence", "silence_db", true);
     var addFiller = page.querySelector("[data-act='filler-add']");
     if (addFiller) addFiller.addEventListener("click", function () {
       var input = document.getElementById("filler-word");

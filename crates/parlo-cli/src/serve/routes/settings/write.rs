@@ -51,6 +51,7 @@ pub(crate) fn post_settings(
         && requested.auto_language.is_none()
         && requested.languages.is_none()
         && requested.chunk.is_none()
+        && requested.silence_db.is_none()
         && requested.voice_steps.is_none()
         && requested.voice_guidance.is_none()
         && requested.voice_class_temperature.is_none()

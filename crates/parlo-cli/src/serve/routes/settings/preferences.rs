@@ -53,6 +53,29 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         }
     }
 
+    if let Some(db) = requested.silence_db {
+        if !(-60.0..=-20.0).contains(&db) {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"The silence level goes between -60 and -20 dB. Choose a value in that range.\"}",
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+        let mut config = crate::config::load();
+        config.silence_db = db;
+        if let Err(error) = crate::config::save(&config) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+    }
+
     if let Some(steps) = requested.voice_steps {
         if !(4..=64).contains(&steps) {
             return respond_json(

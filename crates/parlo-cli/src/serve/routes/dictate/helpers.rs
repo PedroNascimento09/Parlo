@@ -6,24 +6,28 @@ pub(crate) fn transcribe(
     target: &str,
     seconds: u32,
     clean: Option<&str>,
-) -> Result<(String, String, usize), String> {
+) -> Result<(String, String, Vec<f32>), String> {
     let windows = crate::chunk::windows(pcm16, seconds);
     if windows.len() < 2 {
         let (text, translation) = session.write(pcm16, target, clean)?;
-        return Ok((text, translation, 1));
+        let length = (pcm16.len() / 2) as f32 / 16_000.0;
+        return Ok((text, translation, vec![(length * 10.0).round() / 10.0]));
     }
     let mut texts = Vec::with_capacity(windows.len());
     let mut translations = Vec::with_capacity(windows.len());
+    let mut blocks = Vec::with_capacity(windows.len());
     for window in &windows {
         let (text, translation) =
             session.write(&pcm16[window.start * 2..window.end * 2], target, clean)?;
         texts.push(text);
         translations.push(translation);
+        let length = (window.end - window.start) as f32 / 16_000.0;
+        blocks.push((length * 10.0).round() / 10.0);
     }
     Ok((
         crate::chunk::join(&texts),
         crate::chunk::join(&translations),
-        windows.len(),
+        blocks,
     ))
 }
 

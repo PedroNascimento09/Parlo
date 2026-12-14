@@ -25,6 +25,8 @@ struct InsertRequest {
     polish: bool,
     #[serde(default)]
     live: bool,
+    #[serde(default)]
+    double_enter: bool,
 }
 
 const POLISH_GRACE_MS: u64 = 400;
@@ -190,7 +192,8 @@ fn handle(
                 pcm16.extend_from_slice(&value.to_le_bytes());
             }
         }
-        let kept = crate::chunk::trim(&pcm16);
+        let floor = crate::chunk::floor(crate::config::load().silence_db);
+        let kept = crate::chunk::trim(&pcm16, floor);
         let pcm16 = if kept.is_empty() {
             pcm16
         } else {
@@ -392,12 +395,18 @@ fn handle(
         };
         let started = Instant::now();
         let _ = stream.set_write_timeout(Some(Duration::from_secs(120 + seconds as u64)));
-        let (text, mut translation, mut note, mut written, chunks) = match streamed
+        let (text, mut translation, mut note, mut written, blocks) = match streamed
             .as_ref()
             .filter(|_| target == source)
         {
             Some(request) => match session.clean_text(request.text.trim(), clean.as_deref()) {
-                Ok(edited) => (edited, String::new(), String::new(), target.clone(), 1),
+                Ok(edited) => (
+                    edited,
+                    String::new(),
+                    String::new(),
+                    target.clone(),
+                    vec![seconds],
+                ),
                 Err(error) => {
                     return respond_json(
                         stream,
@@ -408,8 +417,8 @@ fn handle(
                 }
             },
             None => match transcribe(session, &pcm16, &target, stored.chunk, clean.as_deref()) {
-                Ok((text, translation, chunks)) => {
-                    (text, translation, String::new(), target.clone(), chunks)
+                Ok((text, translation, blocks)) => {
+                    (text, translation, String::new(), target.clone(), blocks)
                 }
                 Err(error) if target != source && error.contains("no translation model") => {
                     println!(
@@ -422,13 +431,13 @@ fn handle(
                             stored.chunk,
                             clean.as_deref(),
                         ) {
-                            Ok((text, translation, chunks)) => (
+                            Ok((text, translation, blocks)) => (
                                 text,
                                 translation,
                                 "The translation model is missing, so the sentence stayed in the language spoken. Open Models and install it, or turn translation off in Settings."
                                     .to_string(),
                                 source.clone(),
-                                chunks,
+                                blocks,
                             ),
                             Err(error) => {
                                 return respond_json(
@@ -524,12 +533,14 @@ fn handle(
             "dictated {seconds:.1} s in {} ms",
             started.elapsed().as_millis()
         );
+        let block_count = blocks.len();
+        let blocks = serde_json::to_string(&blocks).unwrap_or_else(|_| "[]".to_string());
         let detected_json = match &detected {
             Some(guess) => serde_json::to_string(guess).unwrap_or_else(|_| "null".to_string()),
             None => "null".to_string(),
         };
         let body = format!(
-            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared},\"capture\":\"{}\",\"profile\":{tuned},\"language\":\"{}\",\"detected\":{detected_json},\"chunks\":{chunks}}}",
+            "{{\"text\":\"{}\",\"translation\":\"{}\",\"seconds\":{seconds:.3},\"latency_ms\":{},\"note\":\"{}\",\"cleaned\":{cleared},\"capture\":\"{}\",\"profile\":{tuned},\"language\":\"{}\",\"detected\":{detected_json},\"blocks\":{blocks},\"chunks\":{block_count}}}",
             json_string(&text),
             json_string(&translation),
             started.elapsed().as_millis(),

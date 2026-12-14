@@ -185,6 +185,10 @@ pub struct Config {
     /// Seconds of one block in a long recording; 0 keeps it in one piece.
     #[serde(default = "default_chunk")]
     pub chunk: u32,
+    /// How quiet audio must be before Parlo cuts it at the edges, in
+    /// decibels below full scale; -60 cuts less, -20 cuts more.
+    #[serde(default = "default_silence_db")]
+    pub silence_db: f32,
     /// The steps a cloned voice is read at. Fewer steps read faster and keep
     /// less of the voice, and 32 is the count the model was tuned for.
     #[serde(default = "default_voice_steps")]
@@ -414,6 +418,7 @@ impl Default for Config {
             engine_devices: BTreeMap::new(),
             unload: 30,
             chunk: default_chunk(),
+            silence_db: default_silence_db(),
             voice_steps: default_voice_steps(),
             voice_guidance: default_voice_guidance(),
             voice_class_temperature: 0.0,
@@ -431,6 +436,10 @@ impl Default for Config {
 
 fn default_chunk() -> u32 {
     10
+}
+
+fn default_silence_db() -> f32 {
+    -45.0
 }
 
 fn default_voice_steps() -> u32 {

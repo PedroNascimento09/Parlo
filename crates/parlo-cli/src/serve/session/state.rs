@@ -49,7 +49,7 @@ impl Session {
             .unwrap_or_else(|_| "[]".to_string());
         let fillers = serde_json::to_string(&stored.fillers).unwrap_or_else(|_| "[]".to_string());
         format!(
-            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"inference\":\"{}\",\"vad\":\"{}\",\"microphone\":\"{}\",\"always_on\":{},\"trailing_space\":{},\"submit\":{},\"mute_playing\":{},\"dictation_enabled\":{},\"remove_fillers\":{},\"apply_corrections\":{},\"preserve_technical\":{},\"echo_cancel\":{},\"compact_island\":{},\"voice_previews\":{},\"voice_steps\":{},\"voice_guidance\":{},\"voice_class_temperature\":{},\"voice_chunk\":{},\"hold_threshold_ms\":{},\"tap_records\":{},\"insert_mode\":\"{}\",\"live_type\":{},\"start_hidden\":{},\"fillers\":{fillers},\"autostart\":{},\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages},\"mode\":\"{}\",\"local_model_url\":\"{}\"}}",
+            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":[\"parakeet\",\"whisper\"],\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"silence_db\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"inference\":\"{}\",\"vad\":\"{}\",\"microphone\":\"{}\",\"always_on\":{},\"trailing_space\":{},\"submit\":{},\"mute_playing\":{},\"dictation_enabled\":{},\"remove_fillers\":{},\"apply_corrections\":{},\"preserve_technical\":{},\"echo_cancel\":{},\"compact_island\":{},\"voice_previews\":{},\"voice_steps\":{},\"voice_guidance\":{},\"voice_class_temperature\":{},\"voice_chunk\":{},\"hold_threshold_ms\":{},\"tap_records\":{},\"insert_mode\":\"{}\",\"live_type\":{},\"start_hidden\":{},\"fillers\":{fillers},\"autostart\":{},\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages},\"mode\":\"{}\",\"local_model_url\":\"{}\"}}",
             json_string(&chosen.engine),
             json_string(&chosen.stt),
             json_string(&chosen.from),
@@ -65,6 +65,7 @@ impl Session {
             stored.manage_memory,
             stored.unload,
             stored.chunk,
+            stored.silence_db,
             json_string(&stored.name),
             stored.history_days,
             stored.history_keep,

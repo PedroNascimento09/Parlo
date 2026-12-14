@@ -72,6 +72,9 @@ pub(crate) fn insert(
                     }
                 }
             }
+            if request.double_enter && sent {
+                let _ = session.press_enter();
+            }
             respond_json(
             stream,
             "200 OK",

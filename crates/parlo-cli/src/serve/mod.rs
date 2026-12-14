@@ -99,6 +99,8 @@ struct Settings {
     #[serde(default)]
     chunk: Option<u32>,
     #[serde(default)]
+    silence_db: Option<f32>,
+    #[serde(default)]
     voice_steps: Option<u32>,
     #[serde(default)]
     voice_guidance: Option<f32>,

@@ -148,7 +148,11 @@ pub fn catalogue() -> Value {
                 "name": model.name,
                 "character": "",
                 "tags": "",
-                "country": country_of(&locale, &language),
+                "country": model
+                    .accent
+                    .and_then(accent_region)
+                    .map(str::to_string)
+                    .unwrap_or_else(|| country_of(&locale, &language)),
                 "locale": locale,
                 "engine": spec.id,
                 "tier": crate::registry::tier(spec),
@@ -227,18 +231,33 @@ pub fn catalogue() -> Value {
     let mut best = serde_json::Map::new();
     let active_id = engine.map(|spec| spec.id);
     let mut ranked: Vec<&Value> = rows.iter().collect();
-    ranked.sort_by_key(|voice| voice["engine"].as_str() != active_id);
-    for voice in ranked {
-        if !voice["id"].as_str().is_some_and(|id| speaks.contains(id)) {
-            continue;
-        }
-        let Some(langs) = voice.get("languages").and_then(|l| l.as_array()) else {
-            continue;
-        };
-        for lang in langs {
-            let Some(code) = lang.as_str() else { continue };
-            best.entry(code.to_string())
-                .or_insert_with(|| voice["id"].clone());
+    ranked.sort_by_key(|voice| {
+        let engine_id = voice["engine"].as_str();
+        (
+            engine_id != active_id,
+            engine_id
+                .and_then(crate::registry::engine)
+                .map(engine_quality)
+                .unwrap_or(9),
+        )
+    });
+    for primary_only in [true, false] {
+        for voice in &ranked {
+            if !voice["id"].as_str().is_some_and(|id| speaks.contains(id)) {
+                continue;
+            }
+            let Some(langs) = voice.get("languages").and_then(|l| l.as_array()) else {
+                continue;
+            };
+            let primary = voice["language"].as_str().unwrap_or("");
+            for lang in langs {
+                let Some(code) = lang.as_str() else { continue };
+                if primary_only && code != primary {
+                    continue;
+                }
+                best.entry(code.to_string())
+                    .or_insert_with(|| voice["id"].clone());
+            }
         }
     }
     let mut engines: Vec<Value> = crate::registry::SYNTHESIS
@@ -325,6 +344,32 @@ fn locale_of(model: &crate::registry::ModelSpec) -> String {
             .map(|part| part.replace('_', "-"))
             .unwrap_or_default(),
         _ => String::new(),
+    }
+}
+
+fn engine_quality(spec: &SynthSpec) -> u8 {
+    match spec.id {
+        "zonos3" => 0,
+        "chatterbox" => 1,
+        "kokoro" => 2,
+        _ => 3,
+    }
+}
+
+fn accent_region(accent: &str) -> Option<&'static str> {
+    match accent {
+        "american" => Some("US"),
+        "australian" => Some("AU"),
+        "british" => Some("GB"),
+        "canadian" => Some("CA"),
+        "irish" => Some("IE"),
+        "scottish" => Some("GB"),
+        "welsh" => Some("GB"),
+        "indian" => Some("IN"),
+        "south african" => Some("ZA"),
+        "new zealand" => Some("NZ"),
+        "nigerian" => Some("NG"),
+        _ => None,
     }
 }
 
@@ -429,6 +474,20 @@ mod tests {
         assert_eq!(country_of(&locale_of(brasil), "pt"), "BR");
         let english = crate::registry::model("voice-en").expect("the English voice");
         assert_eq!(country_of(&locale_of(english), "en"), "US");
+    }
+
+    #[test]
+    fn an_expressive_engine_is_a_better_default_voice() {
+        let expressive = crate::registry::engine("zonos3").expect("zonos3");
+        let plain = crate::registry::engine("piper").expect("piper");
+        assert!(engine_quality(expressive) < engine_quality(plain));
+    }
+
+    #[test]
+    fn a_zonos3_accent_decides_the_flag() {
+        assert_eq!(accent_region("british"), Some("GB"));
+        assert_eq!(accent_region("irish"), Some("IE"));
+        assert_eq!(accent_region("energetic"), None);
     }
 
     #[test]
