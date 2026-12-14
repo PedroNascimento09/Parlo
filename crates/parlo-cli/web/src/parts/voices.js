@@ -248,7 +248,8 @@
     var favourites = favouriteIds();
     var onlyFavourites = Boolean(state.voiceFav);
     var designs = spokenDesigns(all, picked, query, favourites, onlyFavourites);
-    var current = selectedVoice();
+    var kept = selectedVoice();
+    var current = all.filter(function (voice) { return kept && voice.id === kept.id; })[0] || null;
     var bestRows = bestVoiceRows(all, (state.catalogue && state.catalogue.best) || {});
     var bestStrip = bestRows.length
       ? '<section class="section"><div class="section-head"><h2>Best voices</h2><span class="counter">one per language</span></div><div class="rows">' +
@@ -285,7 +286,7 @@
       header(
         "Voices",
         "The voices installed on this computer. " +
-          (current ? "Reads with " + current.name + "." : "They read anything you write, offline."),
+          (current ? "Reads with " + current.name + "." : all.length ? "They read anything you write, offline." : "Accept a licence below to bring these voices back."),
         '<button class="btn btn-sm" data-act="voices-refresh">' +
           icon("refresh", 14) +
           " Refresh</button>" +

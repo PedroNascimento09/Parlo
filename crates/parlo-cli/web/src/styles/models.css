@@ -128,7 +128,7 @@
   background: var(--surface-2);
 }
 
-.model-row-actions { display: flex; align-items: center; gap: 6px; }
+.model-row-actions { display: flex; align-items: center; gap: 8px; }
 .model-row-actions .btn { white-space: nowrap; }
 .model-inuse { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid color-mix(in oklab, var(--moss) 40%, var(--line)); border-radius: 999px; background: color-mix(in oklab, var(--moss) 12%, transparent); color: var(--moss); font-size: var(--t-caption); font-weight: 600; }
 .btn-trash { display: inline-grid; place-items: center; inline-size: 30px; min-inline-size: 30px; block-size: 30px; padding: 0; color: var(--danger); border-color: color-mix(in oklab, var(--danger) 28%, var(--line)); background: transparent; }
