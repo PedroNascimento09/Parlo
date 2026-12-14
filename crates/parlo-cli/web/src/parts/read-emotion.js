@@ -59,5 +59,5 @@
         '<a class="link" href="#/models/voice">Accept it in Models</a>, then read again.</p>'
       );
     }
-    return '<p class="field-hint" id="read-emotion-hint">No installed engine acts an emotion in this language, so a tag only shifts the level. Install IndexTTS-2 for English or Chinese, or Fish S2-Pro for the other languages.</p>';
+    return '<p class="field-hint" id="read-emotion-hint">No installed engine acts an emotion in this language, so a tag only shifts the level. Install Zonos3-Mini for any of its 43 languages, IndexTTS-2 for English or Chinese, or Fish S2-Pro for the rest.</p>';
   }

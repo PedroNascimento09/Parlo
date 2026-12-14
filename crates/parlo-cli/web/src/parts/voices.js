@@ -21,7 +21,7 @@
     }
   }
   function voiceEngineLabel(engine) {
-    var names = { omnivoice: "OmniVoice", kokoro: "Kokoro 82M", piper: "Piper", "piper-gpl": "Piper", sherpa: "Sherpa", chatterbox: "Chatterbox", moss: "MOSS-TTS-Nano", supertonic: "Supertonic-3", qwen3: "Qwen3-TTS", fish: "Fish S2-Pro", "parlo-v1": "Parlo v1", voxcpm: "VoxCPM2", cosyvoice: "CosyVoice-2" };
+    var names = { omnivoice: "OmniVoice", kokoro: "Kokoro 82M", piper: "Piper", "piper-gpl": "Piper", sherpa: "Sherpa", chatterbox: "Chatterbox", moss: "MOSS-TTS-Nano", supertonic: "Supertonic-3", qwen3: "Qwen3-TTS", fish: "Fish S2-Pro", "parlo-v1": "Parlo v1", voxcpm: "VoxCPM2", cosyvoice: "CosyVoice-2", zonos3: "Zonos3-Mini" };
     var id = String(engine || "");
     return names[id] || (id ? id.charAt(0).toUpperCase() + id.slice(1) : "Local");
   }
