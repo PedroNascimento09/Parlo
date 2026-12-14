@@ -35,28 +35,7 @@
       '<p class="field-hint">On: the first play of a voice is saved, so the next play is instant, and the first screen of voices is made in the background while you browse. Each saved play is about a quarter of a megabyte. Off: nothing is saved and nothing is made in the background. Each play is made on the spot, which takes about six seconds, and the disk is left alone.</p>' +
       '<div class="row-gap"><button class="btn btn-sm btn-danger" data-act="preview-clear">Clear saved previews</button></div>' +
       "</div>";
-    var STEP_SECONDS = { 8: 24, 16: 48, 24: 73, 32: 93 };
-    var STEP_VOICE = { 16: 0.58, 32: 0.72 };
-    var steps = Number(settings.voice_steps) || 32;
-    if (!STEP_SECONDS[steps]) steps = 32;
-    var stepsFill = ((steps - 8) / 24) * 100;
-    function stepTime(count) {
-      return "about " + STEP_SECONDS[count] + " seconds";
-    }
-    function stepVoice(count) {
-      return STEP_VOICE[count] ? STEP_VOICE[count].toFixed(2) + " of 1, measured" : "not measured";
-    }
-    var stepsMeter =
-      '<div class="row-gap" style="justify-content:space-between"><span class="field-label">Time for one sentence</span><span class="counter" id="voice-steps-time">' +
-      stepTime(steps) +
-      '</span></div><div class="bar steps-bar"><i id="voice-steps-time-bar" style="width:' +
-      Math.round((STEP_SECONDS[steps] / 93) * 100) +
-      '%"></i></div>' +
-      '<div class="row-gap" style="justify-content:space-between"><span class="field-label">Voice kept</span><span class="counter" id="voice-steps-voice">' +
-      stepVoice(steps) +
-      '</span></div><div class="bar steps-bar"><i id="voice-steps-voice-bar" style="width:' +
-      (STEP_VOICE[steps] ? Math.round(STEP_VOICE[steps] * 100) : 0) +
-      '%"></i></div>';
+
     var guidance = Number(settings.voice_guidance);
     if (!isFinite(guidance)) guidance = 2.0;
     var guidanceChoices = [0, 1.0, 1.5, 2.0, 2.5, 3.0]
@@ -101,24 +80,6 @@
       })
       .join("");
     var reading = '<div class="panel" style="margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">How the clone reads</span><span class="counter">Cloned voices</span></div>' +
-      '<div class="field"><div class="row-gap" style="justify-content:space-between"><label class="field-label" for="voice-steps">Steps per sentence</label><span class="counter" id="voice-steps-count">' +
-      steps +
-      " steps</span></div>" +
-      '<input class="mode-range" id="voice-steps" type="range" min="8" max="32" step="8" value="' +
-      steps +
-      '" style="--fill:' +
-      stepsFill +
-      '%" aria-valuetext="' +
-      steps +
-      " steps, " +
-      stepTime(steps) +
-      ", voice kept " +
-      (STEP_VOICE[steps] ? STEP_VOICE[steps].toFixed(2) : "not measured") +
-      '" />' +
-      '<div class="row-gap" style="justify-content:space-between"><span class="counter">8</span><span class="counter">16</span><span class="counter">24</span><span class="counter">32</span></div>' +
-      '</div><div class="field">' +
-      stepsMeter +
-      '</div><p class="field-hint">A cloned voice is made in steps. The time is what one sentence of about seventy characters took on this computer, one process, with a five second reference. Voice kept is the similarity measured on the same sentence, and a count that was not measured says so. The engine restarts when this changes.</p>' +
       '<label class="field"><span class="field-label">Guidance</span><select class="select" id="voice-guidance">' +
       guidanceChoices +
       "</select></label>" +
@@ -155,31 +116,6 @@
       "</a></div></div>" +
       previews +
       reading;
-    var stepsRange = document.getElementById("voice-steps");
-    if (stepsRange) {
-      var paintSteps = function () {
-        var count = Number(stepsRange.value);
-        stepsRange.style.setProperty("--fill", ((count - 8) / 24) * 100 + "%");
-        stepsRange.setAttribute(
-          "aria-valuetext",
-          count + " steps, " + stepTime(count) + ", voice kept " + (STEP_VOICE[count] ? STEP_VOICE[count].toFixed(2) : "not measured")
-        );
-        document.getElementById("voice-steps-count").textContent = count + " steps";
-        document.getElementById("voice-steps-time").textContent = stepTime(count);
-        document.getElementById("voice-steps-time-bar").style.width = Math.round((STEP_SECONDS[count] / 93) * 100) + "%";
-        document.getElementById("voice-steps-voice").textContent = stepVoice(count);
-        document.getElementById("voice-steps-voice-bar").style.width = (STEP_VOICE[count] ? Math.round(STEP_VOICE[count] * 100) : 0) + "%";
-      };
-      stepsRange.addEventListener("input", paintSteps);
-      stepsRange.addEventListener("change", async function () {
-        try {
-          await saveSettings({ voice_steps: Number(stepsRange.value) });
-        } catch (error) {
-          failed(error);
-        }
-      });
-      paintSteps();
-    }
     var guidanceSelect = document.getElementById("voice-guidance");
     if (guidanceSelect) {
       guidanceSelect.addEventListener("change", async function () {

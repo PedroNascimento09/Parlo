@@ -13,7 +13,9 @@
     character:
       "A character sets how the pauses and the pace land. A narrator keeps them even, a storyteller lets them breathe, a teacher gives each point time.",
     context:
-      "A context sets the pace and the pauses for where the audio is heard. An audiobook breathes more, an announcement is tighter, a phone call is thinner."
+      "A context sets the pace and the pauses for where the audio is heard. An audiobook breathes more, an announcement is tighter, a phone call is thinner.",
+    steps:
+      "A cloned voice is made in steps. Each step reads the sentence again and settles more of the sound, so more steps keep more of the voice and take longer, and fewer steps finish sooner and keep less."
   };
 
   function readHelp(anchor) {
@@ -21,10 +23,11 @@
     popover(
       anchor,
       '<p class="pop-label">' +
-        (topic === "character" ? "Character" : "Context") +
+        esc(READ_TITLES[topic] || "") +
         '</p><p class="read-help-text">' +
         esc(READ_HELP[topic] || "") +
-        " It never changes the voice: the voice is the one above.</p>"
+        (topic === "steps" ? "" : " It never changes the voice: the voice is the one above.") +
+        "</p>"
     );
   }
 
@@ -186,8 +189,10 @@
       "</div>" +
       '<div class="read-choices">' +
       readCategoricalFields() +
+      readStepsField() +
       readLayoutFields() +
       "</div>" +
+      '<p class="field-hint">Detail is how many steps make each sentence: more steps keep more of the voice and take longer, fewer finish sooner and keep less.</p>' +
       readEmotionHint() +
       '<button class="btn btn-primary btn-lg read-go" id="read-play" data-act="read-play"' + (voice ? "" : " disabled") + ">" +
       icon("play", 16) +
@@ -242,6 +247,7 @@
       });
     });
     readLayoutWire();
+    readStepsWire();
     Array.prototype.slice.call(document.querySelectorAll("[data-read-direction]")).forEach(function (node) {
       node.addEventListener("change", function (event) {
         var chosen = Object.assign({}, readDirection());

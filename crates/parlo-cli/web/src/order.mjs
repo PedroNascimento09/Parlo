@@ -25,6 +25,7 @@ export const jsParts = [
   "read",
   "read-emotion",
   "read-layout",
+  "read-steps",
   "read-stream",
   "read-tags",
   "read-favourites",

@@ -71,11 +71,6 @@
   transition: width var(--dur-base) var(--ease-soft);
 }
 
-.bar.steps-bar {
-  block-size: 8px;
-  margin-block: var(--s-2) var(--s-4);
-}
-
 .bar[data-state="running"] > i {
   animation: breathe 1.4s var(--ease-soft) infinite;
 }
