@@ -1644,3 +1644,17 @@ Zonos3-Mini is the first engine here that reads with an emotion, a whisper and a
 The server warms its backbone in 3 991 ms before it answers. The same text with the same seed returns byte identical audio, so a cached read stays valid. A control reaches the model as a field of the request: `mood.valence`, `mood.arousal`, `emotions.happy`, `emotions.angry`, `emotions.sad`, `delivery.tempo` and `delivery.whisper` inside a `control_spans` entry all answered 200; a preset name sent as a control key, `{"happy": 4}`, is refused with 400.
 
 Not measured: the ear, the word error rate, the time to the first streamed chunk, and the same run on a graphics card. Nothing is claimed for those.
+
+### English through the app, 14 December 2026
+
+The same engine, reached the way a person reaches it: `POST /v1/text-to-speech/voice-zonos3-en` on a running Parlo server, the English voice installed from the models page, the default MP3 output, the engine already warm. Conditions: Ryzen 5 3600, 15.9 GB of memory, Windows 11, processor only, 44 100 Hz, seed 1, one read each, no cache.
+
+| Sentence | Audio | Time | Real time factor |
+|---|---|---|---|
+| The kettle boiled while she read the last page of the book. | 2.80 s | 3.91 s | 1.40 |
+| Numbers matter: the train leaves at 7:45 from platform nine. | 4.33 s | 3.89 s | 0.90 |
+| He said, quietly, that the whole town had been waiting for the rain. | 3.93 s | 3.28 s | 0.83 |
+
+The first read of a session took 11.83 s for 2.73 s of audio, because it starts the server and warms the backbone. The same sentence asked again came back in 0.22 s from the read cache. The app levels each part and encodes the file, which is why the first row is slower than the 0.86 measured against the engine alone.
+
+Word error rate is not claimed. The transcription route on this machine answered one of the three sentences word for word and dropped the leading clause of the other two, while the audio carries speech from the first tenth of a second (mean level -21.0 dB over the first 1.2 s), so the route is not a measuring instrument for this voice yet.

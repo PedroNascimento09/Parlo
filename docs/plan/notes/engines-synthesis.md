@@ -485,9 +485,10 @@ Portuguese, and reads 43 languages from one checkpoint:
 - `engines/tts-zonos3/serve.py` speaks the same JSON protocol as every other
   sidecar: `hello`, `speak`, `load`, `cancel`, `bye`. It starts
   `zonos3-server` on demand, asks for a wave, and hands back 44.1 kHz PCM16.
-- The request carries the language, the speaker, `seed: 1` and
-  `start_immediately`, so a repeat of the same text is the same audio and the
-  first sound does not wait for a sentence to close.
+- The request carries the language, the speaker and `seed: 1`, so a repeat of
+  the same text is the same audio. `start_immediately` is not sent: this
+  checkpoint has no start token and the server refuses the field with a 400,
+  which is how the first read through the app failed until it was removed.
 - A read aloud tag becomes a control, not text: `[warm]` reaches the engine as
   `emotions.content` and `mood.valence`, `[tender]` as `delivery.whisper`, a
   pace tag as `delivery.tempo`. The fourteen tones the tag parser produces
@@ -510,6 +511,12 @@ name answering 400. The row is in `docs/BENCHMARKS.md` with its conditions.
 
 Not measured, and nothing is claimed for it: the ear, the word error rate, the
 time to the first streamed chunk, the same run on a graphics card, and number
-normalisation outside English. Nobody has listened to the waves yet, and no
-read was tried through the app: the weights on this machine are the ones built
-in a scratch folder, not an install from the page.
+normalisation outside English. Nobody has listened to the waves yet.
+
+Read through the app on this machine: the English voice was installed from the
+models page, `POST /v1/text-to-speech/voice-zonos3-en` answered 200 with 2.73 s
+of audio in 11.83 s on the first call and 0.22 s from the cache on the second,
+and three warm English sentences read at real time factors of 1.40, 0.90 and
+0.83. The engine binary is not installed by the download: `zonos3-server.exe`
+and its three `ggml` DLLs have to sit in `<models>/zonos3` beside the weights,
+and the adapter says so in a sentence when they are missing.
