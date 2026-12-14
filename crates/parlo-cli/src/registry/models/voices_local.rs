@@ -16,6 +16,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("pt_PT-tugão-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-br",
@@ -30,6 +32,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("pt_BR-faber-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-en",
@@ -44,6 +48,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("en_US-lessac-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-de",
@@ -58,6 +64,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("de_DE-thorsten-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-fr",
@@ -72,6 +80,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("fr_FR-siwis-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-es",
@@ -86,6 +96,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("es_ES-davefx-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-it",
@@ -100,6 +112,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("it_IT-paola-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-nl",
@@ -114,6 +128,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("nl_NL-mls-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-ru",
@@ -128,6 +144,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("ru_RU-irina-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pl",
@@ -142,6 +160,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("pl_PL-gosia-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-sv",
@@ -156,6 +176,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("sv_SE-lisa-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-cs",
@@ -170,6 +192,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("cs_CZ-jirka-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-da",
@@ -184,6 +208,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("da_DK-talesyntese-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-fi",
@@ -198,6 +224,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("fi_FI-harri-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-el",
@@ -212,6 +240,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("el_GR-joy-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-ro",
@@ -226,6 +256,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("ro_RO-mihai-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-hu",
@@ -240,6 +272,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("hu_HU-anna-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-tr",
@@ -254,6 +288,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("tr_TR-dfki-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-uk",
@@ -268,6 +304,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("uk_UA-tetiana-high.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-ca",
@@ -282,6 +320,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("ca_ES-upc_ona-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-sherpa-pt",
@@ -296,6 +336,8 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("sherpa/vits-piper-pt_PT-tugao-medium-int8/pt_PT-tugao-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-sherpa-en",
@@ -310,5 +352,7 @@ pub(crate) const LOCAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("sherpa/vits-piper-en_US-amy-low-int8/en_US-amy-low.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
 ];

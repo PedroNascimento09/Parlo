@@ -22,6 +22,8 @@ pub(crate) const TRANSLATIONS: &[ModelSpec] = &[
         capabilities: &["translate"],
         source: Source::Multilingual("nllb-200"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "mt-m2m100-418m",
@@ -36,6 +38,8 @@ pub(crate) const TRANSLATIONS: &[ModelSpec] = &[
         capabilities: &["translate"],
         source: Source::Multilingual("m2m100-418m"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "mt-opus-mul-en",
@@ -50,5 +54,7 @@ pub(crate) const TRANSLATIONS: &[ModelSpec] = &[
         capabilities: &["translate"],
         source: Source::Multilingual("opus-mul-en"),
         default: false,
+        gender: None,
+        accent: None,
     },
 ];

@@ -226,6 +226,8 @@ mod licence_tests {
         capabilities: &["speak"],
         source: crate::registry::Source::Voice("pt_PT-tugão-medium.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     };
 
     #[test]

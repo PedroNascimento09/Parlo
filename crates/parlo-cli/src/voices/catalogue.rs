@@ -153,10 +153,10 @@ pub fn catalogue() -> Value {
                 "engine": spec.id,
                 "tier": crate::registry::tier(spec),
                 "mode": mode_voice.is_some_and(|chosen| chosen.id == spec.id),
-                "gender": "",
+                                "gender": model.gender.unwrap_or(""),
                 "age": "",
                 "pitch": "",
-                "accent": "",
+                "accent": model.accent.unwrap_or(""),
                 "dialect": "",
                 "whisper": false,
                 "languages": model.languages,
@@ -429,6 +429,14 @@ mod tests {
         assert_eq!(country_of(&locale_of(brasil), "pt"), "BR");
         let english = crate::registry::model("voice-en").expect("the English voice");
         assert_eq!(country_of(&locale_of(english), "en"), "US");
+    }
+
+    #[test]
+    fn a_zonos3_speaker_keeps_the_gender_and_accent_of_its_file() {
+        let imogen =
+            crate::registry::model("voice-zonos3-imogen").expect("the Zonos3 Imogen voice");
+        assert_eq!(imogen.gender, Some("female"));
+        assert_eq!(imogen.accent, Some("british"));
     }
 
     #[test]

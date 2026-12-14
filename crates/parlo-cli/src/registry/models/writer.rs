@@ -15,6 +15,8 @@ pub const WRITER: &[ModelSpec] = &[
         capabilities: &["write"],
         source: Source::Writer,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "gemma-writer",
@@ -29,5 +31,7 @@ pub const WRITER: &[ModelSpec] = &[
         capabilities: &["write"],
         source: Source::Writer,
         default: false,
+        gender: None,
+        accent: None,
     },
 ];

@@ -13,6 +13,8 @@ pub(crate) const fn zonos3_voice(
     name: &'static str,
     file: &'static str,
     languages: &'static [&'static str],
+    gender: Option<&'static str>,
+    accent: Option<&'static str>,
 ) -> ModelSpec {
     ModelSpec {
         id,
@@ -27,6 +29,8 @@ pub(crate) const fn zonos3_voice(
         capabilities: &["speak", "emotion"],
         source: Source::Preset("zonos3/backbone-ptq.gguf", file),
         default: false,
+        gender,
+        accent,
     }
 }
 
@@ -44,54 +48,72 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "emotion"],
         source: Source::Voice("zonos3/backbone-ptq.gguf"),
         default: false,
+        gender: None,
+        accent: None,
     },
     zonos3_voice(
         "voice-zonos3-imogen",
         "Zonos3-Mini Imogen",
         "Imogen_en-British_F_1.wav",
         &["en"],
+        Some("female"),
+        Some("british"),
     ),
     zonos3_voice(
         "voice-zonos3-rupert",
         "Zonos3-Mini Rupert",
         "Rupert_en-British_M_1.wav",
         &["en"],
+        Some("male"),
+        Some("british"),
     ),
     zonos3_voice(
         "voice-zonos3-cillian",
         "Zonos3-Mini Cillian",
         "Cillian_en-Irish_M_1.wav",
         &["en"],
+        Some("male"),
+        Some("irish"),
     ),
     zonos3_voice(
         "voice-zonos3-jett",
         "Zonos3-Mini Jett",
         "Jett_en-energetic_M_1.wav",
         &["en"],
+        Some("male"),
+        None,
     ),
     zonos3_voice(
         "voice-zonos3-sakura",
         "Zonos3-Mini Sakura",
         "Sakura_en-anime_F_1.wav",
         &["en"],
+        Some("female"),
+        None,
     ),
     zonos3_voice(
         "voice-zonos3-willow",
         "Zonos3-Mini Willow",
         "Willow_en-asrm_F_1.wav",
         &["en"],
+        Some("female"),
+        None,
     ),
     zonos3_voice(
         "voice-zonos3-leonor",
         "Zonos3-Mini Leonor",
         "Leonor_pt_F_1.wav",
         &["pt"],
+        Some("female"),
+        None,
     ),
     zonos3_voice(
         "voice-zonos3-thiago",
         "Zonos3-Mini Thiago",
         "Thiago_pt_M_1.wav",
         &["pt"],
+        Some("male"),
+        None,
     ),
     ModelSpec {
         id: "voice-kokoro-en",
@@ -106,6 +128,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("kokoro-v1.0.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     // The 54 speakers the Kokoro 82M voice pack carries, grouped by the language
     // its model card gives them. They share the file above, so the weight of the
@@ -242,6 +266,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "emotion", "clone"],
         source: Source::Voice("chatterbox/conds.pt"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-xtts-multi",
@@ -259,6 +285,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "clone"],
         source: Source::Voice("xtts/model.pth"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-qwen3-base",
@@ -273,6 +301,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["clone"],
         source: Source::Voice("qwen3/base/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     qwen_voice("voice-qwen3-vivian", "Qwen3-TTS Vivian", "Vivian"),
     qwen_voice("voice-qwen3-serena", "Qwen3-TTS Serena", "Serena"),
@@ -299,6 +329,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["clone", "design"],
         source: Source::Voice("omnivoice/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-parlo-v1",
@@ -316,6 +348,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["clone"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-fish",
@@ -333,6 +367,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["clone"],
         source: Source::Voice("fish/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-moss-nano",
@@ -350,6 +386,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "clone"],
         source: Source::Voice("moss/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-supertonic-3",
@@ -368,6 +406,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("supertonic/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-kitten-mini",
@@ -385,6 +425,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("kitten/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-gpt-sovits-clone",
@@ -399,6 +441,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "clone"],
         source: Source::Voice("gpt-sovits/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-dots-clone",
@@ -416,6 +460,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "clone"],
         source: Source::Voice("dots/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-indextts-clone",
@@ -430,6 +476,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "clone"],
         source: Source::Voice("indextts/config.yaml"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-ming-clone",
@@ -444,6 +492,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "clone"],
         source: Source::Voice("ming/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-confucius-clone",
@@ -460,6 +510,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "clone"],
         source: Source::Voice("confucius/config/inference_config.yaml"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-moss-v15",
@@ -478,6 +530,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("moss-v15/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-dia-en",
@@ -492,6 +546,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("dia/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-csm-1b",
@@ -506,6 +562,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("csm/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-melotts-multi",
@@ -520,6 +578,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Voice("melotts/en/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-outetts-clone",
@@ -537,6 +597,8 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["speak", "clone"],
         source: Source::Voice("outetts/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-voxcpm-clone",
@@ -555,5 +617,7 @@ pub(crate) const NEURAL: &[ModelSpec] = &[
         capabilities: &["clone"],
         source: Source::Voice("voxcpm/config.json"),
         default: false,
+        gender: None,
+        accent: None,
     },
 ];

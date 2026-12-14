@@ -16,6 +16,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-alba",
@@ -30,6 +32,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-estelle",
@@ -44,6 +48,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-giovanni",
@@ -58,6 +64,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-lola",
@@ -72,6 +80,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-juergen",
@@ -86,6 +96,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-daan",
@@ -100,6 +112,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-anna",
@@ -114,6 +128,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-azelma",
@@ -128,6 +144,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-bill-boerst",
@@ -142,6 +160,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-caro-davy",
@@ -156,6 +176,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-charles",
@@ -170,6 +192,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-cosette",
@@ -184,6 +208,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-eponine",
@@ -198,6 +224,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-eve",
@@ -212,6 +240,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-fantine",
@@ -226,6 +256,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-george",
@@ -240,6 +272,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-javert",
@@ -254,6 +288,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-jean",
@@ -268,6 +304,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-marius",
@@ -282,6 +320,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-mary",
@@ -296,6 +336,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-michael",
@@ -310,6 +352,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-paul",
@@ -324,6 +368,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-peter-yearsley",
@@ -338,6 +384,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-stuart-bell",
@@ -352,6 +400,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pocket-vera",
@@ -366,6 +416,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-espeak-ng-pt",
@@ -380,6 +432,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-espeak-en",
@@ -394,6 +448,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-flite-en",
@@ -408,6 +464,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-festival-en",
@@ -422,6 +480,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-pico-es",
@@ -436,6 +496,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-mimic3-en",
@@ -450,6 +512,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-mimic-en",
@@ -464,6 +528,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-rhvoice-ru",
@@ -478,6 +544,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-ekho-zh",
@@ -492,6 +560,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-balcon-en",
@@ -506,6 +576,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-sapi-pt",
@@ -520,6 +592,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-say-en",
@@ -534,6 +608,8 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-coqui-en",
@@ -548,5 +624,7 @@ pub(crate) const POCKET: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
 ];

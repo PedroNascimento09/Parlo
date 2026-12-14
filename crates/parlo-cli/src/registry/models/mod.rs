@@ -54,6 +54,8 @@ pub struct ModelSpec {
     pub capabilities: &'static [&'static str],
     pub source: Source,
     pub default: bool,
+    pub gender: Option<&'static str>,
+    pub accent: Option<&'static str>,
 }
 
 pub(crate) const CPU: &[&str] = &["cpu"];
@@ -86,6 +88,8 @@ pub(crate) const fn kokoro_voice(
         capabilities: &["speak"],
         source: Source::Preset("kokoro-v1.0.onnx", speaker),
         default: false,
+        gender: None,
+        accent: None,
     }
 }
 
@@ -109,6 +113,8 @@ pub(crate) const fn qwen_voice(
         capabilities: &["speak"],
         source: Source::Preset("qwen3/custom/config.json", speaker),
         default: false,
+        gender: None,
+        accent: None,
     }
 }
 
@@ -135,6 +141,8 @@ const EMPTY: ModelSpec = ModelSpec {
     capabilities: &[],
     source: Source::Builtin,
     default: false,
+    gender: None,
+    accent: None,
 };
 
 const fn joined<const N: usize>(parts: &[&[ModelSpec]]) -> [ModelSpec; N] {

@@ -19,6 +19,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["stream", "timestamps"],
         source: Source::Parakeet,
         default: true,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "parakeet-v2",
@@ -33,6 +35,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["stream", "timestamps"],
         source: Source::ParakeetV2,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "moonshine-base",
@@ -47,6 +51,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &[],
         source: Source::Moonshine("base"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "moonshine-tiny",
@@ -61,6 +67,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &[],
         source: Source::Moonshine("tiny"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "sensevoice",
@@ -75,6 +83,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &[],
         source: Source::SenseVoice,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper-torch-large-v3-turbo",
@@ -89,6 +99,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Torch("large-v3-turbo"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper-torch-large-v3",
@@ -103,6 +115,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Torch("large-v3"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisperx",
@@ -117,6 +131,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::WhisperX("base"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whispercpp",
@@ -131,6 +147,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &[],
         source: Source::WhisperCpp,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper",
@@ -145,6 +163,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Whisper("base"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper-tiny",
@@ -159,6 +179,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Whisper("tiny"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper-small",
@@ -173,6 +195,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Whisper("small"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper-medium",
@@ -187,6 +211,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Whisper("medium"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper-large-v3",
@@ -201,6 +227,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Whisper("large-v3"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper-large-v2",
@@ -215,6 +243,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Whisper("large-v2"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper-large-v3-turbo",
@@ -229,6 +259,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Whisper("large-v3-turbo"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "whisper-distil-large-v3",
@@ -243,6 +275,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["timestamps"],
         source: Source::Whisper("distil-large-v3"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "sherpa-whisper-tiny",
@@ -257,6 +291,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &[],
         source: Source::Stream("whisper-tiny"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "sherpa-stream-en",
@@ -271,6 +307,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["stream", "partials", "timestamps"],
         source: Source::Stream("en"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "sherpa-stream-paraformer",
@@ -285,6 +323,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["stream", "partials", "timestamps"],
         source: Source::Stream("paraformer"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "sherpa-stream-zh",
@@ -299,6 +339,8 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["stream", "partials", "timestamps"],
         source: Source::Stream("zh"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "sherpa-stream-zh-en",
@@ -313,5 +355,7 @@ pub(crate) const HEARING: &[ModelSpec] = &[
         capabilities: &["stream", "partials", "timestamps"],
         source: Source::Stream("zh-en"),
         default: false,
+        gender: None,
+        accent: None,
     },
 ];

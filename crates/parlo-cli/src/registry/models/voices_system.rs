@@ -16,6 +16,8 @@ pub(crate) const SYSTEM: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "voice-mbrola-pt",
@@ -30,5 +32,7 @@ pub(crate) const SYSTEM: &[ModelSpec] = &[
         capabilities: &["speak"],
         source: Source::Builtin,
         default: false,
+        gender: None,
+        accent: None,
     },
 ];

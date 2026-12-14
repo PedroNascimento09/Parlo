@@ -16,6 +16,8 @@ pub(crate) const SPEAKERS: &[ModelSpec] = &[
         capabilities: &["diarize"],
         source: Source::Speaker("3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx"),
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "pyannote-3.1",
@@ -30,6 +32,8 @@ pub(crate) const SPEAKERS: &[ModelSpec] = &[
         capabilities: &["diarize"],
         source: Source::Pyannote,
         default: false,
+        gender: None,
+        accent: None,
     },
     ModelSpec {
         id: "sortformer-v1",
@@ -44,5 +48,7 @@ pub(crate) const SPEAKERS: &[ModelSpec] = &[
         capabilities: &["diarize"],
         source: Source::Gated("https://github.com/ggml-org/audio.cpp"),
         default: false,
+        gender: None,
+        accent: None,
     },
 ];
