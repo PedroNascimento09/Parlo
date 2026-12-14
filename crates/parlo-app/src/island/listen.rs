@@ -353,11 +353,14 @@ pub fn listen(handle: AppHandle) {
                         key_up();
                     }
                 } else if matches(KEY.load(Ordering::Relaxed), MODS.load(Ordering::Relaxed)) {
-                    if pressed && RECORDING.load(Ordering::Relaxed) {
-                        RECORDING.store(false, Ordering::Relaxed);
-                        key_up();
-                    } else if pressed && !HELD.swap(true, Ordering::Relaxed) {
-                        armed();
+                    if pressed && !HELD.load(Ordering::Relaxed) {
+                        if RECORDING.load(Ordering::Relaxed) {
+                            RECORDING.store(false, Ordering::Relaxed);
+                            key_up();
+                        } else {
+                            HELD.store(true, Ordering::Relaxed);
+                            armed();
+                        }
                     } else if released && HELD.swap(false, Ordering::Relaxed) {
                         key_up();
                     }
