@@ -375,10 +375,9 @@ fn probe(request: &str, timeout: Duration) -> Result<String, String> {
     Ok(answer)
 }
 
-/// How many layers go to the graphics card. The processor is the default
-/// because a card too small for the model reads slower than the processor:
-/// measured here on a 4 GB Radeon RX 6500 XT, 7.7 tokens a second on the
-/// processor against 2.6 with the layers that fitted.
+/// How many layers go to the graphics card. `auto` is the default: the card
+/// takes what fits and the processor takes the rest. `0` forces the
+/// processor, a number forces that many layers.
 fn layers() -> String {
     match std::env::var("PARLO_WRITER_GPU") {
         Ok(value) if value.trim().eq_ignore_ascii_case("auto") => "auto".to_string(),
@@ -386,8 +385,8 @@ fn layers() -> String {
             .trim()
             .parse::<u32>()
             .map(|n| n.min(999))
-            .map_or_else(|_| "0".to_string(), |n| n.to_string()),
-        Err(_) => "0".to_string(),
+            .map_or_else(|_| "auto".to_string(), |n| n.to_string()),
+        Err(_) => "auto".to_string(),
     }
 }
 
@@ -679,15 +678,15 @@ mod tests {
     }
 
     #[test]
-    fn the_card_takes_no_layers_unless_asked() {
+    fn the_card_takes_what_fits_by_default() {
         std::env::remove_var("PARLO_WRITER_GPU");
-        assert_eq!(super::layers(), "0");
+        assert_eq!(super::layers(), "auto");
         std::env::set_var("PARLO_WRITER_GPU", "Auto");
         assert_eq!(super::layers(), "auto");
         std::env::set_var("PARLO_WRITER_GPU", "12");
         assert_eq!(super::layers(), "12");
         std::env::set_var("PARLO_WRITER_GPU", "nonsense");
-        assert_eq!(super::layers(), "0");
+        assert_eq!(super::layers(), "auto");
         std::env::remove_var("PARLO_WRITER_GPU");
     }
 

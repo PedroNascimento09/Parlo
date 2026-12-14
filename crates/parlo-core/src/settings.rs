@@ -435,7 +435,7 @@ impl Default for Config {
 }
 
 fn default_chunk() -> u32 {
-    10
+    6
 }
 
 fn default_silence_db() -> f32 {
