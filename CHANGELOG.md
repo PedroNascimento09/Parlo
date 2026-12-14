@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Zonos3-Mini reads aloud with an emotion, a whisper and a pace in one
+  Apache-2.0 model, in 43 languages, with nine voices and no licence gate.
+  A read aloud tag becomes a control the model acts, so `[warm]` or `[sad]`
+  changes the delivery and not the speaker. The model is 1.1 GB and runs on
+  the processor; the server binary is built from the Zyphra sources and sits
+  beside the weights.
 - The island can write what you ask instead of what you say: with the writer
   switch on, the spoken words go to a local language model (Qwen3 4B through
   llama.cpp, downloaded once) and the words it writes land in the field as

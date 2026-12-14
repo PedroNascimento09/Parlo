@@ -201,6 +201,14 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 | `kokoro-cli` | Apache-2.0 | [`engines/tts-command`](../engines/tts-command) |
 | `mbrola` | Non commercial MBROLA voices | [`engines/tts-command`](../engines/tts-command) |
 
+Zonos3-Mini is the one engine whose server is not a Python package: the
+download brings the weights and the voices, and `zonos3-server.exe` with its
+three `ggml` DLLs has to sit in `<models>/zonos3` beside them. Build it from
+the Zyphra sources with CMake, Ninja and the MSVC toolchain, and build the
+text-normalisation crate with `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-msvc`
+because the GNU toolchain writes a `.a` where the MSVC link wants a `.lib`.
+The adapter names the missing file in a sentence when it is not there.
+
 Fifteen of these engines are programs the machine already has, run by one
 adapter in `engines/tts-command`: eSpeak NG, eSpeak, Flite, Festival, SVOX Pico,
 Mimic 3, Mimic, RHVoice, Ekho, Balabolka, Windows SAPI 5, macOS `say`, Coqui TTS,
