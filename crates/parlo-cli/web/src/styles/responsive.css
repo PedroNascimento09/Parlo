@@ -65,6 +65,7 @@
   .toolbar-end {min-inline-size: 0;}
   .toolbar .search {inline-size: 100%;}
   .btn, .input, .select, .btn-sm, .chip, .tab, .kv {block-size: 44px;}
+  .section-link {min-block-size: 44px;}
   .icon-button, .row-actions .icon-button {inline-size: 44px; block-size: 44px;}
   .row-actions {opacity: 1;}
   .home-welcome {padding-block-end: var(--s-4);}
