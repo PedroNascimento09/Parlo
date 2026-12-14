@@ -22,11 +22,33 @@ class LanguageTest(unittest.TestCase):
         self.assertEqual(caught.exception.code, "unknown_language")
 
 
+PARLO_TONES = (
+    "angry",
+    "bright",
+    "calm",
+    "confident",
+    "dramatic",
+    "excited",
+    "friendly",
+    "playful",
+    "sad",
+    "serious",
+    "surprised",
+    "tender",
+    "tired",
+    "warm",
+)
+
+
 class ControlsTest(unittest.TestCase):
     def test_every_parlo_tone_maps_to_a_control(self):
         for tone in serve.TONES:
             controls = serve.controls_of({"tone": tone})
             self.assertTrue(controls, tone)
+
+    def test_every_tone_the_tag_parser_emits_is_acted_here(self):
+        for tone in PARLO_TONES:
+            self.assertTrue(serve.controls_of({"tone": tone}), tone)
 
     def test_an_unknown_tone_is_refused_not_approximated(self):
         with self.assertRaises(serve.EngineError) as caught:
