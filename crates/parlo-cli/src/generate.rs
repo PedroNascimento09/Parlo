@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 
 const HOST: &str = "127.0.0.1";
 const PORT: u16 = 8177;
-const RELEASE_FEED: &str = "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest";
+const RELEASE_FEED: &str = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10";
 const MODEL_URL: &str =
     "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf";
 const MODEL_NAME: &str = "Qwen3 4B";
@@ -111,31 +111,35 @@ fn download_file(url: &str, target: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn wanted_asset() -> &'static str {
+    match std::env::consts::OS {
+        "windows" => "llama-bin-win-vulkan-x64.zip",
+        "macos" => "llama-bin-macos-arm64.tar.gz",
+        _ => "llama-bin-linux-x64.tar.gz",
+    }
+}
+
 fn release_url() -> Result<String, String> {
     let text = fetch_text(RELEASE_FEED)?;
     let json: serde_json::Value = serde_json::from_str(&text)
         .map_err(|error| format!("the release feed is unreadable: {error}"))?;
-    let want = if cfg!(target_os = "windows") {
-        "bin-win-vulkan-x64.zip"
-    } else {
-        "bin-linux-x64.tar.gz"
-    };
-    let assets = json
-        .get("assets")
-        .and_then(|assets| assets.as_array())
-        .ok_or("the release feed has no assets")?;
-    assets
-        .iter()
+    let want = wanted_asset();
+    let strip = want.trim_start_matches("llama-");
+    json.as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|release| release.get("assets")?.as_array())
+        .flatten()
         .find(|asset| {
             asset
                 .get("name")
                 .and_then(|name| name.as_str())
-                .is_some_and(|name| name.starts_with("llama-") && name.ends_with(want))
+                .is_some_and(|name| name.starts_with("llama-") && name.ends_with(strip))
         })
         .and_then(|asset| asset.get("browser_download_url"))
         .and_then(|url| url.as_str())
         .map(str::to_string)
-        .ok_or_else(|| format!("the latest llama.cpp release has no {want}"))
+        .ok_or_else(|| format!("no llama.cpp release offers {want} yet; try again later"))
 }
 
 fn extract(zip: &Path, into: &Path) -> Result<(), String> {
@@ -151,7 +155,7 @@ fn extract(zip: &Path, into: &Path) -> Result<(), String> {
             .env("PARLO_ZIP", zip)
             .env("PARLO_OUT", into)
             .output()
-    } else if zip.extension().is_some_and(|kind| kind == "gz") {
+    } else if archive_is_tar(zip) {
         crate::quiet::command("tar")
             .args(["-xzf"])
             .arg(zip)
@@ -176,9 +180,17 @@ fn extract(zip: &Path, into: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn archive_is_tar(zip: &Path) -> bool {
+    zip.to_string_lossy().ends_with(".tar.gz")
+}
+
 fn download_runtime() -> Result<(), String> {
     let url = release_url()?;
-    let zip = bin_dir().join("runtime.zip");
+    let zip = bin_dir().join(if wanted_asset().ends_with(".zip") {
+        "runtime.zip"
+    } else {
+        "runtime.tar.gz"
+    });
     download_file(&url, &zip)?;
     let staged = bin_dir().join("runtime");
     extract(&zip, &staged)?;
@@ -225,6 +237,22 @@ fn probe(request: &str, timeout: Duration) -> Result<String, String> {
     Ok(answer)
 }
 
+/// How many layers go to the graphics card. The processor is the default
+/// because a card too small for the model reads slower than the processor:
+/// measured here on a 4 GB Radeon RX 6500 XT, 7.7 tokens a second on the
+/// processor against 2.6 with the layers that fitted.
+fn layers() -> String {
+    match std::env::var("PARLO_WRITER_GPU") {
+        Ok(value) if value.trim().eq_ignore_ascii_case("auto") => "auto".to_string(),
+        Ok(value) => value
+            .trim()
+            .parse::<u32>()
+            .map(|n| n.min(999))
+            .map_or_else(|_| "0".to_string(), |n| n.to_string()),
+        Err(_) => "0".to_string(),
+    }
+}
+
 fn start() -> Result<(), String> {
     let binary = server_binary().ok_or(
         "the writer runtime is not installed; turn the AI writer off and on again to install it",
@@ -241,10 +269,10 @@ fn start() -> Result<(), String> {
         .args(["-m"])
         .arg(&model)
         .args([
-            "-ngl",
-            "99",
             "-c",
-            "4096",
+            "2048",
+            "-ngl",
+            &layers(),
             "--host",
             HOST,
             "--port",
@@ -322,7 +350,7 @@ fn build_request(text: &str) -> String {
         "stream": true,
         "temperature": 0.7,
         "max_tokens": 2048,
-        "enable_thinking": false
+        "chat_template_kwargs": { "enable_thinking": false }
     });
     body.to_string()
 }
@@ -414,6 +442,25 @@ mod tests {
             sse_token("data: {\"choices\":[{\"delta\":{\"content\":\"\"}}]}"),
             None
         );
+    }
+
+    #[test]
+    fn the_model_is_told_not_to_think_first() {
+        let body: serde_json::Value = serde_json::from_str(&build_request("hello")).unwrap();
+        assert_eq!(body["chat_template_kwargs"]["enable_thinking"], false);
+    }
+
+    #[test]
+    fn the_card_takes_no_layers_unless_asked() {
+        std::env::remove_var("PARLO_WRITER_GPU");
+        assert_eq!(super::layers(), "0");
+        std::env::set_var("PARLO_WRITER_GPU", "Auto");
+        assert_eq!(super::layers(), "auto");
+        std::env::set_var("PARLO_WRITER_GPU", "12");
+        assert_eq!(super::layers(), "12");
+        std::env::set_var("PARLO_WRITER_GPU", "nonsense");
+        assert_eq!(super::layers(), "0");
+        std::env::remove_var("PARLO_WRITER_GPU");
     }
 
     #[test]
