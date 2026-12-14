@@ -1,10 +1,12 @@
   var islandBars = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   var islandPeak = 0;
   var islandSmooth = 0;
-  var hearBusy = false;
+  var islandInk = ""; var hearBusy = false;
   var islandRest = 0;
   var islandLiveText = "";
   var islandLiveShown = "";
+  var islandLiveStable = "";
+  var islandLiveSent = 0;
   var islandLastText = "";
   var islandLiveBusy = false;
   var islandLiveTimer = 0;
@@ -15,31 +17,45 @@
     if (!surfaceMic || islandLiveBusy) return;
     islandLiveBusy = true;
     try {
-      var text = await hearText(surfaceMic.take(10), "10");
-      if (text && text !== islandLiveShown) {
-        islandLiveShown = text;
-        islandShowLive(text);
-        if (islandLiveInsert) {
-          await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) });
-          islandLiveText = text;
+      var from = islandLiveSent;
+      var end = surfaceMic.count();
+      if (end > from) {
+        var text = hearText(await hearPieces(surfaceMic.take(from), "6"));
+        islandLiveSent = end;
+        if (text && text !== islandLiveShown) {
+          islandLiveShown = text;
+          islandShowLive(text);
+          if (islandLiveInsert) {
+            await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) });
+            islandLiveText = text;
+          }
         }
       }
     } catch (error) { void error; }
     islandLiveBusy = false;
   }
   function islandLiveStop() { if (islandLiveTimer) clearInterval(islandLiveTimer); islandLiveTimer = 0; }
-  async function hearText(wav, window) {
+  async function hearPieces(wav, window) {
     var answer = await api("/live/captions", { method: "POST", body: wav, headers: { "content-type": "audio/wav", "x-parlo-window": window } });
-    var text = "";
-    ((answer && answer.pieces) || []).forEach(function (piece) {
-      if (String(piece.text || "").trim() && ["final", "corrected", "stable"].indexOf(piece.state) !== -1) text = String(piece.text).trim();
+    return (answer && answer.pieces) || [];
+  }
+  function hearText(pieces) {
+    var full = "";
+    var stable = "";
+    (pieces || []).forEach(function (piece) {
+      var text = String(piece.text || "").trim();
+      if (!text) return;
+      if (piece.state === "final" || piece.state === "corrected" || piece.state === "partial") full = text;
+      else if (piece.state === "stable") stable = stable ? stable + " " + text : text;
     });
-    return text;
+    if (full) islandLiveStable = "";
+    else islandLiveStable = islandLiveStable ? islandLiveStable + " " + stable : stable;
+    return full || islandLiveStable;
   }
   async function hearWindow(wav, show) {
     if (hearBusy) return;
     hearBusy = true;
-    try { show(await hearText(wav, "2")); } catch (error) { show(""); }
+    try { show(hearText(await hearPieces(wav, "2"))); } catch (error) { show(""); }
     hearBusy = false;
   }
   function islandPolish() { try { return localStorage.getItem("parlo.island.polish") !== "off"; } catch (error) { return true; } }
@@ -59,7 +75,8 @@
     islandBars.shift();
     var context = canvas.getContext("2d");
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#23221c";
+    if (!islandInk) islandInk = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+    context.fillStyle = islandInk || "#23221c";
     if (islandPeak < 0.012) { context.globalAlpha = 0.45; context.fillRect(2, 10, 56, 2); context.globalAlpha = 1; return; }
     islandBars.forEach(function (value, index) {
       var height = Math.max(2, Math.min(14, Math.sqrt(value) * 17));
@@ -74,6 +91,8 @@
     islandLiveStop();
     islandLiveText = "";
     islandLiveShown = "";
+    islandLiveStable = "";
+    islandLiveSent = 0;
     islandShowLive("");
     if (surfaceMic) surfaceMic.stop(false);
     surfaceMic = null;
@@ -94,12 +113,14 @@
     surfaceBusy = true;
     islandLiveText = "";
     islandLiveShown = "";
+    islandLiveStable = "";
+    islandLiveSent = 0;
     islandShowLive("");
     islandPaint("listening");
     islandDraw();
     try {
       surfaceMic = await surfaceListen(0, function (frame) { if (frame.level !== undefined) islandDraw(); }, true);
-      var prefs = await api("/settings");
+      var prefs = await api("/settings").catch(function () { return {}; });
       islandInsertMode = String(prefs.insert_mode || "paste");
       islandLiveInsert = Boolean(prefs.live_type) && prefs.insert_mode !== "clipboard";
       islandLiveTimer = setInterval(islandLiveStep, 800);
@@ -135,7 +156,7 @@
     setTimeout(islandHide, 4000);
   }
   function islandHide() { islandPaint("idle"); if (islandRest) clearTimeout(islandRest); islandRest = 0; surfaceHide(); }
-  function islandCancel() { islandLiveStop(); islandLiveText = ""; islandShowLive(""); if (surfaceMic) surfaceMic.stop(false); surfaceMic = null; islandHide(); }
+  function islandCancel() { islandLiveStop(); islandLiveText = ""; islandLiveShown = ""; islandLiveStable = ""; islandLiveSent = 0; islandShowLive(""); if (surfaceMic) surfaceMic.stop(false); surfaceMic = null; islandHide(); }
   function islandMarkup() {
     return (
       '<div class="island-stage"><div class="island-pill" id="island-pill" data-phase="idle" role="status" aria-live="polite">' +
