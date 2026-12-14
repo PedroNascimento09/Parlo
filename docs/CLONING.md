@@ -22,15 +22,16 @@ parlo voice record --name "Ana" --language pt --transcript "the sentence you sai
 ```
 
 Twenty to thirty seconds of clear speech is enough for the engines that read a
-reference once. OmniVoice reads the reference on every step of a read, so its
-clone reference wants to be near five seconds: on this machine a 5.26 second
-reference read a short sentence in 25.5 seconds, and a 2.75 second reference read
-the same sentence in 16.5, with the speaker not measured. The model recommends
-three to ten seconds, and the short one has to be a whole sentence: cutting a
-longer recording in the middle of a phrase carries that phrase into every read,
-which was heard and measured on this machine. `parlo voice check ana.wav` measures a recording before you
-keep it, and `parlo voice profiles` lists what you kept. Only record your own
-voice, or a voice whose speaker agreed in writing.
+reference once. OmniVoice reads the reference on every step of a read, so a long
+reference costs time on every sentence: on this machine a 5.26 second reference
+read a short sentence in 25.5 seconds, where a 2.75 second cut of it read the
+same sentence in 16.5. Do not cut a recording to buy that time. The cut carries
+the words around it into the read, which was heard and measured here, and the
+voice the shorter cut keeps was not measured at all. The model recommends three
+to ten seconds, and a new recording made as one short complete sentence is the
+only short reference that is clean. `parlo voice check ana.wav` measures a
+recording before you keep it, and `parlo voice profiles` lists what you kept.
+Only record your own voice, or a voice whose speaker agreed in writing.
 
 ## Install an engine with one command
 
