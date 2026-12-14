@@ -25,12 +25,11 @@
 @media (max-width: 1099px) {
   .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
   .page:has(> #settings-tabs) > * {flex: none; min-inline-size: 0; margin-inline: 0; max-inline-size: none;}
-  .page:has(> #settings-tabs) > #settings-tabs {position: static; flex-direction: row; flex-wrap: wrap; align-items: center; block-size: auto; max-block-size: none; gap: 6px var(--s-4); margin: 0; padding: 0; overflow: visible; border-block-end: 1px solid var(--line); scrollbar-width: none;}
+  .page:has(> #settings-tabs) > #settings-tabs {position: static; align-self: stretch; inline-size: auto; min-inline-size: 0; max-inline-size: 100%; flex-direction: row; flex-wrap: nowrap; align-items: center; block-size: auto; max-block-size: none; gap: 4px; margin: 0; padding: 0 0 3px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; border-block-end: 1px solid var(--line); scrollbar-width: none;}
   .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar {display: none;}
   .page:has(> #settings-tabs) > #settings-tabs .tab {flex: 0 0 auto;}
-  .settings-nav-search {flex: 1 1 100%; padding: 0;}
-  .settings-nav-group {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
-  .settings-nav-label {padding: 0 4px;}
+  .settings-nav-search, .settings-nav-label {display: none;}
+  .settings-nav-group {display: contents;}
   .settings-body {gap: var(--s-3);}
 }
 
@@ -72,14 +71,8 @@
   .home-hero {grid-template-columns: minmax(0, 1fr); gap: var(--s-5);}
   .home-first {grid-template-columns: minmax(0, 1fr);}
   .home-second {grid-template-columns: minmax(0, 1fr);}
-  .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
-  .page:has(> #settings-tabs) > * {flex: none; min-inline-size: 0;}
-  .page:has(> #settings-tabs) > #settings-tabs {position: static; flex-direction: row; flex-wrap: wrap; overflow: visible; block-size: auto; margin-bottom: var(--s-2);}
-  .settings-nav-search {flex: 1 1 100%; padding: 0;}
-  .settings-nav-group {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
-  .settings-nav-label {padding: 0 4px;}
-  #settings-tabs .tab {flex: 0 0 auto; justify-content: center; padding: 0 9px;}
-  #settings-tabs .tab .tab-icon {inline-size: 26px; block-size: 26px;}
+  #settings-tabs .tab {justify-content: center; padding: 0 9px;}
+  #settings-tabs .tab .tab-icon {inline-size: 22px; block-size: 22px;}
   .rail-sheet {display: block; position: fixed; inset: auto 0 0 0; z-index: var(--z-sheet); inline-size: 100%; max-block-size: 70dvh; overflow-y: auto; padding: var(--s-3) var(--s-4) var(--s-5); background: var(--surface); border-inline-end: 0; border-block-start: 1px solid var(--line); border-top-left-radius: var(--r-lg); border-top-right-radius: var(--r-lg); box-shadow: var(--shadow-pop);}
   .rail-sheet[hidden] {display: none;}
   .rail-sheet-head {display: flex; align-items: center; justify-content: space-between; block-size: 44px;}
@@ -101,13 +94,8 @@
 @media (max-width: 620px) {
   .feature {min-block-size: 0;}
   .home-hero {padding: var(--s-5);}
-  .page:has(> #settings-tabs) {display: flex; flex-direction: column; gap: var(--s-2);}
   .page:has(> #settings-tabs) > * {flex: none;}
-  .page:has(> #settings-tabs) > #settings-tabs {grid-column: 1; grid-row: auto; position: static; flex-direction: row; flex-wrap: wrap; overflow: visible; block-size: auto; margin-bottom: var(--s-2); scrollbar-width: none;}
-  .page:has(> #settings-tabs) > #settings-tabs::-webkit-scrollbar {display: none;}
   .page:has(> #settings-tabs) > :not(.page-head):not(#settings-tabs) {grid-column: 1;}
-  #settings-tabs .tab {flex: 0 0 auto; justify-content: center; padding: 0 9px;}
-  #settings-tabs .tab .tab-icon {inline-size: 26px; block-size: 26px;}
 }
 
 @media (max-width: 900px) {.mode-bar {grid-template-columns: repeat(3, minmax(0, 1fr));} .mode-glide {display: none;} .mode-tab[aria-pressed="true"] {background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);}}

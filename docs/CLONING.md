@@ -134,10 +134,10 @@ clip, and it carries the step count and the similarity it was measured at.
 
 A read uses the step count the voice was declared with, and the default is 32.
 `voice_steps` on `POST /settings` sets it for every cloned voice, from 4 to 64.
-The app sets it from the Text to speech page: `Detail` sits with the other voice
-choices and offers 8, 16, 24 and 32 steps, with one line under it saying that
-more steps keep more of the voice and take longer, and fewer finish sooner and
-keep less. The numbers behind that line are in `docs/BENCHMARKS.md`: on a
+The app sets it from the Text to speech page: `Detail` is a bar beside tone,
+pacing and emotion, from 8 to 32 steps, and a line under it changes with the bar:
+fewer steps read sooner and keep less of the voice, more steps keep more and take
+longer. The numbers behind that line are in `docs/BENCHMARKS.md`: on a
 processor, 32 steps cost about 93 seconds for a 3.7 second sentence and 16 cost
 about 48, and the similarity measured on this machine fell from 0.72 to 0.58
 between them. The engine restarts when the count changes, because it is declared
