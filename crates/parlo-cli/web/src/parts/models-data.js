@@ -268,8 +268,21 @@
         : "";
     if (unit.installed) {
       var label = unit.name || unit.id;
+      var hear =
+        unit.kind === "voice" && unit.engine
+          ? '<button class="btn btn-sm" data-act="voice-hear" data-voice="' +
+            esc(unit.id) +
+            '" aria-label="Hear ' +
+            esc(label) +
+            '" title="Hear ' +
+            esc(label) +
+            '">' +
+            icon("play", 14) +
+            " Hear</button>"
+          : "";
       return (
         select +
+        hear +
         (unit.state === "in use"
           ? '<span class="model-inuse">' + icon("check", 12) + "In use</span>"
           : '<button class="btn btn-sm btn-primary" data-act="models-use" data-id="' + esc(unit.id) + '">Use</button>') +
