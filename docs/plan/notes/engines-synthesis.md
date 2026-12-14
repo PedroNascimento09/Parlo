@@ -473,3 +473,43 @@ and the speaker is a Portuguese recording.
 Not measured yet, and nothing is claimed for it: the ear, the word error rate,
 the time to the first streamed chunk, the same run on the graphics card, and
 the number normalisation in Portuguese.
+
+## What Zonos3-Mini made of this plan, shipped
+
+Everything below was checked on this machine on 14 December 2026.
+
+Zonos3-Mini is the fifth engine in the registry and the first commercial one
+that acts an emotion. It brings nine voices, seven of them English and two
+Portuguese, and reads 43 languages from one checkpoint:
+
+- `engines/tts-zonos3/serve.py` speaks the same JSON protocol as every other
+  sidecar: `hello`, `speak`, `load`, `cancel`, `bye`. It starts
+  `zonos3-server` on demand, asks for a wave, and hands back 44.1 kHz PCM16.
+- The request carries the language, the speaker, `seed: 1` and
+  `start_immediately`, so a repeat of the same text is the same audio and the
+  first sound does not wait for a sentence to close.
+- A read aloud tag becomes a control, not text: `[warm]` reaches the engine as
+  `emotions.content` and `mood.valence`, `[whispering]` as `delivery.whisper`,
+  a pace tag as `delivery.tempo`. The fourteen tones the tag parser produces
+  all have a place on the engine's menu, and a tone with no equivalent is
+  refused instead of approximated.
+- The nine voices are registry models, catalogue rows with real sha256 sums in
+  `catalog/manifests/zonos3-voice-en.json`, and installer units
+  `voice-zonos3-*`: one download of 1.1 GB brings the weights and the voices.
+  The English voice is the one the models page shows, so the engine installs
+  from that page like any other.
+- The English voice lists all 43 languages, the other eight list what their
+  recording reads. `voice::emotion::acts_tone` asks the voice, not the engine,
+  so a Portuguese voice carries the emotion and an engine installed without its
+  weights never claims a tone.
+
+Measured: real-time factor 0.86 on a 95 character Portuguese sentence and 0.81
+on a shorter one, on the processor; 3 991 ms of warm-up; byte identical audio
+for the same seed; 44 100 Hz; every control above answering 200 and a preset
+name answering 400. The row is in `docs/BENCHMARKS.md` with its conditions.
+
+Not measured, and nothing is claimed for it: the ear, the word error rate, the
+time to the first streamed chunk, the same run on a graphics card, and number
+normalisation outside English. Nobody has listened to the waves yet, and no
+read was tried through the app: the weights on this machine are the ones built
+in a scratch folder, not an install from the page.
