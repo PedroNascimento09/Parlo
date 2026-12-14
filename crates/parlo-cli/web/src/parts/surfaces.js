@@ -66,10 +66,7 @@
     );
     await context.audioWorklet.addModule(moduleUrl);
     var tap = new AudioWorkletNode(context, "parlo-tap");
-    var chunks = [];
-    var total = 0;
-    var windowChunks = [];
-    var windowTotal = 0;
+    var chunks = [], total = 0, windowChunks = [], windowTotal = 0;
     var limit = seconds ? Math.round(seconds * 16000) : 0;
     var closed = false;
     function build(list, length) {
@@ -111,8 +108,13 @@
     tap.connect(context.destination);
     return {
       take: function (from) {
-        var start = from ? Math.min(total, from) : 0;
-        return wavBytes(build(chunks, total).slice(start), 16000);
+        var skip = from ? Math.min(total, from) : 0, list = [], length = 0;
+        for (var index = 0; index < chunks.length; index += 1) {
+          var chunk = chunks[index];
+          if (skip >= chunk.length) { skip -= chunk.length; continue; }
+          var piece = chunk.slice(skip); list.push(piece); length += piece.length; skip = 0;
+        }
+        return wavBytes(build(list, length), 16000);
       },
       count: function () { return total; },
       stop: function (keep) {
@@ -122,9 +124,7 @@
         tap.disconnect();
         source.disconnect();
         URL.revokeObjectURL(moduleUrl);
-        stream.getTracks().forEach(function (track) {
-          track.stop();
-        });
+        stream.getTracks().forEach(function (track) { track.stop(); });
         context.close();
       }
     };
