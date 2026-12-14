@@ -4,6 +4,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- The dictation island shows the words while they are spoken, and holding the
+  key goes straight to listening without the options menu. A tap still opens
+  the menu, the language button now reports when it cannot open, and the
+  level animation is quieter.
+
 ### Changed
 
 - The Home page offers translation beside dictation and reading, so the three

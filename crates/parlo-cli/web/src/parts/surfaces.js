@@ -110,8 +110,11 @@
     source.connect(tap);
     tap.connect(context.destination);
     return {
-      take: function () {
-        return wavBytes(build(chunks, total), 16000);
+      take: function (seconds) {
+        var count = total;
+        if (seconds) count = Math.min(total, Math.round(seconds * 16000));
+        var samples = build(chunks, total).slice(total - count);
+        return wavBytes(samples, 16000);
       },
       stop: function (keep) {
         if (closed) return;

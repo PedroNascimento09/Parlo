@@ -183,11 +183,25 @@ html[data-surface="island"] .toasts {
 
 .island-live {
   justify-content: center;
-  inline-size: 84px;
+  inline-size: auto;
+  max-inline-size: 340px;
   block-size: 40px;
-  padding: 0;
+  padding: 0 12px;
   border-radius: var(--r-full);
   transition: background-color var(--dur-fast) var(--ease-soft);
+}
+
+.island-live-text {
+  max-inline-size: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-small);
+  color: var(--ink);
+}
+
+.island-live-text:empty {
+  display: none;
 }
 
 .island-live:hover { background: var(--surface-2); }
