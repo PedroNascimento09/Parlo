@@ -5,7 +5,7 @@ use super::*;
 /// Chinese. Fish S2-Pro reads the emotion as a cue in the text, keeps the voice
 /// of the reference it clones, and reads the wider list of languages. Both are
 /// non commercial, so each is offered only after its licence is accepted here.
-pub const TONE_ENGINES: &[&str] = &["indextts", "fish"];
+pub const TONE_ENGINES: &[&str] = &["zonos3", "indextts", "fish"];
 
 fn code_of(language: &str) -> &str {
     language.trim().split(['-', '_']).next().unwrap_or("")
@@ -15,6 +15,13 @@ pub(crate) fn acts_tone(spec: &SynthSpec, language: &str) -> bool {
     let code = code_of(language);
     if code.is_empty() || !TONE_ENGINES.contains(&spec.id) {
         return false;
+    }
+    if spec.id == "zonos3" {
+        return spec
+            .voices
+            .iter()
+            .filter_map(|id| crate::registry::model(id))
+            .any(|model| model.languages.contains(&code));
     }
     if spec.id == "indextts" {
         return matches!(code, "en" | "zh");
@@ -56,6 +63,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn zonos3_acts_every_language_it_lists() {
+        let zonos = crate::registry::engine("zonos3").expect("zonos3 is in this build");
+        for language in ["en", "en-US", "pt", "pt-BR", "es", "fr", "ja", "ko", "zh"] {
+            assert!(acts_tone(zonos, language), "{language}");
+        }
+        assert!(!acts_tone(zonos, "xx"));
+        assert!(zonos.commercial);
+    }
+
+    #[test]
     fn the_engine_that_reads_the_emotion_as_a_vector_covers_english_and_chinese() {
         let index = crate::registry::engine("indextts").expect("indextts is in this build");
         assert!(acts_tone(index, "en"));
@@ -84,8 +101,13 @@ mod tests {
         assert!(!ready(index, "en", false, true), "no weights, no load");
         assert!(!ready(index, "pt", true, true), "the language is not read");
         let fish = crate::registry::engine("fish").expect("fish is in this build");
-        assert!(ready(fish, "pt", true, true));
-        assert!(!ready(fish, "pt", true, false));
+        assert!(!ready(fish, "pt", false, true), "no weights, no load");
+        assert!(!ready(fish, "pt", true, false), "no licence, no load");
+        assert_eq!(
+            ready(fish, "pt", true, true),
+            crate::registry::enabled(fish),
+            "the switch on this machine is the only gate left"
+        );
     }
 
     #[test]

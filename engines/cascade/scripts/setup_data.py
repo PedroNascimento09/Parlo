@@ -358,6 +358,24 @@ MELOTTS_REPOS = (
 )
 OUTETTS_REPO = "OuteAI/Llama-OuteTTS-1.0-1B"
 OUTETTS_TERMS = "https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B"
+ZONOS3_REPO = "Zyphra/ZONOS3-Mini"
+ZONOS3_BASE = f"https://huggingface.co/{ZONOS3_REPO}/resolve/main/gguf"
+ZONOS3_FILES = (
+    ("backbone-ptq.gguf", None, 663150624),
+    ("zac-keep2.gguf", None, 452325440),
+    ("spk-encoder.gguf", None, 45385728),
+    ("steer.gguf", None, 204960),
+)
+ZONOS3_VOICES = (
+    ("English", "Imogen_en-British_F_1"),
+    ("English", "Rupert_en-British_M_1"),
+    ("English", "Cillian_en-Irish_M_1"),
+    ("English", "Jett_en-energetic_M_1"),
+    ("English", "Sakura_en-anime_F_1"),
+    ("English", "Willow_en-asrm_F_1"),
+    ("Portuguese", "Leonor_pt_F_1"),
+    ("Portuguese", "Thiago_pt_M_1"),
+)
 VOXCPM_REPO = "openbmb/VoxCPM2"
 CONFUCIUS_FILES = (
     "config/inference_config.yaml",

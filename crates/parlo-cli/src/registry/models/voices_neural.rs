@@ -2,7 +2,97 @@
 
 use super::*;
 
+pub(crate) const ZONOS3_LANGUAGES: &[&str] = &[
+    "en", "fr", "de", "es", "it", "pt", "ja", "zh", "ko", "ar", "bn", "bg", "cs", "da", "nl", "fi",
+    "ka", "el", "gu", "he", "hi", "hu", "id", "kn", "ms", "ml", "mr", "no", "or", "pl", "pa", "ro",
+    "ru", "sk", "sv", "tl", "ta", "te", "th", "tr", "uk", "ur", "vi",
+];
+
+pub(crate) const fn zonos3_voice(
+    id: &'static str,
+    name: &'static str,
+    file: &'static str,
+    languages: &'static [&'static str],
+) -> ModelSpec {
+    ModelSpec {
+        id,
+        name,
+        kind: "voice",
+        feature: "Expressive read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages,
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak", "emotion"],
+        source: Source::Preset("zonos3/backbone-ptq.gguf", file),
+        default: false,
+    }
+}
+
 pub(crate) const NEURAL: &[ModelSpec] = &[
+    ModelSpec {
+        id: "voice-zonos3-en",
+        name: "Zonos3-Mini, English",
+        kind: "voice",
+        feature: "Expressive read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages: ZONOS3_LANGUAGES,
+        devices: CPU,
+        bytes: 1_161_066_752,
+        capabilities: &["speak", "emotion"],
+        source: Source::Voice("zonos3/backbone-ptq.gguf"),
+        default: false,
+    },
+    zonos3_voice(
+        "voice-zonos3-imogen",
+        "Zonos3-Mini Imogen",
+        "Imogen_en-British_F_1.wav",
+        &["en"],
+    ),
+    zonos3_voice(
+        "voice-zonos3-rupert",
+        "Zonos3-Mini Rupert",
+        "Rupert_en-British_M_1.wav",
+        &["en"],
+    ),
+    zonos3_voice(
+        "voice-zonos3-cillian",
+        "Zonos3-Mini Cillian",
+        "Cillian_en-Irish_M_1.wav",
+        &["en"],
+    ),
+    zonos3_voice(
+        "voice-zonos3-jett",
+        "Zonos3-Mini Jett",
+        "Jett_en-energetic_M_1.wav",
+        &["en"],
+    ),
+    zonos3_voice(
+        "voice-zonos3-sakura",
+        "Zonos3-Mini Sakura",
+        "Sakura_en-anime_F_1.wav",
+        &["en"],
+    ),
+    zonos3_voice(
+        "voice-zonos3-willow",
+        "Zonos3-Mini Willow",
+        "Willow_en-asrm_F_1.wav",
+        &["en"],
+    ),
+    zonos3_voice(
+        "voice-zonos3-leonor",
+        "Zonos3-Mini Leonor",
+        "Leonor_pt_F_1.wav",
+        &["pt"],
+    ),
+    zonos3_voice(
+        "voice-zonos3-thiago",
+        "Zonos3-Mini Thiago",
+        "Thiago_pt_M_1.wav",
+        &["pt"],
+    ),
     ModelSpec {
         id: "voice-kokoro-en",
         name: "Kokoro 82M, English",

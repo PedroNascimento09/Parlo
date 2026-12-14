@@ -8,7 +8,7 @@ pub(crate) fn text_bound(engine: &str) -> usize {
         "omnivoice" | "fish" | "chatterbox" | "qwen" | "xtts" => 400,
         "confucius" | "cosyvoice" | "csm" | "dia" | "dots" | "gpt-sovits" | "indextts"
         | "kitten" | "melotts" | "ming" | "moss" | "moss-v15" | "outetts" | "supertonic"
-        | "voxcpm" => 1_500,
+        | "voxcpm" | "zonos3" => 1_500,
         _ => MAX_TEXT,
     }
 }

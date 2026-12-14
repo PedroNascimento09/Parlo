@@ -352,6 +352,23 @@ def install_outetts(accept: bool) -> None:
     install_repo(OUTETTS_REPO, MODELS / "outetts")
 
 
+def install_zonos3() -> None:
+    folder = MODELS / "zonos3"
+    for name, digest, size in ZONOS3_FILES:
+        digest, size = known(name, digest, size)
+        download(f"{ZONOS3_BASE}/{name}", folder / name, digest, size)
+    for language, name in ZONOS3_VOICES:
+        for ending in (".wav", ".embedding.npy", ".codes.npy"):
+            remote = f"{name}{ending}"
+            digest, size = known(remote, None, None)
+            download(
+                f"{ZONOS3_BASE}/voices/{language}/{remote}",
+                folder / "voices" / language / remote,
+                digest,
+                size,
+            )
+
+
 def install_voxcpm() -> None:
     install_repo(VOXCPM_REPO, MODELS / "voxcpm")
 
@@ -489,6 +506,15 @@ UNITS = (
     "voice-tr",
     "voice-uk",
     "voice-ca",
+    "voice-zonos3-en",
+    "voice-zonos3-imogen",
+    "voice-zonos3-rupert",
+    "voice-zonos3-cillian",
+    "voice-zonos3-jett",
+    "voice-zonos3-sakura",
+    "voice-zonos3-willow",
+    "voice-zonos3-leonor",
+    "voice-zonos3-thiago",
     "voice-kokoro-en",
     "voice-chatterbox-en",
     "voice-xtts-multi",

@@ -12,7 +12,7 @@ a hand edit, so the generator is its own check.
 |---|---|
 | Dictation | parakeet, parakeet-v2, moonshine-base, moonshine-tiny, sensevoice, whisper-torch-large-v3-turbo, whisper-torch-large-v3, whisperx, whispercpp, sherpa-whisper-tiny, whisper, whisper-tiny, whisper-small, whisper-medium, whisper-large-v2, whisper-large-v3, whisper-large-v3-turbo, whisper-distil-large-v3, sherpa-stream-en, sherpa-stream-paraformer, sherpa-stream-zh, sherpa-stream-zh-en |
 | Diarisation | pyannote-3.1, sortformer-v1 |
-| Expressive read aloud | voice-chatterbox-en |
+| Expressive read aloud | voice-zonos3-cillian, voice-zonos3-en, voice-zonos3-imogen, voice-zonos3-jett, voice-zonos3-leonor, voice-zonos3-rupert, voice-zonos3-sakura, voice-zonos3-thiago, voice-zonos3-willow, voice-chatterbox-en |
 | Meetings | speakers |
 | Voice cloning | voice-fish, voice-omnivoice, voice-qwen3-base, voice-voxcpm-clone |
 | Fine-tuned voice | voice-parlo-v1 |
@@ -65,6 +65,7 @@ Every page names what it could not do instead of showing an empty box, and the q
 | piper | GPL-3.0-or-later runtime, MIT voices | voice-br, voice-ca, voice-cs, voice-da, voice-de, voice-el, voice-en, voice-es, voice-fi, voice-fr, voice-hu, voice-it, voice-nl, voice-pl, voice-pt, voice-ro, voice-ru, voice-sv, voice-tr, voice-uk |
 | sherpa | Apache-2.0 runtime, MIT voices, GPL espeak-ng phonemes | voice-sherpa-en, voice-sherpa-pt |
 | kokoro | Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes | voice-kokoro-af-alloy, voice-kokoro-af-aoede, voice-kokoro-af-bella, voice-kokoro-af-heart, voice-kokoro-af-jessica, voice-kokoro-af-kore, voice-kokoro-af-nicole, voice-kokoro-af-nova, voice-kokoro-af-river, voice-kokoro-af-sarah, voice-kokoro-af-sky, voice-kokoro-am-adam, voice-kokoro-am-echo, voice-kokoro-am-eric, voice-kokoro-am-fenrir, voice-kokoro-am-liam, voice-kokoro-am-michael, voice-kokoro-am-onyx, voice-kokoro-am-puck, voice-kokoro-am-santa, voice-kokoro-bf-alice, voice-kokoro-bf-emma, voice-kokoro-bf-isabella, voice-kokoro-bf-lily, voice-kokoro-bm-daniel, voice-kokoro-bm-fable, voice-kokoro-bm-george, voice-kokoro-bm-lewis, voice-kokoro-ef-dora, voice-kokoro-em-alex, voice-kokoro-em-santa, voice-kokoro-en, voice-kokoro-ff-siwis, voice-kokoro-hf-alpha, voice-kokoro-hf-beta, voice-kokoro-hm-omega, voice-kokoro-hm-psi, voice-kokoro-if-sara, voice-kokoro-im-nicola, voice-kokoro-jf-alpha, voice-kokoro-jf-gongitsune, voice-kokoro-jf-nezumi, voice-kokoro-jf-tebukuro, voice-kokoro-jm-kumo, voice-kokoro-pf-dora, voice-kokoro-pm-alex, voice-kokoro-pm-santa, voice-kokoro-zf-xiaobei, voice-kokoro-zf-xiaoni, voice-kokoro-zf-xiaoxiao, voice-kokoro-zf-xiaoyi, voice-kokoro-zm-yunjian, voice-kokoro-zm-yunxi, voice-kokoro-zm-yunxia, voice-kokoro-zm-yunyang |
+| zonos3 | Apache-2.0 weights and runtime, MIT server code | voice-zonos3-cillian, voice-zonos3-en, voice-zonos3-imogen, voice-zonos3-jett, voice-zonos3-leonor, voice-zonos3-rupert, voice-zonos3-sakura, voice-zonos3-thiago, voice-zonos3-willow |
 | pocket | MIT package, Apache-2.0 backend, CC-BY-4.0 weights | voice-pocket-alba, voice-pocket-anna, voice-pocket-azelma, voice-pocket-bill-boerst, voice-pocket-caro-davy, voice-pocket-charles, voice-pocket-cosette, voice-pocket-daan, voice-pocket-eponine, voice-pocket-estelle, voice-pocket-eve, voice-pocket-fantine, voice-pocket-george, voice-pocket-giovanni, voice-pocket-javert, voice-pocket-jean, voice-pocket-juergen, voice-pocket-lola, voice-pocket-marius, voice-pocket-mary, voice-pocket-michael, voice-pocket-paul, voice-pocket-peter-yearsley, voice-pocket-rafael, voice-pocket-stuart-bell, voice-pocket-vera |
 | chatterbox | MIT weights and runtime, BSD-3 torch and librosa beside them | voice-chatterbox-en |
 | xtts | CPML weights and output, non commercial, MPL-2.0 runtime | voice-xtts-multi |
@@ -116,6 +117,15 @@ Every page names what it could not do instead of showing an empty box, and the q
 
 | Voice | Licence |
 |---|---|
+| voice-zonos3-cillian | Apache-2.0 |
+| voice-zonos3-en | Apache-2.0 |
+| voice-zonos3-imogen | Apache-2.0 |
+| voice-zonos3-jett | Apache-2.0 |
+| voice-zonos3-leonor | Apache-2.0 |
+| voice-zonos3-rupert | Apache-2.0 |
+| voice-zonos3-sakura | Apache-2.0 |
+| voice-zonos3-thiago | Apache-2.0 |
+| voice-zonos3-willow | Apache-2.0 |
 | voice-espeak-ng-pt | GPL-3.0-or-later |
 | voice-espeak-en | GPL-3.0-or-later |
 | voice-flite-en | MIT-like (CMU) |

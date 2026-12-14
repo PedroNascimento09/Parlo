@@ -1,0 +1,69 @@
+{
+  "manifest_version": 1,
+  "id": "zonos3-voice-en",
+  "name": "Zonos3-Mini English",
+  "version": "2026-11",
+  "task": "tts",
+  "state": "external",
+  "evidence": "documented",
+  "origin": "Zyphra/ZONOS3-Mini",
+  "url": "https://huggingface.co/Zyphra/ZONOS3-Mini/resolve/main/gguf/backbone-ptq.gguf",
+  "checksum": "sha256:66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
+  "files": [
+    {
+      "name": "zonos3/backbone-ptq.gguf",
+      "sha256": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
+      "bytes": 663150624
+    },
+    {
+      "name": "zonos3/zac-keep2.gguf",
+      "sha256": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd",
+      "bytes": 452325440
+    },
+    {
+      "name": "zonos3/spk-encoder.gguf",
+      "sha256": "9539f340b70be246005403b9c254732e180e85e0b3c57fb1973f0d6bc6c59bdc",
+      "bytes": 45385728
+    },
+    {
+      "name": "zonos3/steer.gguf",
+      "sha256": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
+      "bytes": 204960
+    }
+  ],
+  "license": {
+    "code": "Apache-2.0",
+    "weights": "Apache-2.0",
+    "weights_verified": true,
+    "attribution": "ZONOS3-Mini, Apache-2.0 weights, by Zyphra; the ggml server and its launcher are MIT",
+    "data": null
+  },
+  "hardware": {
+    "cpu": true,
+    "gpu": false,
+    "min_ram_gb": 2,
+    "disk_gb": 1.2,
+    "vram_gb": 0,
+    "quantization": "Q4_0 experts with Q8_0 mixers"
+  },
+  "api": {
+    "min_schema": 1,
+    "max_schema": 1
+  },
+  "capabilities": {
+    "streaming": true,
+    "timestamps": false,
+    "language_detection": false,
+    "cloning": true,
+    "watermark": false,
+    "provenance_metadata": false
+  },
+  "limits": [
+    "the Windows build needs an MSVC Rust toolchain for its text normaliser",
+    "the server is not in this manifest; build it from the Zonos3-Mini sources",
+    "one emotion carries a whole request",
+    "numbers and dates are read from the model's own normaliser, not from ours"
+  ],
+  "benchmarks": {},
+  "maintenance": "active"
+}

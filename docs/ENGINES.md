@@ -159,6 +159,7 @@ Speech synthesis is the fourth stage of the cascade and has its own engines, eac
 
 | Id | Licence | Sidecar |
 |---|---|---|
+| `zonos3` | Apache-2.0 weights and runtime, MIT server code | [`engines/tts-zonos3`](../engines/tts-zonos3) |
 | `piper` | GPL-3.0-or-later runtime, MIT voices | [`engines/tts-piper`](../engines/tts-piper) |
 | `sherpa` | Apache-2.0 runtime, MIT voices, GPL espeak-ng phonemes | [`engines/tts-sherpa`](../engines/tts-sherpa) |
 | `kokoro` | Apache-2.0 weights, MIT runtime, GPL espeak-ng phonemes | [`engines/tts-kokoro`](../engines/tts-kokoro) |

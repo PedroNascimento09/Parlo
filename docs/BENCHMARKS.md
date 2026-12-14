@@ -1631,3 +1631,16 @@ same machine. Each number is the whole file, not a first streaming chunk: there
 is no streaming path for this endpoint, so a longer sentence waits longer. The
 two slow runs (6.46 s and 7.11 s) happened while the same machine was busy with
 other work, which is why the median of five is reported instead of the mean.
+
+## Zonos3-Mini, 14 December 2026
+
+Zonos3-Mini is the first engine here that reads with an emotion, a whisper and a pace in one Apache-2.0 checkpoint, so it was built and measured before any Parlo code for it was written. Conditions: Ryzen 5 3600, 15.9 GB of memory, Windows 11, the processor only, the `ggml` server of the Zonos3-Mini sources with its Q4_0 backbone, the `keep2` decoder, the speaker encoder and the steering bundle, batch 8, 4 decoder threads, 44 100 Hz. One warm-up run is excluded, and the seed is 1.
+
+| Read | Audio | Time | Real time factor |
+|---|---|---|---|
+| Portuguese, 95 characters, `pt_br`, the shipped Portuguese voice | 7.80 s | 6.40 s, then 6.71 s | 0.86 |
+| Portuguese, one sentence, `pt_br` | 4.33 s | 3.51 s | 0.81 |
+
+The server warms its backbone in 3 991 ms before it answers. The same text with the same seed returns byte identical audio, so a cached read stays valid. A control reaches the model as a field of the request: `mood.valence`, `mood.arousal`, `emotions.happy`, `emotions.angry`, `emotions.sad`, `delivery.tempo` and `delivery.whisper` inside a `control_spans` entry all answered 200; a preset name sent as a control key, `{"happy": 4}`, is refused with 400.
+
+Not measured: the ear, the word error rate, the time to the first streamed chunk, and the same run on a graphics card. Nothing is claimed for those.

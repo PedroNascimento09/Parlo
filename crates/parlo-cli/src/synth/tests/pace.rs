@@ -12,7 +12,9 @@ fn only_the_expressive_engine_declares_an_emotion() {
         .filter(|engine| engine.emotion)
         .map(|engine| engine.id)
         .collect();
-    assert_eq!(expressive, vec!["chatterbox"]);
+    assert_eq!(expressive, vec!["zonos3", "chatterbox"]);
+    let both = crate::registry::engine("zonos3").expect("zonos3");
+    assert!(both.commercial, "the engaged engine is commercial");
 }
 
 #[test]
@@ -72,6 +74,7 @@ fn every_engine_says_where_its_pace_comes_from() {
             "piper",
             "sherpa",
             "kokoro",
+            "zonos3",
             "moss",
             "dots",
             "indextts",

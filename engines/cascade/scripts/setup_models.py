@@ -124,6 +124,9 @@ def main(argv=None) -> int:
     if only and "pyannote-3.1" in only:
         install_pyannote()
 
+    if only and any(unit.startswith("voice-zonos3-") for unit in only):
+        install_zonos3()
+
     if only and "voice-kokoro-en" in only:
         install_kokoro()
 
