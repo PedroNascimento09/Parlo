@@ -1675,4 +1675,18 @@ The published presets span 14 dB and 1.6 s on one sentence, which is a jump a li
 
 Every tone now sits within 4.7 dB of the plain read and within 1.0 s of its length, and each one still changes the delivery: the same words at the same seed come back with a different length and a different level for every tone. The two quiet tones are deliberate: `tender` and `tired` add `delivery.whisper`.
 
+
+### Pace, 14 December 2026
+
+The pace the caller asks for reaches the model, it is not a stretch of the wave afterwards. Conditions: the app, the English voice, the sentence "The train should leave at nine, but the driver was still pouring his coffee.", warm engine, processor only.
+
+| Asked pace | Audio |
+|---|---|
+| 0.5 | 9.67 s |
+| 0.75 | 5.13 s |
+| 1.0 | 3.93 s |
+| 1.5 | 2.87 s |
+
+A pace of 2.0 is refused with "the speed must be between 0.5 and 2.0", because 2.0 is the edge of the range and the conversion is strict there. The table stops at 1.5, which the engine answers.
+
 Word error rate is not claimed. The transcription route on this machine answered one of the three sentences word for word and dropped the leading clause of the other two, while the audio carries speech from the first tenth of a second (mean level -21.0 dB over the first 1.2 s), so the route is not a measuring instrument for this voice yet.
