@@ -282,6 +282,9 @@
 .voice-field-meta { font-size: var(--t-caption); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voice-field > svg { flex: none; color: var(--ink-3); }
 .read-dials {display: grid; gap: var(--s-5);}
+.read-tone-field {display: grid; gap: var(--s-1);}
+.read-tones {margin-block: 0;}
+.read-tones .chip {block-size: 28px; padding: 0 10px;}
 .read-dial {display: grid; gap: var(--s-2);}
 .read-dial-head {display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);}
 .read-dial-value {font-size: var(--t-caption); color: var(--ink-3); text-transform: capitalize;}

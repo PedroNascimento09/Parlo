@@ -154,6 +154,21 @@
       location.hash = "#/voices";
       return;
     }
+    if (action === "read-tone") {
+      var readField = document.getElementById("read-text");
+      if (!readField) return;
+      var tag = "[" + node.dataset.tone + "] ";
+      var from = typeof readField.selectionStart === "number" ? readField.selectionStart : readField.value.length;
+      var to = typeof readField.selectionEnd === "number" ? readField.selectionEnd : from;
+      readField.value = readField.value.slice(0, from) + tag + readField.value.slice(to);
+      state.readText = readField.value;
+      var caret = from + tag.length;
+      readField.focus();
+      readField.setSelectionRange(caret, caret);
+      var readCount = document.getElementById("read-count");
+      if (readCount) readCount.textContent = readField.value.length + " characters";
+      return;
+    }
     if (action === "voice-hear") {
       event.stopPropagation();
       hearVoice(node.dataset.voice || "", node);

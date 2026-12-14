@@ -159,6 +159,7 @@
       esc(text) +
       "</textarea>" +
       readTags() +
+      readToneStrip() +
       '<p class="field-hint">A tag is never spoken. It lands where the cursor is and changes the words after it.</p>' +
       "</div>" +
       '<div class="panel read-side" style="gap:var(--s-4)"><div class="panel-head"><span class="panel-title">Voice</span><span class="counter">' +
