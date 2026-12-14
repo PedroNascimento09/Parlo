@@ -278,6 +278,7 @@ pub fn reason_for(model: &Model, machine: &str) -> String {
         "writer" => {
             "the island AI writer, which writes what the person asks instead of what they say"
         }
+        "gemma-writer" => "the island AI writer that writes the richest prose at its size",
         _ => "a voice for read aloud",
     };
     format!("{what}, and this machine has {machine}")
@@ -329,7 +330,9 @@ pub fn source_of(id: &str) -> String {
         },
         Some(crate::registry::Source::Speaker(file)) => file.to_string(),
         Some(crate::registry::Source::Builtin) | None => "ships in this build".to_string(),
-        Some(crate::registry::Source::Writer) => "Qwen3 4B GGUF, through llama.cpp".to_string(),
+        Some(crate::registry::Source::Writer) => crate::generate::model(id)
+            .map(|entry| format!("{} GGUF, through llama.cpp", entry.name))
+            .unwrap_or_else(|| "AI writer GGUF, through llama.cpp".to_string()),
     }
 }
 

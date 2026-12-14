@@ -12,14 +12,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   changes the delivery and not the speaker. The model is 1.1 GB and runs on
   the processor; the server binary is built from the Zyphra sources and sits
   beside the weights.
-- The island can write what you ask instead of what you say: with the writer
+-   The island can write what you ask instead of what you say: with the writer
   switch on, the spoken words go to a local language model (Qwen3 4B through
   llama.cpp, downloaded once) and the words it writes land in the field as
-  they are made. Turning the switch on warms the model in the background, so the
-  first ask is already fast, and Escape stops the writing where it stands.
-  The writer also sits on the Models page, with its download, its size and its
-  removal. If the model does not answer, the heard words are written
-  as they were said. Nothing leaves the machine.
+  they are made. Pressing the AI writer title opens the model menu: the two
+  writers on offer (Qwen3 4B and Gemma 4 E4B, both Apache-2.0), each with
+  its size, an install button for a model that is not on disk yet, a turning
+  border while it downloads, and a Use button once it is ready.
 
 ### Fixed
 

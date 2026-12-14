@@ -12,10 +12,72 @@ const PORT: u16 = 8177;
 const RELEASE_FEED: &str = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10";
 const MODEL_URL: &str =
     "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf";
-const MODEL_NAME: &str = "Qwen3 4B";
+const GEMMA_URL: &str =
+    "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q4_K_M.gguf";
 const SYSTEM: &str = "You are a writing assistant inside a dictation app. Do exactly what the user asks, in the same language as their request. Output only the result: no explanations, no preamble, no closing remarks.";
 
-const MODEL_BYTES: u64 = 2_497_281_312;
+pub struct WriterModel {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub url: &'static str,
+    pub bytes: u64,
+    pub file: &'static str,
+}
+
+pub static MODELS: [WriterModel; 2] = [
+    WriterModel {
+        id: "writer",
+        name: "Qwen3 4B",
+        url: MODEL_URL,
+        bytes: 2_497_281_312,
+        file: "model.gguf",
+    },
+    WriterModel {
+        id: "gemma-writer",
+        name: "Gemma 4 E4B",
+        url: GEMMA_URL,
+        bytes: 4_977_171_584,
+        file: "gemma.gguf",
+    },
+];
+
+pub fn model(id: &str) -> Option<&'static WriterModel> {
+    MODELS.iter().find(|entry| entry.id == id)
+}
+
+fn active_path() -> PathBuf {
+    writer_dir().join("active")
+}
+
+pub fn active() -> &'static WriterModel {
+    let want = fs::read_to_string(active_path())
+        .map(|text| text.trim().to_string())
+        .unwrap_or_default();
+    if let Some(entry) = model(&want) {
+        if installed(entry.id).0 {
+            return entry;
+        }
+    }
+    MODELS
+        .iter()
+        .find(|entry| installed(entry.id).0)
+        .unwrap_or(&MODELS[0])
+}
+
+pub fn is_active(id: &str) -> bool {
+    active().id == id
+}
+
+pub fn set_active(id: &str) -> Result<(), String> {
+    let entry = model(id).ok_or_else(|| format!("there is no writer model called {id}"))?;
+    if !installed(entry.id).0 {
+        return Err(format!("{} is not installed yet", entry.name));
+    }
+    fs::write(active_path(), entry.id)
+        .map_err(|error| format!("the writer choice could not be saved: {error}"))?;
+    stop();
+    Ok(())
+}
 
 pub fn writer_dir() -> PathBuf {
     crate::models::models_root().join("writer")
@@ -25,8 +87,8 @@ fn bin_dir() -> PathBuf {
     writer_dir().join("bin")
 }
 
-fn model_path() -> PathBuf {
-    writer_dir().join("model.gguf")
+pub fn model_file(id: &str) -> PathBuf {
+    writer_dir().join(model(id).map(|entry| entry.file).unwrap_or("model.gguf"))
 }
 
 fn server_binary() -> Option<PathBuf> {
@@ -274,8 +336,13 @@ fn download_runtime() -> Result<(), String> {
     }
 }
 
-fn download_model() -> Result<(), String> {
-    download_file(MODEL_URL, &model_path())
+fn server_running() -> &'static Mutex<Option<&'static str>> {
+    static SLOT: OnceLock<Mutex<Option<&'static str>>> = OnceLock::new();
+    SLOT.get_or_init(|| Mutex::new(None))
+}
+
+fn running_id() -> Option<&'static str> {
+    server_running().lock().ok().and_then(|slot| *slot)
 }
 
 fn server_slot() -> &'static Mutex<Option<Child>> {
@@ -324,11 +391,11 @@ fn layers() -> String {
     }
 }
 
-fn start() -> Result<(), String> {
+fn start(entry: &WriterModel) -> Result<(), String> {
     let binary = server_binary().ok_or(
         "the writer runtime is not installed; turn the AI writer off and on again to install it",
     )?;
-    let model = model_path();
+    let model = model_file(entry.id);
     if !model.is_file() {
         return Err(
             "the writer model is missing; turn the AI writer off and on again to install it"
@@ -366,6 +433,9 @@ fn start() -> Result<(), String> {
     let deadline = Instant::now() + Duration::from_secs(90);
     while Instant::now() < deadline {
         if healthy() {
+            if let Ok(mut slot) = server_running().lock() {
+                *slot = Some(entry.id);
+            }
             return Ok(());
         }
         let mut slot = server_slot()
@@ -388,12 +458,17 @@ fn start() -> Result<(), String> {
 }
 
 pub fn ensure() -> Result<(), String> {
-    if healthy() {
+    ensure_for(active().id)
+}
+
+pub fn ensure_for(id: &str) -> Result<(), String> {
+    let target = model(id).ok_or_else(|| format!("there is no writer model called {id}"))?;
+    if healthy() && running_id() == Some(target.id) {
         return Ok(());
     }
     let deadline = Instant::now() + Duration::from_secs(1800);
     while download_active() {
-        if healthy() {
+        if healthy() && running_id() == Some(target.id) {
             return Ok(());
         }
         if Instant::now() > deadline {
@@ -401,25 +476,35 @@ pub fn ensure() -> Result<(), String> {
         }
         std::thread::sleep(Duration::from_millis(500));
     }
-    if let Ok(mut slot) = server_slot().lock() {
-        if let Some(child) = slot.as_mut() {
-            match child.try_wait() {
-                Ok(Some(_)) => *slot = None,
-                Ok(None) => {
-                    let _ = child.kill();
-                    *slot = None;
-                }
-                Err(_) => {}
-            }
+    stop();
+    if server_binary().is_none() {
+        download_runtime()?;
+    }
+    if !model_file(target.id).is_file() {
+        download_file(target.url, &model_file(target.id))?;
+    }
+    start(target)
+}
+
+pub fn download_model(id: &str) -> Result<(), String> {
+    let target = model(id).ok_or_else(|| format!("there is no writer model called {id}"))?;
+    let deadline = Instant::now() + Duration::from_secs(1800);
+    while download_active() {
+        if model_file(target.id).is_file() {
+            return Ok(());
         }
+        if Instant::now() > deadline {
+            return Err("the writer download is taking too long".to_string());
+        }
+        std::thread::sleep(Duration::from_millis(500));
     }
     if server_binary().is_none() {
         download_runtime()?;
     }
-    if !model_path().is_file() {
-        download_model()?;
+    if !model_file(target.id).is_file() {
+        download_file(target.url, &model_file(target.id))?;
     }
-    start()
+    Ok(())
 }
 
 fn build_request(text: &str) -> String {
@@ -453,18 +538,24 @@ fn sse_token(line: &str) -> Option<String> {
 
 /// Whether the model is fully on disk, and how many of its bytes arrived, the
 /// partial download included, so every surface reads the same size.
-pub fn installed() -> (bool, u64) {
-    let full = model_path().metadata().map(|meta| meta.len()).unwrap_or(0);
-    let partial = part_path(&model_path())
+pub fn installed(id: &str) -> (bool, u64) {
+    let file = model_file(id);
+    let full = file.metadata().map(|meta| meta.len()).unwrap_or(0);
+    let partial = part_path(&file)
         .metadata()
         .map(|meta| meta.len())
         .unwrap_or(0);
-    (full >= MODEL_BYTES, full + partial)
+    let bytes = model(id).map(|entry| entry.bytes).unwrap_or(0);
+    (full >= bytes, full + partial)
 }
 
-pub fn progress() -> f32 {
-    let (_, bytes) = installed();
-    (bytes as f32 / MODEL_BYTES as f32).min(1.0)
+pub fn progress(id: &str) -> f32 {
+    let (_, bytes) = installed(id);
+    let size = model(id).map(|entry| entry.bytes).unwrap_or(0);
+    if size == 0 {
+        return 0.0;
+    }
+    (bytes as f32 / size as f32).min(1.0)
 }
 
 pub fn stop() {
@@ -474,16 +565,38 @@ pub fn stop() {
             let _ = child.wait();
         }
     }
+    if let Ok(mut slot) = server_running().lock() {
+        *slot = None;
+    }
 }
 
 pub fn state() -> serde_json::Value {
+    let entry = active();
+    let (done, bytes) = installed(entry.id);
+    let rows: Vec<serde_json::Value> = MODELS
+        .iter()
+        .map(|item| {
+            let (full, have) = installed(item.id);
+            serde_json::json!({
+                "id": item.id,
+                "name": item.name,
+                "installed": full,
+                "download": download_active() && !full,
+                "progress": progress(item.id),
+                "bytes": have,
+                "size": item.bytes,
+            })
+        })
+        .collect();
     serde_json::json!({
         "ready": healthy(),
-        "model": MODEL_NAME,
+        "active": entry.id,
+        "model": entry.name,
         "runtime": server_binary().is_some(),
-        "download": download_active(),
-        "progress": progress(),
-        "bytes": installed().1,
+        "download": download_active() && !done,
+        "progress": progress(entry.id),
+        "bytes": bytes,
+        "models": rows,
     })
 }
 
@@ -576,6 +689,22 @@ mod tests {
         std::env::set_var("PARLO_WRITER_GPU", "nonsense");
         assert_eq!(super::layers(), "0");
         std::env::remove_var("PARLO_WRITER_GPU");
+    }
+
+    #[test]
+    fn the_writer_table_names_two_models() {
+        assert_eq!(super::MODELS.len(), 2);
+        assert_eq!(
+            super::model("writer").map(|entry| entry.name),
+            Some("Qwen3 4B")
+        );
+        assert_eq!(
+            super::model("gemma-writer").map(|entry| entry.name),
+            Some("Gemma 4 E4B")
+        );
+        assert!(super::model("writer").unwrap().bytes > 0);
+        assert!(super::model("gemma-writer").unwrap().bytes > 0);
+        assert!(super::model("nope").is_none());
     }
 
     #[test]

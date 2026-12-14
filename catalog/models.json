@@ -4811,5 +4811,7 @@
     {"id": "zonos3-voice-thiago", "kind": "voice", "version": "2026-11", "license": "Apache-2.0", "status": "documented", "source": "https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf", "attribution": "ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT", "name": "Zonos3-Mini Thiago", "purpose": "Expressive read aloud with emotion, whisper and pace", "languages": ["pt"], "size_mb": 0, "unit": "voice-zonos3-thiago", "category": "voice"}
 ,
     {"id": "qwen3-4b-writer", "kind": "text", "version": "4B", "license": "Apache-2.0", "status": "verified", "source": "https://huggingface.co/Qwen/Qwen3-4B-GGUF", "attribution": "Qwen3 4B, Apache-2.0", "name": "Qwen3 4B (AI writer)", "purpose": "Writes what the island user asks for, on this machine", "languages": ["zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"], "size_mb": 2497, "unit": "writer", "category": "text"}
+,
+    {"id": "gemma-4-e4b-writer", "kind": "text", "version": "E4B", "license": "Apache-2.0", "status": "documented", "source": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF", "attribution": "Gemma 4 E4B, Apache-2.0", "name": "Gemma 4 E4B (AI writer)", "purpose": "Writes what the island user asks for, on this machine", "languages": ["zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"], "size_mb": 4977, "unit": "gemma-writer", "category": "text"}
   ]
 }

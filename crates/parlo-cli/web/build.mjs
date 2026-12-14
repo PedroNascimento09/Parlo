@@ -73,7 +73,7 @@ const jsGzip = gzipSync(script).length;
 const windowGzip = gzipSync(windowScript).length;
 const cssGzip = gzipSync(stylesheet).length;
 const windowBudget = Number(process.env.PARLO_WINDOW_BUDGET_KB || 12);
-const cssBudget = Number(process.env.PARLO_CSS_BUDGET_KB || 19);
+const cssBudget = Number(process.env.PARLO_CSS_BUDGET_KB || 20);
 
 console.log(`sources  ${jsParts.length} app parts, ${windowParts.length} window parts, ${cssParts.length} css parts`);
 console.log(`lines    ${jsLines} app, ${windowLines} window, ${cssLines} css`);

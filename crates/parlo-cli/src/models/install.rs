@@ -10,8 +10,11 @@ use super::*;
 mod storage;
 pub(crate) use storage::*;
 pub fn install(units: &[&str]) -> Result<(), String> {
-    if units.contains(&"writer") {
-        return install_writer();
+    if units
+        .iter()
+        .any(|unit| *unit == "writer" || *unit == "gemma-writer")
+    {
+        return install_writer(units);
     }
     let owned: Vec<&str> = units
         .iter()
@@ -27,12 +30,19 @@ pub fn install(units: &[&str]) -> Result<(), String> {
 
 /// The island AI writer downloads its own runtime and model: the engine
 /// download carries none of it, so it comes from the generator alone.
-fn install_writer() -> Result<(), String> {
+fn install_writer(units: &[&str]) -> Result<(), String> {
     if crate::generate::download_active() {
         return Err("another download is already running".to_string());
     }
-    std::thread::spawn(|| {
-        let _ = crate::generate::ensure();
+    let wanted: Vec<String> = ["writer", "gemma-writer"]
+        .into_iter()
+        .filter(|id| units.contains(id))
+        .map(str::to_string)
+        .collect();
+    std::thread::spawn(move || {
+        for id in wanted {
+            let _ = crate::generate::download_model(&id);
+        }
     });
     Ok(())
 }
@@ -526,7 +536,7 @@ pub fn remove(id: &str) -> Result<String, String> {
     if downloading(&status()) {
         return Err("a download is running; wait for it to finish".to_string());
     }
-    if id == "writer" {
+    if crate::generate::is_active(id) {
         crate::generate::stop();
     }
     let name = status()

@@ -26,6 +26,8 @@ pub(crate) fn route(
         (method, path),
         ("POST", "/write")
             | ("POST", "/write/prepare")
+            | ("POST", "/write/install")
+            | ("POST", "/write/use")
             | ("POST", "/write/cancel")
             | ("GET", "/write/state")
     ) {
@@ -50,11 +52,84 @@ fn handle(
             .map(|()| Flow::Serve);
     }
     if path == "/write/prepare" {
+        let asked: serde_json::Value =
+            serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
+        let target = asked
+            .get("id")
+            .and_then(|value| value.as_str())
+            .and_then(|value| crate::generate::model(value))
+            .map(|entry| entry.id)
+            .unwrap_or(crate::generate::active().id);
         if crate::generate::state()["ready"].as_bool().unwrap_or(false) {
             return respond_json(stream, "200 OK", "{\"ready\":true}").map(|()| Flow::Serve);
         }
-        std::thread::spawn(crate::generate::ensure);
+        std::thread::spawn(move || {
+            let _ = crate::generate::ensure_for(target);
+        });
         return respond_json(stream, "202 Accepted", "{\"started\":true}").map(|()| Flow::Serve);
+    }
+    if path == "/write/install" {
+        let asked: serde_json::Value =
+            serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
+        let id = asked
+            .get("id")
+            .and_then(|value| value.as_str())
+            .unwrap_or("");
+        if crate::generate::model(id).is_none() {
+            return respond_json(
+                stream,
+                "404 Not Found",
+                &serde_json::json!({ "error": "there is no writer model called that" }).to_string(),
+            )
+            .map(|()| Flow::Serve);
+        }
+        if crate::generate::download_active() {
+            return respond_json(
+                stream,
+                "409 Conflict",
+                &serde_json::json!({ "error": "another download is already running" }).to_string(),
+            )
+            .map(|()| Flow::Serve);
+        }
+        let target = crate::generate::model(id).expect("checked above").id;
+        std::thread::spawn(move || {
+            let _ = crate::generate::download_model(target);
+        });
+        return respond_json(
+            stream,
+            "202 Accepted",
+            &serde_json::json!({ "started": true, "id": id }).to_string(),
+        )
+        .map(|()| Flow::Serve);
+    }
+    if path == "/write/use" {
+        let asked: serde_json::Value =
+            serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
+        let id = asked
+            .get("id")
+            .and_then(|value| value.as_str())
+            .unwrap_or("");
+        match crate::generate::set_active(id) {
+            Ok(()) => {
+                std::thread::spawn(|| {
+                    let _ = crate::generate::ensure();
+                });
+                return respond_json(
+                    stream,
+                    "200 OK",
+                    &serde_json::json!({ "active": crate::generate::active().id }).to_string(),
+                )
+                .map(|()| Flow::Serve);
+            }
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    "409 Conflict",
+                    &serde_json::json!({ "error": error }).to_string(),
+                )
+                .map(|()| Flow::Serve);
+            }
+        }
     }
     if path == "/write/cancel" {
         if crate::generate::cancel_download() {
