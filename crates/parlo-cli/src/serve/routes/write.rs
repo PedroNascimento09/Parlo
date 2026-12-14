@@ -3,7 +3,7 @@ use super::super::auth::authorised;
 use super::super::http::{respond_json, Stream};
 use super::super::{sse, Flow};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc;
+use std::sync::{mpsc, Arc};
 
 enum WriteEvent {
     Preparing(String),
@@ -65,14 +65,20 @@ fn handle(
         )
         .map(|()| Flow::Serve);
     }
+    let keep = Arc::new(AtomicBool::new(true));
+    let run = Arc::clone(&keep);
     let (sender, receiver) = mpsc::channel::<WriteEvent>();
     std::thread::spawn(move || {
         let _ = sender.send(WriteEvent::Preparing(
             "Preparing the writer. The first time takes a few minutes.".to_string(),
         ));
-        let outcome = crate::generate::generate(&text, |token| {
-            let _ = sender.send(WriteEvent::Token(token.to_string()));
-        });
+        let outcome = crate::generate::generate(
+            &text,
+            || run.load(Ordering::Relaxed),
+            |token| {
+                let _ = sender.send(WriteEvent::Token(token.to_string()));
+            },
+        );
         let _ = sender.send(match outcome {
             Ok(full) if !full.trim().is_empty() => WriteEvent::Done(full),
             Ok(_) => WriteEvent::Error("the writer gave no words back. Try again.".to_string()),
@@ -80,7 +86,7 @@ fn handle(
         });
         BUSY.store(false, Ordering::Relaxed);
     });
-    sse::stream(stream, receiver, |event| match event {
+    let outcome = sse::stream(stream, receiver, |event| match event {
         WriteEvent::Preparing(message) => (
             serde_json::json!({ "preparing": message }).to_string(),
             false,
@@ -94,6 +100,7 @@ fn handle(
             serde_json::json!({ "error": message, "done": true }).to_string(),
             true,
         ),
-    })
-    .map(|()| Flow::Serve)
+    });
+    keep.store(false, Ordering::Relaxed);
+    outcome.map(|()| Flow::Serve)
 }

@@ -379,7 +379,11 @@ pub fn state() -> serde_json::Value {
     })
 }
 
-pub fn generate(request: &str, mut on_token: impl FnMut(&str)) -> Result<String, String> {
+pub fn generate(
+    request: &str,
+    keep_going: impl Fn() -> bool,
+    mut on_token: impl FnMut(&str),
+) -> Result<String, String> {
     ensure()?;
     let body = build_request(request);
     let head = format!(
@@ -408,6 +412,9 @@ pub fn generate(request: &str, mut on_token: impl FnMut(&str)) -> Result<String,
     }
     let mut full = String::new();
     loop {
+        if !keep_going() {
+            break;
+        }
         let mut line = String::new();
         match reader.read_line(&mut line) {
             Ok(0) => break,
