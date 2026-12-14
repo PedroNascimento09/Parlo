@@ -371,7 +371,6 @@ class Server:
             "format": "wav",
             "seed": 1,
             "speaker_embedding_id": speaker,
-            "start_immediately": True,
             "text_normalization": True,
         }
         controls = controls_of(request)
