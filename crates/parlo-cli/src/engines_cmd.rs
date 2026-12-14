@@ -54,12 +54,18 @@ pub(crate) fn list_engines() -> Result<(), String> {
         } else {
             "available"
         };
+        let designed = if engine.id == "omnivoice" {
+            format!(", {} built from tags", crate::design::all().len())
+        } else {
+            String::new()
+        };
         println!(
-            "  {:<8} {:<9} {:<42} {} voices | protocol {} | {}",
+            "  {:<8} {:<9} {:<42} {} voices{} | protocol {} | {}",
             engine.id,
             state,
             engine.licence,
             engine.voices.len(),
+            designed,
             engine.protocol,
             engine.devices.join(",")
         );

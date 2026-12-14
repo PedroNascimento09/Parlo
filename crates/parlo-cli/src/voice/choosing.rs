@@ -5,6 +5,15 @@ pub fn resolve(engine: &str, voice: &str) -> Result<Choice<'static>, String> {
     resolve_in(registry::SYNTHESIS, engine, voice)
 }
 
+/// The sentence a switched off engine refuses with. It names the engine and the
+/// switch, and it does not read the saved settings, so a person who turned the
+/// engine on still knows what the message says.
+pub(crate) fn off_sentence(engine: &str, flag: &str) -> String {
+    format!(
+        "the {engine} speech engine stays off until the switch is on: {flag}=1, or `parlo voice switch on {engine}`"
+    )
+}
+
 pub(crate) fn switched_on(engine: &str) -> Result<(), String> {
     let Some(flag) = registry::flag_for(engine) else {
         return Ok(());
@@ -13,9 +22,7 @@ pub(crate) fn switched_on(engine: &str) -> Result<(), String> {
         return Ok(());
     };
     if !registry::enabled(spec) {
-        return Err(format!(
-            "the {engine} speech engine stays off until the switch is on: {flag}=1, or `parlo voice switch on {engine}`"
-        ));
+        return Err(off_sentence(engine, flag));
     }
     if !spec.commercial && !crate::licence::accepted(spec) {
         return Err(format!(

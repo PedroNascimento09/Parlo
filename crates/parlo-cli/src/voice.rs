@@ -146,9 +146,13 @@ mod tests {
 
     #[test]
     fn an_engine_behind_a_switch_says_which_one() {
-        let refused = resolve("chatterbox", "voice-chatterbox-en").unwrap_err();
+        let refused = off_sentence("chatterbox", "PARLO_TTS_EXPRESSIVE");
         assert!(refused.contains("chatterbox"), "{refused}");
         assert!(refused.contains("PARLO_TTS_EXPRESSIVE"), "{refused}");
+        assert!(
+            refused.contains("parlo voice switch on chatterbox"),
+            "{refused}"
+        );
     }
 
     #[test]
