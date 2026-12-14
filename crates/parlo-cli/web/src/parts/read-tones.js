@@ -15,6 +15,17 @@
     "friendly",
   ];
 
+  function readTagHint() {
+    var engine = readEmotionEngine(false);
+    return (
+      '<p class="field-hint">' +
+      (engine
+        ? esc(engine.name) + " acts the tone at the cursor in this language. "
+        : "No installed engine acts a tone in this language. ") +
+      "A tag is never spoken; it changes the words after it.</p>"
+    );
+  }
+
   function readToneStrip() {
     return (
       '<div class="field read-tone-field"><span class="field-label">Tone</span>' +
