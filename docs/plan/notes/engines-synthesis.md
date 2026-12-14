@@ -189,6 +189,24 @@ and the graphs that run are wrong. What is left is a graph surgery on the
 attention reshapes, or a different provider snap, and neither is a fix I
 can pose as engineering today.
 
+Graph surgery had one variant worth trying before it was called dead:
+remove the dynamic shapes. A forward at a fixed 256 tokens and two rows,
+exported with the dynamo path in fp16 and in fp32, has no Reshape that
+depends on an input. DirectML refuses both at the moment the session is
+built, with `E_INVALIDARG` from the operator layer and no operator named,
+with graph fusion on and off. A two node MatMul builds and runs on the
+same card in the same runtime, so the card and the runtime are healthy and
+the refusal belongs to this graph. The same fp32 graph runs correctly on
+the processor provider (argmax agreement 1.0, largest difference 0.0001)
+at 2.3 to 2.5 s per forward, against 2.7 to 2.9 s for torch on the same
+shape and the same six threads. That 12 to 15% is the last real speedup
+found, and it does not pay for writing the sampler again. The processor
+levers are closed by measurement too: bf16 is 4.7 times slower because Zen
+2 has no half precision arithmetic, eight and ten threads sit inside the
+run-to-run spread of six, and thread pinning is slower than leaving the
+scheduler alone. The reasoning is in `docs/BENCHMARKS.md` with every
+number and its conditions.
+
 Measured on this machine (16 GB of memory, no GPU that torch can use):
 
 - IndexTTS-2 weights plus its auxiliary models (w2v-BERT 2.0, MaskGCT

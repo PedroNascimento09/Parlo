@@ -118,6 +118,58 @@ The engine used to send every sentence without its final full stop. The reason a
 
 The full stop adds no silence: the two differ by a millisecond in the tail. It shortens the read a little and lifts the last pitch slightly. Nothing here justifies moving the punctuation, so the sentence now reaches the model as it was written. What this cannot say is how the two sound, which needs a person with headphones.
 
+### The processor at its wall, 14 December 2026
+
+A forward pass of the language model on this processor costs about 2.7 s at 256 tokens and two rows, and a read is 16 to 32 of them. That is the number every lever below is measured against. Windows 11, Ryzen 5 3600, 15.9 GB, processor only, the reference `say-1797080646-0.wav`, the sentence `Bom dia.`
+
+Half precision first, because it halves the arithmetic if the processor can do it natively. Same script, the clone prompt made in each run, 16 steps:
+
+| Weights | Audio | Time |
+|---|---|---|
+| fp32 | 0.82 s | 46.5 s |
+| bf16 | 0.81 s | 220.3 s |
+
+Reading: bf16 is 4.7 times slower. Zen 2 has no bf16 or fp16 arithmetic, so every product is emulated through conversions. Half precision is for a card, not for this processor, and the engine keeps fp32.
+
+Thread count, the clone prompt read from its file, 16 steps, two runs where the row shows two:
+
+| Threads | Time |
+|---|---|
+| 6 | 30.5 s, 25.8 s |
+| 8 | 29.3 s, 24.8 s |
+| 10 | 34.0 s |
+
+Reading: the spread inside one row is 4.7 s, which is larger than the difference between the rows. Eight threads is not measurably better than six, and ten is worse. The engine keeps the physical core count.
+
+Thread affinity, which pins each thread to its own core, 8 steps: 15.8 s as the engine runs it, 97.7 s with `KMP_AFFINITY=compact,granularity=fine`, 34.9 s with that and `KMP_BLOCKTIME=0`. Reading: pinning costs time here, so the engine leaves the scheduler alone.
+
+A second runtime for the same graph, one forward at 256 tokens and two rows, fp32, the same inputs on both sides:
+
+| Runtime | Time | Agreement with torch |
+|---|---|---|
+| torch, processor | 2.68 s, 2.90 s | by definition |
+| ONNX Runtime, processor | 2.32 s, 2.51 s | argmax 1.0, largest difference 0.0001 |
+| ONNX Runtime, DirectML | refused, ran on the processor | |
+
+Reading: ONNX Runtime is 12 to 15% under torch on this processor. It is not a free 15%: the sixteen to thirty-two step sampler, its schedules, its two branches and its sampling would all have to be written again against the runtime, and a mistake there changes the audio. The gain does not pay for that risk.
+
+### The card, 14 December 2026
+
+The RX 6500 XT is in this machine and its runtime is not torch: `torch-directml` needs torch 2.4.1, `transformers` 5.27 needs torch 2.6, and the OmniVoice package needs `transformers` 5.3 or later, so that road is shut at three levels. ONNX Runtime with the DirectML provider was the remaining road, and it was measured with a graph exported by torch's dynamo path, which reproduces the model: fp32 argmax agreement 1.0 and largest difference 0.0001 against torch, on the processor.
+
+| Graph | Weights | DirectML |
+|---|---|---|
+| 2 by 8 by 32 tokens, classic export | fp16 | runs, 0.075 s warm, and its values do not follow torch |
+| dynamic shapes, dynamo export | fp16 | builds, fails at run time on a Reshape, `E_INVALIDARG` |
+| 256 tokens, fixed shapes, dynamo export | fp16, 1.2 GB | session refused, `E_INVALIDARG` while the operators are made |
+| 256 tokens, fixed shapes, dynamo export | fp32, 2.4 GB | session refused, same error |
+| 256 tokens, fixed shapes, graph fusion off | fp32 | session refused, same error |
+| a two node MatMul | fp32 | builds and runs |
+
+Reading: the card works, and a small graph builds on it. Every shape of the OmniVoice graph either refuses to build or builds and returns values that do not follow torch. Fixed shapes were the last idea, because they remove the Reshape node the dynamic graph dies on, and the session is refused before that node is ever reached. The error comes from the DirectML operator layer with `E_INVALIDARG`, and the operator that raises it is not named. Chasing it means reading the graph node by node against the operator list, with no promise at the end, so it stays unbuilt and unclaimed.
+
+What is left for a faster clone on this machine is a card whose runtime torch supports, or a faster processor. Both are hardware, not code.
+
 ## What the wire costs, 13 December 2026
 
 The sidecar hands audio back as base64 inside one JSON line. Before changing that protocol, the cost was measured on this machine, Python 3.12, median of 30 runs, random 16-bit samples at 24 kHz:
