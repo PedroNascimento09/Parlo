@@ -97,6 +97,8 @@
   async function islandWrite() {
     if (!surfaceMic) return;
     islandLiveStop();
+    var seconds = surfaceMic.count ? surfaceMic.count() / 16000 : 0;
+    if (seconds > 1800) { surfaceMic.stop(false); surfaceMic = null; islandFail("That is " + Math.round(seconds) + " seconds. Dictation writes up to 1800 seconds at a time."); setTimeout(islandHide, 4000); return; }
     var wav = surfaceMic.take();
     surfaceMic.stop(false); surfaceMic = null; islandPaint("writing");
     try {
@@ -108,6 +110,7 @@
       islandLiveText = ""; islandLastText = text; islandShowLive("");
       var stamp = [], heardLang = heard && heard.language ? String(heard.language) : "";
       if (heard && heard.detected && heardLang) stamp.push("Detected " + heardLang + ".");
+      if (heard && heard.chunks > 1) stamp.push(heard.chunks + " blocks.");
       if (heard && heard.note) stamp.push(String(heard.note));
       if (ins && ins.polished) stamp.push("Polished in " + ins.polish_ms + " ms.");
       var written = document.getElementById("island-done-text");
@@ -160,6 +163,7 @@
     var parts = node.dataset.sheet.split(":");
     api(parts[0] === "use" ? "/write/use" : "/write/install", { method: "POST", body: JSON.stringify({ id: parts[1] }) }).then(function () { islandSheetPaint(); }).catch(function () {});
   }
+  async function islandUndo() { try { await api("/undo", { method: "POST" }); var written = document.getElementById("island-done-text"); if (written) written.textContent = "Undone."; setTimeout(islandHide, 1600); } catch (error) { islandFail("There is nothing to undo."); setTimeout(islandHide, 4000); } }
   function islandHide() { islandSheetStop(); islandPaint("idle"); if (islandRest) clearTimeout(islandRest); islandRest = 0; surfaceHide(); }
   function islandCancel() { islandReset(); if (surfaceMic) surfaceMic.stop(false); surfaceMic = null; islandHide(); }
   function islandMarkup() {
@@ -175,13 +179,13 @@
       '<div class="island-block island-sheet" id="island-sheet"></div>' +
       '<button class="island-block island-live" id="island-stop" aria-label="Stop and write" title="Stop and write"><span class="island-live-text" id="island-live-text" aria-live="polite"></span><canvas class="island-wave" id="island-wave" width="60" height="22" aria-hidden="true"></canvas></button>' +
       '<div class="island-block island-job"><span class="island-spin" aria-hidden="true"></span><span>Writing</span></div>' +
-      '<div class="island-block island-done">' + icon("check", 14) + '<span class="island-done-text" id="island-done-text"></span></div>' +
+      '<div class="island-block island-done">' + icon("check", 14) + '<span class="island-done-text" id="island-done-text"></span><button class="island-start" id="island-undo">Undo</button></div>' +
       '<div class="island-block island-error"><span class="island-error-text">No microphone</span></div></div></div>'
     );
   }
   function bootIsland() {
     surfaceRoot.innerHTML = islandMarkup();
-    var acts = { "island-stop": islandWrite, "island-start": islandBegin, "island-language": islandLanguage, "island-models": islandModels };
+    var acts = { "island-stop": islandWrite, "island-start": islandBegin, "island-language": islandLanguage, "island-models": islandModels, "island-undo": islandUndo };
     Object.keys(acts).forEach(function (id) {
       var node = document.getElementById(id);
       if (node) node.addEventListener("click", function (event) { event.stopPropagation(); acts[id](); });

@@ -329,6 +329,7 @@ fn handle(
         };
         let mut target = dictation_target(&write, &source, &to, stored.features.translation);
         let mut stays_spoken = false;
+        let mut fallback_note = String::new();
         if target != source && !crate::models::translate::covers(&source, &target) {
             if explicit {
                 return respond_json(
@@ -340,11 +341,26 @@ fn handle(
                 )
                 .map(|()| Flow::Serve);
             }
-            println!(
-                "translation: off, because Parlo has no model from {source} to {target}; the words stay as spoken"
-            );
-            stays_spoken = true;
-            target = source.clone();
+            let other = if target == to {
+                from.clone()
+            } else {
+                to.clone()
+            };
+            if other != source && crate::models::translate::covers(&source, &other) {
+                println!(
+                    "translation: {target} has no model from {source}, so the words go to {other}"
+                );
+                fallback_note = format!(
+                    "Parlo used {other} because it has no model from {source} to {target}."
+                );
+                target = other;
+            } else {
+                println!(
+                    "translation: off, because Parlo has no model from {source} to {target}; the words stay as spoken"
+                );
+                stays_spoken = true;
+                target = source.clone();
+            }
         }
         let mut switched = source != from;
         if switched {
@@ -435,6 +451,9 @@ fn handle(
             },
         };
         let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
+        if note.is_empty() && !fallback_note.is_empty() {
+            note = fallback_note;
+        }
         if stays_spoken {
             note =
                 "The translation model is missing, so the sentence stayed in the language spoken. Open Models and install it, or turn translation off in Settings."
