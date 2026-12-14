@@ -1657,4 +1657,22 @@ The same engine, reached the way a person reaches it: `POST /v1/text-to-speech/v
 
 The first read of a session took 11.83 s for 2.73 s of audio, because it starts the server and warms the backbone. The same sentence asked again came back in 0.22 s from the read cache. The app levels each part and encodes the file, which is why the first row is slower than the 0.86 measured against the engine alone.
 
+### Eight tones, one sentence, 14 December 2026
+
+The published presets span 14 dB and 1.6 s on one sentence, which is a jump a listener hears as a fault, not as acting. The doses the adapter sends were cut to keep the level and the length near the plain read. Conditions: the `ggml` server alone (no app levelling), the English voice, the sentence "A grey cat slept on the warm stone by the open door.", seed 1, 44 100 Hz, processor only.
+
+| Tone | Controls | Audio | Mean level |
+|---|---|---|---|
+| plain | none | 3.27 s | -22.5 dB |
+| happy | `emotions.happy` 2 | 3.60 s | -21.7 dB |
+| excited | `emotions.happy` 2, `mood.arousal` 1.5 | 3.73 s | -22.0 dB |
+| warm | `emotions.content` 2, `mood.valence` 1 | 3.93 s | -22.3 dB |
+| calm | `emotions.serene` 4 | 4.27 s | -23.1 dB |
+| serious | `emotions.interested` 2, `mood.arousal` -1 | 3.93 s | -22.2 dB |
+| sad | `emotions.sad` 2 | 3.47 s | -24.2 dB |
+| angry | `emotions.angry` 2, `mood.arousal` 1 | 3.47 s | -19.5 dB |
+| dramatic | `emotions.surprised` 1.5, `mood.arousal` 1 | 3.93 s | -21.2 dB |
+
+Every tone now sits within 4.7 dB of the plain read and within 1.0 s of its length, and each one still changes the delivery: the same words at the same seed come back with a different length and a different level for every tone. The two quiet tones are deliberate: `tender` and `tired` add `delivery.whisper`.
+
 Word error rate is not claimed. The transcription route on this machine answered one of the three sentences word for word and dropped the leading clause of the other two, while the audio carries speech from the first tenth of a second (mean level -21.0 dB over the first 1.2 s), so the route is not a measuring instrument for this voice yet.

@@ -493,7 +493,11 @@ Portuguese, and reads 43 languages from one checkpoint:
   `emotions.content` and `mood.valence`, `[tender]` as `delivery.whisper`, a
   pace tag as `delivery.tempo`. The fourteen tones the tag parser produces
   all have a place on the engine's menu, and a tone with no equivalent is
-  refused instead of approximated.
+  refused instead of approximated. The engine's own presets are not used as
+  they are: measured on one sentence they span 14 dB and 1.6 s, from angry at
+  -17.0 dB to calm at -31.3 dB, and the doses were cut until every tone sits
+  within 4.7 dB and 1.0 s of the plain read. The table is in
+  `docs/BENCHMARKS.md`.
 - The nine voices are registry models, catalogue rows with real sha256 sums in
   `catalog/manifests/zonos3-voice-en.json`, and installer units
   `voice-zonos3-*`: one download of 1.1 GB brings the weights and the voices.
