@@ -150,8 +150,10 @@ impl Session {
         outcome
     }
 
-    /// A listed voice reads from its tags, and a listed voice whose engine is
-    /// gone reads with the best voice on disk instead of failing in the app.
+    /// A listed voice reads from its tags, at the step count the settings hold,
+    /// and a read that was made before comes back from the cache. A listed voice
+    /// whose engine cannot run says why it cannot, instead of reading in another
+    /// voice nobody asked for.
     fn designed_in(
         &self,
         voice: &str,
@@ -163,37 +165,46 @@ impl Session {
         match crate::design::spoken(voice, engine.is_some()) {
             crate::design::Spoken::Designed(tags) => {
                 let engine = engine.expect("an engine was reported a moment ago");
-                Some(crate::synth::speak_designed_in(
-                    engine.id, text, &tags, language, speed,
-                ))
+                let language = language.unwrap_or("");
+                let steps = crate::config::load().voice_steps;
+                let signature = format!("speed={speed:?};steps={steps}");
+                let cache = super::read_cache();
+                let key = crate::serve::session::read_cache::Cache::key(
+                    engine.id, voice, voice, language, &signature, text,
+                );
+                if let Some(kept) = cache.get(&key) {
+                    return Some(Ok((kept.pcm, kept.rate)));
+                }
+                let read = match language.is_empty() {
+                    true => None,
+                    false => Some(language),
+                };
+                let outcome = crate::synth::speak_designed_in(
+                    engine.id,
+                    text,
+                    &tags,
+                    read,
+                    speed,
+                    Some(steps),
+                );
+                if let Ok((pcm, rate)) = &outcome {
+                    cache.put(
+                        &key,
+                        &crate::serve::session::read_cache::Entry {
+                            pcm: pcm.clone(),
+                            rate: *rate,
+                        },
+                    );
+                }
+                Some(outcome)
             }
-            crate::design::Spoken::Retired => Some(self.speak_with_fallback_in(text, language)),
+            crate::design::Spoken::Retired => Some(Err(crate::voice::design_blocked()
+                .unwrap_or_else(|| {
+                    "this voice is built from words, and no engine that builds one is installed"
+                        .to_string()
+                }))),
             crate::design::Spoken::Voice => None,
         }
-    }
-
-    fn speak_with_fallback_in(
-        &self,
-        text: &str,
-        language: Option<&str>,
-    ) -> Result<(Vec<u8>, u32), String> {
-        let language = match language {
-            Some(language) => language.to_string(),
-            None => self.chosen().to.clone(),
-        };
-        let Some(best) = crate::voice::best_for_language(&language) else {
-            return Err(
-                "the designing voice is not installed and no other voice can read this".to_string(),
-            );
-        };
-        crate::synth::speak_paced_in(
-            best.engine.id,
-            text,
-            best.model.id,
-            Some(&language),
-            None,
-            None,
-        )
     }
 
     /// The text read in a voice built from a description, through the engine
@@ -465,10 +476,12 @@ impl Session {
         let _working = self.working();
         let text = crate::pronounce_store::apply(text);
         let engine = crate::voice::design_engine().ok_or_else(|| {
-            "voice design needs an engine this build can run: voxcpm or cosyvoice, both Apache-2.0, switched on with PARLO_TTS_DESIGN"
-                .to_string()
+            crate::voice::design_blocked().unwrap_or_else(|| {
+                "this build has no engine that builds a voice from words".to_string()
+            })
         })?;
-        crate::synth::speak_designed_in(engine.id, &text, description, language, speed)
+        let steps = crate::config::load().voice_steps;
+        crate::synth::speak_designed_in(engine.id, &text, description, language, speed, Some(steps))
     }
 
     /// The same read aloud, part by part, for a client that wants to start

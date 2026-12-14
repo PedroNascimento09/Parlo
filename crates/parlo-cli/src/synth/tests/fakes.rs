@@ -18,6 +18,7 @@ emotion_file = os.environ.get("FAKE_EMOTION_FILE")
 speed_file = os.environ.get("FAKE_SPEED_FILE")
 design_file = os.environ.get("FAKE_DESIGN_FILE")
 voice_file = os.environ.get("FAKE_VOICE_FILE")
+steps_file = os.environ.get("FAKE_STEPS_FILE")
 
 def write(payload):
     sys.stdout.write(json.dumps(payload) + "\n")
@@ -64,6 +65,7 @@ for line in sys.stdin:
         note(speed_file, json.dumps(request.get("speed")))
         note(design_file, json.dumps(request.get("design")))
         note(voice_file, json.dumps(request.get("voice")))
+        note(steps_file, json.dumps(request.get("steps")))
         served += 1
         rate = 22050 if mode == "flip" and served > 1 else 16000
         if mode == "die":

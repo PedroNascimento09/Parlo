@@ -86,6 +86,57 @@ pub fn design_engine() -> Option<&'static crate::registry::SynthSpec> {
         .or(first)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Blocked {
+    Licence,
+    Off,
+    Weights,
+}
+
+fn gate_sentence(name: &str, blocked: Blocked) -> String {
+    match blocked {
+        Blocked::Licence => format!(
+            "{name} builds these voices and is installed, but its licence is not accepted yet: accept it in Models, Licences, and every voice it builds reads again"
+        ),
+        Blocked::Off => format!(
+            "{name} builds these voices and is installed, but it is switched off: turn it on in Models, Voice"
+        ),
+        Blocked::Weights => format!(
+            "{name} builds a voice from words and its weights are not installed: download it in Models"
+        ),
+    }
+}
+
+/// Why no engine can build a voice from words right now, in a sentence a
+/// person can act on. `None` when one of them can, so a caller never hides a
+/// voice behind a reason it does not say.
+pub fn design_blocked() -> Option<String> {
+    let mut blocked: Vec<(&'static crate::registry::SynthSpec, Blocked, bool)> = Vec::new();
+    for spec in crate::registry::SYNTHESIS.iter().filter(|spec| spec.design) {
+        let installed = spec
+            .voices
+            .iter()
+            .copied()
+            .filter_map(crate::registry::model)
+            .any(|model| model_path(model).is_file());
+        let reason = if !crate::registry::enabled(spec) {
+            Blocked::Off
+        } else if !spec.commercial && !crate::licence::accepted(spec) {
+            Blocked::Licence
+        } else if !installed {
+            Blocked::Weights
+        } else {
+            return None;
+        };
+        blocked.push((spec, reason, installed));
+    }
+    let chosen = blocked
+        .iter()
+        .find(|(_, reason, installed)| *installed && *reason != Blocked::Weights)
+        .or_else(|| blocked.first())?;
+    Some(gate_sentence(chosen.0.name, chosen.1))
+}
+
 pub(crate) const PREFERENCE: &[&str] = &["kokoro", "pocket", "sherpa", "piper"];
 
 pub fn best_for_language(language: &str) -> Option<Choice<'static>> {
@@ -164,4 +215,22 @@ pub fn for_language_in<'a>(
         model,
         file,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{gate_sentence, Blocked};
+
+    #[test]
+    fn every_gate_says_what_to_do_about_it() {
+        let licence = gate_sentence("OmniVoice", Blocked::Licence);
+        assert!(licence.contains("OmniVoice"), "{licence}");
+        assert!(licence.contains("licence is not accepted"), "{licence}");
+        assert!(licence.contains("Models"), "{licence}");
+        let off = gate_sentence("OmniVoice", Blocked::Off);
+        assert!(off.contains("switched off"), "{off}");
+        assert!(off.contains("Models"), "{off}");
+        let weights = gate_sentence("VoxCPM2", Blocked::Weights);
+        assert!(weights.contains("weights are not installed"), "{weights}");
+    }
 }

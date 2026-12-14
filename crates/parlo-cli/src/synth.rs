@@ -450,6 +450,7 @@ impl Synth {
         design: &str,
         language: Option<&str>,
         speed: Option<f32>,
+        steps: Option<u32>,
     ) -> Result<(Vec<u8>, u32), String> {
         let text = text.trim();
         let design = design.trim();
@@ -490,6 +491,12 @@ impl Synth {
         }
         if let Some(language) = language {
             request["language"] = json!(language);
+        }
+        if let Some(steps) = steps {
+            if !(4..=64).contains(&steps) {
+                return Err("the steps must be between 4 and 64".to_string());
+            }
+            request["steps"] = json!(steps);
         }
         self.ask(id, request)
     }
@@ -613,6 +620,7 @@ impl Synth {
         language: Option<&str>,
         speed: Option<f32>,
         stretch: Option<f32>,
+        steps: Option<u32>,
     ) -> Result<(Vec<u8>, u32), String> {
         trace(&format!(
             "designed chars={} language={} speed={:?}",
@@ -635,6 +643,7 @@ impl Synth {
                     design,
                     language,
                     asked,
+                    steps,
                 )
             },
             &mut |pcm, rate| {

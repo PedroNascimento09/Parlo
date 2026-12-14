@@ -393,7 +393,7 @@ pub fn speak_designed(
     design: &str,
     speed: Option<f32>,
 ) -> Result<(Vec<u8>, u32), String> {
-    speak_designed_in(engine, text, design, None, speed)
+    speak_designed_in(engine, text, design, None, speed, None)
 }
 
 pub fn speak_designed_in(
@@ -402,6 +402,7 @@ pub fn speak_designed_in(
     design: &str,
     language: Option<&str>,
     speed: Option<f32>,
+    steps: Option<u32>,
 ) -> Result<(Vec<u8>, u32), String> {
     let spec = engine_spec(engine)?;
     if !spec.design {
@@ -421,7 +422,7 @@ pub fn speak_designed_in(
         return Err("a designed voice needs a description".to_string());
     }
     pool_run(engine, None, speed, None, |synth, wire, _, _, stretch| {
-        synth.speak_designed_in(text, design, language, wire, stretch)
+        synth.speak_designed_in(text, design, language, wire, stretch, steps)
     })
 }
 
