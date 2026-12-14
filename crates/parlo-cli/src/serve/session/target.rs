@@ -11,6 +11,7 @@ impl Session {
             .map_err(|_| "the target field is unavailable".to_string())?;
         *stored = None;
         self.clear_live();
+        let _ = self.finish_stream();
         if crate::secure::focused_is_password() {
             return Err(SECURE_FIELD.to_string());
         }
