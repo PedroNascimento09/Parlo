@@ -10,7 +10,6 @@ rust-version = "1.85"
 license = "AGPL-3.0-only"
 authors = ["Parlo contributors"]
 repository = "https://github.com/PedroNascimento09/parlo"
-homepage = "https://github.com/PedroNascimento09/parlo"
 
 [workspace.dependencies]
 parlo-core = { path = "crates/parlo-core" }
