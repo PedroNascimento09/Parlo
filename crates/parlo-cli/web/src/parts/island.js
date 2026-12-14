@@ -25,10 +25,7 @@
         if (text && text !== islandLiveShown) {
           islandLiveShown = text;
           islandShowLive(text);
-          if (islandLiveInsert) {
-            await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) });
-            islandLiveText = text;
-          }
+          if (islandLiveInsert) try { await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) }); islandLiveText = text; } catch (error) { islandLiveInsert = false; }
         }
       }
     } catch (error) { void error; }
