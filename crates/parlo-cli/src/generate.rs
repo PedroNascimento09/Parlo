@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 
 const HOST: &str = "127.0.0.1";
 const PORT: u16 = 8177;
+const IDLE_SECONDS: u64 = 600;
 const RELEASE_FEED: &str = "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=10";
 const MODEL_URL: &str =
     "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf";
@@ -345,6 +346,17 @@ fn running_id() -> Option<&'static str> {
     server_running().lock().ok().and_then(|slot| *slot)
 }
 
+fn last_use() -> &'static Mutex<Option<Instant>> {
+    static SLOT: OnceLock<Mutex<Option<Instant>>> = OnceLock::new();
+    SLOT.get_or_init(|| Mutex::new(None))
+}
+
+fn touched() {
+    if let Ok(mut slot) = last_use().lock() {
+        *slot = Some(Instant::now());
+    }
+}
+
 fn server_slot() -> &'static Mutex<Option<Child>> {
     static SLOT: OnceLock<Mutex<Option<Child>>> = OnceLock::new();
     SLOT.get_or_init(|| Mutex::new(None))
@@ -401,7 +413,11 @@ fn start(entry: &WriterModel) -> Result<(), String> {
                 .to_string(),
         );
     }
+    let device = crate::config::load().writer_device.trim().to_string();
     let mut command = crate::quiet::command(&binary);
+    if !device.is_empty() {
+        command.args(["--device", &device]);
+    }
     command
         .args(["-m"])
         .arg(&model)
@@ -465,6 +481,7 @@ pub fn ensure_for(id: &str) -> Result<(), String> {
     if healthy() && running_id() == Some(target.id) {
         return Ok(());
     }
+    unload_if_idle();
     let deadline = Instant::now() + Duration::from_secs(1800);
     while download_active() {
         if healthy() && running_id() == Some(target.id) {
@@ -557,6 +574,23 @@ pub fn progress(id: &str) -> f32 {
     (bytes as f32 / size as f32).min(1.0)
 }
 
+pub fn idle_seconds() -> Option<u64> {
+    last_use()
+        .lock()
+        .ok()
+        .and_then(|slot| *slot)
+        .map(|at| at.elapsed().as_secs())
+}
+
+fn unload_if_idle() {
+    if !healthy() || running_id().is_none() {
+        return;
+    }
+    if idle_seconds().is_some_and(|seconds| seconds >= IDLE_SECONDS) {
+        stop();
+    }
+}
+
 pub fn stop() {
     if let Ok(mut slot) = server_slot().lock() {
         if let Some(mut child) = slot.take() {
@@ -587,8 +621,17 @@ pub fn state() -> serde_json::Value {
             })
         })
         .collect();
+    let devices: Vec<String> = crate::devices::detect()
+        .accelerators
+        .into_iter()
+        .filter(|card| card.usable)
+        .map(|card| card.name)
+        .collect();
     serde_json::json!({
         "ready": healthy(),
+        "device": crate::config::load().writer_device,
+        "devices": devices,
+        "idle_seconds": idle_seconds(),
         "active": entry.id,
         "model": entry.name,
         "runtime": server_binary().is_some(),
@@ -605,6 +648,7 @@ pub fn generate(
     mut on_token: impl FnMut(&str),
 ) -> Result<String, String> {
     ensure()?;
+    touched();
     let body = build_request(request);
     let head = format!(
         "POST /v1/chat/completions HTTP/1.1\r\nHost: {HOST}:{PORT}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",

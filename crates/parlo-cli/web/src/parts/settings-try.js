@@ -108,6 +108,10 @@
     page.innerHTML = header("Text", "How the text arrives, and which words get cleaned.") + skeleton(3);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
+    var writer = await api("/write/state").catch(function () {
+      return null;
+    });
+    state.writerDevices = (writer && writer.devices) || [];
     page.innerHTML =
       header("Text", "How the text arrives, and which words get cleaned.") +
       settingsTabs("dictation-text") +
@@ -147,7 +151,15 @@
         })
         .join("") +
       "</select></label>" +
-      '<p class="field-hint">How quiet audio has to be before Parlo cuts it. Lower keeps more, higher cuts more.</p></div>' +
+      '<p class="field-hint">How quiet audio has to be before Parlo cuts it. Lower keeps more, higher cuts more.</p>' +
+      '<div class="pop-sep"></div>' +
+      '<label class="field"><span class="field-label">Writer card</span>' +
+      '<select class="select" id="set-writer-device"><option value="">The first usable card</option>' +
+      ((state.writerDevices || []).map(function (name) {
+        return '<option value="' + esc(name) + '"' + (settings.writer_device === name ? " selected" : "") + ">" + esc(name) + "</option>";
+      }).join("")) +
+      "</select></label>" +
+      '<p class="field-hint">The AI writer puts what fits on this card and keeps the rest on the processor. Changing it stops the writer until the next use.</p></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Filler words</span><span class="counter">' +
       (settings.fillers || []).length +
       "</span></div>" +
@@ -179,6 +191,7 @@
     bindToggle("set-echo-cancel", "echo_cancel");
     bindToggle("set-compact-island", "compact_island");
     bindSelect("set-silence", "silence_db", true);
+    bindSelect("set-writer-device", "writer_device");
     var addFiller = page.querySelector("[data-act='filler-add']");
     if (addFiller) addFiller.addEventListener("click", function () {
       var input = document.getElementById("filler-word");

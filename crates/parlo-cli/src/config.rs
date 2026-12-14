@@ -340,6 +340,7 @@ mod tests {
             unload: 5,
             chunk: 10,
             silence_db: -45.0,
+            writer_device: String::new(),
             voice_steps: 32,
             voice_guidance: 2.0,
             voice_class_temperature: 0.0,

@@ -98,8 +98,7 @@
   }
   async function islandWrite() {
     if (!surfaceMic) return;
-    islandLiveStop();
-    var seconds = surfaceMic.count ? surfaceMic.count() / 16000 : 0;
+    islandLiveStop(); var seconds = surfaceMic.count ? surfaceMic.count() / 16000 : 0;
     if (seconds > 1800) { surfaceMic.stop(false); surfaceMic = null; islandFail("That is " + Math.round(seconds) + " seconds. Dictation writes up to 1800 seconds at a time."); setTimeout(islandHide, 4000); return; }
     var wav = surfaceMic.take();
     surfaceMic.stop(false); surfaceMic = null; islandPaint("writing");
@@ -108,15 +107,14 @@
       var text = String((heard && (heard.translation || heard.text)) || "").trim();
       if (!text) throw new Error("No words were heard. Try again, closer to the microphone.");
       if (islandAI) { await islandWriteAI(text); return; }
+      islandShowLive(text);
       var ins = await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, polish: islandPolish(), double_enter: islandNewline() })});
       islandLiveText = ""; islandLastText = text; islandShowLive("");
-      var stamp = [], heardLang = heard && heard.language ? String(heard.language) : "";
+      var stamp = [], heardLang = heard && heard.language ? String(heard.language) : ""; if (heard && heard.blocks && heard.blocks.length > 1) stamp.push(heard.blocks.length + " blocks (" + heard.blocks.join(", ") + "s).");
       if (heard && heard.detected && heardLang) stamp.push("Detected " + heardLang + ".");
-      if (heard && heard.blocks && heard.blocks.length > 1) stamp.push(heard.blocks.length + " blocks (" + heard.blocks.join(", ") + "s).");
       if (heard && heard.note) stamp.push(String(heard.note));
       if (ins && ins.polished) stamp.push("Polished in " + ins.polish_ms + " ms.");
-      var written = document.getElementById("island-done-text");
-      if (written) written.textContent = (islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : text) + (stamp.length ? " " + stamp.join(" ") : "");
+      var written = document.getElementById("island-done-text"); if (written) written.textContent = (islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : text) + (stamp.length ? " " + stamp.join(" ") : "");
       islandPaint("done"); setTimeout(islandHide, 3200);
       return;
     } catch (error) { islandFail((error && error.status === 409 ? "The words are in Dictate, ready to copy. " : "") + ((error && error.message) || "That did not work.")); }
@@ -135,8 +133,7 @@
       if (!made.trim()) throw new Error("No words were written.");
       await api("/insert", { method: "POST", body: JSON.stringify({ text: made, replace: inserted }) });
       islandLastText = made; islandShowLive("");
-      var written = document.getElementById("island-done-text");
-      if (written) written.textContent = islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : made;
+      var written = document.getElementById("island-done-text"); if (written) written.textContent = islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : made;
       islandPaint("done"); setTimeout(islandHide, 3200);
     } catch (error) { islandWriting = false; if (islandAborted) return; islandFail("The writer did not answer, so your words were written as said."); try { await api("/insert", { method: "POST", body: JSON.stringify({ text: request, replace: inserted }) }); } catch (ignored) { void ignored; } }
     islandWriting = false;
@@ -165,7 +162,10 @@
     var parts = node.dataset.sheet.split(":");
     api(parts[0] === "use" ? "/write/use" : "/write/install", { method: "POST", body: JSON.stringify({ id: parts[1] }) }).then(function () { islandSheetPaint(); }).catch(function () {});
   }
-  async function islandUndo() { try { await api("/undo", { method: "POST" }); var written = document.getElementById("island-done-text"); if (written) written.textContent = "Undone."; setTimeout(islandHide, 1600); } catch (error) { islandFail("There is nothing to undo."); setTimeout(islandHide, 4000); } }
+  async function islandUndo() {
+    var twice = Date.now() - (islandUndo.at || 0) < 1800, written = document.getElementById("island-done-text"); islandUndo.at = Date.now();
+    try { await api("/undo", { method: "POST" }); if (twice) await api("/undo", { method: "POST" }); if (written) written.textContent = twice ? "Undone two." : "Undone."; setTimeout(islandHide, 1600); } catch (error) { islandFail(twice ? "Only one dictation was left to undo." : "There is nothing to undo."); setTimeout(islandHide, 4000); }
+  }
   function islandHide() { islandSheetStop(); islandPaint("idle"); if (islandRest) clearTimeout(islandRest); islandRest = 0; surfaceHide(); }
   function islandCancel() { islandReset(); if (surfaceMic) surfaceMic.stop(false); surfaceMic = null; islandHide(); }
   function islandMarkup() {

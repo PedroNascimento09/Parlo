@@ -76,6 +76,31 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         }
     }
 
+    if let Some(device) = requested.writer_device.as_deref() {
+        let wanted = device.trim();
+        if wanted.chars().count() > 80 || wanted.chars().any(char::is_control) {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"That device name is longer than Parlo can store.\"}",
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+        let mut config = crate::config::load();
+        config.writer_device = wanted.to_string();
+        if let Err(error) = crate::config::save(&config) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+        crate::generate::stop();
+    }
+
     if let Some(steps) = requested.voice_steps {
         if !(4..=64).contains(&steps) {
             return respond_json(

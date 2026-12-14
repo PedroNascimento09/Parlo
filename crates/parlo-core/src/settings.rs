@@ -189,6 +189,10 @@ pub struct Config {
     /// decibels below full scale; -60 cuts less, -20 cuts more.
     #[serde(default = "default_silence_db")]
     pub silence_db: f32,
+    /// The card the writer uses, by the name llama.cpp lists; empty lets it
+    /// pick the first usable one.
+    #[serde(default)]
+    pub writer_device: String,
     /// The steps a cloned voice is read at. Fewer steps read faster and keep
     /// less of the voice, and 32 is the count the model was tuned for.
     #[serde(default = "default_voice_steps")]
@@ -419,6 +423,7 @@ impl Default for Config {
             unload: 30,
             chunk: default_chunk(),
             silence_db: default_silence_db(),
+            writer_device: String::new(),
             voice_steps: default_voice_steps(),
             voice_guidance: default_voice_guidance(),
             voice_class_temperature: 0.0,

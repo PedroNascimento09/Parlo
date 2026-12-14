@@ -16,6 +16,9 @@ struct Record {
 
 static LAST_INSERT: std::sync::Mutex<Option<Record>> = std::sync::Mutex::new(None);
 
+static STACK: std::sync::Mutex<Vec<Record>> = std::sync::Mutex::new(Vec::new());
+const KEPT: usize = 8;
+
 fn remember_last(target: usize, text: &str) {
     if let Ok(mut slot) = LAST_INSERT.lock() {
         *slot = Some(Record {
@@ -23,6 +26,16 @@ fn remember_last(target: usize, text: &str) {
             text: text.to_string(),
             previous: None,
         });
+    }
+    if let Ok(mut stack) = STACK.lock() {
+        stack.push(Record {
+            target,
+            text: text.to_string(),
+            previous: None,
+        });
+        if stack.len() > KEPT {
+            stack.remove(0);
+        }
     }
 }
 
@@ -67,15 +80,32 @@ pub fn replace_recorded(window: usize, raw: &str, cleaned: &str) -> Result<(), S
     Ok(())
 }
 
+fn pop_stack() -> Option<Record> {
+    STACK.lock().ok().and_then(|mut stack| stack.pop())
+}
+
+fn drop_from_stack(text: &str) {
+    if let Ok(mut stack) = STACK.lock() {
+        if stack.last().is_some_and(|record| record.text == text) {
+            stack.pop();
+        }
+    }
+}
+
 pub fn undo_last() -> Result<bool, String> {
-    let record = LAST_INSERT
-        .lock()
-        .ok()
-        .and_then(|slot| slot.clone())
-        .ok_or_else(|| {
-            "there is no dictation to undo; the last text Parlo typed is already gone".to_string()
-        })?;
+    let record = match LAST_INSERT.lock().ok().and_then(|slot| slot.clone()) {
+        Some(record) => record,
+        None => {
+            let older = pop_stack().ok_or_else(|| {
+                "there is no dictation to undo; the last text Parlo typed is already gone"
+                    .to_string()
+            })?;
+            delete_back(older.target, &older.text)?;
+            return Ok(false);
+        }
+    };
     let (gone, back, next) = undo_step(&record);
+    drop_from_stack(&gone);
     delete_back(record.target, &gone)?;
     if let Some(raw) = back {
         type_text(record.target, &raw)?;
