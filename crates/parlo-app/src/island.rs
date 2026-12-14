@@ -160,20 +160,22 @@ mod bridge_tests {
     }
 
     #[test]
-    fn the_hold_thread_arms_the_island_before_it_begins() {
+    fn a_hold_begins_without_showing_the_options() {
         let hook = include_str!("island/listen.rs");
         let start = hook.find("fn hold(").expect("there is no hold thread");
-        let end = hook.find("fn armed()").expect("there is no armed handler");
+        let end = hook.find("fn tap_start()").expect("there is no tap start");
         let body = &hook[start..end];
-        let armed = body
-            .find("window.parloArm && window.parloArm()")
-            .expect("the hold thread never arms the island");
-        let begin = body
-            .find("window.parloBegin && window.parloBegin()")
-            .expect("the hold thread never begins a dictation");
         assert!(
-            armed < begin,
-            "the begin signal overtakes the arm signal, so a slow first show drops the dictation"
+            !body.contains("parloArm && window.parloArm"),
+            "a hold shows the options menu before it listens"
+        );
+        assert!(
+            body.contains("parloBegin && window.parloBegin"),
+            "a hold never begins a dictation"
+        );
+        assert!(
+            body.contains("parloReady && window.parloReady"),
+            "a tap never reaches the options menu"
         );
     }
 

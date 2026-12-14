@@ -171,40 +171,38 @@ pub fn listen(handle: AppHandle) {
             if !current() {
                 return;
             }
-            show(&handle);
-            tell(&handle, "window.parloArm && window.parloArm()");
             remember_target(&handle);
             let hold_ms = u128::from(HOLD.load(Ordering::Relaxed));
-            let elapsed = PRESSED_AT
-                .lock()
-                .ok()
-                .and_then(|slot| *slot)
-                .map(|start| start.elapsed().as_millis())
-                .unwrap_or(hold_ms);
-            if elapsed < hold_ms {
-                std::thread::sleep(Duration::from_millis((hold_ms - elapsed) as u64));
-            }
-            if !still_down() {
-                if current() && !RECORDING.load(Ordering::Relaxed) {
-                    tell(&handle, "window.parloReady && window.parloReady()");
+            loop {
+                let elapsed = PRESSED_AT
+                    .lock()
+                    .ok()
+                    .and_then(|slot| *slot)
+                    .map(|start| start.elapsed().as_millis())
+                    .unwrap_or(hold_ms);
+                if elapsed >= hold_ms {
+                    break;
                 }
-                return;
+                if !still_down() {
+                    if !RECORDING.load(Ordering::Relaxed) {
+                        show(&handle);
+                        crate::fit_island(&handle, crate::ISLAND_OPTIONS);
+                        tell(&handle, "window.parloReady && window.parloReady()");
+                    }
+                    return;
+                }
+                std::thread::sleep(Duration::from_millis(15));
             }
             if !current() || RECORDING.swap(true, Ordering::Relaxed) {
                 return;
             }
             if !still_down() {
                 RECORDING.store(false, Ordering::Relaxed);
-                if current() {
-                    tell(&handle, "window.parloReady && window.parloReady()");
-                }
                 return;
             }
+            show(&handle);
             crate::fit_island(&handle, crate::ISLAND_LIVE);
             tell(&handle, "window.parloBegin && window.parloBegin()");
-            if !still_down() {
-                RECORDING.store(false, Ordering::Relaxed);
-            }
         });
     }
 
@@ -218,7 +216,6 @@ pub fn listen(handle: AppHandle) {
         }
         with_app(|handle| {
             show(handle);
-            tell(handle, "window.parloArm && window.parloArm()");
             remember_target(handle);
             crate::fit_island(handle, crate::ISLAND_LIVE);
             tell(handle, "window.parloBegin && window.parloBegin()");
