@@ -489,8 +489,8 @@ Portuguese, and reads 43 languages from one checkpoint:
   `start_immediately`, so a repeat of the same text is the same audio and the
   first sound does not wait for a sentence to close.
 - A read aloud tag becomes a control, not text: `[warm]` reaches the engine as
-  `emotions.content` and `mood.valence`, `[whispering]` as `delivery.whisper`,
-  a pace tag as `delivery.tempo`. The fourteen tones the tag parser produces
+  `emotions.content` and `mood.valence`, `[tender]` as `delivery.whisper`, a
+  pace tag as `delivery.tempo`. The fourteen tones the tag parser produces
   all have a place on the engine's menu, and a tone with no equivalent is
   refused instead of approximated.
 - The nine voices are registry models, catalogue rows with real sha256 sums in
