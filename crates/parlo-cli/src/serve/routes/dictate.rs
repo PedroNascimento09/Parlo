@@ -190,6 +190,12 @@ fn handle(
                 pcm16.extend_from_slice(&value.to_le_bytes());
             }
         }
+        let kept = crate::chunk::trim(&pcm16);
+        let pcm16 = if kept.is_empty() {
+            pcm16
+        } else {
+            pcm16[kept.start * 2..kept.end * 2].to_vec()
+        };
         let write = header(headers, "x-parlo-write")
             .unwrap_or_default()
             .trim()

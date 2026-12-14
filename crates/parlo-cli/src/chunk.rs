@@ -86,6 +86,24 @@ fn rms_at(pcm16: &[u8], at: usize) -> f32 {
     ((sum as f64 / (to - from) as f64).sqrt() / 32_768.0) as f32
 }
 
+pub fn trim(pcm16: &[u8]) -> Range<usize> {
+    let frames = pcm16.len() / 2 / FRAME;
+    let mut first = frames;
+    let mut last = 0;
+    for frame in 0..frames {
+        if rms_at(pcm16, frame * FRAME) >= FLOOR {
+            if first == frames {
+                first = frame;
+            }
+            last = frame;
+        }
+    }
+    if first == frames {
+        return Range { start: 0, end: 0 };
+    }
+    first * FRAME..((last + 1) * FRAME).min(pcm16.len() / 2)
+}
+
 pub fn join(texts: &[String]) -> String {
     let mut joined = String::new();
     let mut previous: Vec<String> = Vec::new();
@@ -97,7 +115,12 @@ pub fn join(texts: &[String]) -> String {
         let shared = repeated_tail(&previous, &words);
         for word in &words[shared..] {
             if !joined.is_empty() {
-                joined.push(' ');
+                let capital = word.chars().next().is_some_and(|c| c.is_uppercase());
+                let ended = joined
+                    .chars()
+                    .last()
+                    .is_some_and(|c| matches!(c, '.' | '!' | '?' | ':' | ';'));
+                joined.push_str(if capital && !ended { ". " } else { " " });
             }
             joined.push_str(word);
         }
@@ -119,7 +142,7 @@ fn repeated_tail(previous: &[String], next: &[&str]) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::{join, windows, RATE};
+    use super::{join, trim, windows, RATE};
 
     fn speech(seconds: f64, pauses: &[(f64, f64)]) -> Vec<u8> {
         let count = (seconds * RATE as f64) as usize;
@@ -170,6 +193,27 @@ mod tests {
             join(&["Bom dia. Bom dia.".to_string()]),
             "Bom dia. Bom dia."
         );
+    }
+
+    #[test]
+    fn silence_at_the_edges_is_cut_and_the_middle_keeps() {
+        let pcm = speech(10.0, &[(0.0, 2.0), (8.0, 10.0)]);
+        assert_eq!(trim(&pcm), 2 * RATE..8 * RATE);
+    }
+
+    #[test]
+    fn all_quiet_audio_trims_to_nothing() {
+        let pcm = speech(3.0, &[(0.0, 3.0)]);
+        assert_eq!(trim(&pcm), 0..0);
+    }
+
+    #[test]
+    fn a_new_sentence_from_the_next_block_gets_a_full_stop() {
+        let texts = vec![
+            "Estou a ler o livro".to_string(),
+            "Amanhã continuo a ler.".to_string(),
+        ];
+        assert_eq!(join(&texts), "Estou a ler o livro. Amanhã continuo a ler.");
     }
 
     #[test]

@@ -104,10 +104,14 @@
       var text = String((heard && (heard.translation || heard.text)) || "").trim();
       if (!text) throw new Error("No words were heard. Try again, closer to the microphone.");
       if (islandAI) { await islandWriteAI(text); return; }
-      await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText }) });
+      var ins = await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, polish: islandPolish() }) });
       islandLiveText = ""; islandLastText = text; islandShowLive("");
+      var stamp = [], heardLang = heard && heard.language ? String(heard.language) : "";
+      if (heard && heard.detected && heardLang) stamp.push("Detected " + heardLang + ".");
+      if (heard && heard.note) stamp.push(String(heard.note));
+      if (ins && ins.polished) stamp.push("Polished in " + ins.polish_ms + " ms.");
       var written = document.getElementById("island-done-text");
-      if (written) written.textContent = islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : text;
+      if (written) written.textContent = (islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : text) + (stamp.length ? " " + stamp.join(" ") : "");
       islandPaint("done"); setTimeout(islandHide, 3200);
       return;
     } catch (error) { islandFail((error && error.status === 409 ? "The words are in Dictate, ready to copy. " : "") + ((error && error.message) || "That did not work.")); }
