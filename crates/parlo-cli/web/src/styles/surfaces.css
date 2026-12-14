@@ -110,11 +110,12 @@ html[data-surface="island"] .toasts {
   box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.8);
   backdrop-filter: blur(24px);
   pointer-events: auto;
-  transition: opacity var(--dur-fast) var(--ease-soft);
+  transition: opacity var(--dur-fast) var(--ease-soft), transform var(--dur-fast) var(--ease-soft);
 }
 
 .island-pill[data-phase="idle"] {
   opacity: 0;
+  transform: translateY(6px);
 }
 
 .island-block {
