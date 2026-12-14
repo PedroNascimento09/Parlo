@@ -4,6 +4,7 @@
   var hearBusy = false;
   var islandRest = 0;
   var islandLiveText = "";
+  var islandLiveShown = "";
   var islandLastText = "";
   var islandLiveBusy = false;
   var islandLiveTimer = 0;
@@ -15,10 +16,13 @@
     islandLiveBusy = true;
     try {
       var text = await hearText(surfaceMic.take(10), "10");
-      if (text && text !== islandLiveText) {
-        islandLiveText = text;
+      if (text && text !== islandLiveShown) {
+        islandLiveShown = text;
         islandShowLive(text);
-        if (islandLiveInsert) await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) });
+        if (islandLiveInsert) {
+          await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) });
+          islandLiveText = text;
+        }
       }
     } catch (error) { void error; }
     islandLiveBusy = false;
@@ -69,6 +73,7 @@
     islandRest = 0;
     islandLiveStop();
     islandLiveText = "";
+    islandLiveShown = "";
     islandShowLive("");
     if (surfaceMic) surfaceMic.stop(false);
     surfaceMic = null;
@@ -88,6 +93,7 @@
     if (surfaceMic || surfaceBusy) { islandPaint("listening"); return; }
     surfaceBusy = true;
     islandLiveText = "";
+    islandLiveShown = "";
     islandShowLive("");
     islandPaint("listening");
     islandDraw();
@@ -96,7 +102,7 @@
       var prefs = await api("/settings");
       islandInsertMode = String(prefs.insert_mode || "paste");
       islandLiveInsert = Boolean(prefs.live_type) && prefs.insert_mode !== "clipboard";
-      islandLiveTimer = setInterval(islandLiveStep, 1200);
+      islandLiveTimer = setInterval(islandLiveStep, 800);
     } catch (error) {
       islandFail("No microphone answered. Check Windows sound settings, then press the key again.");
       setTimeout(islandHide, 4000);
