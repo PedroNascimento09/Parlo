@@ -29,6 +29,22 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Every voice in the catalogue acts an emotion. The emotion engine used to
+  refuse a voice it had no recording of, so a tag on a Kokoro or a Piper voice
+  was dropped without a word; the voice now reads one short sample of itself,
+  keeps it beside the voice, and the tag lands on the voice a person chose.
+
+- A designed voice reads at the step count under Voice settings, and a read
+  that was made before comes back from the cache. Measured here: 64.0 s for two
+  sentences at 32 steps, 8.1 s for one at 8, and 0.026 s for the same text
+  again.
+
+- The Voices page says how many voices a licence keeps hidden: 1 098 for
+  OmniVoice, so a blocked engine is a number to unlock instead of a silence.
+
+- A designed voice whose engine cannot run says why, in one sentence about the
+  licence, the switch or the weights, instead of reading in a different voice.
+
 - The Home page shows what the machine is doing right now: whether the engine
   is ready, which engine and speech model answer, the chosen microphone and the
   last line. It keeps asking until the engine is ready, so a start that takes a

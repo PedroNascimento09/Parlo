@@ -1380,6 +1380,44 @@ Measured on 2026-11-06 on the Windows 11 reference laptop with a debug build, th
 
 Conditions: Windows 11 reference laptop, 12 cores, 15 GB of memory, no gpu, build `5b2b7ef`, debug profile, Parakeet 0.6B v3 and the European Portuguese Piper voice on disk. The echo row measures the frame path without a recogniser, so it is not a dictation speed; the cascade row is one 2.5 s sentence through the installed recogniser.
 
+## A designed voice and an acted read, 14 December 2026
+
+Windows 11, Ryzen 5 3600 (6 cores, 12 threads), 15.9 GB, no card in use, debug
+build, OmniVoice from `engines/cascade/models/omnivoice` on the processor with
+six threads, one process per engine. The designed voice is
+`design-female-middle-aged-very-low-british` (`female, middle-aged, very low
+pitch, british accent`), English, through `POST /v1/audio/speech`.
+
+| Read | Steps | Time | Bytes |
+|---|---|---|---|
+| `Good morning. This is Parlo, reading in a designed voice.` (two parts) | 32 | 64.0 s | 172 844 |
+| The same text again | 32 | 0.026 s | 172 844, the cache |
+| `A good evening to you.` | 8 | 8.1 s | 66 284 |
+
+The step count travels with the request, so the Detail dial changes the wait
+without a restart, and the read is cached under engine, voice, language, speed
+and steps. The catalogue held 1 158 voices after the OmniVoice licence was
+accepted: 1 098 built from tags, 55 Kokoro, 4 Piper and one IndexTTS-2
+reference. A designed voice reads only after its licence is accepted, and the
+Voices page names the number that waits behind it.
+
+IndexTTS-2 on the same machine, through `engines/tts-indextts/.venv` and 16
+steps: `[excited] Hello there.` read 0.73 s of audio at 22 050 Hz in 28.6 s
+(RTF 39.1), and its log says `Use the specified emotion vector`. The reference
+was the sample it made of `voice-kokoro-af-heart`, which is now kept for any
+voice in the catalogue.
+
+With `parlo serve` running, the same load ended in a segfault (exit 139) after
+24 s, twice, and the read answered 500 with the message about the 9 GB it
+holds. That is the memory of this machine, not the plumbing: the engine reads
+when it is the only large process, and does not fit beside Parlo here.
+
+Chatterbox, MIT, English, `voice-chatterbox-en`, two sentences: the first read
+took 55.8 s with the load, and a warm read 20.0 s at emotion 0.4 against 121 004
+bytes and 132 524 bytes at 1.6, so the level changes the audio and the cache
+keeps the two apart. Chatterbox is the engine that acts an emotion on this
+machine while IndexTTS-2 does not fit.
+
 ## OmniVoice on a processor, 13 December 2026
 
 On Windows 11 with a Ryzen 5 3600 (6 cores, 12 threads), 15.9 GB of memory and
