@@ -417,3 +417,59 @@ writes the reference with `keep_reference` and then narrates through it, so the
 prompt is built and saved inside the clone request. `/voice/match` keeps its
 cleaned reference at a stable path (`<voice>-denoised`), so the denoised variant
 caches the same way.
+
+## Zonos3-Mini, built and measured on this machine
+
+Zyphra's ZONOS3-Mini is the first engine here that carries emotion, whisper,
+pace and voice design in one Apache-2.0 checkpoint of 1.2 GB, and it runs on
+the processor without a GPU. It was built and measured on 14 December 2026,
+Ryzen 5 3600, 15.9 GB, processor only, before any Parlo code was written for
+it.
+
+Build. The CMake project lives in `servers/ggml` of the checkout, not at its
+root, and the README's `cmake -B build` from the root fails for that reason.
+With CMake 3.31.5, Ninja 1.12.1 and the machine's MSVC 14.44 toolchain the
+build needs no source patch: the two patches reported publicly for the MSVC
+`head` member and the Japanese text did not apply to this version. One thing
+does bite: the text normalization is a Rust static library built by cargo, and
+the machine's default Rust toolchain is GNU, which writes
+`libzyphra_textnorm.a` where the MSVC link expects `zyphra_textnorm.lib`, so
+the link stops with LNK1181. Building that crate with
+`RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-msvc` makes it compile and link.
+The backup route is llama.cpp, whose llama-tts reads the same GGUF files.
+
+Weights. The README names `zonos3-ptq.gguf` and the release carries
+`backbone-ptq.gguf`, so the README's own download line returns a 15 byte
+"Entry not found". The four files that matter weigh 663 150 624 B, 452 325 440
+B, 45 385 728 B and 204 960 B for the backbone, the `keep2` decoder, the
+speaker encoder and the steering bundle: 1 161 066 752 B together. The full
+size decoder `zac.gguf` is an optional extra and was not taken.
+
+Startup and speed. The server warms the backbone in 3 991 ms and serves on the
+processor with 4 decoder threads and batch 8. A Portuguese sentence of 95
+characters came back as 7.8 s of audio at 44 100 Hz in 6.40 s on the first
+call and 6.71 s on the second, which is a real-time factor of 0.86. A shorter
+Portuguese sentence returned 4.33 s of audio in 3.51 s, a factor of 0.81. The
+same text with the same seed returns byte identical audio, so the cache a read
+writes stays valid.
+
+Controls, all answered with 200 on this build: `mood.valence`, `mood.arousal`,
+`emotions.happy`, `emotions.angry`, `emotions.sad`, `delivery.tempo`, and
+`delivery.whisper` inside a `control_spans` entry over a character range. A
+preset name sent as a control key, `{"happy": 4}`, is refused with 400: the
+presets are a menu over the controls, not controls themselves. The bundle
+offers 23 emotions — adoring, angry, confused, content, cute, desirous,
+disappointed, disgusted, distressed, ecstatic, embarrassed, fearful, guilty,
+happy, interested, pained, proud, realizing, relieved, sad, scared, serene,
+surprised — and the presets publish a measured dose for five of them: angry
+and happy and calm 4, sad 6, confused 3, scared 12.
+
+Portuguese voices ship with the release. `Leonor_pt_F_1` and `Thiago_pt_M_1`
+came back from `GET /v2/speakers` as `default_e11f53895cad62fa` and
+`default_4562e98e005b69cc`, each 192 numbers, each with a preview. So the
+accent problem the plan feared does not exist: the language field is `pt_br`
+and the speaker is a Portuguese recording.
+
+Not measured yet, and nothing is claimed for it: the ear, the word error rate,
+the time to the first streamed chunk, the same run on the graphics card, and
+the number normalisation in Portuguese.
