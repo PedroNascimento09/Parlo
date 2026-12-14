@@ -103,9 +103,11 @@ The reference is not paid once. Its tokens sit in the sequence that every step r
 | 4.37 s, cut at a pause | 109 | 22.3 s | 22.2 s, 1.36 s of audio |
 | 2.75 s, cut at a pause | 68 | 20.1 s | 16.5 s, 1.36 s of audio |
 
-Reading: the shortest reference reads in 16.5 s where the longest takes 25.5 s, a third less, and that is with more audio in the answer, so the saving is in the sequence and not in the sentence. What this file cannot say is whether the voice is the same one: the takes were not compared by a speaker model, and the author did not hear them. Similarity is measured by `POST /voice/match`, which takes a profile and a step count, and it was not run for these three cuts.
+Reading: the shortest reference reads in 16.5 s where the longest takes 25.5 s, a third less, and that is with more audio in the answer, so the saving is in the sequence and not in the sentence. What this file cannot say is whether the voice is the same one: the takes were not compared by a speaker model. Similarity is measured by `POST /voice/match`, which takes a profile and a step count, and it was not run for these three cuts.
 
-The model's own note recommends a reference of three to ten seconds, and its preprocessing trims anything above twenty. So the practical rule is the model's: a reference near five seconds reads fastest, and every extra second of reference is paid on every sentence read with that voice, not once.
+Then the takes were heard on this machine, and both cuts carry a fragment of the reference sentence into the read. The durations agree: `Bom dia.` is 0.90 s of audio from the whole reference and 1.36 s from either cut, half a second more than the words ask for. The cause is the cut, not the length: the reference here is one long sentence, so every pause inside it ends a clause and not a sentence, and the model continues from the fragment it was given. A cut reference is therefore only clean when the cut falls where a sentence ends, which this recording never does before its last word.
+
+The model's own note recommends a reference of three to ten seconds, and its preprocessing trims anything above twenty. Every extra second of reference is paid on every sentence read with that voice, and the way to spend less is a short reference recorded as a complete sentence, not a longer one cut in the middle.
 
 ### The reading knobs, 13 December 2026
 
