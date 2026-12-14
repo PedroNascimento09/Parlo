@@ -361,10 +361,26 @@ OUTETTS_TERMS = "https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B"
 ZONOS3_REPO = "Zyphra/ZONOS3-Mini"
 ZONOS3_BASE = f"https://huggingface.co/{ZONOS3_REPO}/resolve/main/gguf"
 ZONOS3_FILES = (
-    ("backbone-ptq.gguf", None, 663150624),
-    ("zac-keep2.gguf", None, 452325440),
-    ("spk-encoder.gguf", None, 45385728),
-    ("steer.gguf", None, 204960),
+    (
+        "backbone-ptq.gguf",
+        "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
+        663150624,
+    ),
+    (
+        "zac-keep2.gguf",
+        "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd",
+        452325440,
+    ),
+    (
+        "spk-encoder.gguf",
+        "9539f340b70be246005403b9c254732e180e85e0b3c57fb1973f0d6bc6c59bdc",
+        45385728,
+    ),
+    (
+        "steer.gguf",
+        "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
+        204960,
+    ),
 )
 ZONOS3_VOICES = (
     ("English", "Imogen_en-British_F_1"),
