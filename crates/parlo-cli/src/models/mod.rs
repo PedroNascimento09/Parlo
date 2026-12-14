@@ -464,6 +464,7 @@ const LISTED_VOICES: &[&str] = &[
     "voice-omnivoice",
     "voice-xtts-multi",
     "voice-chatterbox-en",
+    "voice-zonos3-en",
     "voice-kokoro-en",
     "voice-qwen3-base",
     "voice-fish",
