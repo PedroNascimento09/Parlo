@@ -211,7 +211,7 @@ pub(super) fn place(window: &WebviewWindow) {
 }
 
 pub const ISLAND_OPTIONS: (f64, f64) = (320.0, 76.0);
-pub const ISLAND_LIVE: (f64, f64) = (150.0, 66.0);
+pub const ISLAND_LIVE: (f64, f64) = (400.0, 68.0);
 
 pub fn fit_island(handle: &tauri::AppHandle, size: (f64, f64)) {
     let Some(window) = handle.get_webview_window("island") else {

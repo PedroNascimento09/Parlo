@@ -9,7 +9,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The dictation island shows the words while they are spoken, and holding the
   key goes straight to listening without the options menu. A tap still opens
   the menu, the language button now reports when it cannot open, and the
-  level animation is quieter.
+  level animation is quieter. Live audio is fed to the recogniser once,
+  per new samples, and the stream session resets before every dictation.
 
 ### Changed
 
