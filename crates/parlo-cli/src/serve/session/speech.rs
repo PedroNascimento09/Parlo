@@ -334,8 +334,9 @@ impl Session {
     }
 
     /// The recording of the voice an engine needs to act an emotion. A saved
-    /// profile has one; a designed voice gets a short sample rendered once with
-    /// its own design and kept, so the emotion lands on the same speaker.
+    /// profile has one; every other voice this build offers reads a short sample
+    /// once, in its own settings, and that sample is kept, so a catalogue voice
+    /// acts an emotion too and the emotion lands on the same speaker.
     fn tone_reference(&self, voice: &str, language: &str) -> Result<Option<Vec<u8>>, String> {
         if let Some(profile) = crate::voice::profile_named(voice)? {
             let store = parlo_core::voice::Store::new(crate::config::data_root().join("voices"));
@@ -346,7 +347,7 @@ impl Session {
         if let Some(kept) = crate::voices::read_reference(voice) {
             return Ok(Some(kept));
         }
-        if crate::voice::design_engine().is_none() || crate::design::by_id(voice).is_none() {
+        if !crate::voice::known(voice) {
             return Ok(None);
         }
         let (pcm, rate) =
