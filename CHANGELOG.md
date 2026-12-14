@@ -29,6 +29,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A read that asks for an emotion still plays when the emotion engine cannot
+  load: the voice reads the words and the app says why the emotion is missing,
+  in place of an error with no audio. Measured here with IndexTTS-2 on a 15.9 GB
+  machine: 200 in 58.7 s, with the reason in `x-parlo-emotion-note`.
+
 - Every voice in the catalogue acts an emotion. The emotion engine used to
   refuse a voice it had no recording of, so a tag on a Kokoro or a Piper voice
   was dropped without a word; the voice now reads one short sample of itself,

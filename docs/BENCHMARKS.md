@@ -1408,9 +1408,12 @@ was the sample it made of `voice-kokoro-af-heart`, which is now kept for any
 voice in the catalogue.
 
 With `parlo serve` running, the same load ended in a segfault (exit 139) after
-24 s, twice, and the read answered 500 with the message about the 9 GB it
-holds. That is the memory of this machine, not the plumbing: the engine reads
-when it is the only large process, and does not fit beside Parlo here.
+24 s, twice. That is the memory of this machine, not the plumbing: the engine
+reads when it is the only large process, and does not fit beside Parlo here.
+The read then answered 200 in 58.7 s with 42 028 bytes of the same voice, and
+`x-parlo-emotion-note` carried `IndexTTS-2 holds about 9 GB of memory and could
+not load, so this part reads without the emotion`, so the words still play and
+the app says why the voice is flat.
 
 Chatterbox, MIT, English, `voice-chatterbox-en`, two sentences: the first read
 took 55.8 s with the load, and a warm read 20.0 s at emotion 0.4 against 121 004
