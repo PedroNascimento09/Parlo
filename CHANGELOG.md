@@ -15,7 +15,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The island can write what you ask instead of what you say: with the writer
   switch on, the spoken words go to a local language model (Qwen3 4B through
   llama.cpp, downloaded once) and the words it writes land in the field as
-  they are made. If the model does not answer, the heard words are written
+  they are made. Turning the switch on warms the model in the background, so the
+  first ask is already fast, and Escape stops the writing where it stands.
+  The writer also sits on the Models page, with its download, its size and its
+  removal. If the model does not answer, the heard words are written
   as they were said. Nothing leaves the machine.
 
 ### Fixed

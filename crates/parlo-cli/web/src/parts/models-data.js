@@ -317,9 +317,10 @@
     speaker: "Says who spoke in a meeting.",
     diariser: "Says who spoke, and when, in a recording.",
     stream: "Models that write text as you speak, with little delay.",
-    score: "Reviews and improves written text."
+    score: "Reviews and improves written text.",
+    writer: "Writes what you ask for, on this computer."
   };
-  var KIND_ICON = { recogniser: "mic", voice: "speaker", translation: "globe", speaker: "people", diariser: "people", stream: "waves", score: "edit" };
+  var KIND_ICON = { recogniser: "mic", voice: "speaker", translation: "globe", speaker: "people", diariser: "people", stream: "waves", score: "edit", writer: "edit" };
   function engineOf(unit) {
     return ((state.models && state.models.engines) || []).filter(function (row) {
       return row.id === unit.engine;

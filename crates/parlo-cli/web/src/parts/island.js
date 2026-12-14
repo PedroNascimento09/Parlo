@@ -1,12 +1,12 @@
   var islandBars = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   var islandPeak = 0, islandSmooth = 0, islandInk = "", hearBusy = false, islandRest = 0;
   var islandLiveText = "", islandLiveShown = "", islandLiveStable = "", islandLiveSent = 0, islandLastText = "";
-  var islandLiveBusy = false, islandLiveTimer = 0, islandInsertMode = "paste", islandLiveInsert = false, islandAI = false;
+  var islandLiveBusy = false, islandLiveTimer = 0, islandInsertMode = "paste", islandLiveInsert = false, islandAI = false, islandWriting = false, islandAborted = false, islandCtl = null;
   function islandStored(key, on) { try { if (on === undefined) return localStorage.getItem(key); localStorage.setItem(key, on ? "on" : "off"); } catch (error) { void error; } }
   function islandReset() { islandLiveStop(); islandLiveText = ""; islandLiveShown = ""; islandLiveStable = ""; islandLiveSent = 0; islandShowLive(""); }
   function islandShowLive(text) { var node = document.getElementById("island-live-text"); if (node) node.textContent = text || ""; }
-  async function writeStream(request, onToken) {
-    var response = await fetch("/write", { method: "POST", headers: { "x-parlo-token": token, "content-type": "application/json" }, body: JSON.stringify({ text: request }) });
+  async function writeStream(request, onToken, signal) {
+    var response = await fetch("/write", { method: "POST", headers: { "x-parlo-token": token, "content-type": "application/json" }, body: JSON.stringify({ text: request }), signal: signal });
     if (!response.ok) throw new Error("The writer did not answer.");
     var reader = response.body.getReader(), decoder = new TextDecoder(), buffer = "";
     for (;;) {
@@ -17,6 +17,7 @@
         var line = lines[index].trim(); if (line.indexOf("data:") !== 0) continue;
         var event = JSON.parse(line.slice(5));
         if (event.token) await onToken(event.token);
+        if (event.preparing) islandShowLive(event.preparing);
         if (event.text) return event.text;
         if (event.error) throw new Error(event.error);
       }
@@ -149,28 +150,28 @@
   }
   async function islandWriteAI(request) {
     var made = "", inserted = "", last = 0;
+    islandWriting = true; islandAborted = false; islandCtl = new AbortController();
     try {
       await writeStream(request, async function (token) {
-        made += token;
-        islandShowLive(made);
+        made += token; islandShowLive(made);
         var now = Date.now();
-        if (islandLiveInsert && now - last > 250) {
-          last = now;
+        if (islandLiveInsert && now - last > 250) { last = now;
           try { await api("/insert", { method: "POST", body: JSON.stringify({ text: made, replace: inserted, live: true }) }); inserted = made; } catch (error) { islandLiveInsert = false; }
         }
-      });
+      }, islandCtl.signal);
       if (!made.trim()) throw new Error("No words were written.");
       await api("/insert", { method: "POST", body: JSON.stringify({ text: made, replace: inserted }) });
-      islandLastText = made;
-      islandShowLive("");
+      islandLastText = made; islandShowLive("");
       var written = document.getElementById("island-done-text");
       if (written) written.textContent = islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : made;
-      islandPaint("done");
-      setTimeout(islandHide, 3200);
+      islandPaint("done"); setTimeout(islandHide, 3200);
     } catch (error) {
+      islandWriting = false;
+      if (islandAborted) return;
       islandFail("The writer did not answer, so your words were written as said.");
       try { await api("/insert", { method: "POST", body: JSON.stringify({ text: request, replace: inserted }) }); } catch (ignored) { void ignored; }
     }
+    islandWriting = false;
   }
   function islandHide() { islandPaint("idle"); if (islandRest) clearTimeout(islandRest); islandRest = 0; surfaceHide(); }
   function islandCancel() { islandReset(); if (surfaceMic) surfaceMic.stop(false); surfaceMic = null; islandHide(); }
@@ -201,8 +202,8 @@
     if (polish) { polish.checked = islandPolish(); polish.addEventListener("change", function () { islandPolishSet(polish.checked); }); }
     islandAI = islandStored("parlo.island.ai") === "on";
     var ai = document.getElementById("island-ai");
-    if (ai) { ai.checked = islandAI; ai.addEventListener("change", function () { islandAI = ai.checked; islandStored("parlo.island.ai", ai.checked); }); }
-    document.addEventListener("keydown", function (event) { if (event.key !== "Escape") return; event.preventDefault(); islandCancel(); });
+    if (ai) { ai.checked = islandAI; ai.addEventListener("change", function () { islandAI = ai.checked; islandStored("parlo.island.ai", ai.checked); if (ai.checked) api("/write/prepare", { method: "POST" }).catch(function () {}); }); }
+    document.addEventListener("keydown", function (event) { if (event.key !== "Escape") return; event.preventDefault(); if (islandWriting && islandCtl) { islandAborted = true; islandCtl.abort(); } islandCancel(); });
     [["parloArm", "parloReady"], ["parloBegin", "parloHandsFree", "parloCommand", "parloTap"], ["parloStop"], ["parloCancel", "parloEscape"]].forEach(function (names) {
       var handler = names[0] === "parloArm" ? islandOptions : names[0] === "parloBegin" ? islandBegin : names[0] === "parloStop" ? islandWrite : islandCancel;
       names.forEach(function (name) { window[name] = handler; });

@@ -66,6 +66,7 @@ pub fn status() -> Vec<Model> {
                         folder_size(&root.join(folder))
                     }
                     crate::registry::Source::Speaker(file) => size(&root, &[file]),
+                    crate::registry::Source::Writer => crate::generate::installed(),
                     // A built in voice is code in this binary: it needs no file, so
                     // it is installed on every machine that has the build.
                     crate::registry::Source::Builtin => (true, 0),
@@ -89,6 +90,7 @@ pub fn ready(models: &[Model]) -> bool {
         .filter(|model| {
             !model.id.starts_with("whisper")
                 && model.id != "speakers"
+                && model.id != "writer"
                 && model.id != "parakeet-v2"
                 && model.id != "moonshine-base"
                 && model.id != "moonshine-tiny"
@@ -168,6 +170,7 @@ pub(crate) fn paths_for(id: &str) -> Option<Vec<PathBuf>> {
         crate::registry::Source::Gated(_) => Vec::new(),
         crate::registry::Source::Pyannote => vec![root.join("pyannote")],
         crate::registry::Source::Speaker(file) => vec![root.join(file)],
+        crate::registry::Source::Writer => vec![crate::generate::writer_dir()],
         crate::registry::Source::Builtin => Vec::new(),
         crate::registry::Source::Whisper(size) => whisper_cache()
             .map(|cache| vec![cache.join(format!("models--Systran--faster-whisper-{size}"))])?,

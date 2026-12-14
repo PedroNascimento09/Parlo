@@ -7,6 +7,7 @@ mod voices_local;
 mod voices_neural;
 mod voices_pocket;
 mod voices_system;
+mod writer;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
@@ -31,6 +32,9 @@ pub enum Source {
     /// One multilingual translator, named by the folder its weights live in.
     Multilingual(&'static str),
     Speaker(&'static str),
+    /// The island AI writer: a Qwen3 4B in GGUF, downloaded once with the
+    /// llama.cpp runtime into the writer folder.
+    Writer,
     /// A voice that ships inside the build itself: there is nothing to download
     /// and nothing to licence, because the code is the voice.
     Builtin,
@@ -158,6 +162,7 @@ pub const MODELS: &[ModelSpec] = &joined::<
             + translations::TRANSLATIONS.len()
             + voices_pocket::POCKET.len()
             + voices_system::SYSTEM.len()
+            + writer::WRITER.len()
     },
 >(&[
     hearing::HEARING,
@@ -167,4 +172,5 @@ pub const MODELS: &[ModelSpec] = &joined::<
     translations::TRANSLATIONS,
     voices_pocket::POCKET,
     voices_system::SYSTEM,
+    writer::WRITER,
 ]);

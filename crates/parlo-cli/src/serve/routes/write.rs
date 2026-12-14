@@ -22,7 +22,13 @@ pub(crate) fn route(
     token: &str,
     body: &[u8],
 ) -> Option<Result<Flow, String>> {
-    if !matches!((method, path), ("POST", "/write") | ("GET", "/write/state")) {
+    if !matches!(
+        (method, path),
+        ("POST", "/write")
+            | ("POST", "/write/prepare")
+            | ("POST", "/write/cancel")
+            | ("GET", "/write/state")
+    ) {
         return None;
     }
     Some(handle(path, stream, headers, token, body))
@@ -42,6 +48,24 @@ fn handle(
     if path == "/write/state" {
         return respond_json(stream, "200 OK", &crate::generate::state().to_string())
             .map(|()| Flow::Serve);
+    }
+    if path == "/write/prepare" {
+        if crate::generate::state()["ready"].as_bool().unwrap_or(false) {
+            return respond_json(stream, "200 OK", "{\"ready\":true}").map(|()| Flow::Serve);
+        }
+        std::thread::spawn(crate::generate::ensure);
+        return respond_json(stream, "202 Accepted", "{\"started\":true}").map(|()| Flow::Serve);
+    }
+    if path == "/write/cancel" {
+        if crate::generate::cancel_download() {
+            return respond_json(stream, "200 OK", "{\"cancelled\":true}").map(|()| Flow::Serve);
+        }
+        return respond_json(
+            stream,
+            "409 Conflict",
+            "{\"error\":\"no download is running\"}",
+        )
+        .map(|()| Flow::Serve);
     }
     let asked: serde_json::Value = serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
     let text = asked

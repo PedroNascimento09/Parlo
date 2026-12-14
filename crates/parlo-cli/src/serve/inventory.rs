@@ -211,6 +211,8 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("POST", "/undo", true),
     ("POST", "/insert", true),
     ("POST", "/write", true),
+    ("POST", "/write/prepare", true),
+    ("POST", "/write/cancel", true),
     ("GET", "/write/state", true),
     ("POST", "/warm", true),
     ("POST", "/dictate", true),

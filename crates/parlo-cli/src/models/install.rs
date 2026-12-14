@@ -10,6 +10,9 @@ use super::*;
 mod storage;
 pub(crate) use storage::*;
 pub fn install(units: &[&str]) -> Result<(), String> {
+    if units.contains(&"writer") {
+        return install_writer();
+    }
     let owned: Vec<&str> = units
         .iter()
         .map(|unit| crate::registry::carrier(unit).unwrap_or(unit))
@@ -19,6 +22,18 @@ pub fn install(units: &[&str]) -> Result<(), String> {
         .lock()
         .map_err(|_| "the download state is locked".to_string())?;
     *slot = Some(child);
+    Ok(())
+}
+
+/// The island AI writer downloads its own runtime and model: the engine
+/// download carries none of it, so it comes from the generator alone.
+fn install_writer() -> Result<(), String> {
+    if crate::generate::download_active() {
+        return Err("another download is already running".to_string());
+    }
+    std::thread::spawn(|| {
+        let _ = crate::generate::ensure();
+    });
     Ok(())
 }
 
@@ -464,6 +479,9 @@ pub fn download_remaining(
 }
 
 pub fn cancel() -> Result<(), String> {
+    if crate::generate::cancel_download() {
+        return Ok(());
+    }
     let mut slot = running()
         .lock()
         .map_err(|_| "the download state is locked".to_string())?;
@@ -508,6 +526,9 @@ pub fn remove(id: &str) -> Result<String, String> {
     if downloading(&status()) {
         return Err("a download is running; wait for it to finish".to_string());
     }
+    if id == "writer" {
+        crate::generate::stop();
+    }
     let name = status()
         .into_iter()
         .find(|model| model.id == id)
@@ -541,6 +562,9 @@ pub(super) fn running() -> &'static Mutex<Option<Child>> {
 }
 
 pub fn downloading(models: &[Model]) -> bool {
+    if crate::generate::download_active() {
+        return true;
+    }
     if ready(models) {
         return false;
     }

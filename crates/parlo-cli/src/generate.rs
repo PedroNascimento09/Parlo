@@ -15,7 +15,9 @@ const MODEL_URL: &str =
 const MODEL_NAME: &str = "Qwen3 4B";
 const SYSTEM: &str = "You are a writing assistant inside a dictation app. Do exactly what the user asks, in the same language as their request. Output only the result: no explanations, no preamble, no closing remarks.";
 
-fn writer_dir() -> PathBuf {
+const MODEL_BYTES: u64 = 2_497_281_312;
+
+pub fn writer_dir() -> PathBuf {
     crate::models::models_root().join("writer")
 }
 
@@ -91,23 +93,92 @@ fn fetch_text(url: &str) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
+fn part_path(target: &Path) -> PathBuf {
+    let name = target
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    target.with_file_name(format!("{name}.part"))
+}
+
+/// The download in the air right now. A stopped download leaves its partial
+/// file, so the page can show what arrived and the next attempt resumes.
+fn download_slot() -> &'static Mutex<Option<Child>> {
+    static SLOT: OnceLock<Mutex<Option<Child>>> = OnceLock::new();
+    SLOT.get_or_init(|| Mutex::new(None))
+}
+
+pub fn download_active() -> bool {
+    let Ok(mut slot) = download_slot().lock() else {
+        return false;
+    };
+    let Some(child) = slot.as_mut() else {
+        return false;
+    };
+    match child.try_wait() {
+        Ok(Some(_)) => {
+            *slot = None;
+            false
+        }
+        Ok(None) => true,
+        Err(_) => {
+            *slot = None;
+            false
+        }
+    }
+}
+
+pub fn cancel_download() -> bool {
+    let Ok(mut slot) = download_slot().lock() else {
+        return false;
+    };
+    let Some(mut child) = slot.take() else {
+        return false;
+    };
+    let _ = child.kill();
+    let _ = child.wait();
+    true
+}
+
 fn download_file(url: &str, target: &Path) -> Result<(), String> {
     if let Some(parent) = target.parent() {
         fs::create_dir_all(parent)
             .map_err(|error| format!("{} could not be created: {error}", parent.display()))?;
     }
-    let output = crate::quiet::command("curl")
+    let part = part_path(target);
+    let child = crate::quiet::command("curl")
         .args(["-fsSL", "-C", "-", "-o"])
-        .arg(target)
+        .arg(&part)
         .arg(url)
-        .output()
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
         .map_err(|error| format!("cannot start the download: {error}"))?;
-    if !output.status.success() {
-        return Err(format!(
-            "the download did not finish: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        ));
+    {
+        let mut slot = download_slot()
+            .lock()
+            .map_err(|_| "the download state is locked".to_string())?;
+        *slot = Some(child);
     }
+    let status = {
+        let mut slot = download_slot()
+            .lock()
+            .map_err(|_| "the download state is locked".to_string())?;
+        let child = slot.as_mut().expect("the download state was lost");
+        let status = child
+            .wait()
+            .map_err(|error| format!("the download could not be watched: {error}"))?;
+        *slot = None;
+        status
+    };
+    if !status.success() {
+        return Err(
+            "the download did not finish; the part that arrived stays for the next attempt"
+                .to_string(),
+        );
+    }
+    fs::rename(&part, target)
+        .map_err(|error| format!("{} could not be finished: {error}", target.display()))?;
     Ok(())
 }
 
@@ -316,9 +387,19 @@ fn start() -> Result<(), String> {
     Err("the writer took too long to start".to_string())
 }
 
-fn ensure() -> Result<(), String> {
+pub fn ensure() -> Result<(), String> {
     if healthy() {
         return Ok(());
+    }
+    let deadline = Instant::now() + Duration::from_secs(1800);
+    while download_active() {
+        if healthy() {
+            return Ok(());
+        }
+        if Instant::now() > deadline {
+            return Err("the writer download is taking too long".to_string());
+        }
+        std::thread::sleep(Duration::from_millis(500));
     }
     if let Ok(mut slot) = server_slot().lock() {
         if let Some(child) = slot.as_mut() {
@@ -370,12 +451,39 @@ fn sse_token(line: &str) -> Option<String> {
     (!token.is_empty()).then(|| token.to_string())
 }
 
+/// Whether the model is fully on disk, and how many of its bytes arrived, the
+/// partial download included, so every surface reads the same size.
+pub fn installed() -> (bool, u64) {
+    let full = model_path().metadata().map(|meta| meta.len()).unwrap_or(0);
+    let partial = part_path(&model_path())
+        .metadata()
+        .map(|meta| meta.len())
+        .unwrap_or(0);
+    (full >= MODEL_BYTES, full + partial)
+}
+
+pub fn progress() -> f32 {
+    let (_, bytes) = installed();
+    (bytes as f32 / MODEL_BYTES as f32).min(1.0)
+}
+
+pub fn stop() {
+    if let Ok(mut slot) = server_slot().lock() {
+        if let Some(mut child) = slot.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
 pub fn state() -> serde_json::Value {
     serde_json::json!({
         "ready": healthy(),
         "model": MODEL_NAME,
         "runtime": server_binary().is_some(),
-        "bytes": model_path().metadata().map(|meta| meta.len()).unwrap_or(0),
+        "download": download_active(),
+        "progress": progress(),
+        "bytes": installed().1,
     })
 }
 
