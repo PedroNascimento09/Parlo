@@ -50,6 +50,7 @@ mod engines_cmd;
 mod epub;
 mod evaluation;
 mod finish;
+mod generate;
 mod hardware;
 mod history;
 mod inference;

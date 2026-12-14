@@ -323,5 +323,9 @@ pub(super) fn handle(
         return answer;
     }
 
+    if let Some(answer) = routes::write::route(method, path, stream, &headers, token, &body) {
+        return answer;
+    }
+
     respond_json(stream, "404 Not Found", "{\"error\":\"not found\"}").map(|()| Flow::Serve)
 }

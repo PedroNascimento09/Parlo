@@ -4,6 +4,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- The island can write what you ask instead of what you say: with the writer
+  switch on, the spoken words go to a local language model (Qwen3 4B through
+  llama.cpp, downloaded once) and the words it writes land in the field as
+  they are made. If the model does not answer, the heard words are written
+  as they were said. Nothing leaves the machine.
+
 ### Fixed
 
 - The dictation island shows the words while they are spoken, and holding the
