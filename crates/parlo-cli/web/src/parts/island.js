@@ -5,6 +5,7 @@
   var islandLiveText = "";
   var islandLiveBusy = false;
   var islandLiveTimer = 0;
+  var islandInsertMode = "paste";
   async function islandLiveStep() {
     if (!surfaceMic || islandLiveBusy) return;
     islandLiveBusy = true;
@@ -112,6 +113,7 @@
         if (frame.level !== undefined) islandDraw();
       }, true);
       var prefs = await api("/settings");
+      islandInsertMode = String(prefs.insert_mode || "paste");
       if (prefs.live_type && prefs.insert_mode !== "clipboard") islandLiveTimer = setInterval(islandLiveStep, 1600);
     } catch (error) {
       islandFail("No microphone answered. Check Windows sound settings, then press the key again.");
@@ -133,7 +135,7 @@
       await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText }) });
       islandLiveText = "";
       var written = document.getElementById("island-done-text");
-      if (written) written.textContent = text;
+      if (written) written.textContent = islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : text;
       islandPaint("done");
       setTimeout(islandHide, 3200);
       return;

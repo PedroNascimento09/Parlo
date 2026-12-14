@@ -116,14 +116,14 @@
       '<div class="panel"><div class="panel-head"><span class="panel-title">How text arrives</span></div>' +
       '<label class="field"><span class="field-label">Insert by</span>' +
       '<select class="select" id="set-insert">' +
-      ["type", "paste", "clipboard"]
+      [["type", "Type it into the field"], ["paste", "Paste it into the field"], ["clipboard", "Only copy it, to paste with Ctrl+V"]]
         .map(function (mode) {
-          return '<option value="' + mode + '"' + (settings.insert_mode === mode ? " selected" : "") + ">" + mode.charAt(0).toUpperCase() + mode.slice(1) + "</option>";
+          return '<option value="' + mode[0] + '"' + (settings.insert_mode === mode[0] ? " selected" : "") + ">" + mode[1] + "</option>";
         })
         .join("") +
       "</select></label>" +
       '<label class="switch"><input type="checkbox" id="set-live-type"' + (settings.live_type ? " checked" : "") + ' /><span class="switch-track"></span>Write while I speak</label>' +
-      '<p class="field-hint">The words land as you speak, and the finished sentence replaces them. Needs the Type or Paste mode.</p>' +
+      '<p class="field-hint">Off, the words land once you release the key. On, they land as you speak, and the finished sentence replaces them. Needs the Type or Paste mode.</p>' +
       '<label class="switch"><input type="checkbox" id="set-space"' + (settings.trailing_space ? " checked" : "") + ' /><span class="switch-track"></span>Trailing space</label>' +
       '<label class="switch"><input type="checkbox" id="set-submit"' + (settings.submit ? " checked" : "") + ' /><span class="switch-track"></span>Press Enter after inserting</label>' +
       '<label class="switch"><input type="checkbox" id="set-sounds"' + (settings.sounds ? " checked" : "") + ' /><span class="switch-track"></span>Chime when it starts and stops</label>' +
