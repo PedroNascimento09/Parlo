@@ -95,7 +95,7 @@
         return String(value).replace(" accent", "");
       }) +
       '<button class="btn btn-sm" type="button" id="voice-sheet-reset">Reset filters</button></aside>' +
-      '<div class="voice-sheet-main"><div class="voice-sheet-search">' +
+      '<div class="voice-sheet-main">' + recentChips(voices) + '<div class="voice-sheet-search">' +
       icon("search", 16) +
       '<input id="voice-sheet-search" placeholder="Search by name or language" aria-label="Search voices" autocomplete="off" />' +
       '</div>' +
@@ -105,6 +105,20 @@
     var listNode = document.getElementById("voice-sheet-list");
     var searchNode = document.getElementById("voice-sheet-search");
     var closeButton = document.getElementById("voice-sheet-close");
+
+    function recentChips(all) {
+      var rows = recentVoices(all, 6);
+      if (rows.length < 2) return "";
+      return (
+        '<div class="voice-chips" style="margin-block-end:var(--s-2)" aria-label="Recent voices">' +
+        rows
+          .map(function (voice) {
+            return '<button type="button" class="chip" data-act="voice-use" data-voice="' + esc(voice.id) + '">' + esc(voice.name) + "</button>";
+          })
+          .join("") +
+        "</div>"
+      );
+    }
 
     function matches(voice) {
       if (!voiceReadsLanguage(voice, picked.language)) return false;
@@ -203,6 +217,7 @@
     }
 
     function choose(id) {
+      rememberVoice(id);
       close();
       if (onPick) {
         onPick(id);

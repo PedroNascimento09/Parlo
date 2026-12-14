@@ -157,6 +157,54 @@
     return '<div class="voice-tags"><span class="voice-tag">Whisper</span></div>';
   }
 
+  function rememberVoice(id) {
+    if (!id) return;
+    try {
+      var list = JSON.parse(localStorage.getItem("parlo.voices.recent") || "[]");
+      var kept = Array.isArray(list)
+        ? list.filter(function (item) {
+            return item !== id;
+          })
+        : [];
+      kept.unshift(id);
+      localStorage.setItem("parlo.voices.recent", JSON.stringify(kept.slice(0, 8)));
+    } catch (error) {
+      void error;
+    }
+  }
+
+  function recentVoices(voices, limit) {
+    var ids = [];
+    try {
+      var stored = JSON.parse(localStorage.getItem("parlo.voices.recent") || "[]");
+      ids = Array.isArray(stored) ? stored : [];
+    } catch (error) {
+      return [];
+    }
+    var found = [];
+    ids.forEach(function (id) {
+      var voice = voices.filter(function (row) {
+        return row.id === id;
+      })[0];
+      if (voice && found.indexOf(voice) === -1) found.push(voice);
+    });
+    return found.slice(0, limit || 8);
+  }
+
+  function recentVoicesSection(voices, current) {
+    var rows = recentVoices(voices, 8);
+    if (rows.length < 2) return "";
+    return (
+      '<section class="section"><div class="section-head"><h2>Recent</h2><span class="counter">heard here, no wait</span></div><div class="voice-grid">' +
+      rows
+        .map(function (voice) {
+          return voiceCard(voice, current);
+        })
+        .join("") +
+      "</div></section>"
+    );
+  }
+
   function voiceCard(voice, current) {
     var id = esc(voice.id);
     var selected = Boolean(current && current.id === voice.id);

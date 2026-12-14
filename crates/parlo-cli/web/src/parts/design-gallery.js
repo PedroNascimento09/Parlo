@@ -361,6 +361,7 @@
     orbSetState(orbCanvas, 1);
     var voiceId = node.dataset.voice || "";
     var designed = voiceId.indexOf("design-") === 0;
+    if (!designed) rememberVoice(voiceId);
     var line = demoLineFor(node.dataset) || DESIGN_SAMPLE_LINES.en.plain;
     try {
       if (designed) {

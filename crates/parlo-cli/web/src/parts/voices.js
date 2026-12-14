@@ -313,6 +313,7 @@
       icon("plus", 14) +
       "Clone a voice</a></div></div>" +
       bestStrip +
+      recentVoicesSection(all, current) +
       designGallery(designs, all.length, picked, choices, current, notice) +
       (profiles.length
         ? '<section class="section"><div class="section-head"><h2>Your voices</h2><span class="counter">' +
