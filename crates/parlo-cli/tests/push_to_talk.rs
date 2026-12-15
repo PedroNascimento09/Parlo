@@ -30,6 +30,9 @@ fn the_release_app_shows_the_island_and_lands_the_text() {
         "island visible and painted:",
         "recording ended on release:",
         "text inserted into the field: Bom dia.",
+        "the text is gone after the undo shortcut",
+        "a quick tap opens the options panel without typing",
+        "Escape closes the options panel",
     ] {
         assert!(
             stdout.contains(needle),

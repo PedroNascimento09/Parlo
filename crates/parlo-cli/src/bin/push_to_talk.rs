@@ -193,6 +193,73 @@ fn probe() -> Result<(), String> {
     println!("recording ended on release: the modifier lifted, no stop click");
     println!("text inserted into the field: {typed}");
 
+    step("undoing the dictation");
+    win::press(0x11);
+    win::press(0x12);
+    win::press(0x5A);
+    std::thread::sleep(Duration::from_millis(80));
+    win::lift(0x5A);
+    win::lift(0x12);
+    win::lift(0x11);
+    win::wait_for_text(field_host, &lines, "", Duration::from_secs(10))?;
+    println!("the text is gone after the undo shortcut");
+
+    step("waiting for the island to hide");
+    let hidden = Instant::now();
+    while hidden.elapsed() < Duration::from_secs(10) {
+        if !win::visible(island) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    if win::visible(island) {
+        return Err("the island stayed visible after the dictation ended".to_string());
+    }
+
+    step("tapping the shortcut");
+    win::press(0x11);
+    win::press(0x12);
+    win::press(0x78);
+    std::thread::sleep(Duration::from_millis(60));
+    win::lift(0x78);
+    win::lift(0x12);
+    win::lift(0x11);
+    let opened = Instant::now();
+    while opened.elapsed() < Duration::from_secs(5) {
+        if win::visible(island) && win::client_size(island) != (0, 0) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    if !win::visible(island) {
+        return Err("a quick tap did not open the island".to_string());
+    }
+    if win::foreground() != field {
+        return Err(format!(
+            "the options panel took the focus: 0x{:x} instead of the field 0x{field:x}",
+            win::foreground()
+        ));
+    }
+    let reply = win::ask(field_host, &lines, "text")?;
+    if reply != "TEXT " {
+        return Err(format!("a quick tap typed into the field: {reply}"));
+    }
+    println!("a quick tap opens the options panel without typing");
+
+    win::press(0x1B);
+    win::lift(0x1B);
+    let closed = Instant::now();
+    while closed.elapsed() < Duration::from_secs(4) {
+        if !win::visible(island) {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    if win::visible(island) {
+        return Err("Escape did not close the island".to_string());
+    }
+    println!("Escape closes the options panel");
+
     let _ = win::ask(field_host, &lines, "quit");
     Ok(())
 }
