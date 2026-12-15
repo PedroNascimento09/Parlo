@@ -1,3 +1,48 @@
+  function dubWireComposer() {
+    var field = document.getElementById("dub-link");
+    if (field) {
+      field.addEventListener("input", function () {
+        state.dubLinkDraft = field.value;
+        if (state.dubLinkError) dubShowLinkError("");
+      });
+      field.addEventListener("blur", function () {
+        var value = field.value.trim();
+        if (value && dubLinkProblem(value)) dubShowLinkError(dubLinkProblem(value));
+      });
+      field.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          dubComposeSend();
+        }
+      });
+    }
+    var drop = page.querySelector('[data-drop="dub-page"]');
+    if (!drop) return;
+    ["dragenter", "dragover"].forEach(function (name) {
+      drop.addEventListener(name, function (event) {
+        event.preventDefault();
+        drop.dataset.over = "true";
+      });
+    });
+    ["dragleave", "drop"].forEach(function (name) {
+      drop.addEventListener(name, function (event) {
+        event.preventDefault();
+        drop.dataset.over = "false";
+      });
+    });
+    drop.addEventListener("drop", function (event) {
+      var files = event.dataTransfer && event.dataTransfer.files;
+      if (files && files.length) dubQueueAdd(files);
+    });
+  }
+
+  function dubRefreshComposer() {
+    var host = document.getElementById("dub-composer");
+    if (!host) return;
+    host.innerHTML = dubComposer();
+    dubWireComposer();
+  }
+
   async function pageDubbing(here) {
     if (here && here.parts[1]) return pageDubProject(here.parts[1]);
     page.innerHTML = header("Dubbing", "A video or an audio file, in another language, with the timing kept.") + skeleton(4);
@@ -5,170 +50,49 @@
     var projects = [];
     var listError = "";
     try {
-      projects = (await api("/dub/projects")).projects || [];
+      var listed = await api("/dub/projects", { fresh: true });
+      projects = listed.projects || [];
+      state.dubOptions = {
+        source_languages: listed.source_languages || [],
+        target_languages: listed.target_languages || [],
+        engine: listed.engine || ""
+      };
     } catch (error) {
       listError = error.message;
     }
     state.dubProjects = projects;
     var latest = state.dubLatest;
-
     page.innerHTML =
       header(
         "Dubbing",
         "A video or an audio file, in another language, with the timing kept.",
         '<span class="counter">' + projects.length + (projects.length === 1 ? " project" : " projects") + "</span>"
       ) +
-      (listError
-        ? '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" + esc(listError) + "</span></div>"
-        : "") +
-      (state.dubWarning
-        ? '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" + esc(state.dubWarning) + "</span></div>"
-        : "") +
-      dubComposer() +
-      dubInfoHtml(projects) +
+      (state.dubWarning ? '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" + esc(state.dubWarning) + "</span></div>" : "") +
+      '<div id="dub-composer">' + dubComposer() + "</div>" +
       dubQueueHtml() +
       (latest ? dubLatestPanel(latest) : "") +
+      dubInfoHtml(projects) +
       '<section class="section"><div class="section-head"><h2>Previous dubs</h2>' +
       (projects.length ? '<span class="counter">Newest first</span>' : "") +
       "</div>" +
-      (projects.length ? dubProjectsTable(projects) : empty("No dub yet", "Paste a link or choose a file above, then pick the languages.")) +
+      (listError
+        ? '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" + esc(listError) + '</span><button class="btn btn-sm" data-act="dub-reload">Try again</button></div>'
+        : dubProjectsHtml(projects)) +
       "</section>";
-
-
-    var drop = page.querySelector('[data-drop="dub-page"]');
-    if (drop) {
-      drop.addEventListener("click", function () {
-        chooseFile(dubQueueAdd, true);
-      });
-      drop.addEventListener("drop", function (event) {
-        var files = event.dataTransfer && event.dataTransfer.files;
-        if (files && files.length) dubQueueAdd(files);
-      });
-    }
-  }
-
-  function dubQueueHtml() {
-    var queue = state.dubQueue || [];
-    if (!queue.length) return "";
-    var running = queue.filter(function (item) {
-      return item.status === "running";
-    }).length;
-    var waiting = queue.filter(function (item) {
-      return item.status === "waiting";
-    }).length;
-    return (
-      '<section class="section"><div class="section-head"><h2>Queue</h2><span class="counter">' +
-      esc(queue.length - waiting - running + " done · " + waiting + " waiting") +
-      "</span></div>" +
-      '<div class="panel" style="gap:0;padding:0;overflow:hidden">' +
-      queue
-        .map(function (item, index) {
-          var note = item.status === "failed" ? item.error : item.from.toUpperCase() + " → " + item.to.toUpperCase();
-          return (
-            '<div class="queue-row" data-state="' + esc(item.status) + '">' +
-            '<span class="queue-index mono">' + (index + 1) + "</span>" +
-            '<div class="queue-copy"><p class="row-title">' + esc(item.name) + '</p><p class="row-meta">' + esc(note || "Waiting") + "</p></div>" +
-            stateChip(item.status === "waiting" ? "queued" : item.status) +
-            '<div class="queue-actions">' +
-            (item.status === "done" && item.project ? '<a class="btn btn-sm" href="#/dubbing/' + esc(item.project) + '">Open</a>' : "") +
-            (item.status === "waiting" || item.status === "failed"
-              ? '<button class="btn btn-sm" data-act="dub-queue-drop" data-id="' + esc(item.id) + '" aria-label="Remove ' + esc(item.name) + '">' + icon("close", 14) + "</button>"
-              : "") +
-            "</div></div>"
-          );
-        })
-        .join("") +
-      "</div>" +
-      '<div class="row-gap" style="margin-top:var(--s-2)">' +
-      '<button class="btn btn-sm btn-primary" data-act="dub-queue-start"' + (running || !waiting ? " disabled" : "") + ">Read the queue</button>" +
-      '<button class="btn btn-sm" data-act="dub-queue-clear"' + (running ? " disabled" : "") + ">Clear finished</button>" +
-      '<span class="field-hint" style="margin:0">The queue renders one file at a time while Parlo stays open, and every finished file keeps its project.</span></div></section>'
-    );
-  }
-
-  function dubQueueAdd(files) {
-    var from = (document.getElementById("dub-from") || {}).value || "en";
-    var to = (document.getElementById("dub-to") || {}).value || "pt";
-    var keep = document.getElementById("dub-keep");
-    var clean = document.getElementById("dub-clean");
-    state.dubQueue = state.dubQueue || [];
-    Array.prototype.forEach.call(files, function (file) {
-      state.dubQueue.push({
-        id: "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name: file.name,
-        file: file,
-        from: from,
-        to: to,
-        keep: !!(keep && keep.checked),
-        clean: dubCleansAccent(),
-        status: "waiting",
-        project: "",
-        error: ""
-      });
-    });
-    toast(files.length + (files.length === 1 ? " file queued." : " files queued."));
-    pageDubbing();
-  }
-
-  async function runDubQueue() {
-    var queue = state.dubQueue || [];
-    var next = queue.filter(function (item) {
-      return item.status === "waiting";
-    })[0];
-    if (!next) return;
-    var from = next.from;
-    var to = next.to;
-    next.status = "running";
-    next.error = "";
-    state.dubBusy = true;
-    pageDubbing();
-    var headers = { "x-parlo-from": from, "x-parlo-to": to, "x-parlo-timing": "natural" };
-    if (next.keep) headers["x-parlo-background"] = "1";
-    if (next.clean) headers["x-parlo-clean-voice"] = "1";
-    if (next.url) headers["x-parlo-url"] = next.url;
-    try {
-      var job = await api("/dub", { method: "POST", body: next.url ? "" : next.file, filename: next.name, headers: headers });
-      state.dubLatest = job;
-      next.status = "done";
-      next.project = job.id || "";
-      var failedLines = (job.lines || []).filter(function (line) {
-        return line.failed;
-      });
-      if (failedLines.length) {
-        next.status = "failed";
-        next.error = failedLines[0].failure || "Some segments failed.";
-        state.dubWarning =
-          job.name + " finished with " + failedLines.length + (failedLines.length === 1 ? " failed segment. " : " failed segments. ") + next.error;
-      }
-    } catch (error) {
-      next.status = "failed";
-      next.error = error.message;
-    }
-    state.dubBusy = false;
-    if (currentRoute().id === "dubbing") pageDubbing();
-    if ((state.dubQueue || []).some(function (item) { return item.status === "waiting"; })) runDubQueue();
-    else toast("The queue is finished.");
+    dubWireComposer();
   }
 
   function dubLatestPanel(job) {
     var lines = (job.lines || []).slice(0, 6);
     return (
-      '<section class="section"><div class="section-head"><h2>Latest render</h2>' +
-      '<span class="counter">' +
+      '<section class="section"><div class="section-head"><h2>Latest render</h2><span class="counter">' +
       esc(fmtDuration(job.seconds || 0)) +
-      "</span></div>" +
-      '<div class="panel" style="gap:var(--s-3)"><div class="row-gap" style="justify-content:space-between;align-items:flex-start">' +
-      '<div><p class="row-title">' +
+      '</span></div><div class="panel" style="gap:var(--s-3)"><div class="panel-head"><div><p class="row-title">' +
       esc(job.name || job.id) +
       '</p><p class="row-meta">' +
-      esc(
-        (job.lines || []).length +
-          ((job.lines || []).length === 1 ? " segment · " : " segments · ") +
-          (job.timing || "natural") +
-          " timing"
-      ) +
-      "</p></div>" +
-      '<button class="btn btn-sm" data-act="dub-delete" data-id="' +
+      esc((job.lines || []).length + ((job.lines || []).length === 1 ? " segment · " : " segments · ") + (job.timing || "natural") + " timing") +
+      '</p></div><button class="btn btn-sm" data-act="dub-delete" data-id="' +
       esc(job.id) +
       '">' +
       icon("trash", 14) +
@@ -187,7 +111,7 @@
                 (line.speaker ? esc(line.speaker) + " · " : "") +
                 esc(line.source || "") +
                 (line.failure ? " · " + esc(line.failure) : "") +
-                "</p></div><div class=\"row-when\">" +
+                '</p></div><div class="row-when">' +
                 esc(fmtDuration(line.start || 0)) +
                 "</div></div>"
               );
@@ -196,6 +120,38 @@
           "</div>"
         : "") +
       "</div></section>"
+    );
+  }
+
+  function dubProjectsHtml(projects) {
+    if (!projects.length) return empty("No dub yet", "Paste a link or choose a file above, then pick the languages.");
+    return (
+      '<div class="rows">' +
+      projects
+        .map(function (project) {
+          var segs = project.segments || 0;
+          var formats = (project.exports || [])
+            .map(function (item) {
+              return String(item.format || "").toUpperCase();
+            })
+            .filter(Boolean)
+            .join(" · ");
+          var meta =
+            "<span>" + esc((project.from || "").toUpperCase() + " → " + (project.to || "").toUpperCase()) + "</span>" +
+            "<span>·</span><span>" + esc(segs + (segs === 1 ? " segment" : " segments")) + "</span>" +
+            (formats ? "<span>·</span><span>" + esc(formats) + "</span>" : "") +
+            (project.error ? "<span>·</span><span>" + esc(project.error) + "</span>" : "");
+          return rowHtml(
+            esc(project.title || project.id),
+            meta,
+            esc(fmtWhen(project.updated_at)),
+            dubStateChip(project.status) +
+              '<a class="btn btn-sm" href="#/dubbing/' + esc(project.id) + '">Open</a>' +
+              '<button class="icon-button row-danger" data-act="dub-delete" data-id="' + esc(project.id) + '" aria-label="Delete ' + esc(project.title || project.id) + '" title="Delete this dub">' + icon("trash", 16) + "</button>"
+          );
+        })
+        .join("") +
+      "</div>"
     );
   }
 
@@ -211,63 +167,73 @@
       dubComposeSend();
       return;
     }
+    if (action === "dub-reload") {
+      pageDubbing();
+      return;
+    }
+    if (action === "dub-from") {
+      dubLanguagePopover(node, "from");
+      return;
+    }
     if (action === "dub-langs") {
-      dubLanguagePopover(node);
+      dubLanguagePopover(node, "to");
       return;
     }
     if (action === "dub-sim") {
       dubSimilarityPopover(node);
       return;
     }
+    if (action === "dub-from-lang") {
+      if (dubPickFrom(node.dataset.id)) {
+        closePopovers();
+        dubRefreshComposer();
+        var fromChip = document.querySelector('[data-act="dub-from"]');
+        if (fromChip) fromChip.focus();
+      } else {
+        dubSyncLanguageRows();
+      }
+      return;
+    }
     if (action === "dub-lang") {
-      var chosen = dubLanguages().slice();
-      var at = chosen.indexOf(node.dataset.id);
-      if (at === -1) chosen.push(node.dataset.id);
-      else if (chosen.length > 1) chosen.splice(at, 1);
-      state.dubLangs = chosen;
-      state.dubPair = { from: (state.settings && state.settings.from) || "en", to: chosen[0] };
-      pageDubbing();
-      var again = page.querySelector('[data-act="dub-langs"]');
-      if (again) dubLanguagePopover(again);
+      if (dubToggleTarget(node.dataset.id)) dubRefreshComposer();
+      dubSyncLanguageRows();
       return;
     }
-    if (action === "dub-import") {
-      chooseFile(async function (file) {
-        if (!/\.(srt|vtt)$/i.test(file.name)) return toast("Choose an .srt or .vtt file.", "warn");
-        var from = (document.getElementById("dub-from") || {}).value || "en";
-        var to = (document.getElementById("dub-to") || {}).value || "pt";
-        try {
-          await api("/dub/import", {
-            method: "POST",
-            body: file,
-            filename: file.name,
-            headers: { "x-parlo-from": from, "x-parlo-to": to }
-          });
-          toast("Subtitles imported.");
-          pageDubbing();
-        } catch (error) {
-          failed(error);
-        }
-      });
-      return;
-    }
-    if (action === "dub-queue-start") {
-      if (state.dubBusy) return toast("A dub is already rendering. Wait for it to finish.", "warn");
-      runDubQueue();
-      return;
-    }
-    if (action === "dub-queue-drop") {
+    if (action === "dub-queue-stop") {
       state.dubQueue = (state.dubQueue || []).filter(function (item) {
-        return item.id !== node.dataset.id;
+        return item.status !== "waiting";
       });
-      pageDubbing();
+      toast("Waiting items removed. The current render finishes first.");
+      dubRefreshQueue();
       return;
     }
     if (action === "dub-queue-clear") {
       state.dubQueue = (state.dubQueue || []).filter(function (item) {
         return item.status === "waiting" || item.status === "running";
       });
-      pageDubbing();
+      dubRefreshQueue();
+      return;
+    }
+    if (action === "dub-queue-drop") {
+      state.dubQueue = (state.dubQueue || []).filter(function (item) {
+        return item.id !== node.dataset.id;
+      });
+      dubRefreshQueue();
+      return;
+    }
+    if (action === "dub-queue-retry") {
+      var again = (state.dubQueue || []).filter(function (item) {
+        return item.id === node.dataset.id;
+      })[0];
+      if (!again) return;
+      again.status = "waiting";
+      again.error = "";
+      again.renderId = "";
+      again.steps = [];
+      again.progress = 0;
+      again.stage = "";
+      if (!state.dubBusy) runDubQueue();
+      else dubRefreshQueue();
       return;
     }
     if (action === "dub-play") {
@@ -292,6 +258,14 @@
       }
       return;
     }
+    if (action === "dub-render") {
+      dubRenderProject(node.dataset.id);
+      return;
+    }
+    if (action === "dub-save-seg") {
+      dubSaveSegment(node);
+      return;
+    }
     if (action === "dub-delete") {
       var id = node.dataset.id;
       showConfirmDialog(
@@ -306,8 +280,14 @@
               state.dubLatest = null;
               state.dubWarning = "";
             }
+            state.dubQueue = (state.dubQueue || []).filter(function (item) {
+              return item.project !== id;
+            });
             toast("Dub deleted.");
-            location.hash = "#/dubbing";
+            var here = currentRoute();
+            if (here.id === "dubbing" && here.parts[1]) location.hash = "#/dubbing";
+            else if (here.id === "dubbing") pageDubbing();
+            else location.hash = "#/dubbing";
           } catch (error) {
             node.disabled = false;
             failed(error);
@@ -316,21 +296,5 @@
         true
       );
       return;
-    }
-    if (action === "dub-save-seg") {
-      var pid = node.dataset.id;
-      var idx = Number(node.dataset.idx);
-      var orig = (document.getElementById("seg-orig-" + idx) || {}).value;
-      var trans = (document.getElementById("seg-trans-" + idx) || {}).value;
-      try {
-        await api("/dub/project/" + encodeURIComponent(pid), {
-          method: "POST",
-          body: JSON.stringify({ segments: [{ index: idx, source: orig, text: trans }] })
-        });
-        toast("Segment saved.");
-        pageDubProject(pid);
-      } catch (error) {
-        failed(error);
-      }
     }
   });

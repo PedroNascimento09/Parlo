@@ -49,13 +49,26 @@
 .rail-group[data-open="false"] .rail-group-body {display: none;}
 .rail-group-body {display: flex; flex-direction: column; gap: var(--s-3); padding: 0 var(--s-4) var(--s-4);}
 .rail-field {display: flex; flex-direction: column; gap: var(--s-1);}
-.queue-row {display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3); border-block-end: 1px solid var(--line);}
-.queue-row:last-child {border-block-end: 0;}
-.queue-row[data-state="running"] {background: var(--surface-2);}
-.queue-index {inline-size: 18px; color: var(--ink-3); font-size: var(--t-caption);}
-.queue-copy {flex: 1; min-inline-size: 0;}
-.queue-copy .row-meta {overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
-.queue-actions {display: flex; align-items: center; gap: var(--s-1);}
+.queue-index {inline-size: 18px; flex: none; color: var(--ink-3); font-size: var(--t-caption);} .queue-actions {display: flex; align-items: center; gap: var(--s-1);}
+.dub-composer {gap: var(--s-3); padding: var(--s-5); background: linear-gradient(180deg, var(--surface), color-mix(in oklab, var(--listen) 5%, var(--surface)));} .dub-composer[data-over="true"] {border-color: var(--listen); background: var(--surface-2);}
+.dub-link-row {display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap;} .dub-link-row .input {flex: 1 1 280px; min-inline-size: 0; block-size: 44px; font-size: var(--t-body);}
+.dub-link-row .input[aria-invalid="true"] {border-color: var(--danger);} .dub-link-btns {flex: none;}
+.dub-note {margin: 0; min-block-size: 1.2em; font-size: var(--t-small); color: var(--ink-3);} .dub-note[data-tone="error"] {color: var(--danger);} .dub-summary {font-size: var(--t-small); color: var(--ink-3);}
+.dub-lang-row {flex-direction: row; align-items: center; gap: 10px; padding: 7px 9px; text-align: start;} .dub-lang-row[disabled] {opacity: .5; cursor: not-allowed;} .dub-lang-row[hidden] {display: none;}
+.dub-lang-name {flex: 1; min-inline-size: 0;} .dub-lang-hint {margin: 4px 0 10px;} .dub-pop-pane .search {inline-size: 100%; margin-block-end: 8px;}
+.dub-lang-list {display: grid; gap: 2px; max-block-size: min(360px, 55vh); overflow: auto;} .dub-stats {display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-3); margin-block: var(--s-4);}
+.dub-stats .field-hint, .dub-info .field-hint {margin: 0;} .dub-info {display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s-3); margin-block-end: var(--s-4);} .dub-info .panel {gap: var(--s-2);}
+.dub-step {display: flex; gap: 8px; align-items: baseline;}
+.dub-job {display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-block-end: 1px solid var(--line);} .dub-job:last-child {border-block-end: 0;} .dub-job[data-state="running"] {background: var(--surface-2);}
+.dub-job-head {display: flex; align-items: center; gap: var(--s-2) var(--s-3); flex-wrap: wrap;} .dub-job-main {flex: 1 1 180px; min-inline-size: 0;}
+.dub-job-steps {display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin: 0; padding: 0; list-style: none; font-size: var(--t-small); color: var(--ink-3);} .dub-job-steps li {display: inline-flex; align-items: center; gap: 5px;}
+.dub-job-steps li[data-done="true"] {color: var(--ink-2);} .dub-job-steps li[data-on="true"] {color: var(--ink); font-weight: 550;} .dub-job-steps svg {inline-size: 13px; block-size: 13px;}
+.dub-dot {inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--line-2);} .dub-job-steps li[data-on="true"] .dub-dot {background: var(--accent);}
+.dub-progress .bar {flex: 1 1 auto; block-size: 5px;} .dub-progress > span {min-inline-size: 3.2em; text-align: end; font-size: var(--t-caption); color: var(--ink-3); font-variant-numeric: tabular-nums;}
+.dub-job-error {display: flex; align-items: flex-start; gap: 8px; font-size: var(--t-small); color: var(--danger);} .dub-job-error svg {flex: none; inline-size: 14px; block-size: 14px; margin-top: 2px;}
+.seg-text {min-block-size: 42px; padding: 8px 10px; line-height: 1.45; resize: vertical;} .seg-cell {display: grid; gap: 4px; min-inline-size: 0;}
+.seg-trans {font-size: var(--t-body-2); line-height: 1.5; white-space: pre-wrap;} .seg-meta {font-size: var(--t-caption); color: var(--ink-3);}
+.seg-row[data-state="failed"] .seg-trans {color: var(--danger);} .dub-project-progress {flex: 1; display: grid; gap: var(--s-2); min-inline-size: 0;}
 .translate-text {
   min-block-size: 190px;
   font-size: calc(var(--t-h2) * 1.1);

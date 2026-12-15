@@ -41,6 +41,7 @@ export const jsParts = [
   "actions",
   "lang-picker",
   "dubbing",
+  "dubbing-queue",
   "dubbing-project",
   "dubbing-compose",
   "audiobooks",
