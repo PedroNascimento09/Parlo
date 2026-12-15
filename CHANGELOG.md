@@ -18,7 +18,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - The AI writer can read the window it was started in and press safe controls.
   Three tools (`read_screen`, `click_control`, `type_text`) use the Windows
-  accessibility tree, not screenshots. Outbound, destructive and confirmation
+  accessibility tree and capture no screenshots. Outbound, destructive and confirmation
   controls such as OK, Yes and Save are refused in 25 languages, password
   fields are never touched, typing needs an editable field in focus, it is
   one line at a time, and a request may act twice at most.

@@ -51,9 +51,9 @@ The server holds the first tokens of a reply until it knows whether the answer i
 
 ## Screen actions
 
-The three screen tools act in the window the dictation was captured in, on Windows. The screen is read with UI Automation, the Windows accessibility tree, not with screenshots or video. It returns the names, kinds and values of controls, so the model works from text. The read runs on its own thread and gives up after 1.5 seconds, so a busy app cannot hang the writer.
+The three screen tools act in the window the dictation was captured in, on Windows. The screen is read with UI Automation, the Windows accessibility tree. Parlo captures no screenshots and no video. The read returns the names, kinds and values of controls, so the model works from text. It runs on its own thread and gives up after 1.5 seconds, so a busy app cannot hang the writer.
 
-Safety rules, enforced by the server and not by the prompt:
+The server enforces these rules:
 
 - only the captured window is read and pressed, and it must still be in front;
 - a control is pressed only when its name matches exactly, it is enabled, it is on screen and only one control has that name;
