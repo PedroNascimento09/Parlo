@@ -6,7 +6,7 @@ pub(crate) fn fetch(url: &str) -> Result<String, String> {
             .args([
                 "-NoProfile",
                 "-Command",
-                "(Invoke-WebRequest -UseBasicParsing -Uri $env:PARLO_RELEASE_URL).Content",
+                "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; (Invoke-WebRequest -UseBasicParsing -Uri $env:PARLO_RELEASE_URL).Content",
             ])
             .env("PARLO_RELEASE_URL", url)
             .output()
