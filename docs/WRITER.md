@@ -102,7 +102,7 @@ Notes are plain Markdown in `notes.md`, and the Dictate page lists the last 100 
 
 Review before inserting is off by default. Off, the answer lands at the cursor and Undo in the island removes it. On, the island holds the answer and shows it with an Insert button and a Cancel button; nothing reaches the document until Insert is pressed, and Escape discards it. While review is on, the writer does not type live during its own answer. The switch is in Settings, Dictation, Text.
 
-The switch that sends a dictation to the writer is one setting, shared by the island and the app. Turn it on in the island options or in Settings, Dictation, Text; both show the same state, and it is stored in the configuration, not in the island.
+The switch that sends a dictation to the writer is one setting, shared by the island and the app. Turn it on in the island options or in Settings, Dictation, Text; both show the same state, and it is stored in the configuration, not in the island. Turning it on in the island prepares the writer and shows `Preparing the AI writer` until it answers. With no model or runtime installed the switch turns itself off and the panel says what to install; `/write/prepare` and `/write` answer 409 instead of downloading, and only the Install button in the model list fetches the 2.5 GB model.
 
 Screen actions are Windows only for now. UI Automation exposes the controls of most native apps, browsers and Electron apps, but a canvas, a game or a remote desktop shows little or nothing. The writer cannot open apps or switch windows, and the only keys it presses are the eleven navigation keys.
 

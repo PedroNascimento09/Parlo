@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The dictation island is a short bar again. Its row holds the typed request
+  field, **Start**, the language button and an options button; the AI writer
+  switch, the model list, Post-processing and Press Enter twice moved to a
+  rounded panel that opens above the bar. The window is 380x360 instead of
+  640x200, and long text in the Done and Confirm states shortens with an
+  ellipsis instead of leaving the window.
+
 - Seven cloning voices no longer claim to speak on their own. XTTS-v2,
   IndexTTS-2, MOSS-TTS-Nano, GPT-SoVITS, dots, Ming and Confucius dropped
   their false `speak` capability, so automatic reading never picks them and
@@ -19,6 +26,29 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   (IndexTTS, OuteTTS, MBROLA, MOSS, GPT-SoVITS, dots, Ming, Confucius) wait
   behind one now, and the automatic read never picks a cloning-only voice
   over a speaking one.
+
+### Fixed
+
+- The island no longer disappears a few seconds after it opens. A background
+  watcher hid the window after three quiet polls of the engine state, and the
+  engine state stays `idle` while the island shows its options, so the panel
+  closed on its own; the island page now decides when the window hides, and
+  the watcher only updates the tray tooltip.
+- Turning the AI writer on in the island shows **Preparing the AI writer**
+  while the model loads and then returns to the panel it came from. Before,
+  the switch painted an empty pill with no style, the window hid, and the
+  island stayed hidden. If no model or runtime is installed, the switch turns
+  itself off and the panel says what to install.
+- The tray icon installs again. It was read from `parlo.ico`, which Tauri does
+  not decode, so the tray failed on every start with `The image format Ico is
+  not supported`; it now reads the 32 px PNG.
+- The AI writer no longer downloads its model or runtime on its own.
+  `POST /write/prepare` and `POST /write` refused nothing when the model was
+  missing and started a 2.5 GB download in the background; they answer 409
+  now, and only the install button in the model list asks.
+- Settings page titles read Text, Words, Startup, API and Engines & packs
+  instead of the URL names Dictation-text, Dictation-words, System, Api and
+  Voice-library.
 
 ### Added
 
