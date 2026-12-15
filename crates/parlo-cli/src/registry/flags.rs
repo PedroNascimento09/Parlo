@@ -11,6 +11,14 @@ const FLAGS: &[(&str, &str)] = &[
     ("omnivoice", "PARLO_TTS_OMNIVOICE"),
     ("parlo-v1", "PARLO_TTS_PARLO_V1"),
     ("fish", "PARLO_TTS_FISH"),
+    ("indextts", "PARLO_TTS_INDEXTTS"),
+    ("outetts", "PARLO_TTS_OUTETTS"),
+    ("mbrola", "PARLO_TTS_MBROLA"),
+    ("moss", "PARLO_TTS_MOSS"),
+    ("gpt-sovits", "PARLO_TTS_GPT_SOVITS"),
+    ("dots", "PARLO_TTS_DOTS"),
+    ("ming", "PARLO_TTS_MING"),
+    ("confucius", "PARLO_TTS_CONFUCIUS"),
 ];
 
 pub fn flag_for(engine: &str) -> Option<&'static str> {

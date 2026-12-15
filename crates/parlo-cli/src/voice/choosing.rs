@@ -144,7 +144,31 @@ pub fn design_blocked() -> Option<String> {
     Some(gate_sentence(chosen.0.name, chosen.1))
 }
 
-pub(crate) const PREFERENCE: &[&str] = &["zonos3", "qwen3", "kokoro", "pocket", "sherpa", "piper"];
+/// The reading order: quality and effort first, licence never. A licence
+/// only gates use -- an engine whose terms were accepted is offered like any
+/// other, and one whose terms were not is skipped here and named by the
+/// gate that refuses it. Only engines that read on their own belong here;
+/// a cloning engine needs a reference recording, so it is reached through
+/// a saved profile, a designed voice or an acted emotion, never bare.
+/// The fallbacks stay last: a fast plain voice beats a slow expressive one
+/// that cannot load on this machine, which is why piper sits behind kokoro.
+pub(crate) const PREFERENCE: &[&str] = &[
+    "zonos3",
+    "qwen3",
+    "chatterbox",
+    "moss",
+    "supertonic",
+    "moss-v15",
+    "melotts",
+    "dia",
+    "csm",
+    "kitten",
+    "mbrola",
+    "kokoro",
+    "pocket",
+    "sherpa",
+    "piper",
+];
 
 pub fn best_for_language(language: &str) -> Option<Choice<'static>> {
     let code = language.trim().split('-').next().unwrap_or("");
@@ -157,6 +181,9 @@ pub fn best_for_language(language: &str) -> Option<Choice<'static>> {
             continue;
         };
         if !registry::enabled(spec) {
+            continue;
+        }
+        if !spec.commercial && !crate::licence::accepted(spec) {
             continue;
         }
         let Ok(choice) = for_language_in(registry::SYNTHESIS, spec.id, code) else {
@@ -176,8 +203,17 @@ pub fn best_for_language(language: &str) -> Option<Choice<'static>> {
     None
 }
 
-pub(crate) const EUROPEAN_PORTUGUESE_FIRST: &[&str] =
-    &["zonos3", "qwen3", "piper", "pocket", "sherpa", "kokoro"];
+pub(crate) const EUROPEAN_PORTUGUESE_FIRST: &[&str] = &[
+    "zonos3",
+    "qwen3",
+    "supertonic",
+    "moss",
+    "piper",
+    "pocket",
+    "sherpa",
+    "kokoro",
+    "mbrola",
+];
 
 pub(crate) fn preference(language: &str) -> &'static [&'static str] {
     if language == "pt" {
@@ -207,6 +243,7 @@ pub fn for_language_in<'a>(
         .iter()
         .filter_map(|id| registry::model(id))
         .filter(|spec| spec.languages.contains(&language))
+        .filter(|spec| spec.capabilities.contains(&"speak"))
         .collect();
     let speaks = |spec: &&ModelSpec| spec.capabilities.contains(&"speak");
     let native = |spec: &&ModelSpec| spec.languages.len() == 1;

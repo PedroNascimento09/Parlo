@@ -6,7 +6,12 @@ use super::*;
 /// the first install and should not move afterwards.
 pub fn window_for(language: &str) -> (&'static str, registry::RefWindow) {
     let code = language.trim().split('-').next().unwrap_or("");
-    for engine in registry::SYNTHESIS.iter().filter(|engine| engine.cloning()) {
+    let mut engines: Vec<&SynthSpec> = registry::SYNTHESIS
+        .iter()
+        .filter(|engine| engine.cloning())
+        .collect();
+    engines.sort_by_key(|engine| clone_quality(engine));
+    for engine in engines {
         for id in engine.voices {
             let Some(spec) = registry::model(id) else {
                 continue;

@@ -4,6 +4,16 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- Licence no longer ranks engines, it only gates them. Reading and cloning
+  now prefer the most expressive voice that speaks the language, Zonos3-Mini
+  first and Piper last, and a non commercial engine is used only after the
+  user reads and accepts its terms. Engines without a switch of their own
+  (IndexTTS, OuteTTS, MBROLA, MOSS, GPT-SoVITS, dots, Ming, Confucius) wait
+  behind one now, and the automatic read never picks a cloning-only voice
+  over a speaking one.
+
 ### Added
 
 - The AI writer can read the window it was started in and press safe controls.

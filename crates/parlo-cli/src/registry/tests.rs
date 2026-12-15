@@ -129,8 +129,16 @@ fn the_engines_that_clone_wait_behind_a_switch() {
         [
             "chatterbox",
             "xtts",
+            "moss",
+            "gpt-sovits",
+            "dots",
+            "indextts",
+            "ming",
+            "confucius",
+            "outetts",
             "voxcpm",
             "cosyvoice",
+            "mbrola",
             "qwen3",
             "omnivoice",
             "parlo-v1",
@@ -145,6 +153,14 @@ fn the_engines_that_clone_wait_behind_a_switch() {
     assert_eq!(flag_for("omnivoice"), Some("PARLO_TTS_OMNIVOICE"));
     assert_eq!(flag_for("fish"), Some("PARLO_TTS_FISH"));
     assert_eq!(flag_for("parlo-v1"), Some("PARLO_TTS_PARLO_V1"));
+    assert_eq!(flag_for("indextts"), Some("PARLO_TTS_INDEXTTS"));
+    assert_eq!(flag_for("outetts"), Some("PARLO_TTS_OUTETTS"));
+    assert_eq!(flag_for("mbrola"), Some("PARLO_TTS_MBROLA"));
+    assert_eq!(flag_for("moss"), Some("PARLO_TTS_MOSS"));
+    assert_eq!(flag_for("gpt-sovits"), Some("PARLO_TTS_GPT_SOVITS"));
+    assert_eq!(flag_for("dots"), Some("PARLO_TTS_DOTS"));
+    assert_eq!(flag_for("ming"), Some("PARLO_TTS_MING"));
+    assert_eq!(flag_for("confucius"), Some("PARLO_TTS_CONFUCIUS"));
     assert!(!switched_on(None), "an unset switch keeps the engine off");
     assert!(!switched_on(Some("0")), "zero keeps the engine off");
     assert!(!switched_on(Some("")), "an empty value keeps it off");

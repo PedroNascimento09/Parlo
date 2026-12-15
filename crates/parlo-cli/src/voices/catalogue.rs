@@ -352,8 +352,19 @@ fn engine_quality(spec: &SynthSpec) -> u8 {
         "zonos3" => 0,
         "qwen3" => 1,
         "chatterbox" => 2,
-        "kokoro" => 3,
-        _ => 4,
+        "moss" => 3,
+        "supertonic" => 4,
+        "moss-v15" => 5,
+        "melotts" => 6,
+        "dia" => 7,
+        "csm" => 8,
+        "kitten" => 9,
+        "mbrola" => 10,
+        "kokoro" => 11,
+        "pocket" => 12,
+        "sherpa" => 13,
+        "piper" => 14,
+        _ => 15,
     }
 }
 

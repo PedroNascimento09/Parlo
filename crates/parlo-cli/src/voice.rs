@@ -27,7 +27,7 @@ mod tests {
         assert_eq!(preference("es").first(), Some(&"zonos3"));
         assert_eq!(preference("pt").first(), Some(&"zonos3"));
         assert_eq!(preference("pt")[1], "qwen3");
-        assert_eq!(preference("pt")[2], "piper");
+        assert_eq!(preference("pt")[2], "supertonic");
         assert_eq!(preference("de").first(), Some(&"zonos3"));
         assert_eq!(preference("de")[1], "qwen3");
         assert_eq!(preference("nl").first(), Some(&"zonos3"));
@@ -52,7 +52,8 @@ mod tests {
             assert_eq!(preference(language).first(), Some(&first), "{language}");
             assert_eq!(preference(language)[1], second, "{language}");
         }
-        assert_eq!(preference("pt")[2], "piper");
+        assert_eq!(preference("pt")[2], "supertonic");
+        assert_eq!(preference("pt")[4], "piper");
     }
 
     use super::*;
@@ -260,10 +261,9 @@ mod tests {
     }
 
     #[test]
-    fn portuguese_reaches_the_free_cloning_engine() {
+    fn portuguese_reaches_the_best_cloning_engine() {
         let chosen = cloner_in(registry::SYNTHESIS, "pt-BR").expect("Portuguese can be cloned");
-        assert_eq!(chosen.engine.id, "moss");
-        assert!(chosen.engine.commercial);
+        assert_eq!(chosen.engine.id, "fish");
     }
 
     #[test]
@@ -391,8 +391,8 @@ mod tests {
 
     #[test]
     fn the_window_follows_the_engine_that_clones_the_language() {
-        assert_eq!(window_for("en"), ("chatterbox", registry::RefWindow::Head));
-        assert_eq!(window_for("pt-BR"), ("xtts", registry::RefWindow::Best));
+        assert_eq!(window_for("en"), ("fish", registry::RefWindow::Best));
+        assert_eq!(window_for("pt-BR"), ("fish", registry::RefWindow::Best));
         assert_eq!(window_for("cy"), ("", registry::RefWindow::Best));
     }
 }

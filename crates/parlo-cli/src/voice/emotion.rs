@@ -96,7 +96,11 @@ mod tests {
     #[test]
     fn a_warm_start_and_a_read_share_the_same_gates() {
         let index = crate::registry::engine("indextts").expect("indextts is in this build");
-        assert!(ready(index, "en", true, true));
+        assert_eq!(
+            ready(index, "en", true, true),
+            crate::registry::enabled(index),
+            "the switch on this machine is the only gate left"
+        );
         assert!(!ready(index, "en", true, false), "no licence, no load");
         assert!(!ready(index, "en", false, true), "no weights, no load");
         assert!(!ready(index, "pt", true, true), "the language is not read");
