@@ -183,7 +183,12 @@
       (settings.writer ? " checked" : "") +
       (stage.on ? "" : " disabled") +
       ' /><span class="switch-track"></span>Use the AI writer</label>' +
-      '<p class="field-hint">Off, the words are typed as you said them. On, they go to the writer first. The same switch is in the island.</p></div>' +
+      '<p class="field-hint">Off, the words are typed as you said them. On, they go to the writer first. The same switch is in the island.</p>' +
+      '<label class="switch"><input type="checkbox" id="set-writer-review"' +
+      (settings.writer_review ? " checked" : "") +
+      (stage.on ? "" : " disabled") +
+      ' /><span class="switch-track"></span>Review before inserting</label>' +
+      '<p class="field-hint">Off, the answer lands at the cursor and Undo removes it. On, the island shows the answer first and waits for Insert.</p></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Filler words</span><span class="counter">' +
       (settings.fillers || []).length +
       "</span></div>" +
@@ -218,6 +223,7 @@
     bindSelect("set-writer-device", "writer_device");
     bindToggle("set-writer-actions", "writer_actions");
     bindToggle("set-writer", "writer");
+    bindToggle("set-writer-review", "writer_review");
     var addFiller = page.querySelector("[data-act='filler-add']");
     if (addFiller) addFiller.addEventListener("click", function () {
       var input = document.getElementById("filler-word");

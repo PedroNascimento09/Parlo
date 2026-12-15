@@ -199,6 +199,8 @@ pub struct Config {
     pub writer_actions: bool,
     #[serde(default)]
     pub writer: bool,
+    #[serde(default)]
+    pub writer_review: bool,
     /// The steps a cloned voice is read at. Fewer steps read faster and keep
     /// less of the voice, and 32 is the count the model was tuned for.
     #[serde(default = "default_voice_steps")]
@@ -432,6 +434,7 @@ impl Default for Config {
             writer_device: String::new(),
             writer_actions: false,
             writer: false,
+            writer_review: false,
             voice_steps: default_voice_steps(),
             voice_guidance: default_voice_guidance(),
             voice_class_temperature: 0.0,
