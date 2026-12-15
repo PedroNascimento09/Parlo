@@ -22,6 +22,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The AI writer switch is one setting now. It was stored only in the island
+  overlay, so the app could not show or change it. It lives in the
+  configuration and the island reads it, so Settings, Dictation, Text and the
+  island show the same state.
+- Saved notes have a screen. The Dictate page lists the notes the writer
+  saves, newest first, from `GET /notes`; up to 100 are read.
 - The AI writer says where it stands. On Windows it carries a Beta tag in
   the Dictate page, in Settings, Dictation, Text, and in the island, where
   the switch reads "AI writer Beta". On macOS and Linux the same places read

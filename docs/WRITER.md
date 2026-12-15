@@ -2,7 +2,7 @@
 
 The AI writer is the switch in the dictation island options. When it is on, the words you speak go to a local language model instead of being typed as they were heard. You ask for what you want in any language and the result replaces the selection, lands at the cursor or shows as a confirmation in the island. The request can also be typed in the island field, which takes the same path as your voice, so one session can mix both.
 
-The writer is a beta on Windows, the only platform where it runs today. On macOS and Linux the app shows it as coming soon: the Dictate page, the Text settings and the island all read the same state from one function, `aiStage`. Dictation, translation and the voices are not affected.
+The writer is a beta on Windows, the only platform where it runs today. The switch that sends dictations to it is in Settings, Dictation, Text, and in the island options. On macOS and Linux the app shows it as coming soon: the Dictate page, the Text settings and the island all read the same state from one function, `aiStage`. Dictation, translation and the voices are not affected.
 
 Two models are offered, both Apache-2.0: Qwen3 4B (`writer`) and Gemma 4 E4B (`gemma-writer`). The writer runs `llama-server` from llama.cpp on `127.0.0.1:8177` with the Vulkan runtime, `-ngl auto` so the graphics card takes what fits and the processor takes the rest, a context of 4096 tokens and at most 1536 tokens of output. It starts on the first request and stops after 10 minutes without use. Nothing leaves the machine.
 
@@ -35,7 +35,7 @@ The writer reads the same stores the rest of Parlo uses. Terms and abbreviations
 
 ## Local tools
 
-The model can ask the server to use one of five tools by answering with a single JSON object:
+The model can ask the server to use one of eleven tools by answering with a single JSON object:
 
 | Tool | What it does |
 |---|---|
@@ -51,7 +51,7 @@ The model can ask the server to use one of five tools by answering with a single
 | `scroll` | scrolls that window up, down, left or right, by 1 to 10 steps |
 | `show_control` | draws a box around one named control and presses nothing, for "where is the Send button?" |
 
-The model decides when a tool is needed from the request in its own language, so "guarda isto nas notas" and "save this to my notes" reach the same tool without a phrase list. The server accepts up to three tool steps per request and only the eight names above. An answer may carry one tool call, or two calls in order when the request needs two actions. A request may press at most two controls or type at most twice. Every argument is checked: a note is at most 4000 characters and is written as one line, a clipboard text at most 20000 characters, a query at most 200 characters and a question at most 300 characters. A read tool's result goes back to the model, which writes the final answer; the island shows tokens as they arrive. A side-effect tool returns a short confirmation that the island displays without typing anything into the document.
+The model decides when a tool is needed from the request in its own language, so "guarda isto nas notas" and "save this to my notes" reach the same tool without a phrase list. The server accepts up to three tool steps per request and only the eleven names above. An answer may carry one tool call, or two calls in order when the request needs two actions. A request may press at most two controls or type at most twice. Every argument is checked: a note is at most 4000 characters and is written as one line, a clipboard text at most 20000 characters, a query at most 200 characters and a question at most 300 characters. A read tool's result goes back to the model, which writes the final answer; the island shows tokens as they arrive. A side-effect tool returns a short confirmation that the island displays without typing anything into the document.
 
 The server holds the first tokens of a reply until it knows whether the answer is a tool call. Plain text streams immediately.
 
@@ -61,7 +61,7 @@ A read says where the window is scrolled, as `Scroll: 83% down`, so a model that
 
 ## Screen actions
 
-The three screen tools act in the window the dictation was captured in, on Windows. They are off until the person turns on Act in the app window in Settings, Dictation, Text. The screen is read with UI Automation, the Windows accessibility tree. Parlo captures no screenshots and no video. The read returns the names, kinds and values of controls, so the model works from text. It runs on its own thread and gives up after 1.5 seconds, so a busy app cannot hang the writer.
+The six screen tools act in the window the dictation was captured in, on Windows. They are off until the person turns on Act in the app window in Settings, Dictation, Text. The screen is read with UI Automation, the Windows accessibility tree. Parlo captures no screenshots and no video. The read returns the names, kinds and values of controls, so the model works from text. It runs on its own thread and gives up after 1.5 seconds, so a busy app cannot hang the writer.
 
 The server enforces these rules:
 
@@ -74,7 +74,7 @@ The server enforces these rules:
 - `press_key` presses only the eleven navigation keys above. Enter, Delete, Escape and every shortcut with Ctrl, Alt or the Windows key are refused, so a key can move the focus but never submit, delete or close anything;
 - `scroll` moves the scrollable element the focus is in, or the first one the window exposes, and never moves the pointer;
 - at most two actions per request and at most three tool steps, then the model must answer with what it has;
-- `PARLO_WRITER_ACTIONS=off` turns the three tools off even when the setting is on.
+- `PARLO_WRITER_ACTIONS=off` turns the six screen tools off even when the setting is on.
 
 After `type_text`, Parlo reads the focused field back and returns what it holds, so the model can check the text that landed. Pressing uses the control's Invoke or SelectionItem pattern. Parlo does not move the mouse or send a click at a coordinate, so a control that supports neither pattern is refused with a message.
 
@@ -98,7 +98,9 @@ Parlo never speaks in this flow. The writer and the screen tools answer with tex
 
 The writer is a 4B model with 4096 tokens of context. It can misread a request, pick a different task cue or call a tool when no tool was needed. Task cues are not a translation layer: a language outside the list still gets the full free-form instruction, and the template only adds precision where a cue matches. With the writer switch on, the server reads the selection and clipboard on each request, so keep the switch off while dictating into fields where copying is unwanted.
 
-Notes are plain Markdown in `notes.md`; there is no notes screen yet. The island does not show a preview of the answer before it is inserted.
+Notes are plain Markdown in `notes.md`, and the Dictate page lists the last 100 under Saved notes. The island does not show a preview of the answer before it is inserted: the text lands at the cursor, and Undo in the island removes it.
+
+The switch that sends a dictation to the writer is one setting, shared by the island and the app. Turn it on in the island options or in Settings, Dictation, Text; both show the same state, and it is stored in the configuration, not in the island.
 
 Screen actions are Windows only for now. UI Automation exposes the controls of most native apps, browsers and Electron apps, but a canvas, a game or a remote desktop shows little or nothing. The writer cannot open apps or switch windows, and the only keys it presses are the eleven navigation keys.
 
