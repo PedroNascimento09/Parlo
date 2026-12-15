@@ -101,6 +101,18 @@ before, and the side-effect tools keep their `action` field in the last event.
    Done. Enter, Delete, Escape and every shortcut are refused, so a key can
    move the focus but never submit, delete or close anything.
 
+7. Show the control before pressing it. Done: while a confirmation waits, a
+   window the size of the control draws a thin box around it, from the
+   accessibility rectangle. No screenshot, no video, no pointer movement.
+
+## What Parlo never does
+
+Skydive does not speak: it answers with text, drawings and annotations on the
+screen. Parlo keeps that. The writer and the screen tools answer with text in
+the island or in the field, and never with audio. No read aloud, no sound and no
+voice belongs to this flow, and a change that adds one is a change against this
+note.
+
 ## Boundaries
 
 - Windows only. Other systems refuse the three tools.

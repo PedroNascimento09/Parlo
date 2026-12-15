@@ -127,11 +127,34 @@ pub fn confirm() -> Result<String, String> {
     answer(move || platform::click(window, &control))
 }
 
+pub fn pending_rect() -> Result<Rect, String> {
+    let slot = PENDING
+        .lock()
+        .map_err(|_| "The confirmation could not be read.".to_string())?;
+    let pending = slot
+        .as_ref()
+        .ok_or_else(|| "There is nothing waiting for a confirmation.".to_string())?;
+    if pending.at.elapsed() > CONFIRM_FOR {
+        return Err("The confirmation expired. Ask again.".to_string());
+    }
+    let window = pending.window;
+    let control = pending.control.clone();
+    answer(move || platform::rect(window, &control))
+}
+
 pub fn decline() -> String {
     if let Ok(mut slot) = PENDING.lock() {
         *slot = None;
     }
     "Nothing was pressed.".to_string()
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Rect {
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub height: i32,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1184,6 +1207,26 @@ mod platform {
         Ok(format!("Scrolled {}.", way.label()))
     }
 
+    pub(super) fn rect(window: usize, wanted: &str) -> Result<Rect, String> {
+        let automation = automation()?;
+        let root = root(&automation, window)?;
+        let walker = walker(&automation)?;
+        let element = find(&walker, &root, wanted)?;
+        let bounds = unsafe { element.CurrentBoundingRectangle() }
+            .map_err(|error| format!("The control has no place on screen: {error}"))?;
+        let width = bounds.right - bounds.left;
+        let height = bounds.bottom - bounds.top;
+        if width <= 0 || height <= 0 {
+            return Err("The control has no place on screen.".to_string());
+        }
+        Ok(Rect {
+            x: bounds.left,
+            y: bounds.top,
+            width,
+            height,
+        })
+    }
+
     fn scrollable(
         automation: &IUIAutomation,
         walker: &IUIAutomationTreeWalker,
@@ -1446,6 +1489,10 @@ mod platform {
 
     pub(super) fn scroll(_window: usize, _way: Way, _amount: u32) -> Result<String, String> {
         Err("Scrolling a window is Windows only for now.".to_string())
+    }
+
+    pub(super) fn rect(_window: usize, _wanted: &str) -> Result<Rect, String> {
+        Err("Showing a control on screen is Windows only for now.".to_string())
     }
 
     pub(super) fn editable(_window: usize) -> Result<bool, String> {

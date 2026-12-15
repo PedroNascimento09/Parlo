@@ -74,6 +74,10 @@ After `type_text`, Parlo reads the focused field back and returns what it holds,
 
 A control whose name means send, submit, delete, pay, close, confirm, OK or save is never pressed on the model's word. When the person asks for it, the island stops and shows the control name with a **Confirm** button and a **Cancel** button. The person presses one of them.
 
+While the question waits, a thin blue box is drawn around that control on the screen, so the person sees what will be pressed before they press it. The box is a window the size of the control, drawn from the accessibility tree: Parlo still captures no screenshot and no video. It leaves when the person confirms, cancels, or the island closes.
+
+Parlo never speaks in this flow. The writer and the screen tools answer with text on the screen and nothing else: no read aloud, no sound, no voice.
+
 - The confirmation is bound to the window the dictation started in, and that window must still be in front when the person presses Confirm.
 - It expires after 60 seconds, and only one can wait at a time.
 - `POST /write/confirm` takes no control name, so it can only press the control that was already asked for. `POST /write/decline` clears it.

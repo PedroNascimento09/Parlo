@@ -85,7 +85,9 @@ fn main() {
             retry_engine,
             open_meeting_pad,
             read_meeting,
-            open_settings
+            open_settings,
+            spotlight,
+            spotlight_hide
         ])
         .build(tauri::generate_context!())
         .expect("cannot build the window");
@@ -242,6 +244,16 @@ pub fn undo_last(handle: &tauri::AppHandle) {
         Ok(answer) => note(&format!("undo: {answer}")),
         Err(error) => note(&format!("undo: {error}")),
     }
+}
+
+#[tauri::command]
+fn spotlight(handle: tauri::AppHandle, x: i32, y: i32, width: i32, height: i32) {
+    surfaces::spotlight(&handle, (x, y, width, height));
+}
+
+#[tauri::command]
+fn spotlight_hide(handle: tauri::AppHandle) {
+    surfaces::spotlight_hide(&handle);
 }
 
 #[tauri::command]

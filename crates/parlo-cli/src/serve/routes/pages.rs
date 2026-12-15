@@ -9,6 +9,8 @@ const WINDOW_SCRIPT: &str = include_str!("../../../web/dist/window.js");
 const BRAND_WORDMARK: &[u8] = include_bytes!("../../../../../assets/parlo-wordmark.png");
 const SURFACE_PATHS: [&str; 4] = ["/island", "/captions", "/live", "/meeting-pad"];
 
+const SPOTLIGHT: &str = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\" /><title>Parlo</title><link rel=\"icon\" href=\"data:,\" /></head><body style=\"margin:0;background:transparent\"><div style=\"position:fixed;inset:0;border:2px solid #2f6f9f;border-radius:6px;pointer-events:none\"></div></body></html>";
+
 pub(crate) fn route(
     method: &str,
     path: &str,
@@ -16,7 +18,12 @@ pub(crate) fn route(
 ) -> Option<Result<Flow, String>> {
     let served = matches!(
         path,
-        "/" | "/index.html" | "/app.css" | "/app.js" | "/window.js" | "/assets/parlo-wordmark.png"
+        "/" | "/index.html"
+            | "/app.css"
+            | "/app.js"
+            | "/window.js"
+            | "/assets/parlo-wordmark.png"
+            | "/spotlight"
     ) || SURFACE_PATHS.contains(&path);
     if method != "GET" || !served {
         return None;
@@ -49,6 +56,12 @@ fn serve(path: &str, stream: &mut dyn Stream) -> Result<Flow, String> {
             WINDOW_SCRIPT.as_bytes(),
         ),
         "/assets/parlo-wordmark.png" => respond(stream, "200 OK", "image/png", BRAND_WORDMARK),
+        "/spotlight" => respond(
+            stream,
+            "200 OK",
+            "text/html; charset=utf-8",
+            SPOTLIGHT.as_bytes(),
+        ),
         _ if SURFACE_PATHS.contains(&path) => {
             let window = page(WINDOW_INDEX);
             respond(

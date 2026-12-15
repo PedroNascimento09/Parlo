@@ -22,6 +22,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A confirmation draws a thin box around the control it is about to press, so
+  the person sees the target before they press **Confirm**. The box is a window
+  the size of the control, taken from the accessibility rectangle: no
+  screenshot, no video, and it leaves when the question is answered.
 - The island takes a typed request. The field beside **Start** sends what you
 type through the same path as your voice: with the AI writer on it is a request
 to the writer, and with it off the text is written where the dictation would

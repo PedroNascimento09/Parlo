@@ -36,6 +36,7 @@ pub(super) fn create_surface_window(
         "captions" => ("Parlo Captions", 720.0, 240.0, 320.0, 140.0, true),
         "live" => ("Parlo Live", 860.0, 460.0, 480.0, 260.0, true),
         "meeting" => ("Parlo Meeting", 420.0, 300.0, 320.0, 200.0, true),
+        "spotlight" => ("Parlo Spotlight", 240.0, 80.0, 8.0, 8.0, true),
         _ => {
             note(&format!("unknown surface window: {label}"));
             return None;
@@ -59,8 +60,8 @@ pub(super) fn create_surface_window(
             .transparent(true)
             .background_color(tauri::window::Color(0, 0, 0, 0));
     }
-    if label == "meeting" {
-        builder = builder.maximizable(false);
+    if label == "meeting" || label == "spotlight" {
+        builder = builder.maximizable(false).resizable(false);
     }
     match builder.build() {
         Ok(window) => Some(window),
@@ -68,6 +69,51 @@ pub(super) fn create_surface_window(
             note(&format!("cannot create the {label} window: {error}"));
             None
         }
+    }
+}
+
+pub(super) fn spotlight(handle: &tauri::AppHandle, rect: (i32, i32, i32, i32)) {
+    let (x, y, width, height) = rect;
+    let window = match handle.get_webview_window("spotlight") {
+        Some(window) => window,
+        None => match create_surface_window(handle, "spotlight") {
+            Some(window) => window,
+            None => return,
+        },
+    };
+    let loaded = window
+        .url()
+        .map(|url| url.path() == "/spotlight")
+        .unwrap_or(false);
+    if !loaded {
+        let address = handle
+            .try_state::<Address>()
+            .and_then(|address| address.0.lock().ok().and_then(|slot| slot.clone()));
+        let Some((port, token)) = address else {
+            return;
+        };
+        match Url::parse(&format!("http://127.0.0.1:{port}/spotlight?t={token}")) {
+            Ok(url) => {
+                if let Err(error) = window.navigate(url) {
+                    note(&format!("cannot open the spotlight: {error}"));
+                    return;
+                }
+            }
+            Err(error) => {
+                note(&format!("cannot build the spotlight address: {error}"));
+                return;
+            }
+        }
+    }
+    let _ = window.set_size(PhysicalSize::new(width.max(1) as u32, height.max(1) as u32));
+    let _ = window.set_position(PhysicalPosition::new(x, y));
+    let _ = window.set_ignore_cursor_events(true);
+    let _ = window.show();
+}
+
+pub(super) fn spotlight_hide(handle: &tauri::AppHandle) {
+    if let Some(window) = handle.get_webview_window("spotlight") {
+        let _ = window.hide();
     }
 }
 

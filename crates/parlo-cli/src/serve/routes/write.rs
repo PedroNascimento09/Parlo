@@ -34,6 +34,7 @@ pub(crate) fn route(
             | ("POST", "/write/cancel")
             | ("POST", "/write/confirm")
             | ("POST", "/write/decline")
+            | ("GET", "/screen/rect")
             | ("GET", "/write/state")
     ) {
         return None;
@@ -136,6 +137,25 @@ fn handle(
                 .map(|()| Flow::Serve);
             }
         }
+    }
+    if path == "/screen/rect" {
+        return match crate::screen::pending_rect() {
+            Ok(rect) => respond_json(
+                stream,
+                "200 OK",
+                &serde_json::json!({
+                    "x": rect.x,
+                    "y": rect.y,
+                    "width": rect.width,
+                    "height": rect.height,
+                })
+                .to_string(),
+            )
+            .map(|()| Flow::Serve),
+            Err(error) => {
+                respond_json(stream, "409 Conflict", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
     }
     if path == "/write/confirm" {
         return match crate::screen::confirm() {
