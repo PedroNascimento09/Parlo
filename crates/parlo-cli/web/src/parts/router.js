@@ -90,6 +90,11 @@ async function route() {
       ? here.parts[1].charAt(0).toUpperCase() + here.parts[1].slice(1)
       : "";
   if (here.id === "settings" && here.parts[1] === "keys") section = "Shortcuts";
+  if (here.id === "settings" && here.parts[1] === "api") section = "API";
+  if (here.id === "settings" && here.parts[1] === "system") section = "Startup";
+  if (here.id === "settings" && here.parts[1] === "dictation-text") section = "Text";
+  if (here.id === "settings" && here.parts[1] === "dictation-words") section = "Words";
+  if (here.id === "settings" && here.parts[1] === "voice-library") section = "Engines & packs";
   if (here.id === "models" && here.parts[1]) {
     section = MODEL_PURPOSE[here.parts[1]] || (here.parts[1] === "storage" ? "Storage" : section);
   }
