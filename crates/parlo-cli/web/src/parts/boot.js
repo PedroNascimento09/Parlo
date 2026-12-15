@@ -60,9 +60,18 @@
 
   applyRail();
   renderRail();
+  function routeOpen(hash) {
+    var parts = String(hash || "").replace(/^#\/?/, "").split("/").filter(Boolean);
+    var id = parts[0] || "home";
+    if (id === "dub" || id === "dictate") return true;
+    if (Object.prototype.hasOwnProperty.call(PAGES, id)) return true;
+    if (id === "settings" && parts[1]) return Object.prototype.hasOwnProperty.call(SETTINGS_PAGES, parts[1]);
+    if (id === "voices" && parts[1]) return Object.prototype.hasOwnProperty.call(VOICE_PAGES, parts[1]);
+    return false;
+  }
   try {
     var savedRoute = localStorage.getItem("parlo.lastRoute");
-    if (savedRoute && (!location.hash || location.hash === "#" || location.hash === "#/")) location.hash = savedRoute;
+    if (savedRoute && (!location.hash || location.hash === "#" || location.hash === "#/") && routeOpen(savedRoute)) location.hash = savedRoute;
   } catch (e) {}
   route();
   function meetLivePill() {

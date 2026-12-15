@@ -4,6 +4,7 @@ function currentRoute() {
   var parts = raw.split("/").filter(Boolean);
   var id = parts[0] || "home";
   if (id === "dub") id = "dubbing";
+  if (id === "dictate") id = "speak";
   return { id: id, parts: parts };
 }
 
