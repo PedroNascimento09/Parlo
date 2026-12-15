@@ -197,7 +197,7 @@
     });
     var sheet = document.getElementById("island-sheet");
     if (sheet) sheet.addEventListener("click", function (event) { var node = event.target.closest("[data-sheet]"); if (node) { event.stopPropagation(); islandSheetAct(node); } });
-    var typed = document.getElementById("island-type"); if (typed) typed.addEventListener("keydown", function (event) { if (event.key !== "Enter") return; event.preventDefault(); event.stopPropagation(); islandTyped(); });
+    var typed = document.getElementById("island-type"); if (typed) typed.addEventListener("keydown", function (event) { if (islandRest) clearTimeout(islandRest); islandRest = 0; if (event.key !== "Enter") return; event.preventDefault(); event.stopPropagation(); islandTyped(); });
     var polish = document.getElementById("island-polish"); if (polish) { polish.checked = islandPolish(); polish.addEventListener("change", function () { islandPolishSet(polish.checked); }); }
     var newline = document.getElementById("island-newline"); if (newline) { newline.checked = islandNewline(); newline.addEventListener("change", function () { islandNewlineSet(newline.checked); }); }
     islandAI = islandStored("parlo.island.ai") === "on";

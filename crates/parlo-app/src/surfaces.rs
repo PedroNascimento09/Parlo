@@ -170,7 +170,11 @@ pub(super) fn watch_island(handle: tauri::AppHandle, port: u16, token: String) {
             quiet = 0;
             continue;
         };
-        if !window.is_visible().unwrap_or(false) || !calm {
+        let confirming = handle
+            .get_webview_window("spotlight")
+            .map(|spotlight| spotlight.is_visible().unwrap_or(false))
+            .unwrap_or(false);
+        if !window.is_visible().unwrap_or(false) || !calm || confirming {
             quiet = 0;
             continue;
         }
