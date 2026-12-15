@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- Dubbing has a new flow. A pasted link or chosen file is checked first and
+  enters a queue with one item per target language. The source list holds the
+  languages of the configured speech model and the target list holds the
+  languages of the speech engine, both with search and multi-select. Each
+  render shows four steps with a percentage, a failed item keeps its link for
+  Try again or Remove, and a finished project opens with every export, an
+  editable line with Save line, and Render again.
 - The dictation island is a short bar again. Its row holds the typed request
   field, **Start**, the language button and an options button; the AI writer
   switch, the model list, Post-processing and Press Enter twice moved to a
@@ -29,6 +36,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- A dub started from a link now saves a project. It appears under Previous
+  dubs and opens with its exports, editable lines and Render again. Before,
+  only subtitle imports created a project, so a finished link dub left no row
+  in Previous dubs, and the project page showed no export buttons even when
+  the files were there.
 - The island no longer disappears a few seconds after it opens. A background
   watcher hid the window after three quiet polls of the engine state, and the
   engine state stays `idle` while the island shows its options, so the panel
