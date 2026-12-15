@@ -27,7 +27,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   accessibility tree and capture no screenshots. Outbound, destructive and confirmation
   controls such as OK, Yes and Save are refused in 25 languages, password
   fields are never touched, typing needs an editable field in focus, it is
-  one line at a time, and a request may act twice at most. After typing, Parlo
+  one line at a time, and a request may act twice at most; when the model writes
+  two tool calls in one answer they run in order within that same limit. After typing, Parlo
   reads the field back and tells the model what is in it. The tools stay off
   until Act in the app window is turned on in Settings, Dictation, Text.
 - Zonos3-Mini reads aloud with an emotion, a whisper and a pace in one
