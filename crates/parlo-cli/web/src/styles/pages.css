@@ -82,6 +82,7 @@
 .dictate-fact strong {font-size: var(--t-body-2); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 .dictate-recent {display: grid; gap: var(--s-2);}
 .dictate-line {display: grid; gap: 3px; padding: 11px var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);}
+.dictate-line[data-note] {display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);}
 .dictate-line p {font-size: var(--t-body-2); color: var(--ink); line-height: 1.5;}
 .dictate-line span {font-size: var(--t-caption); color: var(--ink-3);}
 .page:has(> #settings-tabs) {display: grid; grid-template-columns: 176px minmax(0, 1fr); align-content: start; column-gap: 48px;}

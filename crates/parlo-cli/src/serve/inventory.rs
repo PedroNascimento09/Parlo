@@ -220,6 +220,7 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/screen/rect", true),
     ("GET", "/write/state", true),
     ("GET", "/notes", true),
+    ("POST", "/notes/delete", true),
     ("POST", "/warm", true),
     ("POST", "/dictate", true),
     ("GET", "/api/endpoints", true),

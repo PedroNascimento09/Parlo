@@ -30,6 +30,7 @@ pub(crate) fn route(
             ))
         || (method == "POST" && path == "/history/clear")
         || (method == "GET" && path == "/history/captures")
+        || (method == "POST" && path == "/notes/delete")
         || (method == "POST" && matches!(path, "/history/retranscribe" | "/history/compare"))
         || (method == "POST"
             && matches!(
@@ -218,6 +219,39 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
         }
         let body = serde_json::json!({ "notes": crate::writer::notes() }).to_string();
         return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
+    }
+
+    if method == "POST" && path == "/notes/delete" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let asked: serde_json::Value =
+            serde_json::from_slice(body).unwrap_or(serde_json::Value::Null);
+        let text = asked
+            .get("text")
+            .and_then(|value| value.as_str())
+            .unwrap_or("")
+            .trim();
+        if text.is_empty() || text.chars().count() > 4000 {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                "{\"error\":\"a note is named by its text\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
+        return match crate::writer::delete_note(text) {
+            Ok(true) => respond_json(stream, "200 OK", "{\"deleted\":true}").map(|()| Flow::Serve),
+            Ok(false) => respond_json(
+                stream,
+                "404 Not Found",
+                "{\"error\":\"no note carries that text\"}",
+            )
+            .map(|()| Flow::Serve),
+            Err(error) => respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                .map(|()| Flow::Serve),
+        };
     }
 
     if method == "GET" && path == "/history" {

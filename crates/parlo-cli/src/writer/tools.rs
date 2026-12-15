@@ -338,6 +338,44 @@ pub fn notes() -> Vec<String> {
     notes_from(&text)
 }
 
+pub fn delete_note(text: &str) -> Result<bool, String> {
+    delete_note_at(&notes_path(), text)
+}
+
+fn delete_note_at(path: &Path, text: &str) -> Result<bool, String> {
+    let wanted = text.trim();
+    if wanted.is_empty() {
+        return Ok(false);
+    }
+    let Ok(content) = fs::read_to_string(path) else {
+        return Ok(false);
+    };
+    let mut removed = false;
+    let kept: Vec<&str> = content
+        .trim_start_matches('\u{feff}')
+        .lines()
+        .filter(|line| {
+            let hit = line.trim().strip_prefix("- ").map(str::trim) == Some(wanted);
+            if hit && !removed {
+                removed = true;
+                return false;
+            }
+            true
+        })
+        .collect();
+    if !removed {
+        return Ok(false);
+    }
+    if kept.iter().all(|line| line.trim().is_empty()) {
+        fs::remove_file(path).map_err(|error| format!("{}: {error}", path.display()))?;
+        return Ok(true);
+    }
+    let mut left = kept.join("\n");
+    left.push('\n');
+    fs::write(path, left).map_err(|error| format!("{}: {error}", path.display()))?;
+    Ok(true)
+}
+
 fn notes_from(text: &str) -> Vec<String> {
     text.trim_start_matches('\u{feff}')
         .lines()
@@ -387,7 +425,7 @@ fn clock(at_ms: u64) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{notes_from, notes_path, save_note_at, Call, Outcome, Tool};
+    use super::{delete_note_at, notes_from, notes_path, save_note_at, Call, Outcome, Tool};
     use std::fs;
 
     fn scratch(name: &str) -> std::path::PathBuf {
@@ -447,6 +485,20 @@ mod tests {
     #[test]
     fn the_notes_file_sits_beside_the_configuration() {
         assert!(notes_path().ends_with("notes.md"));
+    }
+
+    #[test]
+    fn a_note_is_removed_by_its_text_and_others_stay() {
+        let folder = scratch("drop");
+        let path = folder.join("notes.md");
+        save_note_at(&path, "Buy milk").unwrap();
+        save_note_at(&path, "Call Ana").unwrap();
+        assert!(delete_note_at(&path, "Buy milk").unwrap());
+        assert_eq!(fs::read_to_string(&path).unwrap(), "- Call Ana\n");
+        assert!(!delete_note_at(&path, "Buy milk").unwrap());
+        assert!(delete_note_at(&path, "Call Ana").unwrap());
+        assert!(!path.exists());
+        fs::remove_dir_all(&folder).unwrap();
     }
 
     #[test]

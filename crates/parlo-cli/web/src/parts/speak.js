@@ -102,7 +102,15 @@
         ? '<div class="dictate-recent">' +
           saved
             .map(function (note) {
-              return '<article class="dictate-line"><p>' + esc(note) + "</p></article>";
+              return (
+                '<article class="dictate-line" data-note><p>' +
+                esc(note) +
+                '</p><button class="icon-button" data-act="note-remove" data-note="' +
+                esc(note) +
+                '" aria-label="Delete this note">' +
+                icon("trash", 14) +
+                "</button></article>"
+              );
             })
             .join("") +
           "</div>"
@@ -116,6 +124,17 @@
       '<div class="notice" style="margin-top:var(--s-5)">' +
       icon("keyboard", 16) +
       "<span>Change the key, the hands-free key, the language and how text arrives in <a class=\"link\" href=\"#/settings/dictation\">Dictation settings</a>.</span></div>";
+    page.querySelectorAll("[data-act='note-remove']").forEach(function (button) {
+      button.addEventListener("click", function () {
+        api("/notes/delete", { method: "POST", body: JSON.stringify({ text: button.dataset.note }) })
+          .then(function () {
+            return pageSpeak();
+          })
+          .catch(function (error) {
+            toast(String((error && error.message) || "The note was not deleted."), "warn");
+          });
+      });
+    });
   }
 
   function dictateFact(label, value) {
