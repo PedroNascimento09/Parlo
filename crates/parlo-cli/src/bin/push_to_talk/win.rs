@@ -352,7 +352,7 @@ pub fn client_size(window: usize) -> (i32, i32) {
     (rect.right - rect.left, rect.bottom - rect.top)
 }
 
-pub fn capture_window(window: usize) -> Vec<u32> {
+pub fn capture_window(window: usize) -> ((i32, i32), Vec<u32>) {
     let mut rect = Rect::default();
     unsafe {
         GetWindowRect(window as Hwnd, &mut rect);
@@ -360,12 +360,12 @@ pub fn capture_window(window: usize) -> Vec<u32> {
     let width = rect.right - rect.left;
     let height = rect.bottom - rect.top;
     if width <= 0 || height <= 0 {
-        return Vec::new();
+        return ((0, 0), Vec::new());
     }
     unsafe {
         let screen = GetDC(std::ptr::null_mut());
         if screen.is_null() {
-            return Vec::new();
+            return ((0, 0), Vec::new());
         }
         let memory = CreateCompatibleDC(screen);
         let bitmap = CreateCompatibleBitmap(screen, width, height);
@@ -404,31 +404,43 @@ pub fn capture_window(window: usize) -> Vec<u32> {
         DeleteDC(memory);
         ReleaseDC(std::ptr::null_mut(), screen);
         if copied == 0 {
-            Vec::new()
+            ((0, 0), Vec::new())
         } else {
-            pixels
+            ((width, height), pixels)
         }
     }
 }
 
-pub fn changed(before: &[u32], after: &[u32]) -> usize {
-    if before.len() != after.len() || before.is_empty() {
+pub fn changed(before: &((i32, i32), Vec<u32>), after: &((i32, i32), Vec<u32>)) -> usize {
+    let ((before_width, before_height), before_pixels) = before;
+    let ((after_width, after_height), after_pixels) = after;
+    if *before_width <= 0
+        || *before_height <= 0
+        || *after_width <= 0
+        || *after_height <= 0
+        || before_pixels.is_empty()
+        || after_pixels.is_empty()
+    {
         return 0;
     }
-    before
-        .iter()
-        .zip(after.iter())
-        .filter(|(left, right)| **left != **right)
-        .filter(|(left, right)| {
-            let (left, right) = (**left, **right);
+    let width = (*before_width).min(*after_width);
+    let height = (*before_height).min(*after_height);
+    let mut changed = 0usize;
+    for y in 0..height {
+        for x in 0..width {
+            let left = before_pixels[(y * *before_width + x) as usize];
+            let right = after_pixels[(y * *after_width + x) as usize];
             let spread = |shift: u32| {
                 let a = (left >> shift) & 0xFF;
                 let b = (right >> shift) & 0xFF;
                 a.abs_diff(b)
             };
-            spread(0) > 12 || spread(8) > 12 || spread(16) > 12
-        })
-        .count()
+            if spread(0) > 12 || spread(8) > 12 || spread(16) > 12 {
+                changed += 1;
+            }
+        }
+    }
+    changed
 }
 
 pub fn get(port: u16, path: &str, token: Option<&str>) -> Result<String, String> {

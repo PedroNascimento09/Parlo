@@ -160,9 +160,9 @@ fn probe() -> Result<(), String> {
     let painted = win::changed(&before, &after);
     if painted < 200 {
         return Err(format!(
-            "the island window changed only {painted} pixels, so nothing was painted (captured {} and {} pixels)",
-            before.len(),
-            after.len()
+            "the island window changed only {painted} pixels, so nothing was painted (captured {:?} and {:?} pixels)",
+            before.0,
+            after.0
         ));
     }
     let focused = win::foreground();
