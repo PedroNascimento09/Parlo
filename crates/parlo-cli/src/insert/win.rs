@@ -134,6 +134,7 @@ extern "system" {
     pub fn BringWindowToTop(window: Window) -> i32;
     pub fn AttachThreadInput(mine: u32, theirs: u32, attach: i32) -> i32;
     pub fn IsWindow(window: Window) -> i32;
+    pub fn GetAsyncKeyState(key: i32) -> i16;
 }
 
 #[link(name = "kernel32")]
@@ -151,6 +152,12 @@ extern "system" {
 }
 
 const PROCESS_QUERY_LIMITED_INFORMATION: u32 = 0x1000;
+
+pub fn modifiers_released() -> bool {
+    [0x11, 0x12, 0x10, 0x5B, 0x5C]
+        .iter()
+        .all(|key| unsafe { GetAsyncKeyState(*key) } >= 0)
+}
 
 pub fn process_name(process: u32) -> Option<String> {
     unsafe {

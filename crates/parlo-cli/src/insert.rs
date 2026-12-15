@@ -123,8 +123,23 @@ pub fn undo_last() -> Result<bool, String> {
 }
 
 #[cfg(windows)]
+fn wait_modifiers_released() -> Result<(), String> {
+    let deadline = std::time::Instant::now() + std::time::Duration::from_millis(800);
+    while !win::modifiers_released() {
+        if std::time::Instant::now() >= deadline {
+            return Err(
+                "let go of the shortcut keys first, so Parlo can remove the text".to_string(),
+            );
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
 fn delete_back(target: usize, text: &str) -> Result<(), String> {
     use win::*;
+    wait_modifiers_released()?;
     if !is_front(target as Window) {
         return Err("the window you were writing in is not in front any more".to_string());
     }
