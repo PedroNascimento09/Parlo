@@ -1,6 +1,6 @@
 # The AI writer
 
-The AI writer is the switch in the dictation island options. When it is on, the words you speak go to a local language model instead of being typed as they were heard. You ask for what you want in any language and the result replaces the selection, lands at the cursor or shows as a confirmation in the island.
+The AI writer is the switch in the dictation island options. When it is on, the words you speak go to a local language model instead of being typed as they were heard. You ask for what you want in any language and the result replaces the selection, lands at the cursor or shows as a confirmation in the island. The request can also be typed in the island field, which takes the same path as your voice, so one session can mix both.
 
 Two models are offered, both Apache-2.0: Qwen3 4B (`writer`) and Gemma 4 E4B (`gemma-writer`). The writer runs `llama-server` from llama.cpp on `127.0.0.1:8177` with the Vulkan runtime, `-ngl auto` so the graphics card takes what fits and the processor takes the rest, a context of 4096 tokens and at most 1536 tokens of output. It starts on the first request and stops after 10 minutes without use. Nothing leaves the machine.
 

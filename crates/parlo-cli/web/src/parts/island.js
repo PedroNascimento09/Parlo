@@ -29,12 +29,8 @@
     try {
       var from = islandLiveSent, end = surfaceMic.count();
       if (end > from) {
-        var text = hearText(await hearPieces(surfaceMic.take(from), "6"));
-        islandLiveSent = end;
-        if (text && text !== islandLiveShown) {
-          islandLiveShown = text;
-          if (islandLiveInsert) try { await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) }); islandLiveText = text; } catch (error) { islandLiveInsert = false; }
-        }
+        var text = hearText(await hearPieces(surfaceMic.take(from), "6")); islandLiveSent = end;
+        if (text && text !== islandLiveShown) { islandLiveShown = text; if (islandLiveInsert) try { await api("/insert", { method: "POST", body: JSON.stringify({ text: text, replace: islandLiveText, live: true }) }); islandLiveText = text; } catch (error) { islandLiveInsert = false; } }
       }
     } catch (error) { void error; }
     islandLiveBusy = false;
@@ -136,6 +132,12 @@
     } catch (error) { islandWriting = false; if (islandAborted) return; islandFail("The writer did not answer, so your words were written as said."); try { await api("/insert", { method: "POST", body: JSON.stringify({ text: request, replace: inserted }) }); } catch (ignored) { void ignored; } }
     islandWriting = false;
   }
+  async function islandTyped() {
+    var box = document.getElementById("island-type"), text = box ? box.value.trim() : ""; if (!text) return; box.value = "";
+    if (islandAI) { await islandWriteAI(text); return; }
+    var prefs = await api("/settings").catch(function () { return {}; }); islandInsertMode = String(prefs.insert_mode || "paste");
+    try { await api("/insert", { method: "POST", body: JSON.stringify({ text: text, polish: islandPolish(), double_enter: islandNewline() }) }); islandSaid(islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : "Done.", 2600); } catch (error) { islandFail((error && error.message) || "That did not work."); }
+  }
   function islandConfirm(text) { var node = document.getElementById("island-confirm-text"); if (node) node.textContent = text || "Press it?"; islandPaint("confirm"); }
   async function islandConfirmYes() { islandPaint("writing"); try { var done = await api("/write/confirm", { method: "POST" }); islandSaid((done && done.text) || "Pressed.", 2600); } catch (error) { islandFail((error && error.message) || "That did not work."); } }
   async function islandConfirmNo() { try { await api("/write/decline", { method: "POST" }); } catch (error) { void error; } islandSaid("Nothing was pressed.", 2000); }
@@ -153,10 +155,8 @@
     return '<div class="island-row"><span class="island-row-text"><strong>' + row.name + "</strong><span>" + size + "</span></span>" + control + "</div>";
   }
   function islandPaintModels(state) {
-    var sheet = document.getElementById("island-sheet");
-    if (!sheet) return;
-    var rows = (state && state.models) || [];
-    sheet.classList.toggle("downloading", rows.some(function (row) { return row.download; }));
+    var sheet = document.getElementById("island-sheet"); if (!sheet) return;
+    var rows = (state && state.models) || []; sheet.classList.toggle("downloading", rows.some(function (row) { return row.download; }));
     sheet.innerHTML = rows.map(function (row) { return islandSheetRow(row, state.active); }).join("") + '<p class="island-sheet-note">More writer models are on the way.</p>';
   }
   function islandSheetAct(node) {
@@ -174,12 +174,11 @@
       '<div class="island-stage"><div class="island-pill" id="island-pill" data-phase="idle" role="status" aria-live="polite">' +
       '<div class="island-block island-options"><span class="island-title">Post-processing</span>' +
             '<label class="switch"><input type="checkbox" id="island-polish" aria-label="Post-processing" /><span class="switch-track"></span></label>' +
-      '<label class="island-toggle-new" aria-label="Press Enter twice">New line</label>' +
-      '<label class="switch"><input type="checkbox" id="island-newline" aria-label="Press Enter twice" /><span class="switch-track"></span></label>' +
+      '<label class="island-toggle-new" aria-label="Press Enter twice">New line</label><label class="switch"><input type="checkbox" id="island-newline" aria-label="Press Enter twice" /><span class="switch-track"></span></label>' +
        '<span class="island-divider" aria-hidden="true"></span><button class="island-title island-writer" id="island-models" aria-label="AI writer models">AI writer</button>' +
       '<label class="switch"><input type="checkbox" id="island-ai" aria-label="AI writer" /><span class="switch-track"></span></label>' +
-      '<span class="island-divider" aria-hidden="true"></span>' +
-      '<button class="island-icon" id="island-language" aria-label="Choose the language" title="Choose the language">' + icon("globe", 16) + '</button>' +
+      '<span class="island-divider" aria-hidden="true"></span><button class="island-icon" id="island-language" aria-label="Choose the language" title="Choose the language">' + icon("globe", 16) + '</button>' +
+      '<input class="island-type" id="island-type" type="text" aria-label="Type a request instead of speaking" placeholder="Type instead" autocomplete="off" />' +
       '<button class="island-start" id="island-start" aria-label="Start recording">Start</button></div>' +
       '<div class="island-block island-sheet" id="island-sheet"></div>' +
       '<button class="island-block island-live" id="island-stop" aria-label="Stop and write" title="Stop and write"><span class="island-live-text" id="island-live-text" aria-live="polite"></span><canvas class="island-wave" id="island-wave" width="60" height="22" aria-hidden="true"></canvas></button>' +
@@ -198,6 +197,7 @@
     });
     var sheet = document.getElementById("island-sheet");
     if (sheet) sheet.addEventListener("click", function (event) { var node = event.target.closest("[data-sheet]"); if (node) { event.stopPropagation(); islandSheetAct(node); } });
+    var typed = document.getElementById("island-type"); if (typed) typed.addEventListener("keydown", function (event) { if (event.key !== "Enter") return; event.preventDefault(); event.stopPropagation(); islandTyped(); });
     var polish = document.getElementById("island-polish"); if (polish) { polish.checked = islandPolish(); polish.addEventListener("change", function () { islandPolishSet(polish.checked); }); }
     var newline = document.getElementById("island-newline"); if (newline) { newline.checked = islandNewline(); newline.addEventListener("change", function () { islandNewlineSet(newline.checked); }); }
     islandAI = islandStored("parlo.island.ai") === "on";

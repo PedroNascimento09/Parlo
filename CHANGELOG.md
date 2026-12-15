@@ -22,6 +22,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The island takes a typed request. The field beside **Start** sends what you
+type through the same path as your voice: with the AI writer on it is a request
+to the writer, and with it off the text is written where the dictation would
+land. One session can mix speaking and typing, and a sentence you would rather
+not say out loud never reaches the microphone.
 - An outbound action is the person's decision, and Parlo asks them. When the
   request is to send, submit, delete, pay, close, confirm, OK or save, the
   island stops on the control name with a **Confirm** and a **Cancel** button
