@@ -1,0 +1,1194 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+
+const MAX_CONTROLS: usize = 60;
+const MAX_NAME: usize = 80;
+const MAX_VALUE: usize = 160;
+const MAX_TEXT: usize = 4000;
+const MAX_DEPTH: usize = 8;
+const MAX_NODES: usize = 600;
+const ANSWER_FOR: std::time::Duration = std::time::Duration::from_millis(1500);
+
+pub(crate) const NO_WINDOW: &str =
+    "Parlo has no window to act in. Start the dictation in the app you want it to use.";
+const NOT_FRONT: &str = "The window you were writing in is not in front any more.";
+pub(crate) const OFF: &str = "Screen actions are off. Set PARLO_WRITER_ACTIONS=on to allow them.";
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Control {
+    pub name: String,
+    pub kind: String,
+    pub enabled: bool,
+    pub offscreen: bool,
+    pub focused: bool,
+    pub value: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Screen {
+    pub title: String,
+    pub controls: Vec<Control>,
+}
+
+pub fn allowed() -> bool {
+    match std::env::var("PARLO_WRITER_ACTIONS") {
+        Ok(value) => parse_allowed(&value),
+        Err(_) => true,
+    }
+}
+
+fn parse_allowed(value: &str) -> bool {
+    !matches!(
+        value.trim().to_ascii_lowercase().as_str(),
+        "off" | "0" | "false" | "no"
+    )
+}
+
+pub fn read(window: usize) -> Result<Screen, String> {
+    if window == 0 {
+        return Err(NO_WINDOW.to_string());
+    }
+    answer(move || platform::read(window))
+}
+
+pub fn click(window: usize, name: &str) -> Result<String, String> {
+    let wanted = clean(name);
+    if wanted.is_empty() {
+        return Err("click_control needs the name of a control.".to_string());
+    }
+    if wanted.chars().count() > MAX_NAME {
+        return Err(format!(
+            "The control name is longer than {MAX_NAME} characters; shorten it."
+        ));
+    }
+    if is_destructive(&wanted) {
+        return Err(format!(
+            "Parlo will not press \"{wanted}\". Press it yourself."
+        ));
+    }
+    if !platform::front(window) {
+        return Err(NOT_FRONT.to_string());
+    }
+    answer(move || platform::click(window, &wanted))
+}
+
+pub fn type_text(window: usize, text: &str) -> Result<(), String> {
+    let text = text.trim_end();
+    if text.trim().is_empty() {
+        return Err("type_text needs the text to type.".to_string());
+    }
+    if text.chars().count() > MAX_TEXT {
+        return Err(format!(
+            "The text is longer than {MAX_TEXT} characters; shorten it."
+        ));
+    }
+    if text.contains('\n') || text.contains('\r') {
+        return Err("Parlo types one line at a time; remove the line breaks.".to_string());
+    }
+    if !platform::front(window) {
+        return Err(NOT_FRONT.to_string());
+    }
+    if crate::secure::focused_is_password() {
+        return Err(
+            "The field in front is a password field. Parlo will not type in it.".to_string(),
+        );
+    }
+    crate::insert::type_text(window, text)
+}
+
+pub fn describe(screen: &Screen) -> String {
+    let title = if screen.title.trim().is_empty() {
+        "untitled"
+    } else {
+        screen.title.trim()
+    };
+    let mut out = format!("Window: {title}");
+    if let Some(focused) = screen.controls.iter().find(|control| control.focused) {
+        out.push_str(&format!("\nFocused: {} \"{}\"", focused.kind, focused.name));
+        if !focused.value.is_empty() {
+            out.push_str(&format!(" value \"{}\"", focused.value));
+        }
+    }
+    let mut lines: Vec<String> = Vec::new();
+    for control in &screen.controls {
+        if lines.len() >= MAX_CONTROLS {
+            break;
+        }
+        if !control.enabled || control.offscreen || control.name.is_empty() {
+            continue;
+        }
+        let mut line = format!("- {} \"{}\"", control.kind, control.name);
+        if !control.value.is_empty() {
+            line.push_str(&format!(" value \"{}\"", control.value));
+        }
+        if control.focused {
+            line.push_str(" (focused)");
+        }
+        lines.push(line);
+    }
+    if !lines.is_empty() {
+        out.push_str("\nControls:\n");
+        out.push_str(&lines.join("\n"));
+    }
+    out
+}
+
+fn answer<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(work());
+    });
+    receiver
+        .recv_timeout(ANSWER_FOR)
+        .map_err(|_| "The window did not answer in time.".to_string())?
+}
+
+fn clean(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn clip(text: &str, max: usize) -> String {
+    if text.chars().count() <= max {
+        return text.to_string();
+    }
+    let mut out: String = text.chars().take(max).collect();
+    out.push('…');
+    out
+}
+
+fn fold(text: &str) -> String {
+    clean(&text.to_lowercase())
+}
+
+fn pick<'a>(controls: &'a [Control], name: &str) -> Result<&'a Control, String> {
+    let wanted = fold(name);
+    let matches: Vec<&Control> = controls
+        .iter()
+        .filter(|control| control.enabled && !control.offscreen && fold(&control.name) == wanted)
+        .collect();
+    match matches.len() {
+        1 => Ok(matches[0]),
+        0 => Err(format!(
+            "No control named \"{name}\" is available. Visible controls: {}.",
+            visible(controls)
+        )),
+        _ => {
+            let kinds: Vec<String> = matches
+                .iter()
+                .take(3)
+                .map(|control| control.kind.clone())
+                .collect();
+            Err(format!(
+                "More than one control is named \"{name}\" ({}). Say which one.",
+                kinds.join(", ")
+            ))
+        }
+    }
+}
+
+fn visible(controls: &[Control]) -> String {
+    let names: Vec<&str> = controls
+        .iter()
+        .filter(|control| control.enabled && !control.offscreen && !control.name.is_empty())
+        .map(|control| control.name.as_str())
+        .take(8)
+        .collect();
+    if names.is_empty() {
+        "none".to_string()
+    } else {
+        names.join(", ")
+    }
+}
+
+pub fn is_destructive(name: &str) -> bool {
+    let folded = fold(name);
+    let tokens: Vec<&str> = folded
+        .split(|character: char| !character.is_alphanumeric())
+        .filter(|token| !token.is_empty())
+        .collect();
+    DESTRUCTIVE.iter().any(|cue| {
+        if is_unspaced(cue) {
+            folded.contains(cue)
+        } else {
+            tokens.iter().any(|token| token == cue)
+        }
+    })
+}
+
+fn is_unspaced(cue: &str) -> bool {
+    cue.chars().any(|character| {
+        ('\u{3040}'..='\u{30ff}').contains(&character)
+            || ('\u{4e00}'..='\u{9fff}').contains(&character)
+            || ('\u{ac00}'..='\u{d7af}').contains(&character)
+    })
+}
+
+const DESTRUCTIVE: &[&str] = &[
+    "send",
+    "submit",
+    "delete",
+    "remove",
+    "erase",
+    "discard",
+    "pay",
+    "buy",
+    "purchase",
+    "order",
+    "close",
+    "quit",
+    "exit",
+    "confirm",
+    "unsubscribe",
+    "archive",
+    "block",
+    "report",
+    "reset",
+    "format",
+    "shutdown",
+    "restart",
+    "install",
+    "update",
+    "upgrade",
+    "allow",
+    "accept",
+    "decline",
+    "reject",
+    "cancel",
+    "publish",
+    "post",
+    "share",
+    "upload",
+    "overwrite",
+    "replace",
+    "clear",
+    "trash",
+    "drop",
+    "deploy",
+    "merge",
+    "approve",
+    "sign",
+    "transfer",
+    "withdraw",
+    "donate",
+    "subscribe",
+    "follow",
+    "like",
+    "enviar",
+    "eliminar",
+    "apagar",
+    "excluir",
+    "remover",
+    "pagar",
+    "comprar",
+    "fechar",
+    "sair",
+    "confirmar",
+    "cancelar",
+    "publicar",
+    "partilhar",
+    "compartilhar",
+    "arquivar",
+    "bloquear",
+    "denunciar",
+    "repor",
+    "reiniciar",
+    "instalar",
+    "atualizar",
+    "aceitar",
+    "recusar",
+    "transferir",
+    "levantar",
+    "doar",
+    "subscrever",
+    "seguir",
+    "gostar",
+    "borrar",
+    "quitar",
+    "cerrar",
+    "salir",
+    "restablecer",
+    "actualizar",
+    "rechazar",
+    "retirar",
+    "suscribir",
+    "envoyer",
+    "supprimer",
+    "effacer",
+    "retirer",
+    "payer",
+    "acheter",
+    "fermer",
+    "quitter",
+    "confirmer",
+    "annuler",
+    "publier",
+    "partager",
+    "archiver",
+    "bloquer",
+    "signaler",
+    "réinitialiser",
+    "redémarrer",
+    "installer",
+    "accepter",
+    "refuser",
+    "transférer",
+    "donner",
+    "s'abonner",
+    "abonner",
+    "actualiser",
+    "suivre",
+    "senden",
+    "schicken",
+    "löschen",
+    "entfernen",
+    "bezahlen",
+    "kaufen",
+    "schließen",
+    "beenden",
+    "bestätigen",
+    "abbrechen",
+    "veröffentlichen",
+    "teilen",
+    "archivieren",
+    "blockieren",
+    "melden",
+    "zurücksetzen",
+    "installieren",
+    "aktualisieren",
+    "akzeptieren",
+    "ablehnen",
+    "überweisen",
+    "spenden",
+    "abonnieren",
+    "folgen",
+    "invia",
+    "inviare",
+    "elimina",
+    "cancella",
+    "cancellare",
+    "rimuovi",
+    "rimuovere",
+    "paga",
+    "pagare",
+    "compra",
+    "comprare",
+    "chiudi",
+    "chiudere",
+    "esci",
+    "uscire",
+    "conferma",
+    "confermare",
+    "annulla",
+    "annullare",
+    "pubblica",
+    "condividi",
+    "archivia",
+    "blocca",
+    "segnala",
+    "ripristina",
+    "riavvia",
+    "installa",
+    "aggiorna",
+    "accetta",
+    "rifiuta",
+    "trasferisci",
+    "dona",
+    "iscriviti",
+    "segui",
+    "verzenden",
+    "versturen",
+    "verwijderen",
+    "wissen",
+    "betalen",
+    "kopen",
+    "sluiten",
+    "afsluiten",
+    "bevestigen",
+    "annuleren",
+    "publiceren",
+    "delen",
+    "archiveren",
+    "blokkeren",
+    "melden",
+    "resetten",
+    "herstarten",
+    "installeren",
+    "bijwerken",
+    "accepteren",
+    "weigeren",
+    "overmaken",
+    "doneren",
+    "abonneren",
+    "volgen",
+    "wyślij",
+    "usuń",
+    "usunąć",
+    "skasuj",
+    "zapłać",
+    "kup",
+    "kupić",
+    "zamknij",
+    "wyjdź",
+    "potwierdź",
+    "anuluj",
+    "opublikuj",
+    "udostępnij",
+    "archiwizuj",
+    "zablokuj",
+    "zgłoś",
+    "zresetuj",
+    "zainstaluj",
+    "zaktualizuj",
+    "zaakceptuj",
+    "odrzuć",
+    "przelej",
+    "przekaż",
+    "subskrybuj",
+    "obserwuj",
+    "отправить",
+    "удалить",
+    "стереть",
+    "оплатить",
+    "купить",
+    "закрыть",
+    "выйти",
+    "подтвердить",
+    "отменить",
+    "опубликовать",
+    "поделиться",
+    "архивировать",
+    "заблокировать",
+    "пожаловаться",
+    "сбросить",
+    "перезапустить",
+    "установить",
+    "обновить",
+    "принять",
+    "отклонить",
+    "перевести",
+    "пожертвовать",
+    "подписаться",
+    "надіслати",
+    "видалити",
+    "стерти",
+    "оплатити",
+    "купити",
+    "закрити",
+    "вийти",
+    "підтвердити",
+    "скасувати",
+    "опублікувати",
+    "поділитися",
+    "архівувати",
+    "заблокувати",
+    "поскаржитися",
+    "скинути",
+    "перезапустити",
+    "встановити",
+    "оновити",
+    "прийняти",
+    "відхилити",
+    "переказати",
+    "пожертвувати",
+    "підписатися",
+    "gönder",
+    "sil",
+    "kaldır",
+    "öde",
+    "satın",
+    "kapat",
+    "çık",
+    "onayla",
+    "iptal",
+    "yayınla",
+    "paylaş",
+    "arşivle",
+    "engelle",
+    "bildir",
+    "sıfırla",
+    "yükle",
+    "güncelle",
+    "kabul",
+    "reddet",
+    "bağışla",
+    "abone",
+    "takip",
+    "trimite",
+    "șterge",
+    "sterge",
+    "elimină",
+    "elimin",
+    "plătește",
+    "cumpără",
+    "închide",
+    "ieși",
+    "confirmă",
+    "anulează",
+    "publică",
+    "distribuie",
+    "arhivează",
+    "blochează",
+    "raportează",
+    "resetează",
+    "repornește",
+    "instalează",
+    "actualizează",
+    "acceptă",
+    "refuză",
+    "transferă",
+    "donează",
+    "abonează",
+    "küldés",
+    "küld",
+    "törlés",
+    "töröl",
+    "fizet",
+    "vásárol",
+    "bezár",
+    "kilép",
+    "megerősít",
+    "mégse",
+    "közzététel",
+    "megosztás",
+    "archivál",
+    "blokkol",
+    "jelentés",
+    "visszaállít",
+    "újraindít",
+    "telepít",
+    "frissít",
+    "elfogad",
+    "elutasít",
+    "átutal",
+    "adományoz",
+    "feliratkozik",
+    "követ",
+    "kirim",
+    "hapus",
+    "bayar",
+    "beli",
+    "tutup",
+    "keluar",
+    "konfirmasi",
+    "batal",
+    "publikasikan",
+    "bagikan",
+    "arsipkan",
+    "blokir",
+    "laporkan",
+    "pasang",
+    "perbarui",
+    "terima",
+    "tolak",
+    "donasi",
+    "berlangganan",
+    "ikuti",
+    "إرسال",
+    "حذف",
+    "دفع",
+    "شراء",
+    "إغلاق",
+    "خروج",
+    "تأكيد",
+    "إلغاء",
+    "نشر",
+    "مشاركة",
+    "أرشفة",
+    "حظر",
+    "إبلاغ",
+    "تثبيت",
+    "تحديث",
+    "قبول",
+    "رفض",
+    "تحويل",
+    "تبرع",
+    "اشتراك",
+    "متابعة",
+    "भेजें",
+    "भेजना",
+    "हटाएं",
+    "मिटाएं",
+    "भुगतान",
+    "खरीदें",
+    "बंद",
+    "पुष्टि",
+    "रद्द",
+    "प्रकाशित",
+    "साझा",
+    "संग्रह",
+    "ब्लॉक",
+    "रिपोर्ट",
+    "रीसेट",
+    "इंस्टॉल",
+    "अपडेट",
+    "स्वीकार",
+    "अस्वीकार",
+    "स्थानांतर",
+    "दान",
+    "सदस्यता",
+    "फ़ॉलो",
+    "发送",
+    "提交",
+    "删除",
+    "移除",
+    "付款",
+    "支付",
+    "购买",
+    "关闭",
+    "退出",
+    "确认",
+    "取消",
+    "发布",
+    "分享",
+    "归档",
+    "屏蔽",
+    "举报",
+    "重置",
+    "重启",
+    "安装",
+    "更新",
+    "接受",
+    "拒绝",
+    "转账",
+    "捐赠",
+    "订阅",
+    "关注",
+    "送信",
+    "削除",
+    "支払",
+    "購入",
+    "閉じる",
+    "終了",
+    "確認",
+    "キャンセル",
+    "公開",
+    "共有",
+    "アーカイブ",
+    "ブロック",
+    "報告",
+    "リセット",
+    "再起動",
+    "インストール",
+    "更新",
+    "承認",
+    "拒否",
+    "振込",
+    "寄付",
+    "登録",
+    "フォロー",
+    "보내기",
+    "전송",
+    "삭제",
+    "제거",
+    "결제",
+    "구매",
+    "닫기",
+    "종료",
+    "확인",
+    "취소",
+    "게시",
+    "공유",
+    "보관",
+    "차단",
+    "신고",
+    "재설정",
+    "설치",
+    "업데이트",
+    "수락",
+    "거부",
+    "이체",
+    "기부",
+    "구독",
+    "팔로우",
+];
+
+#[cfg(windows)]
+mod platform {
+    use super::*;
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
+    };
+    use windows::Win32::UI::Accessibility::{
+        CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern,
+        IUIAutomationSelectionItemPattern, IUIAutomationTreeWalker, IUIAutomationValuePattern,
+        UIA_ButtonControlTypeId, UIA_CheckBoxControlTypeId, UIA_ComboBoxControlTypeId,
+        UIA_DocumentControlTypeId, UIA_EditControlTypeId, UIA_HyperlinkControlTypeId,
+        UIA_InvokePatternId, UIA_ListItemControlTypeId, UIA_MenuItemControlTypeId,
+        UIA_RadioButtonControlTypeId, UIA_SelectionItemPatternId, UIA_TabItemControlTypeId,
+        UIA_TextControlTypeId, UIA_TreeItemControlTypeId, UIA_ValuePatternId, UIA_CONTROLTYPE_ID,
+    };
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetForegroundWindow() -> *mut core::ffi::c_void;
+    }
+
+    pub(super) fn front(window: usize) -> bool {
+        unsafe { GetForegroundWindow() == window as *mut core::ffi::c_void }
+    }
+
+    fn automation() -> Result<IUIAutomation, String> {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+            CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER)
+                .map_err(|error| format!("The screen could not be read: {error}"))
+        }
+    }
+
+    fn root(automation: &IUIAutomation, window: usize) -> Result<IUIAutomationElement, String> {
+        unsafe { automation.ElementFromHandle(HWND(window as *mut core::ffi::c_void)) }
+            .map_err(|error| format!("The window could not be read: {error}"))
+    }
+
+    fn walker(automation: &IUIAutomation) -> Result<IUIAutomationTreeWalker, String> {
+        unsafe { automation.ControlViewWalker() }
+            .map_err(|error| format!("The window could not be walked: {error}"))
+    }
+
+    pub(super) fn read(window: usize) -> Result<Screen, String> {
+        let automation = automation()?;
+        let root = root(&automation, window)?;
+        let walker = walker(&automation)?;
+        let mut controls = Vec::new();
+        let mut nodes = 0;
+        collect(&walker, &root, 0, &mut nodes, &mut controls);
+        Ok(Screen {
+            title: clip(&name(&root), MAX_NAME),
+            controls,
+        })
+    }
+
+    pub(super) fn click(window: usize, wanted: &str) -> Result<String, String> {
+        if !front(window) {
+            return Err(NOT_FRONT.to_string());
+        }
+        let screen = read(window)?;
+        let control = pick(&screen.controls, wanted)?;
+        let automation = automation()?;
+        let root = root(&automation, window)?;
+        let walker = walker(&automation)?;
+        let element = find(&walker, &root, wanted)?;
+        if !front(window) {
+            return Err(NOT_FRONT.to_string());
+        }
+        press(&element)?;
+        Ok(format!("Pressed \"{}\".", control.name))
+    }
+
+    fn collect(
+        walker: &IUIAutomationTreeWalker,
+        parent: &IUIAutomationElement,
+        depth: usize,
+        nodes: &mut usize,
+        out: &mut Vec<Control>,
+    ) {
+        if depth > MAX_DEPTH || *nodes >= MAX_NODES || out.len() >= MAX_CONTROLS {
+            return;
+        }
+        let mut child = unsafe { walker.GetFirstChildElement(parent) };
+        while let Ok(element) = child {
+            *nodes += 1;
+            if *nodes >= MAX_NODES || out.len() >= MAX_CONTROLS {
+                return;
+            }
+            if let Some(control) = control(&element) {
+                out.push(control);
+            }
+            collect(walker, &element, depth + 1, nodes, out);
+            child = unsafe { walker.GetNextSiblingElement(&element) };
+        }
+    }
+
+    fn find(
+        walker: &IUIAutomationTreeWalker,
+        parent: &IUIAutomationElement,
+        wanted: &str,
+    ) -> Result<IUIAutomationElement, String> {
+        let mut found: Option<IUIAutomationElement> = None;
+        let mut nodes = 0;
+        search(walker, parent, wanted, 0, &mut nodes, &mut found)?;
+        found.ok_or_else(|| format!("No control named \"{wanted}\" is available."))
+    }
+
+    fn search(
+        walker: &IUIAutomationTreeWalker,
+        parent: &IUIAutomationElement,
+        wanted: &str,
+        depth: usize,
+        nodes: &mut usize,
+        found: &mut Option<IUIAutomationElement>,
+    ) -> Result<(), String> {
+        if depth > MAX_DEPTH || *nodes >= MAX_NODES {
+            return Ok(());
+        }
+        let mut child = unsafe { walker.GetFirstChildElement(parent) };
+        while let Ok(element) = child {
+            *nodes += 1;
+            if *nodes >= MAX_NODES {
+                return Ok(());
+            }
+            if matches(&element, wanted) {
+                if found.is_some() {
+                    return Err(format!("More than one control is named \"{wanted}\"."));
+                }
+                *found = Some(element.clone());
+            }
+            search(walker, &element, wanted, depth + 1, nodes, found)?;
+            child = unsafe { walker.GetNextSiblingElement(&element) };
+        }
+        Ok(())
+    }
+
+    fn matches(element: &IUIAutomationElement, wanted: &str) -> bool {
+        if fold(&name(element)) != fold(wanted) {
+            return false;
+        }
+        if flag(element, IUIAutomationElement::CurrentIsPassword) {
+            return false;
+        }
+        flag(element, IUIAutomationElement::CurrentIsEnabled)
+            && !flag(element, IUIAutomationElement::CurrentIsOffscreen)
+    }
+
+    fn press(element: &IUIAutomationElement) -> Result<(), String> {
+        if let Ok(invoke) = unsafe {
+            element.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId)
+        } {
+            return unsafe { invoke.Invoke() }
+                .map_err(|error| format!("The control could not be pressed: {error}"));
+        }
+        if let Ok(select) = unsafe {
+            element.GetCurrentPatternAs::<IUIAutomationSelectionItemPattern>(
+                UIA_SelectionItemPatternId,
+            )
+        } {
+            return unsafe { select.Select() }
+                .map_err(|error| format!("The control could not be selected: {error}"));
+        }
+        Err("This control cannot be pressed from here.".to_string())
+    }
+
+    fn control(element: &IUIAutomationElement) -> Option<Control> {
+        let kind = kind_name(unsafe { element.CurrentControlType() }.ok()?);
+        if kind.is_empty() || flag(element, IUIAutomationElement::CurrentIsPassword) {
+            return None;
+        }
+        let name = clip(&clean(&name(element)), MAX_NAME);
+        let value = clip(&clean(&value(element)), MAX_VALUE);
+        if name.is_empty() && value.is_empty() {
+            return None;
+        }
+        Some(Control {
+            name,
+            kind: kind.to_string(),
+            enabled: flag(element, IUIAutomationElement::CurrentIsEnabled),
+            offscreen: flag(element, IUIAutomationElement::CurrentIsOffscreen),
+            focused: flag(element, IUIAutomationElement::CurrentHasKeyboardFocus),
+            value,
+        })
+    }
+
+    fn flag(
+        element: &IUIAutomationElement,
+        read: unsafe fn(&IUIAutomationElement) -> windows::core::Result<windows::core::BOOL>,
+    ) -> bool {
+        unsafe { read(element) }
+            .map(|value| value.as_bool())
+            .unwrap_or(false)
+    }
+
+    fn name(element: &IUIAutomationElement) -> String {
+        unsafe { element.CurrentName() }
+            .map(|text| text.to_string())
+            .unwrap_or_default()
+    }
+
+    fn value(element: &IUIAutomationElement) -> String {
+        unsafe { element.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) }
+            .ok()
+            .and_then(|pattern| unsafe { pattern.CurrentValue() }.ok())
+            .map(|text| text.to_string())
+            .unwrap_or_default()
+    }
+
+    fn kind_name(id: UIA_CONTROLTYPE_ID) -> &'static str {
+        if id == UIA_ButtonControlTypeId {
+            "button"
+        } else if id == UIA_HyperlinkControlTypeId {
+            "link"
+        } else if id == UIA_EditControlTypeId {
+            "field"
+        } else if id == UIA_ComboBoxControlTypeId {
+            "combo box"
+        } else if id == UIA_CheckBoxControlTypeId {
+            "check box"
+        } else if id == UIA_RadioButtonControlTypeId {
+            "radio button"
+        } else if id == UIA_ListItemControlTypeId {
+            "list item"
+        } else if id == UIA_MenuItemControlTypeId {
+            "menu item"
+        } else if id == UIA_TabItemControlTypeId {
+            "tab"
+        } else if id == UIA_TreeItemControlTypeId {
+            "tree item"
+        } else if id == UIA_TextControlTypeId {
+            "text"
+        } else if id == UIA_DocumentControlTypeId {
+            "document"
+        } else {
+            ""
+        }
+    }
+}
+
+#[cfg(not(windows))]
+mod platform {
+    use super::*;
+
+    pub(super) fn front(_window: usize) -> bool {
+        false
+    }
+
+    pub(super) fn read(_window: usize) -> Result<Screen, String> {
+        Err("Reading the screen is Windows only for now.".to_string())
+    }
+
+    pub(super) fn click(_window: usize, _wanted: &str) -> Result<String, String> {
+        Err("Pressing a control is Windows only for now.".to_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn control(name: &str, kind: &str) -> Control {
+        Control {
+            name: name.to_string(),
+            kind: kind.to_string(),
+            enabled: true,
+            offscreen: false,
+            focused: false,
+            value: String::new(),
+        }
+    }
+
+    #[test]
+    fn outbound_and_destructive_controls_are_refused_in_many_languages() {
+        for name in [
+            "Send",
+            "Send message",
+            "Enviar",
+            "Enviar mensagem",
+            "Supprimer",
+            "Löschen",
+            "Удалить",
+            "Gönder",
+            "Sil",
+            "حذف",
+            "删除",
+            "送信",
+            "삭제",
+            "Eliminar",
+            "Pagar",
+            "Comprar",
+            "Fechar",
+            "Confirmar",
+            "Cancelar",
+            "Publicar",
+            "Partilhar",
+            "Bezahlen",
+            "Kaufen",
+            "Schließen",
+            "Bestätigen",
+            "Annuler",
+            "Publier",
+            "Partager",
+            "Invia",
+            "Elimina",
+            "Chiudi",
+            "Conferma",
+            "Annulla",
+            "Verzenden",
+            "Verwijderen",
+            "Sluiten",
+            "Bevestigen",
+            "Wyślij",
+            "Usuń",
+            "Zamknij",
+            "Potwierdź",
+            "Отправить",
+            "Закрыть",
+            "Подтвердить",
+            "Надіслати",
+            "Закрити",
+            "Zapłać",
+            "Trimite",
+            "Șterge",
+            "Închide",
+            "Küldés",
+            "Törlés",
+            "Bezár",
+            "Kirim",
+            "Hapus",
+            "Tutup",
+            "Konfirmasi",
+            "إرسال",
+            "إغلاق",
+            "تأكيد",
+            "भेजें",
+            "हटाएं",
+            "बंद",
+            "发送",
+            "删除",
+            "关闭",
+            "确认",
+            "送信",
+            "削除",
+            "閉じる",
+            "確認",
+            "보내기",
+            "삭제",
+            "닫기",
+            "확인",
+        ] {
+            assert!(is_destructive(name), "{name} should be refused");
+        }
+    }
+
+    #[test]
+    fn ordinary_controls_are_allowed() {
+        for name in [
+            "Reply",
+            "Responder",
+            "Save",
+            "Guardar",
+            "Next",
+            "Seguinte",
+            "Search",
+            "Pesquisar",
+            "Bold",
+            "Italic",
+            "Undo",
+            "Desfazer",
+            "Inbox",
+            "Caixa de entrada",
+            "Font",
+            "Insert",
+            "New message",
+            "Nova mensagem",
+            "Attach",
+            "Anexar",
+            "Zoom",
+            "Print",
+        ] {
+            assert!(!is_destructive(name), "{name} should be allowed");
+        }
+    }
+
+    #[test]
+    fn a_control_is_found_by_its_exact_name_ignoring_case_and_spaces() {
+        let controls = vec![control("Send", "button"), control("Reply", "button")];
+        assert_eq!(pick(&controls, "  reply ").unwrap().name, "Reply");
+        assert_eq!(pick(&controls, "REPLY").unwrap().name, "Reply");
+    }
+
+    #[test]
+    fn a_missing_or_ambiguous_control_is_refused_with_the_visible_names() {
+        let controls = vec![control("Reply", "button"), control("Reply", "link")];
+        let ambiguous = pick(&controls, "Reply").unwrap_err();
+        assert!(ambiguous.contains("More than one"));
+        let missing = pick(&controls, "Archive").unwrap_err();
+        assert!(missing.contains("No control named"));
+        assert!(missing.contains("Reply"));
+    }
+
+    #[test]
+    fn a_disabled_or_hidden_control_is_not_pressed() {
+        let mut disabled = control("Reply", "button");
+        disabled.enabled = false;
+        let mut hidden = control("Reply", "button");
+        hidden.offscreen = true;
+        let controls = vec![disabled, hidden];
+        assert!(pick(&controls, "Reply").is_err());
+    }
+
+    #[test]
+    fn the_screen_text_names_the_window_the_focus_and_the_controls() {
+        let mut focused = control("Subject", "field");
+        focused.focused = true;
+        focused.value = "Re: report".to_string();
+        let mut hidden = control("Hidden", "button");
+        hidden.offscreen = true;
+        let screen = Screen {
+            title: "Write a message".to_string(),
+            controls: vec![focused, control("Send", "button"), hidden],
+        };
+        let text = describe(&screen);
+        assert!(text.contains("Window: Write a message"));
+        assert!(text.contains("Focused: field \"Subject\" value \"Re: report\""));
+        assert!(text.contains("- button \"Send\""));
+        assert!(!text.contains("Hidden"));
+    }
+
+    #[test]
+    fn a_screen_without_a_title_or_controls_still_reads() {
+        let text = describe(&Screen {
+            title: String::new(),
+            controls: Vec::new(),
+        });
+        assert_eq!(text, "Window: untitled");
+    }
+
+    #[test]
+    fn the_action_switch_reads_off_values() {
+        for value in ["off", "OFF", "0", "false", "no", " off "] {
+            assert!(!parse_allowed(value), "{value} should turn actions off");
+        }
+        for value in ["on", "1", "true", "yes", ""] {
+            assert!(parse_allowed(value), "{value} should keep actions on");
+        }
+    }
+
+    #[test]
+    fn a_missing_window_is_refused_before_any_screen_call() {
+        assert!(read(0).unwrap_err().contains("no window"));
+        assert!(click(0, "Reply").unwrap_err().contains("not in front"));
+        assert!(type_text(0, "hello").unwrap_err().contains("not in front"));
+    }
+
+    #[test]
+    fn a_destructive_control_is_refused_before_the_window_is_checked() {
+        assert!(click(0, "Send").unwrap_err().contains("will not press"));
+    }
+
+    #[test]
+    fn typing_refuses_line_breaks_and_empty_text() {
+        assert!(type_text(0, "  ").unwrap_err().contains("needs the text"));
+        assert!(type_text(0, "one\ntwo").unwrap_err().contains("one line"));
+    }
+
+    #[test]
+    fn a_long_control_name_is_refused() {
+        assert!(click(0, &"a".repeat(MAX_NAME + 1))
+            .unwrap_err()
+            .contains("longer"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    #[ignore = "reads the live desktop"]
+    fn the_desktop_can_be_read() {
+        #[link(name = "user32")]
+        extern "system" {
+            fn GetDesktopWindow() -> *mut core::ffi::c_void;
+        }
+        let window = unsafe { GetDesktopWindow() } as usize;
+        let screen = read(window).unwrap();
+        assert!(!screen.controls.is_empty());
+        println!("{} controls\n{}", screen.controls.len(), describe(&screen));
+    }
+}

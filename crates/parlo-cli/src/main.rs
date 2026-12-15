@@ -92,6 +92,7 @@ mod remote;
 mod retention;
 mod retime;
 mod sample;
+mod screen;
 mod secure;
 mod serve;
 pub(crate) use cli_extra::synthetic_speech;

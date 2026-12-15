@@ -18,6 +18,9 @@ pub enum Tool {
     SearchDictations,
     RecentDictations,
     AskMeetings,
+    ReadScreen,
+    ClickControl,
+    TypeText,
 }
 
 #[derive(Debug, PartialEq)]
@@ -46,6 +49,9 @@ impl Call {
             "search_dictations" => Tool::SearchDictations,
             "recent_dictations" => Tool::RecentDictations,
             "ask_meetings" => Tool::AskMeetings,
+            "read_screen" => Tool::ReadScreen,
+            "click_control" => Tool::ClickControl,
+            "type_text" => Tool::TypeText,
             _ => return None,
         };
         let args = match object.get("args") {
@@ -60,7 +66,11 @@ impl Call {
         Some(Call { tool, args })
     }
 
-    pub fn execute(&self) -> Outcome {
+    pub fn is_action(&self) -> bool {
+        matches!(self.tool, Tool::ClickControl | Tool::TypeText)
+    }
+
+    pub fn execute(&self, window: Option<usize>) -> Outcome {
         match self.tool {
             Tool::SaveNote => match text_arg(&self.args, "text") {
                 Some(text) if text.chars().count() <= NOTE_LIMIT => {
@@ -127,6 +137,41 @@ impl Call {
                     Outcome::Reply(text)
                 }
                 None => Outcome::Reply("ask_meetings needs a question.".to_string()),
+            },
+            Tool::ReadScreen => match window {
+                Some(window) => match crate::screen::read(window) {
+                    Ok(screen) => Outcome::Reply(crate::screen::describe(&screen)),
+                    Err(error) => Outcome::Reply(error),
+                },
+                None => Outcome::Reply(crate::screen::NO_WINDOW.to_string()),
+            },
+            Tool::ClickControl => match text_arg(&self.args, "name") {
+                Some(name) => match window {
+                    Some(window) if crate::screen::allowed() => {
+                        match crate::screen::click(window, name) {
+                            Ok(done) => Outcome::Reply(done),
+                            Err(error) => Outcome::Reply(error),
+                        }
+                    }
+                    Some(_) => Outcome::Reply(crate::screen::OFF.to_string()),
+                    None => Outcome::Reply(crate::screen::NO_WINDOW.to_string()),
+                },
+                None => Outcome::Reply("click_control needs the name of a control.".to_string()),
+            },
+            Tool::TypeText => match text_arg(&self.args, "text") {
+                Some(text) => match window {
+                    Some(window) if crate::screen::allowed() => {
+                        match crate::screen::type_text(window, text) {
+                            Ok(()) => {
+                                Outcome::Reply("Typed the text into the focused field.".to_string())
+                            }
+                            Err(error) => Outcome::Reply(error),
+                        }
+                    }
+                    Some(_) => Outcome::Reply(crate::screen::OFF.to_string()),
+                    None => Outcome::Reply(crate::screen::NO_WINDOW.to_string()),
+                },
+                None => Outcome::Reply("type_text needs the text to type.".to_string()),
             },
         }
     }
@@ -244,14 +289,14 @@ mod tests {
     fn a_note_without_text_is_refused_without_touching_disk() {
         let call = Call::parse(r#"{"tool":"save_note","args":{"text":"   "}}"#).unwrap();
         assert!(
-            matches!(call.execute(), Outcome::Reply(reason) if reason.contains("needs the text"))
+            matches!(call.execute(None), Outcome::Reply(reason) if reason.contains("needs the text"))
         );
         let oversized = format!(
             r#"{{"tool":"save_note","args":{{"text":"{}"}}}}"#,
             "a".repeat(4001)
         );
         let call = Call::parse(&oversized).unwrap();
-        assert!(matches!(call.execute(), Outcome::Reply(reason) if reason.contains("longer")));
+        assert!(matches!(call.execute(None), Outcome::Reply(reason) if reason.contains("longer")));
     }
 
     #[test]
@@ -267,7 +312,49 @@ mod tests {
             (r#"{"tool":"copy","args":{}}"#, "needs the text"),
         ] {
             let call = Call::parse(body).unwrap();
-            assert!(matches!(call.execute(), Outcome::Reply(reason) if reason.contains(wanted)));
+            assert!(
+                matches!(call.execute(None), Outcome::Reply(reason) if reason.contains(wanted))
+            );
+        }
+    }
+
+    #[test]
+    fn the_screen_tools_are_parsed_and_counted_as_actions() {
+        let read = Call::parse(r#"{"tool":"read_screen","args":{}}"#).unwrap();
+        assert_eq!(read.tool, Tool::ReadScreen);
+        assert!(!read.is_action());
+        let click = Call::parse(r#"{"tool":"click_control","args":{"name":"Reply"}}"#).unwrap();
+        assert_eq!(click.tool, Tool::ClickControl);
+        assert!(click.is_action());
+        let typed = Call::parse(r#"{"tool":"type_text","args":{"text":"hello"}}"#).unwrap();
+        assert_eq!(typed.tool, Tool::TypeText);
+        assert!(typed.is_action());
+    }
+
+    #[test]
+    fn a_screen_tool_without_a_window_says_so() {
+        for body in [
+            r#"{"tool":"read_screen","args":{}}"#,
+            r#"{"tool":"click_control","args":{"name":"Reply"}}"#,
+            r#"{"tool":"type_text","args":{"text":"hello"}}"#,
+        ] {
+            let call = Call::parse(body).unwrap();
+            assert!(
+                matches!(call.execute(None), Outcome::Reply(reason) if reason.contains("no window"))
+            );
+        }
+    }
+
+    #[test]
+    fn a_screen_tool_without_its_argument_says_what_is_missing() {
+        for (body, wanted) in [
+            (r#"{"tool":"click_control","args":{}}"#, "needs the name"),
+            (r#"{"tool":"type_text","args":{}}"#, "needs the text"),
+        ] {
+            let call = Call::parse(body).unwrap();
+            assert!(
+                matches!(call.execute(Some(1)), Outcome::Reply(reason) if reason.contains(wanted))
+            );
         }
     }
 }
