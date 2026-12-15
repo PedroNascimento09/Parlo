@@ -144,7 +144,7 @@ pub fn design_blocked() -> Option<String> {
     Some(gate_sentence(chosen.0.name, chosen.1))
 }
 
-pub(crate) const PREFERENCE: &[&str] = &["kokoro", "pocket", "sherpa", "piper"];
+pub(crate) const PREFERENCE: &[&str] = &["zonos3", "qwen3", "kokoro", "pocket", "sherpa", "piper"];
 
 pub fn best_for_language(language: &str) -> Option<Choice<'static>> {
     let code = language.trim().split('-').next().unwrap_or("");
@@ -176,7 +176,8 @@ pub fn best_for_language(language: &str) -> Option<Choice<'static>> {
     None
 }
 
-pub(crate) const EUROPEAN_PORTUGUESE_FIRST: &[&str] = &["piper", "pocket", "sherpa", "kokoro"];
+pub(crate) const EUROPEAN_PORTUGUESE_FIRST: &[&str] =
+    &["zonos3", "qwen3", "piper", "pocket", "sherpa", "kokoro"];
 
 pub(crate) fn preference(language: &str) -> &'static [&'static str] {
     if language == "pt" {

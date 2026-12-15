@@ -21,14 +21,16 @@ mod tests {
     use super::{best_for_language, preference};
 
     #[test]
-    fn the_voice_preference_puts_kokoro_first_and_the_european_voice_for_portuguese() {
-        assert_eq!(preference("en").first(), Some(&"kokoro"));
-        assert_eq!(preference("es").first(), Some(&"kokoro"));
-        assert_eq!(preference("pt").first(), Some(&"piper"));
-        assert_eq!(preference("pt")[1], "pocket");
-        assert_eq!(preference("de").first(), Some(&"kokoro"));
-        assert_eq!(preference("de")[1], "pocket");
-        assert_eq!(preference("nl")[1], "pocket");
+    fn the_voice_preference_puts_the_expressive_engines_first() {
+        assert_eq!(preference("en").first(), Some(&"zonos3"));
+        assert_eq!(preference("en")[1], "qwen3");
+        assert_eq!(preference("es").first(), Some(&"zonos3"));
+        assert_eq!(preference("pt").first(), Some(&"zonos3"));
+        assert_eq!(preference("pt")[1], "qwen3");
+        assert_eq!(preference("pt")[2], "piper");
+        assert_eq!(preference("de").first(), Some(&"zonos3"));
+        assert_eq!(preference("de")[1], "qwen3");
+        assert_eq!(preference("nl").first(), Some(&"zonos3"));
     }
 
     #[test]

@@ -350,9 +350,10 @@ fn locale_of(model: &crate::registry::ModelSpec) -> String {
 fn engine_quality(spec: &SynthSpec) -> u8 {
     match spec.id {
         "zonos3" => 0,
-        "chatterbox" => 1,
-        "kokoro" => 2,
-        _ => 3,
+        "qwen3" => 1,
+        "chatterbox" => 2,
+        "kokoro" => 3,
+        _ => 4,
     }
 }
 
