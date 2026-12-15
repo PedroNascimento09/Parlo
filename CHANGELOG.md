@@ -19,6 +19,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   writers on offer (Qwen3 4B and Gemma 4 E4B, both Apache-2.0), each with
   its size, an install button for a model that is not on disk yet, a turning
   border while it downloads, and a Use button once it is ready.
+- The AI writer reads the app in front, the selected text, the clipboard and
+  the last three dictations, and uses the vocabulary terms, saved phrases and
+  the profile tone on the same machine. Thirteen task templates (translate,
+  shorten, summarise, formal, casual, expand, reply, email, list, fix,
+  continue, ideas, rewrite) pick their instruction from cues in nineteen
+  languages, and every other language keeps the free-form prompt. Five local
+  tools let it save a note, copy the result, search past dictations or
+  meetings and answer from them; the island shows the note or copy
+  confirmation without typing it into the document.
 
 ### Fixed
 

@@ -85,7 +85,7 @@ An estimate of what a request costs requires the provider's current prices, whic
 
 - **Cost control**: usage estimates, spending caps and a cheaper-model preference. The screen shows no price, because Parlo has measured none.
 - **A validated provider call**: the screen can save a key and send a test sentence, but no real provider has been exercised from this machine yet, so the panel is tested, not validated.
-- **Style preferences and context profiles**: the vocabulary list exists, the rest of Personal Intelligence does not.
+- **Style preferences and context profiles in PIE**: the AI writer reads the vocabulary list, saved phrases and app profiles; PIE itself still does not.
 - **A comparison with Wispr Flow.** None has been run, and no claim of equivalence is made.
 
 ## Tests
