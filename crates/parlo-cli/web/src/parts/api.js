@@ -75,7 +75,7 @@
     var settings = options || {};
     var method = settings.method || "GET";
     var key = method + " " + path;
-    if (method === "GET") {
+    if (method === "GET" && !settings.fresh) {
       var cached = cacheRead(key);
       if (cached !== undefined) return cached;
     } else cacheClear();
