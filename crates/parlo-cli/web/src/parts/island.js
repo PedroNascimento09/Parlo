@@ -165,7 +165,7 @@
     var twice = Date.now() - (islandUndo.at || 0) < 1800, written = document.getElementById("island-done-text"); islandUndo.at = Date.now();
     try { await api("/undo", { method: "POST" }); if (twice) await api("/undo", { method: "POST" }); if (written) written.textContent = twice ? "Undone two." : "Undone."; setTimeout(islandHide, 1600); } catch (error) { islandFail(twice ? "Only one dictation was left to undo." : "There is nothing to undo."); setTimeout(islandHide, 4000); }
   }
-  function islandHide() { islandSheetStop(); islandPaint("idle"); if (islandRest) clearTimeout(islandRest); islandRest = 0; surfaceHide(); }
+  function islandHide() { islandSheetStop(); islandPaint("idle"); if (islandRest) clearTimeout(islandRest); islandRest = 0; clearTimeout(islandHide.timer); islandHide.timer = setTimeout(function () { var pill = document.getElementById("island-pill"); if (pill && pill.dataset.phase === "idle") surfaceHide(); }, 190); }
   function islandCancel() { islandReset(); if (surfaceMic) surfaceMic.stop(false); surfaceMic = null; islandHide(); }
   function islandMarkup() {
     return (
