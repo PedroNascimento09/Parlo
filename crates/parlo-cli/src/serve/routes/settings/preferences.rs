@@ -101,6 +101,20 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         crate::generate::stop();
     }
 
+    if let Some(actions) = requested.writer_actions {
+        let mut config = crate::config::load();
+        config.writer_actions = actions;
+        if let Err(error) = crate::config::save(&config) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve)
+            .map(Some);
+        }
+    }
+
     if let Some(steps) = requested.voice_steps {
         if !(4..=64).contains(&steps) {
             return respond_json(

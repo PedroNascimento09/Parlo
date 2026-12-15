@@ -51,7 +51,7 @@ The server holds the first tokens of a reply until it knows whether the answer i
 
 ## Screen actions
 
-The three screen tools act in the window the dictation was captured in, on Windows. The screen is read with UI Automation, the Windows accessibility tree. Parlo captures no screenshots and no video. The read returns the names, kinds and values of controls, so the model works from text. It runs on its own thread and gives up after 1.5 seconds, so a busy app cannot hang the writer.
+The three screen tools act in the window the dictation was captured in, on Windows. They are off until the person turns on Act in the app window in Settings, Dictation, Text. The screen is read with UI Automation, the Windows accessibility tree. Parlo captures no screenshots and no video. The read returns the names, kinds and values of controls, so the model works from text. It runs on its own thread and gives up after 1.5 seconds, so a busy app cannot hang the writer.
 
 The server enforces these rules:
 
@@ -62,7 +62,7 @@ The server enforces these rules:
 - a password field is never read, pressed or typed into;
 - `type_text` refuses line breaks, so Enter cannot submit a form, and refuses text over 4000 characters;
 - at most two actions per request and at most three tool steps, then the model must answer with what it has;
-- `PARLO_WRITER_ACTIONS=off` turns the three tools off.
+- `PARLO_WRITER_ACTIONS=off` turns the three tools off even when the setting is on.
 
 Pressing uses the control's Invoke or SelectionItem pattern. Parlo does not move the mouse or send a click at a coordinate, so a control that supports neither pattern is refused with a message.
 

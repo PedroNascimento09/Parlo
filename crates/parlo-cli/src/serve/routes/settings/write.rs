@@ -53,6 +53,7 @@ pub(crate) fn post_settings(
         && requested.chunk.is_none()
         && requested.silence_db.is_none()
         && requested.writer_device.is_none()
+        && requested.writer_actions.is_none()
         && requested.voice_steps.is_none()
         && requested.voice_guidance.is_none()
         && requested.voice_class_temperature.is_none()

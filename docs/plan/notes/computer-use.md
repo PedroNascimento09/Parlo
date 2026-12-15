@@ -41,7 +41,7 @@ benchmark. These are OpenAI's measurements. Parlo has not run OSWorld.
 4. Stop at anything outbound or irreversible. The person presses send, delete,
    pay, confirm, OK, save and close.
 5. Keep the data local. The screen text goes to the local writer model and
-   nowhere else.
+   nowhere else. The three tools are off until the person turns them on.
 
 ## What Parlo does
 
@@ -64,7 +64,7 @@ the safety list are described in `docs/WRITER.md`.
 | focus is not an editable field of the same process | typing refused |
 | text has a line break or more than 4000 characters | refused |
 | third action in one request | refused; the model must answer with what it has |
-| `PARLO_WRITER_ACTIONS=off` | all three tools refuse |
+| the setting is off or `PARLO_WRITER_ACTIONS=off` | all three tools refuse |
 
 ## Formats
 
@@ -85,9 +85,8 @@ before, and the side-effect tools keep their `action` field in the last event.
 3. Confirmation flow for an outbound action the person asks for, with a visible
    confirm step in the island. Not started. Today the person presses those
    controls.
-4. A per-app switch or window allowlist in the app. Not started. Today the
-   writer switch is the only control and `PARLO_WRITER_ACTIONS` is the kill
-   switch.
+4. A switch in the app. Done: Act in the app window in Settings, Dictation,
+   Text, off by default. `PARLO_WRITER_ACTIONS=off` stays as a kill switch.
 5. Screen context in the prompt when no tool call is needed, so questions about
    the screen answer directly. Not started. Today the model must call
    `read_screen`.

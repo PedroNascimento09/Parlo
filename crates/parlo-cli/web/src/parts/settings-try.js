@@ -159,7 +159,9 @@
         return '<option value="' + esc(name) + '"' + (settings.writer_device === name ? " selected" : "") + ">" + esc(name) + "</option>";
       }).join("")) +
       "</select></label>" +
-      '<p class="field-hint">The AI writer puts what fits on this card and keeps the rest on the processor. Changing it stops the writer until the next use.</p></div>' +
+      '<p class="field-hint">The AI writer puts what fits on this card and keeps the rest on the processor. Changing it stops the writer until the next use.</p>' +
+      '<label class="switch"><input type="checkbox" id="set-writer-actions"' + (settings.writer_actions ? " checked" : "") + ' /><span class="switch-track"></span>Act in the app window</label>' +
+      '<p class="field-hint">The AI writer can read the window where you start the dictation and press safe controls. Send, delete, pay, confirm and close buttons stay off limits, and so do password fields.</p></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Filler words</span><span class="counter">' +
       (settings.fillers || []).length +
       "</span></div>" +
@@ -192,6 +194,7 @@
     bindToggle("set-compact-island", "compact_island");
     bindSelect("set-silence", "silence_db", true);
     bindSelect("set-writer-device", "writer_device");
+    bindToggle("set-writer-actions", "writer_actions");
     var addFiller = page.querySelector("[data-act='filler-add']");
     if (addFiller) addFiller.addEventListener("click", function () {
       var input = document.getElementById("filler-word");

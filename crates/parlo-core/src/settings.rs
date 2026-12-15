@@ -193,6 +193,10 @@ pub struct Config {
     /// pick the first usable one.
     #[serde(default)]
     pub writer_device: String,
+    /// Lets the writer read the captured window and press safe controls. Off
+    /// until the person turns it on.
+    #[serde(default)]
+    pub writer_actions: bool,
     /// The steps a cloned voice is read at. Fewer steps read faster and keep
     /// less of the voice, and 32 is the count the model was tuned for.
     #[serde(default = "default_voice_steps")]
@@ -424,6 +428,7 @@ impl Default for Config {
             chunk: default_chunk(),
             silence_db: default_silence_db(),
             writer_device: String::new(),
+            writer_actions: false,
             voice_steps: default_voice_steps(),
             voice_guidance: default_voice_guidance(),
             voice_class_temperature: 0.0,

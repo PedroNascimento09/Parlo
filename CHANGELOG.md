@@ -6,6 +6,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- Seven cloning voices no longer claim to speak on their own. XTTS-v2,
+  IndexTTS-2, MOSS-TTS-Nano, GPT-SoVITS, dots, Ming and Confucius dropped
+  their false `speak` capability, so automatic reading never picks them and
+  fails at runtime with no reference recording. MOSS-TTS-Nano left both
+  reading lists; OuteTTS, whose adapter reads with a built in speaker and
+  no reference, joined the general list behind its licence gate.
 - Licence no longer ranks engines, it only gates them. Reading and cloning
   now prefer the most expressive voice that speaks the language, Zonos3-Mini
   first and Piper last, and a non commercial engine is used only after the
@@ -21,7 +27,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   accessibility tree and capture no screenshots. Outbound, destructive and confirmation
   controls such as OK, Yes and Save are refused in 25 languages, password
   fields are never touched, typing needs an editable field in focus, it is
-  one line at a time, and a request may act twice at most.
+  one line at a time, and a request may act twice at most. The tools stay off
+  until Act in the app window is turned on in Settings, Dictation, Text.
 - Zonos3-Mini reads aloud with an emotion, a whisper and a pace in one
   Apache-2.0 model, in 43 languages, with nine voices and no licence gate.
   A read aloud tag becomes a control the model acts, so `[warm]` or `[sad]`

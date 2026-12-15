@@ -11,7 +11,8 @@ const ANSWER_FOR: std::time::Duration = std::time::Duration::from_millis(1500);
 pub(crate) const NO_WINDOW: &str =
     "Parlo has no window to act in. Start the dictation in the app you want it to use.";
 const NOT_FRONT: &str = "The window you were writing in is not in front any more.";
-pub(crate) const OFF: &str = "Screen actions are off. Set PARLO_WRITER_ACTIONS=on to allow them.";
+pub(crate) const OFF: &str =
+    "Screen actions are off. Turn on Act in the app window in Settings, Dictation, Text.";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Control {
@@ -30,10 +31,11 @@ pub struct Screen {
 }
 
 pub fn allowed() -> bool {
-    match std::env::var("PARLO_WRITER_ACTIONS") {
+    let switched = match std::env::var("PARLO_WRITER_ACTIONS") {
         Ok(value) => parse_allowed(&value),
         Err(_) => true,
-    }
+    };
+    switched && crate::config::load().writer_actions
 }
 
 fn parse_allowed(value: &str) -> bool {
