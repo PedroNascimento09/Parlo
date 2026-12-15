@@ -79,6 +79,30 @@ impl Call {
         (!calls.is_empty()).then_some(calls)
     }
 
+    pub fn label(&self) -> String {
+        match self.tool {
+            Tool::SaveNote => "Saving a note".to_string(),
+            Tool::Copy => "Copying the text".to_string(),
+            Tool::SearchDictations => "Searching your dictations".to_string(),
+            Tool::RecentDictations => "Reading your last dictations".to_string(),
+            Tool::AskMeetings => "Searching your meetings".to_string(),
+            Tool::ReadScreen => "Reading the window".to_string(),
+            Tool::ClickControl => match text_arg(&self.args, "name") {
+                Some(name) => format!("Pressing \"{}\"", name.chars().take(40).collect::<String>()),
+                None => "Pressing a control".to_string(),
+            },
+            Tool::TypeText => "Typing the text".to_string(),
+            Tool::PressKey => match text_arg(&self.args, "keys") {
+                Some(keys) => format!("Pressing {keys}"),
+                None => "Pressing a key".to_string(),
+            },
+            Tool::Scroll => match text_arg(&self.args, "direction") {
+                Some(direction) => format!("Scrolling {direction}"),
+                None => "Scrolling".to_string(),
+            },
+        }
+    }
+
     pub fn is_action(&self) -> bool {
         matches!(
             self.tool,
@@ -422,6 +446,41 @@ mod tests {
         let typed = Call::parse(r#"{"tool":"type_text","args":{"text":"hello"}}"#).unwrap();
         assert_eq!(typed.tool, Tool::TypeText);
         assert!(typed.is_action());
+    }
+
+    #[test]
+    fn every_tool_says_what_it_is_doing_in_one_line() {
+        for (body, wanted) in [
+            (r#"{"tool":"read_screen","args":{}}"#, "Reading the window"),
+            (
+                r#"{"tool":"click_control","args":{"name":"Reply"}}"#,
+                "Pressing \"Reply\"",
+            ),
+            (
+                r#"{"tool":"type_text","args":{"text":"hello"}}"#,
+                "Typing the text",
+            ),
+            (
+                r#"{"tool":"press_key","args":{"keys":"tab"}}"#,
+                "Pressing tab",
+            ),
+            (
+                r#"{"tool":"scroll","args":{"direction":"down"}}"#,
+                "Scrolling down",
+            ),
+            (
+                r#"{"tool":"save_note","args":{"text":"x"}}"#,
+                "Saving a note",
+            ),
+        ] {
+            let call = Call::parse(body).unwrap();
+            assert_eq!(call.label(), wanted);
+        }
+        let long = format!(
+            r#"{{"tool":"click_control","args":{{"name":"{}"}}}}"#,
+            "a".repeat(60)
+        );
+        assert!(Call::parse(&long).unwrap().label().chars().count() < 60);
     }
 
     #[test]

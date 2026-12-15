@@ -17,6 +17,7 @@
         var event = JSON.parse(line.slice(5));
         if (event.token) await onToken(event.token);
         if (event.preparing) islandShowLive(event.preparing);
+        if (event.step) islandShowLive(event.step);
         if (event.text) return event;
         if (event.error) throw new Error(event.error);
       }

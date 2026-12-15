@@ -8,6 +8,7 @@ use std::sync::{mpsc, Arc};
 
 enum WriteEvent {
     Preparing(String),
+    Step(String),
     Token(String),
     Done(String, String),
     Confirm(String),
@@ -230,6 +231,9 @@ fn handle(
             |token| {
                 let _ = sender.send(WriteEvent::Token(token.to_string()));
             },
+            |step| {
+                let _ = sender.send(WriteEvent::Step(step.to_string()));
+            },
         );
         let _ = sender.send(match outcome {
             Ok(crate::writer::Turn::Answer(full)) if !full.trim().is_empty() => {
@@ -251,6 +255,7 @@ fn handle(
             serde_json::json!({ "preparing": message }).to_string(),
             false,
         ),
+        WriteEvent::Step(step) => (serde_json::json!({ "step": step }).to_string(), false),
         WriteEvent::Token(token) => (serde_json::json!({ "token": token }).to_string(), false),
         WriteEvent::Done(full, action) => {
             let mut answer = serde_json::json!({ "text": full, "done": true });

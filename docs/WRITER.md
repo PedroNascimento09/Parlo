@@ -51,6 +51,8 @@ The model decides when a tool is needed from the request in its own language, so
 
 The server holds the first tokens of a reply until it knows whether the answer is a tool call. Plain text streams immediately.
 
+Each tool says what it is doing in one short line before it runs, and the island shows it in place of the answer: `Reading the window`, `Pressing "Reply"`, `Typing the text`, `Pressing tab`, `Scrolling down`. A person watching sees the step, not a spinner with no name on it.
+
 ## Screen actions
 
 The three screen tools act in the window the dictation was captured in, on Windows. They are off until the person turns on Act in the app window in Settings, Dictation, Text. The screen is read with UI Automation, the Windows accessibility tree. Parlo captures no screenshots and no video. The read returns the names, kinds and values of controls, so the model works from text. It runs on its own thread and gives up after 1.5 seconds, so a busy app cannot hang the writer.

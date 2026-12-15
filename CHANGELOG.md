@@ -22,6 +22,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The island says what the writer is doing while it does it: `Reading the
+  window`, `Pressing "Reply"`, `Typing the text`, `Pressing tab`,
+  `Scrolling down`. Before, a request that used a tool showed a spinner with no
+  name on it until the answer arrived.
 - A confirmation draws a thin box around the control it is about to press, so
   the person sees the target before they press **Confirm**. The box is a window
   the size of the control, taken from the accessibility rectangle: no

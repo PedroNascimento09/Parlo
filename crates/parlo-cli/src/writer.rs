@@ -53,16 +53,22 @@ pub fn write(
     context: &Context,
     keep_going: impl Fn() -> bool,
     on_token: impl FnMut(&str),
+    on_step: impl FnMut(&str),
 ) -> Result<Turn, String> {
-    write_with(request, context, on_token, |system, turns, emit| {
-        crate::generate::chat(system, turns, &keep_going, emit)
-    })
+    write_with(
+        request,
+        context,
+        on_token,
+        on_step,
+        |system, turns, emit| crate::generate::chat(system, turns, &keep_going, emit),
+    )
 }
 
 fn write_with(
     request: &str,
     context: &Context,
     mut on_token: impl FnMut(&str),
+    mut on_step: impl FnMut(&str),
     mut chat: impl FnMut(&str, &[(&str, &str)], &mut dyn FnMut(&str)) -> Result<String, String>,
 ) -> Result<Turn, String> {
     let task = detect(request);
@@ -105,6 +111,7 @@ fn write_with(
             if call.is_action() {
                 actions += 1;
             }
+            on_step(&call.label());
             match call.execute(context.window) {
                 Outcome::Done { text, action } => return Ok(Turn::Done { text, action }),
                 Outcome::Confirm(text) => return Ok(Turn::Confirm(text)),
@@ -176,6 +183,7 @@ mod tests {
             "what is on the screen?",
             &Context::default(),
             |text| emitted.push_str(text),
+            |_| {},
             |_system, turns, emit| {
                 calls += 1;
                 if calls == 1 {
@@ -203,6 +211,7 @@ mod tests {
             "look at the screen",
             &Context::default(),
             |_| {},
+            |_| {},
             |_system, _turns, emit| {
                 calls += 1;
                 if calls <= MAX_STEPS {
@@ -226,6 +235,7 @@ mod tests {
         let turn = write_with(
             "look twice",
             &Context::default(),
+            |_| {},
             |_| {},
             |_system, turns, emit| {
                 calls += 1;
@@ -260,6 +270,7 @@ mod tests {
         let turn = write_with(
             "press things",
             &Context::default(),
+            |_| {},
             |_| {},
             |_system, turns, emit| {
                 calls += 1;
