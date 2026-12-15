@@ -108,7 +108,17 @@ pub(super) fn spotlight(handle: &tauri::AppHandle, rect: (i32, i32, i32, i32)) {
     let _ = window.set_size(PhysicalSize::new(width.max(1) as u32, height.max(1) as u32));
     let _ = window.set_position(PhysicalPosition::new(x, y));
     let _ = window.set_ignore_cursor_events(true);
+    #[cfg(windows)]
+    let raw = window.hwnd().ok().map(|handle| handle.0 as usize);
+    #[cfg(windows)]
+    if let Some(raw) = raw {
+        parlo_core::focus::no_activate(raw, true);
+    }
     let _ = window.show();
+    #[cfg(windows)]
+    if let Some(raw) = raw {
+        parlo_core::focus::reveal(raw);
+    }
 }
 
 pub(super) fn spotlight_hide(handle: &tauri::AppHandle) {
