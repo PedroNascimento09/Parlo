@@ -14,61 +14,61 @@ pub const PACKS: &[Pack] = &[
     Pack {
         id: "rapido",
         name: "Light",
-        purpose: "OmniVoice, Whisper tiny dictation, and Whisper base.",
-        models: &["voice-omnivoice", "sherpa-whisper-tiny", "whisper"],
-        voice: Some("omnivoice"),
+        purpose: "Zonos3-Mini, Whisper tiny dictation, and Whisper base.",
+        models: &["voice-zonos3-en", "sherpa-whisper-tiny", "whisper"],
+        voice: Some("zonos3"),
     },
     Pack {
         id: "equilibrado",
         name: "Balanced",
-        purpose: "OmniVoice, Whisper tiny dictation, Whisper large v3 turbo, and Parakeet.",
+        purpose: "Zonos3-Mini, Whisper tiny dictation, Whisper large v3 turbo, and Parakeet.",
         models: &[
-            "voice-omnivoice",
+            "voice-zonos3-en",
             "sherpa-whisper-tiny",
             "whisper-large-v3-turbo",
             "parakeet",
         ],
-        voice: Some("omnivoice"),
+        voice: Some("zonos3"),
     },
     Pack {
         id: "qualidade",
         name: "Rich",
         purpose:
-            "OmniVoice, Whisper tiny dictation, Whisper large v3, Parakeet, and NLLB translation.",
+            "Zonos3-Mini, Whisper tiny dictation, Whisper large v3, Parakeet, and NLLB translation.",
         models: &[
-            "voice-omnivoice",
+            "voice-zonos3-en",
             "sherpa-whisper-tiny",
             "whisper-large-v3",
             "parakeet",
             "mt-nllb-200",
         ],
-        voice: Some("omnivoice"),
+        voice: Some("zonos3"),
     },
     Pack {
         id: "maximo",
         name: "Complete",
         purpose:
-            "OmniVoice, Whisper tiny dictation, Whisper large v3, Parakeet, and NLLB translation.",
+            "Zonos3-Mini, Whisper tiny dictation, Whisper large v3, Parakeet, and NLLB translation.",
         models: &[
-            "voice-omnivoice",
+            "voice-zonos3-en",
             "sherpa-whisper-tiny",
             "whisper-large-v3",
             "parakeet",
             "mt-nllb-200",
         ],
-        voice: Some("omnivoice"),
+        voice: Some("zonos3"),
     },
     Pack {
         id: "estudio",
         name: "Studio",
         purpose: "Whisper large v3 turbo and NLLB translation beside the same voice.",
         models: &[
-            "voice-omnivoice",
+            "voice-zonos3-en",
             "whisper-large-v3-turbo",
             "mt-nllb-200",
             "speakers",
         ],
-        voice: Some("omnivoice"),
+        voice: Some("zonos3"),
     },
 ];
 
@@ -230,7 +230,7 @@ mod tests {
     }
 
     #[test]
-    fn every_mode_reads_with_omnivoice() {
+    fn every_mode_reads_with_zonos3() {
         for pack in PACKS {
             let voice = pack
                 .models
@@ -239,13 +239,13 @@ mod tests {
                 .find(|spec| spec.kind == "voice")
                 .expect("a voice");
             assert_eq!(
-                voice.id, "voice-omnivoice",
+                voice.id, "voice-zonos3-en",
                 "{} names another voice",
                 pack.id
             );
             assert_eq!(
                 pack.voice,
-                Some("omnivoice"),
+                Some("zonos3"),
                 "{} names another engine",
                 pack.id
             );
@@ -274,12 +274,12 @@ mod tests {
 
     #[test]
     fn a_pack_says_what_is_missing_in_the_order_it_lists() {
-        let status = carried(&[("voice-omnivoice", false), ("parakeet", false)]);
+        let status = carried(&[("voice-zonos3-en", false), ("parakeet", false)]);
         let pack = find("qualidade").expect("the rich mode");
         assert_eq!(
             missing(pack, &status),
             [
-                "voice-omnivoice",
+                "voice-zonos3-en",
                 "sherpa-whisper-tiny",
                 "whisper-large-v3",
                 "parakeet",
@@ -291,7 +291,7 @@ mod tests {
         assert_eq!(json["complete"], false);
         assert_eq!(json["models"][0]["installed"], false);
         assert_eq!(json["models"][0]["kind"], "voice");
-        assert_eq!(json["missing"][0], "voice-omnivoice");
+        assert_eq!(json["missing"][0], "voice-zonos3-en");
     }
 
     #[test]
@@ -307,7 +307,7 @@ mod tests {
     fn a_complete_pack_has_nothing_to_install_and_an_unknown_model_is_missing() {
         let pack = find("qualidade").expect("the rich mode");
         let status = carried(&[
-            ("voice-omnivoice", true),
+            ("voice-zonos3-en", true),
             ("sherpa-whisper-tiny", true),
             ("whisper-large-v3", true),
             ("parakeet", true),
@@ -319,7 +319,7 @@ mod tests {
         assert_eq!(
             missing(pack, &half_known),
             [
-                "voice-omnivoice",
+                "voice-zonos3-en",
                 "sherpa-whisper-tiny",
                 "whisper-large-v3",
                 "mt-nllb-200"
