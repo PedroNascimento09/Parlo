@@ -64,7 +64,7 @@ The server enforces these rules:
 - at most two actions per request and at most three tool steps, then the model must answer with what it has;
 - `PARLO_WRITER_ACTIONS=off` turns the three tools off even when the setting is on.
 
-Pressing uses the control's Invoke or SelectionItem pattern. Parlo does not move the mouse or send a click at a coordinate, so a control that supports neither pattern is refused with a message.
+After `type_text`, Parlo reads the focused field back and returns what it holds, so the model can check the text that landed. Pressing uses the control's Invoke or SelectionItem pattern. Parlo does not move the mouse or send a click at a coordinate, so a control that supports neither pattern is refused with a message.
 
 ## Limits
 

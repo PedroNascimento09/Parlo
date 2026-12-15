@@ -81,7 +81,9 @@ before, and the side-effect tools keep their `action` field in the last event.
    the screen module, the three tools, the tool loop, the refuse list in 25
    languages, the editable focus check, the tests and the ignored live desktop
    read.
-2. Read the focused field after `type_text` and report what landed. Not started.
+2. Read the focused field after `type_text` and report what landed. Done: the
+   tool result names the field value when the app exposes it, and says so when
+   it cannot read the field back.
 3. Confirmation flow for an outbound action the person asks for, with a visible
    confirm step in the island. Not started. Today the person presses those
    controls.

@@ -162,9 +162,7 @@ impl Call {
                 Some(text) => match window {
                     Some(window) if crate::screen::allowed() => {
                         match crate::screen::type_text(window, text) {
-                            Ok(()) => {
-                                Outcome::Reply("Typed the text into the focused field.".to_string())
-                            }
+                            Ok(done) => Outcome::Reply(done),
                             Err(error) => Outcome::Reply(error),
                         }
                     }

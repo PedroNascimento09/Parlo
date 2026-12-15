@@ -73,7 +73,7 @@ pub fn click(window: usize, name: &str) -> Result<String, String> {
     answer(move || platform::click(window, &wanted))
 }
 
-pub fn type_text(window: usize, text: &str) -> Result<(), String> {
+pub fn type_text(window: usize, text: &str) -> Result<String, String> {
     let text = text.trim_end();
     if text.trim().is_empty() {
         return Err("type_text needs the text to type.".to_string());
@@ -101,7 +101,19 @@ pub fn type_text(window: usize, text: &str) -> Result<(), String> {
         }
         Err(error) => return Err(error),
     }
-    crate::insert::type_text(window, text)
+    crate::insert::type_text(window, text)?;
+    std::thread::sleep(std::time::Duration::from_millis(80));
+    Ok(typed(platform::focused_value(window).as_deref()))
+}
+
+fn typed(value: Option<&str>) -> String {
+    match value {
+        Some(value) if !value.is_empty() => format!(
+            "Typed the text. The field now reads: \"{}\"",
+            clip(value, MAX_VALUE)
+        ),
+        _ => "Typed the text into the focused field. Parlo could not read it back.".to_string(),
+    }
 }
 
 pub fn describe(screen: &Screen) -> String {
@@ -1062,6 +1074,27 @@ mod platform {
             .unwrap_or(false)
     }
 
+    pub(super) fn focused_value(window: usize) -> Option<String> {
+        let automation = automation().ok()?;
+        let focused = unsafe { automation.GetFocusedElement() }.ok()?;
+        let mut process = 0u32;
+        unsafe {
+            GetWindowThreadProcessId(window as *mut core::ffi::c_void, &mut process);
+        }
+        if process == 0 {
+            return None;
+        }
+        let owner = unsafe { focused.CurrentProcessId() }.unwrap_or(0) as u32;
+        if owner != process || flag(&focused, IUIAutomationElement::CurrentIsPassword) {
+            return None;
+        }
+        let value =
+            unsafe { focused.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) }
+                .ok()?;
+        let text = unsafe { value.CurrentValue() }.ok()?.to_string();
+        Some(clean(&text))
+    }
+
     fn name(element: &IUIAutomationElement) -> String {
         unsafe { element.CurrentName() }
             .map(|text| text.to_string())
@@ -1125,6 +1158,10 @@ mod platform {
 
     pub(super) fn editable(_window: usize) -> Result<bool, String> {
         Ok(false)
+    }
+
+    pub(super) fn focused_value(_window: usize) -> Option<String> {
+        None
     }
 }
 
@@ -1365,6 +1402,13 @@ mod tests {
     fn typing_refuses_line_breaks_and_empty_text() {
         assert!(type_text(0, "  ").unwrap_err().contains("needs the text"));
         assert!(type_text(0, "one\ntwo").unwrap_err().contains("one line"));
+    }
+
+    #[test]
+    fn a_readback_confirmation_names_the_text_that_landed() {
+        assert!(typed(Some("Hello")).contains("\"Hello\""));
+        assert!(typed(Some("")).contains("could not read"));
+        assert!(typed(None).contains("could not read"));
     }
 
     #[test]
