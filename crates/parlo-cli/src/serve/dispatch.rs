@@ -323,7 +323,9 @@ pub(super) fn handle(
         return answer;
     }
 
-    if let Some(answer) = routes::write::route(method, path, stream, &headers, token, &body) {
+    if let Some(answer) =
+        routes::write::route(method, path, stream, &headers, token, &body, session)
+    {
         return answer;
     }
 

@@ -17,7 +17,7 @@
         var event = JSON.parse(line.slice(5));
         if (event.token) await onToken(event.token);
         if (event.preparing) islandShowLive(event.preparing);
-        if (event.text) return event.text;
+        if (event.text) return event;
         if (event.error) throw new Error(event.error);
       }
     }
@@ -122,14 +122,14 @@
   async function islandWriteAI(request) {
     var made = "", inserted = "", last = 0; islandWriting = true; islandAborted = false; islandCtl = new AbortController();
     try {
-      await writeStream(request, async function (token) {
+      var answer = await writeStream(request, async function (token) {
         made += token; islandShowLive(made);
         var now = Date.now();
         if (islandLiveInsert && now - last > 250) { last = now;
           try { await api("/insert", { method: "POST", body: JSON.stringify({ text: made, replace: inserted, live: true }) }); inserted = made; } catch (error) { islandLiveInsert = false; }
         }
       }, islandCtl.signal);
-      if (!made.trim()) throw new Error("No words were written.");
+      if (answer && answer.action) { islandLastText = ""; islandShowLive(""); var acted = document.getElementById("island-done-text"); if (acted) acted.textContent = answer.text; islandPaint("done"); islandWriting = false; setTimeout(islandHide, 3200); return; } if (!made.trim()) throw new Error("No words were written.");
       await api("/insert", { method: "POST", body: JSON.stringify({ text: made, replace: inserted }) });
       islandLastText = made; islandShowLive("");
       var written = document.getElementById("island-done-text"); if (written) written.textContent = islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : made;

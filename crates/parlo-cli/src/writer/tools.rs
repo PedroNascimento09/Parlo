@@ -1,0 +1,273 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+use std::fs;
+use std::io::Write;
+use std::path::{Path, PathBuf};
+
+const NOTE_LIMIT: usize = 4000;
+const COPY_LIMIT: usize = 20_000;
+const QUERY_LIMIT: usize = 200;
+const QUESTION_LIMIT: usize = 300;
+const ENTRY_CHARS: usize = 240;
+const LIST_DEFAULT: usize = 5;
+const LIST_MAX: usize = 10;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tool {
+    SaveNote,
+    Copy,
+    SearchDictations,
+    RecentDictations,
+    AskMeetings,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Call {
+    pub tool: Tool,
+    pub args: serde_json::Value,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Outcome {
+    Reply(String),
+    Done { text: String, action: &'static str },
+}
+
+impl Call {
+    pub fn parse(output: &str) -> Option<Call> {
+        let body = plain_json(output);
+        if !body.starts_with('{') {
+            return None;
+        }
+        let value: serde_json::Value = serde_json::from_str(body).ok()?;
+        let object = value.as_object()?;
+        let tool = match object.get("tool")?.as_str()? {
+            "save_note" => Tool::SaveNote,
+            "copy" => Tool::Copy,
+            "search_dictations" => Tool::SearchDictations,
+            "recent_dictations" => Tool::RecentDictations,
+            "ask_meetings" => Tool::AskMeetings,
+            _ => return None,
+        };
+        let args = match object.get("args") {
+            Some(serde_json::Value::Object(map)) => serde_json::Value::Object(map.clone()),
+            Some(_) => return None,
+            None => {
+                let mut rest = object.clone();
+                rest.remove("tool");
+                serde_json::Value::Object(rest)
+            }
+        };
+        Some(Call { tool, args })
+    }
+
+    pub fn execute(&self) -> Outcome {
+        match self.tool {
+            Tool::SaveNote => match text_arg(&self.args, "text") {
+                Some(text) if text.chars().count() <= NOTE_LIMIT => {
+                    match save_note_at(&notes_path(), text) {
+                        Ok(()) => Outcome::Done {
+                            text: "Saved to notes.".to_string(),
+                            action: "note",
+                        },
+                        Err(error) => {
+                            Outcome::Reply(format!("The note could not be saved: {error}"))
+                        }
+                    }
+                }
+                Some(_) => Outcome::Reply(format!(
+                    "The note is longer than {NOTE_LIMIT} characters; shorten it."
+                )),
+                None => Outcome::Reply("save_note needs the text to save.".to_string()),
+            },
+            Tool::Copy => match text_arg(&self.args, "text") {
+                Some(text) if text.chars().count() <= COPY_LIMIT => {
+                    match crate::clipboard::keep(text) {
+                        Ok(()) => Outcome::Done {
+                            text: "Copied to clipboard.".to_string(),
+                            action: "copy",
+                        },
+                        Err(error) => {
+                            Outcome::Reply(format!("The text could not be copied: {error}"))
+                        }
+                    }
+                }
+                Some(_) => Outcome::Reply(format!(
+                    "The text is longer than {COPY_LIMIT} characters; shorten it."
+                )),
+                None => Outcome::Reply("copy needs the text to copy.".to_string()),
+            },
+            Tool::SearchDictations => match text_arg(&self.args, "query") {
+                Some(query) => {
+                    let query: String = query.chars().take(QUERY_LIMIT).collect();
+                    let hits = crate::history::search(&query, limit_arg(&self.args));
+                    Outcome::Reply(entries_text(&hits))
+                }
+                None => Outcome::Reply("search_dictations needs a query.".to_string()),
+            },
+            Tool::RecentDictations => {
+                let entries = crate::history::recent(limit_arg(&self.args));
+                Outcome::Reply(entries_text(&entries))
+            }
+            Tool::AskMeetings => match text_arg(&self.args, "question") {
+                Some(question) => {
+                    let question: String = question.chars().take(QUESTION_LIMIT).collect();
+                    let meetings = crate::meeting::list();
+                    let answer = crate::ask::ask(&question, &meetings);
+                    let mut text = answer.answer;
+                    for citation in &answer.citations {
+                        text.push_str(&format!(
+                            "\n- {} at {} ({}) «{}»: {}",
+                            citation.speaker,
+                            clock(citation.at_ms),
+                            citation.title,
+                            citation.meeting,
+                            citation.text
+                        ));
+                    }
+                    Outcome::Reply(text)
+                }
+                None => Outcome::Reply("ask_meetings needs a question.".to_string()),
+            },
+        }
+    }
+}
+
+fn plain_json(text: &str) -> &str {
+    let text = text.trim();
+    if let Some(rest) = text.strip_prefix("```") {
+        let rest = rest.split_once('\n').map(|(_, body)| body).unwrap_or(rest);
+        rest.strip_suffix("```").unwrap_or(rest).trim()
+    } else {
+        text
+    }
+}
+
+fn text_arg<'a>(args: &'a serde_json::Value, name: &str) -> Option<&'a str> {
+    args.get(name)
+        .and_then(|value| value.as_str())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+}
+
+fn limit_arg(args: &serde_json::Value) -> usize {
+    args.get("limit")
+        .and_then(|value| value.as_u64())
+        .map(|value| (value as usize).clamp(1, LIST_MAX))
+        .unwrap_or(LIST_DEFAULT)
+}
+
+pub fn notes_path() -> PathBuf {
+    crate::config::data_root().join("notes.md")
+}
+
+fn save_note_at(path: &Path, text: &str) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|error| format!("{} could not be created: {error}", parent.display()))?;
+    }
+    let line: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let mut file = fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .map_err(|error| format!("{}: {error}", path.display()))?;
+    writeln!(file, "- {line}").map_err(|error| format!("{}: {error}", path.display()))
+}
+
+fn entries_text(entries: &[crate::history::Entry]) -> String {
+    if entries.is_empty() {
+        return "No dictations found.".to_string();
+    }
+    let mut out = String::new();
+    for entry in entries {
+        let app = if entry.app.trim().is_empty() {
+            "unknown app"
+        } else {
+            entry.app.trim()
+        };
+        let text: String = entry.text.trim().chars().take(ENTRY_CHARS).collect();
+        out.push_str(&format!("- [{app}] {text}\n"));
+    }
+    out.trim_end().to_string()
+}
+
+fn clock(at_ms: u64) -> String {
+    format!("{}:{:02}", at_ms / 60_000, (at_ms / 1_000) % 60)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{notes_path, save_note_at, Call, Outcome, Tool};
+    use std::fs;
+
+    fn scratch(name: &str) -> std::path::PathBuf {
+        let folder =
+            std::env::temp_dir().join(format!("parlo-writer-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        fs::create_dir_all(&folder).unwrap();
+        folder
+    }
+
+    #[test]
+    fn a_tool_call_is_read_from_plain_or_fenced_json() {
+        let call = Call::parse(r#"{"tool":"save_note","args":{"text":"Buy milk"}}"#).unwrap();
+        assert_eq!(call.tool, Tool::SaveNote);
+        assert_eq!(call.args["text"], "Buy milk");
+        let fenced =
+            Call::parse("```json\n{\"tool\":\"copy\",\"args\":{\"text\":\"hello\"}}\n```").unwrap();
+        assert_eq!(fenced.tool, Tool::Copy);
+        let flat = Call::parse(r#"{"tool":"recent_dictations","limit":3}"#).unwrap();
+        assert_eq!(flat.args["limit"], 3);
+    }
+
+    #[test]
+    fn ordinary_json_and_unknown_tools_are_not_calls() {
+        assert!(Call::parse(r#"{"name":"Ana","age":4}"#).is_none());
+        assert!(Call::parse(r#"{"tool":"delete_everything","args":{}}"#).is_none());
+        assert!(Call::parse(r#"{"tool":"copy","args":"not an object"}"#).is_none());
+        assert!(Call::parse("just a sentence").is_none());
+        assert!(Call::parse("{broken").is_none());
+    }
+
+    #[test]
+    fn a_note_is_appended_to_the_file_one_line_at_a_time() {
+        let folder = scratch("note");
+        let path = folder.join("notes.md");
+        save_note_at(&path, "Buy milk").unwrap();
+        save_note_at(&path, "Call\nAna  tomorrow").unwrap();
+        let text = fs::read_to_string(&path).unwrap();
+        assert_eq!(text, "- Buy milk\n- Call Ana tomorrow\n");
+        fs::remove_dir_all(&folder).unwrap();
+    }
+
+    #[test]
+    fn a_note_without_text_is_refused_without_touching_disk() {
+        let call = Call::parse(r#"{"tool":"save_note","args":{"text":"   "}}"#).unwrap();
+        assert!(
+            matches!(call.execute(), Outcome::Reply(reason) if reason.contains("needs the text"))
+        );
+        let oversized = format!(
+            r#"{{"tool":"save_note","args":{{"text":"{}"}}}}"#,
+            "a".repeat(4001)
+        );
+        let call = Call::parse(&oversized).unwrap();
+        assert!(matches!(call.execute(), Outcome::Reply(reason) if reason.contains("longer")));
+    }
+
+    #[test]
+    fn the_notes_file_sits_beside_the_configuration() {
+        assert!(notes_path().ends_with("notes.md"));
+    }
+
+    #[test]
+    fn a_read_tool_without_its_question_says_what_is_missing() {
+        for (body, wanted) in [
+            (r#"{"tool":"search_dictations","args":{}}"#, "needs a query"),
+            (r#"{"tool":"ask_meetings","args":{}}"#, "needs a question"),
+            (r#"{"tool":"copy","args":{}}"#, "needs the text"),
+        ] {
+            let call = Call::parse(body).unwrap();
+            assert!(matches!(call.execute(), Outcome::Reply(reason) if reason.contains(wanted)));
+        }
+    }
+}

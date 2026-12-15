@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use super::super::auth::authorised;
 use super::super::http::{respond_json, Stream};
+use super::super::session::Session;
 use super::super::{sse, Flow};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc};
@@ -8,7 +9,7 @@ use std::sync::{mpsc, Arc};
 enum WriteEvent {
     Preparing(String),
     Token(String),
-    Done(String),
+    Done(String, String),
     Error(String),
 }
 
@@ -21,6 +22,7 @@ pub(crate) fn route(
     headers: &[(String, String)],
     token: &str,
     body: &[u8],
+    session: &Session,
 ) -> Option<Result<Flow, String>> {
     if !matches!(
         (method, path),
@@ -33,7 +35,7 @@ pub(crate) fn route(
     ) {
         return None;
     }
-    Some(handle(path, stream, headers, token, body))
+    Some(handle(path, stream, headers, token, body, session))
 }
 
 fn handle(
@@ -42,6 +44,7 @@ fn handle(
     headers: &[(String, String)],
     token: &str,
     body: &[u8],
+    session: &Session,
 ) -> Result<Flow, String> {
     if !authorised(headers, token) {
         return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
@@ -166,21 +169,34 @@ fn handle(
     }
     let keep = Arc::new(AtomicBool::new(true));
     let run = Arc::clone(&keep);
+    let context = crate::writer::collect(
+        session.target_app().unwrap_or_default(),
+        session.captured_window(),
+        &text,
+    );
     let (sender, receiver) = mpsc::channel::<WriteEvent>();
     std::thread::spawn(move || {
         let _ = sender.send(WriteEvent::Preparing(
             "Preparing the writer. The first time takes a few minutes.".to_string(),
         ));
-        let outcome = crate::generate::generate(
+        let outcome = crate::writer::write(
             &text,
+            &context,
             || run.load(Ordering::Relaxed),
             |token| {
                 let _ = sender.send(WriteEvent::Token(token.to_string()));
             },
         );
         let _ = sender.send(match outcome {
-            Ok(full) if !full.trim().is_empty() => WriteEvent::Done(full),
-            Ok(_) => WriteEvent::Error("the writer gave no words back. Try again.".to_string()),
+            Ok(crate::writer::Turn::Answer(full)) if !full.trim().is_empty() => {
+                WriteEvent::Done(full, String::new())
+            }
+            Ok(crate::writer::Turn::Answer(_)) => {
+                WriteEvent::Error("the writer gave no words back. Try again.".to_string())
+            }
+            Ok(crate::writer::Turn::Done { text, action }) => {
+                WriteEvent::Done(text, action.to_string())
+            }
             Err(error) => WriteEvent::Error(error),
         });
         BUSY.store(false, Ordering::Relaxed);
@@ -191,10 +207,13 @@ fn handle(
             false,
         ),
         WriteEvent::Token(token) => (serde_json::json!({ "token": token }).to_string(), false),
-        WriteEvent::Done(full) => (
-            serde_json::json!({ "text": full, "done": true }).to_string(),
-            true,
-        ),
+        WriteEvent::Done(full, action) => {
+            let mut answer = serde_json::json!({ "text": full, "done": true });
+            if !action.is_empty() {
+                answer["action"] = serde_json::json!(action);
+            }
+            (answer.to_string(), true)
+        }
         WriteEvent::Error(message) => (
             serde_json::json!({ "error": message, "done": true }).to_string(),
             true,

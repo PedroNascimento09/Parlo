@@ -118,6 +118,7 @@ mod voicefile;
 mod voices;
 mod watch;
 mod workflow;
+mod writer;
 
 pub(crate) const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub(crate) const ENGINE_LATENCY_MS: u32 = 1_500;

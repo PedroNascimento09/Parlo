@@ -15,8 +15,6 @@ const MODEL_URL: &str =
     "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf";
 const GEMMA_URL: &str =
     "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-Q4_K_M.gguf";
-const SYSTEM: &str = "You are a writing assistant inside a dictation app. Do exactly what the user asks, in the same language as their request. Output only the result: no explanations, no preamble, no closing remarks.";
-
 pub struct WriterModel {
     pub id: &'static str,
     pub name: &'static str,
@@ -423,7 +421,7 @@ fn start(entry: &WriterModel) -> Result<(), String> {
         .arg(&model)
         .args([
             "-c",
-            "2048",
+            "4096",
             "-ngl",
             &layers(),
             "--host",
@@ -523,18 +521,30 @@ pub fn download_model(id: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn build_request(text: &str) -> String {
-    let body = serde_json::json!({
-        "messages": [
-            { "role": "system", "content": SYSTEM },
-            { "role": "user", "content": text }
-        ],
+fn request_body(system: &str, turns: &[(&str, &str)]) -> String {
+    let mut messages = vec![serde_json::json!({ "role": "system", "content": system })];
+    for (role, content) in turns {
+        messages.push(serde_json::json!({ "role": role, "content": content }));
+    }
+    serde_json::json!({
+        "messages": messages,
         "stream": true,
         "temperature": 0.7,
-        "max_tokens": 2048,
+        "max_tokens": 1536,
         "chat_template_kwargs": { "enable_thinking": false }
-    });
-    body.to_string()
+    })
+    .to_string()
+}
+
+pub fn chat(
+    system: &str,
+    turns: &[(&str, &str)],
+    keep_going: impl Fn() -> bool,
+    mut on_token: impl FnMut(&str),
+) -> Result<String, String> {
+    ensure()?;
+    touched();
+    stream(&request_body(system, turns), keep_going, &mut on_token)
 }
 
 fn sse_token(line: &str) -> Option<String> {
@@ -642,14 +652,11 @@ pub fn state() -> serde_json::Value {
     })
 }
 
-pub fn generate(
-    request: &str,
+fn stream(
+    body: &str,
     keep_going: impl Fn() -> bool,
-    mut on_token: impl FnMut(&str),
+    on_token: &mut impl FnMut(&str),
 ) -> Result<String, String> {
-    ensure()?;
-    touched();
-    let body = build_request(request);
     let head = format!(
         "POST /v1/chat/completions HTTP/1.1\r\nHost: {HOST}:{PORT}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
@@ -695,7 +702,7 @@ pub fn generate(
 
 #[cfg(test)]
 mod tests {
-    use super::{build_request, sse_token, SYSTEM};
+    use super::{request_body, sse_token};
 
     #[test]
     fn a_token_is_read_from_a_streamed_line() {
@@ -717,7 +724,8 @@ mod tests {
 
     #[test]
     fn the_model_is_told_not_to_think_first() {
-        let body: serde_json::Value = serde_json::from_str(&build_request("hello")).unwrap();
+        let body: serde_json::Value =
+            serde_json::from_str(&request_body("system", &[("user", "hello")])).unwrap();
         assert_eq!(body["chat_template_kwargs"]["enable_thinking"], false);
     }
 
@@ -752,11 +760,33 @@ mod tests {
 
     #[test]
     fn the_request_carries_the_words_and_the_system_prompt() {
-        let body: serde_json::Value =
-            serde_json::from_str(&build_request("write a poem about the sea")).unwrap();
+        let body: serde_json::Value = serde_json::from_str(&request_body(
+            "You are a writing assistant.",
+            &[("user", "write a poem about the sea")],
+        ))
+        .unwrap();
         assert_eq!(body["stream"], true);
         assert_eq!(body["messages"][1]["content"], "write a poem about the sea");
-        assert_eq!(body["messages"][0]["content"], SYSTEM);
-        assert!(!SYSTEM.is_empty());
+        assert_eq!(
+            body["messages"][0]["content"],
+            "You are a writing assistant."
+        );
+    }
+
+    #[test]
+    fn extra_turns_follow_the_user_message() {
+        let body: serde_json::Value = serde_json::from_str(&request_body(
+            "system",
+            &[
+                ("user", "save this"),
+                ("assistant", "{\"tool\":\"save_note\"}"),
+                ("user", "Tool result: Saved to notes."),
+            ],
+        ))
+        .unwrap();
+        let messages = body["messages"].as_array().unwrap();
+        assert_eq!(messages.len(), 4);
+        assert_eq!(messages[2]["role"], "assistant");
+        assert_eq!(messages[3]["role"], "user");
     }
 }
