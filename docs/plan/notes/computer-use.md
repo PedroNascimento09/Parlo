@@ -93,13 +93,18 @@ before, and the side-effect tools keep their `action` field in the last event.
    the screen answer directly. Not started. Today the model must call
    `read_screen`.
 
+6. Move through a window without the pointer: `press_key` presses the eleven
+   navigation keys and `scroll` moves the scrollable element the focus is in.
+   Done. Enter, Delete, Escape and every shortcut are refused, so a key can
+   move the focus but never submit, delete or close anything.
+
 ## Boundaries
 
 - Windows only. Other systems refuse the three tools.
 - UI Automation exposes controls in native apps, browsers and Electron apps. A
   canvas, a game or a remote desktop exposes little or nothing.
 - Parlo does not move the mouse, click at a coordinate, open apps, switch
-  windows or send key shortcuts.
+  windows or send key shortcuts. It presses navigation keys only.
 - Parlo has no measured success rate for screen tasks yet. Publish a number only
   after a run with its conditions written next to it.
 - The 4B writer can pick the wrong control or call a screen tool for a writing

@@ -6,6 +6,8 @@ const MAX_VALUE: usize = 160;
 const MAX_TEXT: usize = 4000;
 const MAX_DEPTH: usize = 8;
 const MAX_NODES: usize = 600;
+const MAX_SCROLL: u32 = 10;
+pub(crate) const SCROLL_DEFAULT: u32 = 3;
 const ANSWER_FOR: std::time::Duration = std::time::Duration::from_millis(1500);
 
 pub(crate) const NO_WINDOW: &str =
@@ -71,6 +73,149 @@ pub fn click(window: usize, name: &str) -> Result<String, String> {
         return Err(NOT_FRONT.to_string());
     }
     answer(move || platform::click(window, &wanted))
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Way {
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
+impl Way {
+    fn label(self) -> &'static str {
+        match self {
+            Way::Up => "up",
+            Way::Down => "down",
+            Way::Left => "left",
+            Way::Right => "right",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Key {
+    pub label: &'static str,
+    pub vk: u16,
+    pub shift: bool,
+}
+
+const KEYS: &[Key] = &[
+    Key {
+        label: "Tab",
+        vk: 0x09,
+        shift: false,
+    },
+    Key {
+        label: "Shift+Tab",
+        vk: 0x09,
+        shift: true,
+    },
+    Key {
+        label: "Up",
+        vk: 0x26,
+        shift: false,
+    },
+    Key {
+        label: "Down",
+        vk: 0x28,
+        shift: false,
+    },
+    Key {
+        label: "Left",
+        vk: 0x25,
+        shift: false,
+    },
+    Key {
+        label: "Right",
+        vk: 0x27,
+        shift: false,
+    },
+    Key {
+        label: "Page Up",
+        vk: 0x21,
+        shift: false,
+    },
+    Key {
+        label: "Page Down",
+        vk: 0x22,
+        shift: false,
+    },
+    Key {
+        label: "Home",
+        vk: 0x24,
+        shift: false,
+    },
+    Key {
+        label: "End",
+        vk: 0x23,
+        shift: false,
+    },
+    Key {
+        label: "Backspace",
+        vk: 0x08,
+        shift: false,
+    },
+];
+
+const KEY_LIST: &str =
+    "Tab, Shift+Tab, the arrow keys, Page Up, Page Down, Home, End and Backspace";
+
+pub fn key_of(keys: &str) -> Result<Key, String> {
+    let folded: String = keys
+        .chars()
+        .filter(|character| !character.is_whitespace())
+        .collect::<String>()
+        .to_ascii_lowercase()
+        .replace("arrow", "");
+    if folded.is_empty() {
+        return Err(format!("press_key needs a key. Parlo presses {KEY_LIST}."));
+    }
+    KEYS.iter()
+        .copied()
+        .find(|key| {
+            let label: String = key
+                .label
+                .chars()
+                .filter(|character| !character.is_whitespace())
+                .collect::<String>()
+                .to_ascii_lowercase();
+            label == folded
+        })
+        .ok_or_else(|| {
+            format!("Parlo does not press \"{keys}\". It presses {KEY_LIST}, and never Enter, Delete or a shortcut.")
+        })
+}
+
+pub fn way_of(direction: &str) -> Result<Way, String> {
+    match direction.trim().to_ascii_lowercase().as_str() {
+        "up" => Ok(Way::Up),
+        "down" => Ok(Way::Down),
+        "left" => Ok(Way::Left),
+        "right" => Ok(Way::Right),
+        other => Err(format!(
+            "scroll needs up, down, left or right, and \"{other}\" is none of them."
+        )),
+    }
+}
+
+pub fn press_key(window: usize, keys: &str) -> Result<String, String> {
+    let key = key_of(keys)?;
+    if !platform::front(window) {
+        return Err(NOT_FRONT.to_string());
+    }
+    crate::insert::press_key(window, key.vk, key.shift)?;
+    Ok(format!("Pressed {}.", key.label))
+}
+
+pub fn scroll(window: usize, direction: &str, amount: u32) -> Result<String, String> {
+    let way = way_of(direction)?;
+    let amount = amount.clamp(1, MAX_SCROLL);
+    if !platform::front(window) {
+        return Err(NOT_FRONT.to_string());
+    }
+    answer(move || platform::scroll(window, way, amount))
 }
 
 pub fn type_text(window: usize, text: &str) -> Result<String, String> {
@@ -851,12 +996,14 @@ mod platform {
     };
     use windows::Win32::UI::Accessibility::{
         CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern,
-        IUIAutomationSelectionItemPattern, IUIAutomationTreeWalker, IUIAutomationValuePattern,
-        UIA_ButtonControlTypeId, UIA_CheckBoxControlTypeId, UIA_ComboBoxControlTypeId,
-        UIA_DocumentControlTypeId, UIA_EditControlTypeId, UIA_HyperlinkControlTypeId,
-        UIA_InvokePatternId, UIA_ListItemControlTypeId, UIA_MenuItemControlTypeId,
-        UIA_RadioButtonControlTypeId, UIA_SelectionItemPatternId, UIA_TabItemControlTypeId,
-        UIA_TextControlTypeId, UIA_TreeItemControlTypeId, UIA_ValuePatternId, UIA_CONTROLTYPE_ID,
+        IUIAutomationScrollPattern, IUIAutomationSelectionItemPattern, IUIAutomationTreeWalker,
+        IUIAutomationValuePattern, ScrollAmount_LargeIncrement, ScrollAmount_NoAmount,
+        ScrollAmount_SmallIncrement, UIA_ButtonControlTypeId, UIA_CheckBoxControlTypeId,
+        UIA_ComboBoxControlTypeId, UIA_DocumentControlTypeId, UIA_EditControlTypeId,
+        UIA_HyperlinkControlTypeId, UIA_InvokePatternId, UIA_ListItemControlTypeId,
+        UIA_MenuItemControlTypeId, UIA_RadioButtonControlTypeId, UIA_ScrollPatternId,
+        UIA_SelectionItemPatternId, UIA_TabItemControlTypeId, UIA_TextControlTypeId,
+        UIA_TreeItemControlTypeId, UIA_ValuePatternId, UIA_CONTROLTYPE_ID,
     };
 
     #[link(name = "user32")]
@@ -950,6 +1097,88 @@ mod platform {
         }
         press(&element)?;
         Ok(format!("Pressed \"{}\".", control.name))
+    }
+
+    pub(super) fn scroll(window: usize, way: Way, amount: u32) -> Result<String, String> {
+        let automation = automation()?;
+        let root = root(&automation, window)?;
+        let walker = walker(&automation)?;
+        let target = scrollable(&automation, &walker, &root)?;
+        let pattern = unsafe {
+            target.GetCurrentPatternAs::<IUIAutomationScrollPattern>(UIA_ScrollPatternId)
+        }
+        .map_err(|_| "Nothing in this window scrolls.".to_string())?;
+        let step = if amount >= 5 {
+            ScrollAmount_LargeIncrement
+        } else {
+            ScrollAmount_SmallIncrement
+        };
+        let (horizontal, vertical) = match way {
+            Way::Up | Way::Down => (ScrollAmount_NoAmount, step),
+            Way::Left | Way::Right => (step, ScrollAmount_NoAmount),
+        };
+        let times = if amount >= 5 { 1 } else { amount };
+        for _ in 0..times {
+            unsafe { pattern.Scroll(horizontal, vertical) }
+                .map_err(|error| format!("The window did not scroll: {error}"))?;
+        }
+        Ok(format!("Scrolled {}.", way.label()))
+    }
+
+    fn scrollable(
+        automation: &IUIAutomation,
+        walker: &IUIAutomationTreeWalker,
+        root: &IUIAutomationElement,
+    ) -> Result<IUIAutomationElement, String> {
+        if let Ok(focused) = unsafe { automation.GetFocusedElement() } {
+            if scrolls(&focused) {
+                return Ok(focused);
+            }
+        }
+        let mut nodes = 0;
+        find_scrollable(walker, root, 0, &mut nodes)
+            .ok_or_else(|| "Nothing in this window scrolls.".to_string())
+    }
+
+    fn find_scrollable(
+        walker: &IUIAutomationTreeWalker,
+        parent: &IUIAutomationElement,
+        depth: usize,
+        nodes: &mut usize,
+    ) -> Option<IUIAutomationElement> {
+        if depth > MAX_DEPTH || *nodes >= MAX_NODES {
+            return None;
+        }
+        let mut child = unsafe { walker.GetFirstChildElement(parent) };
+        while let Ok(element) = child {
+            *nodes += 1;
+            if *nodes >= MAX_NODES {
+                return None;
+            }
+            if scrolls(&element) {
+                return Some(element);
+            }
+            if let Some(found) = find_scrollable(walker, &element, depth + 1, nodes) {
+                return Some(found);
+            }
+            child = unsafe { walker.GetNextSiblingElement(&element) };
+        }
+        None
+    }
+
+    fn scrolls(element: &IUIAutomationElement) -> bool {
+        let Ok(pattern) = (unsafe {
+            element.GetCurrentPatternAs::<IUIAutomationScrollPattern>(UIA_ScrollPatternId)
+        }) else {
+            return false;
+        };
+        let vertical = unsafe { pattern.CurrentVerticallyScrollable() }
+            .map(|flag| flag.as_bool())
+            .unwrap_or(false);
+        let horizontal = unsafe { pattern.CurrentHorizontallyScrollable() }
+            .map(|flag| flag.as_bool())
+            .unwrap_or(false);
+        vertical || horizontal
     }
 
     fn collect(
@@ -1154,6 +1383,10 @@ mod platform {
 
     pub(super) fn click(_window: usize, _wanted: &str) -> Result<String, String> {
         Err("Pressing a control is Windows only for now.".to_string())
+    }
+
+    pub(super) fn scroll(_window: usize, _way: Way, _amount: u32) -> Result<String, String> {
+        Err("Scrolling a window is Windows only for now.".to_string())
     }
 
     pub(super) fn editable(_window: usize) -> Result<bool, String> {
@@ -1409,6 +1642,51 @@ mod tests {
         assert!(typed(Some("Hello")).contains("\"Hello\""));
         assert!(typed(Some("")).contains("could not read"));
         assert!(typed(None).contains("could not read"));
+    }
+
+    #[test]
+    fn only_navigation_keys_are_pressed() {
+        for (asked, label) in [
+            ("tab", "Tab"),
+            (" Tab ", "Tab"),
+            ("shift+tab", "Shift+Tab"),
+            ("Shift + Tab", "Shift+Tab"),
+            ("arrowup", "Up"),
+            ("ArrowDown", "Down"),
+            ("page up", "Page Up"),
+            ("pagedown", "Page Down"),
+            ("home", "Home"),
+            ("end", "End"),
+            ("backspace", "Backspace"),
+        ] {
+            assert_eq!(key_of(asked).unwrap().label, label, "{asked}");
+        }
+        for refused in ["enter", "return", "delete", "ctrl+w", "alt+f4", "", "space"] {
+            assert!(key_of(refused).is_err(), "{refused} should be refused");
+        }
+    }
+
+    #[test]
+    fn a_key_refusal_names_what_parlo_presses() {
+        let reason = key_of("enter").unwrap_err();
+        assert!(reason.contains("does not press"));
+        assert!(reason.contains("Tab"));
+        assert!(reason.contains("never Enter"));
+    }
+
+    #[test]
+    fn a_scroll_direction_is_read_in_four_ways() {
+        assert_eq!(way_of("up").unwrap(), Way::Up);
+        assert_eq!(way_of(" DOWN ").unwrap(), Way::Down);
+        assert_eq!(way_of("left").unwrap(), Way::Left);
+        assert_eq!(way_of("right").unwrap(), Way::Right);
+        assert!(way_of("sideways").unwrap_err().contains("up, down"));
+    }
+
+    #[test]
+    fn a_scroll_and_a_key_need_the_window_in_front() {
+        assert!(press_key(0, "tab").unwrap_err().contains("not in front"));
+        assert!(scroll(0, "down", 3).unwrap_err().contains("not in front"));
     }
 
     #[test]

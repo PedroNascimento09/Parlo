@@ -22,6 +22,8 @@ pub enum Tool {
     ReadScreen,
     ClickControl,
     TypeText,
+    PressKey,
+    Scroll,
 }
 
 #[derive(Debug, PartialEq)]
@@ -77,7 +79,10 @@ impl Call {
     }
 
     pub fn is_action(&self) -> bool {
-        matches!(self.tool, Tool::ClickControl | Tool::TypeText)
+        matches!(
+            self.tool,
+            Tool::ClickControl | Tool::TypeText | Tool::PressKey
+        )
     }
 
     pub fn execute(&self, window: Option<usize>) -> Outcome {
@@ -181,6 +186,38 @@ impl Call {
                 },
                 None => Outcome::Reply("type_text needs the text to type.".to_string()),
             },
+            Tool::PressKey => match text_arg(&self.args, "keys") {
+                Some(keys) => match window {
+                    Some(window) if crate::screen::allowed() => {
+                        match crate::screen::press_key(window, keys) {
+                            Ok(done) => Outcome::Reply(done),
+                            Err(error) => Outcome::Reply(error),
+                        }
+                    }
+                    Some(_) => Outcome::Reply(crate::screen::OFF.to_string()),
+                    None => Outcome::Reply(crate::screen::NO_WINDOW.to_string()),
+                },
+                None => Outcome::Reply("press_key needs the key to press.".to_string()),
+            },
+            Tool::Scroll => {
+                let direction = text_arg(&self.args, "direction").unwrap_or("down");
+                let amount = self
+                    .args
+                    .get("amount")
+                    .and_then(|value| value.as_u64())
+                    .map(|value| value as u32)
+                    .unwrap_or(crate::screen::SCROLL_DEFAULT);
+                match window {
+                    Some(window) if crate::screen::allowed() => {
+                        match crate::screen::scroll(window, direction, amount) {
+                            Ok(done) => Outcome::Reply(done),
+                            Err(error) => Outcome::Reply(error),
+                        }
+                    }
+                    Some(_) => Outcome::Reply(crate::screen::OFF.to_string()),
+                    None => Outcome::Reply(crate::screen::NO_WINDOW.to_string()),
+                }
+            }
         }
     }
 }
@@ -196,6 +233,8 @@ fn call_from(value: serde_json::Value) -> Option<Call> {
         "read_screen" => Tool::ReadScreen,
         "click_control" => Tool::ClickControl,
         "type_text" => Tool::TypeText,
+        "press_key" => Tool::PressKey,
+        "scroll" => Tool::Scroll,
         _ => return None,
     };
     let args = match object.get("args") {
@@ -379,11 +418,44 @@ mod tests {
     }
 
     #[test]
+    fn a_navigation_key_and_a_scroll_are_read_as_tools() {
+        let key = Call::parse(r#"{"tool":"press_key","args":{"keys":"tab"}}"#).unwrap();
+        assert_eq!(key.tool, Tool::PressKey);
+        assert!(key.is_action());
+        let scroll =
+            Call::parse(r#"{"tool":"scroll","args":{"direction":"down","amount":2}}"#).unwrap();
+        assert_eq!(scroll.tool, Tool::Scroll);
+        assert!(!scroll.is_action());
+    }
+
+    #[test]
+    fn a_key_outside_the_navigation_list_is_refused() {
+        let call = Call::parse(r#"{"tool":"press_key","args":{"keys":"ctrl+w"}}"#).unwrap();
+        assert!(
+            matches!(call.execute(Some(1)), Outcome::Reply(reason) if reason.contains("does not press"))
+        );
+        let enter = Call::parse(r#"{"tool":"press_key","args":{"keys":"enter"}}"#).unwrap();
+        assert!(
+            matches!(enter.execute(Some(1)), Outcome::Reply(reason) if reason.contains("does not press"))
+        );
+    }
+
+    #[test]
+    fn a_scroll_without_a_direction_scrolls_down() {
+        let call = Call::parse(r#"{"tool":"scroll","args":{}}"#).unwrap();
+        assert!(
+            matches!(call.execute(None), Outcome::Reply(reason) if reason.contains("no window"))
+        );
+    }
+
+    #[test]
     fn a_screen_tool_without_a_window_says_so() {
         for body in [
             r#"{"tool":"read_screen","args":{}}"#,
             r#"{"tool":"click_control","args":{"name":"Reply"}}"#,
             r#"{"tool":"type_text","args":{"text":"hello"}}"#,
+            r#"{"tool":"press_key","args":{"keys":"tab"}}"#,
+            r#"{"tool":"scroll","args":{"direction":"down"}}"#,
         ] {
             let call = Call::parse(body).unwrap();
             assert!(
@@ -397,6 +469,7 @@ mod tests {
         for (body, wanted) in [
             (r#"{"tool":"click_control","args":{}}"#, "needs the name"),
             (r#"{"tool":"type_text","args":{}}"#, "needs the text"),
+            (r#"{"tool":"press_key","args":{}}"#, "needs the key"),
         ] {
             let call = Call::parse(body).unwrap();
             assert!(

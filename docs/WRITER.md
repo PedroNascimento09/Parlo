@@ -44,6 +44,8 @@ The model can ask the server to use one of five tools by answering with a single
 | `read_screen` | returns the window title, the focused field and up to 60 named controls |
 | `click_control` | presses one named button, link, tab or menu item in that window |
 | `type_text` | types one line into the field that has the focus in that window |
+| `press_key` | presses one navigation key in that window: Tab, Shift+Tab, the arrows, Page Up, Page Down, Home, End or Backspace |
+| `scroll` | scrolls that window up, down, left or right, by 1 to 10 steps |
 
 The model decides when a tool is needed from the request in its own language, so "guarda isto nas notas" and "save this to my notes" reach the same tool without a phrase list. The server accepts up to three tool steps per request and only the eight names above. An answer may carry one tool call, or two calls in order when the request needs two actions. A request may press at most two controls or type at most twice. Every argument is checked: a note is at most 4000 characters and is written as one line, a clipboard text at most 20000 characters, a query at most 200 characters and a question at most 300 characters. A read tool's result goes back to the model, which writes the final answer; the island shows tokens as they arrive. A side-effect tool returns a short confirmation that the island displays without typing anything into the document.
 
@@ -61,6 +63,8 @@ The server enforces these rules:
 - `type_text` checks that the focus is in an editable field of the same window; a button, a menu or another program is refused;
 - a password field is never read, pressed or typed into;
 - `type_text` refuses line breaks, so Enter cannot submit a form, and refuses text over 4000 characters;
+- `press_key` presses only the eleven navigation keys above. Enter, Delete, Escape and every shortcut with Ctrl, Alt or the Windows key are refused, so a key can move the focus but never submit, delete or close anything;
+- `scroll` moves the scrollable element the focus is in, or the first one the window exposes, and never moves the pointer;
 - at most two actions per request and at most three tool steps, then the model must answer with what it has;
 - `PARLO_WRITER_ACTIONS=off` turns the three tools off even when the setting is on.
 
@@ -72,7 +76,7 @@ The writer is a 4B model with 4096 tokens of context. It can misread a request, 
 
 Notes are plain Markdown in `notes.md`; there is no notes screen yet. The island does not show a preview of the answer before it is inserted.
 
-Screen actions are Windows only for now. UI Automation exposes the controls of most native apps, browsers and Electron apps, but a canvas, a game or a remote desktop shows little or nothing. The writer cannot open apps, switch windows or press keys other than the controls it finds.
+Screen actions are Windows only for now. UI Automation exposes the controls of most native apps, browsers and Electron apps, but a canvas, a game or a remote desktop shows little or nothing. The writer cannot open apps or switch windows, and the only keys it presses are the eleven navigation keys.
 
 ## Tests
 

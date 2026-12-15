@@ -338,6 +338,30 @@ pub fn press_enter(target: usize) -> Result<(), String> {
 }
 
 #[cfg(windows)]
+pub fn press_key(target: usize, vk: u16, shift: bool) -> Result<(), String> {
+    use win::*;
+    let window = target as Window;
+    if !is_front(window) {
+        return Err("the window you were writing in is not in front any more".to_string());
+    }
+    let mut batch: Vec<Input> = Vec::new();
+    if shift {
+        batch.push(Input::shift(false));
+    }
+    batch.push(Input::key(vk, false));
+    batch.push(Input::key(vk, true));
+    if shift {
+        batch.push(Input::shift(true));
+    }
+    send(&batch)
+}
+
+#[cfg(not(windows))]
+pub fn press_key(_target: usize, _vk: u16, _shift: bool) -> Result<(), String> {
+    Err("Pressing a key is Windows only for now.".to_string())
+}
+
+#[cfg(windows)]
 pub fn paste(target: usize, text: &str) -> Result<(), String> {
     use win::*;
     let window = target as Window;

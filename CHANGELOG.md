@@ -22,6 +22,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The AI writer moves through a window without the pointer. `press_key` presses
+  Tab, Shift+Tab, the arrows, Page Up, Page Down, Home, End and Backspace, so a
+  form is filled field by field, and `scroll` moves the scrollable element the
+  focus is in. Enter, Delete, Escape and every shortcut are refused, so a key
+  moves the focus but never submits, deletes or closes anything.
 - The AI writer can read the window it was started in and press safe controls.
   Three tools (`read_screen`, `click_control`, `type_text`) use the Windows
   accessibility tree and capture no screenshots. Outbound, destructive and confirmation

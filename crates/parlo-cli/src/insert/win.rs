@@ -8,6 +8,7 @@ const KEYEVENTF_UNICODE: u32 = 0x0004;
 const VK_RETURN: u16 = 0x0D;
 const VK_BACK: u16 = 0x08;
 const VK_CONTROL: u16 = 0x11;
+const VK_SHIFT: u16 = 0x10;
 const VK_C: u16 = 0x43;
 pub(crate) const VK_V: u16 = 0x56;
 pub const SW_RESTORE: i32 = 9;
@@ -120,6 +121,10 @@ impl Input {
 
     pub fn control(released: bool) -> Self {
         Self::key(VK_CONTROL, released)
+    }
+
+    pub fn shift(released: bool) -> Self {
+        Self::key(VK_SHIFT, released)
     }
 }
 

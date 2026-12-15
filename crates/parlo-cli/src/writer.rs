@@ -237,7 +237,7 @@ mod tests {
                     seen = turns
                         .iter()
                         .filter(|(role, _)| *role == "user")
-                        .map(|(_, text)| text.clone())
+                        .map(|(_, text)| *text)
                         .collect::<Vec<_>>()
                         .join("\n");
                     emit("Done.");
