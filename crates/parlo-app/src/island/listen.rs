@@ -214,10 +214,13 @@ pub fn listen(handle: AppHandle) {
             *slot = None;
         }
         with_app(|handle| {
-            remember_target(handle);
-            show(handle);
-            crate::fit_island(handle, crate::ISLAND_LIVE);
-            tell(handle, "window.parloBegin && window.parloBegin()");
+            let handle = handle.clone();
+            std::thread::spawn(move || {
+                remember_target(&handle);
+                show(&handle);
+                crate::fit_island(&handle, crate::ISLAND_LIVE);
+                tell(&handle, "window.parloBegin && window.parloBegin()");
+            });
         });
     }
 
@@ -232,12 +235,15 @@ pub fn listen(handle: AppHandle) {
             *slot = Some(Instant::now());
         }
         with_app(|handle| {
-            remember_target(handle);
-            show(handle);
-            crate::fit_island(handle, crate::ISLAND_OPTIONS);
-            tell(handle, "window.parloReady && window.parloReady()");
+            let handle = handle.clone();
+            std::thread::spawn(move || {
+                remember_target(&handle);
+                show(&handle);
+                crate::fit_island(&handle, crate::ISLAND_OPTIONS);
+                tell(&handle, "window.parloReady && window.parloReady()");
+                hold(&handle, press);
+            });
         });
-        with_app(|handle| hold(handle, press));
     }
 
     fn hands_free() {
@@ -261,7 +267,10 @@ pub fn listen(handle: AppHandle) {
     }
 
     fn undo() {
-        with_app(crate::undo_last);
+        with_app(|handle| {
+            let handle = handle.clone();
+            std::thread::spawn(move || crate::undo_last(&handle));
+        });
     }
 
     fn key_up() {
