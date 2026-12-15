@@ -263,7 +263,7 @@ pub(super) fn place(window: &WebviewWindow) {
     settle(window);
 }
 
-pub const ISLAND_OPTIONS: (f64, f64) = (320.0, 100.0);
+pub const ISLAND_OPTIONS: (f64, f64) = (380.0, 360.0);
 pub const ISLAND_LIVE: (f64, f64) = (400.0, 92.0);
 
 pub fn fit_island(handle: &tauri::AppHandle, size: (f64, f64)) {
