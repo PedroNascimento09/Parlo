@@ -140,7 +140,8 @@ fn handle(
         }
     }
     if path == "/screen/rect" {
-        return match crate::screen::pending_rect() {
+        let asked = crate::screen::pending_rect().or_else(|_| crate::screen::marked_rect());
+        return match asked {
             Ok(rect) => respond_json(
                 stream,
                 "200 OK",

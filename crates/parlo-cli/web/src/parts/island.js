@@ -16,8 +16,7 @@
         var line = lines[index].trim(); if (line.indexOf("data:") !== 0) continue;
         var event = JSON.parse(line.slice(5));
         if (event.token) await onToken(event.token);
-        if (event.preparing) islandShowLive(event.preparing);
-        if (event.step) islandShowLive(event.step);
+        if (event.preparing || event.step) islandShowLive(event.preparing || event.step);
         if (event.text) return event;
         if (event.error) throw new Error(event.error);
       }
@@ -124,6 +123,7 @@
         }
       }, islandCtl.signal);
       if (answer && answer.confirm) { islandWriting = false; islandConfirm(answer.confirm); return; }
+      if (answer && answer.action === "show") { islandWriting = false; islandSaid(answer.text, 6000); api("/screen/rect").then(islandSpot).catch(function () { islandSpot(null); }); setTimeout(function () { islandSpot(null); }, 6000); return; }
       if (answer && answer.action) { islandLastText = ""; islandShowLive(""); var acted = document.getElementById("island-done-text"); if (acted) acted.textContent = answer.text; islandPaint("done"); islandWriting = false; setTimeout(islandHide, 3200); return; } if (!made.trim()) throw new Error("No words were written.");
       await api("/insert", { method: "POST", body: JSON.stringify({ text: made, replace: inserted }) });
       islandLastText = made; islandShowLive("");

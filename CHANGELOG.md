@@ -22,6 +22,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Parlo points at a control without touching it. `show_control` draws the same
+  box the confirmation uses around one named control for six seconds and
+  presses nothing, so "where is the Send button?" is answered on the screen.
+- A question about the window is answered without a tool call: the prompt
+  carries the title of the window in front and the focused field with its
+  value, read with two accessibility calls and no tree walk. Measured on this
+  machine: "What does the window in front say?" answered from the title with no
+  step and no tool call.
 - A screen read says how far the window is scrolled, as `Scroll: 83% down`, so
   a model that scrolled can tell what changed. Measured on this machine with a
   200 item list box: one scroll moved it to 83% and the next read reported it.

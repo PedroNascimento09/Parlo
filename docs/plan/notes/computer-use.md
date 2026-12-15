@@ -98,8 +98,10 @@ before, and the side-effect tools keep their `action` field in the last event.
 4. A switch in the app. Done: Act in the app window in Settings, Dictation,
    Text, off by default. `PARLO_WRITER_ACTIONS=off` stays as a kill switch.
 5. Screen context in the prompt when no tool call is needed, so questions about
-   the screen answer directly. Not started. Today the model must call
-   `read_screen`.
+   the screen answer directly. Done: the prompt carries the window title and
+   the focused field with its value, read with two accessibility calls and no
+   tree walk. Measured on this machine: "What does the window in front say?"
+   answered from the title with no tool call and no step.
 6. Move through a window without the pointer: `press_key` presses the eleven
    navigation keys and `scroll` moves the scrollable element the focus is in.
    Done. Enter, Delete, Escape and every shortcut are refused, so a key can
@@ -108,6 +110,9 @@ before, and the side-effect tools keep their `action` field in the last event.
 7. Show the control before pressing it. Done: while a confirmation waits, a
    window the size of the control draws a thin box around it, from the
    accessibility rectangle. No screenshot, no video, no pointer movement.
+8. Point at a control without pressing it. Done: `show_control` draws the same
+   box for six seconds and presses nothing, which is the reference's "circle
+   where you should click" without the drawing tools.
 
 ## What Parlo never does
 

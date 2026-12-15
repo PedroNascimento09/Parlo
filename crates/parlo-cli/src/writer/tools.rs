@@ -24,6 +24,7 @@ pub enum Tool {
     TypeText,
     PressKey,
     Scroll,
+    ShowControl,
 }
 
 #[derive(Debug, PartialEq)]
@@ -99,6 +100,10 @@ impl Call {
             Tool::Scroll => match text_arg(&self.args, "direction") {
                 Some(direction) => format!("Scrolling {direction}"),
                 None => "Scrolling".to_string(),
+            },
+            Tool::ShowControl => match text_arg(&self.args, "name") {
+                Some(name) => format!("Showing \"{}\"", name.chars().take(40).collect::<String>()),
+                None => "Showing a control".to_string(),
             },
         }
     }
@@ -230,6 +235,22 @@ impl Call {
                 },
                 None => Outcome::Reply("press_key needs the key to press.".to_string()),
             },
+            Tool::ShowControl => match text_arg(&self.args, "name") {
+                Some(name) => match window {
+                    Some(window) if crate::screen::allowed() => {
+                        match crate::screen::mark(window, name) {
+                            Ok(done) => Outcome::Done {
+                                text: done,
+                                action: "show",
+                            },
+                            Err(error) => Outcome::Reply(error),
+                        }
+                    }
+                    Some(_) => Outcome::Reply(crate::screen::OFF.to_string()),
+                    None => Outcome::Reply(crate::screen::NO_WINDOW.to_string()),
+                },
+                None => Outcome::Reply("show_control needs the name of a control.".to_string()),
+            },
             Tool::Scroll => {
                 let direction = text_arg(&self.args, "direction").unwrap_or("down");
                 let amount = self
@@ -266,6 +287,7 @@ fn call_from(value: serde_json::Value) -> Option<Call> {
         "type_text" => Tool::TypeText,
         "press_key" => Tool::PressKey,
         "scroll" => Tool::Scroll,
+        "show_control" => Tool::ShowControl,
         _ => return None,
     };
     let args = match object.get("args") {
@@ -481,6 +503,21 @@ mod tests {
             "a".repeat(60)
         );
         assert!(Call::parse(&long).unwrap().label().chars().count() < 60);
+    }
+
+    #[test]
+    fn showing_a_control_is_read_as_a_tool_that_presses_nothing() {
+        let call = Call::parse(r#"{"tool":"show_control","args":{"name":"Send"}}"#).unwrap();
+        assert_eq!(call.tool, Tool::ShowControl);
+        assert!(!call.is_action());
+        assert_eq!(call.label(), "Showing \"Send\"");
+        assert!(
+            matches!(call.execute(None), Outcome::Reply(reason) if reason.contains("no window"))
+        );
+        let bare = Call::parse(r#"{"tool":"show_control","args":{}}"#).unwrap();
+        assert!(
+            matches!(bare.execute(Some(1)), Outcome::Reply(reason) if reason.contains("needs the name"))
+        );
     }
 
     #[test]

@@ -149,6 +149,56 @@ pub fn pending_rect() -> Result<Rect, String> {
     answer(move || platform::rect(window, &control))
 }
 
+struct Mark {
+    window: usize,
+    control: String,
+    at: std::time::Instant,
+}
+
+static MARK: std::sync::Mutex<Option<Mark>> = std::sync::Mutex::new(None);
+const MARK_FOR: std::time::Duration = std::time::Duration::from_secs(6);
+
+pub fn summary(window: usize) -> Option<String> {
+    if window == 0 || !allowed() {
+        return None;
+    }
+    answer(move || platform::summary(window)).ok()
+}
+
+pub fn mark(window: usize, name: &str) -> Result<String, String> {
+    let wanted = checked_name(name)?;
+    if !platform::front(window) {
+        return Err(NOT_FRONT.to_string());
+    }
+    let screen = answer(move || platform::read(window))?;
+    let control = pick(&screen.controls, &wanted)?.name.clone();
+    if let Ok(mut slot) = MARK.lock() {
+        *slot = Some(Mark {
+            window,
+            control: control.clone(),
+            at: std::time::Instant::now(),
+        });
+    }
+    Ok(format!(
+        "Showing \"{control}\" on the screen. Nothing was pressed."
+    ))
+}
+
+pub fn marked_rect() -> Result<Rect, String> {
+    let slot = MARK
+        .lock()
+        .map_err(|_| "The mark could not be read.".to_string())?;
+    let mark = slot
+        .as_ref()
+        .ok_or_else(|| "Nothing is marked on the screen.".to_string())?;
+    if mark.at.elapsed() > MARK_FOR {
+        return Err("The mark has gone.".to_string());
+    }
+    let window = mark.window;
+    let control = mark.control.clone();
+    answer(move || platform::rect(window, &control))
+}
+
 pub fn decline() -> String {
     if let Ok(mut slot) = PENDING.lock() {
         *slot = None;
@@ -1227,6 +1277,41 @@ mod platform {
         Ok(format!("Scrolled {}.", way.label()))
     }
 
+    pub(super) fn summary(window: usize) -> Result<String, String> {
+        let automation = automation()?;
+        let root = root(&automation, window)?;
+        let title = clip(&clean(&name(&root)), MAX_NAME);
+        let mut out = if title.is_empty() {
+            "Window: untitled".to_string()
+        } else {
+            format!("Window: {title}")
+        };
+        if let Ok(focused) = unsafe { automation.GetFocusedElement() } {
+            let mut process = 0u32;
+            unsafe {
+                GetWindowThreadProcessId(window as *mut core::ffi::c_void, &mut process);
+            }
+            let owner = unsafe { focused.CurrentProcessId() }.unwrap_or(0) as u32;
+            if process != 0
+                && owner == process
+                && !flag(&focused, IUIAutomationElement::CurrentIsPassword)
+            {
+                let kind = kind_name(
+                    unsafe { focused.CurrentControlType() }.unwrap_or(UIA_CONTROLTYPE_ID(0)),
+                );
+                let field = clip(&clean(&name(&focused)), MAX_NAME);
+                let value = clip(&clean(&value(&focused)), MAX_VALUE);
+                if !kind.is_empty() || !field.is_empty() {
+                    out.push_str(&format!("\nFocused: {kind} \"{field}\""));
+                    if !value.is_empty() {
+                        out.push_str(&format!(" value \"{value}\""));
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
+
     pub(super) fn rect(window: usize, wanted: &str) -> Result<Rect, String> {
         let automation = automation()?;
         let root = root(&automation, window)?;
@@ -1534,6 +1619,10 @@ mod platform {
 
     pub(super) fn rect(_window: usize, _wanted: &str) -> Result<Rect, String> {
         Err("Showing a control on screen is Windows only for now.".to_string())
+    }
+
+    pub(super) fn summary(_window: usize) -> Result<String, String> {
+        Err("Reading the screen is Windows only for now.".to_string())
     }
 
     pub(super) fn editable(_window: usize) -> Result<bool, String> {

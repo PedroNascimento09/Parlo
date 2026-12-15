@@ -9,6 +9,7 @@ Two models are offered, both Apache-2.0: Qwen3 4B (`writer`) and Gemma 4 E4B (`g
 The spoken words are the request. Before the model sees them, the server builds a system prompt with what the person is doing:
 
 - the app the dictation was captured in, taken from the target the island saved;
+- the window in front as the accessibility tree reads it: its title and the focused field with its value, so a question about the screen is answered without a tool call. This is two accessibility calls, not a walk of the tree, and it is left out when Act in the app window is off;
 - the selected text, captured with a copy keystroke in the focused window, with the previous clipboard restored, up to 1800 characters;
 - the clipboard text, up to 800 characters, left out when it repeats the selection;
 - the last three dictations, up to 240 characters each;
@@ -46,6 +47,7 @@ The model can ask the server to use one of five tools by answering with a single
 | `type_text` | types one line into the field that has the focus in that window |
 | `press_key` | presses one navigation key in that window: Tab, Shift+Tab, the arrows, Page Up, Page Down, Home, End or Backspace |
 | `scroll` | scrolls that window up, down, left or right, by 1 to 10 steps |
+| `show_control` | draws a box around one named control and presses nothing, for "where is the Send button?" |
 
 The model decides when a tool is needed from the request in its own language, so "guarda isto nas notas" and "save this to my notes" reach the same tool without a phrase list. The server accepts up to three tool steps per request and only the eight names above. An answer may carry one tool call, or two calls in order when the request needs two actions. A request may press at most two controls or type at most twice. Every argument is checked: a note is at most 4000 characters and is written as one line, a clipboard text at most 20000 characters, a query at most 200 characters and a question at most 300 characters. A read tool's result goes back to the model, which writes the final answer; the island shows tokens as they arrive. A side-effect tool returns a short confirmation that the island displays without typing anything into the document.
 
@@ -79,6 +81,8 @@ After `type_text`, Parlo reads the focused field back and returns what it holds,
 A control whose name means send, submit, delete, pay, close, confirm, OK or save is never pressed on the model's word. When the person asks for it, the island stops and shows the control name with a **Confirm** button and a **Cancel** button. The person presses one of them.
 
 While the question waits, a thin blue box is drawn around that control on the screen, so the person sees what will be pressed before they press it. The box is a window the size of the control, drawn from the accessibility tree: Parlo still captures no screenshot and no video. It leaves when the person confirms, cancels, or the island closes.
+
+The same box answers "where is the Send button?". `show_control` draws it around one named control for six seconds and presses nothing, so a person can be shown a button instead of being told about it.
 
 Parlo never speaks in this flow. The writer and the screen tools answer with text on the screen and nothing else: no read aloud, no sound, no voice.
 
