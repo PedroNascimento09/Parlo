@@ -98,7 +98,9 @@ Parlo never speaks in this flow. The writer and the screen tools answer with tex
 
 The writer is a 4B model with 4096 tokens of context. It can misread a request, pick a different task cue or call a tool when no tool was needed. Task cues are not a translation layer: a language outside the list still gets the full free-form instruction, and the template only adds precision where a cue matches. With the writer switch on, the server reads the selection and clipboard on each request, so keep the switch off while dictating into fields where copying is unwanted.
 
-Notes are plain Markdown in `notes.md`, and the Dictate page lists the last 100 under Saved notes. The island does not show a preview of the answer before it is inserted: the text lands at the cursor, and Undo in the island removes it.
+Notes are plain Markdown in `notes.md`, and the Dictate page lists the last 100 under Saved notes, each with a delete button that removes that one line. Deleting the last note removes the file.
+
+Review before inserting is off by default. Off, the answer lands at the cursor and Undo in the island removes it. On, the island holds the answer and shows it with an Insert button and a Cancel button; nothing reaches the document until Insert is pressed, and Escape discards it. While review is on, the writer does not type live during its own answer. The switch is in Settings, Dictation, Text.
 
 The switch that sends a dictation to the writer is one setting, shared by the island and the app. Turn it on in the island options or in Settings, Dictation, Text; both show the same state, and it is stored in the configuration, not in the island.
 

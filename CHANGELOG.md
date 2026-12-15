@@ -22,6 +22,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Review before inserting is a setting for the AI writer, off by default.
+  Turned on, the island holds the writer's answer and shows it with an
+  Insert button and a Cancel button; Escape discards it and nothing reaches
+  the document until Insert is pressed. Typed, simulated runs on the island
+  page covered the hold, the Insert and the discard.
+- Saved notes can be deleted from the Dictate page. `POST /notes/delete`
+  removes one line by its text, answers 404 for an unknown note, and removes
+  the file when the last note goes.
+- Measured writer latency is published in `docs/BENCHMARKS.md`: 0.06 to
+  0.13 s to the first token and 0.58 to 0.93 s in total on a warm Qwen3 4B on
+  this machine, with the answers and the misses written next to the numbers.
 - The AI writer switch is one setting now. It was stored only in the island
   overlay, so the app could not show or change it. It lives in the
   configuration and the island reads it, so Settings, Dictation, Text and the
