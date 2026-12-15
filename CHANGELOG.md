@@ -33,7 +33,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   watcher hid the window after three quiet polls of the engine state, and the
   engine state stays `idle` while the island shows its options, so the panel
   closed on its own; the island page now decides when the window hides, and
-  the watcher only updates the tray tooltip.
+  the watcher only updates the tray tooltip. The open options panel also
+  keeps the island up: the 25 second rest timer hid the window while the panel
+  was still open, and it also left an older timer armed when the shortcut
+  opened the options twice, which closed the island about 25 seconds after
+  turning the AI writer on. A new rest timer now clears the old one, and while
+  the panel is open no rest timer runs; it starts again when the panel closes.
 - Turning the AI writer on in the island shows **Preparing the AI writer**
   while the model loads and then returns to the panel it came from. Before,
   the switch painted an empty pill with no style, the window hid, and the
@@ -49,6 +54,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Settings page titles read Text, Words, Startup, API and Engines & packs
   instead of the URL names Dictation-text, Dictation-words, System, Api and
   Voice-library.
+- The update check works on Windows again. PowerShell wrote the release feed
+  in the console code page, so the arrow in the release notes arrived as a
+  control byte, the JSON read failed, and `GET /update` answered 502 on every
+  start. The command now writes UTF-8, and `GET /update` answers 200 with
+  `available: false` when this build is the latest release.
+- The Home page no longer shows a Transcribe tile that led to Page not found.
+  `#/transcribe` was never a page.
 
 ### Added
 
