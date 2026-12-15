@@ -1,0 +1,106 @@
+# Computer use and screen actions
+
+Skydive is OpenAI's computer-use interface in the ChatGPT desktop app for macOS,
+announced on 14 December 2026. This note records what it does, what Parlo keeps
+and what Parlo leaves out. Skydive is closed source and runs in the cloud, so
+the study uses its public documentation and launch material:
+
+- https://learn.chatgpt.com/docs/features/skydive
+- https://openai.com/index/meet-skydive/
+
+No source, strings or assets from the reference are used. Parlo's code is
+`crates/parlo-cli/src/screen.rs` and the writer tools under
+`crates/parlo-cli/src/writer/`. The method and roadmap files named in
+`AGENTS.md` are not in this checkout, so the note follows the shape of the other
+notes under `docs/plan/notes/`.
+
+## What the reference does
+
+Skydive runs inside the ChatGPT desktop app for macOS. It receives a live video
+stream of the desktop and the microphone as audio tokens, and the model can
+click, type and scroll while the person is still speaking. It can draw on the
+screen to point at a control. The person can watch, take over or redirect it.
+
+At launch it was available to ChatGPT Pro outside the European Economic Area,
+the United Kingdom and Switzerland, and to Business Premium everywhere. Windows
+was not supported. It shares the plan allowance with ChatGPT Work and Codex, with
+no separate price. OpenAI says it does not save the video feed or train on it.
+
+The speed comes from streaming video and audio to the model in parallel instead
+of the older screenshot, act, screenshot loop. OpenAI's own numbers: 17 times
+faster than its previous computer use on the default tier and 26 times on the
+fastest tier, about 2 minutes per task on OSWorld 2.1 instead of 11, with accuracy
+similar to before. OpenAI gives 1.6 hours as the human average on the same
+benchmark. These are OpenAI's measurements. Parlo has not run OSWorld.
+
+## What Parlo keeps
+
+1. Act in the window where the dictation started, while the person is there.
+2. Read the state before acting, then answer from what was read.
+3. Keep the loop short: three tool steps and two actions per request.
+4. Stop at anything outbound or irreversible. The person presses send, delete,
+   pay, confirm, OK, save and close.
+5. Keep the data local. The screen text goes to the local writer model and
+   nowhere else.
+
+## What Parlo does
+
+Parlo reads the control tree of the captured window with UI Automation, the
+Windows accessibility tree, and gives the model text. It captures no screenshots
+and no video. `type_text` uses the existing insertion path, and `click_control`
+uses the control's Invoke or SelectionItem pattern. The tools, the prompt and
+the safety list are described in `docs/WRITER.md`.
+
+## States
+
+| State | Result |
+|---|---|
+| no captured window | the three tools refuse and say to start the dictation in the app |
+| window no longer in front | refused before reading or pressing |
+| app does not answer in 1.5 seconds | `The window did not answer in time.` |
+| control missing, ambiguous, disabled or hidden | refused; the message lists visible names |
+| name means send, delete, pay, confirm, OK, save, apply, done or a related verb | refused in 25 languages |
+| password field | never listed, pressed or typed into |
+| focus is not an editable field of the same process | typing refused |
+| text has a line break or more than 4000 characters | refused |
+| third action in one request | refused; the model must answer with what it has |
+| `PARLO_WRITER_ACTIONS=off` | all three tools refuse |
+
+## Formats
+
+The model calls one tool with a single JSON object, `{"tool":"...","args":{...}}`.
+`read_screen` returns plain text: `Window: <title>`, an optional
+`Focused: <kind> "<name>" value "<value>"`, and one line per control,
+`- <kind> "<name>"` with an optional value and a `(focused)` mark. The model can
+call another tool with that result. The final answer streams to the island as
+before, and the side-effect tools keep their `action` field in the last event.
+
+## Rounds
+
+1. Read the window, press safe controls and type one line on Windows. Done:
+   the screen module, the three tools, the tool loop, the refuse list in 25
+   languages, the editable focus check, the tests and the ignored live desktop
+   read.
+2. Read the focused field after `type_text` and report what landed. Not started.
+3. Confirmation flow for an outbound action the person asks for, with a visible
+   confirm step in the island. Not started. Today the person presses those
+   controls.
+4. A per-app switch or window allowlist in the app. Not started. Today the
+   writer switch is the only control and `PARLO_WRITER_ACTIONS` is the kill
+   switch.
+5. Screen context in the prompt when no tool call is needed, so questions about
+   the screen answer directly. Not started. Today the model must call
+   `read_screen`.
+
+## Boundaries
+
+- Windows only. Other systems refuse the three tools.
+- UI Automation exposes controls in native apps, browsers and Electron apps. A
+  canvas, a game or a remote desktop exposes little or nothing.
+- Parlo does not move the mouse, click at a coordinate, open apps, switch
+  windows or send key shortcuts.
+- Parlo has no measured success rate for screen tasks yet. Publish a number only
+  after a run with its conditions written next to it.
+- The 4B writer can pick the wrong control or call a screen tool for a writing
+  request. The server limits and refusals are the guard; the prompt only
+  describes them.
