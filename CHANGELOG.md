@@ -61,6 +61,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   `available: false` when this build is the latest release.
 - The Home page no longer shows a Transcribe tile that led to Page not found.
   `#/transcribe` was never a page.
+- The Dictate page opens from its old address. `#/dictate` renamed to
+  `#/speak` left saved and bookmarked hashes on Page not found, and the
+  startup restore read the last visited hash without checking it, so an old
+  hash could land a fresh start on the 404 page. `#/dictate` is an alias for
+  `#/speak` now, and the restore only reopens a hash whose page exists.
 
 ### Added
 
