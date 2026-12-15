@@ -34,10 +34,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   the size of the control, taken from the accessibility rectangle: no
   screenshot, no video, and it leaves when the question is answered.
 - The island takes a typed request. The field beside **Start** sends what you
-type through the same path as your voice: with the AI writer on it is a request
-to the writer, and with it off the text is written where the dictation would
-land. One session can mix speaking and typing, and a sentence you would rather
-not say out loud never reaches the microphone.
+  type through the same path as your voice: with the AI writer on it is a
+  request to the writer, and with it off the text is written where the dictation
+  would land. One session can mix speaking and typing, and a sentence you would
+  rather not say out loud never reaches the microphone.
 - An outbound action is the person's decision, and Parlo asks them. When the
   request is to send, submit, delete, pay, close, confirm, OK or save, the
   island stops on the control name with a **Confirm** and a **Cancel** button
@@ -52,9 +52,10 @@ not say out loud never reaches the microphone.
   moves the focus but never submits, deletes or closes anything.
 - The AI writer can read the window it was started in and press safe controls.
   Three tools (`read_screen`, `click_control`, `type_text`) use the Windows
-  accessibility tree and capture no screenshots. Outbound, destructive and confirmation
-  controls such as OK, Yes and Save are refused in 25 languages, password
-  fields are never touched, typing needs an editable field in focus, it is
+  accessibility tree and capture no screenshots. Outbound, destructive and
+  confirmation controls such as OK, Yes and Save are never pressed on the
+  model's word in 25 languages, password fields are never touched, typing needs
+  an editable field in focus, it is
   one line at a time, and a request may act twice at most; when the model writes
   two tool calls in one answer they run in order within that same limit. After typing, Parlo
   reads the field back and tells the model what is in it. The tools stay off
