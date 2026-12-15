@@ -92,11 +92,6 @@ pub fn cloner_in<'a>(engines: &'a [SynthSpec], language: &str) -> Result<Cloner<
     // licence no longer ranks them: it only gates use above, so an accepted
     // non commercial engine is offered like any other, and an unaccepted one
     // is named in `switched_off` instead of silently passed over.
-    // Design engines lead because they build the voice from words. Among the
-    // cloners, Fish and Qwen3 read first, then the fast small ones. The
-    // licence no longer ranks them: it only gates use above, so an accepted
-    // non commercial engine is offered like any other, and an unaccepted one
-    // is named in `switched_off` instead of silently passed over.
     ready.sort_by_key(|(engine, _)| (!engine.design, clone_quality(engine)));
     if let Some((engine, model)) = ready.first().copied() {
         return Ok(Cloner { engine, model });

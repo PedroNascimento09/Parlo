@@ -463,6 +463,35 @@ fn every_engine_says_what_it_does_with_a_voice() {
 }
 
 #[test]
+fn engines_that_need_a_reference_never_claim_to_speak_on_their_own() {
+    // These adapters drop a voice whose reference wave is not on disk, so a
+    // catalogue voice with no reference can never be spoken by them. If the
+    // registry said "speak" for one, automatic reading would pick it, pass
+    // its installed check, and then fail at runtime with no reference.
+    const REFERENCE_ONLY: &[&str] = &[
+        "voice-xtts-multi",
+        "voice-moss-nano",
+        "voice-gpt-sovits-clone",
+        "voice-dots-clone",
+        "voice-indextts-clone",
+        "voice-ming-clone",
+        "voice-confucius-clone",
+    ];
+    for id in REFERENCE_ONLY {
+        let spec = model(id).unwrap_or_else(|| panic!("{id} is not a model"));
+        assert_eq!(
+            spec.capabilities,
+            &["clone"],
+            "{id} needs a reference recording, so it must not claim to speak on its own"
+        );
+    }
+    // OuteTTS is the opposite case: its adapter loads a built in speaker when
+    // no reference is given, so it may read on its own and clone.
+    let outetts = model("voice-outetts-clone").expect("outetts is a model");
+    assert_eq!(outetts.capabilities, &["speak", "clone"]);
+}
+
+#[test]
 fn an_engine_and_its_adapter_folder_never_drift_apart() {
     let mut missing: Vec<String> = docs_adapters(&repo("docs/ENGINES.md"))
         .into_iter()
