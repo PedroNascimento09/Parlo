@@ -9,7 +9,6 @@
     ["Audiobooks", "A whole book, chapter by chapter.", "#/audiobooks", "book"],
     ["Dialogue", "Two voices, taking turns.", "#/dialogue", "swap"],
     ["Meetings", "What was said in the room, written.", "#/meetings", "people"],
-    ["Transcribe", "A recording, written down.", "#/transcribe", "edit"],
     ["Library", "Everything you have made here.", "#/library", "stack"]
   ];
 
