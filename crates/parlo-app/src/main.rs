@@ -28,7 +28,6 @@ const WAKE: &[u8] = b"parlo-show\n";
 static INSTANCE: OnceLock<TcpListener> = OnceLock::new();
 const ISLAND_WIDTH: f64 = 420.0;
 const ISLAND_HEIGHT: f64 = 120.0;
-const ISLAND_MARGIN: f64 = 24.0;
 const MEETING_WIDTH: f64 = 420.0;
 const MEETING_HEIGHT: f64 = 300.0;
 const MEETING_MARGIN: f64 = 24.0;
