@@ -39,6 +39,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- Read aloud now leads with the expressive engines. Zonos3-Mini is the first
+  choice in every language, Qwen3-TTS the second, and Kokoro, Pocket,
+  sherpa-onnx and Piper stay as fallbacks when no expressive engine is
+  installed. Measured here on a CPU (Ryzen 5 3600, no usable GPU): Zonos3-Mini
+  warmed reads at 0.79 to 0.97 of real time across en, es, fr and de, at
+  44.1 kHz. The five install modes now carry Zonos3-Mini instead of the
+  non commercial OmniVoice, which stays available for cloning. A plain
+  Zonos3 read with no tone also carries a light warm touch, and the
+  per-language pick prefers a voice that speaks alone in that language over
+  the generic multilingual one.
+
 - The Home page offers translation beside dictation and reading, so the three
   things the app does are one click from the start instead of one behind a tile.
 

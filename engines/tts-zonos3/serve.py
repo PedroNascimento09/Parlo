@@ -143,6 +143,8 @@ def controls_of(request):
         pace = float(speed)
         if abs(pace - 1.0) > 0.01:
             controls["delivery.tempo"] = round((pace - 1.0) * 8.0, 3)
+    if not controls and tone is None and emotion is None:
+        controls.update({"emotions.content": 1.0, "mood.valence": 0.5})
     return controls
 
 

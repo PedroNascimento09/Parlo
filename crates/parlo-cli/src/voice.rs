@@ -39,6 +39,22 @@ mod tests {
         assert!(best_for_language("xx").is_none());
     }
 
+    #[test]
+    fn zonos3_and_qwen3_lead_every_language_in_the_registry() {
+        for (language, first, second) in [
+            ("en", "zonos3", "qwen3"),
+            ("es", "zonos3", "qwen3"),
+            ("pt", "zonos3", "qwen3"),
+            ("de", "zonos3", "qwen3"),
+            ("fr", "zonos3", "qwen3"),
+            ("nl", "zonos3", "qwen3"),
+        ] {
+            assert_eq!(preference(language).first(), Some(&first), "{language}");
+            assert_eq!(preference(language)[1], second, "{language}");
+        }
+        assert_eq!(preference("pt")[2], "piper");
+    }
+
     use super::*;
 
     const FAKE: &[SynthSpec] = &[

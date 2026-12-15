@@ -59,6 +59,13 @@ class ControlsTest(unittest.TestCase):
         controls = serve.controls_of({"speed": 1.25})
         self.assertIn("delivery.tempo", controls)
 
+    def test_a_plain_read_carries_a_light_expressive_touch(self):
+        controls = serve.controls_of({})
+        self.assertEqual(controls.get("emotions.content"), 1.0)
+        self.assertEqual(controls.get("mood.valence"), 0.5)
+        self.assertNotIn("emotions.content", serve.controls_of({"tone": "sad"}))
+        self.assertNotIn("emotions.content", serve.controls_of({"emotion": 1.0}))
+
     def test_an_out_of_range_pace_and_expression_are_refused(self):
         for request in ({"speed": 3.0}, {"speed": 0.1}, {"emotion": 4.0}, {"emotion": -1.0}):
             with self.assertRaises(serve.EngineError):
