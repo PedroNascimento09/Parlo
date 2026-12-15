@@ -164,7 +164,6 @@ pub(super) fn surface_toggle(handle: &tauri::AppHandle, label: &str, page: &str)
 }
 
 pub(super) fn watch_island(handle: tauri::AppHandle, port: u16, token: String) {
-    let mut quiet = 0;
     let mut last_state: Option<String> = None;
     loop {
         std::thread::sleep(Duration::from_millis(2000));
@@ -173,25 +172,7 @@ pub(super) fn watch_island(handle: tauri::AppHandle, port: u16, token: String) {
             if let Some(name) = state.as_deref() {
                 presence::set_status(&handle, &format!("Parlo · {name}"));
             }
-            last_state = state.clone();
-        }
-        let calm = matches!(state.as_deref(), Some("idle" | "success" | "cancelled"));
-        let Some(window) = handle.get_webview_window(island::ISLAND) else {
-            quiet = 0;
-            continue;
-        };
-        let confirming = handle
-            .get_webview_window("spotlight")
-            .map(|spotlight| spotlight.is_visible().unwrap_or(false))
-            .unwrap_or(false);
-        if !window.is_visible().unwrap_or(false) || !calm || confirming {
-            quiet = 0;
-            continue;
-        }
-        quiet += 1;
-        if quiet >= 3 {
-            let _ = window.hide();
-            quiet = 0;
+            last_state = state;
         }
     }
 }
