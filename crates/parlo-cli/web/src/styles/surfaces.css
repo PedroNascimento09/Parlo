@@ -188,6 +188,7 @@ html[data-surface="island"] .toasts {
 }
 
 .island-writer { background: none; border: 0; padding: 0; cursor: pointer; }
+.island-writer[data-stage]::after { content: attr(data-stage); margin-inline-start: 5px; padding: 0 4px; border-radius: 4px; background: var(--surface-3); font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .02em; color: var(--ink-3); vertical-align: 1px; }
 .island-pill[data-phase="models"] .island-sheet { display: flex; flex-direction: column; align-items: stretch; gap: 6px; min-inline-size: 240px; padding: 10px 12px; border-radius: 16px; }
 .island-row { display: flex; align-items: center; gap: 10px; }
 .island-row-text { display: flex; flex-direction: column; flex: 1; min-inline-size: 0; font-size: var(--t-small); color: var(--ink-2); }

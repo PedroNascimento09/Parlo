@@ -1,7 +1,12 @@
+  function stageChip(stage) {
+    return '<span class="chip-tag" data-tone="' + (stage.on ? "beta" : "soon") + '">' + esc(stage.label) + "</span>";
+  }
+
   async function pageSpeak() {
     page.innerHTML = header("Dictate", "") + skeleton(3);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
+    var stage = aiStage();
     var shortcut = settings.shortcut || "Alt+Z";
     var handsFree = settings.hands_free || "";
     var heard = languageName(settings.from || "en");
@@ -34,6 +39,7 @@
       dictateFact("Microphone", microphone) +
       dictateFact("Language", heard) +
       dictateFact("Arrives", arrival) +
+      dictateFact("AI writer", stage.label) +
       "</div>" +
       (handsFree
         ? '<p class="field-hint">Hands free: press <span class="mono">' + esc(handsFree) + "</span>, speak, then press it again. The keys stay up.</p>"
@@ -52,6 +58,17 @@
       '<div class="kv"><span class="kv-key">Scratch that</span><span class="kv-value">Drops the last sentence</span></div>' +
       '<div class="kv"><span class="kv-key">Numbered list</span><span class="kv-value">Starts a numbered list</span></div>' +
       '<p class="field-hint" style="margin-top:var(--s-3)">Say the command at the end, in the language you dictate. The words leave the text. A sentence that starts with first, then second, becomes a numbered list.</p></section>' +
+      '<section class="section"><div class="section-head"><h2>AI writer</h2>' +
+      stageChip(stage) +
+      "</div>" +
+      '<p class="field-hint">' +
+      (stage.on
+        ? "Say what you want in your own words and the writer writes the sentence, on this computer. It can also read the window where you started the dictation and press safe controls, after you confirm. Nothing is sent anywhere."
+        : "The AI writer runs on Windows today. On macOS and Linux it arrives in a later release. Dictation, translation and the voices work here now.") +
+      "</p>" +
+      '<div class="row-gap"><a class="btn btn-sm" href="#/settings/dictation-text">AI writer settings ' +
+      icon("arrow", 14) +
+      "</a></div></section>" +
       '<section class="section"><div class="section-head"><h2>Recent dictations</h2><span class="counter">' +
       lines.length +
       " of " +

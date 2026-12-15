@@ -5,6 +5,11 @@
     });
   }
 
+  function aiStage() {
+    var windows = /Windows/i.test(navigator.userAgent);
+    return { label: windows ? "Beta" : "Coming soon", on: windows };
+  }
+
   var ORB_GLYPHS = [
     '<path d="M6 10v4M10 7v10M14 5v14M18 9v6" />',
     '<ellipse cx="12" cy="12" rx="8" ry="3.6" transform="rotate(-28 12 12)" /><circle class="solid" cx="17.6" cy="8.4" r="1.5" />',

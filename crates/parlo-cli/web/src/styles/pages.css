@@ -5,6 +5,8 @@
 .chip[aria-pressed="true"] {border-color: var(--accent); background: var(--accent); color: var(--on-accent);}
 .chip[aria-pressed="true"] svg {color: var(--on-accent);}
 .chip-tag {display: inline-flex; align-items: center; block-size: 20px; padding: 0 6px; border-radius: 5px; background: var(--surface-2); font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3);}
+.chip-tag[data-tone="beta"] {background: color-mix(in oklab, var(--tint-amber) 16%, var(--surface-2)); color: var(--tint-amber);}
+.chip-tag[data-tone="soon"] {border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);}
 
 .try-row { display: grid; gap: var(--s-1); padding-block: var(--s-1); border-block-start: 1px solid var(--line); }
 .try-phrase { font-size: var(--t-small); color: var(--ink); }

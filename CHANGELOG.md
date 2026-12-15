@@ -22,6 +22,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The AI writer says where it stands. On Windows it carries a Beta tag in
+  the Dictate page, in Settings, Dictation, Text, and in the island, where
+  the switch reads "AI writer Beta". On macOS and Linux the same places read
+  "Coming soon", the writer switches are off, and a sentence says that
+  dictation, translation and the voices work there now. The state comes from
+  one function, `aiStage`, so the three places cannot drift apart.
 - Parlo points at a control without touching it. `show_control` draws the same
   box the confirmation uses around one named control for six seconds and
   presses nothing, so "where is the Send button?" is answered on the screen.
