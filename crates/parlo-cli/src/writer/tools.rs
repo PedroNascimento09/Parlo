@@ -36,6 +36,7 @@ pub struct Call {
 pub enum Outcome {
     Reply(String),
     Done { text: String, action: &'static str },
+    Confirm(String),
 }
 
 impl Call {
@@ -163,6 +164,12 @@ impl Call {
             Tool::ClickControl => match text_arg(&self.args, "name") {
                 Some(name) => match window {
                     Some(window) if crate::screen::allowed() => {
+                        if crate::screen::is_destructive(name) {
+                            return match crate::screen::ask(window, name) {
+                                Ok(text) => Outcome::Confirm(text),
+                                Err(error) => Outcome::Reply(error),
+                            };
+                        }
                         match crate::screen::click(window, name) {
                             Ok(done) => Outcome::Reply(done),
                             Err(error) => Outcome::Reply(error),

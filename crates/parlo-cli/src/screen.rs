@@ -55,6 +55,19 @@ pub fn read(window: usize) -> Result<Screen, String> {
 }
 
 pub fn click(window: usize, name: &str) -> Result<String, String> {
+    let wanted = checked_name(name)?;
+    if is_destructive(&wanted) {
+        return Err(format!(
+            "Parlo will not press \"{wanted}\" on its own. Ask the person to confirm it."
+        ));
+    }
+    if !platform::front(window) {
+        return Err(NOT_FRONT.to_string());
+    }
+    answer(move || platform::click(window, &wanted))
+}
+
+fn checked_name(name: &str) -> Result<String, String> {
     let wanted = clean(name);
     if wanted.is_empty() {
         return Err("click_control needs the name of a control.".to_string());
@@ -64,15 +77,61 @@ pub fn click(window: usize, name: &str) -> Result<String, String> {
             "The control name is longer than {MAX_NAME} characters; shorten it."
         ));
     }
-    if is_destructive(&wanted) {
-        return Err(format!(
-            "Parlo will not press \"{wanted}\". Press it yourself."
-        ));
-    }
+    Ok(wanted)
+}
+
+struct Pending {
+    window: usize,
+    control: String,
+    at: std::time::Instant,
+}
+
+static PENDING: std::sync::Mutex<Option<Pending>> = std::sync::Mutex::new(None);
+const CONFIRM_FOR: std::time::Duration = std::time::Duration::from_secs(60);
+
+pub fn ask(window: usize, name: &str) -> Result<String, String> {
+    let wanted = checked_name(name)?;
     if !platform::front(window) {
         return Err(NOT_FRONT.to_string());
     }
-    answer(move || platform::click(window, &wanted))
+    let screen = answer(move || platform::read(window))?;
+    let control = pick(&screen.controls, &wanted)?;
+    let control = control.name.clone();
+    if let Ok(mut slot) = PENDING.lock() {
+        *slot = Some(Pending {
+            window,
+            control: control.clone(),
+            at: std::time::Instant::now(),
+        });
+    }
+    Ok(format!("Press \"{control}\"?"))
+}
+
+pub fn confirm() -> Result<String, String> {
+    let pending = PENDING
+        .lock()
+        .ok()
+        .and_then(|mut slot| slot.take())
+        .ok_or_else(|| "There is nothing waiting for a confirmation.".to_string())?;
+    if pending.at.elapsed() > CONFIRM_FOR {
+        return Err("The confirmation expired. Ask again.".to_string());
+    }
+    if !allowed() {
+        return Err(OFF.to_string());
+    }
+    if !platform::front(pending.window) {
+        return Err(NOT_FRONT.to_string());
+    }
+    let window = pending.window;
+    let control = pending.control.clone();
+    answer(move || platform::click(window, &control))
+}
+
+pub fn decline() -> String {
+    if let Ok(mut slot) = PENDING.lock() {
+        *slot = None;
+    }
+    "Nothing was pressed.".to_string()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1687,6 +1746,14 @@ mod tests {
     fn a_scroll_and_a_key_need_the_window_in_front() {
         assert!(press_key(0, "tab").unwrap_err().contains("not in front"));
         assert!(scroll(0, "down", 3).unwrap_err().contains("not in front"));
+    }
+
+    #[test]
+    fn a_confirmation_waits_for_the_person_and_is_pressed_once() {
+        assert!(confirm().unwrap_err().contains("nothing waiting"));
+        assert_eq!(decline(), "Nothing was pressed.");
+        assert!(ask(0, "Send").unwrap_err().contains("not in front"));
+        assert!(ask(0, "  ").unwrap_err().contains("needs the name"));
     }
 
     #[test]

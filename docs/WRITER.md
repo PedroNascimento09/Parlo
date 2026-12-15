@@ -70,6 +70,16 @@ The server enforces these rules:
 
 After `type_text`, Parlo reads the focused field back and returns what it holds, so the model can check the text that landed. Pressing uses the control's Invoke or SelectionItem pattern. Parlo does not move the mouse or send a click at a coordinate, so a control that supports neither pattern is refused with a message.
 
+## Confirming an outbound action
+
+A control whose name means send, submit, delete, pay, close, confirm, OK or save is never pressed on the model's word. When the person asks for it, the island stops and shows the control name with a **Confirm** button and a **Cancel** button. The person presses one of them.
+
+- The confirmation is bound to the window the dictation started in, and that window must still be in front when the person presses Confirm.
+- It expires after 60 seconds, and only one can wait at a time.
+- `POST /write/confirm` takes no control name, so it can only press the control that was already asked for. `POST /write/decline` clears it.
+- Escape in the island declines it.
+- The model never sees the result: the turn ends with the question.
+
 ## Limits
 
 The writer is a 4B model with 4096 tokens of context. It can misread a request, pick a different task cue or call a tool when no tool was needed. Task cues are not a translation layer: a language outside the list still gets the full free-form instruction, and the template only adds precision where a cue matches. With the writer switch on, the server reads the selection and clipboard on each request, so keep the switch off while dictating into fields where copying is unwanted.

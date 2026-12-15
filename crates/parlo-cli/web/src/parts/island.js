@@ -58,7 +58,8 @@
   function islandNewline() { return islandStored("parlo.island.newline") === "on"; }
   function islandNewlineSet(on) { var box = document.getElementById("island-newline"); if (box) box.checked = on; islandStored("parlo.island.newline", on); }
   function islandPaint(phase) { var pill = document.getElementById("island-pill"); if (pill) pill.dataset.phase = phase; }
-  function islandFail(text) { islandPaint("error"); var node = document.querySelector(".island-error-text"); if (node) node.textContent = text; }
+  function islandFail(text) { islandPaint("error"); var node = document.querySelector(".island-error-text"); if (node) node.textContent = text; setTimeout(islandHide, 4000); }
+  function islandSaid(text, life) { var written = document.getElementById("island-done-text"); if (written) written.textContent = text; islandPaint("done"); setTimeout(islandHide, life); }
   function islandDraw() {
     var canvas = document.getElementById("island-wave");
     if (!canvas || !canvas.getContext) return;
@@ -82,7 +83,7 @@
     if (!invoke) return islandLanguageFail("The language settings are not reachable from here. Open Parlo and choose the language there.");
     invoke("open_settings", { page: "settings/dictation" }).catch(function () { islandLanguageFail("The language settings did not open. Open Parlo and choose the language there."); });
   }
-  function islandLanguageFail(text) { islandFail(text); setTimeout(islandHide, 4000); }
+  function islandLanguageFail(text) { islandFail(text); }
   async function islandBegin() {
     if (islandRest) clearTimeout(islandRest); islandRest = 0;
     if (surfaceMic || surfaceBusy) { islandPaint("listening"); return; }
@@ -93,7 +94,7 @@
       islandInsertMode = String(prefs.insert_mode || "paste");
       islandLiveInsert = Boolean(prefs.live_type) && prefs.insert_mode !== "clipboard";
       islandLiveTimer = setInterval(islandLiveStep, 800);
-    } catch (error) { islandFail("No microphone answered. Check Windows sound settings, then press the key again."); setTimeout(islandHide, 4000); }
+    } catch (error) { islandFail("No microphone answered. Check Windows sound settings, then press the key again."); }
     surfaceBusy = false;
   }
   async function islandWrite() {
@@ -113,11 +114,9 @@
       if (heard && heard.detected && heardLang) stamp.push("Detected " + heardLang + ".");
       if (heard && heard.note) stamp.push(String(heard.note));
       if (ins && ins.polished) stamp.push("Polished in " + ins.polish_ms + " ms.");
-      var written = document.getElementById("island-done-text"); if (written) written.textContent = (islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : "Done.") + (stamp.length ? " " + stamp.join(" ") : "");
-      islandPaint("done"); setTimeout(islandHide, 3200);
+      islandSaid((islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : "Done.") + (stamp.length ? " " + stamp.join(" ") : ""), 3200);
       return;
     } catch (error) { islandFail((error && error.status === 409 ? "The words are in Dictate, ready to copy. " : "") + ((error && error.message) || "That did not work.")); }
-    setTimeout(islandHide, 4000);
   }
   async function islandWriteAI(request) {
     var made = "", inserted = "", last = 0; islandWriting = true; islandAborted = false; islandCtl = new AbortController();
@@ -129,14 +128,17 @@
           try { await api("/insert", { method: "POST", body: JSON.stringify({ text: made, replace: inserted, live: true }) }); inserted = made; } catch (error) { islandLiveInsert = false; }
         }
       }, islandCtl.signal);
+      if (answer && answer.confirm) { islandWriting = false; islandConfirm(answer.confirm); return; }
       if (answer && answer.action) { islandLastText = ""; islandShowLive(""); var acted = document.getElementById("island-done-text"); if (acted) acted.textContent = answer.text; islandPaint("done"); islandWriting = false; setTimeout(islandHide, 3200); return; } if (!made.trim()) throw new Error("No words were written.");
       await api("/insert", { method: "POST", body: JSON.stringify({ text: made, replace: inserted }) });
       islandLastText = made; islandShowLive("");
-      var written = document.getElementById("island-done-text"); if (written) written.textContent = islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : made;
-      islandPaint("done"); setTimeout(islandHide, 3200);
+      islandSaid(islandInsertMode === "clipboard" ? "Copied. Press Ctrl+V." : made, 3200);
     } catch (error) { islandWriting = false; if (islandAborted) return; islandFail("The writer did not answer, so your words were written as said."); try { await api("/insert", { method: "POST", body: JSON.stringify({ text: request, replace: inserted }) }); } catch (ignored) { void ignored; } }
     islandWriting = false;
   }
+  function islandConfirm(text) { var node = document.getElementById("island-confirm-text"); if (node) node.textContent = text || "Press it?"; islandPaint("confirm"); }
+  async function islandConfirmYes() { islandPaint("writing"); try { var done = await api("/write/confirm", { method: "POST" }); islandSaid((done && done.text) || "Pressed.", 2600); } catch (error) { islandFail((error && error.message) || "That did not work."); } }
+  async function islandConfirmNo() { try { await api("/write/decline", { method: "POST" }); } catch (error) { void error; } islandSaid("Nothing was pressed.", 2000); }
   function islandSheetStop() { if (islandSheetTimer) clearInterval(islandSheetTimer); islandSheetTimer = 0; }
   async function islandSheetPaint() { try { islandPaintModels(await api("/write/state")); } catch (error) { void error; } }
   function islandModels() {
@@ -162,8 +164,8 @@
     api(parts[0] === "use" ? "/write/use" : "/write/install", { method: "POST", body: JSON.stringify({ id: parts[1] }) }).then(function () { islandSheetPaint(); }).catch(function () {});
   }
   async function islandUndo() {
-    var twice = Date.now() - (islandUndo.at || 0) < 1800, written = document.getElementById("island-done-text"); islandUndo.at = Date.now();
-    try { await api("/undo", { method: "POST" }); if (twice) await api("/undo", { method: "POST" }); if (written) written.textContent = twice ? "Undone two." : "Undone."; setTimeout(islandHide, 1600); } catch (error) { islandFail(twice ? "Only one dictation was left to undo." : "There is nothing to undo."); setTimeout(islandHide, 4000); }
+    var twice = Date.now() - (islandUndo.at || 0) < 1800; islandUndo.at = Date.now();
+    try { await api("/undo", { method: "POST" }); if (twice) await api("/undo", { method: "POST" }); islandSaid(twice ? "Undone two." : "Undone.", 1600); } catch (error) { islandFail(twice ? "Only one dictation was left to undo." : "There is nothing to undo."); }
   }
   function islandHide() { islandSheetStop(); islandPaint("idle"); if (islandRest) clearTimeout(islandRest); islandRest = 0; clearTimeout(islandHide.timer); islandHide.timer = setTimeout(function () { var pill = document.getElementById("island-pill"); if (pill && pill.dataset.phase === "idle") surfaceHide(); }, 190); }
   function islandCancel() { islandReset(); if (surfaceMic) surfaceMic.stop(false); surfaceMic = null; islandHide(); }
@@ -183,26 +185,25 @@
       '<button class="island-block island-live" id="island-stop" aria-label="Stop and write" title="Stop and write"><span class="island-live-text" id="island-live-text" aria-live="polite"></span><canvas class="island-wave" id="island-wave" width="60" height="22" aria-hidden="true"></canvas></button>' +
       '<div class="island-block island-job"><span class="island-spin" aria-hidden="true"></span><span>Writing</span></div>' +
       '<div class="island-block island-done">' + icon("check", 14) + '<span class="island-done-text" id="island-done-text"></span><button class="island-start" id="island-undo">Undo</button></div>' +
+      '<div class="island-block island-confirm"><span class="island-confirm-text" id="island-confirm-text"></span><button class="island-start" id="island-confirm-yes">Confirm</button><button class="island-icon" id="island-confirm-no" aria-label="Do not press it" title="Do not press it">' + icon("close", 14) + '</button></div>' +
       '<div class="island-block island-error"><span class="island-error-text">No microphone</span></div></div></div>'
     );
   }
   function bootIsland() {
     surfaceRoot.innerHTML = islandMarkup();
-    var acts = { "island-stop": islandWrite, "island-start": islandBegin, "island-language": islandLanguage, "island-models": islandModels, "island-undo": islandUndo };
+    var acts = { "island-stop": islandWrite, "island-start": islandBegin, "island-language": islandLanguage, "island-models": islandModels, "island-undo": islandUndo, "island-confirm-yes": islandConfirmYes, "island-confirm-no": islandConfirmNo };
     Object.keys(acts).forEach(function (id) {
       var node = document.getElementById(id);
       if (node) node.addEventListener("click", function (event) { event.stopPropagation(); acts[id](); });
     });
     var sheet = document.getElementById("island-sheet");
     if (sheet) sheet.addEventListener("click", function (event) { var node = event.target.closest("[data-sheet]"); if (node) { event.stopPropagation(); islandSheetAct(node); } });
-    var polish = document.getElementById("island-polish");
-    if (polish) { polish.checked = islandPolish(); polish.addEventListener("change", function () { islandPolishSet(polish.checked); }); }
-    var newline = document.getElementById("island-newline");
-    if (newline) { newline.checked = islandNewline(); newline.addEventListener("change", function () { islandNewlineSet(newline.checked); }); }
+    var polish = document.getElementById("island-polish"); if (polish) { polish.checked = islandPolish(); polish.addEventListener("change", function () { islandPolishSet(polish.checked); }); }
+    var newline = document.getElementById("island-newline"); if (newline) { newline.checked = islandNewline(); newline.addEventListener("change", function () { islandNewlineSet(newline.checked); }); }
     islandAI = islandStored("parlo.island.ai") === "on";
     var ai = document.getElementById("island-ai");
     if (ai) { ai.checked = islandAI; ai.addEventListener("change", async function () { islandAI = ai.checked; islandStored("parlo.island.ai", ai.checked); if (!ai.checked) return; api("/write/prepare", { method: "POST" }).catch(function () {}); islandPaint("job"); for (var wait = 0; wait < 360 && islandAI; wait += 1) { var state = await api("/write/state").catch(function () { return null; }); if (state && state.ready) break; await new Promise(function (done) { setTimeout(done, 500); }); } var pill = document.getElementById("island-pill"); if (islandAI && pill && pill.dataset.phase === "job") islandOptions(); }); }
-    document.addEventListener("keydown", function (event) { if (event.key !== "Escape") return; event.preventDefault(); if (islandWriting && islandCtl) { islandAborted = true; islandCtl.abort(); } islandCancel(); });
+    document.addEventListener("keydown", function (event) { if (event.key !== "Escape") return; event.preventDefault(); var pill = document.getElementById("island-pill"); if (pill && pill.dataset.phase === "confirm") { islandConfirmNo(); return; } if (islandWriting && islandCtl) { islandAborted = true; islandCtl.abort(); } islandCancel(); });
     [["parloArm", "parloReady"], ["parloBegin", "parloHandsFree", "parloCommand", "parloTap"], ["parloStop"], ["parloCancel", "parloEscape"]].forEach(function (names) {
       var handler = names[0] === "parloArm" ? islandOptions : names[0] === "parloBegin" ? islandBegin : names[0] === "parloStop" ? islandWrite : islandCancel;
       names.forEach(function (name) { window[name] = handler; });

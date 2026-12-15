@@ -13,6 +13,7 @@ const MAX_ACTIONS: usize = 2;
 pub enum Turn {
     Answer(String),
     Done { text: String, action: &'static str },
+    Confirm(String),
 }
 
 struct Gate {
@@ -106,6 +107,7 @@ fn write_with(
             }
             match call.execute(context.window) {
                 Outcome::Done { text, action } => return Ok(Turn::Done { text, action }),
+                Outcome::Confirm(text) => return Ok(Turn::Confirm(text)),
                 Outcome::Reply(result) => results.push(result),
             }
         }

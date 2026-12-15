@@ -39,7 +39,8 @@ benchmark. These are OpenAI's measurements. Parlo has not run OSWorld.
 2. Read the state before acting, then answer from what was read.
 3. Keep the loop short: three tool steps and two actions per request.
 4. Stop at anything outbound or irreversible. The person presses send, delete,
-   pay, confirm, OK, save and close.
+   pay, confirm, OK, save and close, and Parlo asks them in the island before
+   it does any of it.
 5. Keep the data local. The screen text goes to the local writer model and
    nowhere else. The three tools are off until the person turns them on.
 
@@ -85,8 +86,10 @@ before, and the side-effect tools keep their `action` field in the last event.
    tool result names the field value when the app exposes it, and says so when
    it cannot read the field back.
 3. Confirmation flow for an outbound action the person asks for, with a visible
-   confirm step in the island. Not started. Today the person presses those
-   controls.
+   confirm step in the island. Done: the island shows the control name with
+   Confirm and Cancel, the pending press is bound to the captured window, it
+   expires after 60 seconds, it is single use, and `/write/confirm` takes no
+   control name. Escape declines it.
 4. A switch in the app. Done: Act in the app window in Settings, Dictation,
    Text, off by default. `PARLO_WRITER_ACTIONS=off` stays as a kill switch.
 5. Screen context in the prompt when no tool call is needed, so questions about

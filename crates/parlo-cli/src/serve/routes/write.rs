@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 use super::super::auth::authorised;
-use super::super::http::{respond_json, Stream};
+use super::super::http::{error_json, respond_json, Stream};
 use super::super::session::Session;
 use super::super::{sse, Flow};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -10,6 +10,7 @@ enum WriteEvent {
     Preparing(String),
     Token(String),
     Done(String, String),
+    Confirm(String),
     Error(String),
 }
 
@@ -31,6 +32,8 @@ pub(crate) fn route(
             | ("POST", "/write/install")
             | ("POST", "/write/use")
             | ("POST", "/write/cancel")
+            | ("POST", "/write/confirm")
+            | ("POST", "/write/decline")
             | ("GET", "/write/state")
     ) {
         return None;
@@ -134,6 +137,27 @@ fn handle(
             }
         }
     }
+    if path == "/write/confirm" {
+        return match crate::screen::confirm() {
+            Ok(done) => respond_json(
+                stream,
+                "200 OK",
+                &serde_json::json!({ "text": done }).to_string(),
+            )
+            .map(|()| Flow::Serve),
+            Err(error) => {
+                respond_json(stream, "409 Conflict", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
+    }
+    if path == "/write/decline" {
+        return respond_json(
+            stream,
+            "200 OK",
+            &serde_json::json!({ "text": crate::screen::decline() }).to_string(),
+        )
+        .map(|()| Flow::Serve);
+    }
     if path == "/write/cancel" {
         if crate::generate::cancel_download() {
             return respond_json(stream, "200 OK", "{\"cancelled\":true}").map(|()| Flow::Serve);
@@ -197,6 +221,7 @@ fn handle(
             Ok(crate::writer::Turn::Done { text, action }) => {
                 WriteEvent::Done(text, action.to_string())
             }
+            Ok(crate::writer::Turn::Confirm(text)) => WriteEvent::Confirm(text),
             Err(error) => WriteEvent::Error(error),
         });
         BUSY.store(false, Ordering::Relaxed);
@@ -214,6 +239,10 @@ fn handle(
             }
             (answer.to_string(), true)
         }
+        WriteEvent::Confirm(text) => (
+            serde_json::json!({ "confirm": text, "done": true }).to_string(),
+            true,
+        ),
         WriteEvent::Error(message) => (
             serde_json::json!({ "error": message, "done": true }).to_string(),
             true,

@@ -22,6 +22,13 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- An outbound action is the person's decision, and Parlo asks them. When the
+  request is to send, submit, delete, pay, close, confirm, OK or save, the
+  island stops on the control name with a **Confirm** and a **Cancel** button
+  instead of refusing. The pending press belongs to the window the dictation
+  started in, expires after 60 seconds, is used once, and `/write/confirm`
+  takes no control name, so it can only press what was already asked for.
+  Escape declines it.
 - The AI writer moves through a window without the pointer. `press_key` presses
   Tab, Shift+Tab, the arrows, Page Up, Page Down, Home, End and Backspace, so a
   form is filled field by field, and `scroll` moves the scrollable element the

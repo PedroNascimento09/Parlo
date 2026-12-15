@@ -91,7 +91,10 @@ html[data-surface="island"] .toasts {
 .island-pill { position: relative; display: flex; align-items: center; gap: var(--s-2); min-block-size: 44px; padding: 0 6px; border: 1px solid var(--line-2); border-radius: var(--r-full); background: var(--surface); box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.8); backdrop-filter: blur(24px); pointer-events: auto; transition: opacity 140ms var(--ease-soft), transform 200ms var(--ease-out); }
 .island-pill[data-phase="idle"] { opacity: 0; transform: translateY(18px) scale(0.96); }
 .island-block { display: none; align-items: center; gap: var(--s-2); }
-.island-pill[data-phase="options"] .island-options, .island-pill[data-phase="listening"] .island-live, .island-pill[data-phase="error"] .island-error, .island-pill[data-phase="writing"] .island-job, .island-pill[data-phase="done"] .island-done { display: flex; animation: island-fade 200ms var(--ease-out) 70ms both; }
+.island-pill[data-phase="options"] .island-options, .island-pill[data-phase="listening"] .island-live, .island-pill[data-phase="error"] .island-error, .island-pill[data-phase="writing"] .island-job, .island-pill[data-phase="done"] .island-done, .island-pill[data-phase="confirm"] .island-confirm { display: flex; animation: island-fade 200ms var(--ease-out) 70ms both; }
+.island-confirm { padding-inline: 14px 6px; gap: 10px; }
+.island-confirm-text { font-size: var(--t-small); color: var(--ink); max-inline-size: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.island-pill[data-phase="confirm"] { border-color: var(--ink); }
 @keyframes island-fade { from { opacity: 0; transform: translateY(6px); } }
 .island-pill[data-phase="options"], .island-pill[data-phase="listening"] { animation: island-rise 260ms cubic-bezier(0.23, 1, 0.32, 1); }
 @keyframes island-rise { from { opacity: 0; transform: translateY(78px) scale(0.92); } }
