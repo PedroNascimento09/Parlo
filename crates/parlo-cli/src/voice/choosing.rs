@@ -202,12 +202,21 @@ pub fn for_language_in<'a>(
             list(engines)
         ));
     };
-    let Some(model) = chosen
+    let candidates: Vec<&'static ModelSpec> = chosen
         .voices
         .iter()
         .filter_map(|id| registry::model(id))
-        .find(|spec| spec.languages.contains(&language))
-    else {
+        .filter(|spec| spec.languages.contains(&language))
+        .collect();
+    let speaks = |spec: &&ModelSpec| spec.capabilities.contains(&"speak");
+    let native = |spec: &&ModelSpec| spec.languages.len() == 1;
+    let model = candidates
+        .iter()
+        .find(|spec| speaks(spec) && native(spec))
+        .or_else(|| candidates.iter().find(|spec| speaks(spec)))
+        .or_else(|| candidates.iter().find(|spec| native(spec)))
+        .or_else(|| candidates.first());
+    let Some(model) = model else {
         return Err(format!(
             "the {engine} speech engine has no voice that reads {language}; it reads {}",
             chosen.languages().join(", ")
