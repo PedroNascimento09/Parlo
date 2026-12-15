@@ -38,14 +38,19 @@ struct Engine(Mutex<Option<Child>>);
 struct Address(Mutex<Option<(u16, String)>>);
 
 fn main() {
-    let listener = match claim_instance() {
-        Some(listener) => listener,
-        None => {
-            wake_running();
-            return;
+    match claim_instance() {
+        Some(listener) => {
+            let _ = INSTANCE.set(listener);
         }
-    };
-    let _ = INSTANCE.set(listener);
+        None => {
+            if wake_running() {
+                return;
+            }
+            note(
+                "another program holds the window port, so this copy starts without lifting the first",
+            );
+        }
+    }
     let app = tauri::Builder::default()
         .on_permission_request(|_webview, kind| match kind {
             PermissionKind::Microphone => PermissionResponse::Allow,
@@ -98,9 +103,18 @@ fn claim_instance() -> Option<TcpListener> {
 }
 
 fn wake_running() -> bool {
-    TcpStream::connect(("127.0.0.1", INSTANCE_PORT))
-        .and_then(|mut stream| stream.write_all(WAKE))
-        .is_ok()
+    let Ok(mut stream) = TcpStream::connect(("127.0.0.1", INSTANCE_PORT)) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+    if stream.write_all(WAKE).is_err() {
+        return false;
+    }
+    let mut answer = String::new();
+    stream
+        .read_to_string(&mut answer)
+        .map(|_| answer.starts_with("ok"))
+        .unwrap_or(false)
 }
 
 fn lift_on_wake(handle: tauri::AppHandle) {
