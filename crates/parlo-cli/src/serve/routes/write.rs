@@ -71,6 +71,10 @@ fn handle(
         if crate::generate::state()["ready"].as_bool().unwrap_or(false) {
             return respond_json(stream, "200 OK", "{\"ready\":true}").map(|()| Flow::Serve);
         }
+        if let Some(reason) = crate::generate::missing() {
+            return respond_json(stream, "409 Conflict", &error_json(&reason))
+                .map(|()| Flow::Serve);
+        }
         std::thread::spawn(move || {
             let _ = crate::generate::ensure_for(target);
         });
@@ -204,6 +208,9 @@ fn handle(
             "{\"error\":\"nothing to write\"}",
         )
         .map(|()| Flow::Serve);
+    }
+    if let Some(reason) = crate::generate::missing() {
+        return respond_json(stream, "409 Conflict", &error_json(&reason)).map(|()| Flow::Serve);
     }
     if BUSY.swap(true, Ordering::Relaxed) {
         return respond_json(

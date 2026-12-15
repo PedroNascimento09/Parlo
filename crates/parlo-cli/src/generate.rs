@@ -401,15 +401,11 @@ fn layers() -> String {
 }
 
 fn start(entry: &WriterModel) -> Result<(), String> {
-    let binary = server_binary().ok_or(
-        "the writer runtime is not installed; turn the AI writer off and on again to install it",
-    )?;
+    let binary = server_binary()
+        .ok_or("the writer runtime is not installed; install a writer model again")?;
     let model = model_file(entry.id);
     if !model.is_file() {
-        return Err(
-            "the writer model is missing; turn the AI writer off and on again to install it"
-                .to_string(),
-        );
+        return Err("the writer model is missing; install a writer model again".to_string());
     }
     let device = crate::config::load().writer_device.trim().to_string();
     let mut command = crate::quiet::command(&binary);
@@ -474,29 +470,34 @@ pub fn ensure() -> Result<(), String> {
     ensure_for(active().id)
 }
 
+/// Why the writer cannot start yet, or `None` when its model and runtime are
+/// both on disk. Nothing downloads behind the user's back: models come only
+/// from the model list that asks first.
+pub fn missing() -> Option<String> {
+    let entry = active();
+    if !installed(entry.id).0 {
+        return Some(
+            "No writer model is installed. Install one in the island or in Models.".to_string(),
+        );
+    }
+    if server_binary().is_none() {
+        return Some(
+            "The AI writer runtime is not installed. Install a writer model again.".to_string(),
+        );
+    }
+    None
+}
+
 pub fn ensure_for(id: &str) -> Result<(), String> {
     let target = model(id).ok_or_else(|| format!("there is no writer model called {id}"))?;
     if healthy() && running_id() == Some(target.id) {
         return Ok(());
     }
+    if let Some(reason) = missing() {
+        return Err(reason);
+    }
     unload_if_idle();
-    let deadline = Instant::now() + Duration::from_secs(1800);
-    while download_active() {
-        if healthy() && running_id() == Some(target.id) {
-            return Ok(());
-        }
-        if Instant::now() > deadline {
-            return Err("the writer download is taking too long".to_string());
-        }
-        std::thread::sleep(Duration::from_millis(500));
-    }
     stop();
-    if server_binary().is_none() {
-        download_runtime()?;
-    }
-    if !model_file(target.id).is_file() {
-        download_file(target.url, &model_file(target.id))?;
-    }
     start(target)
 }
 
