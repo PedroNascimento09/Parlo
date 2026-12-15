@@ -105,6 +105,8 @@ struct Settings {
     #[serde(default)]
     writer_actions: Option<bool>,
     #[serde(default)]
+    writer: Option<bool>,
+    #[serde(default)]
     voice_steps: Option<u32>,
     #[serde(default)]
     voice_guidance: Option<f32>,

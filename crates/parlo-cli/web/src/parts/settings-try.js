@@ -178,7 +178,12 @@
       (stage.on
         ? "The AI writer can read the window where you start the dictation and press safe controls. Send, delete, pay, confirm and close buttons ask first, and password fields stay off limits."
         : "Reading the window and pressing controls needs the accessibility tree, which Parlo uses on Windows today.") +
-      "</p></div>" +
+      "</p>" +
+      '<label class="switch"><input type="checkbox" id="set-writer"' +
+      (settings.writer ? " checked" : "") +
+      (stage.on ? "" : " disabled") +
+      ' /><span class="switch-track"></span>Use the AI writer</label>' +
+      '<p class="field-hint">Off, the words are typed as you said them. On, they go to the writer first. The same switch is in the island.</p></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Filler words</span><span class="counter">' +
       (settings.fillers || []).length +
       "</span></div>" +
@@ -212,6 +217,7 @@
     bindSelect("set-silence", "silence_db", true);
     bindSelect("set-writer-device", "writer_device");
     bindToggle("set-writer-actions", "writer_actions");
+    bindToggle("set-writer", "writer");
     var addFiller = page.querySelector("[data-act='filler-add']");
     if (addFiller) addFiller.addEventListener("click", function () {
       var input = document.getElementById("filler-word");
