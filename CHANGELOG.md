@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The AI writer can read the window it was started in and press safe controls.
+  Three tools (`read_screen`, `click_control`, `type_text`) use the Windows
+  accessibility tree, not screenshots. Outbound or destructive controls are
+  refused in 25 languages, password fields are never touched, typing is one
+  line at a time, and a request may act twice at most.
 - Zonos3-Mini reads aloud with an emotion, a whisper and a pace in one
   Apache-2.0 model, in 43 languages, with nine voices and no licence gate.
   A read aloud tag becomes a control the model acts, so `[warm]` or `[sad]`

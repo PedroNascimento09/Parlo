@@ -41,10 +41,29 @@ The model can ask the server to use one of five tools by answering with a single
 | `search_dictations` | searches past dictations and returns the hits to the model for the final answer |
 | `recent_dictations` | returns the last dictations to the model for the final answer |
 | `ask_meetings` | searches meeting transcripts and returns the answer with its lines to the model |
+| `read_screen` | returns the window title, the focused field and up to 60 named controls |
+| `click_control` | presses one named button, link, tab or menu item in that window |
+| `type_text` | types one line into the field that has the focus in that window |
 
-The model decides when a tool is needed from the request in its own language, so "guarda isto nas notas" and "save this to my notes" reach the same tool without a phrase list. The server accepts one call per request and only the five names above. Every argument is checked: a note is at most 4000 characters and is written as one line, a clipboard text at most 20000 characters, a query at most 200 characters and a question at most 300 characters. A read tool's result goes back to the model, which writes the final answer; the island shows tokens as they arrive. A side-effect tool returns a short confirmation that the island displays without typing anything into the document.
+The model decides when a tool is needed from the request in its own language, so "guarda isto nas notas" and "save this to my notes" reach the same tool without a phrase list. The server accepts up to three tool steps per request and only the eight names above. A request may press at most two controls or type at most twice. Every argument is checked: a note is at most 4000 characters and is written as one line, a clipboard text at most 20000 characters, a query at most 200 characters and a question at most 300 characters. A read tool's result goes back to the model, which writes the final answer; the island shows tokens as they arrive. A side-effect tool returns a short confirmation that the island displays without typing anything into the document.
 
 The server holds the first tokens of a reply until it knows whether the answer is a tool call. Plain text streams immediately.
+
+## Screen actions
+
+The three screen tools act in the window the dictation was captured in, on Windows. The screen is read with UI Automation, the Windows accessibility tree, not with screenshots or video. It returns the names, kinds and values of controls, so the model works from text. The read runs on its own thread and gives up after 1.5 seconds, so a busy app cannot hang the writer.
+
+Safety rules, enforced by the server and not by the prompt:
+
+- only the captured window is read and pressed, and it must still be in front;
+- a control is pressed only when its name matches exactly, it is enabled, it is on screen and only one control has that name;
+- controls whose names mean send, submit, delete, remove, pay, buy, close, quit, confirm, cancel, publish, share, upload, overwrite, install, update, accept, reject, transfer, donate, subscribe or follow are refused, in 25 languages; the person presses those;
+- a password field is never read, pressed or typed into;
+- `type_text` refuses line breaks, so Enter cannot submit a form, and refuses text over 4000 characters;
+- at most two actions per request and at most three tool steps, then the model must answer with what it has;
+- `PARLO_WRITER_ACTIONS=off` turns the three tools off.
+
+Pressing uses the control's Invoke or SelectionItem pattern. Parlo does not move the mouse or send a click at a coordinate, so a control that supports neither pattern is refused with a message.
 
 ## Limits
 
@@ -52,6 +71,8 @@ The writer is a 4B model with 4096 tokens of context. It can misread a request, 
 
 Notes are plain Markdown in `notes.md`; there is no notes screen yet. The island does not show a preview of the answer before it is inserted.
 
+Screen actions are Windows only for now. UI Automation exposes the controls of most native apps, browsers and Electron apps, but a canvas, a game or a remote desktop shows little or nothing. The writer cannot open apps, switch windows or press keys other than the controls it finds.
+
 ## Tests
 
-`cargo test -p parlo-cli --bin parlo writer` covers task detection across languages, the free-form fallback, the prompt blocks and their bounds, the reference guard, the tool JSON parser, note writing and argument refusals. `generate` tests cover the request body with extra turns.
+`cargo test -p parlo-cli --bin parlo writer` covers task detection across languages, the free-form fallback, the prompt blocks and their bounds, the reference guard, the tool JSON parser, note writing, argument refusals and the tool loop with its step and action limits. `screen` tests cover the destructive list across languages, exact and ambiguous matching, disabled and hidden controls, the action switch, the window and password refusals and the screen text. One ignored test reads the live desktop: `cargo test -p parlo-cli --bin parlo the_desktop_can_be_read -- --ignored --nocapture`. `generate` tests cover the request body with extra turns.
