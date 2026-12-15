@@ -17,6 +17,10 @@
     var history = await api("/history").catch(function () {
       return [];
     });
+    var notes = await api("/notes").catch(function () {
+      return { notes: [] };
+    });
+    var saved = (notes && notes.notes) || [];
     var lines = (history || [])
       .filter(function (entry) {
         return !entry.translation;
@@ -90,6 +94,19 @@
             .join("") +
           "</div>"
         : empty("Nothing dictated yet", "Press " + shortcut + " in any app and the first line lands here.")) +
+      "</section>" +
+      '<section class="section"><div class="section-head"><h2>Saved notes</h2><span class="counter">' +
+      saved.length +
+      "</span></div>" +
+      (saved.length
+        ? '<div class="dictate-recent">' +
+          saved
+            .map(function (note) {
+              return '<article class="dictate-line"><p>' + esc(note) + "</p></article>";
+            })
+            .join("") +
+          "</div>"
+        : empty("No notes yet", "Turn on the AI writer and say \"save this to my notes\".")) +
       "</section>" +
       '<section class="section"><div class="section-head"><h2>Where it works</h2></div>' +
       '<div class="chips"><span class="chip">Mail</span><span class="chip">Notes</span><span class="chip">Slack</span><span class="chip">Docs</span><span class="chip">Browser forms</span><span class="chip">Any text field</span></div>' +

@@ -11,6 +11,7 @@ const ENTRY_CHARS: usize = 240;
 const LIST_DEFAULT: usize = 5;
 const LIST_MAX: usize = 10;
 const CALLS_PER_STEP: usize = 2;
+const NOTES_LIMIT: usize = 100;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tool {
@@ -330,6 +331,25 @@ pub fn notes_path() -> PathBuf {
     crate::config::data_root().join("notes.md")
 }
 
+pub fn notes() -> Vec<String> {
+    let Ok(text) = fs::read_to_string(notes_path()) else {
+        return Vec::new();
+    };
+    notes_from(&text)
+}
+
+fn notes_from(text: &str) -> Vec<String> {
+    text.trim_start_matches('\u{feff}')
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("- "))
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .rev()
+        .take(NOTES_LIMIT)
+        .map(str::to_string)
+        .collect()
+}
+
 fn save_note_at(path: &Path, text: &str) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
@@ -367,7 +387,7 @@ fn clock(at_ms: u64) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{notes_path, save_note_at, Call, Outcome, Tool};
+    use super::{notes_from, notes_path, save_note_at, Call, Outcome, Tool};
     use std::fs;
 
     fn scratch(name: &str) -> std::path::PathBuf {
@@ -427,6 +447,13 @@ mod tests {
     #[test]
     fn the_notes_file_sits_beside_the_configuration() {
         assert!(notes_path().ends_with("notes.md"));
+    }
+
+    #[test]
+    fn saved_notes_read_back_newest_first_and_skip_other_lines() {
+        let text = "\u{feff}- Buy milk\n- Call Ana\n\nplain line\n- \n";
+        assert_eq!(notes_from(text), vec!["Call Ana", "Buy milk"]);
+        assert!(notes_from("").is_empty());
     }
 
     #[test]

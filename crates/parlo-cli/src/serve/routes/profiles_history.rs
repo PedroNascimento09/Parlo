@@ -26,7 +26,7 @@ pub(crate) fn route(
         || (method == "GET"
             && matches!(
                 path,
-                "/hardware" | "/catalog" | "/history" | "/history/export"
+                "/hardware" | "/catalog" | "/history" | "/history/export" | "/notes"
             ))
         || (method == "POST" && path == "/history/clear")
         || (method == "GET" && path == "/history/captures")
@@ -209,6 +209,15 @@ fn handle(request: &Request<'_>, stream: &mut dyn Stream) -> Result<Flow, String
 
     if method == "GET" && path == "/catalog" {
         return respond_json(stream, "200 OK", &crate::catalog::as_json()).map(|()| Flow::Serve);
+    }
+
+    if method == "GET" && path == "/notes" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let body = serde_json::json!({ "notes": crate::writer::notes() }).to_string();
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }
 
     if method == "GET" && path == "/history" {
