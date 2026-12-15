@@ -77,8 +77,8 @@ fn write_with(
             if !gate.looks_like_tool() {
                 return Ok(Turn::Answer(output));
             }
-            match Call::parse(&output) {
-                Some(call) => (output, call),
+            match Call::parse_many(&output) {
+                Some(calls) => (output, calls),
                 None => {
                     if !gate.held.is_empty() {
                         on_token(&gate.held);
@@ -87,8 +87,9 @@ fn write_with(
                 }
             }
         };
-        let (output, call) = output;
-        if call.is_action() && actions >= MAX_ACTIONS {
+        let (output, calls) = output;
+        let asked = calls.iter().filter(|call| call.is_action()).count();
+        if actions + asked > MAX_ACTIONS {
             turns.push(("assistant".to_string(), output));
             turns.push((
                 "user".to_string(),
@@ -98,21 +99,24 @@ fn write_with(
             ));
             break;
         }
-        if call.is_action() {
-            actions += 1;
-        }
-        match call.execute(context.window) {
-            Outcome::Done { text, action } => return Ok(Turn::Done { text, action }),
-            Outcome::Reply(result) => {
-                turns.push(("assistant".to_string(), output));
-                turns.push((
-                    "user".to_string(),
-                    format!(
-                        "Tool result:\n{result}\n\nUse another tool only if the task still needs it. Otherwise answer the person's request. Output only the final text."
-                    ),
-                ));
+        let mut results: Vec<String> = Vec::new();
+        for call in calls {
+            if call.is_action() {
+                actions += 1;
+            }
+            match call.execute(context.window) {
+                Outcome::Done { text, action } => return Ok(Turn::Done { text, action }),
+                Outcome::Reply(result) => results.push(result),
             }
         }
+        turns.push(("assistant".to_string(), output));
+        turns.push((
+            "user".to_string(),
+            format!(
+                "Tool result:\n{}\n\nUse another tool only if the task still needs it. Otherwise answer the person's request. Output only the final text.",
+                results.join("\n")
+            ),
+        ));
     }
     let plain = system_prompt(task, context, false);
     let refs = refs(&turns);
@@ -211,6 +215,40 @@ mod tests {
         .unwrap();
         assert_eq!(calls, MAX_STEPS + 1);
         assert!(matches!(turn, Turn::Answer(text) if text.contains("could not")));
+    }
+
+    #[test]
+    fn two_calls_in_one_answer_run_in_order_and_report_together() {
+        let mut calls = 0;
+        let mut seen = String::new();
+        let turn = write_with(
+            "look twice",
+            &Context::default(),
+            |_| {},
+            |_system, turns, emit| {
+                calls += 1;
+                if calls == 1 {
+                    emit(r#"{"tool":"read_screen","args":{}},{"tool":"read_screen","args":{}}"#);
+                    Ok(
+                        r#"{"tool":"read_screen","args":{}},{"tool":"read_screen","args":{}}"#
+                            .to_string(),
+                    )
+                } else {
+                    seen = turns
+                        .iter()
+                        .filter(|(role, _)| *role == "user")
+                        .map(|(_, text)| text.clone())
+                        .collect::<Vec<_>>()
+                        .join("\n");
+                    emit("Done.");
+                    Ok("Done.".to_string())
+                }
+            },
+        )
+        .unwrap();
+        assert_eq!(calls, 2);
+        assert_eq!(seen.matches("no window").count(), 2);
+        assert!(matches!(turn, Turn::Answer(text) if text == "Done."));
     }
 
     #[test]

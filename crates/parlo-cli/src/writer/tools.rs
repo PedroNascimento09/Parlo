@@ -10,6 +10,7 @@ const QUESTION_LIMIT: usize = 300;
 const ENTRY_CHARS: usize = 240;
 const LIST_DEFAULT: usize = 5;
 const LIST_MAX: usize = 10;
+const CALLS_PER_STEP: usize = 2;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tool {
@@ -36,34 +37,43 @@ pub enum Outcome {
 }
 
 impl Call {
+    #[cfg(test)]
     pub fn parse(output: &str) -> Option<Call> {
         let body = plain_json(output);
         if !body.starts_with('{') {
             return None;
         }
         let value: serde_json::Value = serde_json::from_str(body).ok()?;
-        let object = value.as_object()?;
-        let tool = match object.get("tool")?.as_str()? {
-            "save_note" => Tool::SaveNote,
-            "copy" => Tool::Copy,
-            "search_dictations" => Tool::SearchDictations,
-            "recent_dictations" => Tool::RecentDictations,
-            "ask_meetings" => Tool::AskMeetings,
-            "read_screen" => Tool::ReadScreen,
-            "click_control" => Tool::ClickControl,
-            "type_text" => Tool::TypeText,
-            _ => return None,
-        };
-        let args = match object.get("args") {
-            Some(serde_json::Value::Object(map)) => serde_json::Value::Object(map.clone()),
-            Some(_) => return None,
-            None => {
-                let mut rest = object.clone();
-                rest.remove("tool");
-                serde_json::Value::Object(rest)
+        call_from(value)
+    }
+
+    pub fn parse_many(output: &str) -> Option<Vec<Call>> {
+        let body = plain_json(output);
+        if !body.starts_with('{') {
+            return None;
+        }
+        let mut rest = body;
+        let mut calls = Vec::new();
+        loop {
+            rest = rest.trim_start_matches(|character: char| {
+                character.is_whitespace() || character == ','
+            });
+            if rest.is_empty() {
+                break;
             }
-        };
-        Some(Call { tool, args })
+            let (value, used) = {
+                let mut stream =
+                    serde_json::Deserializer::from_str(rest).into_iter::<serde_json::Value>();
+                let value = stream.next()?.ok()?;
+                (value, stream.byte_offset())
+            };
+            calls.push(call_from(value)?);
+            if calls.len() > CALLS_PER_STEP {
+                return None;
+            }
+            rest = &rest[used..];
+        }
+        (!calls.is_empty()).then_some(calls)
     }
 
     pub fn is_action(&self) -> bool {
@@ -173,6 +183,31 @@ impl Call {
             },
         }
     }
+}
+
+fn call_from(value: serde_json::Value) -> Option<Call> {
+    let object = value.as_object()?;
+    let tool = match object.get("tool")?.as_str()? {
+        "save_note" => Tool::SaveNote,
+        "copy" => Tool::Copy,
+        "search_dictations" => Tool::SearchDictations,
+        "recent_dictations" => Tool::RecentDictations,
+        "ask_meetings" => Tool::AskMeetings,
+        "read_screen" => Tool::ReadScreen,
+        "click_control" => Tool::ClickControl,
+        "type_text" => Tool::TypeText,
+        _ => return None,
+    };
+    let args = match object.get("args") {
+        Some(serde_json::Value::Object(map)) => serde_json::Value::Object(map.clone()),
+        Some(_) => return None,
+        None => {
+            let mut rest = object.clone();
+            rest.remove("tool");
+            serde_json::Value::Object(rest)
+        }
+    };
+    Some(Call { tool, args })
 }
 
 fn plain_json(text: &str) -> &str {
@@ -314,6 +349,20 @@ mod tests {
                 matches!(call.execute(None), Outcome::Reply(reason) if reason.contains(wanted))
             );
         }
+    }
+
+    #[test]
+    fn two_calls_in_one_answer_are_read_in_order() {
+        let calls = Call::parse_many(
+            r#"{"tool":"click_control","args":{"name":"Message"}},{"tool":"type_text","args":{"text":"Hello"}}"#,
+        )
+        .unwrap();
+        assert_eq!(calls.len(), 2);
+        assert_eq!(calls[0].tool, Tool::ClickControl);
+        assert_eq!(calls[1].tool, Tool::TypeText);
+        let three = r#"{"tool":"read_screen","args":{}},{"tool":"read_screen","args":{}},{"tool":"read_screen","args":{}}"#;
+        assert!(Call::parse_many(three).is_none());
+        assert!(Call::parse_many("just a sentence").is_none());
     }
 
     #[test]

@@ -68,7 +68,7 @@ the safety list are described in `docs/WRITER.md`.
 
 ## Formats
 
-The model calls one tool with a single JSON object, `{"tool":"...","args":{...}}`.
+The model calls one tool with a single JSON object, `{"tool":"...","args":{...}}`. Two objects in order are accepted in one answer for a two-action request, and the server executes them in order within the same two-action budget.
 `read_screen` returns plain text: `Window: <title>`, an optional
 `Focused: <kind> "<name>" value "<value>"`, and one line per control,
 `- <kind> "<name>"` with an optional value and a `(focused)` mark. The model can
