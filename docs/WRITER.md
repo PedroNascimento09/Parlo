@@ -57,7 +57,8 @@ Safety rules, enforced by the server and not by the prompt:
 
 - only the captured window is read and pressed, and it must still be in front;
 - a control is pressed only when its name matches exactly, it is enabled, it is on screen and only one control has that name;
-- controls whose names mean send, submit, delete, remove, pay, buy, close, quit, confirm, cancel, publish, share, upload, overwrite, install, update, accept, reject, transfer, donate, subscribe or follow are refused, in 25 languages; the person presses those;
+- controls whose names mean send, submit, delete, remove, pay, buy, close, quit, confirm, OK, yes, save, apply, done, cancel, publish, share, upload, overwrite, install, update, accept, reject, transfer, donate, subscribe or follow are refused, in 25 languages; the person presses those;
+- `type_text` checks that the focus is in an editable field of the same window; a button, a menu or another program is refused;
 - a password field is never read, pressed or typed into;
 - `type_text` refuses line breaks, so Enter cannot submit a form, and refuses text over 4000 characters;
 - at most two actions per request and at most three tool steps, then the model must answer with what it has;

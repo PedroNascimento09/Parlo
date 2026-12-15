@@ -92,6 +92,13 @@ pub fn type_text(window: usize, text: &str) -> Result<(), String> {
             "The field in front is a password field. Parlo will not type in it.".to_string(),
         );
     }
+    match platform::editable(window) {
+        Ok(true) => {}
+        Ok(false) => {
+            return Err("The focus is not in a text field. Click the field first.".to_string())
+        }
+        Err(error) => return Err(error),
+    }
     crate::insert::type_text(window, text)
 }
 
@@ -274,6 +281,15 @@ const DESTRUCTIVE: &[&str] = &[
     "subscribe",
     "follow",
     "like",
+    "ok",
+    "okay",
+    "yes",
+    "continue",
+    "proceed",
+    "done",
+    "apply",
+    "finish",
+    "save",
     "enviar",
     "eliminar",
     "apagar",
@@ -303,6 +319,14 @@ const DESTRUCTIVE: &[&str] = &[
     "subscrever",
     "seguir",
     "gostar",
+    "sim",
+    "continuar",
+    "concluir",
+    "terminar",
+    "finalizar",
+    "aplicar",
+    "guardar",
+    "salvar",
     "borrar",
     "quitar",
     "cerrar",
@@ -312,6 +336,11 @@ const DESTRUCTIVE: &[&str] = &[
     "rechazar",
     "retirar",
     "suscribir",
+    "sí",
+    "si",
+    "finalizar",
+    "aplicar",
+    "guardar",
     "envoyer",
     "supprimer",
     "effacer",
@@ -338,6 +367,12 @@ const DESTRUCTIVE: &[&str] = &[
     "abonner",
     "actualiser",
     "suivre",
+    "oui",
+    "continuer",
+    "terminer",
+    "appliquer",
+    "enregistrer",
+    "sauvegarder",
     "senden",
     "schicken",
     "löschen",
@@ -349,6 +384,13 @@ const DESTRUCTIVE: &[&str] = &[
     "bestätigen",
     "abbrechen",
     "veröffentlichen",
+    "ja",
+    "weiter",
+    "fertig",
+    "abschließen",
+    "anwenden",
+    "speichern",
+    "sichern",
     "teilen",
     "archivieren",
     "blockieren",
@@ -396,6 +438,13 @@ const DESTRUCTIVE: &[&str] = &[
     "dona",
     "iscriviti",
     "segui",
+    "sì",
+    "si",
+    "continua",
+    "fine",
+    "finisci",
+    "applica",
+    "salva",
     "verzenden",
     "versturen",
     "verwijderen",
@@ -421,6 +470,12 @@ const DESTRUCTIVE: &[&str] = &[
     "doneren",
     "abonneren",
     "volgen",
+    "doorgaan",
+    "verder",
+    "voltooien",
+    "toepassen",
+    "opslaan",
+    "bewaren",
     "wyślij",
     "usuń",
     "usunąć",
@@ -446,6 +501,12 @@ const DESTRUCTIVE: &[&str] = &[
     "przekaż",
     "subskrybuj",
     "obserwuj",
+    "tak",
+    "dalej",
+    "kontynuuj",
+    "zakończ",
+    "zastosuj",
+    "zapisz",
     "отправить",
     "удалить",
     "стереть",
@@ -469,6 +530,12 @@ const DESTRUCTIVE: &[&str] = &[
     "перевести",
     "пожертвовать",
     "подписаться",
+    "да",
+    "продолжить",
+    "готово",
+    "завершить",
+    "применить",
+    "сохранить",
     "надіслати",
     "видалити",
     "стерти",
@@ -492,6 +559,12 @@ const DESTRUCTIVE: &[&str] = &[
     "переказати",
     "пожертвувати",
     "підписатися",
+    "так",
+    "продовжити",
+    "готово",
+    "завершити",
+    "застосувати",
+    "зберегти",
     "gönder",
     "sil",
     "kaldır",
@@ -514,6 +587,12 @@ const DESTRUCTIVE: &[&str] = &[
     "bağışla",
     "abone",
     "takip",
+    "evet",
+    "devam",
+    "tamam",
+    "bitir",
+    "uygula",
+    "kaydet",
     "trimite",
     "șterge",
     "sterge",
@@ -539,6 +618,12 @@ const DESTRUCTIVE: &[&str] = &[
     "transferă",
     "donează",
     "abonează",
+    "da",
+    "continuă",
+    "termină",
+    "finalizează",
+    "aplică",
+    "salvează",
     "küldés",
     "küld",
     "törlés",
@@ -564,6 +649,12 @@ const DESTRUCTIVE: &[&str] = &[
     "adományoz",
     "feliratkozik",
     "követ",
+    "igen",
+    "folytatás",
+    "kész",
+    "befejezés",
+    "alkalmaz",
+    "mentés",
     "kirim",
     "hapus",
     "bayar",
@@ -584,6 +675,11 @@ const DESTRUCTIVE: &[&str] = &[
     "donasi",
     "berlangganan",
     "ikuti",
+    "ya",
+    "lanjut",
+    "selesai",
+    "terapkan",
+    "simpan",
     "إرسال",
     "حذف",
     "دفع",
@@ -605,6 +701,11 @@ const DESTRUCTIVE: &[&str] = &[
     "تبرع",
     "اشتراك",
     "متابعة",
+    "نعم",
+    "تم",
+    "إنهاء",
+    "تطبيق",
+    "حفظ",
     "भेजें",
     "भेजना",
     "हटाएं",
@@ -628,6 +729,12 @@ const DESTRUCTIVE: &[&str] = &[
     "दान",
     "सदस्यता",
     "फ़ॉलो",
+    "हाँ",
+    "हां",
+    "जारी",
+    "पूर्ण",
+    "सहेजें",
+    "लागू",
     "发送",
     "提交",
     "删除",
@@ -654,6 +761,13 @@ const DESTRUCTIVE: &[&str] = &[
     "捐赠",
     "订阅",
     "关注",
+    "是",
+    "好",
+    "确定",
+    "继续",
+    "完成",
+    "保存",
+    "应用",
     "送信",
     "削除",
     "支払",
@@ -677,6 +791,11 @@ const DESTRUCTIVE: &[&str] = &[
     "寄付",
     "登録",
     "フォロー",
+    "はい",
+    "続行",
+    "完了",
+    "保存",
+    "適用",
     "보내기",
     "전송",
     "삭제",
@@ -701,6 +820,12 @@ const DESTRUCTIVE: &[&str] = &[
     "기부",
     "구독",
     "팔로우",
+    "예",
+    "네",
+    "계속",
+    "완료",
+    "저장",
+    "적용",
 ];
 
 #[cfg(windows)]
@@ -723,10 +848,46 @@ mod platform {
     #[link(name = "user32")]
     extern "system" {
         fn GetForegroundWindow() -> *mut core::ffi::c_void;
+        fn GetWindowThreadProcessId(window: *mut core::ffi::c_void, process: *mut u32) -> u32;
     }
 
     pub(super) fn front(window: usize) -> bool {
         unsafe { GetForegroundWindow() == window as *mut core::ffi::c_void }
+    }
+
+    pub(super) fn editable(window: usize) -> Result<bool, String> {
+        let automation = automation()?;
+        let focused = unsafe { automation.GetFocusedElement() }
+            .map_err(|error| format!("The focused field could not be read: {error}"))?;
+        let mut process = 0u32;
+        unsafe {
+            GetWindowThreadProcessId(window as *mut core::ffi::c_void, &mut process);
+        }
+        if process == 0 {
+            return Ok(false);
+        }
+        let owner = unsafe { focused.CurrentProcessId() }.unwrap_or(0) as u32;
+        if owner != process || flag(&focused, IUIAutomationElement::CurrentIsPassword) {
+            return Ok(false);
+        }
+        let kind = unsafe { focused.CurrentControlType() }.unwrap_or(UIA_CONTROLTYPE_ID(0));
+        if kind == UIA_EditControlTypeId
+            || kind == UIA_DocumentControlTypeId
+            || kind == UIA_ComboBoxControlTypeId
+        {
+            return Ok(true);
+        }
+        if let Ok(value) =
+            unsafe { focused.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) }
+        {
+            if unsafe { value.CurrentIsReadOnly() }
+                .map(|flag| !flag.as_bool())
+                .unwrap_or(false)
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     fn automation() -> Result<IUIAutomation, String> {
@@ -959,6 +1120,10 @@ mod platform {
     pub(super) fn click(_window: usize, _wanted: &str) -> Result<String, String> {
         Err("Pressing a control is Windows only for now.".to_string())
     }
+
+    pub(super) fn editable(_window: usize) -> Result<bool, String> {
+        Ok(false)
+    }
 }
 
 #[cfg(test)]
@@ -1054,6 +1219,36 @@ mod tests {
             "삭제",
             "닫기",
             "확인",
+            "OK",
+            "Yes",
+            "Continue",
+            "Done",
+            "Save",
+            "Save changes",
+            "Sim",
+            "Oui",
+            "Ja",
+            "Да",
+            "Evet",
+            "Ya",
+            "نعم",
+            "हाँ",
+            "是",
+            "はい",
+            "예",
+            "Guardar",
+            "Enregistrer",
+            "Speichern",
+            "Salva",
+            "Opslaan",
+            "Zapisz",
+            "Сохранить",
+            "Kaydet",
+            "Salvează",
+            "Mentés",
+            "Simpan",
+            "保存",
+            "저장",
         ] {
             assert!(is_destructive(name), "{name} should be refused");
         }
@@ -1064,8 +1259,6 @@ mod tests {
         for name in [
             "Reply",
             "Responder",
-            "Save",
-            "Guardar",
             "Next",
             "Seguinte",
             "Search",
@@ -1084,6 +1277,7 @@ mod tests {
             "Anexar",
             "Zoom",
             "Print",
+            "Ver",
         ] {
             assert!(!is_destructive(name), "{name} should be allowed");
         }
