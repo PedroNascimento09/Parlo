@@ -1,6 +1,39 @@
 use super::*;
+use std::io::{BufRead, BufReader};
 
 pub fn run(request: &Request) -> Result<Dub, String> {
+    run_with_progress(request, None)
+}
+
+fn progress_stage(line: &str) -> Option<(String, f64)> {
+    let trimmed = line.trim();
+    if let Some(rest) = trimmed.strip_prefix('[') {
+        if let Some((counts, _)) = rest.split_once(']') {
+            if let Some((done, total)) = counts.split_once('/') {
+                let done: f64 = done.trim().parse().ok()?;
+                let total: f64 = total.trim().parse().ok()?;
+                if total > 0.0 && done > 0.0 {
+                    let share = (done / total).min(1.0);
+                    return Some((
+                        format!("synthesizing {}/{}", done as u32, total as u32),
+                        0.05 + 0.8 * share,
+                    ));
+                }
+            }
+        }
+    }
+    if trimmed.starts_with("wrote ") {
+        return Some(("mixing".to_string(), 0.86));
+    }
+    None
+}
+
+type Progress<'a> = &'a mut dyn FnMut(&str, f64);
+
+pub fn run_with_progress(
+    request: &Request,
+    mut progress: Option<Progress<'_>>,
+) -> Result<Dub, String> {
     let source = request
         .source
         .canonicalize()
@@ -122,9 +155,30 @@ pub fn run(request: &Request) -> Result<Dub, String> {
         command.arg("--duck-floor").arg(floor_argument(floor)?);
     }
 
-    let status = command.status().map_err(|error| {
-        format!("cannot start {python}: {error}; install the cascade requirements first")
-    })?;
+    let mut progress = progress.take();
+    let status = match progress.as_mut() {
+        Some(callback) => {
+            command.stdout(Stdio::piped()).env("PYTHONUNBUFFERED", "1");
+            let mut child = command.spawn().map_err(|error| {
+                format!("cannot start {python}: {error}; install the cascade requirements first")
+            })?;
+            if let Some(stdout) = child.stdout.take() {
+                for line in BufReader::new(stdout).lines() {
+                    let Ok(line) = line else { break };
+                    println!("{line}");
+                    if let Some((stage, fraction)) = progress_stage(&line) {
+                        callback(&stage, fraction);
+                    }
+                }
+            }
+            child
+                .wait()
+                .map_err(|error| format!("cannot wait for {python}: {error}"))?
+        }
+        None => command.status().map_err(|error| {
+            format!("cannot start {python}: {error}; install the cascade requirements first")
+        })?,
+    };
     if !status.success() {
         fs::remove_file(&report).ok();
         return Err(format!(
@@ -134,6 +188,9 @@ pub fn run(request: &Request) -> Result<Dub, String> {
                 .map(|code| format!("status {code}"))
                 .unwrap_or_else(|| "a signal".to_string())
         ));
+    }
+    if let Some(callback) = progress.as_mut() {
+        callback("mixing", 0.9);
     }
 
     let text = fs::read_to_string(&report)
@@ -174,6 +231,9 @@ pub fn run(request: &Request) -> Result<Dub, String> {
         })
         .collect();
     if placed.is_empty() {
+        if let Some(callback) = progress.as_mut() {
+            callback("packaging", 0.97);
+        }
         return Ok(dub);
     }
     let scratch = env::temp_dir().join(format!(
@@ -184,6 +244,9 @@ pub fn run(request: &Request) -> Result<Dub, String> {
     ));
     let retimed = crate::retime::apply(&placed, &source, target, &scratch)?;
     fs::remove_dir_all(&scratch).ok();
+    if let Some(callback) = progress.as_mut() {
+        callback("packaging", 0.97);
+    }
     dub.seconds = retimed.seconds;
     dub.retime = Some(retimed);
     Ok(dub)

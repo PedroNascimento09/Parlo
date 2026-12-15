@@ -3,7 +3,9 @@
 use crate::serve::auth::authorised;
 use crate::serve::dub_exports::{dub_body, dub_exports, remember, DubFile};
 use crate::serve::http::{error_json, respond_json, Stream};
-use crate::serve::{apply_dub, apply_project_edits, project_json, Flow, ProjectEdit, DUB_TIMEOUT};
+use crate::serve::{
+    apply_dub, apply_project_edits, project_json, write_cues, Flow, ProjectEdit, DUB_TIMEOUT,
+};
 use crate::store::Store as ProjectStore;
 use crate::{dub, dub_jobs};
 use std::fs;
@@ -27,7 +29,13 @@ pub(crate) fn post_project(
         return respond_json(stream, "404 Not Found", &error_json("project not found"))
             .map(|()| Flow::Serve);
     }
-    if let Some(project_id) = id.strip_suffix("/recover") {
+    let rerender = match id.strip_suffix("/recover") {
+        Some(project_id) => Some((project_id, false)),
+        None => id
+            .strip_suffix("/render")
+            .map(|project_id| (project_id, true)),
+    };
+    if let Some((project_id, force)) = rerender {
         if project_id.is_empty() || project_id.contains('/') {
             return respond_json(stream, "404 Not Found", &error_json("project not found"))
                 .map(|()| Flow::Serve);
@@ -84,7 +92,7 @@ pub(crate) fn post_project(
                 .map(|()| Flow::Serve);
             }
         };
-        if job.state == dub_jobs::DONE {
+        if job.state == dub_jobs::DONE && !force {
             return respond_json(
                 stream,
                 "409 Conflict",
@@ -100,18 +108,33 @@ pub(crate) fn post_project(
             )
             .map(|()| Flow::Serve);
         };
-        let cues = job
-            .cues
-            .as_deref()
-            .and_then(|name| dub_jobs::name(&directory, name));
-        if job.cues.is_some() && cues.is_none() {
-            return respond_json(
-                stream,
-                "409 Conflict",
-                &error_json("the saved cues file is missing"),
-            )
-            .map(|()| Flow::Serve);
-        }
+        let cues = if force {
+            match write_cues(&directory, project_id, Some(&project)) {
+                Ok(path) => path,
+                Err(error) => {
+                    return respond_json(
+                        stream,
+                        "500 Internal Server Error",
+                        &error_json(&format!("cannot store the edited lines: {error}")),
+                    )
+                    .map(|()| Flow::Serve);
+                }
+            }
+        } else {
+            let cues = job
+                .cues
+                .as_deref()
+                .and_then(|name| dub_jobs::name(&directory, name));
+            if job.cues.is_some() && cues.is_none() {
+                return respond_json(
+                    stream,
+                    "409 Conflict",
+                    &error_json("the saved cues file is missing"),
+                )
+                .map(|()| Flow::Serve);
+            }
+            cues
+        };
         let Some(out) = dub_jobs::path(&directory, &job.out) else {
             return respond_json(
                 stream,
@@ -130,8 +153,8 @@ pub(crate) fn post_project(
         };
         dub_jobs::clean_outputs(&directory);
         job.state = dub_jobs::RENDERING.to_string();
-        job.stage = "synthesizing".to_string();
-        job.progress = 0.05;
+        job.stage = "preparing".to_string();
+        job.progress = 0.02;
         job.error = None;
         if let Err(error) = dub_jobs::write(&directory, &mut job) {
             return respond_json(
@@ -146,27 +169,45 @@ pub(crate) fn post_project(
         let report = directory.join(format!("{}-report.json", job.id));
         let work = directory.join("work");
         let _ = stream.set_write_timeout(Some(DUB_TIMEOUT));
-        let result = dub::run(&dub::Request {
-            source: &source,
-            from: &job.from,
-            to: &job.to,
-            out: Some(out.clone()),
-            srt: Some(srt.clone()),
-            cues: cues.clone(),
-            track: Some(track.clone()),
-            lines_dir: Some(lines_dir.clone()),
-            work: Some(work.clone()),
-            report: Some(report.clone()),
-            previous: None,
-            retry: None,
-            skip: None,
-            keep_background: job.keep_background,
-            clean_voice: job.clean_voice,
-            duck_floor: job.duck_floor,
-            timing: &job.timing,
-            fastest: job.fastest,
-            slowest: job.slowest,
-        });
+        let from = job.from.clone();
+        let to = job.to.clone();
+        let timing = job.timing.clone();
+        let keep_background = job.keep_background;
+        let clean_voice = job.clean_voice;
+        let duck_floor = job.duck_floor;
+        let fastest = job.fastest;
+        let slowest = job.slowest;
+        let mut on_progress = |stage: &str, progress: f64| {
+            job.stage = stage.to_string();
+            job.progress = progress;
+            if let Err(error) = dub_jobs::write(&directory, &mut job) {
+                eprintln!("cannot save the render progress: {error}");
+            }
+        };
+        let result = dub::run_with_progress(
+            &dub::Request {
+                source: &source,
+                from: &from,
+                to: &to,
+                out: Some(out.clone()),
+                srt: Some(srt.clone()),
+                cues: cues.clone(),
+                track: Some(track.clone()),
+                lines_dir: Some(lines_dir.clone()),
+                work: Some(work.clone()),
+                report: Some(report.clone()),
+                previous: None,
+                retry: None,
+                skip: None,
+                keep_background,
+                clean_voice,
+                duck_floor,
+                timing: &timing,
+                fastest,
+                slowest,
+            },
+            Some(&mut on_progress),
+        );
         let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
         return match result {
             Ok(result) => {

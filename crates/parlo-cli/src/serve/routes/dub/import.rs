@@ -118,25 +118,30 @@ pub(crate) fn get_steps(
     };
     let labels = [
         ("preparing", "Preparing the audio"),
-        ("transcribing", "Transcribing the cues"),
-        ("translating", "Translating the cues"),
         ("synthesizing", "Reading each cue"),
-        ("mixing", "Mixing the track"),
+        ("mixing", "Mixing and fitting the track"),
         ("packaging", "Writing the files"),
     ];
+    let done = job.state == dub_jobs::DONE;
+    let key = job.stage.split_whitespace().next().unwrap_or_default();
+    let detail = job
+        .stage
+        .split_once(' ')
+        .map(|(_, rest)| rest)
+        .unwrap_or("");
     let current = labels
         .iter()
-        .position(|(key, _)| job.stage.contains(key))
+        .position(|(name, _)| *name == key || job.stage.contains(name))
         .unwrap_or(0);
     let rows: Vec<serde_json::Value> = labels
         .iter()
         .enumerate()
-        .map(|(index, (key, label))| {
+        .map(|(index, (name, label))| {
             serde_json::json!({
-                "key": key,
+                "key": name,
                 "label": label,
-                "done": index < current || job.state == dub_jobs::DONE,
-                "current": index == current && job.state != dub_jobs::DONE,
+                "done": done || index < current,
+                "current": index == current && !done,
             })
         })
         .collect();
@@ -144,6 +149,9 @@ pub(crate) fn get_steps(
         "id": id,
         "state": job.state,
         "stage": job.stage,
+        "detail": detail,
+        "step": current,
+        "total": labels.len(),
         "progress": job.progress,
         "error": job.error,
         "steps": rows,

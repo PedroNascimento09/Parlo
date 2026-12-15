@@ -209,7 +209,19 @@ pub(super) fn projects_body() -> Result<String, String> {
             "exports": exports,
         }));
     }
-    Ok(serde_json::json!({ "projects": values }).to_string())
+    let engine = crate::voice::default_engine();
+    let target_languages: Vec<&str> = engine.map(|spec| spec.languages()).unwrap_or_default();
+    let recogniser = crate::config::load().stt;
+    let source_languages: Vec<&str> = crate::registry::model(&recogniser)
+        .map(|spec| spec.languages.to_vec())
+        .unwrap_or_default();
+    Ok(serde_json::json!({
+        "projects": values,
+        "source_languages": source_languages,
+        "target_languages": target_languages,
+        "engine": engine.map(|spec| spec.name).unwrap_or(""),
+    })
+    .to_string())
 }
 
 pub(super) fn unix_now() -> u64 {

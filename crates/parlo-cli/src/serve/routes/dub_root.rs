@@ -11,6 +11,47 @@ use super::super::{
 };
 use crate::dub;
 use crate::dub_jobs;
+use crate::store::{DubProject, DubSegment, Store as ProjectStore};
+
+fn save_new_project(
+    id: &str,
+    name: &str,
+    from: &str,
+    to: &str,
+    lines: &[dub::Line],
+) -> Result<(), String> {
+    let title = std::path::Path::new(name)
+        .file_stem()
+        .and_then(|value| value.to_str())
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .unwrap_or("Dubbing")
+        .to_string();
+    let mut project = DubProject::new(id.to_string(), title, from, to, Some(name.to_string()));
+    for (position, line) in lines.iter().enumerate() {
+        project.segments.push(DubSegment {
+            id: line
+                .id
+                .clone()
+                .unwrap_or_else(|| format!("{id}-{position}")),
+            position,
+            start_ms: (line.start.max(0.0) * 1000.0).round() as u64,
+            end_ms: (line.end.max(0.0) * 1000.0).round() as u64,
+            speaker: line.speaker.clone(),
+            voice_id: None,
+            translations: std::collections::BTreeMap::new(),
+            source_text: line.source.clone(),
+            original_text: None,
+            revisions: Vec::new(),
+            pace: None,
+            target_text: None,
+            state: String::new(),
+        });
+    }
+    apply_dub(&mut project, lines, to);
+    let mut store = ProjectStore::open_default()?;
+    store.save_dub_project(&mut project)
+}
 
 pub(crate) fn route(
     method: &str,
@@ -155,15 +196,31 @@ fn handle_root(
             None => "upload.mp4".to_string(),
         });
     let name = dub::safe_name(&requested);
-    let project_id = project.as_ref().map(|project| project.id.clone());
+    let mut project_id = project.as_ref().map(|project| project.id.clone());
+    let requested_render = header(headers, "x-parlo-render-id")
+        .map(|value| value.trim().to_string())
+        .filter(|value| !value.is_empty());
     let id = match project_id.clone() {
         Some(id) => id,
-        None => match new_token() {
-            Ok(id) => id,
-            Err(error) => {
-                return respond_json(stream, "500 Internal Server Error", &error_json(&error))
+        None => match requested_render.clone() {
+            Some(value) => {
+                if value.len() > 64 || dub_jobs::directory(&value).is_err() {
+                    return respond_json(
+                        stream,
+                        "400 Bad Request",
+                        &error_json("the render id is not valid"),
+                    )
                     .map(|()| Flow::Serve);
+                }
+                value
             }
+            None => match new_token() {
+                Ok(id) => id,
+                Err(error) => {
+                    return respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                        .map(|()| Flow::Serve);
+                }
+            },
         },
     };
     let directory = match dub_jobs::directory(&id) {
@@ -173,6 +230,14 @@ fn handle_root(
                 .map(|()| Flow::Serve);
         }
     };
+    if project_id.is_none() && requested_render.is_some() && directory.exists() {
+        return respond_json(
+            stream,
+            "409 Conflict",
+            &error_json("that render id is already in use. Try again."),
+        )
+        .map(|()| Flow::Serve);
+    }
     if let Err(error) = fs::create_dir_all(&directory) {
         return respond_json(
             stream,
@@ -270,8 +335,8 @@ fn handle_root(
             .map(|name| name.to_string_lossy().to_string())
             .unwrap_or_default(),
         state: dub_jobs::RENDERING.to_string(),
-        stage: "synthesizing".to_string(),
-        progress: 0.05,
+        stage: "preparing".to_string(),
+        progress: 0.02,
         error: None,
         from: from.clone(),
         to: to.clone(),
@@ -299,27 +364,37 @@ fn handle_root(
     }
     let _ = stream.set_write_timeout(Some(DUB_TIMEOUT));
     println!("dubbing {name} from {from} to {to}");
-    let result = dub::run(&dub::Request {
-        source: &upload,
-        from: &from,
-        to: &to,
-        out: Some(dubbed.clone()),
-        srt: Some(subtitles.clone()),
-        cues: cues.clone(),
-        track: Some(track.clone()),
-        lines_dir: Some(lines_dir.clone()),
-        work: Some(work.clone()),
-        report: Some(report.clone()),
-        previous: None,
-        retry: None,
-        skip: None,
-        keep_background,
-        clean_voice,
-        duck_floor,
-        timing: &timing,
-        fastest,
-        slowest,
-    });
+    let mut on_progress = |stage: &str, progress: f64| {
+        job.stage = stage.to_string();
+        job.progress = progress;
+        if let Err(error) = dub_jobs::write(&directory, &mut job) {
+            eprintln!("cannot save the render progress: {error}");
+        }
+    };
+    let result = dub::run_with_progress(
+        &dub::Request {
+            source: &upload,
+            from: &from,
+            to: &to,
+            out: Some(dubbed.clone()),
+            srt: Some(subtitles.clone()),
+            cues: cues.clone(),
+            track: Some(track.clone()),
+            lines_dir: Some(lines_dir.clone()),
+            work: Some(work.clone()),
+            report: Some(report.clone()),
+            previous: None,
+            retry: None,
+            skip: None,
+            keep_background,
+            clean_voice,
+            duck_floor,
+            timing: &timing,
+            fastest,
+            slowest,
+        },
+        Some(&mut on_progress),
+    );
     let _ = stream.set_write_timeout(Some(Duration::from_secs(30)));
 
     match result {
@@ -336,6 +411,18 @@ fn handle_root(
                     )
                     .map(|()| Flow::Serve);
                 }
+            } else if let Err(error) = save_new_project(&id, &name, &from, &to, &result.lines) {
+                return respond_json(
+                    stream,
+                    "500 Internal Server Error",
+                    &error_json(&format!(
+                        "the dub finished, but the project could not be saved: {error}"
+                    )),
+                )
+                .map(|()| Flow::Serve);
+            } else {
+                project_id = Some(id.clone());
+                job.project_id = project_id.clone();
             }
             let written = dub_exports(&result.exports);
             fs::remove_dir_all(&work).ok();

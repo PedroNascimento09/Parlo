@@ -288,9 +288,25 @@ pub(super) fn project_json(
         })
         .collect();
     let languages = vec![project.to.as_str()];
+    let exports: Vec<serde_json::Value> = crate::dub_jobs::directory(&project.id)
+        .ok()
+        .and_then(|directory| crate::dub_jobs::read(&directory).ok())
+        .map(|job| job.exports)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|item| {
+            serde_json::json!({
+                "format": item.format,
+                "label": item.label,
+                "name": item.name,
+                "url": format!("/dub/{}/export/{}", project.id, item.format),
+            })
+        })
+        .collect();
     let mut document = serde_json::to_value(project)?;
     document["voices"] = serde_json::Value::Array(voices);
     document["languages"] = serde_json::json!(languages);
+    document["exports"] = serde_json::Value::Array(exports);
     serde_json::to_string(&document)
 }
 
