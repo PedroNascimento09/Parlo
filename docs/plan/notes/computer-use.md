@@ -42,30 +42,35 @@ benchmark. These are OpenAI's measurements. Parlo has not run OSWorld.
    pay, confirm, OK, save and close, and Parlo asks them in the island before
    it does any of it.
 5. Keep the data local. The screen text goes to the local writer model and
-   nowhere else. The three tools are off until the person turns them on.
+   nowhere else. The screen tools are off until the person turns them on.
 
 ## What Parlo does
 
 Parlo reads the control tree of the captured window with UI Automation, the
 Windows accessibility tree, and gives the model text. It captures no screenshots
 and no video. `type_text` uses the existing insertion path, and `click_control`
-uses the control's Invoke or SelectionItem pattern. The tools, the prompt and
+uses the control's Invoke or SelectionItem pattern. `press_key` sends one of
+eleven navigation keys, and `scroll` moves the scrollable element the focus is
+in. A read also says how far the window is scrolled. The tools, the prompt and
 the safety list are described in `docs/WRITER.md`.
 
 ## States
 
 | State | Result |
 |---|---|
-| no captured window | the three tools refuse and say to start the dictation in the app |
+| no captured window | the screen tools refuse and say to start the dictation in the app |
 | window no longer in front | refused before reading or pressing |
 | app does not answer in 1.5 seconds | `The window did not answer in time.` |
 | control missing, ambiguous, disabled or hidden | refused; the message lists visible names |
-| name means send, delete, pay, confirm, OK, save, apply, done or a related verb | refused in 25 languages |
+| name means send, delete, pay, confirm, OK, save, apply, done or a related verb | never pressed on the model's word: the island asks the person, in 25 languages |
+| the person confirms | pressed once, in the captured window, while it is still in front |
+| the person cancels, or 60 seconds pass | nothing is pressed |
+| a key outside the eleven navigation keys | refused, naming what Parlo presses |
 | password field | never listed, pressed or typed into |
 | focus is not an editable field of the same process | typing refused |
 | text has a line break or more than 4000 characters | refused |
 | third action in one request | refused; the model must answer with what it has |
-| the setting is off or `PARLO_WRITER_ACTIONS=off` | all three tools refuse |
+| the setting is off or `PARLO_WRITER_ACTIONS=off` | every screen tool refuses |
 
 ## Formats
 
@@ -95,7 +100,6 @@ before, and the side-effect tools keep their `action` field in the last event.
 5. Screen context in the prompt when no tool call is needed, so questions about
    the screen answer directly. Not started. Today the model must call
    `read_screen`.
-
 6. Move through a window without the pointer: `press_key` presses the eleven
    navigation keys and `scroll` moves the scrollable element the focus is in.
    Done. Enter, Delete, Escape and every shortcut are refused, so a key can
@@ -115,7 +119,7 @@ note.
 
 ## Boundaries
 
-- Windows only. Other systems refuse the three tools.
+- Windows only. Other systems refuse every screen tool.
 - UI Automation exposes controls in native apps, browsers and Electron apps. A
   canvas, a game or a remote desktop exposes little or nothing.
 - Parlo does not move the mouse, click at a coordinate, open apps, switch
