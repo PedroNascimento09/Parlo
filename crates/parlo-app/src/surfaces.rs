@@ -140,12 +140,7 @@ fn island_state(port: u16, token: &str) -> Option<String> {
     let mut stream = TcpStream::connect(("127.0.0.1", port)).ok()?;
     let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
     let request = format!(
-        "GET /state HTTP/1.1
-Host: 127.0.0.1
-Authorization: Bearer {token}
-Connection: close
-
-"
+        "GET /state HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"
     );
     stream.write_all(request.as_bytes()).ok()?;
     let mut answer = String::new();
