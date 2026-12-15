@@ -22,6 +22,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- A screen read says how far the window is scrolled, as `Scroll: 83% down`, so
+  a model that scrolled can tell what changed. Measured on this machine with a
+  200 item list box: one scroll moved it to 83% and the next read reported it.
 - The island says what the writer is doing while it does it: `Reading the
   window`, `Pressing "Reply"`, `Typing the text`, `Pressing tab`,
   `Scrolling down`. Before, a request that used a tool showed a spinner with no

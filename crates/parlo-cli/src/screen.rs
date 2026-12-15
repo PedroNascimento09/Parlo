@@ -26,10 +26,17 @@ pub struct Control {
     pub value: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Scroll {
+    pub horizontal: f64,
+    pub vertical: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct Screen {
     pub title: String,
     pub controls: Vec<Control>,
+    pub scroll: Option<Scroll>,
 }
 
 pub fn allowed() -> bool {
@@ -354,6 +361,18 @@ pub fn describe(screen: &Screen) -> String {
         out.push_str(&format!("\nFocused: {} \"{}\"", focused.kind, focused.name));
         if !focused.value.is_empty() {
             out.push_str(&format!(" value \"{}\"", focused.value));
+        }
+    }
+    if let Some(scroll) = &screen.scroll {
+        let mut parts: Vec<String> = Vec::new();
+        if scroll.vertical > 0.5 {
+            parts.push(format!("{:.0}% down", scroll.vertical));
+        }
+        if scroll.horizontal > 0.5 {
+            parts.push(format!("{:.0}% right", scroll.horizontal));
+        }
+        if !parts.is_empty() {
+            out.push_str(&format!("\nScroll: {}", parts.join(", ")));
         }
     }
     let mut lines: Vec<String> = Vec::new();
@@ -1161,6 +1180,7 @@ mod platform {
         Ok(Screen {
             title: clip(&name(&root), MAX_NAME),
             controls,
+            scroll: position(&automation, &walker, &root),
         })
     }
 
@@ -1266,6 +1286,27 @@ mod platform {
             child = unsafe { walker.GetNextSiblingElement(&element) };
         }
         None
+    }
+
+    fn position(
+        automation: &IUIAutomation,
+        walker: &IUIAutomationTreeWalker,
+        root: &IUIAutomationElement,
+    ) -> Option<Scroll> {
+        let target = scrollable(automation, walker, root).ok()?;
+        let pattern = unsafe {
+            target.GetCurrentPatternAs::<IUIAutomationScrollPattern>(UIA_ScrollPatternId)
+        }
+        .ok()?;
+        let horizontal = unsafe { pattern.CurrentHorizontalScrollPercent() }.unwrap_or(-1.0);
+        let vertical = unsafe { pattern.CurrentVerticalScrollPercent() }.unwrap_or(-1.0);
+        if horizontal < 0.0 && vertical < 0.0 {
+            return None;
+        }
+        Some(Scroll {
+            horizontal: horizontal.max(0.0),
+            vertical: vertical.max(0.0),
+        })
     }
 
     fn scrolls(element: &IUIAutomationElement) -> bool {
@@ -1698,6 +1739,7 @@ mod tests {
         let screen = Screen {
             title: "Write a message".to_string(),
             controls: vec![focused, control("Send", "button"), hidden],
+            scroll: None,
         };
         let text = describe(&screen);
         assert!(text.contains("Window: Write a message"));
@@ -1711,8 +1753,31 @@ mod tests {
         let text = describe(&Screen {
             title: String::new(),
             controls: Vec::new(),
+            scroll: None,
         });
         assert_eq!(text, "Window: untitled");
+    }
+
+    #[test]
+    fn a_scrolled_window_says_how_far_down_it_is() {
+        let screen = Screen {
+            title: "Inbox".to_string(),
+            controls: Vec::new(),
+            scroll: Some(Scroll {
+                horizontal: 0.0,
+                vertical: 42.4,
+            }),
+        };
+        assert!(describe(&screen).contains("Scroll: 42% down"));
+        let top = Screen {
+            title: "Inbox".to_string(),
+            controls: Vec::new(),
+            scroll: Some(Scroll {
+                horizontal: 0.0,
+                vertical: 0.0,
+            }),
+        };
+        assert!(!describe(&top).contains("Scroll:"));
     }
 
     #[test]

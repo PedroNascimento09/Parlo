@@ -41,7 +41,7 @@ The model can ask the server to use one of five tools by answering with a single
 | `search_dictations` | searches past dictations and returns the hits to the model for the final answer |
 | `recent_dictations` | returns the last dictations to the model for the final answer |
 | `ask_meetings` | searches meeting transcripts and returns the answer with its lines to the model |
-| `read_screen` | returns the window title, the focused field and up to 60 named controls |
+| `read_screen` | returns the window title, the focused field, how far the window is scrolled and up to 60 named controls |
 | `click_control` | presses one named button, link, tab or menu item in that window |
 | `type_text` | types one line into the field that has the focus in that window |
 | `press_key` | presses one navigation key in that window: Tab, Shift+Tab, the arrows, Page Up, Page Down, Home, End or Backspace |
@@ -52,6 +52,8 @@ The model decides when a tool is needed from the request in its own language, so
 The server holds the first tokens of a reply until it knows whether the answer is a tool call. Plain text streams immediately.
 
 Each tool says what it is doing in one short line before it runs, and the island shows it in place of the answer: `Reading the window`, `Pressing "Reply"`, `Typing the text`, `Pressing tab`, `Scrolling down`. A person watching sees the step, not a spinner with no name on it.
+
+A read says where the window is scrolled, as `Scroll: 83% down`, so a model that scrolled can tell what changed. Measured on this machine with a 200 item list box: one scroll moved the window to 83% and the next read reported it.
 
 ## Screen actions
 
