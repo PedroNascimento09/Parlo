@@ -104,13 +104,20 @@
       '</span></div><div class="panel" style="gap:var(--s-3)">' +
       translateDirectionBar(answer) +
       translateModeBar(mode) +
+      '<div class="row-gap" style="align-items:flex-end;flex-wrap:wrap">' +
+      '<label class="field" style="flex:1;min-inline-size:200px;max-inline-size:280px"><span class="field-label">Load .txt or .md</span>' +
+      '<input class="input" id="translate-file-input" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" /></label>' +
+      '<button class="btn btn-sm" data-act="translate-clear">Clear</button>' +
+      '<span class="field-hint" id="translate-file-name" aria-live="polite">' + esc(state.translateFileName || "") + "</span></div>" +
       '<label class="field"><span class="field-label">Text</span>' +
       '<textarea class="textarea" id="translate-text-input" maxlength="' + (mode === "doc" ? "20000" : "2000") + '" placeholder="' +
-      (mode === "doc" ? "Paste paragraphs or a document" : "Type or paste a sentence") +
+      (mode === "doc" ? "Paste paragraphs, drop a file or type a document" : "Type or paste a sentence") +
       '" spellcheck="true"></textarea></label>' +
       '<div class="row-gap"><button class="btn btn-primary" data-act="translate-text">' +
       (mode === "doc" ? "Translate document" : "Translate") +
-      '</button><span class="field-hint" id="translate-progress"></span></div>' +
+      '</button><button class="btn btn-sm" id="translate-cancel" data-act="translate-cancel" hidden>Cancel</button>' +
+      '<span class="field-hint" id="translate-progress" aria-live="polite"></span>' +
+      '<span class="field-hint">Ctrl+Enter translates.</span></div>' +
       '<div class="translate-out" id="translate-text-out" aria-live="polite" hidden></div>' +
       "</div></section>"
     );

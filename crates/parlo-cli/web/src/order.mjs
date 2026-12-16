@@ -73,6 +73,7 @@ export const jsParts = [
   "extras-pages",
   "translate",
   "translate-tools",
+  "translate-run",
   "translate-history",
   "handlers",
   "cloning",

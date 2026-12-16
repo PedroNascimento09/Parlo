@@ -156,6 +156,15 @@ keys never come back to the page.
   clipboard as the rest of Parlo, and the selected text is read back only when
   the shortcut runs.
 
+## 16 December 2026 — everyday polish
+
+- Long text mode loads `.txt`, `.md` and `.markdown` files from a visible file field or by dropping one on the text box. Files are checked for empty text, type and the 20,000 character limit before they fill the box. Loading a file switches to long text mode. The Clear button empties the box, the file name and the result.
+- Translate and Translate document can be cancelled while they run. A cancelled stream adds no history entry and keeps the original text.
+- `Ctrl+Enter` or `Cmd+Enter` in the text box translates. The result shows the engine that produced it. Errors use an alert region and point to Models when the fix is a model download or terms, or to the keys and address fields below.
+- MyMemory short-mode translations longer than 400 characters are split into sentence or word groups on the server, the same way long mode already did. The history entry keeps the whole text.
+- A global shortcut pressed while Translation is already open now asks the page to take the pending text through `window.parloTranslatePending`, so a second selection does not wait for a reload.
+- History rows show when the translation was made, and exports use the loaded file name when one exists.
+
 ## Next, in this order
 
 1. Measure one paragraph per online engine, with its conditions, and publish

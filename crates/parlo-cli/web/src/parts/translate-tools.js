@@ -48,7 +48,8 @@
     var terms = state.translateTerms || [];
     return (
       '<section class="section" id="translate-glossary-section"><div class="section-head"><h2>Glossary</h2><span class="counter">' +
-      terms.length + " fixed</span></div><div class=\"stack\">" +
+      terms.length +
+      ' fixed</span></div><div class="stack">' +
       '<p class="field-hint">Fixed terms for ' + esc(from + " → " + to) + ". Parlo swaps them before and after the engine, so names and jargon keep the same words.</p>" +
       '<div class="row-gap" style="align-items:flex-end;flex-wrap:wrap">' +
       '<label class="field" style="flex:1;min-inline-size:140px"><span class="field-label">Term</span>' +
@@ -125,133 +126,16 @@
     }
   }
 
-  function translateAnswerHtml(answer, incomplete) {
-    var from = String(answer.from || "").toUpperCase();
-    var to = String(answer.to || "").toUpperCase();
-    var translation = String(answer.translation || "");
-    var actions =
-      '<button class="btn btn-sm" data-act="copy" data-copy="' + esc(translation) + '">Copy</button>';
-    if (state.translateMode === "doc" || answer.document) {
-      actions +=
-        '<button class="btn btn-sm" data-act="translate-export" data-format="txt">Download .txt</button>' +
-        '<button class="btn btn-sm" data-act="translate-export" data-format="md">Download .md</button>';
-    }
-    return (
-      '<div class="panel-head"><span class="panel-title">' + esc(from + " → " + to) + "</span>" +
-      '<div class="row-gap">' + actions + "</div></div>" +
-      '<div style="white-space:pre-wrap">' + esc(translation) + "</div>" +
-      (incomplete ? '<p class="field-hint">Still translating…</p>' : "")
-    );
-  }
-
-  async function translateStream(text, from, to, out, progress) {
-    var response = await fetch("/translate/stream", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-parlo-token": token },
-      body: JSON.stringify({ text: text, from: from, to: to })
-    });
-    if (!response.ok) throw await failureOf(response, "That did not work. Try again.");
-    function handle(line) {
-      if (!line.trim()) return;
-      var event;
-      try {
-        event = JSON.parse(line);
-      } catch (error) {
-        void error;
-        return;
-      }
-      if (event.error) throw new Error(event.error);
-      if (typeof event.translation !== "string") return;
-      event.document = true;
-      if (out) out.innerHTML = translateAnswerHtml(event, !event.complete);
-      if (progress) progress.textContent = "Paragraph " + event.progress + " of " + event.total;
-      if (event.complete) {
-        state.translateLast = event;
-        if (event.entry) applyTranslateHistory({ entry: event.entry });
-      }
-    }
-    if (!response.body || !response.body.getReader) {
-      var whole = await response.text();
-      whole.split("\n").forEach(handle);
-      return;
-    }
-    var reader = response.body.getReader();
-    var decoder = new TextDecoder();
-    var buffer = "";
-    while (true) {
-      var part = await reader.read();
-      if (part.done) break;
-      buffer += decoder.decode(part.value, { stream: true });
-      var lines = buffer.split("\n");
-      buffer = lines.pop() || "";
-      lines.forEach(handle);
-    }
-    buffer += decoder.decode();
-    if (buffer.trim()) handle(buffer);
-  }
-
-  async function translateRun(text, from, to, mode, button) {
-    if (state.translateBusy) return;
-    state.translateBusy = true;
-    var out = document.getElementById("translate-text-out");
-    var progress = document.getElementById("translate-progress");
-    var control = button || document.querySelector('[data-act="translate-text"]');
-    if (control) control.disabled = true;
-    if (out) {
-      out.hidden = false;
-      out.innerHTML = '<p class="field-hint" style="margin:0">' +
-        (mode === "doc" ? "Translating document…" : "Translating…") + "</p>";
-    }
-    if (progress) progress.textContent = mode === "doc" ? "Starting…" : "";
-    try {
-      if (mode === "doc") {
-        await translateStream(text, from, to, out, progress);
-      } else {
-        var answer = await api("/translate/text", {
-          method: "POST",
-          body: JSON.stringify({ text: text, from: from, to: to })
-        });
-        state.translateLast = answer;
-        if (out) out.innerHTML = translateAnswerHtml(answer, false);
-        applyTranslateHistory({ entry: answer.entry });
-      }
-    } catch (error) {
-      if (out) {
-        out.innerHTML =
-          '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" +
-          esc((error && error.message) || "That did not work. Try again.") + "</span></div>";
-      }
-    } finally {
-      state.translateBusy = false;
-      if (control) control.disabled = false;
-    }
-  }
-
-  function translateSubmit(node) {
-    var field = document.getElementById("translate-text-input");
-    var text = field ? field.value.trim() : "";
-    if (!text) return toast("Type a sentence first.", "warn");
-    var mode = state.translateMode === "doc" ? "doc" : "text";
-    if (mode === "text" && text.length > 2000) {
-      return toast("This text is longer than 2000 characters. Switch to Long text or document.", "warn");
-    }
-    translateRun(text, state.translateFrom, state.translateTo, mode, node);
-  }
-
-  async function consumeTranslatePending() {
-    try {
-      var pending = await api("/translate/pending", { fresh: true });
-      var text = typeof pending === "string" ? pending.trim() : "";
-      if (!text) return;
-      var field = document.getElementById("translate-text-input");
-      if (!field) return;
-      var doc = text.length > 2000 || state.translateMode === "doc";
-      if (doc) setTranslateMode("doc", true);
-      field.value = text;
-      await translateRun(text, state.translateFrom, state.translateTo, doc ? "doc" : "text");
-    } catch (error) {
-      void error;
-    }
+  function translateExportStem(last) {
+    var from = String(last.from || state.translateFrom || "").toLowerCase();
+    var to = String(last.to || state.translateTo || "").toLowerCase();
+    var loaded = state.translateFileName
+      ? String(state.translateFileName)
+          .replace(/\.[^.]+$/, "")
+          .replace(/[^a-z0-9_-]+/gi, "-")
+          .replace(/^-+|-+$/g, "")
+      : "";
+    return (loaded || "translation") + "-" + from + "-" + to;
   }
 
   document.addEventListener("click", function (event) {
@@ -324,7 +208,7 @@
         new Blob([content], {
           type: extension === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8"
         }),
-        "translation-" + from + "-" + to + "." + extension
+        translateExportStem(last) + "." + extension
       );
       toast("Download started.");
     }

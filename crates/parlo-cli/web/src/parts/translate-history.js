@@ -29,7 +29,8 @@
         return (
           '<div class="panel" style="gap:var(--s-2)">' +
           '<div class="panel-head"><span class="panel-title">' + esc(pair) +
-          '</span><span class="counter">' + esc(entry.engine || "") + "</span></div>" +
+          '</span><span class="counter">' + esc(entry.engine || "") +
+          (entry.created_at ? " · " + esc(fmtWhen(entry.created_at)) : "") + "</span></div>" +
           '<div class="field-hint">' + esc(shortOriginal) + "</div>" +
           '<p style="white-space:pre-wrap;margin:0">' + esc(shortTranslated) + "</p>" +
           '<div class="row-gap">' +
