@@ -213,6 +213,13 @@
         "manifest": "piper-voice-fi-medium"
       }
     ],
+    "fish/config.json": [
+      {
+        "sha256": "261b519a2a9576710fc8533a77297fae007f0e7b3aa28a217f8352b7f32fe993",
+        "bytes": 1863,
+        "manifest": "fish-voice"
+      }
+    ],
     "fr_FR-siwis-medium.onnx": [
       {
         "sha256": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
@@ -804,6 +811,34 @@
         "sha256": "928260878a59da8a72a2a5b7687fea29d5106137669d90945430fe17e415304a",
         "bytes": 361219,
         "manifest": "xtts-voice-multi"
+      }
+    ],
+    "zonos3/backbone-ptq.gguf": [
+      {
+        "sha256": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
+        "bytes": 663150624,
+        "manifest": "zonos3-voice-en"
+      }
+    ],
+    "zonos3/spk-encoder.gguf": [
+      {
+        "sha256": "9539f340b70be246005403b9c254732e180e85e0b3c57fb1973f0d6bc6c59bdc",
+        "bytes": 45385728,
+        "manifest": "zonos3-voice-en"
+      }
+    ],
+    "zonos3/steer.gguf": [
+      {
+        "sha256": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
+        "bytes": 204960,
+        "manifest": "zonos3-voice-en"
+      }
+    ],
+    "zonos3/zac-keep2.gguf": [
+      {
+        "sha256": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd",
+        "bytes": 452325440,
+        "manifest": "zonos3-voice-en"
       }
     ]
   }

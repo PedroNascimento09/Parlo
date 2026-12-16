@@ -8,12 +8,12 @@
   "evidence": "documented",
   "origin": "fishaudio/s2-pro",
   "url": "https://huggingface.co/fishaudio/s2-pro/resolve/main/config.json",
-  "checksum": "sha256:85aea9d89423206c45abfd24838f6ab226eafef8",
+  "checksum": "sha256:261b519a2a9576710fc8533a77297fae007f0e7b3aa28a217f8352b7f32fe993",
   "files": [
     {
       "name": "fish/config.json",
-      "sha256": "85aea9d89423206c45abfd24838f6ab226eafef8",
-      "bytes": 2450344112
+      "sha256": "261b519a2a9576710fc8533a77297fae007f0e7b3aa28a217f8352b7f32fe993",
+      "bytes": 1863
     }
   ]
 }
