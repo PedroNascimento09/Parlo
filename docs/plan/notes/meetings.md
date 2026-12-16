@@ -200,7 +200,69 @@ audio element and every time in the transcript seeks it to the line's moment and
 highlights the line. Exports come from the server in four files under
 `/meetings/<id>/`: Markdown, SRT, VTT and a standalone HTML page; each leaves the
 person's own notes out where the form calls for it, and the page offers one
-button per file.
+button per file. A time in the summary, the decisions, the actions or the
+questions calls the same seek, so it plays the recording and opens the
+transcript when a recording exists, and jumps to the line when one does not.
+
+## Reading the recording better
+
+When the language stays on Auto, the job guesses it from the first ten seconds
+with `language::guess`, over the preferred languages in the settings. The job
+switches the speech engine to the guessed language for the transcription and
+returns to the stored pair when it ends, even after a stop or a failure. A guess
+that the engine refuses leaves the stored pair in place. A recording short enough
+for one window skips the guess.
+
+The rules that read a transcript now cover more of the words people use. A
+decision includes `fica para`, `moves to` and `stays at`, while a proposal with
+`podíamos`, `maybe` or `could` stays out. An action includes English future and
+assignment verbs, Portuguese `vai enviar`, `temos de` and `preciso de`, and a
+deadline such as `by the 10th`. `We` and `Let's` never become the owner of a
+task; the owner is a person named near the verb or else the speaker.
+
+Questions are `crates/parlo-cli/src/questions.rs`: a spoken line with a question
+mark, or a line that starts with a question word in English or Portuguese, is a
+question. Notes are left out and repeated lines are kept once. The meeting JSON
+carries `questions`, and the summary, the Markdown and HTML exports and the
+follow-up rules list them as questions raised, never as unresolved questions.
+
+## Notes from a model, read like notes
+
+The local model writes the recap in Markdown under Overview, Decisions, Action
+items and Open questions, in the language of the transcript. A long transcript
+is shortened for the model: lines that carry a decision, a task or a question
+stay, and the rest are sampled up to a fixed byte budget with a line that says
+some lines were left out. The model never sees an unbounded prompt.
+
+The meeting page renders that answer as headings, lists, bold text and
+paragraphs after escaping it, so raw HTML from a model never runs. Copy copies
+what the model wrote, and Listen strips the Markdown marks before it speaks. The
+rules recap uses the same renderer and carries an overview line, decisions,
+actions and questions. A byline stays visible when a configured local model
+fails, so the reason is on the page beside the rules fallback.
+
+The follow-up also asks the local model when one is configured: the prompt holds
+the decisions, action items and questions raised, and asks for a subject line and
+plain text body in the language of the notes. The page shows which model wrote
+it. A missing, slow or refused model returns the rules email unchanged with the
+reason beside it, so Write always fills the subject and body.
+
+An answer from the local model that says it cannot find the fact in the
+transcript falls back to the line-based answer and its citations, with the byline
+saying the answer came from the transcript.
+
+## A transcript from anywhere
+
+The composer has a `Paste transcript` control beside `Choose file`. It opens a
+text area and `Import transcript` posts to `/meeting/import`, then opens the
+meeting the same way an upload does. The same button is on an empty list, so a
+person can try the page without a recording.
+
+The parser reads `Speaker: text`, `[mm:ss] Speaker: text`, `Speaker (mm:ss):
+text` and `Speaker [mm:ss]: text`, and it reads SRT and VTT cues: a timing line
+sets the moment of the next line, the `WEBVTT` header, note lines and cue
+numbers are skipped, and `-->` arrows never become speech. An empty title becomes
+`Meeting` in the same way a live meeting does.
 
 ## Names from the conversation
 

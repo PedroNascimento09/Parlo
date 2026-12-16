@@ -12,6 +12,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   failed job shows why and keeps Try again, and removing a job leaves the
   meeting. A finished recording opens with its transcript, a player that seeks
   from any time in the transcript, and exports in Markdown, SRT, VTT and HTML.
+- Meetings also takes a pasted transcript, including SRT and VTT cues, and asks
+the local model for a follow-up email when one is configured. An upload left on
+Auto reads the language from the first seconds of the audio. The summary now
+lists questions raised, plays the recording from any time, copies the recap,
+renders a local model's Markdown answer, and shows the reason when a local
+model fails and the rules answer instead.
+- Exports list the questions raised, and SRT and VTT cues end at the next line
+with at least one second on screen.
 
 ### Changed
 
