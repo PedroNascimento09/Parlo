@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/PedroNascimento09/Parlo/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/PedroNascimento09/Parlo?style=flat-square&color=121213"></a>
   <a href="https://github.com/PedroNascimento09/Parlo/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/PedroNascimento09/Parlo/ci.yml?style=flat-square"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-121213?style=flat-square"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-121213?style=flat-square"></a>
 </p>
 
 Parlo is dictation for your own computer. Hold one key, speak, let go, and the sentence is typed into whatever you were writing in. The recogniser runs on the machine, from a model downloaded once, and no audio is uploaded.
@@ -40,7 +40,7 @@ curl -fsSL https://github.com/PedroNascimento09/Parlo/raw/main/scripts/install.s
 
 The build is unsigned, so Windows may show **Windows protected your PC** once: choose **More info**, then **Run anyway**. [Check the download](#check-the-download) shows how to confirm the file before you run it.
 
-The installer carries the programs, not the models. Each model is named with its size before anything moves, and the default recogniser is about 640 MB. That download happens once. `parlo install` and `parlo uninstall` do the same from a terminal, and uninstall keeps your models unless you pass `--purge`. `parlo models verify` hashes what is on disk and compares it with the receipt taken the first time each file was seen, so a truncated download is named rather than used.
+The installer carries the programs, not the models. Each model is named with its size before anything moves, and the default recogniser is about 670 MB, so the first dictation download is about 800 MB; translation adds about 1.9 GB when you enable it. That download happens once. `parlo install` and `parlo uninstall` do the same from a terminal, and uninstall keeps your models unless you pass `--purge`. `parlo models verify` hashes what is on disk and compares it with the receipt taken the first time each file was seen, so a truncated download is named rather than used.
 
 Updates arrive inside the app, with the release notes beside the button, and a version is always a tagged release, never a commit.
 
@@ -134,7 +134,7 @@ Local mode makes no network call. Audio is not written to disk unless you pass a
 - Beta. The build is unsigned, there is no signed `.msi`, `.dmg` or `.deb`, and SmartScreen may warn once.
 - The current dictation flow has not been validated end to end on Windows. macOS and Linux are compiled and tested by CI, but the window has not been opened there.
 - The dictation shortcut exists on Windows only. Insertion types into the window captured when the dictation started, only while that window is still in front; otherwise the text goes to the clipboard. Parlo's undo sends one backspace per character of the last dictation into the window you were writing in, while it is still in front; it cannot see the cursor, so if you typed or moved in that window after dictating, check the field after undoing.
-- Eighteen directions install and clear the gate, and 34 of the 40 pairs the app offers download from the index. Numbers, clocks, negations, names and completeness are measured on 20 sentences per direction, on Windows 11 with four threads, and `docs/LANGUAGES.md` says which directions have a hand written reference and which were measured against their source only. Two measured directions, English to Finnish and English to Catalan, fall below the bar and are reported as such rather than shipped quietly. The language list names the pairs that stay blocked, and Parlo says why.
+- Translation uses one multilingual model instead of one pack per pair: M2M100 418M (MIT, commercial use allowed) answers any two of 100 languages, NLLB-200 distilled 600M (non commercial) waits behind its terms, and Opus-MT many-to-English is library only. The app offers 24 languages; anything outside them is refused with the pair named. Measured here on 9 December 2026, only Portuguese to English and English to French were run, and every model cut the Portuguese sentence short: `docs/LANGUAGES.md` carries the output and the limits. No pair outside those two is claimed.
 - Dictation has been tested with the author's recordings, not with a panel of other speakers.
 - The AI writer's screen actions are Windows only, act in the window the dictation started in, and have no measured success rate for a screen task yet. They read the accessibility tree, never a screenshot, so a canvas, a game or a remote desktop shows them little or nothing. Parlo does not move the mouse, open apps or switch windows, and the only keys it presses are Tab, Shift+Tab, the arrows, Page Up, Page Down, Home, End and Backspace.
 - Meetings and captions read the microphone, not another app's audio, so routing the translation into a call still needs a virtual cable.
