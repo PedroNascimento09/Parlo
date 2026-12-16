@@ -18,6 +18,8 @@ import tempfile
 import threading
 import wave
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 PROTOCOL = 1
 MAX_TEXT = 4_000
 MIN_RATE = 60
@@ -238,6 +240,7 @@ def synthesize(engine, wanted_voice, text, rate_request):
             capture_output=True,
             text=True,
             timeout=TIMEOUT,
+            creationflags=HIDDEN,
         )
     except FileNotFoundError:
         raise EngineError(

@@ -10,6 +10,8 @@ import tempfile
 import threading
 import wave
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 PROTOCOL = 1
 RATE = 48_000
 MAX_TEXT = 1_500
@@ -152,7 +154,12 @@ class Engine:
                     prompt_text,
                 ]
             finished = subprocess.run(
-                command, capture_output=True, text=True, encoding="utf-8", timeout=900
+                command,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=900,
+                creationflags=HIDDEN,
             )
             if finished.returncode != 0 or not os.path.isfile(target):
                 detail = (finished.stderr or finished.stdout or "").strip()

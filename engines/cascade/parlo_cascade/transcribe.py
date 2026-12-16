@@ -154,6 +154,7 @@ class TranscribeMixin:
                 cwd=str(binary.parent),
                 capture_output=True,
                 timeout=600,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
             if outcome.returncode != 0:
                 message = outcome.stderr.decode("utf-8", "replace").strip()

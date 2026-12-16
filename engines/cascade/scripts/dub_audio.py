@@ -8,6 +8,8 @@ import numpy as np
 from dub_model import SAMPLE_RATE, Segment
 from parlo_cascade.engine import float_to_pcm16, pcm16_to_float
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 FRAME_SECONDS = 0.02
 PAUSE_SECONDS = 0.28
 MIN_SEGMENT_SECONDS = 0.8
@@ -121,7 +123,7 @@ def mux(ffmpeg: str, source: Path, track: Path, target: Path, video: bool) -> No
     else:
         command += ["-map", "1:a:0"] + audio_codec(target)
     command += ["-shortest", str(target)]
-    result = subprocess.run(command, capture_output=True, text=True)
+    result = subprocess.run(command, capture_output=True, text=True, creationflags=HIDDEN)
     if result.returncode != 0:
         raise SystemExit(f"ffmpeg could not write {target.name}: {result.stderr.strip()}")
 

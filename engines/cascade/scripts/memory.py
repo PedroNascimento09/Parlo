@@ -7,6 +7,8 @@ from pathlib import Path
 
 import psutil
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -37,7 +39,9 @@ def main() -> int:
         "--engine",
         "cascade",
     ]
-    process = subprocess.Popen(command, cwd=ROOT, env=environment)
+    process = subprocess.Popen(
+        command, cwd=ROOT, env=environment, creationflags=HIDDEN
+    )
 
     peaks: dict[int, int] = {}
     root = psutil.Process(process.pid)

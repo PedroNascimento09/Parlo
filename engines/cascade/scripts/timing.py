@@ -4,6 +4,8 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 SAMPLE_RATE = 16_000
 MODES = ("natural", "concise", "smart-fit", "stretch", "lip-sync")
 
@@ -95,6 +97,7 @@ def stretch_wav(ffmpeg, source, target, tempo):
         ],
         capture_output=True,
         text=True,
+        creationflags=HIDDEN,
     )
     if result.returncode != 0:
         raise TimingError(f"ffmpeg could not change the line speed: {result.stderr.strip()}")

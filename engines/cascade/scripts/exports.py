@@ -3,6 +3,8 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 
 def _vtt_time(seconds):
     milliseconds = max(int(round(seconds * 1000)), 0)
@@ -79,7 +81,9 @@ def write_ass(path, lines, karaoke=False):
 
 
 def _run(command, cwd=None):
-    result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
+    result = subprocess.run(
+        command, cwd=cwd, capture_output=True, text=True, creationflags=HIDDEN
+    )
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "ffmpeg failed")
 

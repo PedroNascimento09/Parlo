@@ -8,6 +8,8 @@ from pathlib import Path
 
 from .models import data_root
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 SERVICE = "parlo"
 ENTROPY = b"parlo-credential"
 UI_FORBIDDEN = 0x1
@@ -110,6 +112,7 @@ def _run(command: list[str], secret: str | None = None) -> subprocess.CompletedP
         input=secret.encode("utf-8") if secret is not None else None,
         capture_output=True,
         check=False,
+        creationflags=HIDDEN,
     )
 
 

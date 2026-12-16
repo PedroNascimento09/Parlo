@@ -19,6 +19,8 @@ import numpy as np
 
 from parlo_cascade import CascadeEngine, float_to_pcm16
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 RATE = 16_000
 CLIP_SECONDS = 5.0
 TONE_LEAD_SECONDS = 1.0
@@ -93,6 +95,7 @@ def commit():
             capture_output=True,
             text=True,
             check=True,
+            creationflags=HIDDEN,
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"

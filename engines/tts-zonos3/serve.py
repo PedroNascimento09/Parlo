@@ -12,6 +12,8 @@ import time
 import urllib.error
 import urllib.request
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 PROTOCOL = 1
 MAX_TEXT = 1500
 RATE = 44100
@@ -278,6 +280,7 @@ class Server:
                 command,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                creationflags=HIDDEN,
             )
         except OSError as error:
             self.detail = f"zonos3-server could not start: {error}"

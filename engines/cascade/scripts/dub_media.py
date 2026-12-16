@@ -7,6 +7,8 @@ from pathlib import Path
 
 from dub_model import SAMPLE_RATE, Cue
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 
 def require(tool: str) -> str:
     path = shutil.which(tool)
@@ -92,6 +94,7 @@ def extract_audio(ffmpeg: str, source: Path, target: Path) -> None:
         ],
         capture_output=True,
         text=True,
+        creationflags=HIDDEN,
     )
     if result.returncode != 0:
         raise SystemExit(f"ffmpeg could not read {source.name}: {result.stderr.strip()}")
@@ -113,5 +116,6 @@ def has_video(ffprobe: str, source: Path) -> bool:
         ],
         capture_output=True,
         text=True,
+        creationflags=HIDDEN,
     )
     return result.returncode == 0 and "video" in result.stdout

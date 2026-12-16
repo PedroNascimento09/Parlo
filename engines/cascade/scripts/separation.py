@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 SAMPLE_RATE = 16_000
 SEPARATOR_RATE = 44_100
 MIN_SIDE_RMS = 0.004
@@ -87,6 +89,7 @@ def channels(ffprobe: str, source: Path) -> int | None:
             ],
             capture_output=True,
             text=True,
+            creationflags=HIDDEN,
         )
     except OSError:
         return None
@@ -123,6 +126,7 @@ def decode(ffmpeg: str, source: Path, target: Path, count: int, rate: int) -> st
             ],
             capture_output=True,
             text=True,
+            creationflags=HIDDEN,
         )
     except OSError as error:
         return f"the separator could not start: {error}"
@@ -154,6 +158,7 @@ def stems_of(source: Path, work: Path, seconds: float) -> tuple[Path | None, str
             capture_output=True,
             text=True,
             timeout=limit,
+            creationflags=HIDDEN,
         )
     except subprocess.TimeoutExpired:
         return None, f"the separator took longer than {limit} s"
@@ -221,6 +226,7 @@ def isolate(
             capture_output=True,
             text=True,
             timeout=limit,
+            creationflags=HIDDEN,
         )
     except subprocess.TimeoutExpired:
         return None, f"DeepFilterNet took longer than {limit} s, so the voice was read as recorded."

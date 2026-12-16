@@ -8,6 +8,8 @@ import sys
 import threading
 from pathlib import Path
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 
 class VoiceUnavailable(RuntimeError):
     pass
@@ -110,6 +112,7 @@ class PiperVoice:
                 text=True,
                 encoding="utf-8",
                 bufsize=1,
+                creationflags=HIDDEN,
             )
         except OSError as error:
             raise VoiceUnavailable(f"cannot start the piper adapter: {error}") from error

@@ -36,6 +36,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- Speech engines no longer open terminal windows on Windows. The adapters and
+  the dubbing scripts now start ffmpeg, ffprobe, whisper.cpp, denoisers and
+  local voice servers with a hidden console, so a test run or a dub no longer
+  flashes a Windows Terminal window for each child process.
 - A dub started from a link now saves a project. It appears under Previous
   dubs and opens with its exports, editable lines and Render again. Before,
   only subtitle imports created a project, so a finished link dub left no row
