@@ -14,6 +14,33 @@ PARLO_AUDIO_TESTS=1 cargo test -p parlo-cli record::
 
 Every other test in the workspace runs without that variable.
 
+## Automatic checks on this machine
+
+Run on Windows 11 with Rust 1.100.1, Node 24.18.0 and Python 3.12.10 on
+16 December 2026, on version 0.3.0 plus the pending Unreleased work:
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Rust format | `cargo fmt --all --check` | clean |
+| Rust lint | `cargo clippy --workspace --all-targets -- -D warnings` | clean |
+| Rust tests | `cargo test --workspace -- --test-threads=1` | 1,355 passed, 0 failed, 1 ignored (reads the live desktop) |
+| Release build and smoke | `cargo build --release -p parlo-cli`, `parlo doctor`, `parlo demo` | build ok; `doctor` exited 1 with the first-session line because translation en to pt was not on disk; `demo` exited 0 |
+| Interface parse and build | `node --check` on every `src/parts/*.js`, `node build.mjs` | clean |
+| Interface tests | `npm test` | 37 passed, 0 failed |
+| Committed bundles | `git diff --exit-code crates/parlo-cli/web/dist` | sources match the committed bundles |
+| Cascade helpers | `python -m unittest discover -s tests` in `engines/cascade` | 508 passed |
+| Sidecar | `python -m unittest discover -s tests` in `engines/hibiki` | 27 ran, OK, 1 skipped |
+| Orchestration tooling | `python -m unittest discover -s tools/tests` | 48 passed |
+| Model manifests | `python tools/pimo/__main__.py validate catalog/manifests` | 60 entries, 0 problems |
+| Pinned hashes | `python scripts/catalog_hashes.py --check` | matches the manifests |
+| Licences | `python tools/licenses.py check --verify-installed` in a clean Python 3.12 virtualenv with the pinned requirements and CPU torch | 598 components, 0 problems; notices and index regenerated and current |
+| Interface sweep | `node scripts/check-routes.mjs` against `parlo serve` and headless Chrome | ok, 14 routes at 2 widths |
+
+The checks that need a microphone, another machine, a signature or a native
+speaker stay open: the manual matrix below, Windows signing and SmartScreen,
+macOS and Linux runs, and a native read of translations. CodeQL and the
+pull-request sign-off job run only on GitHub, not on this machine.
+
 ## What has to be true
 
 For each application below, copy and paste three dictations in a row. Each result

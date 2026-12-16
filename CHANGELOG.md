@@ -1523,6 +1523,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The setup guide offers one way forward per step. The three extra **Skip** buttons that duplicated **Skip the guide** are gone, an empty name field no longer blocks the first step, and the step counter shares its row with the way out of the guide.
 
 ### Fixed
+- The automatic checks pass again: the manifest validator accepts recent external models, `catalog/hashes.json` pins the Zonos3 and Fish files, the licence gate accepts the documented, built in and private checkpoint statuses with refreshed notices and index, and the route sweep removes its temporary profile after the browser exits.
 - The documentation states one consistent model size and licence: the badge names AGPL-3.0, the first dictation download is about 800 MB and translation adds about 1.9 GB, the app guide lists the 24 languages and 23 recognisers the build offers, and the language status matches docs/LANGUAGES.md.
 - Speech engines no longer open terminal windows on Windows. The adapters and
   the dubbing scripts now start ffmpeg, ffprobe, whisper.cpp, denoisers and
