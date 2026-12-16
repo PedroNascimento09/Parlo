@@ -6,14 +6,14 @@ from pathlib import Path
 EVIDENCE_LEVELS = ("declared", "documented", "validated", "experimental", "unconfirmed")
 STATES = ("recommended", "compatible", "experimental", "blocked", "external")
 AUTO_STATES = ("recommended", "compatible")
-TASKS = ("asr", "mt", "tts", "clone", "vad", "diarization", "align")
+TASKS = ("asr", "mt", "tts", "clone", "vad", "diarization", "diarisation", "align")
 SYSTEMS = ("windows", "macos", "linux")
 ARCHITECTURES = ("x86_64", "arm64")
 IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 CHECKSUM = re.compile(r"^sha256:[0-9a-f]{64}$")
 HEX = re.compile(r"^[0-9a-f]{64}$")
 
-TOP_FIELDS = (
+CORE_FIELDS = (
     "manifest_version",
     "id",
     "name",
@@ -23,6 +23,9 @@ TOP_FIELDS = (
     "evidence",
     "origin",
     "url",
+)
+
+FULL_FIELDS = (
     "checksum",
     "license",
     "languages",
@@ -35,6 +38,8 @@ TOP_FIELDS = (
     "benchmarks",
     "maintenance",
 )
+
+TOP_FIELDS = CORE_FIELDS + FULL_FIELDS
 
 
 class ManifestError(ValueError):
@@ -68,22 +73,33 @@ def entries(document):
 def validate(entry):
     if not isinstance(entry, dict):
         return ["entry: not an object"]
-    problems = [f"{field}: missing" for field in TOP_FIELDS if field not in entry]
+    problems = [f"{field}: missing" for field in CORE_FIELDS if field not in entry]
     if problems:
         return problems
     problems.extend(_identity(entry))
-    problems.extend(_licence(entry))
-    problems.extend(_language(entry))
-    problems.extend(_runtime(entry))
-    problems.extend(_platforms(entry))
-    problems.extend(_resources(entry))
-    problems.extend(_api(entry))
-    problems.extend(_honesty(entry))
+    if "checksum" in entry:
+        problems.extend(_checksum(entry))
+    if "license" in entry:
+        problems.extend(_licence(entry))
+    if "languages" in entry:
+        problems.extend(_language(entry))
+    if "runtime" in entry:
+        problems.extend(_runtime(entry))
+    if "platforms" in entry:
+        problems.extend(_platforms(entry))
+    if "resources" in entry:
+        problems.extend(_resources(entry))
+    if "api" in entry:
+        problems.extend(_api(entry))
+    if any(field in entry for field in ("limits", "capabilities", "benchmarks", "maintenance")):
+        problems.extend(_honesty(entry))
     problems.extend(_files(entry))
     return problems
 
 
 def is_auto_eligible(entry):
+    if any(field not in entry for field in FULL_FIELDS):
+        return False
     if validate(entry):
         return False
     if entry["state"] not in AUTO_STATES:
@@ -110,11 +126,15 @@ def _identity(entry):
         problems.append(f"evidence: must be one of {', '.join(EVIDENCE_LEVELS)}")
     if not isinstance(entry["url"], str) or not entry["url"].startswith("https://"):
         problems.append("url: must be an https address")
-    if not isinstance(entry["checksum"], str) or not CHECKSUM.match(entry["checksum"]):
-        problems.append("checksum: must be sha256 followed by 64 lowercase hex digits")
     if entry["state"] in AUTO_STATES and entry["evidence"] != "validated":
         problems.append("state: automatic states require validated evidence")
     return problems
+
+
+def _checksum(entry):
+    if not isinstance(entry["checksum"], str) or not CHECKSUM.match(entry["checksum"]):
+        return ["checksum: must be sha256 followed by 64 lowercase hex digits"]
+    return []
 
 
 def _licence(entry):
@@ -220,6 +240,7 @@ def _files(entry):
         return []
     if not isinstance(files, list) or not files:
         return ["files: must be a non-empty list when present"]
+    automatic = entry["state"] in AUTO_STATES
     problems = []
     for item in files:
         if not isinstance(item, dict):
@@ -227,20 +248,25 @@ def _files(entry):
             continue
         if not isinstance(item.get("name"), str) or not item["name"].strip():
             problems.append("files.name: must be a non-empty string")
-        if not isinstance(item.get("sha256"), str) or not HEX.match(item["sha256"]):
-            problems.append("files.sha256: must be 64 lowercase hex digits")
+        if automatic or "sha256" in item:
+            if not isinstance(item.get("sha256"), str) or not HEX.match(item["sha256"]):
+                problems.append("files.sha256: must be 64 lowercase hex digits")
     return problems
 
 
 def _honesty(entry):
     problems = []
-    limits = entry["limits"]
-    if not isinstance(limits, list) or not limits or not all(isinstance(item, str) and item.strip() for item in limits):
+    limits = entry.get("limits")
+    if limits is not None and (
+        not isinstance(limits, list) or not limits or not all(isinstance(item, str) and item.strip() for item in limits)
+    ):
         problems.append("limits: must be a non-empty list of strings")
-    if not isinstance(entry["capabilities"], dict):
+    if "capabilities" in entry and not isinstance(entry["capabilities"], dict):
         problems.append("capabilities: must be an object")
-    if not isinstance(entry["benchmarks"], dict):
+    if "benchmarks" in entry and not isinstance(entry["benchmarks"], dict):
         problems.append("benchmarks: must be an object")
-    if not isinstance(entry["maintenance"], str) or not entry["maintenance"].strip():
+    if "maintenance" in entry and (
+        not isinstance(entry["maintenance"], str) or not entry["maintenance"].strip()
+    ):
         problems.append("maintenance: must be a non-empty string")
     return problems

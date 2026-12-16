@@ -66,8 +66,17 @@ class ManifestTests(unittest.TestCase):
 
     def test_missing_field_is_reported(self):
         entry = model()
-        del entry["checksum"]
-        self.assertIn("checksum: missing", manifest.validate(entry))
+        del entry["origin"]
+        self.assertIn("origin: missing", manifest.validate(entry))
+
+    def test_core_fields_alone_are_valid_but_not_auto_eligible(self):
+        entry = {field: model()[field] for field in manifest.CORE_FIELDS}
+        self.assertEqual(manifest.validate(entry), [])
+        self.assertFalse(manifest.is_auto_eligible(entry))
+
+    def test_optional_section_is_validated_when_present(self):
+        entry = model(api={"min_schema": 3, "max_schema": 1})
+        self.assertTrue(any(problem.startswith("api") for problem in manifest.validate(entry)))
 
     def test_checksum_must_be_sha256(self):
         self.assertTrue(manifest.validate(model(checksum="sha256:abc")))
@@ -171,9 +180,14 @@ class CatalogTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         for path in sorted((root / "catalog" / "manifests").glob("*.json")):
             entry = manifest.load(path)
-            if "files" in entry:
+            if "checksum" in entry and "files" in entry:
+                digests = [item.get("sha256") for item in entry["files"]]
+                archive = entry["url"].endswith((".tar.bz2", ".tar.gz", ".tgz", ".zip"))
                 with self.subTest(manifest=path.name):
-                    self.assertIn(entry["checksum"][7:], [item["sha256"] for item in entry["files"]])
+                    self.assertTrue(
+                        entry["checksum"][7:] in digests or (archive and entry["state"] == "external"),
+                        f"{path.name} checksum matches no file and names no archive",
+                    )
 
     def test_bad_file_hash_is_reported(self):
         entry = model(files=[{"name": "encoder.onnx", "sha256": "abc"}])
