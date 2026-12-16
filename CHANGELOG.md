@@ -5,7 +5,6 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ## [Unreleased]
 
 ### Added
-
 - Meetings takes audio and video recordings. The Meetings page has a composer
   with a title, a language hint and a speaker count, and a queue where each job
   shows four steps with a percentage. Stop keeps the file for Try again, a
@@ -13,9 +12,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
   meeting. A finished recording opens with its transcript, a player that seeks
   from any time in the transcript, and exports in Markdown, SRT, VTT and HTML.
 - Meetings also takes a pasted transcript, including SRT and VTT cues, and asks
-the local model for a follow-up email when one is configured. An upload left on
-Auto reads the language from the first seconds of the audio. The summary now
-lists questions raised, plays the recording from any time, copies the recap,
+  the local model for a follow-up email when one is configured. An upload left on
+  Auto reads the language from the first seconds of the audio. The summary now
+  lists questions raised, plays the recording from any time, copies the recap,
   renders a local model's Markdown answer, and shows the reason when a local
   model fails and the rules answer instead.
 - A live meeting keeps one WAV recording that mixes the microphone and what the
@@ -31,91 +30,7 @@ lists questions raised, plays the recording from any time, copies the recap,
   closes, waiting at most 1.5 seconds, and ignores a late answer. The recording
   player has a Download button that saves the WAV with the meeting title.
 - Exports list the questions raised, and SRT and VTT cues end at the next line
-with at least one second on screen.
-
-### Changed
-
-- Dubbing has a new flow. A pasted link or chosen file is checked first and
-  enters a queue with one item per target language. The source list holds the
-  languages of the configured speech model and the target list holds the
-  languages of the speech engine, both with search and multi-select. Each
-  render shows four steps with a percentage, a failed item keeps its link for
-  Try again or Remove, and a finished project opens with every export, an
-  editable line with Save line, and Render again.
-- The dictation island is a short bar again. Its row holds the typed request
-  field, **Start**, the language button and an options button; the AI writer
-  switch, the model list, Post-processing and Press Enter twice moved to a
-  rounded panel that opens above the bar. The window is 380x360 instead of
-  640x200, and long text in the Done and Confirm states shortens with an
-  ellipsis instead of leaving the window.
-
-- Seven cloning voices no longer claim to speak on their own. XTTS-v2,
-  IndexTTS-2, MOSS-TTS-Nano, GPT-SoVITS, dots, Ming and Confucius dropped
-  their false `speak` capability, so automatic reading never picks them and
-  fails at runtime with no reference recording. MOSS-TTS-Nano left both
-  reading lists; OuteTTS, whose adapter reads with a built in speaker and
-  no reference, joined the general list behind its licence gate.
-- Licence no longer ranks engines, it only gates them. Reading and cloning
-  now prefer the most expressive voice that speaks the language, Zonos3-Mini
-  first and Piper last, and a non commercial engine is used only after the
-  user reads and accepts its terms. Engines without a switch of their own
-  (IndexTTS, OuteTTS, MBROLA, MOSS, GPT-SoVITS, dots, Ming, Confucius) wait
-  behind one now, and the automatic read never picks a cloning-only voice
-  over a speaking one.
-
-### Fixed
-
-- Speech engines no longer open terminal windows on Windows. The adapters and
-  the dubbing scripts now start ffmpeg, ffprobe, whisper.cpp, denoisers and
-  local voice servers with a hidden console, so a test run or a dub no longer
-  flashes a Windows Terminal window for each child process. The Zonos voice
-  server also stops when its adapter exits, so no hidden server stays in
-  memory after a test run or a voice change.
-- A dub started from a link now saves a project. It appears under Previous
-  dubs and opens with its exports, editable lines and Render again. Before,
-  only subtitle imports created a project, so a finished link dub left no row
-  in Previous dubs, and the project page showed no export buttons even when
-  the files were there.
-- The island no longer disappears a few seconds after it opens. A background
-  watcher hid the window after three quiet polls of the engine state, and the
-  engine state stays `idle` while the island shows its options, so the panel
-  closed on its own; the island page now decides when the window hides, and
-  the watcher only updates the tray tooltip. The open options panel also
-  keeps the island up: the 25 second rest timer hid the window while the panel
-  was still open, and it also left an older timer armed when the shortcut
-  opened the options twice, which closed the island about 25 seconds after
-  turning the AI writer on. A new rest timer now clears the old one, and while
-  the panel is open no rest timer runs; it starts again when the panel closes.
-- Turning the AI writer on in the island shows **Preparing the AI writer**
-  while the model loads and then returns to the panel it came from. Before,
-  the switch painted an empty pill with no style, the window hid, and the
-  island stayed hidden. If no model or runtime is installed, the switch turns
-  itself off and the panel says what to install.
-- The tray icon installs again. It was read from `parlo.ico`, which Tauri does
-  not decode, so the tray failed on every start with `The image format Ico is
-  not supported`; it now reads the 32 px PNG.
-- The AI writer no longer downloads its model or runtime on its own.
-  `POST /write/prepare` and `POST /write` refused nothing when the model was
-  missing and started a 2.5 GB download in the background; they answer 409
-  now, and only the install button in the model list asks.
-- Settings page titles read Text, Words, Startup, API and Engines & packs
-  instead of the URL names Dictation-text, Dictation-words, System, Api and
-  Voice-library.
-- The update check works on Windows again. PowerShell wrote the release feed
-  in the console code page, so the arrow in the release notes arrived as a
-  control byte, the JSON read failed, and `GET /update` answered 502 on every
-  start. The command now writes UTF-8, and `GET /update` answers 200 with
-  `available: false` when this build is the latest release.
-- The Home page no longer shows a Transcribe tile that led to Page not found.
-  `#/transcribe` was never a page.
-- The Dictate page opens from its old address. `#/dictate` renamed to
-  `#/speak` left saved and bookmarked hashes on Page not found, and the
-  startup restore read the last visited hash without checking it, so an old
-  hash could land a fresh start on the 404 page. `#/dictate` is an alias for
-  `#/speak` now, and the restore only reopens a hash whose page exists.
-
-### Added
-
+  with at least one second on screen.
 - Review before inserting is a setting for the AI writer, off by default.
   Turned on, the island holds the writer's answer and shows it with an
   Insert button and a Cancel button; Escape discards it and nothing reaches
@@ -207,154 +122,85 @@ with at least one second on screen.
   tools let it save a note, copy the result, search past dictations or
   meetings and answer from them; the island shows the note or copy
   confirmation without typing it into the document.
-
-### Fixed
-
-- The dictation island shows the words while they are spoken, and holding the
-  key goes straight to listening without the options menu. A tap still opens
-  the menu, the language button now reports when it cannot open, and the
-  level animation is quieter. Live audio is fed to the recogniser once,
-  per new samples, and the stream session resets before every dictation.
-
-### Changed
-
-- Read aloud now leads with the expressive engines. Zonos3-Mini is the first
-  choice in every language, Qwen3-TTS the second, and Kokoro, Pocket,
-  sherpa-onnx and Piper stay as fallbacks when no expressive engine is
-  installed. Measured here on a CPU (Ryzen 5 3600, no usable GPU): Zonos3-Mini
-  warmed reads at 0.79 to 0.97 of real time across en, es, fr and de, at
-  44.1 kHz. The five install modes now carry Zonos3-Mini instead of the
-  non commercial OmniVoice, which stays available for cloning. A plain
-  Zonos3 read with no tone also carries a light warm touch, and the
-  per-language pick prefers a voice that speaks alone in that language over
-  the generic multilingual one.
-
-- The Home page offers translation beside dictation and reading, so the three
-  things the app does are one click from the start instead of one behind a tile.
-
-- The Updates page says what a restart does. It used to claim the installer is
-  signed, which is not true: the download is checked against the SHA-256
-  published with it, and the swap replaces `parlo`, `parlo-app` and
-  `parlo-engine`.
-
-- Restarting after an update closes the window. The swap script waits for the
-  process to end before it replaces the programs, so a window that stayed open
-  held the files it had to replace.
-
-- A failed dictation says why it failed, and the notice stays four seconds
-  instead of 2.4, which was too short to read.
-
-- A cloned read sends the sentence as it was written. The engine used to drop
-  the closing full stop, and to turn the full stop of a short opening into an
-  exclamation, so every sentence reached the model without its ending. Measured
-  on the same reference and sentence, the full stop adds no trailing silence
-  (0.114 s against 0.113 s), which is the reason the rewrite existed.
-
-### Added
-
 - A read that asks for an emotion still plays when the emotion engine cannot
   load: the voice reads the words and the app says why the emotion is missing,
   in place of an error with no audio. Measured here with IndexTTS-2 on a 15.9 GB
   machine: 200 in 58.7 s, with the reason in `x-parlo-emotion-note`.
-
 - Every voice in the catalogue acts an emotion. The emotion engine used to
   refuse a voice it had no recording of, so a tag on a Kokoro or a Piper voice
   was dropped without a word; the voice now reads one short sample of itself,
   keeps it beside the voice, and the tag lands on the voice a person chose.
-
 - A designed voice reads at the step count under Voice settings, and a read
   that was made before comes back from the cache. Measured here: 64.0 s for two
   sentences at 32 steps, 8.1 s for one at 8, and 0.026 s for the same text
   again.
-
 - The Voices page says how many voices a licence keeps hidden: 1 098 for
   OmniVoice, so a blocked engine is a number to unlock instead of a silence.
-
 - A designed voice whose engine cannot run says why, in one sentence about the
   licence, the switch or the weights, instead of reading in a different voice.
-
 - The Home page shows what the machine is doing right now: whether the engine
   is ready, which engine and speech model answer, the chosen microphone and the
   last line. It keeps asking until the engine is ready, so a start that takes a
   few seconds no longer leaves the page saying it is still loading.
-
 - A cloned voice reads over a stream and shows in the voice list. A saved
   profile is handed over in one piece, because the cloning engine has no part
   boundary, so `/v1/text-to-speech/<clone-id>/stream` and `/v1/audio/speech`
   answer for a profile instead of refusing to. `GET /v1/voices` lists each
   usable profile with its language and `installed: true`, so a client can
   discover a cloned voice the same way it discovers a catalogue one.
-
 - A cloned voice carries how hard it follows its reference (guidance, 0 to 3,
   default 2.0), how much it may depart from its most likely sound (variety,
   0 to 1, default the model's own choice) and how a long text is cut into
   blocks (0 keeps it in one piece). Under Voice settings, beside the step
   count. A request may set any of them itself, and what it asks wins.
-
 - `wav_44100` is a writer in `/v1/text-to-speech`: the audio is resampled to
   44.1 kHz before it is wrapped. `wav_16000` and `pcm_16000` now also carry
   the rate their name promises, instead of the engine's.
-
 - Speak tags reach a cloned voice now. `[slow]`, `[fast]` and the level tags
   set the pace and the loudness of a profile read, which used to be read at
   one fixed pace with no shaping. The engine's inline tags (`[laughter]`,
   `[sigh]`) already reached it.
-
 - A cloned read without a language is told the language the voice was
   declared with, instead of leaving the model to guess.
-
 - The cloning wizard shows the verdict the server measured for the reference:
   clipping and silence, which the window could not know, now decide the
   words it shows.
-
 - A cloned voice is read at a step count the person chooses, 8, 16, 24 or 32,
   under Voice settings. The engine is declared with that count, so the voice
   keeps it and an engine that has no steps ignores it. 32 is the default and
   keeps the most of the voice; 16 reads about twice as fast and keeps less.
-
 - The OmniVoice engine writes the time each stage takes to its log: the model
   load, the clone prompt, every take of a read and the encoding. A slow read is
   now a number per stage instead of one total.
-
 - Warming a cloned voice builds the prompt of the voice that was asked for and
   no other, so a start no longer transcribes every installed reference.
-
 - A take says the step count it was read at, so the clips of one voice can be
   compared by what made them. `POST /voice/match` writes it, and the Voices page
   lists the measurements with their similarity and a play button.
-
 - The same measurement can clean the reference first: `denoise: true` gates the
   room noise out of the reference before the read, so one voice is measured with
   and without a cleaned reference instead of trusting a guess.
-
 - `trim_silence` works with `stream: true`: each part loses the engine's own
   silence at its head and tail, so a streamed read no longer answers 400.
-
 - A voice is measured against its reference at a chosen step count: `POST
   /voice/match` reads one short sentence at 4 to 64 steps and answers the
   speaker similarity, the time it took and the take. The Voices page shows the
   number beside 8, 16, 24 and 32 steps, so the price of a faster read is a
   measurement on the person's own reference.
-
 - A pause says how long it is: `[pause 500ms]`, `[pause 1.5s]` or `[pause 250]`,
   up to ten seconds, and a longer one stays as text instead of swallowing the
   rest of the line. A bare `[pause]` keeps its 400 ms.
-
 - A request can set the paragraph gap with `paragraph_gap_ms` (0 to 5000, by
   default 600) and cut the engine's own silence at the head and tail of the
   read with `trim_silence`. Both speak on `/v1/audio/speech` and on
   `/v1/text-to-speech/{voice}`.
-
 - A blank line is a paragraph. It gets 600 ms of silence, and each paragraph
   opens neutral, so a mood set in one never runs into the next by accident.
-
 - A tag can close: `[slow]…[/slow]`, `[fast]…[/fast]` and
   `[emphasis]…[/emphasis]`, so one phrase slows down and the next one does not.
   Scopes stack and unwind, and an unclosed one simply ends with the text.
-
 - `[spell]…[/spell]` reads a word letter by letter, for a code, a name or a
   serial number that a voice would otherwise swallow.
-
 - Every reaction the OmniVoice tokenizer reads is a tag: `[sigh]` and
   `[laughter]`, then `[confirmation-en]`, `[question-en]`, `[question-ah]`,
   `[question-oh]`, `[question-ei]`, `[question-yi]`, `[surprise-ah]`,
@@ -362,142 +208,108 @@ with at least one second on screen.
   `[dissatisfaction-hnn]`. The tag is the token, so the model receives exactly
   what it was trained to read, and the tag menu offers the six that carry their
   weight in English.
-
 - OmniVoice reads in full precision on a processor and in half precision on a
   card, picks CUDA, Metal, XPU or DirectML, and takes one thread per physical
   core. Full precision read the same sentence 7.4 times faster than bfloat16 on
   a Ryzen 5 3600, which has no bfloat16 arithmetic, so a processor no longer
   pays for arithmetic done in software.
-
 - OmniVoice keeps the model's own 32 steps. Cutting them made the read faster
   and the clone worse: the same sentence kept a speaker similarity of 0.72 at 32
   steps, 0.58 at 16, 0.13 at 8 and 0.06 at 4, measured against the reference
   with the cascade speaker model. `PARLO_OMNIVOICE_STEPS` still sets a number
   for a machine that prefers the speed.
-
 - The clone prompt of a voice is kept beside its reference and read from there,
   and a reference that cannot be transcribed still gets a prompt, so a small
   machine adds a voice instead of reporting a paging file error.
-
 - OmniVoice is warmed by `/warm` and answers `load`, so the model and the clone
   prompt of the chosen voice are ready before the first read.
-
 - Listen reads the recap out loud with a voice installed on this computer, so a
   person can hear the meeting while walking or driving. Nothing is sent away.
-
 - Share page writes the meeting as one clean page: the recap, the decisions, the
   tasks that are done and the transcript. It opens in any browser and prints, and
   the person's own notes stay out of it.
-
 - A task can be closed from the meeting page. The row turns to `Done`, the count
   says how many of how many, and the card in the list says the same.
-
 - The first meeting list offers an example call. One press writes a short call to
   the folder, so a person sees the recap, the decisions, the tasks and the
   transcript before recording anything. It deletes like any other meeting.
-
 - Ask all your meetings: one box on the Meetings page reads every transcript on
   this computer and answers with the lines that carry the answer, each one a
   link to the meeting it came from. No model is needed.
-
 - A meeting can be searched while you read it: the field beside Copy all keeps
   the lines that carry the word and says how many of them do.
-
 - The meeting island takes a note while the call runs: press `Note`, type,
   press Enter, and the line lands in My thoughts with its moment. The button that
   wrote the words `Marked here.` into the transcript is gone.
-
 - A meeting says when no model is set, on the meeting page and on the Meetings
   page, in one sentence a person can act on: what the rules still do, what a
   local model would add, and one link that opens the page that sets it up.
-
 - A finished meeting names itself from its first decision. A meeting that ended
   as `Meeting` becomes `To launch on fourteen days.`, and a name the person
   typed is never replaced.
-
 - An answer that finds nothing offers one way forward: `Show what the meeting
   settled` opens the Summary screen.
-
 - A meeting keeps the sound of each line on this computer. The Transcript
   shows a play button on a line that has sound, and the sound leaves with the
   meeting when it is deleted.
-
 - Ask answers in the words of a local model when one is set: the question and
   the transcript go to the model on this computer, and the answer arrives with
   the lines that support it. A model that does not answer leaves the answer from
   the transcript and says so in one sentence.
-
 - The main window shows a pill while a meeting records: `Recording Weekly
   pricing sync · 0:09 · Open pad`. It opens the pad, it counts the minutes, and
   it leaves when the meeting ends or when the pad stops answering.
-
 - The five meeting tabs answer the arrow keys and name the screen they open,
   so a keyboard reaches Follow-up without tabbing through every tab.
-
 - The meeting island says when the microphone or the recogniser does not answer,
   and points at the settings that fix it. Before, a missing microphone wrote a
   line into the transcript under the name Parlo, and a silent failure looked
   like a call nobody spoke in.
-
 - A meeting is found by what was said in it. The search on the Meetings page
   reads the title and the whole transcript, so a word from the conversation
   opens the call it came from.
-
 - The name on a line of the transcript is a control. It opens one field, and the
   real name replaces `Speaker 2` on every line of that voice; the guess Parlo
   makes never overwrites a name a person gave.
-
 - The answer to a question can be kept as one of your own notes with one click,
   so the sentence that mattered lands in My thoughts and stays out of the
   follow-up.
-
 - A meeting hears what the computer plays, not only the microphone: the engine
   records the sound of the call, keeps only the parts that carry speech, and
   transcribes them as their own speakers, so a Zoom or a Teams call leaves the
   whole conversation. Windows only, and nothing leaves the machine.
-
 - A meeting opens on three tabs, as the reference does. Summary holds the recap,
   the decisions and the actions; My thoughts holds the words you type during the
   call, in a tab of their own, out of the follow-up and apart in the export;
   Transcript
   holds the conversation as bubbles with one control that copies all of it.
-
 - The meetings list has a search by title and shows the first decision under
   each meeting, so the right note is found without opening it.
-
 - The meeting island notices a call: when Discord, Zoom, Teams, Meet, Webex,
   Skype, Slack or Whereby is on screen it says so under `Start a meeting`, and
   the meeting it starts takes the name of the application.
-
 - Catch up, in the meeting island: one press reads the call so far and shows
   what was decided and what is still to do, without leaving the call.
-
 - A meeting writes its follow-up: the Follow-up button on the meeting page puts
   the decisions and the next steps into a short email, in a subject and a body,
   and copies it. No model is needed.
-
 - Write while I speak, under Settings, Dictation, Text: with it on, the words
   land in the field as the recogniser hears them, and the finished sentence
   replaces them when the recording stops. It needs the Type or Paste mode.
-
 - Translation has a box of its own: type or paste a sentence, press Translate,
   and read it in the other language through the translator the modes install.
   The page also tests a local translator in place, next to its row.
-
 - Voices and Models carry Refresh. It reads the folders on disk again and says
   what it found, so a model copied onto the machine by hand appears without a
   restart.
-
 - Every voice card reads a line written for that voice, in its own language and
   with its own character: an old man remembers the road he grew up on, a child
   talks about the cat on the table, and eleven languages, Portuguese of Brazil
   and of Portugal included, each get their own line.
-
 - Switching mode compares the two modes and lists the models only the old one
   uses, with their size, before it installs the new ones. A model both modes
   share is never offered for removal, and the app reloads when the download
   ends so the new mode is usable at once.
-
 - Parlo knows three states and acts on them. With the window in front it is
   active and keeps the models warm. When the window loses focus it is hidden,
   and a model unused for three minutes leaves memory. Five minutes of no input
@@ -505,364 +317,52 @@ with at least one second on screen.
   speech engine stays at most, and the next sentence loads what it needs. A
   window that closes or crashes still ends paused, because the server counts
   the silence itself.
-
 - Settings, Data, Power shows the state, the models and the speech engines in
   memory, how long since the last input, and a button that frees everything at
   once.
-
 - The window answers before the models load: the speech voice is warmed first
   only when it starts visible, so a copy that opens in the background pays for
   no model until someone asks for one.
-
 - Settings gains Credits, under Rules. Every model Parlo offers sits on a
   card with the source it comes from, the licence line that source asks to
   be repeated, whether that licence keeps commercial use open, and a link to
   the page it came from. The cards filter by what the model does, and one
   button copies the whole list, licences included.
-
 - Every speaker in a Dialogue has a panel of its own: the same voice menu
   as Read, its own speed and voice style sliders, and a Hear button. The
   page sliders stay as the default for a new speaker, and the server reads
   each turn at its own pace and style.
-
 - A meeting shows who spoke, and why that name is on the voice. A panel lists
   each speaker with line counts and the sentence that proved the name, and a
   name given by hand survives a rename. Renaming from a bubble sends the
   raw voice label, so a second rename no longer fails.
-
 - A meeting lists its key moments: each decision and task with its moment,
   and Find jumps to that line in the transcript.
-
 - A meeting's follow-up is editable on the page. Write follow-up fills the
   subject and body, Copy copies them, and Open in mail opens the mail app
   with both filled in. Nothing is sent by Parlo itself.
-
 - A meeting can be translated in place. Translate reads the transcript in
   chunks under the translator limit through the translator in use, and says
   so when no translator is installed.
-
 - The meeting search reads titles, transcripts, speakers, decisions and
   tasks, so a name or an owner opens the meeting it came from.
-
 - A meeting without a real title suggests one from its first decision, and
   Use title saves it through the title route.
-
 - A meeting filters its transcript by speaker: All and each shown name
   filter the lines, beside the word search.
-
 - Numbers, money, times and weekdays are highlighted in the transcript, so
   a price or a deadline is seen without reading the whole line.
-
 - A meeting carries three guides, Standup, 1:1 and Review. Pick one and it
   lists the questions to close the meeting; it writes nothing.
-
 - A transcript line can be edited. Edit saves through `/meeting/edit`,
   and decisions, tasks and the summary are read again from the new words.
-
-### Changed
-
-- A meeting is five short screens instead of one long page: Summary holds the
-  recap, the decisions and the tasks; Transcript holds the words, the speaker
-  filter and the line editor; Ask holds the question box on its own; Follow-up
-  holds the email; My thoughts holds the person's notes. Tabs sit under the
-  title and wrap on a narrow window.
-
-- The recap made by the rules is folded under `What the rules read`, because it
-  repeated the decisions and the tasks listed beside it. A recap written by a
-  local model stays open.
-
-- The "Who spoke" panel and the translation of the transcript are folded into
-  the Transcript screen, and the separate "Key moments" panel is gone: every
-  decision and task now has a time that opens its line in the transcript.
-
-- The Meetings page drops the three explanatory cards under the list, so the
-  page is the meetings, the search and one question box.
-
-- The meeting list shows every note instead of the newest 24, so the search
-  reaches an old meeting and a note never hides from its own list.
-
-- Every card on a meeting screen is spaced by one shared gap, so no summary,
-  transcript panel or folded section sits against its neighbour.
-
-### Changed
-
-- A part of a read is cut at the engine's own text limit, so OmniVoice reads a
-  paragraph instead of refusing anything past 400 characters.
-
-- A read without a tag comes from the cache too, and an acted read is written
-  and cached one sentence at a time, so a repeated read costs nothing.
-
-- A voice keeps one reference recording at one path, so an engine no longer
-  restarts and rebuilds the clone prompt on every read of a profile.
-
-- The mode list runs from the lightest to the fullest: Light, Balanced, Rich,
-  Complete, Studio.
-
-- The app turns on the OmniVoice design engine, so a voice built from words can
-  take over from the fallback, and the mode sheet points to Voice Creation
-  instead of naming the fallback voice.
-
-- The dictation island is a see-through pill at the bottom centre of the
-  screen, with no title bar, no window buttons and no window behind it. One
-  click opens its options: post-processing, a globe that opens the spoken
-  language in Settings, and Start. Holding the shortcut records at once. While
-  it listens the pill holds nothing but the live wave of the sound it hears,
-  drawn in black: the bars follow the microphone volume and a silent
-  microphone is a single line.
-  While the words are written it shows a turning ring, then the sentence it
-  wrote. The post-processing choice and the language stay as they were left.
-
-- The island window is the size of the pill it draws. Before, an invisible
-  window of 420 by 120 sat over the bottom of the screen and took every click
-  near the pill.
-
-- The models folder is read where the models are: the app folder, a `models`
-  folder beside the executable, the checkout the app belongs to, and the folder
-  set in Settings. A configured folder that holds nothing no longer reports an
-  empty machine.
-
-- While the window is hidden and nothing moved for thirty seconds, the server loads the speech voice in the background, so coming back finds it ready; the voice still leaves at the three minute mark when nobody returns. Hover or keyboard focus wakes the warm before the first click, and the voice and the models load at the same time instead of one after the other.
-
-- Library stops being one list with two tabs. It opens on a shelf of six
-  cards — Lines, Clips, Books, Dubs, Meetings and Projects — each with its
-  count and the time of its newest item. Every card, and a strip of chips on
-  every screen, opens a section of its own: the lines with their filters, the
-  clips with a player, the books as covers, the dubs with their exports, the
-  meetings with their speakers, and the projects with how many lines each one
-  keeps. A Recent list puts the last six items from every section together,
-  and an empty library says what fills it.
-
-- Library moves down the rail, below Voice Creation.
-
-- Voices loses the Workbench and Tools tabs. Compare, pronunciation, voice
-  packs and Move are sections of the Voices page, one scroll below the
-  grid, so every tool keeps one place to live.
-
-- The mode slider in the menu is easier to grab: a bigger thumb, a thicker
-  track and a taller hit area, and the thumb grows as the pointer presses
-  it.
-
-- Dictation settings split into three short pages: Dictation (keys,
-  language, on/off), Text (how text arrives, cleaning, listening) and Words
-  (snippets, vocabulary, try a phrase), each with a back link to Dictation.
-
-- The Dubbing page drops the version tag and fills the screen with project
-  counts, the four steps of a dub, and the facts worth knowing: files stay
-  on this computer, one file can go to several languages, and a failed
-  segment stays editable on the project page.
-
-### Removed
-
-- The two voices Parlo wrote itself, Parlo's own Portuguese voice and Parlo's
-  own English voice, and the rule based engine behind them, which no recogniser
-  could understand, are gone from the app and from the tree.
-
-### Fixed
-
-- Asking an unrelated question no longer answers with a line from someone whose
-  name sits inside another word. `quantum banana zebra` held `ana`, so every
-  line by Ana came back as the answer; a name now matches only as a whole word.
-
-- A local model that answers in chunks is read to the end. The reply used to
-  stop at the size line and the person saw `the model answered with something
-  else`.
-
-- Write asks before it replaces a follow-up the person edited by hand.
-
-- A note is no longer written twice in the exported notes. It sits under
-  `## Notes`, and the transcript holds only the words someone said.
-
-- The sound of the computer is timed from the start of the meeting. Its lines
-  carried the wall clock as a moment, so a five minute call read as half a
-  million hours in the transcript, in the export and in the length of the
-  meeting.
-
-- A filler word is no longer taken for a name: `Agreed, we ship on Monday` left
-  the speaker called Agreed, and the answer after it took the same name.
-
-- An action that opens with an agreement no longer takes that word as the
-  owner: `Yes, I will review it` now belongs to the speaker.
-
-- The window that feeds a live meeting sent its audio as four byte numbers
-  where the recogniser reads two, so every line came back empty. It also left
-  the words and the speaker without quotes, so the answer was not a JSON
-  document. A test now holds both.
-
-- On very narrow windows, cards in Credits and Voices spilled past the edge,
-  and header buttons could push out of the page. Those grids now fit the
-  window, and Dubbing keeps the timecode beside the segment text.
-
-- Live translation follows the language pair it is asked for, not the pair in
-  Settings, and answers in a sentence when no installed model covers that pair.
-  Before, any other pair came back in the language it was spoken.
-
-- Translation listed Argos as ready, but the app never ran it and had no way to
-  download its packs. The row is gone, and M2M100 is the default.
-
-- On a narrow window, long model names, buttons and translation test results
-  left their rows or pushed the text out of the box. The rows now stack and
-  wrap, and the mode list keeps more room between cards.
-
-- Translation left out the translator that Rich and Complete install and use,
-  so no engine showed as in use. M2M100 418M now sits in the list with its
-  size and licence.
-
-- The Dubbing page cut the text of its four steps, and the Translation page
-  stacked each engine's chips above its buttons with a gap twice the row's.
-  The steps now wrap, and the chips and buttons share one line.
-
-- A server that restarted under an open page answered "wrong token" on every
-  request. The page now says Parlo restarted and asks for a reopen, and the
-  API table lists the log route that was missing from it.
-
-- The first start picked a mode for the user: the welcome showed the
-  recommendation as chosen, installed it, and saved no choice, so the next
-  launch had no mode. The welcome now asks for a pick, saves it, and the chosen
-  mode loads only its own models.
-
-- No child process opens a terminal window of its own: the speech engines,
-  the example client, the benchmark tools and the probes start hidden, so a
-  check or a run leaves one window and no terminals.
-
-- The Clipboard choice under how text arrives pasted the sentence at the
-  cursor, the same as Paste. It now leaves the sentence on the clipboard and
-  writes nothing, so it can be pasted where the user wants it.
-
-- Choosing a mode that was already downloaded did nothing: the button read
-  "In place" and stayed disabled, and the sidebar still said "Not chosen".
-  Picking a complete mode now saves it, loads its models, frees the other
-  models and speech engines, and the app reloads its voices with it.
-
-- The chosen mode lived only in the window, and every launch opens a new
-  address, so it vanished on the next start. The server now keeps the mode
-  with the rest of the settings and the sidebar reads it back.
-
-- The desktop app keeps one address between launches, so the theme, the
-  sidebar width, the chosen voice and the last page survive a restart.
-
-- The mode sheet updates in place: dragging the slider no longer stops after
-  one step, and clicking a tick keeps the focus on that tick.
-
-- The default voice prefers the engine the mode chose, so a mode does not
-  wake another speech engine when it has voices of its own.
-
-- The Models page shows the machine recommendation above the modes instead
-  of under them, and the brand popover counts every installed model, not
-  only Piper.
-
-- The sidebar says Switching while a mode loads, and a second request says
-  that one is already running.
-
-- The mode sheet says when its voice engine has no voices, names the voice
-  Parlo reads with, and links to Voice Creation.
-
-- A mode that is still downloading no longer shows as chosen: the sidebar
-  says Downloading, and a failed download leaves the old mode in place.
-
-- The Voices page names the voice Parlo reads with, even when its card is on
-  another page.
-
-- Closing the mode sheet cancels the two second switch.
-
-- The mode slider tells a screen reader the mode name.
-
-- The packaged engine could not import numpy, so every dictation in the
-  installed app ended in "argument docstring of add_docstring should be a
-  str". The bundle now ships numpy as source files, and the engine reads the
-  sentence again.
-
-- The Brasil voice showed the Portuguese flag. Every voice now carries the flag
-  of the country its own model file names, so Brazilian voices show Brazil.
-
-- The voice marks lost the white ring and the centre dot, and the library rows
-  and the page heads gained the vertical room they were missing.
-
-- Switching page in Voices no longer lifts the screen: pages scroll to the
-  top at once instead of gliding, a tab change in the same section does not
-  replay the entrance animation, and the page buttons keep the grid where it
-  was.
-
-- Voice Design no longer reads a line with a different installed voice when
-  no design engine is installed: the error says so, and the cloning steps
-  warn that cloning on this computer takes about ten times the length of
-  the sentence.
-
-- Voice design gains pitch and whisper words, so a brief can ask for a very
-  low pitch or a soft whisper; design engines now read weights only from
-  the models folder, never from a remote download at load time.
-
-- A narrow window keeps every section: the bottom bar gains a More button
-  that opens all sections and the mode picker, and the Settings menu flattens
-  into wrapping tabs instead of clipping its groups, so nothing disappears
-  at any window size.
-
-- The window's starting screen now shows the Parlo wordmark building letter by
-  letter with an elapsed timer, a progress bar and status lines, and waits until
-  the speech voice is ready before the app opens, so the app is never entered half
-  loaded.
-
-- All nine translators now exist. Microsoft, Google Cloud, Google Translate,
-  Amazon and an OpenAI compatible language model join DeepL and MyMemory, and
-  the Translation page shows a key field for the ones that need it. MyMemory
-  and the free Google endpoint were run here against their real servers.
-
-- Opening Parlo opens one window and no terminal. The engine's helper
-  processes run without a console window, and a second launch lifts the
-  window that is already open instead of starting a second copy and a second
-  engine.
-
-- Translation has a page of its own: the nine engines the reference lists,
-  each saying whether it runs here or online, what it needs, and the one
-  action that fits. DeepL and MyMemory translate over the network once the
-  switch is on, the key stays on this computer, and the page says that text
-  leaves it before a key is saved.
-
-- The app icon is three solid bars of increasing height on a white tile,
-  in the ElevenLabs style of strokes. It is the same at every size from the
-  taskbar to the installer.
-
-- Settings pages drop the duplicate back link, use plain names in the sidebar,
-  and keep the dictation switches with the card they belong to.
-
-- Settings use a grouped sidebar with a filter, and every section shows fewer,
-  better-sized cards instead of thin panels with empty space.
-
-- A sentence that starts with first, then second, becomes a numbered list
-  without a command.
-
-- Dictation understands four spoken commands: new line, new paragraph,
-  scratch that and make it a list. The command words leave the text.
-
-- The Island shows the words as you speak them, in a wider pill, so you can
-  see the sentence before you let go.
-
-### Added
-
 - Names come from the conversation: a line that calls someone by name and the
   answer that follows give that speaker their name, and so does an introduction
   (`sou o Bruno`, `I'm Ana`). Every line of that person takes it, the island shows
   it as it happens, and the evidence is kept.
-
 - The meeting pad is a small island over the call, not a sidebar: it shows the
   clock and the last lines, and its `End` button, or the same shortcut again,
   closes it and opens the meeting in Parlo.
-
-### Fixed
-
-- A conversation pasted with `[00:09] Ana: …` keeps its speaker and its time
-  instead of reading the timestamp as the speaker.
-
-- A meeting that heard nothing is no longer saved: stopping the pad says so
-  instead of leaving a file the list hides and nothing can delete.
-
-- Clear all appears whenever the meetings folder holds anything, so meetings
-  left by an accidental start can be removed.
-
-- The Audiobooks shelf no longer fails once it holds a book: the four counts
-  above the list are drawn again.
-
-### Added
-
 - A new book is made in four steps instead of one crowded page: the file or the
   text, the chapters Parlo found, the voice of each person, and the words the
   book says its own way. A bar fills as the steps pass, every step is a chip you
@@ -966,12 +466,12 @@ with at least one second on screen.
   pauses between sentences plus a 320 Hz shelf are applied to the whole read,
   so a voice trained for none of these still reads slower, softer or brighter.
 - The Read page carries the five directions beside the voice and one tag
-menu that groups its tags: pauses (`[pause]`, `[long pause]`, `[short pause]`,
-`[sigh]`), volume, delivery (`[whispering]`, `[shouting]`, `[excited]`,
-`[calm]`, `[sad]`, `[angry]`, `[laughing]`), pace (`[very slow]`, `[slow]`,
-`[fast]`) and tone (`[warm]`, `[bright]`, `[serious]`, `[playful]`,
-`[surprised]`, `[tender]`, `[confident]`, `[dramatic]`, `[tired]`), with
-Portuguese names for the new tags and one example that shows them.
+  menu that groups its tags: pauses (`[pause]`, `[long pause]`, `[short pause]`,
+  `[sigh]`), volume, delivery (`[whispering]`, `[shouting]`, `[excited]`,
+  `[calm]`, `[sad]`, `[angry]`, `[laughing]`), pace (`[very slow]`, `[slow]`,
+  `[fast]`) and tone (`[warm]`, `[bright]`, `[serious]`, `[playful]`,
+  `[surprised]`, `[tender]`, `[confident]`, `[dramatic]`, `[tired]`), with
+  Portuguese names for the new tags and one example that shows them.
 - `parlo dub --clean-voice`, and a switch on the dubbing page, run DeepFilterNet
   over the source before it is recognised, so noise and music do not reach the
   recogniser. The written stems keep the audio as recorded, and a machine without
@@ -984,132 +484,6 @@ Portuguese names for the new tags and one example that shows them.
   each one in a clone of their own audio, when the Chatterbox engine is switched on
   and both models are installed. The map is fixed before the render starts, and the
   report and the app carry the speaker of every line.
-
-### Changed
-
-- The Translation library lists the three models that answer every pair, M2M100
-  418M, NLLB-200 and Opus-MT many to English. The forty per-pair packs are gone,
-  so Rich, Complete and Dubbing install M2M100 instead of two directions.
-- A licence sheet paints every forbidden use in red: the summary bar and the
-  `You cannot` card carry it, so a use that stays outside the licence is the
-  first thing a person sees.
-- A mode lists a few good models and one voice file: Light asks for two,
-  Balanced three, Rich five and Complete six, where Complete used to ask for
-  sixteen files with five readers and six duplicates. Every mode reads with the
-  same Kokoro pack, so the voices never multiply the download. The mode cards
-  show the models again, which the object shaped pack list had hidden.
-- All 54 Kokoro speakers carry a character label, such as `Warm, Female`,
-  `Deep, Male`, `Bright, Male` or `Calm, Female`, so the list reads like a
-  catalogue of voices instead of a list of file names.
-- Every page change fades in from a short lift in 160 ms, links warm their
-  routes on press and on focus, and Settings keeps its menu when `Keys` is
-  open. Below 1100 px the Settings menu turns into one row of tabs, so nothing
-  overlaps in a narrow window.
-- A voice that needs a program the computer lacks says which program to
-  install and which voice to pick instead, instead of printing the command it
-  would have run.
-- The Dubbing page sets a card beside the form that says what the new file
-  carries, names the installed voices for the target language, keeps the chosen
-  pair while files queue, and counts the projects, the dubbed lines and the
-  languages. The Audiobooks page puts the file import beside the new book,
-  counts the books, chapters, lines and lines read, and shows each book as a
-  shelf card with its initials, author and chapter count.
-- The mode sheet names its four modes in English — Light, Balanced, Rich and
-  Complete — and lists only the models that the chosen mode carries, with the
-  real name of each and whether it is ready, instead of six rows that said a
-  model was not in the mode.
-- The Dictate page shows the microphone, the language, how the text arrives and
-  the hands-free key beside the shortcut, then the last five dictations with
-  their time, and the place the Island takes in the flow.
-- The Meetings page opens with the count of meetings, the lines kept, the time
-  listened, the speakers and the last call, and closes with what happens after
-  a call: who spoke, the decisions and owners, and the questions the page
-  answers. The list of meetings carries the length of each one.
-- The Read page shows the chosen voice as a round portrait above a taller
-  picker, and the directions as sliders: tone from Warm to Bright, pacing from
-  Slow to Brisk, emotion from Soft to Strong, with character and context as two
-  choices beside each other, each with a small question mark that explains what
-  it changes in a popup. The tags loaded from one menu under the text, and the
-  old pace menu is gone because the pacing slider is the pace.
-- The window wears paper and ink: the rail keeps its labels, a bottom bar
-  carries five destinations on a phone, and the home opens on a greeting, a lead
-  card in ink with two beside it, then six tool cards with a tinted icon. Each
-  large card carries one line drawing, and the shortcut is drawn as a keycap. The
-  rail groups its links under Workspace, Tools and Preferences, and New dictation
-  is its filled action. The home has no dark card any more: three equal feature
-  cards in one family with a shared line-and-fill illustration set, four quick
-  actions, the six tools, and an empty recent state until real work appears.
-  Light is paper `#F6F1E6` with cards at `#FEFBF3`, dark is graphite `#131210`
-  with cards at `#1B1916`, and a 3 to 6 percent grain sits over both. The
-  wordmark is inlined in the stylesheet, so the shell asks for no image at all.
-- The server starts loading the speech voice before it builds the rest of the
-  session, so readiness is the load and not the load plus the setup: 6.9 to 8.8 s
-  instead of 8.1 to 9.7 s on the reference machine. The load itself is 5.1 s of
-  `onnxruntime.InferenceSession` that no session option, thread count or model
-  format this project tried moves, measured in
-  `docs/eval/runs/2026-12-08-voice-load.json`.
-- The app polls `/health` and shows "Getting the voice ready" while the speech
-  voice loads, holding the sentence it was asked for until `ready` is true, so a
-  click in the first seconds reports that state instead of waiting silently.
-- The server loads the speech voice for the configured target language before
-  it writes `address.json` and prints its URL, so the first voice request after
-  readiness costs 0.17 s instead of 6.4 s; `/health` answers during the load and
-  carries `ready` for it. Readiness moved from about 1.6 s to 8.1 to 9.7 s on the
-  reference machine, measured in `docs/eval/runs/2026-12-08-voice-warm.json`.
-- Every speech request used to ask the machine for its hardware to decide the
-  engine memory budget, which cost 1.09 s on the reference machine however short
-  the text. The report is now reused for 30 s: a warm request answers in 0.16 s
-  instead of 1.3 s, measured in `docs/eval/runs/2026-12-08-tts-latency.json`.
-- `POST /v1/text-to-speech/{voice_id}/stream` asks for one sentence at a time, so
-  a paragraph starts playing after the first sentence: 0.07 s to the first audio
-  against 0.71 s for the whole read, same machine and voice.
-- The player changes speed (1x, 1.25x, 1.5x, 0.75x), takes Space and the arrow keys
-  once it has focus, and keeps its button label honest when a clip ends. The command
-  palette lists the last four places it opened.
-- The interface test holds primary ink to 7:1 and every other text colour to 4.5:1 in
-  both palettes, and `docs/QA_SWEEP.md` names the checks that exist instead of a
-  sweep file that does not.
-- The project is AGPL-3.0-only. `LICENSE` carries the official text unmodified, every
-  Rust and Python file starts with `SPDX-License-Identifier: AGPL-3.0-only`, and the
-  installer, the winget manifest, the AUR recipe, the Homebrew formula and the
-  citation name the same licence. A modified Parlo offered as a network service now
-  has to offer its source to the people using that service. Earlier releases keep the
-  text they were published with, and model weights keep their own terms.
-
-### Fixed
-
-- A dub whose source is an MP3 writes its own MP3 again: the mux asked for AAC
-  inside an MP3 container and ffmpeg refused, so the encoder now follows the
-  container (`libmp3lame` for mp3, PCM for wav, AAC elsewhere). A line that lands
-  exactly on the 40 ms tolerance is accepted rather than refused, because the fit
-  loop and the check after it now round the drift the same way.
-- The licence drift check reads `CC-BY-NC-4.0` on the OmniVoice row as the terms
-  of the weights it is, so `docs/LICENSES.md` can name the engine code Apache-2.0
-  and its weights non commercial without the check calling either one a lie.
-- Packages that ship `bpe.model` instead of `sentencepiece.model` install now, and
-  the ones that carry it — Spanish to English, English to Polish, Czech, Danish
-  and Hungarian — read correctly. `bpe.model` is a subword model, so the engine
-  has a BPE reader with Moses style pre-tokenisation, `@@` continuation markers
-  and a detokeniser that keeps `1,250.50`, `don't` and `15:30` in one piece. Those
-  packages also come out as noise under `int8` quantisation, so they run in
-  `float32`: the same package returns `mainstre@@Tajik@@Miscell@@` in int8 and
-  “The meeting is at 3.30 pm.” in float32.
-- Spanish to English no longer says “in the morning” over a 24 hour clock, and no
-  longer answers with an HTML entity for an apostrophe.
-- The translation gate measured the wrong language in three places: it looked for
-  the negation words of the row's target rather than of the direction under test,
-  it compared European and American decimals as strings, and it read the Greek
-  question mark as a missing full stop. Each one reported a working pair as
-  broken; `docs/BENCHMARKS.md` records the scores before and after.
-- The write-language test read a table from the interface folder that no longer
-  exists, so four Python tests failed on a clean tree. It now reads the pair list
-  the engine itself offers, which is the source those tests describe.
-- Thirteen unreachable match patterns in the speech directive parser failed
-  `clippy -D warnings` and stopped the release build. The tag list is one
-  deduplicated constant now, with the same 208 accepted words.
-
-### Added
-
 - `scripts/mt_matrix.py` measures every pair the package index can serve, and
   `docs/LANGUAGES.md` now carries the result: eighteen directions pass the
   structural gate, two are published below it with the sentence that fails, and
@@ -1129,7 +503,6 @@ Portuguese names for the new tags and one example that shows them.
   choices, so asking for it failed before any byte moved.
 - The README carries a screenshot of the window again, taken from the running
   build rather than drawn.
-
 - Voices are a list again, sorted into language groups: a plain colour orb, the
   name, a readable descriptor (`Female · British English · Kokoro 82M`), a play
   button and **Use**. The descriptor is derived from the voice id and the
@@ -1160,7 +533,6 @@ Portuguese names for the new tags and one example that shows them.
   the model packs and the app guide: translation and dubbing are the two
   Portuguese and English pairs, while reading aloud covers every language an
   installed voice covers, eight on the reference machine.
-
 - Pocket TTS is a reading engine now, not only a narration one: twenty six
   neural voices speak Portuguese, English, French, Italian, Spanish, German
   and Dutch at 24 kHz on the processor — `Parlo Rafael` in Portuguese,
@@ -1290,24 +662,6 @@ Portuguese names for the new tags and one example that shows them.
   because no local engine here has a counterpart for them. The MCP server
   gained `list_voices`, which names every voice with its engine, language and
   installed state, so an agent chooses a voice the same way a client does.
-
-### Changed
-
-- The app wears a neutral interface with one accent. The system font stack replaces every serif page heading (serif survives only in the Home greeting and empty-state headlines), the six pastel illustration colours are gone with their drawings and their route, and the warm off-white canvas, hairline dividers and 8px controls carry every page. The accent is now a single signal orange used for the brand dot and live states, never for a primary button; a primary action is ink on ink.
-- One sidebar instead of two. The brand, the menu search and the section list live in the rail, and a section that has pages under it grows one quieter contextual column beside it; before, both columns were painted on top of each other and the Settings title collided with the page under it.
-- Home is a feed, not a brochure. The greeting in serif, one line under it, four compact entry tiles, the recent dictations as rows with a Library link, and the readiness column with the microphone check; the illustrated "what would you like to do" cards, the "Explore Parlo" pill row and the second copy of the privacy promise are gone.
-- Dictation is a tool. The page opens with a large text area, a real microphone level strip and a Start dictating button that records from the microphone, posts the wave to `POST /dictate` and writes the words into the box; the inspector shows the installed model, the language pair and the three shortcuts, and `Esc` stops a recording.
-- Audio & Media lists its four tasks as rows with one line each instead of four illustrated cards, and keeps the ffmpeg, model and audio prerequisites as rows under the list.
-- Voice Studio is a workbench. The script sits in one boxed editor with a toolbar under it, the voice picker moved into a 320 px inspector with the links that lead out of it, the takes and the voice profile form became flat sections under the workbench, and the page title lost its serif along with the duplicate privacy chip.
-- Voice Library, Live, Activity, Settings, API and Library share one header, one row and one list style: sentence-case 26 px titles, hairline rows instead of a card per setting, muted monospace status lines, list rows in place of bordered cards, and one accent focus ring.
-- The contextual column is hidden where the page already has its own tabs, a settings change that is not pending no longer floats a bar over every page, and the open section in the rail is marked with an ink bar instead of an orange one.
-### Removed
-
-- The app is gone. Every page, script, stylesheet and locale table the browser loaded is deleted with the routes that served them, along with the desktop window markup; the engines, the CLI, the server and its JSON endpoints are untouched.
-- Home no longer repeats itself. The privacy chip under the dictation card said what the lede above it and the footer below it already say, and it took the place of the one thing that belongs there; the styles that only it used are gone with it. The old brand generator, which still painted the beige and rust marketing images, is gone too.
-
-### Added
-
 - Parlo now has a first run instead of a wall of settings. `GET /onboarding` answers whether this is the first time, the five features a person can pick (dictation, read aloud, translate, meetings, cloning), what each needs, and what is already installed; `POST /onboarding/features` saves the choice and returns the exact plan; `POST /onboarding/start` downloads only that plan's units, `skip` and `finish` end the flow, and `reset` puts it back for a second run. Skipping keeps a banner on Home that names what is still missing.
 - The setup is a sheet over the app with five steps: welcome, what Parlo should do, the licence of a non commercial engine, the download with one row per model and real progress, and a done step. Declining the licence removes the features that need it, says the engine stays off and lets the rest of the setup continue; accepting turns the engine on. Home gained the eight capability cards that lead to the section that owns each one.
 - The setup routes are covered by `serve::tests::onboarding`: first run detected, features offered, choosing dictation plans `recognition` and `whisper-tiny` only, skip and resume, finish, reset and an unknown feature refused.
@@ -1580,7 +934,6 @@ Portuguese names for the new tags and one example that shows them.
 - A new version says what changed, once. The release notes arrive with the
   update check, appear in the Updates section as a short list with a "Got it"
   button, and the dismissal is remembered so a launch stays quiet.
-
 - Home walks a new install through the first minutes. A "Get set up" card
   lists the three things that make dictation work — the model download, a
   microphone that hears you, and one dictated sentence — reads their real
@@ -1588,7 +941,6 @@ Portuguese names for the new tags and one example that shows them.
   they are done, and stops showing itself once all three are done or the
   person dismisses it. It waits while the welcome banner is on screen, so a new
   install is asked one thing at a time.
-
 - A dictation can use a chosen microphone, and the microphone can stay open.
   The Microphone panel picks the device for the whole app, a program profile
   can name its own, and "Always listening" keeps one session open so each
@@ -1596,14 +948,12 @@ Portuguese names for the new tags and one example that shows them.
   that is no longer plugged in is reported in one sentence and the default is
   used, and a sleep or a closing lid finishes the utterance in flight before
   the microphone is reopened.
-
 - The words that tidy a dictation can follow your own instructions. Settings >
   The model that tidies your words has an "Instructions for the model" field,
   up to six hundred characters, saved with the rest of the panel and applied to
   the next dictation. The fixed rules and the checks that refuse invented
   numbers or names still run first and last, so an instruction changes style
   and never loosens them. Empty is exactly what was there before.
-
 - A dictation can be written in another language. `parlo config --write pt`,
   `POST /settings` or the per-program `Write in` pick the language, the
   Translation box falls back to the pair's other side, and the reply and the
@@ -1612,7 +962,6 @@ Portuguese names for the new tags and one example that shows them.
   works today stops working. Seen here: `The 8 o'clock train leaves from
   platform 3.` came back with `O comboio das 8 horas parte da plataforma 3.`
   in 574 ms with `translation: on, en to pt` in the log.
-
 - A dictation is cut to the words before it is read. `vad` picks what cuts it:
   `silero` runs the speech model (Settings › Speech detection, `parlo config
   --vad` or `POST /settings`), `energy` keeps the volume trim that was there,
@@ -1621,7 +970,6 @@ Portuguese names for the new tags and one example that shows them.
   working. Seen here: silence around a sentence was dropped, a dictation came
   back word for word with `vad: silero` in the log, and pointing the model at a
   missing file fell back to `vad: energy` with the reason.
-
 - Speech recognition picks its backend instead of assuming the processor.
   `inference` (`auto`, `cuda`, `directml`, `vulkan`, `cpu`, under Settings ›
   Read speech on) and the cards the machine reports decide it once at start, `parlo doctor` prints the choice with
@@ -1630,14 +978,12 @@ Portuguese names for the new tags and one example that shows them.
   open falls back to the processor with one line on the error stream, so a
   machine without a card runs exactly as before. Seen on the processor here;
   no card was available to run the accelerated paths.
-
 - A password field in front stops the dictation. Parlo reads the field that
   holds the focus, from the window style and from UI Automation, and refuses
   instead of typing: `GET /state` carries `secure`, `/dictate/begin`,
   `/insert`, `/reinsert` and the live update answer 409 with one sentence, and
   the island shows it with the record button disabled. Seen against a native
   password box here.
-
 - A long dictation is written down to its last word. Past ten seconds Parlo
   cuts the recording in the pauses between sentences, reads each block and
   joins them without repeating the seam, so a five minute thought is no longer
@@ -1648,7 +994,6 @@ Portuguese names for the new tags and one example that shows them.
   `chunks`. A three minute Portuguese recording of twenty sentences four times
   came back with all eighty in order and ten seconds of speech still read as
   one block.
-
 - A dictation finds its own language. `auto_language` with a preferred list
   (`languages`, saved in Settings › Languages or `parlo config --languages
   pt,en --auto-language on`) makes Parlo read the first ten seconds, guess the
@@ -1659,7 +1004,6 @@ Portuguese names for the new tags and one example that shows them.
   `x-parlo-language: auto` or a language Parlo writes down to override the
   saved choice for one request, and a code it cannot serve (or a pair it has no
   model for) answers 400 with the reason instead of reaching the engine.
-
 - The recogniser has its first measured row: `python tools/corpus_run.py` reads
   the fixed six sentences of `docs/eval/corpus-v1.json` aloud through piper,
   transcribes them through a running Parlo and writes the run file all four
@@ -1667,18 +1011,15 @@ Portuguese names for the new tags and one example that shows them.
   rate in English and 0.111 on a Portuguese take (0.222 on the next one, since
   piper reads a fresh noise each time); both conditions are beside the row in
   `docs/BENCHMARKS.md`.
-
 - Parlo can run from a stick: a file named `parlo.portable` beside the
   executable keeps settings, models, history and recordings in `parlo-data`
   next to it, so the home folder is never written to and the whole copy moves
   with the drive. `parlo doctor` prints `portable` with the folder it chose.
-
 - A recording can be written down without a microphone: Home takes an audio or
   video file dropped on it or picked from disk, runs it through the same
   dictation pipeline, shows the sentence with a copy button, and keeps it in
   the history with `file` as its origin, read in the same blocks as a long
   dictation, up to thirty minutes of audio.
-
 - Dictation speaks for itself: a short tone when the island starts listening, a
   higher one when the text has landed, and a low one when it failed, at the
   volume set in Settings. `sounds` and `sound_volume` carry the choice, and
@@ -1712,48 +1053,39 @@ Portuguese names for the new tags and one example that shows them.
   resumes from them instead of starting over.
 - `Clips you made here` keeps the clips a clone produced, on this computer and
   across reloads, each one with a player, a wav download and a delete.
-
 - A reference longer than the thirty seconds a profile keeps is trimmed to its
   first thirty instead of being turned away, and the tab says how much of the
   recording it kept.
-
 - A voice can now be added from the Cloning tab itself: record ten seconds in the
   page or pick a wav, see what was measured (length, and a warning when it is too
   quiet), name it, and use it straight away. A third party's voice still needs the
   permission box, and the recorder and the two requests are shared with the voices
   page instead of written twice.
-
 - Voice → Cloning is now the whole cloning flow, like a studio: pick one of the
   voices you kept, hear its sample, write the script, and get the clip with a
   player and a download; the engines and their licences sit underneath, and a
   voice whose engine is off says so before the request leaves the page.
-
 - The Cloning tab and its download line now speak the interface language: the
   twenty-eight new lines ship in all twenty-one locales, the tab redraws when the
   language changes, and a web test plus the locale test fail if a locale loses one
   or copies the English.
-
 - The cloning install now says how far it has got: the downloader prints the
   percentage and the bytes every two seconds, leaves the same numbers in
   `models/.setup-progress.json`, and the Cloning tab follows them through
   `GET /voice/setup` until the weights are in place.
-
 - Voice → Cloning in the window lists the engines that clone with their licence,
   languages and switch, offers Install, and asks for the non commercial licence
   before it records anything; answering No changes nothing. The switch stays
   off until it is turned on, and the list reads the same state the commands do.
-
 - `parlo voice switch on|off|accept` keeps a cloning engine's switch and its
   licence receipt in the settings file, so cloning no longer needs an
   environment variable. A non commercial engine refuses to switch on until the
   licence is accepted, the receipt pins the exact terms with the time, and a
   later release that changes those terms asks again. `GET /voice/engines`,
   `POST /voice/switch` and `POST /voice/accept` give the window the same flow.
-
 - A wave cloned through XTTS-v2 now carries the CPML address in its comment and
   the `.json` beside it records the engine that spoke and the licence, because
   those terms ask that anyone who receives an output also receives them.
-
 - A saved voice can be cloned. `parlo voice say --profile "Ana"` reads the
   text with the voice of the profile through the first cloning engine that
   reads its language: Chatterbox for English, MIT and commercial, and
@@ -1764,47 +1096,39 @@ Portuguese names for the new tags and one example that shows them.
   weights download only with `PARLO_ACCEPT_NONCOMMERCIAL=1` and are never
   part of `download remaining`; both engines stay `not measured` in the
   benchmarks until a run with real weights.
-
 - `parlo voice setup` lists the engines that clone and installs one in a
   single command: the Python packages into the interpreter Parlo runs with, the
   weights with their published digests, and the line that turns the engine on.
   The XTTS-v2 weights still wait for `--accept-non-commercial`, and
   `POST /voice/setup` gives a window the same flow, refusing with the licence
   text until the acceptance is sent.
-
 - `parlo diagnostics` writes one file with the versions, the platform, the
   devices, the model and engine states and the last errors, and it says in the
   file that no audio, no transcript, no setting and no key was read. A stranger
   can attach it to an issue.
-
 - `parlo eval --run FILE` prints word error rate per recogniser, the cosine
   between reference and cloned speaker embeddings, the listening proxy per
   synthesiser with its interval, and the drift per dubbed line, against the
   versioned corpus in `docs/eval/corpus-v1.json`. A section with no measurement
   prints `not measured`, and the conditions come from the run file.
-
 - Settings › Advanced › Logs lists the last 200 session events, bounded by the
   endpoint and by the page, with a copy button; the log keeps starts, clean
   exits and crash locations, never a recording or a transcript.
-
 - `docs/FEATURES.md` is the checked inventory of features, synthesis engines,
   pipelines and voice licences. A build fails when it and the registry disagree,
   and when `README.md`, `docs/ENGINES.md` or `docs/LICENSES.md` gives an engine
   or a pipeline a licence the code does not.
-
 - The update channel is stable or beta, a beta copy follows every prerelease
   while a stable copy never jumps to one, the release workflow refuses a tag
   that does not match the manifest, and an install smoke workflow installs the
   published build, writes a first sound, checks the update feed and uninstalls
   on each operating system.
-
 - The final dictation can be handed to a hook the person owns instead of an
   endpoint: an executable at `parlo/hooks/transcription`, or the command in
   `PARLO_CLEAN_HOOK`, reads the text on its input and what it writes lands,
   minus one trailing newline. Thirty seconds is the limit, an empty output
   pastes nothing, and a hook that fails or runs past it leaves the text the
   rules left; the island records the change beside the others.
-
 - `parlo workflow` runs a local recipe of steps beside its file: `normalise`
   writes a wave at the measured peak of 0.89, `transcribe` writes the text
   and its word count through the engine the app installs, and `batch`
@@ -1813,7 +1137,6 @@ Portuguese names for the new tags and one example that shows them.
   needs, and a step that cannot run says `needs setup` with the engine's own
   reason instead of failing silently; a run that is not all done exits non
   zero with the first problem.
-
 - A profile now shapes the punctuation of the program it names: `POST
   /profiles` accepts `punctuation` as `auto` or `off` and refuses anything
   else, `GET /profiles` lists it, and the dictation applies it before
@@ -1821,7 +1144,6 @@ Portuguese names for the new tags and one example that shows them.
   while an editor still closes the sentence. The reply carries the profile
   that applied and the island shows it under the sentence beside what was
   cleaned.
-
 - A dictation can keep its audio when the request asks for it with
   `x-parlo-capture: on`, and nothing is written otherwise: the 16 kHz mono
   samples are sealed with the same seal the pending recovery uses and land in
@@ -1832,7 +1154,6 @@ Portuguese names for the new tags and one example that shows them.
   changed, and `POST /history/compare` compares a stored line with a text so an
   edit is judged without the engine. A capture without audio is refused with a
   sentence, and deleting or clearing a dictation removes its audio.
-
 - `parlo voice say` reads a sentence or a `--script` file aloud into a wave file
   through Pocket TTS, which needs no account and runs on the processor: 4.24 s of
   Portuguese at 24 kHz from 1.78 s of load and 5.66 s of generation on this
@@ -1842,7 +1163,6 @@ Portuguese names for the new tags and one example that shows them.
   because its weights are gated on Hugging Face. The wave itself says what it is:
   a `LIST`/`INFO` chunk carries the title, the engine, the voice, the language
   and the skipped cloning, so `ffprobe` reads it back and a copied file keeps it.
-
 - `parlo voice record` keeps a voice profile from a recording instead of a
   database: the reference is measured before it is saved (one channel, 16 to
   48 kHz, 10 to 30 seconds, no more than 1% of samples at full scale, no gap
@@ -1850,45 +1170,38 @@ Portuguese names for the new tags and one example that shows them.
   check failed and what it measured. `parlo voice check`, `parlo voice profiles`
   and `parlo voice forget` go with it, and a profile carries its transcript, its
   licence and the consent of the person who recorded it.
-
 - A voice can start from words. `parlo voice design "Warm Ana" --language pt
   --age older --pace slow` picks a declared voice for the language, sets the
   pace this build can honour, and keeps the words beside it; `parlo voice
   presets` lists them and `parlo voice remove` drops one. The note it prints
   says what was designed and what was only written down, because no engine here
   turns words into a timbre.
-
 - The speech engines stay inside the memory the machine reports. An engine idle
   for 30 minutes is released, and when the engine about to speak would not fit
   beside the ones already loaded on its device, the one used longest ago goes
   first and the release says which budget it made room for. `parlo doctor`
   prints the rule under the budget it already showed. The five tests cover the
   decision; no real card was available here to try it against.
-
 - An expressive voice sits behind a switch. Chatterbox, MIT and retired by its
   author, installs as 3.2 GB of weights and reads English with a single
   exaggeration number for emotion; it stays off until `PARLO_TTS_EXPRESSIVE=1`
   is set, refuses a speed it cannot honour, and costs 9.6 times real time on
   this processor, which the card and the benchmark table both say.
-
 - `parlo doctor` shows what the machine can accelerate on. It names every
   graphics device it finds with the memory the driver reports, marks a card no
   installed runtime can use instead of hiding it, and prints the device each
   speech engine would run on with the reason, beside the weight of its voice
   models against the memory available there.
-
 - A third engine reads Portuguese and English through sherpa-onnx. Both voices
   install from the Models page as a folder with the model, its tokens and the
   espeak-ng data, the runtime is pinned below 2.0 because that release dropped
   the frontend these models need, and the engine speaks at 0.29 of real time in
   Portuguese and 0.22 in English on this machine.
-
 - Parlo speaks with a second engine. Kokoro 82M installs from the Models page
   like any other model, reads English at 0.47 of real time on this machine, and
   runs beside Piper in its own process; the engine carries its Apache-2.0
   licence, its model card and a manifest with the published digests, so the app
   can offer a second voice without touching the Piper one already installed.
-
 - A final dictation is cleaned by fixed rules before it lands. Hesitations,
   English stutters, a lowercase `i`, shouting, doubled spaces and a space
   before punctuation are fixed without a model, and the island says what it
@@ -1899,39 +1212,32 @@ Portuguese names for the new tags and one example that shows them.
   pipeline, a far end older than 250 ms is passed through and double talk
   freezes the adaptation; the end of the stream reports how many frames
   were processed and how many were held back for double talk.
-
 - One speech engine can pick its own device. The Models page offers a device
   beside each engine, the choice is stored per engine, and the doctor says why
   a choice cannot be honoured: the engine does not offer that device, no
   runtime reports the card, or the machine has none. The setting for every
   engine still applies when one engine has no choice of its own.
-
 - Each speech engine runs as its own process. The client keeps one engine per
   sidecar, starts only the engine a voice belongs to, and asks every engine for
   the voice ids the registry declares, so a second synthesizer can be installed
   beside Piper without either one restarting the other's model.
-
 - The dub says what spoke. Every line of the report carries the engine that
   rendered it, a run names the engine and the voices it used, and a project
   keeps the voice each line was dubbed with.
-
 - Every voice Parlo declares can now be installed. Seventeen Piper manifests
   join the catalogue, each with the upstream `sha256` and byte size for its model
   and its config, and a test fails when the registry declares a voice that has
   no manifest behind it.
-
 - Speech now leaves the app through a documented engine protocol. One process
   per engine answers `hello`, `speak`, `cancel` and `bye` over JSON Lines, keeps
   the loaded voice between requests, and reports a missing piper runtime, a
   missing voice model or a dead engine as a sentence instead of a crash. Read
   aloud on the cascade engine goes through it, and `parlo engines` shows the
   measured state: protocol version, declared voices and how many are installed.
-
 - `parlo engines` lists the synthesis engines beside the pipelines, with the
   runtime licence, the declared voices, the device, the sidecar and the
   protocol version, so the one synthesizer Parlo ships is visible instead of
   implied.
-
 - A dub run now says which lines came out wrong. The report marks a line the fitter had to cut short and a line pinned at the fastest speed, read from the timing Parlo already records while it renders, so judging a take costs no second pass and no guesswork.
 - One button renders the flagged lines again. **Retry flagged lines (n)** under the Dub page re-renders only those lines from the existing run and updates the report in place, and it stays off with the reason written beside it when there is no run or nothing to retry.
 - The quality labels speak every language Parlo ships. The issue names, the retry action, its three reasons and the menu's accessible name exist in all 21 locales, so a Portuguese or Japanese window no longer falls back to English there.
@@ -1940,32 +1246,241 @@ Portuguese names for the new tags and one example that shows them.
 - The catalogue says why a model cannot be downloaded. The button carries the reason, and a model that would not fit on this disk stays off with the numbers in its tooltip, instead of starting a download that fails halfway.
 - `catalog/features.json` lists each feature beside the file that proves it, and a test fails when the README stops mentioning one of them, so the promise and the tree no longer drift apart.
 - The icon ships at every size Windows asks for. The mark is now rendered at 16, 24, 32, 48, 64, 128 and 256 pixels, and the `.ico` carries all of them, so the taskbar, the Start menu and the Alt-Tab switcher no longer borrow one bitmap and blur it.
-
 - Dubbing keeps the music without the original voice when a stem separator is installed. `--keep-background` now runs `htdemucs` when `demucs` is present, and falls back to the stereo centre cut and then to ducking with the reason written into the report, so a machine without the separator dubs as before.
 
 ### Changed
-
+- Dubbing has a new flow. A pasted link or chosen file is checked first and
+  enters a queue with one item per target language. The source list holds the
+  languages of the configured speech model and the target list holds the
+  languages of the speech engine, both with search and multi-select. Each
+  render shows four steps with a percentage, a failed item keeps its link for
+  Try again or Remove, and a finished project opens with every export, an
+  editable line with Save line, and Render again.
+- The dictation island is a short bar again. Its row holds the typed request
+  field, **Start**, the language button and an options button; the AI writer
+  switch, the model list, Post-processing and Press Enter twice moved to a
+  rounded panel that opens above the bar. The window is 380x360 instead of
+  640x200, and long text in the Done and Confirm states shortens with an
+  ellipsis instead of leaving the window.
+- Seven cloning voices no longer claim to speak on their own. XTTS-v2,
+  IndexTTS-2, MOSS-TTS-Nano, GPT-SoVITS, dots, Ming and Confucius dropped
+  their false `speak` capability, so automatic reading never picks them and
+  fails at runtime with no reference recording. MOSS-TTS-Nano left both
+  reading lists; OuteTTS, whose adapter reads with a built in speaker and
+  no reference, joined the general list behind its licence gate.
+- Licence no longer ranks engines, it only gates them. Reading and cloning
+  now prefer the most expressive voice that speaks the language, Zonos3-Mini
+  first and Piper last, and a non commercial engine is used only after the
+  user reads and accepts its terms. Engines without a switch of their own
+  (IndexTTS, OuteTTS, MBROLA, MOSS, GPT-SoVITS, dots, Ming, Confucius) wait
+  behind one now, and the automatic read never picks a cloning-only voice
+  over a speaking one.
+- Read aloud now leads with the expressive engines. Zonos3-Mini is the first
+  choice in every language, Qwen3-TTS the second, and Kokoro, Pocket,
+  sherpa-onnx and Piper stay as fallbacks when no expressive engine is
+  installed. Measured here on a CPU (Ryzen 5 3600, no usable GPU): Zonos3-Mini
+  warmed reads at 0.79 to 0.97 of real time across en, es, fr and de, at
+  44.1 kHz. The five install modes now carry Zonos3-Mini instead of the
+  non commercial OmniVoice, which stays available for cloning. A plain
+  Zonos3 read with no tone also carries a light warm touch, and the
+  per-language pick prefers a voice that speaks alone in that language over
+  the generic multilingual one.
+- The Home page offers translation beside dictation and reading, so the three
+  things the app does are one click from the start instead of one behind a tile.
+- The Updates page says what a restart does. It used to claim the installer is
+  signed, which is not true: the download is checked against the SHA-256
+  published with it, and the swap replaces `parlo`, `parlo-app` and
+  `parlo-engine`.
+- Restarting after an update closes the window. The swap script waits for the
+  process to end before it replaces the programs, so a window that stayed open
+  held the files it had to replace.
+- A failed dictation says why it failed, and the notice stays four seconds
+  instead of 2.4, which was too short to read.
+- A cloned read sends the sentence as it was written. The engine used to drop
+  the closing full stop, and to turn the full stop of a short opening into an
+  exclamation, so every sentence reached the model without its ending. Measured
+  on the same reference and sentence, the full stop adds no trailing silence
+  (0.114 s against 0.113 s), which is the reason the rewrite existed.
+- A meeting is five short screens instead of one long page: Summary holds the
+  recap, the decisions and the tasks; Transcript holds the words, the speaker
+  filter and the line editor; Ask holds the question box on its own; Follow-up
+  holds the email; My thoughts holds the person's notes. Tabs sit under the
+  title and wrap on a narrow window.
+- The recap made by the rules is folded under `What the rules read`, because it
+  repeated the decisions and the tasks listed beside it. A recap written by a
+  local model stays open.
+- The "Who spoke" panel and the translation of the transcript are folded into
+  the Transcript screen, and the separate "Key moments" panel is gone: every
+  decision and task now has a time that opens its line in the transcript.
+- The Meetings page drops the three explanatory cards under the list, so the
+  page is the meetings, the search and one question box.
+- The meeting list shows every note instead of the newest 24, so the search
+  reaches an old meeting and a note never hides from its own list.
+- Every card on a meeting screen is spaced by one shared gap, so no summary,
+  transcript panel or folded section sits against its neighbour.
+- A part of a read is cut at the engine's own text limit, so OmniVoice reads a
+  paragraph instead of refusing anything past 400 characters.
+- A read without a tag comes from the cache too, and an acted read is written
+  and cached one sentence at a time, so a repeated read costs nothing.
+- A voice keeps one reference recording at one path, so an engine no longer
+  restarts and rebuilds the clone prompt on every read of a profile.
+- The mode list runs from the lightest to the fullest: Light, Balanced, Rich,
+  Complete, Studio.
+- The app turns on the OmniVoice design engine, so a voice built from words can
+  take over from the fallback, and the mode sheet points to Voice Creation
+  instead of naming the fallback voice.
+- The dictation island is a see-through pill at the bottom centre of the
+  screen, with no title bar, no window buttons and no window behind it. One
+  click opens its options: post-processing, a globe that opens the spoken
+  language in Settings, and Start. Holding the shortcut records at once. While
+  it listens the pill holds nothing but the live wave of the sound it hears,
+  drawn in black: the bars follow the microphone volume and a silent
+  microphone is a single line.
+  While the words are written it shows a turning ring, then the sentence it
+  wrote. The post-processing choice and the language stay as they were left.
+- The island window is the size of the pill it draws. Before, an invisible
+  window of 420 by 120 sat over the bottom of the screen and took every click
+  near the pill.
+- The models folder is read where the models are: the app folder, a `models`
+  folder beside the executable, the checkout the app belongs to, and the folder
+  set in Settings. A configured folder that holds nothing no longer reports an
+  empty machine.
+- While the window is hidden and nothing moved for thirty seconds, the server loads the speech voice in the background, so coming back finds it ready; the voice still leaves at the three minute mark when nobody returns. Hover or keyboard focus wakes the warm before the first click, and the voice and the models load at the same time instead of one after the other.
+- Library stops being one list with two tabs. It opens on a shelf of six
+  cards — Lines, Clips, Books, Dubs, Meetings and Projects — each with its
+  count and the time of its newest item. Every card, and a strip of chips on
+  every screen, opens a section of its own: the lines with their filters, the
+  clips with a player, the books as covers, the dubs with their exports, the
+  meetings with their speakers, and the projects with how many lines each one
+  keeps. A Recent list puts the last six items from every section together,
+  and an empty library says what fills it.
+- Library moves down the rail, below Voice Creation.
+- Voices loses the Workbench and Tools tabs. Compare, pronunciation, voice
+  packs and Move are sections of the Voices page, one scroll below the
+  grid, so every tool keeps one place to live.
+- The mode slider in the menu is easier to grab: a bigger thumb, a thicker
+  track and a taller hit area, and the thumb grows as the pointer presses
+  it.
+- Dictation settings split into three short pages: Dictation (keys,
+  language, on/off), Text (how text arrives, cleaning, listening) and Words
+  (snippets, vocabulary, try a phrase), each with a back link to Dictation.
+- The Dubbing page drops the version tag and fills the screen with project
+  counts, the four steps of a dub, and the facts worth knowing: files stay
+  on this computer, one file can go to several languages, and a failed
+  segment stays editable on the project page.
+- The Translation library lists the three models that answer every pair, M2M100
+  418M, NLLB-200 and Opus-MT many to English. The forty per-pair packs are gone,
+  so Rich, Complete and Dubbing install M2M100 instead of two directions.
+- A licence sheet paints every forbidden use in red: the summary bar and the
+  `You cannot` card carry it, so a use that stays outside the licence is the
+  first thing a person sees.
+- A mode lists a few good models and one voice file: Light asks for two,
+  Balanced three, Rich five and Complete six, where Complete used to ask for
+  sixteen files with five readers and six duplicates. Every mode reads with the
+  same Kokoro pack, so the voices never multiply the download. The mode cards
+  show the models again, which the object shaped pack list had hidden.
+- All 54 Kokoro speakers carry a character label, such as `Warm, Female`,
+  `Deep, Male`, `Bright, Male` or `Calm, Female`, so the list reads like a
+  catalogue of voices instead of a list of file names.
+- Every page change fades in from a short lift in 160 ms, links warm their
+  routes on press and on focus, and Settings keeps its menu when `Keys` is
+  open. Below 1100 px the Settings menu turns into one row of tabs, so nothing
+  overlaps in a narrow window.
+- A voice that needs a program the computer lacks says which program to
+  install and which voice to pick instead, instead of printing the command it
+  would have run.
+- The Dubbing page sets a card beside the form that says what the new file
+  carries, names the installed voices for the target language, keeps the chosen
+  pair while files queue, and counts the projects, the dubbed lines and the
+  languages. The Audiobooks page puts the file import beside the new book,
+  counts the books, chapters, lines and lines read, and shows each book as a
+  shelf card with its initials, author and chapter count.
+- The mode sheet names its four modes in English — Light, Balanced, Rich and
+  Complete — and lists only the models that the chosen mode carries, with the
+  real name of each and whether it is ready, instead of six rows that said a
+  model was not in the mode.
+- The Dictate page shows the microphone, the language, how the text arrives and
+  the hands-free key beside the shortcut, then the last five dictations with
+  their time, and the place the Island takes in the flow.
+- The Meetings page opens with the count of meetings, the lines kept, the time
+  listened, the speakers and the last call, and closes with what happens after
+  a call: who spoke, the decisions and owners, and the questions the page
+  answers. The list of meetings carries the length of each one.
+- The Read page shows the chosen voice as a round portrait above a taller
+  picker, and the directions as sliders: tone from Warm to Bright, pacing from
+  Slow to Brisk, emotion from Soft to Strong, with character and context as two
+  choices beside each other, each with a small question mark that explains what
+  it changes in a popup. The tags loaded from one menu under the text, and the
+  old pace menu is gone because the pacing slider is the pace.
+- The window wears paper and ink: the rail keeps its labels, a bottom bar
+  carries five destinations on a phone, and the home opens on a greeting, a lead
+  card in ink with two beside it, then six tool cards with a tinted icon. Each
+  large card carries one line drawing, and the shortcut is drawn as a keycap. The
+  rail groups its links under Workspace, Tools and Preferences, and New dictation
+  is its filled action. The home has no dark card any more: three equal feature
+  cards in one family with a shared line-and-fill illustration set, four quick
+  actions, the six tools, and an empty recent state until real work appears.
+  Light is paper `#F6F1E6` with cards at `#FEFBF3`, dark is graphite `#131210`
+  with cards at `#1B1916`, and a 3 to 6 percent grain sits over both. The
+  wordmark is inlined in the stylesheet, so the shell asks for no image at all.
+- The server starts loading the speech voice before it builds the rest of the
+  session, so readiness is the load and not the load plus the setup: 6.9 to 8.8 s
+  instead of 8.1 to 9.7 s on the reference machine. The load itself is 5.1 s of
+  `onnxruntime.InferenceSession` that no session option, thread count or model
+  format this project tried moves, measured in
+  `docs/eval/runs/2026-12-08-voice-load.json`.
+- The app polls `/health` and shows "Getting the voice ready" while the speech
+  voice loads, holding the sentence it was asked for until `ready` is true, so a
+  click in the first seconds reports that state instead of waiting silently.
+- The server loads the speech voice for the configured target language before
+  it writes `address.json` and prints its URL, so the first voice request after
+  readiness costs 0.17 s instead of 6.4 s; `/health` answers during the load and
+  carries `ready` for it. Readiness moved from about 1.6 s to 8.1 to 9.7 s on the
+  reference machine, measured in `docs/eval/runs/2026-12-08-voice-warm.json`.
+- Every speech request used to ask the machine for its hardware to decide the
+  engine memory budget, which cost 1.09 s on the reference machine however short
+  the text. The report is now reused for 30 s: a warm request answers in 0.16 s
+  instead of 1.3 s, measured in `docs/eval/runs/2026-12-08-tts-latency.json`.
+- `POST /v1/text-to-speech/{voice_id}/stream` asks for one sentence at a time, so
+  a paragraph starts playing after the first sentence: 0.07 s to the first audio
+  against 0.71 s for the whole read, same machine and voice.
+- The player changes speed (1x, 1.25x, 1.5x, 0.75x), takes Space and the arrow keys
+  once it has focus, and keeps its button label honest when a clip ends. The command
+  palette lists the last four places it opened.
+- The interface test holds primary ink to 7:1 and every other text colour to 4.5:1 in
+  both palettes, and `docs/QA_SWEEP.md` names the checks that exist instead of a
+  sweep file that does not.
+- The project is AGPL-3.0-only. `LICENSE` carries the official text unmodified, every
+  Rust and Python file starts with `SPDX-License-Identifier: AGPL-3.0-only`, and the
+  installer, the winget manifest, the AUR recipe, the Homebrew formula and the
+  citation name the same licence. A modified Parlo offered as a network service now
+  has to offer its source to the people using that service. Earlier releases keep the
+  text they were published with, and model weights keep their own terms.
+- The app wears a neutral interface with one accent. The system font stack replaces every serif page heading (serif survives only in the Home greeting and empty-state headlines), the six pastel illustration colours are gone with their drawings and their route, and the warm off-white canvas, hairline dividers and 8px controls carry every page. The accent is now a single signal orange used for the brand dot and live states, never for a primary button; a primary action is ink on ink.
+- One sidebar instead of two. The brand, the menu search and the section list live in the rail, and a section that has pages under it grows one quieter contextual column beside it; before, both columns were painted on top of each other and the Settings title collided with the page under it.
+- Home is a feed, not a brochure. The greeting in serif, one line under it, four compact entry tiles, the recent dictations as rows with a Library link, and the readiness column with the microphone check; the illustrated "what would you like to do" cards, the "Explore Parlo" pill row and the second copy of the privacy promise are gone.
+- Dictation is a tool. The page opens with a large text area, a real microphone level strip and a Start dictating button that records from the microphone, posts the wave to `POST /dictate` and writes the words into the box; the inspector shows the installed model, the language pair and the three shortcuts, and `Esc` stops a recording.
+- Audio & Media lists its four tasks as rows with one line each instead of four illustrated cards, and keeps the ffmpeg, model and audio prerequisites as rows under the list.
+- Voice Studio is a workbench. The script sits in one boxed editor with a toolbar under it, the voice picker moved into a 320 px inspector with the links that lead out of it, the takes and the voice profile form became flat sections under the workbench, and the page title lost its serif along with the duplicate privacy chip.
+- Voice Library, Live, Activity, Settings, API and Library share one header, one row and one list style: sentence-case 26 px titles, hairline rows instead of a card per setting, muted monospace status lines, list rows in place of bordered cards, and one accent focus ring.
+- The contextual column is hidden where the page already has its own tabs, a settings change that is not pending no longer floats a bar over every page, and the open section in the rail is marked with an ink bar instead of an orange one.
 - The plan's inventory is counted again at four engines, twenty-four
   voices, twenty-seven manifests and 848 tests, and its licence rows name
   the four engines; `docs/plan/notes/inventory.md` records the gap map.
-
 - The build fails when an engine drifts out of its own documentation. Every
   engine in the registry must be named in `docs/ENGINES.md`, carry a row in
   `docs/BENCHMARKS.md` and point at an adapter folder that exists, and every
   adapter the document names must be an engine the registry declares, so the
   engine list and the documents cannot claim different things.
-
 - Stories, audiobooks and dubbing choose a voice by engine and voice instead of
   by name alone. A voice no engine declares is refused before a render starts,
   with the engine and the voice in the sentence, and the Brazilian Piper voice
   is now declared, so a Brazilian cast can use it.
-
 - The Models page is grouped by engine. Each engine is a heading with its
   runtime licence, its languages, the voices installed out of the voices it
   declares and the size of the whole set, and its voices sit under it, so a
   person choosing a voice for another language reads one section instead of
   nineteen rows in a flat list.
-
 - The Dub page speaks the chosen language. The status while a file renders, the elapsed clock, the completion sentence, the line and project actions, the cue editor's fields, the summary under the result and the errors the page raises itself now come from the dictionary in all 21 locales instead of English literals in the script; only the transcript being dubbed stays in its own language.
 - The dubbing check sits below the controls instead of inside the result, so it is on screen before the first run and can say why it cannot be used yet.
 - The menu buttons say what they do. Open and close have their own accessible names, `aria-controls` points at the tree, and with the drawer open the page behind it leaves the tab order until it closes.
@@ -2008,25 +1523,240 @@ Portuguese names for the new tags and one example that shows them.
 - The setup guide offers one way forward per step. The three extra **Skip** buttons that duplicated **Skip the guide** are gone, an empty name field no longer blocks the first step, and the step counter shares its row with the way out of the guide.
 
 ### Fixed
-
+- The documentation states one consistent model size and licence: the badge names AGPL-3.0, the first dictation download is about 800 MB and translation adds about 1.9 GB, the app guide lists the 24 languages and 23 recognisers the build offers, and the language status matches docs/LANGUAGES.md.
+- Speech engines no longer open terminal windows on Windows. The adapters and
+  the dubbing scripts now start ffmpeg, ffprobe, whisper.cpp, denoisers and
+  local voice servers with a hidden console, so a test run or a dub no longer
+  flashes a Windows Terminal window for each child process. The Zonos voice
+  server also stops when its adapter exits, so no hidden server stays in
+  memory after a test run or a voice change.
+- A dub started from a link now saves a project. It appears under Previous
+  dubs and opens with its exports, editable lines and Render again. Before,
+  only subtitle imports created a project, so a finished link dub left no row
+  in Previous dubs, and the project page showed no export buttons even when
+  the files were there.
+- The island no longer disappears a few seconds after it opens. A background
+  watcher hid the window after three quiet polls of the engine state, and the
+  engine state stays `idle` while the island shows its options, so the panel
+  closed on its own; the island page now decides when the window hides, and
+  the watcher only updates the tray tooltip. The open options panel also
+  keeps the island up: the 25 second rest timer hid the window while the panel
+  was still open, and it also left an older timer armed when the shortcut
+  opened the options twice, which closed the island about 25 seconds after
+  turning the AI writer on. A new rest timer now clears the old one, and while
+  the panel is open no rest timer runs; it starts again when the panel closes.
+- Turning the AI writer on in the island shows **Preparing the AI writer**
+  while the model loads and then returns to the panel it came from. Before,
+  the switch painted an empty pill with no style, the window hid, and the
+  island stayed hidden. If no model or runtime is installed, the switch turns
+  itself off and the panel says what to install.
+- The tray icon installs again. It was read from `parlo.ico`, which Tauri does
+  not decode, so the tray failed on every start with `The image format Ico is
+  not supported`; it now reads the 32 px PNG.
+- The AI writer no longer downloads its model or runtime on its own.
+  `POST /write/prepare` and `POST /write` refused nothing when the model was
+  missing and started a 2.5 GB download in the background; they answer 409
+  now, and only the install button in the model list asks.
+- Settings page titles read Text, Words, Startup, API and Engines & packs
+  instead of the URL names Dictation-text, Dictation-words, System, Api and
+  Voice-library.
+- The update check works on Windows again. PowerShell wrote the release feed
+  in the console code page, so the arrow in the release notes arrived as a
+  control byte, the JSON read failed, and `GET /update` answered 502 on every
+  start. The command now writes UTF-8, and `GET /update` answers 200 with
+  `available: false` when this build is the latest release.
+- The Home page no longer shows a Transcribe tile that led to Page not found.
+  `#/transcribe` was never a page.
+- The Dictate page opens from its old address. `#/dictate` renamed to
+  `#/speak` left saved and bookmarked hashes on Page not found, and the
+  startup restore read the last visited hash without checking it, so an old
+  hash could land a fresh start on the 404 page. `#/dictate` is an alias for
+  `#/speak` now, and the restore only reopens a hash whose page exists.
+- The dictation island shows the words while they are spoken, and holding the
+  key goes straight to listening without the options menu. A tap still opens
+  the menu, the language button now reports when it cannot open, and the
+  level animation is quieter. Live audio is fed to the recogniser once,
+  per new samples, and the stream session resets before every dictation.
+- Asking an unrelated question no longer answers with a line from someone whose
+  name sits inside another word. `quantum banana zebra` held `ana`, so every
+  line by Ana came back as the answer; a name now matches only as a whole word.
+- A local model that answers in chunks is read to the end. The reply used to
+  stop at the size line and the person saw `the model answered with something
+  else`.
+- Write asks before it replaces a follow-up the person edited by hand.
+- A note is no longer written twice in the exported notes. It sits under
+  `## Notes`, and the transcript holds only the words someone said.
+- The sound of the computer is timed from the start of the meeting. Its lines
+  carried the wall clock as a moment, so a five minute call read as half a
+  million hours in the transcript, in the export and in the length of the
+  meeting.
+- A filler word is no longer taken for a name: `Agreed, we ship on Monday` left
+  the speaker called Agreed, and the answer after it took the same name.
+- An action that opens with an agreement no longer takes that word as the
+  owner: `Yes, I will review it` now belongs to the speaker.
+- The window that feeds a live meeting sent its audio as four byte numbers
+  where the recogniser reads two, so every line came back empty. It also left
+  the words and the speaker without quotes, so the answer was not a JSON
+  document. A test now holds both.
+- On very narrow windows, cards in Credits and Voices spilled past the edge,
+  and header buttons could push out of the page. Those grids now fit the
+  window, and Dubbing keeps the timecode beside the segment text.
+- Live translation follows the language pair it is asked for, not the pair in
+  Settings, and answers in a sentence when no installed model covers that pair.
+  Before, any other pair came back in the language it was spoken.
+- Translation listed Argos as ready, but the app never ran it and had no way to
+  download its packs. The row is gone, and M2M100 is the default.
+- On a narrow window, long model names, buttons and translation test results
+  left their rows or pushed the text out of the box. The rows now stack and
+  wrap, and the mode list keeps more room between cards.
+- Translation left out the translator that Rich and Complete install and use,
+  so no engine showed as in use. M2M100 418M now sits in the list with its
+  size and licence.
+- The Dubbing page cut the text of its four steps, and the Translation page
+  stacked each engine's chips above its buttons with a gap twice the row's.
+  The steps now wrap, and the chips and buttons share one line.
+- A server that restarted under an open page answered "wrong token" on every
+  request. The page now says Parlo restarted and asks for a reopen, and the
+  API table lists the log route that was missing from it.
+- The first start picked a mode for the user: the welcome showed the
+  recommendation as chosen, installed it, and saved no choice, so the next
+  launch had no mode. The welcome now asks for a pick, saves it, and the chosen
+  mode loads only its own models.
+- No child process opens a terminal window of its own: the speech engines,
+  the example client, the benchmark tools and the probes start hidden, so a
+  check or a run leaves one window and no terminals.
+- The Clipboard choice under how text arrives pasted the sentence at the
+  cursor, the same as Paste. It now leaves the sentence on the clipboard and
+  writes nothing, so it can be pasted where the user wants it.
+- Choosing a mode that was already downloaded did nothing: the button read
+  "In place" and stayed disabled, and the sidebar still said "Not chosen".
+  Picking a complete mode now saves it, loads its models, frees the other
+  models and speech engines, and the app reloads its voices with it.
+- The chosen mode lived only in the window, and every launch opens a new
+  address, so it vanished on the next start. The server now keeps the mode
+  with the rest of the settings and the sidebar reads it back.
+- The desktop app keeps one address between launches, so the theme, the
+  sidebar width, the chosen voice and the last page survive a restart.
+- The mode sheet updates in place: dragging the slider no longer stops after
+  one step, and clicking a tick keeps the focus on that tick.
+- The default voice prefers the engine the mode chose, so a mode does not
+  wake another speech engine when it has voices of its own.
+- The Models page shows the machine recommendation above the modes instead
+  of under them, and the brand popover counts every installed model, not
+  only Piper.
+- The sidebar says Switching while a mode loads, and a second request says
+  that one is already running.
+- The mode sheet says when its voice engine has no voices, names the voice
+  Parlo reads with, and links to Voice Creation.
+- A mode that is still downloading no longer shows as chosen: the sidebar
+  says Downloading, and a failed download leaves the old mode in place.
+- The Voices page names the voice Parlo reads with, even when its card is on
+  another page.
+- Closing the mode sheet cancels the two second switch.
+- The mode slider tells a screen reader the mode name.
+- The packaged engine could not import numpy, so every dictation in the
+  installed app ended in "argument docstring of add_docstring should be a
+  str". The bundle now ships numpy as source files, and the engine reads the
+  sentence again.
+- The Brasil voice showed the Portuguese flag. Every voice now carries the flag
+  of the country its own model file names, so Brazilian voices show Brazil.
+- The voice marks lost the white ring and the centre dot, and the library rows
+  and the page heads gained the vertical room they were missing.
+- Switching page in Voices no longer lifts the screen: pages scroll to the
+  top at once instead of gliding, a tab change in the same section does not
+  replay the entrance animation, and the page buttons keep the grid where it
+  was.
+- Voice Design no longer reads a line with a different installed voice when
+  no design engine is installed: the error says so, and the cloning steps
+  warn that cloning on this computer takes about ten times the length of
+  the sentence.
+- Voice design gains pitch and whisper words, so a brief can ask for a very
+  low pitch or a soft whisper; design engines now read weights only from
+  the models folder, never from a remote download at load time.
+- A narrow window keeps every section: the bottom bar gains a More button
+  that opens all sections and the mode picker, and the Settings menu flattens
+  into wrapping tabs instead of clipping its groups, so nothing disappears
+  at any window size.
+- The window's starting screen now shows the Parlo wordmark building letter by
+  letter with an elapsed timer, a progress bar and status lines, and waits until
+  the speech voice is ready before the app opens, so the app is never entered half
+  loaded.
+- All nine translators now exist. Microsoft, Google Cloud, Google Translate,
+  Amazon and an OpenAI compatible language model join DeepL and MyMemory, and
+  the Translation page shows a key field for the ones that need it. MyMemory
+  and the free Google endpoint were run here against their real servers.
+- Opening Parlo opens one window and no terminal. The engine's helper
+  processes run without a console window, and a second launch lifts the
+  window that is already open instead of starting a second copy and a second
+  engine.
+- Translation has a page of its own: the nine engines the reference lists,
+  each saying whether it runs here or online, what it needs, and the one
+  action that fits. DeepL and MyMemory translate over the network once the
+  switch is on, the key stays on this computer, and the page says that text
+  leaves it before a key is saved.
+- The app icon is three solid bars of increasing height on a white tile,
+  in the ElevenLabs style of strokes. It is the same at every size from the
+  taskbar to the installer.
+- Settings pages drop the duplicate back link, use plain names in the sidebar,
+  and keep the dictation switches with the card they belong to.
+- Settings use a grouped sidebar with a filter, and every section shows fewer,
+  better-sized cards instead of thin panels with empty space.
+- A sentence that starts with first, then second, becomes a numbered list
+  without a command.
+- Dictation understands four spoken commands: new line, new paragraph,
+  scratch that and make it a list. The command words leave the text.
+- The Island shows the words as you speak them, in a wider pill, so you can
+  see the sentence before you let go.
+- A conversation pasted with `[00:09] Ana: …` keeps its speaker and its time
+  instead of reading the timestamp as the speaker.
+- A meeting that heard nothing is no longer saved: stopping the pad says so
+  instead of leaving a file the list hides and nothing can delete.
+- Clear all appears whenever the meetings folder holds anything, so meetings
+  left by an accidental start can be removed.
+- The Audiobooks shelf no longer fails once it holds a book: the four counts
+  above the list are drawn again.
+- A dub whose source is an MP3 writes its own MP3 again: the mux asked for AAC
+  inside an MP3 container and ffmpeg refused, so the encoder now follows the
+  container (`libmp3lame` for mp3, PCM for wav, AAC elsewhere). A line that lands
+  exactly on the 40 ms tolerance is accepted rather than refused, because the fit
+  loop and the check after it now round the drift the same way.
+- The licence drift check reads `CC-BY-NC-4.0` on the OmniVoice row as the terms
+  of the weights it is, so `docs/LICENSES.md` can name the engine code Apache-2.0
+  and its weights non commercial without the check calling either one a lie.
+- Packages that ship `bpe.model` instead of `sentencepiece.model` install now, and
+  the ones that carry it — Spanish to English, English to Polish, Czech, Danish
+  and Hungarian — read correctly. `bpe.model` is a subword model, so the engine
+  has a BPE reader with Moses style pre-tokenisation, `@@` continuation markers
+  and a detokeniser that keeps `1,250.50`, `don't` and `15:30` in one piece. Those
+  packages also come out as noise under `int8` quantisation, so they run in
+  `float32`: the same package returns `mainstre@@Tajik@@Miscell@@` in int8 and
+  “The meeting is at 3.30 pm.” in float32.
+- Spanish to English no longer says “in the morning” over a 24 hour clock, and no
+  longer answers with an HTML entity for an apostrophe.
+- The translation gate measured the wrong language in three places: it looked for
+  the negation words of the row's target rather than of the direction under test,
+  it compared European and American decimals as strings, and it read the Greek
+  question mark as a missing full stop. Each one reported a working pair as
+  broken; `docs/BENCHMARKS.md` records the scores before and after.
+- The write-language test read a table from the interface folder that no longer
+  exists, so four Python tests failed on a clean tree. It now reads the pair list
+  the engine itself offers, which is the source those tests describe.
+- Thirteen unreachable match patterns in the speech directive parser failed
+  `clippy -D warnings` and stopped the release build. The tag list is one
+  deduplicated constant now, with the same 208 accepted words.
 - Eleven sidecars name themselves in the hello, so MOSS, CSM, Dia, Dots,
   Kitten, MeloTTS, Ming, OuteTTS, Supertonic, Confucius and GPT-SoVITS start
   instead of failing with `missing field engine`.
-
 - A wav length is read from its own chunks, so a recording whose format block
   is 18 bytes long is accepted; before, a 10.3 s sample read as 87572 s.
-
 - `[louder]`, `[quieter]` and `[sigh]` act in a streamed read, and a read that
   carries a tag is no longer killed at 180 seconds by an engine that needs
   longer than that.
-
 - A warmed read warms the engine that will read it, not only an emotion engine,
   so `/warm` with a saved profile loads the voice it will use.
-
 - The Python cascade path speaks to the piper adapter again, on the
   protocol v1 the P1 adapter already speaks; one adapter process can hold
   and switch several voices, measured at 585 MB for four.
-
 - A language can no longer lose a key without the build saying so. The guard
   compared each language against the English defaults already merged under it,
   so a missing translation was filled in silently and the check could never
@@ -2035,7 +1765,6 @@ Portuguese names for the new tags and one example that shows them.
   English itself had lost `{language}` in the two mode sentences, so an English
   window said "translating" where every other language named the language, and
   the new guard caught it.
-
 - The menu button names itself in the chosen language. Its label is written again once the translations arrive, so the drawer is no longer called "Open the menu" in a Portuguese window, and "Keep music and background" and the cookies hint are translated too.
 - The retry count reads **Retry flagged lines (1)** instead of "Retry 1 flagged lines", and the summary reads **Lines to check: 1**, so one flagged line no longer drags a plural with it.
 - Opening the window on Settings, Library or Meetings no longer leaves the page empty. A microphone variable was read before it existed, which stopped the script at startup and left the checkboxes unticked, the name blank and the device list missing; the state now exists before the first route runs, and a test keeps that order.
@@ -2047,6 +1776,12 @@ Portuguese names for the new tags and one example that shows them.
 - `#library/dub` opens the dubbing tab again instead of falling back to the transcripts, and the tree marks the current page as current even through an old link.
 - The interface is never served stale. The embedded page, script, styles and JSON carry `Cache-Control: no-cache`, so an update appears on the next load instead of after the browser's cached copy expires.
 
+### Removed
+- The two voices Parlo wrote itself, Parlo's own Portuguese voice and Parlo's
+  own English voice, and the rule based engine behind them, which no recogniser
+  could understand, are gone from the app and from the tree.
+- The app is gone. Every page, script, stylesheet and locale table the browser loaded is deleted with the routes that served them, along with the desktop window markup; the engines, the CLI, the server and its JSON endpoints are untouched.
+- Home no longer repeats itself. The privacy chip under the dictation card said what the lede above it and the footer below it already say, and it took the place of the one thing that belongs there; the styles that only it used are gone with it. The old brand generator, which still painted the beige and rust marketing images, is gone too.
 ## [0.3.0] - 21 November 2026
 
 ### Added
@@ -2746,7 +2481,7 @@ First tagged release of the command line prototype. Everything under `[Unrelease
 - Documentation for architecture, engines, languages, privacy, virtual microphones, benchmarks, and troubleshooting.
 - CI for Linux, macOS, and Windows, release builds on tags, CodeQL, and dependency updates.
 
-[Unreleased]: https://github.com/PedroNascimento09/parlo/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/PedroNascimento09/parlo/compare/v0.3.0...HEAD
 [0.2.5]: https://github.com/PedroNascimento09/parlo/releases/tag/v0.2.5
 [0.2.4]: https://github.com/PedroNascimento09/parlo/releases/tag/v0.2.4
 [0.1.0]: https://github.com/PedroNascimento09/parlo/releases/tag/v0.1.0
