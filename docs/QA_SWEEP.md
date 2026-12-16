@@ -6,6 +6,7 @@ What a build checks, in `crates/parlo-cli/web/test/`:
 - `shortcuts.test.mjs` compares the shortcut sheet with the parts: every global key the sheet lists is handled, and every handled global key is listed.
 - `assets.test.mjs` fails when a part is not in one of the bundles.
 - `format.test.mjs` covers escaping, byte sizes, durations, word counts and the local day boundary.
+- `home.test.mjs`, `mode-switch.test.mjs`, `voice-filter.test.mjs`, `lang-picker.test.mjs`, `read-layout.test.mjs` and `read-tags.test.mjs` cover the home state, mode change prompts, voice filters, language names, paragraph gap limits and the read-aloud tag menu.
 
 `scripts/check-routes.mjs` renders every route in a real browser at two widths. It drives the Chrome or Edge already on the machine over the debugging protocol, so it needs no dependency and no driver install. Start the server with a token, then run it:
 

@@ -26,11 +26,12 @@ Run on Windows 11 with Rust 1.100.1, Node 24.18.0 and Python 3.12.10 on
 | Rust tests | `cargo test --workspace -- --test-threads=1` | 1,355 passed, 0 failed, 1 ignored (reads the live desktop) |
 | Release build and smoke | `cargo build --release -p parlo-cli`, `parlo doctor`, `parlo demo` | build ok; `doctor` exited 1 with the first-session line because translation en to pt was not on disk; `demo` exited 0 |
 | Interface parse and build | `node --check` on every `src/parts/*.js`, `node build.mjs` | clean |
-| Interface tests | `npm test` | 37 passed, 0 failed |
+| Interface tests | `npm test` | 53 passed, 0 failed |
 | Committed bundles | `git diff --exit-code crates/parlo-cli/web/dist` | sources match the committed bundles |
 | Cascade helpers | `python -m unittest discover -s tests` in `engines/cascade` | 508 passed |
 | Sidecar | `python -m unittest discover -s tests` in `engines/hibiki` | 27 ran, OK, 1 skipped |
 | Orchestration tooling | `python -m unittest discover -s tools/tests` | 48 passed |
+| Quality harnesses | `python -m unittest discover -s benchmarks/quality` (in `.venv`) | 30 passed |
 | Model manifests | `python tools/pimo/__main__.py validate catalog/manifests` | 60 entries, 0 problems |
 | Pinned hashes | `python scripts/catalog_hashes.py --check` | matches the manifests |
 | Licences | `python tools/licenses.py check --verify-installed` in a clean Python 3.12 virtualenv with the pinned requirements and CPU torch | 598 components, 0 problems; notices and index regenerated and current |
