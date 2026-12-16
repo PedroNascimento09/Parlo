@@ -14,6 +14,8 @@ sys.path.insert(0, str(SCRIPTS))
 
 import dub
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 
 class LineCacheKeyTest(unittest.TestCase):
     def test_an_old_single_voice_line_keeps_its_exact_key(self):
@@ -143,6 +145,7 @@ class LineCacheKeyTest(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 cwd=str(SCRIPTS.parent),
+                creationflags=HIDDEN,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             return result.stdout.strip()
@@ -161,6 +164,7 @@ class LineCacheKeyTest(unittest.TestCase):
             text=True,
             cwd=str(SCRIPTS.parent),
             env={**os.environ, "PYTHONPATH": str(SCRIPTS.parent)},
+            creationflags=HIDDEN,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--duck-floor", result.stdout)

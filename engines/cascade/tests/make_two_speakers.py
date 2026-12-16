@@ -6,6 +6,8 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 TURNS = [
     ("voice-kokoro-pf-dora", "Bom dia. O comboio parte às sete da manhã."),
     ("voice-kokoro-pm-alex", "Eu levo os bilhetes e o mapa da cidade."),
@@ -43,6 +45,7 @@ def main() -> int:
             ["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
              "anullsrc=r=24000:cl=mono", "-t", "1.2", str(silence)],
             check=True,
+            creationflags=HIDDEN,
         )
         listing = Path(directory) / "parts.txt"
         sequence = []
@@ -59,6 +62,7 @@ def main() -> int:
              "-i", str(listing), "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le",
              str(target)],
             check=True,
+            creationflags=HIDDEN,
         )
     print(target)
     return 0

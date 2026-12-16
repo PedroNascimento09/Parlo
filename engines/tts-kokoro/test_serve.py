@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 STUB = """
 import os
@@ -174,6 +175,7 @@ class Kokoro(unittest.TestCase):
             env=environment,
             timeout=120,
             check=False,
+            creationflags=HIDDEN,
         )
         replies = [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
         self.assertEqual([reply["op"] for reply in replies], ["hello", "speak", "bye"])
@@ -208,6 +210,7 @@ class Kokoro(unittest.TestCase):
             encoding="utf-8",
             timeout=120,
             check=False,
+            creationflags=HIDDEN,
         )
         replies = [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
         self.assertEqual([reply["op"] for reply in replies], ["hello", "error", "speak", "bye"])
@@ -222,6 +225,7 @@ class Kokoro(unittest.TestCase):
             stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
+            creationflags=HIDDEN,
         )
         try:
             hello = json.loads(process.stdout.readline())

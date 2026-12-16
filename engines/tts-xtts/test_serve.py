@@ -8,11 +8,15 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def installed() -> bool:
     return subprocess.run(
-        [sys.executable, "-c", "import TTS"], capture_output=True, check=False
+        [sys.executable, "-c", "import TTS"],
+        capture_output=True,
+        check=False,
+        creationflags=HIDDEN,
     ).returncode == 0
 
 
@@ -39,6 +43,7 @@ class MissingPackage(unittest.TestCase):
             text=True,
             env=environment,
             check=False,
+            creationflags=HIDDEN,
         )
         return [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
 

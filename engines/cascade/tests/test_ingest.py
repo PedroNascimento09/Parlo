@@ -15,6 +15,8 @@ sys.path.insert(0, str(SCRIPTS))
 
 import ingest
 
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
 CLIP = b"media-bytes" * 100
 
 
@@ -233,6 +235,7 @@ class IngestTest(unittest.TestCase):
             ],
             capture_output=True,
             text=True,
+            creationflags=HIDDEN,
         )
         self.assertEqual(result.returncode, 2)
         self.assertIn("private", json.loads(result.stderr)["error"])

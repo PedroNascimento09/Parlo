@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 sys.path.insert(0, str(HERE))
 
 from spoken import expand
@@ -227,6 +228,7 @@ class Pocket(unittest.TestCase):
             stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
+            creationflags=HIDDEN,
         )
         try:
             hello = json.loads(process.stdout.readline())
@@ -278,6 +280,7 @@ class Pocket(unittest.TestCase):
             encoding="utf-8",
             timeout=120,
             check=False,
+            creationflags=HIDDEN,
         )
         replies = [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
         self.assertEqual([reply["op"] for reply in replies], ["hello", "error", "speak", "error", "bye"])
@@ -298,6 +301,7 @@ class Pocket(unittest.TestCase):
             encoding="utf-8",
             timeout=120,
             check=False,
+            creationflags=HIDDEN,
         )
         replies = [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
         self.assertEqual([reply["op"] for reply in replies], ["hello", "error", "bye"])

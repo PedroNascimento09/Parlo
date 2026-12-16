@@ -10,6 +10,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 STUB = """
 import os
@@ -135,6 +136,7 @@ class Piper(unittest.TestCase):
             env=environment,
             timeout=120,
             check=False,
+            creationflags=HIDDEN,
         )
         replies = [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
         self.assertEqual([reply["op"] for reply in replies], ["hello", "speak", "bye"])
@@ -160,6 +162,7 @@ class Piper(unittest.TestCase):
             env=environment,
             timeout=120,
             check=False,
+            creationflags=HIDDEN,
         )
         replies = [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
         self.assertEqual([reply["op"] for reply in replies], ["hello", "error", "speak", "bye"])

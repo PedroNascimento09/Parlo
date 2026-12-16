@@ -8,6 +8,7 @@ import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 STUB = """
 import os, torch
 
@@ -35,7 +36,10 @@ class ChatterboxTTS:
 
 def torch_available() -> bool:
     return subprocess.run(
-        [sys.executable, "-c", "import torch"], capture_output=True, check=False
+        [sys.executable, "-c", "import torch"],
+        capture_output=True,
+        check=False,
+        creationflags=HIDDEN,
     ).returncode == 0
 
 
@@ -69,6 +73,7 @@ class Cloning(unittest.TestCase):
             text=True,
             env=environment,
             check=False,
+            creationflags=HIDDEN,
         )
         return [json.loads(line) for line in output.stdout.splitlines() if line.strip()]
 

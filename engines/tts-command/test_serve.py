@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).parent
+HIDDEN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 SERVE = HERE / "serve.py"
 
 FAKE = textwrap.dedent(
@@ -74,6 +75,7 @@ def start(tmp_path, engine, program=None, extra=None):
         stderr=subprocess.PIPE,
         text=True,
         env=env,
+        creationflags=HIDDEN,
     )
     hello = json.loads(process.stdout.readline())
     return process, hello
