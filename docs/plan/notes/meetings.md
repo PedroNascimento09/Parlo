@@ -165,6 +165,43 @@ hunt for a stop button to stop recording.
 - **The newest line is the only loud one.** Older lines fade, so the eye lands on
 what was just said.
 
+## A recording becomes a meeting
+
+The list takes a recording as well as the pad: an audio or video file, dropped on
+the composer or chosen from disk, with an optional title, a language hint and a
+speaker count. The file never leaves the computer. The server keeps the source
+in its own job folder, so a failed or stopped job can be tried again without
+uploading it again.
+
+One job has four named steps with a real percentage: `Read the audio` decodes to
+16 kHz mono through ffmpeg when the file is not plain PCM wav, `Separate
+speakers` runs the local diarisation and falls back to one speaker when no
+separator is available, saying so in the job note, `Transcribe speech` calls the
+local recogniser in 20 second windows and assigns each window to the speaker with
+the largest overlap, and `Write notes and tasks` saves the meeting and keeps the
+recording beside it. Inferred names use the same proof rules as the live pad.
+
+Every job has a state the page shows: `waiting` in the queue, `running` with the
+current step and percent, `done` with an Open link to the meeting, `failed` with
+the reason and Try again, and `cancelled` after Stop, also with Try again. A job
+left `running` by a closed app reads as failed on the next visit. Removing a job
+throws away only its folder; the meeting stays.
+
+`meeting_jobs.rs` owns the manifest, the cancel flags and the work;
+`routes/meeting_jobs.rs` serves `POST /meeting/file`, `GET /meeting/jobs`,
+`GET /meeting/jobs/<id>`, `POST /meeting/jobs/<id>/cancel`,
+`POST /meeting/jobs/<id>/retry` and `DELETE /meeting/jobs/<id>`. The browser
+polls `GET /meeting/jobs/<id>` every 650 ms while its request runs. The job writes
+`jobs/<id>/manifest.json` under the meetings folder, which `meeting::list` skips
+because it only reads top level `.json` files.
+
+The meeting page plays that recording through `GET /meetings/<id>/audio` in an
+audio element and every time in the transcript seeks it to the line's moment and
+highlights the line. Exports come from the server in four files under
+`/meetings/<id>/`: Markdown, SRT, VTT and a standalone HTML page; each leaves the
+person's own notes out where the form calls for it, and the page offers one
+button per file.
+
 ## Names from the conversation
 
 Diarisation says `Speaker 2`. A person says `Bruno, consegues fechar isto?` and

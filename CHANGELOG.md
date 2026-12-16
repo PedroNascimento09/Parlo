@@ -4,6 +4,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Meetings takes audio and video recordings. The Meetings page has a composer
+  with a title, a language hint and a speaker count, and a queue where each job
+  shows four steps with a percentage. Stop keeps the file for Try again, a
+  failed job shows why and keeps Try again, and removing a job leaves the
+  meeting. A finished recording opens with its transcript, a player that seeks
+  from any time in the transcript, and exports in Markdown, SRT, VTT and HTML.
+
 ### Changed
 
 - Dubbing has a new flow. A pasted link or chosen file is checked first and
