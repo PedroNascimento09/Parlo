@@ -47,7 +47,7 @@ pub fn capture(seconds: f32) -> Result<Recording, String> {
     let mut buffer = vec![0u8; 4 * 4096];
 
     while Instant::now() < deadline {
-        if event.wait_for_event(100_000).is_err() {
+        if event.wait_for_event(50).is_err() {
             continue;
         }
         loop {

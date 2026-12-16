@@ -48,8 +48,9 @@ pub(crate) fn live_json() -> serde_json::Value {
     }
 }
 
-const PATHS: [&str; 18] = [
+const PATHS: [&str; 19] = [
     "/meeting/edit",
+    "/meeting/track",
     "/meeting/done",
     "/meeting/system/start",
     "/meeting/system/stop",
@@ -281,6 +282,45 @@ fn handle(
         return respond_json(stream, "200 OK", "{\"live\":true}").map(|()| Flow::Serve);
     }
 
+    if method == "POST" && path == "/meeting/track" {
+        if !authorised(headers, token) {
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        let id = header(headers, "x-parlo-meeting")
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        let at_ms = header(headers, "x-parlo-at")
+            .unwrap_or_default()
+            .trim()
+            .parse::<u64>()
+            .unwrap_or(u64::MAX);
+        let track = header(headers, "x-parlo-track")
+            .unwrap_or_default()
+            .trim()
+            .to_string();
+        if id.is_empty() || at_ms == u64::MAX {
+            return respond_json(
+                stream,
+                "400 Bad Request",
+                &error_json("a track chunk needs the meeting, the track and the moment"),
+            )
+            .map(|()| Flow::Serve);
+        }
+        return match crate::meeting::live::save_track(&id, &track, at_ms, body) {
+            Ok(()) => respond_json(
+                stream,
+                "200 OK",
+                &format!("{{\"stored\":true,\"at_ms\":{at_ms}}}"),
+            )
+            .map(|()| Flow::Serve),
+            Err(error) => {
+                respond_json(stream, "400 Bad Request", &error_json(&error)).map(|()| Flow::Serve)
+            }
+        };
+    }
+
     if method == "POST" && path == "/meeting/audio" {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
@@ -441,6 +481,9 @@ fn handle(
                         .map(|()| Flow::Serve)
                 }
             };
+        }
+        if let Err(error) = crate::meeting::live::mix(&id) {
+            println!("meeting recording: {error}");
         }
         let answer =
             serde_json::json!({ "kept": true, "id": meeting.id, "lines": meeting.segments.len() });
@@ -745,7 +788,7 @@ fn handle(
         };
         let settings = crate::config::load().intelligence;
         let model_ready = settings.mode != "off" && !settings.local_url.trim().is_empty();
-        let body = if model_ready && path == "/meeting/ask" && meetings.len() == 1 {
+        let body = if model_ready && !meetings.is_empty() {
             let url = settings.local_url.clone();
             let model = if settings.local_model.trim().is_empty() {
                 "local-model".to_string()

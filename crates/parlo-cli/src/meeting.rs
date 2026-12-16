@@ -8,6 +8,7 @@ static NEXT: AtomicU64 = AtomicU64::new(0);
 
 use serde::{Deserialize, Serialize};
 
+pub(crate) mod live;
 mod names;
 pub use names::infer_names;
 

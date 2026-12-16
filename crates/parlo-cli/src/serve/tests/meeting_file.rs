@@ -326,3 +326,90 @@ fn a_pasted_subtitle_transcript_becomes_a_meeting_with_exports() {
     assert!(deleted.starts_with("HTTP/1.1 200"), "{deleted}");
     stop.store(false, std::sync::atomic::Ordering::SeqCst);
 }
+
+#[test]
+fn a_live_call_keeps_one_mixed_recording() {
+    let (port, stop) = start_server();
+    let started = send(
+        port,
+        "POST",
+        "/meeting/start",
+        &serde_json::json!({ "title": "Live call" }).to_string(),
+    );
+    assert!(started.starts_with("HTTP/1.1 200"), "{started}");
+    let meeting = body_json(&started);
+    let id = meeting["id"].as_str().unwrap().to_string();
+    let line = send(
+        port,
+        "POST",
+        "/meeting/segment",
+        &serde_json::json!({
+            "id": id,
+            "speaker": "Ana",
+            "text": "The launch moves to Thursday.",
+            "at_ms": 0
+        })
+        .to_string(),
+    );
+    assert!(line.starts_with("HTTP/1.1 200"), "{line}");
+    let mic = send_bytes_with_headers(
+        port,
+        "POST",
+        "/meeting/track",
+        &format!("x-parlo-meeting: {id}\r\nx-parlo-at: 0\r\nx-parlo-track: mic\r\n"),
+        &wav_bytes(1),
+    );
+    assert!(mic.starts_with("HTTP/1.1 200"), "{mic}");
+    let system = send_bytes_with_headers(
+        port,
+        "POST",
+        "/meeting/track",
+        &format!("x-parlo-meeting: {id}\r\nx-parlo-at: 500\r\nx-parlo-track: system\r\n"),
+        &wav_bytes(1),
+    );
+    assert!(system.starts_with("HTTP/1.1 200"), "{system}");
+    let bad = send_bytes_with_headers(
+        port,
+        "POST",
+        "/meeting/track",
+        &format!("x-parlo-meeting: {id}\r\nx-parlo-at: 0\r\nx-parlo-track: other\r\n"),
+        &wav_bytes(1),
+    );
+    assert!(bad.starts_with("HTTP/1.1 400"), "{bad}");
+    let finished = send(
+        port,
+        "POST",
+        "/meeting/finish",
+        &serde_json::json!({ "id": id }).to_string(),
+    );
+    assert!(finished.starts_with("HTTP/1.1 200"), "{finished}");
+    let loaded = send(port, "GET", &format!("/meetings/{id}"), "");
+    let detail = body_json(&loaded);
+    assert_eq!(detail["recording"], true, "{detail}");
+    let request = format!(
+        "GET /meetings/{id}/audio HTTP/1.1\r\nHost: 127.0.0.1\r\nx-parlo-token: t0ken\r\n\r\n"
+    );
+    let raw = ask_raw(port, request.as_bytes());
+    let split = raw
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .expect("headers");
+    let wav = parlo_core::wav::read_pcm16(&raw[split + 4..]).expect("wav body");
+    assert_eq!(wav.format.channels(), 1);
+    assert_eq!(wav.format.sample_rate(), 16_000);
+    assert_eq!(wav.samples.len(), 24_000);
+    assert!(
+        wav.samples[0] > 0.2 && wav.samples[0] < 0.35,
+        "{}",
+        wav.samples[0]
+    );
+    assert!(wav.samples[8_000] > 0.5, "{}", wav.samples[8_000]);
+    let deleted = send(
+        port,
+        "POST",
+        "/meeting/delete",
+        &serde_json::json!({ "id": id }).to_string(),
+    );
+    assert!(deleted.starts_with("HTTP/1.1 200"), "{deleted}");
+    stop.store(false, std::sync::atomic::Ordering::SeqCst);
+}
