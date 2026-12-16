@@ -285,29 +285,44 @@ pub(crate) fn text(
         .map(|()| Flow::Serve);
     }
     let terms = crate::translation_store::terms(&from, &to);
-    let translation = match crate::translation_store::translate_chunk(
-        text,
-        &terms,
-        |protected| probe(session, &config, &id, &from, &to, protected),
-    ) {
-        Ok(value) if !value.trim().is_empty() => value.trim().to_string(),
-        Ok(_) => {
-            return respond_json(
-                stream,
-                "502 Bad Gateway",
-                "{\"error\":\"The translator gave no words back. Try again, or choose another model in Models.\"}",
-            )
-            .map(|()| Flow::Serve)
-        }
-        Err(sentence) => {
-            return respond_json(
-                stream,
-                "400 Bad Request",
-                &format!("{{\"error\":\"{}\"}}", json_string(&sentence)),
-            )
-            .map(|()| Flow::Serve)
-        }
+    let pieces = if id == "mymemory" {
+        crate::translation_store::segments_with_limit(text, 400)
+    } else {
+        vec![crate::translation_store::Segment {
+            text: text.to_string(),
+            joiner: "",
+        }]
     };
+    let mut translation = String::new();
+    for piece in pieces {
+        let part = match crate::translation_store::translate_chunk(
+            &piece.text,
+            &terms,
+            |protected| probe(session, &config, &id, &from, &to, protected),
+        ) {
+            Ok(value) if !value.trim().is_empty() => value.trim().to_string(),
+            Ok(_) => {
+                return respond_json(
+                    stream,
+                    "502 Bad Gateway",
+                    "{\"error\":\"The translator gave no words back. Try again, or choose another model in Models.\"}",
+                )
+                .map(|()| Flow::Serve)
+            }
+            Err(sentence) => {
+                return respond_json(
+                    stream,
+                    "400 Bad Request",
+                    &format!("{{\"error\":\"{}\"}}", json_string(&sentence)),
+                )
+                .map(|()| Flow::Serve)
+            }
+        };
+        if !translation.is_empty() {
+            translation.push_str(piece.joiner);
+        }
+        translation.push_str(&part);
+    }
     let remember = request
         .get("remember")
         .and_then(Value::as_bool)

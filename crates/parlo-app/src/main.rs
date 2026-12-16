@@ -278,6 +278,10 @@ fn set_page(handle: &tauri::AppHandle, page: &str) -> Result<(), String> {
 fn open_translation(handle: &tauri::AppHandle) {
     if let Err(error) = set_page(handle, "translate") {
         note(&format!("the translation page did not open: {error}"));
+        return;
+    }
+    if let Some(window) = handle.get_webview_window("main") {
+        let _ = window.eval("window.parloTranslatePending && window.parloTranslatePending()");
     }
 }
 
