@@ -41,7 +41,7 @@ that has to be accepted, and explains each error the download can print.
 
 Measured on the reference machine (Windows 11, no administrator rights): the installer is **44.8 MB** and installs **175 MB**; a silent install took **19 seconds**, and the window does the same work with a progress bar. The earlier **37 seconds** figure was measured when the package was 220 MB, so it is now a fifth of the bytes. No terminal stays open, nothing is installed system-wide, and **Apps and Features** removes it.
 
-The wait people notice is afterwards, on the first start: about **800 MB of models**, once, from the Models panel.
+The wait people notice is afterwards, on the first start: about **800 MB of models** for dictation, plus about **1.9 GB** if you add translation, once, from the Models panel.
 
 ## Windows, without a terminal
 
@@ -69,7 +69,7 @@ It unpacks into `~/.local/opt/parlo` and links `parlo-app` into `~/.local/bin`, 
 
 ## The first run
 
-The archive carries the programs, not the models. The window opens, the Models panel lists what is missing, and one **Download models** button fetches about 800 MB into your user data folder — once, on a connection you already have. After that Parlo works with the network switched off.
+The archive carries the programs, not the models. The window opens, the Models panel lists what is missing, and one **Download models** button fetches about 800 MB into your user data folder, or about 2.7 GB with translation — once, on a connection you already have. After that Parlo works with the network switched off.
 
 The first start can take around twenty seconds while the engine loads, and the window says so instead of looking stuck.
 
@@ -93,7 +93,7 @@ is the one named at the end of this page.
 - Windows: `parlo uninstall` from the installed folder, or delete `%LOCALAPPDATA%\Programs\Parlo` and the Start menu shortcut.
 - macOS and Linux: delete `~/Applications/Parlo` or `~/.local/opt/parlo`, and the `parlo-app` link in `~/.local/bin`.
 
-Both leave your models in place unless you add `--purge`, because downloading 800 MB again is not a kindness.
+Both leave your models in place unless you add `--purge`, because downloading them again is not a kindness.
 
 ## When something does not work
 

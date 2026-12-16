@@ -22,7 +22,7 @@ The archive, the Windows script without an installer and building from source ar
 parlo app
 ```
 
-The program carries the engine, not the weights. The Models panel lists what is missing; press **Download models** and leave it alone for a few minutes, about 800 MB on a connection you already have. It happens once, and after it Parlo works with the network switched off.
+The program carries the engine, not the weights. The Models panel lists what is missing; press **Download models** and leave it alone for a few minutes, about 800 MB for dictation and about 1.9 GB more if you add translation, on a connection you already have. It happens once, and after it Parlo works with the network switched off.
 
 If `parlo` is not on your PATH, the **Parlo** entry in the Start menu opens the same window.
 
