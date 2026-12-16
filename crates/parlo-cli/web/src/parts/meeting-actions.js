@@ -67,7 +67,7 @@
     var run = Promise.resolve();
     chunks.forEach(function (chunk) {
       run = run.then(function () {
-        return api("/translate/text", { method: "POST", body: JSON.stringify({ text: chunk }) }).then(function (answer) {
+        return api("/translate/text", { method: "POST", body: JSON.stringify({ text: chunk, remember: false }) }).then(function (answer) {
           done.push(String(answer.translation || ""));
         });
       });

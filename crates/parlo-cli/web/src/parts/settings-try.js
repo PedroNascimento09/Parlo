@@ -65,6 +65,7 @@
         ["hands_free", "Hands free"],
         ["meeting", "Meeting"],
         ["captions", "Captions"],
+        ["translate_shortcut", "Translate"],
         ["undo", "Undo"]
       ]
         .map(function (pair) {

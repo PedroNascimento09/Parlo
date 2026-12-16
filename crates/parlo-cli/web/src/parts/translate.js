@@ -95,16 +95,22 @@
   }
 
   function translateComposer(answer) {
-    var from = String(answer.from || "").toUpperCase();
-    var to = String(answer.to || "").toUpperCase();
+    var mode = state.translateMode || "text";
+    var from = String(state.translateFrom || answer.from || "").toUpperCase();
+    var to = String(state.translateTo || answer.to || "").toUpperCase();
     return (
-      '<section class="section"><div class="section-head"><h2>Translate a sentence</h2><span class="counter">' +
+      '<section class="section"><div class="section-head"><h2>Translate</h2><span class="counter" id="translate-pair-counter">' +
       esc(from && to ? from + " → " + to : "Choose two languages") +
       '</span></div><div class="panel" style="gap:var(--s-3)">' +
+      translateDirectionBar(answer) +
+      translateModeBar(mode) +
       '<label class="field"><span class="field-label">Text</span>' +
-      '<textarea class="textarea" id="translate-text-input" maxlength="2000" placeholder="Type or paste a sentence" spellcheck="true"></textarea></label>' +
-      '<div class="row-gap"><button class="btn btn-primary" data-act="translate-text">Translate</button>' +
-      '<a class="btn btn-ghost" href="#/settings/dictation">Change the languages</a></div>' +
+      '<textarea class="textarea" id="translate-text-input" maxlength="' + (mode === "doc" ? "20000" : "2000") + '" placeholder="' +
+      (mode === "doc" ? "Paste paragraphs or a document" : "Type or paste a sentence") +
+      '" spellcheck="true"></textarea></label>' +
+      '<div class="row-gap"><button class="btn btn-primary" data-act="translate-text">' +
+      (mode === "doc" ? "Translate document" : "Translate") +
+      '</button><span class="field-hint" id="translate-progress"></span></div>' +
       '<div class="translate-out" id="translate-text-out" aria-live="polite" hidden></div>' +
       "</div></section>"
     );
@@ -130,6 +136,16 @@
     var answer = await api("/translate/engines");
     state.savedUrl = answer.url || "";
     state.savedModel = answer.model || "";
+    state.translateFrom = answer.from || state.translateFrom || "en";
+    state.translateTo = answer.to || state.translateTo || "pt";
+    state.translateTerms = answer.terms || [];
+    state.translateShortcut = answer.translate_shortcut || state.translateShortcut || "";
+    if (!state.translateMode) state.translateMode = "text";
+    state.translateSearch = "";
+    var historyAnswer = await api("/translate/history", { fresh: true }).catch(function () {
+      return { entries: [] };
+    });
+    state.translateHistory = (historyAnswer && historyAnswer.entries) || [];
     var engines = answer.engines || [];
     var local = engines.filter(function (unit) {
       return unit.kind === "local";
@@ -159,6 +175,8 @@
         '<span class="counter">' + engines.length + " engines</span>"
       ) +
       translateComposer(answer) +
+      translateGlossarySection() +
+      translateHistorySection() +
       '<section class="section"><div class="section-head"><h2>On this computer</h2><span class="counter">' +
       local.length +
       ' local</span></div><div class="rows">' +
@@ -174,6 +192,7 @@
       '<p class="field-hint">DeepL keys end with :fx on the free plan.</p>' +
       "</div></section>" +
       translateKeysSection(answer);
+    consumeTranslatePending();
   }
 
   document.addEventListener("click", function (event) {
@@ -181,37 +200,7 @@
     if (!node) return;
     var act = node.dataset.act;
     if (act === "translate-text") {
-      var field = document.getElementById("translate-text-input");
-      var out = document.getElementById("translate-text-out");
-      var text = field ? field.value.trim() : "";
-      if (!text) return toast("Type a sentence first.", "warn");
-      if (out) {
-        out.hidden = false;
-        out.innerHTML = '<p class="field-hint">Translating…</p>';
-      }
-      node.disabled = true;
-      api("/translate/text", { method: "POST", body: JSON.stringify({ text: text }) })
-        .then(function (answer) {
-          if (!out) return;
-          out.hidden = false;
-          out.innerHTML =
-            '<div class="panel-head"><span class="panel-title">' +
-            esc(String(answer.from || "").toUpperCase() + " → " + String(answer.to || "").toUpperCase()) +
-            '</span><button class="btn btn-sm" data-act="copy" data-copy="' +
-            esc(answer.translation || "") +
-            '">Copy</button></div><p>' +
-            esc(answer.translation || "") +
-            "</p>";
-        })
-        .catch(function (error) {
-          if (!out) return;
-          out.hidden = false;
-          out.innerHTML =
-            '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>" + esc(error.message) + "</span></div>";
-        })
-        .finally(function () {
-          node.disabled = false;
-        });
+      translateSubmit(node);
       return;
     }
     if (act === "translate-use") {

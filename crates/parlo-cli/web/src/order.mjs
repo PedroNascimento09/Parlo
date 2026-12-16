@@ -72,6 +72,8 @@ export const jsParts = [
   "extras-voices",
   "extras-pages",
   "translate",
+  "translate-tools",
+  "translate-history",
   "handlers",
   "cloning",
   "voice-creation",
