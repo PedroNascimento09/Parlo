@@ -276,6 +276,18 @@ mod tests {
     use super::{gate_sentence, Blocked};
 
     #[test]
+    fn english_prefers_expressive_engines_first() {
+        let order = super::preference("en");
+        assert_eq!(order.first(), Some(&"zonos3"));
+        assert_eq!(order[1], "qwen3");
+        assert_eq!(order.last(), Some(&"piper"));
+        for language in ["es", "fr", "de", "it"] {
+            let order = super::preference(language);
+            assert_eq!(order.first(), Some(&"zonos3"), "{language}");
+        }
+    }
+
+    #[test]
     fn every_gate_says_what_to_do_about_it() {
         let licence = gate_sentence("OmniVoice", Blocked::Licence);
         assert!(licence.contains("OmniVoice"), "{licence}");
