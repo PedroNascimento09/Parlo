@@ -68,6 +68,7 @@ mod mcp;
 mod media;
 mod meet_system;
 mod meeting;
+mod meeting_jobs;
 mod mic;
 mod models;
 mod mute;

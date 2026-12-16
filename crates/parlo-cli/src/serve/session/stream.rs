@@ -4,6 +4,17 @@ use super::*;
 use parlo_core::engine::EngineError;
 
 impl Session {
+    pub(crate) fn languages(&self) -> (String, String) {
+        let chosen = self.chosen();
+        (chosen.from.clone(), chosen.to.clone())
+    }
+
+    pub(crate) fn switch_languages(&self, from: &str, to: &str) -> Result<(), String> {
+        self.pipeline()
+            .set_languages(from, to)
+            .map_err(|error| error.to_string())
+    }
+
     pub(crate) fn diarize(
         &self,
         pcm16: &[u8],

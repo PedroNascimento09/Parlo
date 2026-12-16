@@ -108,6 +108,14 @@ pub fn followup(meeting: &Meeting) -> (String, String) {
 }
 
 pub fn file_name(meeting: &Meeting) -> String {
+    format!("{}.md", file_stem(meeting))
+}
+
+pub fn export_name(meeting: &Meeting, extension: &str) -> String {
+    format!("{}.{extension}", file_stem(meeting))
+}
+
+pub fn file_stem(meeting: &Meeting) -> String {
     let mut name: String = meeting
         .title
         .trim()
@@ -125,8 +133,141 @@ pub fn file_name(meeting: &Meeting) -> String {
         name = name.replace("--", "-");
     }
     let name = name.trim_matches('-');
-    let name = if name.is_empty() { "meeting" } else { name };
-    format!("{name}.md")
+    if name.is_empty() {
+        "meeting".to_string()
+    } else {
+        name.to_string()
+    }
+}
+
+fn subtitle_stamp(ms: u64, comma: bool) -> String {
+    let hours = ms / 3_600_000;
+    let minutes = (ms / 60_000) % 60;
+    let seconds = (ms / 1_000) % 60;
+    let millis = ms % 1_000;
+    let separator = if comma { ',' } else { '.' };
+    format!("{hours:02}:{minutes:02}:{seconds:02}{separator}{millis:03}")
+}
+
+fn spoken(meeting: &Meeting) -> Vec<&crate::meeting::Segment> {
+    meeting
+        .segments
+        .iter()
+        .filter(|segment| segment.speaker != "Note")
+        .collect()
+}
+
+fn cue_end(lines: &[&crate::meeting::Segment], index: usize) -> u64 {
+    let start = lines[index].at_ms;
+    let next = lines.get(index + 1).map(|segment| segment.at_ms);
+    match next {
+        Some(next) if next > start => next,
+        _ => start + 4_000,
+    }
+}
+
+pub fn srt(meeting: &Meeting) -> String {
+    let lines = spoken(meeting);
+    let mut out = String::new();
+    for (index, segment) in lines.iter().enumerate() {
+        let start = segment.at_ms;
+        let end = cue_end(&lines, index);
+        out.push_str(&format!(
+            "{}\n{} --> {}\n{}: {}\n\n",
+            index + 1,
+            subtitle_stamp(start, true),
+            subtitle_stamp(end, true),
+            segment.spoken_by(),
+            segment.text.trim()
+        ));
+    }
+    out
+}
+
+pub fn vtt(meeting: &Meeting) -> String {
+    let lines = spoken(meeting);
+    let mut out = String::from("WEBVTT\n\n");
+    for segment in &lines {
+        let start = segment.at_ms;
+        let end = start + 4_000;
+        out.push_str(&format!(
+            "{} --> {}\n{}: {}\n\n",
+            subtitle_stamp(start, false),
+            subtitle_stamp(end, false),
+            segment.spoken_by(),
+            segment.text.trim()
+        ));
+    }
+    out
+}
+
+fn html_escape(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+pub fn html(meeting: &Meeting) -> String {
+    let title = html_escape(meeting.title.trim());
+    let decisions = crate::decisions::for_meeting(meeting);
+    let actions = crate::actions::for_meeting(meeting);
+    let done = &meeting.done;
+    let mut body = String::new();
+    body.push_str("<h2>Decisions</h2>");
+    if decisions.is_empty() {
+        body.push_str("<p class=\"none\">No decision was marked.</p>");
+    } else {
+        body.push_str("<ul>");
+        for decision in &decisions {
+            body.push_str(&format!(
+                "<li><strong>{}</strong> <span class=\"at\">{}</span> · {}</li>",
+                html_escape(&decision.speaker),
+                stamp(decision.at_ms),
+                html_escape(decision.text.trim())
+            ));
+        }
+        body.push_str("</ul>");
+    }
+    body.push_str("<h2>Actions</h2>");
+    if actions.is_empty() {
+        body.push_str("<p class=\"none\">No task was picked up.</p>");
+    } else {
+        body.push_str("<ul>");
+        for action in &actions {
+            let closed = done.contains(&action.at_ms);
+            let due = action
+                .due
+                .as_deref()
+                .map(|due| format!(" · {}", html_escape(due)))
+                .unwrap_or_default();
+            body.push_str(&format!(
+                "<li>{}<strong>{}</strong>{due}: {}</li>",
+                if closed { "[done] " } else { "" },
+                html_escape(&action.owner),
+                html_escape(action.text.trim())
+            ));
+        }
+        body.push_str("</ul>");
+    }
+    body.push_str("<h2>Transcript</h2>");
+    let lines = spoken(meeting);
+    if lines.is_empty() {
+        body.push_str("<p class=\"none\">Nothing was said.</p>");
+    } else {
+        for segment in &lines {
+            body.push_str(&format!(
+                "<p class=\"line\"><strong>{}</strong> <span class=\"at\">{}</span><br>{}</p>",
+                html_escape(segment.spoken_by()),
+                stamp(segment.at_ms),
+                html_escape(segment.text.trim())
+            ));
+        }
+    }
+    format!(
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{title}</title><style>body{{margin:0;background:#f6f5f2;color:#1d1d1b;font:16px/1.55 -apple-system,Segoe UI,Roboto,sans-serif}}main{{max-width:720px;margin:0 auto;padding:40px 20px 64px}}h1{{font-size:30px;line-height:1.2;margin:0 0 6px}}h2{{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:#6b6b66;margin:34px 0 10px}}p{{margin:0 0 10px}}ul{{margin:0;padding-left:20px}}li{{margin-bottom:6px}}.at{{color:#8a8a84;font-size:12px;font-variant-numeric:tabular-nums}}.line{{margin:0 0 12px}}.none{{color:#8a8a84}}.foot{{margin-top:34px;color:#8a8a84;font-size:12px}}</style></head><body><main><h1>{title}</h1><p class=\"foot\">{}</p>{body}<p class=\"foot\">Written by Parlo on the computer that held the call. Your own notes stay out of this page.</p></main></body></html>",
+        html_escape(meeting.title.trim())
+    )
 }
 
 fn stamp(ms: u64) -> String {

@@ -72,6 +72,11 @@ pub(crate) fn content_type(name: &str) -> &'static str {
         Some("m4a") => "audio/mp4",
         Some("m4b") => "audio/mp4",
         Some("srt") => "text/plain; charset=utf-8",
+        Some("vtt") => "text/vtt; charset=utf-8",
+        Some("html") => "text/html; charset=utf-8",
+        Some("ogg" | "oga" | "opus") => "audio/ogg",
+        Some("flac") => "audio/flac",
+        Some("aac") => "audio/aac",
         Some("tsv") => "text/tab-separated-values; charset=utf-8",
         _ => "application/octet-stream",
     }

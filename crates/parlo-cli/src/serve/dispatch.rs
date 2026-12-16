@@ -98,6 +98,12 @@ pub(super) fn handle(
         return answer;
     }
 
+    if let Some(answer) =
+        routes::meeting_jobs::route(method, path, stream, &headers, token, &body, session)
+    {
+        return answer;
+    }
+
     if let Some(answer) = routes::vocabulary::route(method, path, stream, &headers, token, &body) {
         return answer;
     }

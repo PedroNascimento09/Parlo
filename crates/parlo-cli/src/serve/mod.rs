@@ -8,7 +8,7 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use parlo_core::{Consent, Store};
 
-mod audio;
+pub(crate) mod audio;
 mod dispatch;
 use dispatch::handle;
 mod auth;
@@ -37,7 +37,8 @@ use http::{
     content_type, header, host_is_local, origin_allowed, percent_decode, respond_json, Stream,
 };
 pub use listener::{address_path, run, run_tls, TlsFiles};
-use session::{rooms, Session};
+use session::rooms;
+pub(crate) use session::Session;
 
 #[derive(PartialEq, Eq)]
 enum Flow {
@@ -298,6 +299,7 @@ fn meeting_json(meeting: crate::meeting::Meeting) -> serde_json::Value {
         "speakers": meeting.speakers(),
         "done": meeting.done,
         "speaker_hint": meeting.speaker_hint,
+        "recording": crate::meeting::has_recording(&meeting.id),
         "clips": crate::meeting::clips(&meeting.id),
         "segments": segments,
         "actions": crate::actions::for_meeting(&meeting),
@@ -540,7 +542,10 @@ fn body_limit(head: &str) -> usize {
     let path = head.split_whitespace().nth(1).unwrap_or_default();
     if path.starts_with("/dub/import") {
         MAX_BODY
-    } else if path.starts_with("/dub") || path.starts_with("/batch") {
+    } else if path.starts_with("/meeting/file")
+        || path.starts_with("/dub")
+        || path.starts_with("/batch")
+    {
         MAX_DUB_BODY
     } else if path.starts_with("/v1/audio/") {
         MAX_AUDIO_BODY

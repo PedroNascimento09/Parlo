@@ -141,6 +141,47 @@ pub fn clip(id: &str, at_ms: u64) -> Result<Vec<u8>, String> {
     clip_in(&folder(), id, at_ms)
 }
 
+pub fn save_recording(id: &str, extension: &str, bytes: &[u8]) -> Result<(), String> {
+    path_for(&folder(), id)?;
+    let valid = !extension.is_empty()
+        && extension.len() <= 8
+        && extension
+            .chars()
+            .all(|character| character.is_ascii_alphanumeric());
+    if !valid {
+        return Err("the recording extension is not valid".to_string());
+    }
+    if bytes.is_empty() {
+        return Err("the recording is empty".to_string());
+    }
+    let dir = folder().join("recordings");
+    fs::create_dir_all(&dir).map_err(|error| format!("{}: {error}", dir.display()))?;
+    let path = dir.join(format!("{id}.{extension}"));
+    fs::write(&path, bytes).map_err(|error| format!("{}: {error}", path.display()))
+}
+
+pub fn recording(id: &str) -> Result<(PathBuf, String), String> {
+    path_for(&folder(), id)?;
+    let dir = folder().join("recordings");
+    let Ok(entries) = fs::read_dir(&dir) else {
+        return Err("this meeting keeps no recording".to_string());
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = entry.file_name().to_string_lossy().to_string();
+        if let Some((stem, extension)) = name.rsplit_once('.') {
+            if stem == id && path.is_file() {
+                return Ok((path, extension.to_string()));
+            }
+        }
+    }
+    Err("this meeting keeps no recording".to_string())
+}
+
+pub fn has_recording(id: &str) -> bool {
+    recording(id).is_ok()
+}
+
 pub fn clips(id: &str) -> Vec<u64> {
     clips_in(&folder(), id)
 }
@@ -442,6 +483,18 @@ fn list_in(folder: &Path) -> Vec<Meeting> {
 fn delete_in(folder: &Path, id: &str) -> Result<(), String> {
     let path = path_for(folder, id)?;
     let _ = fs::remove_dir_all(folder.join("audio").join(id));
+    if let Ok(entries) = fs::read_dir(folder.join("recordings")) {
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if name
+                .rsplit_once('.')
+                .map(|(stem, _)| stem == id)
+                .unwrap_or(false)
+            {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
     match fs::remove_file(&path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -451,6 +504,7 @@ fn delete_in(folder: &Path, id: &str) -> Result<(), String> {
 
 fn clear_in(folder: &Path) -> Result<(), String> {
     let _ = fs::remove_dir_all(folder.join("audio"));
+    let _ = fs::remove_dir_all(folder.join("recordings"));
     let Ok(entries) = fs::read_dir(folder) else {
         return Ok(());
     };

@@ -17,7 +17,7 @@ pub(crate) fn scale_volume(pcm: &mut [u8], decibels: f32) {
     }
 }
 
-pub(super) struct Chosen {
+pub(crate) struct Chosen {
     pub(super) engine: String,
     pub(super) stt: String,
     pub(super) from: String,
@@ -38,7 +38,7 @@ pub(super) struct Target {
     pub(super) app: String,
 }
 
-pub(super) struct Session {
+pub(crate) struct Session {
     pub(super) pipeline: Mutex<Pipeline>,
     pub(super) settings: RwLock<Chosen>,
     pub(super) target: Mutex<Option<Target>>,
@@ -48,7 +48,7 @@ pub(super) struct Session {
     pub(super) ready: AtomicBool,
 }
 
-pub(super) struct Working<'a>(&'a AtomicBool);
+pub(crate) struct Working<'a>(&'a AtomicBool);
 
 impl Drop for Working<'_> {
     fn drop(&mut self) {

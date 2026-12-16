@@ -8,6 +8,7 @@ mod jobs;
 mod library;
 mod live;
 mod media;
+mod meeting_file;
 mod onboarding;
 mod openai;
 mod openapi;

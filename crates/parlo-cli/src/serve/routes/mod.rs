@@ -18,6 +18,7 @@ pub(super) mod live;
 pub(super) mod logs;
 pub(super) mod mcp;
 pub(super) mod media;
+pub(super) mod meeting_jobs;
 pub(super) mod meeting_live;
 pub(super) mod meetings;
 pub(super) mod models;
