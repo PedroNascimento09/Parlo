@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
+import atexit
 import base64
 import json
 import math
@@ -414,6 +415,7 @@ def request_id(request):
 
 def main():
     engine().start()
+    atexit.register(lambda: engine().stop())
     reply(
         {
             "op": "hello",
