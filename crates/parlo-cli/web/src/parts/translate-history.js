@@ -38,9 +38,11 @@
           '" aria-label="' + (entry.favorite ? "Remove from favorites" : "Add to favorites") + '">' +
           (entry.favorite ? "★ Favourited" : "☆ Favourite") + "</button>" +
           '<button class="btn btn-sm" data-act="copy" data-copy="' + esc(translated) + '">Copy</button>' +
+          '<button class="btn btn-sm" data-act="translate-history-listen" data-id="' + esc(entry.id) + '" aria-label="Listen to this translation">' + icon("play", 14) + " Listen</button>" +
           '<button class="btn btn-sm" data-act="translate-history-repeat" data-id="' + esc(entry.id) + '">Repeat</button>' +
           '<button class="btn btn-sm" data-act="translate-history-delete" data-id="' + esc(entry.id) + '">Delete</button>' +
-          "</div></div>"
+          "</div>" +
+          '<div id="translate-history-listen-' + esc(entry.id) + '" aria-live="polite"></div></div>'
         );
       }).join("") +
       "</div>"
@@ -60,11 +62,37 @@
       '<button class="btn btn-sm' + (state.translateFavoritesOnly ? " btn-primary" : "") +
       '" data-act="translate-history-favorites">' +
       (state.translateFavoritesOnly ? "Showing favourites" : "Favourites only") + "</button>" +
+      (entries.length ? '<button class="btn btn-sm" data-act="translate-history-export">Download .md</button>' : "") +
       (entries.length ? '<button class="btn btn-sm" data-act="translate-history-clear">Clear history</button>' : "") +
       '</div><div id="translate-history-list">' + translateHistoryRows() + "</div>" +
       '<p class="field-hint">History stays on this computer in translations.json. Delete an entry or clear all at any time.</p>' +
       "</div></section>"
     );
+  }
+
+  function translateHistoryMarkdown(entries) {
+    var lines = ["# Translation history", ""];
+    entries.forEach(function (entry) {
+      var pair = String(entry.from || "").toUpperCase() + " → " + String(entry.to || "").toUpperCase();
+      var meta = [];
+      if (entry.created_at) meta.push(fmtWhen(entry.created_at));
+      if (entry.engine) meta.push(String(entry.engine));
+      lines.push("## " + pair + (entry.favorite ? " · Favourite" : ""));
+      lines.push("");
+      if (meta.length) {
+        lines.push(meta.join(" · "));
+        lines.push("");
+      }
+      lines.push("**Original**");
+      lines.push("");
+      lines.push(String(entry.text || ""));
+      lines.push("");
+      lines.push("**Translation**");
+      lines.push("");
+      lines.push(String(entry.translation || ""));
+      lines.push("");
+    });
+    return lines.join("\n");
   }
 
   function translateHistoryEntry(id) {
@@ -127,6 +155,16 @@
         .catch(failed);
       return;
     }
+    if (act === "translate-history-export") {
+      var saved = state.translateHistory || [];
+      if (!saved.length) return;
+      saveBlobUrl(
+        new Blob([translateHistoryMarkdown(saved)], { type: "text/markdown;charset=utf-8" }),
+        "translation-history.md"
+      );
+      toast("Download started.");
+      return;
+    }
     if (act === "translate-history-clear") {
       showConfirmDialog(
         "Clear translation history?",
@@ -155,6 +193,7 @@
       if (!repeatText) return;
       var field = document.getElementById("translate-text-input");
       if (field) field.value = repeatText;
+      paintTranslateCount();
       var doc = repeatText.length > 2000 || state.translateMode === "doc";
       if (repeatText.length > 2000) setTranslateMode("doc", true);
       translateRun(repeatText, entry.from || state.translateFrom, entry.to || state.translateTo, doc ? "doc" : "text");

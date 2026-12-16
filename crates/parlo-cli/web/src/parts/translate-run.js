@@ -162,6 +162,25 @@
     }
   }
 
+  function paintTranslateCount() {
+    var field = document.getElementById("translate-text-input");
+    var counter = document.getElementById("translate-count");
+    if (!field || !counter) return;
+    var limit = state.translateMode === "doc" ? 20000 : 2000;
+    var used = field.value.length;
+    var over = used > limit;
+    var near = !over && used > limit * 0.9;
+    counter.textContent =
+      used.toLocaleString("en-US") +
+      " / " +
+      limit.toLocaleString("en-US") +
+      (over
+        ? " characters · too long by " + (used - limit).toLocaleString("en-US")
+        : " characters") +
+      (near ? " · near the limit" : "");
+    counter.style.color = over || near ? "var(--danger)" : "";
+  }
+
   function translateSubmit(node) {
     var field = document.getElementById("translate-text-input");
     var text = field ? field.value.trim() : "";
@@ -189,6 +208,7 @@
       field.value = "";
       field.focus();
     }
+    paintTranslateCount();
     var file = document.getElementById("translate-file-input");
     if (file) file.value = "";
     var label = document.getElementById("translate-file-name");
@@ -221,6 +241,7 @@
       if (!field) return;
       setTranslateMode("doc", true);
       field.value = text;
+      paintTranslateCount();
       state.translateFileName = file.name;
       state.translateLast = null;
       var label = document.getElementById("translate-file-name");
@@ -248,6 +269,7 @@
       var doc = text.length > 2000 || state.translateMode === "doc";
       if (doc) setTranslateMode("doc", true);
       field.value = text;
+      paintTranslateCount();
       await translateRun(text, state.translateFrom, state.translateTo, doc ? "doc" : "text");
     } catch (error) {
       void error;
@@ -269,6 +291,11 @@
     if (act === "translate-clear") {
       clearTranslateComposer();
     }
+  });
+
+  document.addEventListener("input", function (event) {
+    if (!event.target || event.target.id !== "translate-text-input") return;
+    paintTranslateCount();
   });
 
   document.addEventListener("change", function (event) {

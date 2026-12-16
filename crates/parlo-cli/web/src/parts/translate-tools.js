@@ -113,6 +113,7 @@
       field.placeholder =
         state.translateMode === "doc" ? "Paste paragraphs or a document" : "Type or paste a sentence";
     }
+    paintTranslateCount();
     var submit = document.querySelector('[data-act="translate-text"]');
     if (submit) submit.textContent = state.translateMode === "doc" ? "Translate document" : "Translate";
     Array.prototype.forEach.call(document.querySelectorAll('[data-act="translate-mode"]'), function (tab) {
@@ -156,8 +157,8 @@
     );
   }
 
-  function translateListenNotice(html) {
-    var slot = document.getElementById("translate-listen-feedback");
+  function translateListenNotice(html, slotId) {
+    var slot = document.getElementById(slotId || "translate-listen-feedback");
     if (slot) slot.innerHTML = html;
   }
 
@@ -171,11 +172,10 @@
     );
   }
 
-  async function translateListen(node) {
-    var last = state.translateLast || {};
-    var text = String(last.translation || "").trim();
-    if (!text) return;
-    var language = String(last.to || state.translateTo || "").toLowerCase();
+  async function translateListen(node, text, languageCode, slotId) {
+    var spoken = String(text || "").trim();
+    if (!spoken) return;
+    var language = String(languageCode || "").toLowerCase();
     var label = typeof languageName === "function" ? languageName(language) : language.toUpperCase();
     if (!state.catalogue) await loadBase();
     var voice = translateVoiceFor(language);
@@ -186,7 +186,8 @@
           "warn",
           "#/models",
           "Open Models"
-        )
+        ),
+        slotId
       );
       return;
     }
@@ -194,19 +195,19 @@
     node.disabled = true;
     node.setAttribute("aria-busy", "true");
     node.innerHTML = icon("refresh", 14) + " Reading…";
-    translateListenNotice('<p class="field-hint">Making the voice with ' + esc(voice.name) + "…</p>");
+    translateListenNotice('<p class="field-hint">Making the voice with ' + esc(voice.name) + "…</p>", slotId);
     try {
       var blob = await apiBlob("/v1/audio/speech", {
         method: "POST",
         body: JSON.stringify({
-          input: text,
+          input: spoken,
           voice: voice.id,
           language: language,
           response_format: "wav"
         })
       });
       await playBlob(blob, null);
-      translateListenNotice('<p class="field-hint" role="status">Read with ' + esc(voice.name) + ".</p>");
+      translateListenNotice('<p class="field-hint" role="status">Read with ' + esc(voice.name) + ".</p>", slotId);
     } catch (error) {
       var message = (error && error.message) || "The voice could not read that translation.";
       var lower = message.toLowerCase();
@@ -217,7 +218,8 @@
           "warn",
           needsModels ? "#/models" : "#/voices",
           needsModels ? "Open Models" : "Open Voices"
-        )
+        ),
+        slotId
       );
     } finally {
       node.disabled = false;
@@ -294,7 +296,13 @@
       return;
     }
     if (act === "translate-listen") {
-      translateListen(node);
+      var last = state.translateLast || {};
+      translateListen(node, last.translation, last.to || state.translateTo, "translate-listen-feedback");
+      return;
+    }
+    if (act === "translate-history-listen") {
+      var heard = translateHistoryEntry(node.dataset.id);
+      if (heard) translateListen(node, heard.translation, heard.to, "translate-history-listen-" + heard.id);
       return;
     }
     if (act === "translate-export") {

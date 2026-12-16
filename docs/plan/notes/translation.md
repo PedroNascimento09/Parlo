@@ -172,6 +172,13 @@ keys never come back to the page.
 - Without an installed voice for that language, the result says so in place and offers Open Models. A failed read also stays in the result with the reason and a way to open Models or Voices. The button is disabled while the voice is being made.
 - The button is a normal button, so it works from the keyboard. It is shown only when the translation is complete. Long texts are read in one local request; the 20,000 character document limit already fits inside the 32,000 character speech limit.
 
+## 16 December 2026 — counter, history listen, history export
+
+- The composer shows how many characters the current mode holds (2,000 for Short text, 20,000 for Long text or document). When the text is near the limit or over it, the count says so and turns red. Switching to Short text with a longer text keeps the text in the box and shows that it is too long for that mode.
+- Each row in History has a Listen button. It reads the saved translation with the same local voice path and target language as the result Listen button, and reports the voice, a missing voice or a failure inside that row. It does not call the translation engine again and does not change the active result.
+- The History section has a Download .md button. It writes all saved history entries to `translation-history.md` with the language pair, favourite mark, date, engine, original and translation. The file is built in the page from history already on this computer; no new request is made.
+- These changes add no CSS. They reuse the existing panel, notice, button and field-hint styles.
+
 ## Next, in this order
 
 1. Measure one paragraph per online engine, with its conditions, and publish

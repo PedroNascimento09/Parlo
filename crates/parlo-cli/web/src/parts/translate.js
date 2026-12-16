@@ -113,11 +113,13 @@
       '<textarea class="textarea" id="translate-text-input" maxlength="' + (mode === "doc" ? "20000" : "2000") + '" placeholder="' +
       (mode === "doc" ? "Paste paragraphs, drop a file or type a document" : "Type or paste a sentence") +
       '" spellcheck="true"></textarea></label>' +
+      '<div class="row-gap" style="justify-content:space-between"><span class="field-hint" id="translate-count" aria-live="polite">0 / ' +
+      (mode === "doc" ? "20,000" : "2,000") +
+      ' characters</span><span class="field-hint">Ctrl+Enter translates.</span></div>' +
       '<div class="row-gap"><button class="btn btn-primary" data-act="translate-text">' +
       (mode === "doc" ? "Translate document" : "Translate") +
       '</button><button class="btn btn-sm" id="translate-cancel" data-act="translate-cancel" hidden>Cancel</button>' +
-      '<span class="field-hint" id="translate-progress" aria-live="polite"></span>' +
-      '<span class="field-hint">Ctrl+Enter translates.</span></div>' +
+      '<span class="field-hint" id="translate-progress" aria-live="polite"></span></div>' +
       '<div class="translate-out" id="translate-text-out" aria-live="polite" hidden></div>' +
       "</div></section>"
     );
