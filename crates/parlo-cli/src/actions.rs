@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-use crate::meeting::{Meeting, Segment};
+use crate::meeting::{ManualKind, Meeting, Segment};
 use serde::Serialize;
 
 #[derive(Debug, PartialEq, Serialize)]
@@ -9,6 +9,9 @@ pub struct Action {
     pub owner: String,
     pub due: Option<String>,
     pub text: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub manual: Option<usize>,
+    pub done: bool,
 }
 
 const MARKS: &[&str] = &[
@@ -159,7 +162,22 @@ pub fn for_meeting(meeting: &Meeting) -> Vec<Action> {
             owner: owner_of(&segment.text, at, meeting, segment),
             due: due_of(&folded),
             text: segment.text.clone(),
+            manual: None,
+            done: meeting.done.contains(&segment.at_ms),
         });
+    }
+    for (index, item) in meeting.manual.iter().enumerate() {
+        if item.kind == ManualKind::Task {
+            found.push(Action {
+                at_ms: 0,
+                speaker: "You".to_string(),
+                owner: "You".to_string(),
+                due: None,
+                text: item.text.clone(),
+                manual: Some(index),
+                done: item.done,
+            });
+        }
     }
     found
 }
@@ -352,6 +370,7 @@ mod tests {
             started_at: 0,
             speaker_hint: None,
             done: Vec::new(),
+            manual: Vec::new(),
             segments: lines
                 .iter()
                 .map(|(at_ms, speaker, text)| Segment {
@@ -499,6 +518,20 @@ mod tests {
         assert_eq!(actions.len(), 1);
         assert_eq!(actions[0].owner, "Miguel");
         assert_eq!(actions[0].due, Some("até dia 10".to_string()));
+    }
+
+    #[test]
+    fn added_tasks_join_the_actions_with_their_state() {
+        let mut meeting = meeting(&[(0, "Miguel", "Eu envio amanhã.")]);
+        meeting
+            .add_manual(ManualKind::Task, "Book the room")
+            .unwrap();
+        meeting.set_manual_done(ManualKind::Task, 0, true).unwrap();
+        let actions = for_meeting(&meeting);
+        assert_eq!(actions.len(), 2);
+        assert_eq!(actions[1].manual, Some(0));
+        assert!(actions[1].done);
+        assert_eq!(actions[1].owner, "You");
     }
 
     #[test]

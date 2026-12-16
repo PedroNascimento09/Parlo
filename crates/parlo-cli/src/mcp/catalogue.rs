@@ -137,6 +137,8 @@ pub(crate) fn actions_json(meeting: &crate::meeting::Meeting) -> String {
                 "owner": action.owner,
                 "due": action.due,
                 "text": action.text,
+                "done": action.done,
+                "manual": action.manual.is_some(),
             })
         })
         .collect();
@@ -152,6 +154,7 @@ pub(crate) fn decisions_json(meeting: &crate::meeting::Meeting) -> String {
                 "speaker": decision.speaker,
                 "text": decision.text,
                 "supersedes": decision.supersedes,
+                "manual": decision.manual.is_some(),
             })
         })
         .collect();

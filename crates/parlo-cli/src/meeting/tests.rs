@@ -394,3 +394,41 @@ fn a_speaker_with_a_time_in_parentheses_is_read() {
     assert_eq!(meeting.segments[0].at_ms, 12_000);
     assert_eq!(meeting.segments[0].text, "The launch is ready.");
 }
+
+#[test]
+fn added_items_are_checked_and_removed_by_kind() {
+    let mut meeting = sample();
+    meeting
+        .add_manual(ManualKind::Task, " Book the room ")
+        .unwrap();
+    meeting
+        .add_manual(ManualKind::Decision, "Launch on Thursday")
+        .unwrap();
+    assert_eq!(meeting.manual[0].text, "Book the room");
+    assert!(meeting.add_manual(ManualKind::Task, "  ").is_err());
+    assert!(meeting
+        .add_manual(ManualKind::Task, &"x".repeat(401))
+        .is_err());
+    assert!(meeting
+        .set_manual_done(ManualKind::Decision, 1, true)
+        .is_err());
+    assert!(meeting.set_manual_done(ManualKind::Task, 1, true).is_err());
+    meeting.set_manual_done(ManualKind::Task, 0, true).unwrap();
+    assert!(meeting.manual[0].done);
+    assert!(meeting.remove_manual(ManualKind::Task, 1).is_err());
+    meeting.remove_manual(ManualKind::Decision, 1).unwrap();
+    assert_eq!(meeting.manual.len(), 1);
+}
+
+#[test]
+fn added_items_survive_the_folder() {
+    let folder = scratch("manual");
+    let mut meeting = sample();
+    meeting
+        .add_manual(ManualKind::Task, "Book the room")
+        .unwrap();
+    meeting.set_manual_done(ManualKind::Task, 0, true).unwrap();
+    save_in(&folder, &meeting).unwrap();
+    assert_eq!(load_in(&folder, &meeting.id).unwrap(), meeting);
+    fs::remove_dir_all(&folder).unwrap();
+}

@@ -238,6 +238,7 @@ mod tests {
             segments: Vec::new(),
             speaker_hint: None,
             done: Vec::new(),
+            manual: Vec::new(),
         };
         super::super::save_in(folder, &meeting).expect("meeting saved");
     }

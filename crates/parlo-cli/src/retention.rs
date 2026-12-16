@@ -31,6 +31,7 @@ mod tests {
             started_at,
             speaker_hint: None,
             done: Vec::new(),
+            manual: Vec::new(),
             segments: Vec::new(),
         }
     }

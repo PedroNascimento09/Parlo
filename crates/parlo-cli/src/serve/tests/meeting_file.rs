@@ -413,3 +413,129 @@ fn a_live_call_keeps_one_mixed_recording() {
     assert!(deleted.starts_with("HTTP/1.1 200"), "{deleted}");
     stop.store(false, std::sync::atomic::Ordering::SeqCst);
 }
+
+#[test]
+fn manual_items_join_the_meeting_and_its_exports() {
+    let (port, stop) = start_server();
+    let started = send(
+        port,
+        "POST",
+        "/meeting/start",
+        &serde_json::json!({ "title": "Product Sync" }).to_string(),
+    );
+    assert!(started.starts_with("HTTP/1.1 200"), "{started}");
+    let id = body_json(&started)["id"].as_str().unwrap().to_string();
+    let task = send(
+        port,
+        "POST",
+        "/meeting/manual",
+        &serde_json::json!({
+            "id": id,
+            "op": "add",
+            "kind": "task",
+            "text": " Book the room "
+        })
+        .to_string(),
+    );
+    assert!(task.starts_with("HTTP/1.1 200"), "{task}");
+    let saved = body_json(&task);
+    assert_eq!(saved["actions"][0]["text"], "Book the room", "{saved}");
+    assert_eq!(saved["actions"][0]["manual"], 0, "{saved}");
+    assert_eq!(saved["actions"][0]["done"], false, "{saved}");
+    let decision = send(
+        port,
+        "POST",
+        "/meeting/manual",
+        &serde_json::json!({
+            "id": id,
+            "op": "add",
+            "kind": "decision",
+            "text": "Launch on Thursday"
+        })
+        .to_string(),
+    );
+    assert!(decision.starts_with("HTTP/1.1 200"), "{decision}");
+    let question = send(
+        port,
+        "POST",
+        "/meeting/manual",
+        &serde_json::json!({
+            "id": id,
+            "op": "add",
+            "kind": "question",
+            "text": "Who signs off?"
+        })
+        .to_string(),
+    );
+    assert!(question.starts_with("HTTP/1.1 200"), "{question}");
+    let done = send(
+        port,
+        "POST",
+        "/meeting/manual",
+        &serde_json::json!({
+            "id": id,
+            "op": "done",
+            "kind": "task",
+            "index": 0,
+            "done": true
+        })
+        .to_string(),
+    );
+    assert!(done.starts_with("HTTP/1.1 200"), "{done}");
+    assert_eq!(body_json(&done)["actions"][0]["done"], true);
+    let empty = send(
+        port,
+        "POST",
+        "/meeting/manual",
+        &serde_json::json!({ "id": id, "op": "add", "kind": "task", "text": " " }).to_string(),
+    );
+    assert!(empty.starts_with("HTTP/1.1 400"), "{empty}");
+    let wrong = send(
+        port,
+        "POST",
+        "/meeting/manual",
+        &serde_json::json!({
+            "id": id,
+            "op": "remove",
+            "kind": "decision",
+            "index": 0
+        })
+        .to_string(),
+    );
+    assert!(wrong.starts_with("HTTP/1.1 400"), "{wrong}");
+    let markdown = send(port, "GET", &format!("/meetings/{id}/markdown"), "");
+    assert!(
+        markdown.contains("- [done] You · Book the room"),
+        "{markdown}"
+    );
+    assert!(
+        markdown.contains("- You · Launch on Thursday"),
+        "{markdown}"
+    );
+    let page = send(port, "GET", &format!("/meetings/{id}/html"), "");
+    assert!(
+        page.contains("[done] <strong>You</strong>: Book the room"),
+        "{page}"
+    );
+    let removed = send(
+        port,
+        "POST",
+        "/meeting/manual",
+        &serde_json::json!({
+            "id": id,
+            "op": "remove",
+            "kind": "question",
+            "index": 2
+        })
+        .to_string(),
+    );
+    assert!(removed.starts_with("HTTP/1.1 200"), "{removed}");
+    let deleted = send(
+        port,
+        "POST",
+        "/meeting/delete",
+        &serde_json::json!({ "id": id }).to_string(),
+    );
+    assert!(deleted.starts_with("HTTP/1.1 200"), "{deleted}");
+    stop.store(false, std::sync::atomic::Ordering::SeqCst);
+}

@@ -8,6 +8,14 @@ pub fn markdown(meeting: &Meeting) -> String {
     if !decisions.is_empty() {
         out.push_str("## Decisions\n\n");
         for decision in &decisions {
+            if decision.manual.is_some() {
+                out.push_str(&format!(
+                    "- {} · {}\n",
+                    decision.speaker,
+                    decision.text.trim()
+                ));
+                continue;
+            }
             out.push_str(&format!(
                 "- {} · {} · {}{}\n",
                 stamp(decision.at_ms),
@@ -25,11 +33,15 @@ pub fn markdown(meeting: &Meeting) -> String {
     if !actions.is_empty() {
         out.push_str("## Action items\n\n");
         for action in &actions {
+            let due = match (action.manual.is_some(), action.due.as_deref()) {
+                (true, _) => String::new(),
+                (false, Some(due)) => format!(" · {due}"),
+                (false, None) => " · no date".to_string(),
+            };
             out.push_str(&format!(
-                "- {} · {}{} · {}\n",
+                "- {}{}{due} · {}\n",
+                if action.done { "[done] " } else { "" },
                 action.owner,
-                action.due.as_deref().unwrap_or("no date"),
-                String::new(),
                 action.text.trim()
             ));
         }
@@ -39,6 +51,14 @@ pub fn markdown(meeting: &Meeting) -> String {
     if !questions.is_empty() {
         out.push_str("## Questions\n\n");
         for question in &questions {
+            if question.manual.is_some() {
+                out.push_str(&format!(
+                    "- {} · {}\n",
+                    question.speaker,
+                    question.text.trim()
+                ));
+                continue;
+            }
             out.push_str(&format!(
                 "- {} · {} · {}\n",
                 stamp(question.at_ms),
@@ -242,7 +262,6 @@ pub fn html(meeting: &Meeting) -> String {
     let title = html_escape(meeting.title.trim());
     let decisions = crate::decisions::for_meeting(meeting);
     let actions = crate::actions::for_meeting(meeting);
-    let done = &meeting.done;
     let mut body = String::new();
     body.push_str("<h2>Decisions</h2>");
     if decisions.is_empty() {
@@ -250,6 +269,14 @@ pub fn html(meeting: &Meeting) -> String {
     } else {
         body.push_str("<ul>");
         for decision in &decisions {
+            if decision.manual.is_some() {
+                body.push_str(&format!(
+                    "<li><strong>{}</strong> · {}</li>",
+                    html_escape(&decision.speaker),
+                    html_escape(decision.text.trim())
+                ));
+                continue;
+            }
             body.push_str(&format!(
                 "<li><strong>{}</strong> <span class=\"at\">{}</span> · {}</li>",
                 html_escape(&decision.speaker),
@@ -265,7 +292,7 @@ pub fn html(meeting: &Meeting) -> String {
     } else {
         body.push_str("<ul>");
         for action in &actions {
-            let closed = done.contains(&action.at_ms);
+            let closed = action.done;
             let due = action
                 .due
                 .as_deref()
@@ -287,6 +314,14 @@ pub fn html(meeting: &Meeting) -> String {
     } else {
         body.push_str("<ul>");
         for question in &questions {
+            if question.manual.is_some() {
+                body.push_str(&format!(
+                    "<li><strong>{}</strong> · {}</li>",
+                    html_escape(&question.speaker),
+                    html_escape(question.text.trim())
+                ));
+                continue;
+            }
             body.push_str(&format!(
                 "<li><strong>{}</strong> <span class=\"at\">{}</span> · {}</li>",
                 html_escape(&question.speaker),
@@ -339,6 +374,7 @@ mod tests {
             started_at: 0,
             speaker_hint: None,
             done: Vec::new(),
+            manual: Vec::new(),
             segments: lines
                 .iter()
                 .map(|(at_ms, speaker, text)| Segment {
@@ -464,6 +500,32 @@ mod tests {
         let page = html(&sample);
         assert!(page.contains("<h2>Questions</h2>"), "{page}");
         assert!(page.contains("Who owns the pricing page?"), "{page}");
+    }
+
+    #[test]
+    fn added_items_appear_without_a_time_in_the_exports() {
+        let mut item = meeting(&[(0, "Miguel", "Eu envio o relatório amanhã.")]);
+        item.add_manual(crate::meeting::ManualKind::Task, "Book the room")
+            .unwrap();
+        item.add_manual(crate::meeting::ManualKind::Decision, "Launch on Thursday")
+            .unwrap();
+        item.add_manual(crate::meeting::ManualKind::Question, "Who signs off?")
+            .unwrap();
+        item.set_manual_done(crate::meeting::ManualKind::Task, 0, true)
+            .unwrap();
+        let text = markdown(&item);
+        assert!(text.contains("- [done] You · Book the room"), "{text}");
+        assert!(text.contains("- You · Launch on Thursday"), "{text}");
+        assert!(text.contains("- You · Who signs off?"), "{text}");
+        let page = html(&item);
+        assert!(
+            page.contains("[done] <strong>You</strong>: Book the room"),
+            "{page}"
+        );
+        assert!(
+            page.contains("<li><strong>You</strong> · Launch on Thursday</li>"),
+            "{page}"
+        );
     }
 
     #[test]

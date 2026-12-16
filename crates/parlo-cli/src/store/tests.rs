@@ -51,6 +51,7 @@ fn legacy_folder() -> PathBuf {
         started_at: 1_700_000_100,
         speaker_hint: None,
         done: Vec::new(),
+        manual: Vec::new(),
         segments: vec![Segment {
             at_ms: 1_500,
             speaker: "speaker-1".to_string(),

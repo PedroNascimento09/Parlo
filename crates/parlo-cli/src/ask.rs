@@ -326,7 +326,8 @@ fn intent_of(folded: &str) -> Intent {
         || folded.contains("next action")
         || folded.contains("proximos passos")
         || folded.contains("proximo passo");
-    if folded.contains("catch up") || (folded.contains("decid") && next_steps) {
+    let decided = folded.contains("decid") || folded.contains("decision");
+    if folded.contains("catch up") || (decided && next_steps) {
         return Intent::Recap;
     }
     if DECISION_MARKS.iter().any(|mark| folded.contains(mark))
@@ -430,6 +431,7 @@ mod tests {
             started_at: 0,
             speaker_hint: None,
             done: Vec::new(),
+            manual: Vec::new(),
             segments: lines
                 .iter()
                 .map(|(at_ms, speaker, text)| Segment {
@@ -477,6 +479,9 @@ mod tests {
         assert_eq!(answer.citations.len(), 2);
         assert!(answer.answer.contains("combinado"));
         assert!(answer.answer.contains("envio"));
+        let live = ask("decisions and next steps", &meetings);
+        assert!(live.found);
+        assert_eq!(live.citations.len(), 2);
     }
 
     #[test]

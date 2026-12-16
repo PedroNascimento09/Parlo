@@ -38,6 +38,33 @@ impl Segment {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ManualKind {
+    Task,
+    Decision,
+    Question,
+}
+
+impl ManualKind {
+    pub fn parse(text: &str) -> Result<Self, String> {
+        match text.trim() {
+            "task" => Ok(Self::Task),
+            "decision" => Ok(Self::Decision),
+            "question" => Ok(Self::Question),
+            _ => Err("an added item is a task, a decision or a question".to_string()),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ManualItem {
+    pub kind: ManualKind,
+    pub text: String,
+    #[serde(default)]
+    pub done: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Meeting {
     pub id: String,
@@ -49,6 +76,8 @@ pub struct Meeting {
     pub speaker_hint: Option<usize>,
     #[serde(default)]
     pub done: Vec<u64>,
+    #[serde(default)]
+    pub manual: Vec<ManualItem>,
 }
 
 impl Meeting {
@@ -57,6 +86,51 @@ impl Meeting {
         if done {
             self.done.push(at_ms);
         }
+    }
+
+    pub fn add_manual(&mut self, kind: ManualKind, text: &str) -> Result<(), String> {
+        let spoken = text.trim();
+        if spoken.is_empty() {
+            return Err("an added item needs words".to_string());
+        }
+        if spoken.chars().count() > 400 {
+            return Err("an added item is at most 400 characters".to_string());
+        }
+        if self.manual.iter().filter(|item| item.kind == kind).count() >= 100 {
+            return Err("a meeting keeps at most 100 added items of one kind".to_string());
+        }
+        self.manual.push(ManualItem {
+            kind,
+            text: spoken.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn set_manual_done(
+        &mut self,
+        kind: ManualKind,
+        index: usize,
+        done: bool,
+    ) -> Result<(), String> {
+        if kind != ManualKind::Task {
+            return Err("only a task can be marked done".to_string());
+        }
+        let item = self
+            .manual
+            .get_mut(index)
+            .filter(|item| item.kind == kind)
+            .ok_or_else(|| "no added task carries that number".to_string())?;
+        item.done = done;
+        Ok(())
+    }
+
+    pub fn remove_manual(&mut self, kind: ManualKind, index: usize) -> Result<(), String> {
+        if self.manual.get(index).map(|item| item.kind) != Some(kind) {
+            return Err("no added item carries that number".to_string());
+        }
+        self.manual.remove(index);
+        Ok(())
     }
 
     pub fn edit_segment(&mut self, at_ms: u64, speaker: &str, text: &str) -> Result<(), String> {
@@ -294,6 +368,7 @@ pub fn import(title: &str, text: &str) -> Result<Meeting, String> {
         segments,
         speaker_hint: None,
         done: Vec::new(),
+        manual: Vec::new(),
     })
 }
 
@@ -361,6 +436,7 @@ fn build(title: &str, speaker_hint: Option<usize>) -> Meeting {
         segments: Vec::new(),
         speaker_hint,
         done: Vec::new(),
+        manual: Vec::new(),
     }
 }
 

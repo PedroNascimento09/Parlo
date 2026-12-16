@@ -48,7 +48,8 @@ pub(crate) fn live_json() -> serde_json::Value {
     }
 }
 
-const PATHS: [&str; 19] = [
+const PATHS: [&str; 20] = [
+    "/meeting/manual",
     "/meeting/edit",
     "/meeting/track",
     "/meeting/done",
@@ -496,7 +497,8 @@ fn handle(
             || path == "/meeting/delete"
             || path == "/meeting/title"
             || path == "/meeting/edit"
-            || path == "/meeting/done")
+            || path == "/meeting/done"
+            || path == "/meeting/manual")
     {
         if !authorised(headers, token) {
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
@@ -584,6 +586,57 @@ fn handle(
                 return respond_json(stream, status, &error_json(&error)).map(|()| Flow::Serve);
             }
             crate::meeting::infer_names(&mut meeting);
+            return match crate::meeting::save(&meeting) {
+                Ok(()) => respond_json(stream, "200 OK", &meeting_json(meeting).to_string())
+                    .map(|()| Flow::Serve),
+                Err(error) => {
+                    respond_json(stream, "500 Internal Server Error", &error_json(&error))
+                        .map(|()| Flow::Serve)
+                }
+            };
+        }
+
+        if path == "/meeting/manual" {
+            let mut meeting = match crate::meeting::load(&field("id")) {
+                Ok(meeting) => meeting,
+                Err(error) => {
+                    return respond_json(stream, "404 Not Found", &error_json(&error))
+                        .map(|()| Flow::Serve);
+                }
+            };
+            let kind = match crate::meeting::ManualKind::parse(&field("kind")) {
+                Ok(kind) => kind,
+                Err(error) => {
+                    return respond_json(stream, "400 Bad Request", &error_json(&error))
+                        .map(|()| Flow::Serve);
+                }
+            };
+            let index = request
+                .get("index")
+                .and_then(serde_json::Value::as_u64)
+                .map(|value| value as usize);
+            let outcome = match field("op").as_str() {
+                "add" => meeting.add_manual(kind, &field("text")),
+                "done" => match index {
+                    Some(index) => {
+                        let done = request
+                            .get("done")
+                            .and_then(serde_json::Value::as_bool)
+                            .unwrap_or(true);
+                        meeting.set_manual_done(kind, index, done)
+                    }
+                    None => Err("no added task carries that number".to_string()),
+                },
+                "remove" => match index {
+                    Some(index) => meeting.remove_manual(kind, index),
+                    None => Err("no added item carries that number".to_string()),
+                },
+                _ => Err("an added item action is add, done or remove".to_string()),
+            };
+            if let Err(error) = outcome {
+                return respond_json(stream, "400 Bad Request", &error_json(&error))
+                    .map(|()| Flow::Serve);
+            }
             return match crate::meeting::save(&meeting) {
                 Ok(()) => respond_json(stream, "200 OK", &meeting_json(meeting).to_string())
                     .map(|()| Flow::Serve),

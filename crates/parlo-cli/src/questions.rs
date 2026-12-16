@@ -8,6 +8,8 @@ pub struct Question {
     pub at_ms: u64,
     pub speaker: String,
     pub text: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub manual: Option<usize>,
 }
 
 const STARTS: &[&str] = &[
@@ -77,6 +79,16 @@ pub fn for_meeting(meeting: &Meeting) -> Vec<Question> {
         seen.push(key);
         found.push(question_of(segment));
     }
+    for (index, item) in meeting.manual.iter().enumerate() {
+        if item.kind == crate::meeting::ManualKind::Question {
+            found.push(Question {
+                at_ms: 0,
+                speaker: "You".to_string(),
+                text: item.text.clone(),
+                manual: Some(index),
+            });
+        }
+    }
     found
 }
 
@@ -85,6 +97,7 @@ fn question_of(segment: &Segment) -> Question {
         at_ms: segment.at_ms,
         speaker: segment.spoken_by().to_string(),
         text: segment.text.trim().to_string(),
+        manual: None,
     }
 }
 
@@ -111,6 +124,7 @@ mod tests {
             started_at: 0,
             speaker_hint: None,
             done: Vec::new(),
+            manual: Vec::new(),
             segments: lines
                 .iter()
                 .map(|(at_ms, speaker, text)| Segment {
@@ -158,5 +172,16 @@ mod tests {
         ]));
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].speaker, "Ana");
+    }
+
+    #[test]
+    fn an_added_question_joins_the_list() {
+        let mut item = meeting(&[]);
+        item.add_manual(crate::meeting::ManualKind::Question, "Who signs off?")
+            .unwrap();
+        let found = for_meeting(&item);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].speaker, "You");
+        assert_eq!(found[0].manual, Some(0));
     }
 }

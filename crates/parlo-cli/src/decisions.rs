@@ -9,6 +9,8 @@ pub struct Decision {
     pub speaker: String,
     pub text: String,
     pub supersedes: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub manual: Option<usize>,
 }
 
 const CLOSES: &[&str] = &[
@@ -87,11 +89,24 @@ pub fn for_meeting(meeting: &Meeting) -> Vec<Decision> {
                 speaker: segment.spoken_by().to_string(),
                 text: segment.text.clone(),
                 supersedes: replaces,
+                manual: None,
             },
             words,
         ));
     }
-    kept.into_iter().map(|(decision, _)| decision).collect()
+    let mut found: Vec<Decision> = kept.into_iter().map(|(decision, _)| decision).collect();
+    for (index, item) in meeting.manual.iter().enumerate() {
+        if item.kind == crate::meeting::ManualKind::Decision {
+            found.push(Decision {
+                at_ms: 0,
+                speaker: "You".to_string(),
+                text: item.text.clone(),
+                supersedes: None,
+                manual: Some(index),
+            });
+        }
+    }
+    found
 }
 
 fn topics(folded: &str) -> Vec<String> {
@@ -125,6 +140,7 @@ mod tests {
             started_at: 0,
             speaker_hint: None,
             done: Vec::new(),
+            manual: Vec::new(),
             segments: lines
                 .iter()
                 .map(|(at_ms, speaker, text)| Segment {
@@ -231,5 +247,16 @@ mod tests {
             "Podíamos adiar o lançamento para sexta.",
         )]));
         assert!(found.is_empty());
+    }
+
+    #[test]
+    fn an_added_decision_joins_the_list() {
+        let mut item = meeting(&[]);
+        item.add_manual(crate::meeting::ManualKind::Decision, "Launch on Thursday")
+            .unwrap();
+        let found = for_meeting(&item);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].speaker, "You");
+        assert_eq!(found[0].manual, Some(0));
     }
 }

@@ -235,6 +235,7 @@ mod tests {
             ],
             speaker_hint: None,
             done: Vec::new(),
+            manual: Vec::new(),
         };
 
         let actions: Value = serde_json::from_str(&actions_json(&meeting)).unwrap();
