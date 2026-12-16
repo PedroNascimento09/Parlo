@@ -33,13 +33,14 @@
   var MEET_TEMPLATE_LABELS = { standup: "Standup", oneone: "1:1", review: "Review" };
 
   function meetJump(at) {
-    return '<button class="meet-jump" data-act="meet-jump" data-at="' + (at || 0) + '" title="Find this line in the transcript">' + esc(fmtDuration(Math.round((at || 0) / 1000))) + "</button>";
+    return '<button class="meet-jump" data-act="meet-seek" data-at="' + (at || 0) + '" title="Play or open this moment">' + esc(fmtDuration(Math.round((at || 0) / 1000))) + "</button>";
   }
 
   function meetingRecapPanel(id) {
     return (
       '<div class="panel"><div class="panel-head"><span class="panel-title">Summary</span><div class="row-gap">' +
       '<button class="btn btn-sm" data-act="meet-listen">' + icon("play", 13) + " Listen</button>" +
+      '<button class="btn btn-sm" data-act="meet-summary-copy">' + icon("copy", 13) + " Copy</button>" +
       '<button class="btn btn-sm" data-act="meeting-summary-refresh" data-id="' + esc(id) + '">Refresh</button></div></div>' +
       '<div id="meet-summary-body"><p class="meet-summary" id="meet-summary-text">Reading the meeting…</p></div>' +
       '<p class="meet-by" id="meet-summary-by"></p></div>'
@@ -59,17 +60,25 @@
           var finished = done.indexOf(action.at_ms) !== -1;
           return '<div class="meet-fact" style="grid-template-columns:44px minmax(0,1fr) auto;align-items:center">' +
             meetJump(action.at_ms) +
-            "<div><strong>" + esc((action.owner || action.speaker || "Someone") + (action.due ? " · " + action.due : "")) + "</strong><p>" + esc(action.text) + "</p></div>" +
+            "<div><strong>" + esc((action.owner || action.speaker || "Someone") + (action.due ? " · " + action.due.charAt(0).toUpperCase() + action.due.slice(1) : "")) + "</strong><p>" + esc(action.text) + "</p></div>" +
             '<button class="btn btn-sm" style="white-space:nowrap" data-act="meet-task" data-id="' + esc(id) + '" data-at="' + (action.at_ms || 0) + '" data-done="' + finished + '" aria-pressed="' + finished + '">' + (finished ? "Done" : "Mark done") + "</button></div>";
         }).join("")
       : '<p class="field-hint" style="padding:var(--s-4)">No task was picked up from this call.</p>';
+    var questions = meeting.questions || [];
+    var questionsHtml = questions.length
+      ? questions.map(function (question) {
+          return '<div class="meet-fact">' + meetJump(question.at_ms) +
+            "<div><strong>" + esc(question.speaker || "Meeting") + "</strong><p>" + esc(question.text || "") + "</p></div></div>";
+        }).join("")
+      : '<p class="field-hint" style="padding:var(--s-4)">No question was picked up from this meeting.</p>';
     return (
       '<div class="meeting-facts-grid">' +
       '<section class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Decisions</strong><span>What the meeting settled</span></div>' +
       '<span class="counter">' + decisions.length + "</span></div>" + decisionsHtml + "</section>" +
       '<section class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Actions</strong><span>Who took what</span></div>' +
       '<span class="counter" id="meet-task-count">' + (actions.length ? doneTasks + " of " + actions.length + " done" : "0") + "</span></div>" + actionsHtml + "</section>" +
-      "</div>"
+      '</div><section class="meeting-chat-panel" style="margin-top:var(--s-4)"><div class="meeting-chat-head"><div><strong>Questions</strong><span>What someone asked</span></div>' +
+      '<span class="counter">' + questions.length + "</span></div>" + questionsHtml + "</section>"
     );
   }
 

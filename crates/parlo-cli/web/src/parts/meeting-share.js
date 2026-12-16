@@ -46,7 +46,10 @@
         action.text
       );
     });
-    var recap = meetingRecap ? "<p>" + esc(meetingRecap) + "</p>" : "";
+    var questions = (meeting.questions || []).map(function (question) {
+      return fmtDuration(Math.round((question.at_ms || 0) / 1000)) + " · " + (question.speaker || "Meeting") + ": " + question.text;
+    });
+    var recap = meetingRecap ? '<div class="recap" style="white-space:normal">' + meetingMarkup(meetingRecap) + "</div>" : "";
     var transcript = meetingSpoken(meeting)
       .map(function (segment) {
         return (
@@ -81,11 +84,13 @@
       '</h1><p class="meta">' +
       esc(meta) +
       "</p>" +
-      (recap ? '<h2>Summary</h2><div class="recap">' + recap + "</div>" : "") +
+      (recap ? "<h2>Summary</h2>" + recap : "") +
       "<h2>Decisions</h2>" +
       shareFacts(decisions, "No decision was marked.") +
       "<h2>Actions</h2>" +
       shareFacts(actions, "No task was picked up.") +
+      "<h2>Questions</h2>" +
+      shareFacts(questions, "No question was picked up.") +
       "<h2>Transcript</h2>" +
       (transcript || '<p class="none">Nothing was said.</p>') +
       '<p class="foot">Written by Parlo on the computer that held the call. Your own notes stay out of this page.</p>' +

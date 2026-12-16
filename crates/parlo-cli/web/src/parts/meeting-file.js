@@ -42,13 +42,19 @@
       '<p class="dub-note">Drop an audio or video file here, or choose one. Parlo separates the speakers, writes the transcript and keeps the decisions and tasks with it.</p>' +
       '<div class="dub-link-row">' +
       '<input class="input" id="meet-file-title" placeholder="Title (optional)" aria-label="Meeting title" autocomplete="off" value="' + esc(title) + '" />' +
-      '<div class="row-gap dub-link-btns"><button class="btn" data-act="meet-file-pick">' + icon("folder", 15) + " Choose file</button></div>" +
+      '<div class="row-gap dub-link-btns"><button class="btn" data-act="meet-file-pick">' + icon("folder", 15) + " Choose file</button>" +
+      '<button class="btn" data-act="meet-paste-open" aria-expanded="false" aria-controls="meet-paste">' + icon("copy", 15) + " Paste transcript</button></div>" +
       "</div>" +
       '<div class="dub-link-row">' +
       '<label class="field" style="flex:1 1 160px"><span class="field-label">Language</span><select class="select" id="meet-file-language">' + langs + "</select></label>" +
       '<label class="field" style="flex:1 1 160px"><span class="field-label">Speakers</span><select class="select" id="meet-file-speakers"><option value=""' + (speakers === "" ? " selected" : "") + ">Auto</option>" + counts + "</select></label>" +
       "</div>" +
       '<p class="dub-note" id="meet-file-note">' + note + "</p>" +
+      '<div id="meet-paste" hidden style="margin-top:var(--s-2)">' +
+      '<label class="field"><span class="field-label">Paste a transcript</span>' +
+      '<textarea class="textarea" id="meet-paste-text" rows="5" placeholder="Ana: The launch moves to Thursday..." aria-label="Transcript text"></textarea></label>' +
+      '<div class="row-gap" style="margin-top:var(--s-2)"><button class="btn btn-sm btn-primary" data-act="meet-paste-import">Import transcript</button>' +
+      '<span class="field-hint">One line per speaker, or an SRT/VTT file. Decisions, tasks and questions follow.</span></div></div>' +
       "</section>"
     );
   }
@@ -163,6 +169,7 @@
     item.stage = job.stage || item.stage || "";
     item.note = job.note || "";
     item.meetingId = job.meeting_id || item.meetingId || "";
+    if (job.language) item.language = job.language;
     if (job.state === "done") {
       item.status = "done";
       item.error = "";

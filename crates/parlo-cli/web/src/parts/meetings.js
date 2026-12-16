@@ -54,7 +54,7 @@
 
   async function pageMeetings(here) {
     if (here && here.parts[1]) return pageMeeting(here);
-    page.innerHTML = header("Meetings", "Record on the pad or add a recording file. Either way the meeting opens here with the speakers, the summary, the decisions and the transcript.") + skeleton(4);
+    page.innerHTML = header("Meetings", "Record on the pad, add a recording file or paste a transcript. Either way the meeting opens here with the speakers, the summary, the decisions and the transcript.") + skeleton(4);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
     var model = String(settings.local_model_url || "").trim();
@@ -102,7 +102,7 @@
     page.innerHTML =
       header(
         "Meetings",
-        "Record on the pad or add a recording file. Either way the meeting opens here with the speakers, the summary, the decisions and the transcript.",
+        "Record on the pad, add a recording file or paste a transcript. Either way the meeting opens here with the speakers, the summary, the decisions and the transcript.",
         '<button class="btn btn-sm btn-primary" data-act="meeting-pad-open">' + icon("mic", 15) + " Start a meeting</button>" +
           (stored ? '<button class="btn btn-sm btn-ghost btn-danger" data-act="meetings-clear">Clear all</button>' : "")
       ) +
@@ -122,7 +122,7 @@
           }).join("") +
           "</div>" +
           '<p class="field-hint" id="meeting-search-empty" hidden>No meeting has that word, in its title or in the transcript.</p>'
-        : empty("No notes yet", "Add a recording above, or press " + key + " to start a meeting. Parlo keeps the words, the people and your notes here.") +
+        : empty("No notes yet", "Add a recording or paste a transcript above, or press " + key + " to start a meeting. Parlo keeps the words, the people and your notes here.") +
           '<div class="panel" style="margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">See one first</span></div>' +
           '<p class="field-hint">Open an example call to see the recap, the decisions, the tasks and the transcript. You can delete it afterwards.</p>' +
           '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="meeting-example">Open an example meeting</button></div></div>') +

@@ -19,7 +19,7 @@
   function listenRecap(node) {
     if (!meetingRecap) return toast("The recap is not ready yet.", "warn");
     node.disabled = true;
-    say(meetingRecap)
+    say(meetingPlain(meetingRecap))
       .then(function (clip) {
         return playBlob(clip.blob, null);
       })

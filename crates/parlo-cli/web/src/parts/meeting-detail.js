@@ -14,31 +14,6 @@
     }
   }
 
-  async function showMeetingSummary(id) {
-    var body = document.getElementById("meet-summary-body");
-    var by = document.getElementById("meet-summary-by");
-    if (!body) return;
-    body.innerHTML = '<p class="meet-summary" id="meet-summary-text">Reading the meeting…</p>';
-    try {
-      var answer = await api("/meeting/summary", { method: "POST", body: JSON.stringify({ id: id }) });
-      meetingRecap = String((answer && answer.summary) || "");
-      var text = esc(meetingRecap || "Nothing was said yet.");
-      var local = !!answer && answer.by === "local";
-      body.innerHTML = local
-        ? '<p class="meet-summary" id="meet-summary-text">' + text + "</p>"
-        : '<details><summary style="cursor:pointer;font-size:var(--t-body-2);font-weight:550">What the rules read</summary><p class="meet-summary" id="meet-summary-text">' + text + "</p></details>";
-      if (by) {
-        var note = String((answer && answer.note) || "");
-        by.hidden = !local;
-        by.textContent = local
-          ? "Written by " + (answer.model || "the local model") + " on this computer."
-          : note;
-      }
-    } catch (error) {
-      body.innerHTML = '<p class="meet-summary" id="meet-summary-text">' + esc(String((error && error.message) || "Parlo could not read this meeting.")) + "</p>";
-    }
-  }
-
   async function addThought(id, total) {
     var field = document.getElementById("meet-thought-input");
     if (!field) return;
@@ -144,9 +119,10 @@
       if (body) body.value = String(draft.body || "");
       var mail = document.getElementById("meet-followup-mail");
       if (mail) mail.href = "mailto:?subject=" + encodeURIComponent(String(draft.subject || "Follow-up")) + "&body=" + encodeURIComponent(String(draft.body || ""));
+      var byline = draft.by === "local" ? "Written by " + (draft.model || "the local model") + " on this computer." : String(draft.note || "");
       if (output) {
         output.dataset.state = "ready";
-        output.innerHTML = "<p>Edit it, copy it or open it in your mail app. Your own notes stay out of it.</p>";
+        output.innerHTML = "<p>" + esc(byline || "Edit it, copy it or open it in your mail app. Your own notes stay out of it.") + "</p>";
       }
       try {
         await navigator.clipboard.writeText(String(draft.subject || "") + "\n\n" + String(draft.body || ""));
