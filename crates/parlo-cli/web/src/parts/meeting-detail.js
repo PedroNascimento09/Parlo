@@ -179,6 +179,7 @@
     if (!node) return;
     if (node.dataset.act === "meeting-pad-open") return openMeetingPad();
     if (node.dataset.act === "meet-export") return exportMeeting(node); if (node.dataset.act === "meet-seek") return seekMeeting(node);
+    if (node.dataset.act === "meet-audio-download") return downloadMeetingAudio(node);
     if (node.dataset.act === "meeting-ask") return askMeeting(node.dataset.id);
     if (node.dataset.act === "meet-ask-example") return askExample(node);
     if (node.dataset.act === "meet-title-apply") return applySuggestedTitle(node); if (node.dataset.act === "meet-template") return showTemplate(node);
@@ -260,7 +261,7 @@
     var actions = meeting.actions || [];
     var decisions = meeting.decisions || [];
     var doneTasks = actions.filter(function (action) {
-      return (meeting.done || []).indexOf(action.at_ms) !== -1;
+      return action.done === true || (action.manual == null && (meeting.done || []).indexOf(action.at_ms) !== -1);
     }).length;
     var seconds = meetingSeconds(meeting);
     var clipSet = {};
@@ -295,7 +296,7 @@
       meetingMorePanel() +
       "</section>" +
       '<section class="meet-panel" role="tabpanel" id="meet-panel-transcript" aria-labelledby="meet-tab-transcript" data-panel="transcript" hidden>' +
-      (meeting.recording ? meetingAudioPanel() : "") +
+      (meeting.recording ? meetingAudioPanel(id) : "") +
       '<div class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Transcript</strong><span>' +
       spoken.length + (spoken.length === 1 ? " line" : " lines") + " · " + people + (people === 1 ? " speaker" : " speakers") + " · Tap a name to rename it.</span></div></div>" +
       '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);padding:0 var(--s-4) var(--s-2)">' +

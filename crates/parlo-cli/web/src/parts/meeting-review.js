@@ -122,10 +122,57 @@
       });
   }
 
+  function meetItemRequest(payload) {
+    return api("/meeting/manual", { method: "POST", body: JSON.stringify(payload) });
+  }
+
+  function addMeetingItem(node) {
+    var kind = node.dataset.kind || "task";
+    var box = document.getElementById("meet-add-" + kind);
+    var text = box ? box.value.trim() : "";
+    if (!text) {
+      if (box) box.focus();
+      return toast("Write the " + kind + " first.", "warn");
+    }
+    node.disabled = true;
+    meetItemRequest({ id: node.dataset.id, op: "add", kind: kind, text: text })
+      .then(function (meeting) {
+        state.meeting = meeting;
+        toast("Added to the summary.");
+        pageMeeting({ parts: ["meetings", meeting.id], tab: "summary" });
+      })
+      .catch(function (error) {
+        node.disabled = false;
+        toast(String((error && error.message) || "That item did not save."), "warn");
+      });
+  }
+
+  function removeMeetingItem(node) {
+    meetItemRequest({ id: node.dataset.id, op: "remove", kind: node.dataset.kind, index: Number(node.dataset.index || 0) })
+      .then(function (meeting) {
+        state.meeting = meeting;
+        toast("Removed from the summary.");
+        pageMeeting({ parts: ["meetings", meeting.id], tab: "summary" });
+      })
+      .catch(function (error) {
+        toast(String((error && error.message) || "That item was not removed."), "warn");
+      });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || !event.target || !/^meet-add-/.test(event.target.id || "")) return;
+    event.preventDefault();
+    var kind = event.target.id.slice("meet-add-".length);
+    var button = document.querySelector('[data-act="meet-item-add"][data-kind="' + kind + '"]');
+    if (button) addMeetingItem(button);
+  });
+
   document.addEventListener("click", function (event) {
     var node = event.target.closest("[data-act]");
     if (!node) return;
     var act = node.dataset.act;
+    if (act === "meet-item-add") return addMeetingItem(node);
+    if (act === "meet-item-remove") return removeMeetingItem(node);
     if (act === "meet-summary-copy") return copyMeetingSummary();
     if (act === "meet-paste-open") {
       var box = document.getElementById("meet-paste");

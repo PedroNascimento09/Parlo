@@ -243,8 +243,8 @@
     });
   }
 
-  function meetingAudioPanel() {
-    return '<div class="panel" id="meet-audio-panel" hidden style="gap:var(--s-2)"><div class="row-gap" style="justify-content:space-between"><span class="panel-title" style="font-size:var(--t-body-2)">Recording</span><span class="field-hint">Press a time in the transcript to play that line.</span></div><audio id="meet-audio" controls preload="metadata" style="inline-size:100%"></audio></div>';
+  function meetingAudioPanel(id) {
+    return '<div class="panel" id="meet-audio-panel" hidden style="gap:var(--s-2)"><div class="row-gap" style="justify-content:space-between"><span class="panel-title" style="font-size:var(--t-body-2)">Recording</span><span class="row-gap"><span class="field-hint">Press a time in the transcript to play that line.</span><button class="btn btn-sm" data-act="meet-audio-download" data-id="' + esc(id) + '">Download</button></span></div><audio id="meet-audio" controls preload="metadata" style="inline-size:100%"></audio></div>';
   }
 
   function meetingExportRow(id) {
@@ -334,6 +334,23 @@
       });
   }
 
+  function downloadMeetingAudio(node) {
+    var id = node.dataset.id;
+    node.disabled = true;
+    apiBlob("/meetings/" + encodeURIComponent(id) + "/audio")
+      .then(function (blob) {
+        var meeting = state.meeting && state.meeting.id === id ? state.meeting : null;
+        saveBlobUrl(blob, safeMeetingName(meeting ? meeting.title : "meeting") + ".wav");
+        toast("The recording is ready.");
+      })
+      .catch(function (error) {
+        toast(String((error && error.message) || "The recording could not be downloaded."), "warn");
+      })
+      .finally(function () {
+        node.disabled = false;
+      });
+  }
+
   function seekMeeting(node) {
     var at = Number(node.dataset.at || 0);
     var audio = document.getElementById("meet-audio");
@@ -349,9 +366,12 @@
   }
 
   function toggleMeetingTask(node) {
-    var at = Number(node.dataset.at || 0);
     var wanted = node.dataset.done !== "true";
-    api("/meeting/done", { method: "POST", body: JSON.stringify({ id: node.dataset.id, at_ms: at, done: wanted }) })
+    var manual = node.dataset.index != null && node.dataset.index !== "";
+    var request = manual
+      ? { id: node.dataset.id, kind: node.dataset.kind || "task", op: "done", index: Number(node.dataset.index), done: wanted }
+      : { id: node.dataset.id, at_ms: Number(node.dataset.at || 0), done: wanted };
+    api(manual ? "/meeting/manual" : "/meeting/done", { method: "POST", body: JSON.stringify(request) })
       .then(function (meeting) {
         state.meeting = meeting;
         node.dataset.done = String(wanted);

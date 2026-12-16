@@ -47,38 +47,57 @@
     );
   }
 
+  function meetRemoveButton(id, kind, index, noun) {
+    return '<button class="btn btn-sm" data-act="meet-item-remove" data-id="' + esc(id) + '" data-kind="' + kind + '" data-index="' + index + '" aria-label="Remove this ' + noun + '">Remove</button>';
+  }
+
+  function meetAddForm(id, kind, placeholder) {
+    return '<div style="display:flex;gap:var(--s-2);padding:var(--s-3) var(--s-4);border-top:1px solid var(--line)">' +
+      '<input class="input" id="meet-add-' + kind + '" maxlength="400" placeholder="' + esc(placeholder) + '" aria-label="' + esc(placeholder) + '" autocomplete="off" style="min-width:0;flex:1" />' +
+      '<button class="btn btn-sm" data-act="meet-item-add" data-id="' + esc(id) + '" data-kind="' + kind + '">Add</button></div>';
+  }
+
   function meetingFactsPanel(meeting, id, decisions, actions, doneTasks) {
     var done = meeting.done || [];
     var decisionsHtml = decisions.length
       ? decisions.map(function (decision) {
-          return '<div class="meet-fact">' + meetJump(decision.at_ms) +
-            "<div><strong>" + esc(decision.speaker || "Meeting") + "</strong><p>" + esc(decision.text || String(decision)) + "</p></div></div>";
+          var manual = decision.manual != null;
+          return '<div class="meet-fact" style="grid-template-columns:44px minmax(0,1fr) auto;align-items:center">' +
+            (manual ? "<span></span>" : meetJump(decision.at_ms)) +
+            "<div><strong>" + esc(decision.speaker || "Meeting") + "</strong><p>" + esc(decision.text || String(decision)) + "</p></div>" +
+            (manual ? meetRemoveButton(id, "decision", decision.manual, "decision") : "") + "</div>";
         }).join("")
       : '<p class="field-hint" style="padding:var(--s-4)">No decision was marked in this meeting.</p>';
     var actionsHtml = actions.length
       ? actions.map(function (action) {
-          var finished = done.indexOf(action.at_ms) !== -1;
+          var manual = action.manual != null;
+          var finished = action.done === true || (!manual && done.indexOf(action.at_ms) !== -1);
           return '<div class="meet-fact" style="grid-template-columns:44px minmax(0,1fr) auto;align-items:center">' +
-            meetJump(action.at_ms) +
+            (manual ? "<span></span>" : meetJump(action.at_ms)) +
             "<div><strong>" + esc((action.owner || action.speaker || "Someone") + (action.due ? " · " + action.due.charAt(0).toUpperCase() + action.due.slice(1) : "")) + "</strong><p>" + esc(action.text) + "</p></div>" +
-            '<button class="btn btn-sm" style="white-space:nowrap" data-act="meet-task" data-id="' + esc(id) + '" data-at="' + (action.at_ms || 0) + '" data-done="' + finished + '" aria-pressed="' + finished + '">' + (finished ? "Done" : "Mark done") + "</button></div>";
+            '<span class="row-gap">' + (manual ? meetRemoveButton(id, "task", action.manual, "task") : "") +
+            '<button class="btn btn-sm" style="white-space:nowrap" data-act="meet-task" data-id="' + esc(id) + '" data-at="' + (action.at_ms || 0) + '"' + (manual ? ' data-kind="task" data-index="' + action.manual + '"' : "") +
+            ' data-done="' + finished + '" aria-pressed="' + finished + '">' + (finished ? "Done" : "Mark done") + "</button></span></div>";
         }).join("")
       : '<p class="field-hint" style="padding:var(--s-4)">No task was picked up from this call.</p>';
     var questions = meeting.questions || [];
     var questionsHtml = questions.length
       ? questions.map(function (question) {
-          return '<div class="meet-fact">' + meetJump(question.at_ms) +
-            "<div><strong>" + esc(question.speaker || "Meeting") + "</strong><p>" + esc(question.text || "") + "</p></div></div>";
+          var manual = question.manual != null;
+          return '<div class="meet-fact" style="grid-template-columns:44px minmax(0,1fr) auto;align-items:center">' +
+            (manual ? "<span></span>" : meetJump(question.at_ms)) +
+            "<div><strong>" + esc(question.speaker || "Meeting") + "</strong><p>" + esc(question.text || "") + "</p></div>" +
+            (manual ? meetRemoveButton(id, "question", question.manual, "question") : "") + "</div>";
         }).join("")
       : '<p class="field-hint" style="padding:var(--s-4)">No question was picked up from this meeting.</p>';
     return (
       '<div class="meeting-facts-grid">' +
       '<section class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Decisions</strong><span>What the meeting settled</span></div>' +
-      '<span class="counter">' + decisions.length + "</span></div>" + decisionsHtml + "</section>" +
+      '<span class="counter">' + decisions.length + "</span></div>" + decisionsHtml + meetAddForm(id, "decision", "Add a decision") + "</section>" +
       '<section class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Actions</strong><span>Who took what</span></div>' +
-      '<span class="counter" id="meet-task-count">' + (actions.length ? doneTasks + " of " + actions.length + " done" : "0") + "</span></div>" + actionsHtml + "</section>" +
+      '<span class="counter" id="meet-task-count">' + (actions.length ? doneTasks + " of " + actions.length + " done" : "0") + "</span></div>" + actionsHtml + meetAddForm(id, "task", "Add a task") + "</section>" +
       '</div><section class="meeting-chat-panel" style="margin-top:var(--s-4)"><div class="meeting-chat-head"><div><strong>Questions</strong><span>What someone asked</span></div>' +
-      '<span class="counter">' + questions.length + "</span></div>" + questionsHtml + "</section>"
+      '<span class="counter">' + questions.length + "</span></div>" + questionsHtml + meetAddForm(id, "question", "Add a question") + "</section>"
     );
   }
 

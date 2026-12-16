@@ -34,12 +34,14 @@
       return name !== "Note";
     });
     var decisions = (meeting.decisions || []).map(function (decision) {
-      return fmtDuration(Math.round((decision.at_ms || 0) / 1000)) + " · " + (decision.speaker || "Meeting") + ": " + decision.text;
+      var when = decision.manual != null ? "" : fmtDuration(Math.round((decision.at_ms || 0) / 1000)) + " · ";
+      return when + (decision.speaker || "Meeting") + ": " + decision.text;
     });
     var done = meeting.done || [];
     var actions = (meeting.actions || []).map(function (action) {
+      var closed = action.done === true || (action.manual == null && done.indexOf(action.at_ms) !== -1);
       return (
-        (done.indexOf(action.at_ms) === -1 ? "" : "[done] ") +
+        (closed ? "[done] " : "") +
         (action.owner || action.speaker || "Someone") +
         (action.due ? " · " + action.due : "") +
         ": " +
@@ -47,7 +49,8 @@
       );
     });
     var questions = (meeting.questions || []).map(function (question) {
-      return fmtDuration(Math.round((question.at_ms || 0) / 1000)) + " · " + (question.speaker || "Meeting") + ": " + question.text;
+      var when = question.manual != null ? "" : fmtDuration(Math.round((question.at_ms || 0) / 1000)) + " · ";
+      return when + (question.speaker || "Meeting") + ": " + question.text;
     });
     var recap = meetingRecap ? '<div class="recap" style="white-space:normal">' + meetingMarkup(meetingRecap) + "</div>" : "";
     var transcript = meetingSpoken(meeting)

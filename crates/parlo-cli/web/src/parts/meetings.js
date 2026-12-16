@@ -31,7 +31,9 @@
       return name !== "Note";
     }).length;
     var actions = (meeting.actions || []).length;
-    var closed = (meeting.done || []).length;
+    var closed = (meeting.actions || []).filter(function (action) {
+      return action.done === true || (action.manual == null && (meeting.done || []).indexOf(action.at_ms) !== -1);
+    }).length;
     var decisions = (meeting.decisions || []).length;
     var length = meetingSeconds(meeting);
     var meta =
