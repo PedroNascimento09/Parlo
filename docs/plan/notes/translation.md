@@ -114,6 +114,48 @@ with one save.
   answered "Good morning, the train leaves at eight." and Google free
   answered the same.
 
+## 16 December 2026 — daily translation flow
+
+Five additions make Translation a daily page. They keep the same privacy
+rule: local engines send nothing, online engines need the consent switch, and
+keys never come back to the page.
+
+- Streaming: `POST /translate/stream` returns NDJSON lines, one row per
+  paragraph or long-text segment. Each row carries the text translated so
+  far, the progress count and the language pair; the last row carries the
+  saved history entry. The engine still returns a whole paragraph at a time,
+  so the page shows each finished paragraph while the next one is translating.
+  The route accepts up to 20,000 characters and records one history entry for
+  the whole document.
+- Fixed terms: a glossary per language pair is stored in
+  `translation_glossary.json` and edited on the Translation page
+  (`POST /translate/glossary`). Before a chunk goes to the engine each term is
+  replaced by an alphanumeric token, and the token is replaced by the fixed
+  translation afterwards, with a whole-word fallback. Term matches ignore case
+  and respect word boundaries; the longest term wins. This is deterministic
+  and works with every engine, including engines that take no glossary
+  parameter. Limits: 200 terms per pair, 80 characters per term, 120 per fixed
+  translation.
+- History: `translations.json` keeps the newest 500 entries with language
+  pair, engine, original text, translation and favorite flag. The page can
+  search, show favorites only, copy, repeat a translation in its original
+  direction, remove one entry or clear all. `POST /translate/history` carries
+  `favorite`, `remove` and `clear`; meeting-chunk translations ask not to be
+  remembered so they do not fill the history.
+- Long text and documents: the page has Short text and Long text or document
+  modes. Long text uses the streaming route, keeps paragraphs separated and
+  offers Copy, Download .txt and Download .md. A paragraph longer than 1,500
+  characters is split at sentence or word boundaries.
+- Fast flow: the pair is chosen on the Translation page itself and stored in
+  `translation_direction.json`, with a one-click swap and a swap also available
+  through `POST /translate/engines`. The shortcut `Ctrl+Alt+T`
+  (`translate_shortcut` in `config.json`, editable in Settings) copies the
+  selected text from the active program, stores it in memory, opens
+  Translation and translates it automatically. The page consumes that pending
+  text once; it is never written to disk. Copying the selection uses the same
+  clipboard as the rest of Parlo, and the selected text is read back only when
+  the shortcut runs.
+
 ## Next, in this order
 
 1. Measure one paragraph per online engine, with its conditions, and publish

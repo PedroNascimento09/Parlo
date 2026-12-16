@@ -291,6 +291,7 @@ mod tests {
             command: "Ctrl+Alt+M".to_string(),
             meeting: "Ctrl+Alt+Shift+M".to_string(),
             copy_shortcut: "Ctrl+Alt+F10".to_string(),
+            translate_shortcut: "Ctrl+Alt+T".to_string(),
             undo: "Ctrl+Alt+Z".to_string(),
             name: "Ana".to_string(),
             auto_language: true,

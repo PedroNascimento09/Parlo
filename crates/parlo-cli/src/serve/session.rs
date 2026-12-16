@@ -29,6 +29,7 @@ pub(crate) struct Chosen {
     pub(super) command: String,
     pub(super) meeting: String,
     pub(super) copy_shortcut: String,
+    pub(super) translate_shortcut: String,
     pub(super) undo: String,
 }
 

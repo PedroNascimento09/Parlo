@@ -91,7 +91,8 @@ pub(crate) fn post_settings(
         && requested.start_hidden.is_none()
         && requested.fillers.is_none()
         && requested.autostart.is_none()
-        && requested.locale.is_none();
+        && requested.locale.is_none()
+        && requested.translate_shortcut.is_none();
     if only_settings {
         return respond_json(stream, "200 OK", &session.as_json()).map(|()| Flow::Serve);
     }

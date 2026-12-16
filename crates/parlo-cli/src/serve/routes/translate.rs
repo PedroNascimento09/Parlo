@@ -7,7 +7,63 @@ use catalog::{state, ENGINES};
 use serde_json::{json, Value};
 
 mod catalog;
+mod extras;
 use catalog::{body, chosen, installed, needs_key, online_name, test_engine};
+
+pub(super) fn ready(config: &parlo_core::settings::Config, id: &str) -> Result<(), String> {
+    let online = online_name(id);
+    let key = crate::models::translate::key_for(config, id).unwrap_or_default();
+    if online.is_some() {
+        if !config.translation_online {
+            return Err(
+                "Turn online engines on first, because the text leaves this computer.".to_string(),
+            );
+        }
+        if needs_key(id) && key.is_empty() {
+            return Err("Save the key for that engine first.".to_string());
+        }
+        if id == "llm" && config.translation_url.trim().is_empty() {
+            return Err("Save the address for the language model first.".to_string());
+        }
+    } else if crate::models::translate::switch().is_none() {
+        return Err("Download or accept a translation model in Models first.".to_string());
+    }
+    Ok(())
+}
+
+pub(super) fn probe(
+    session: &Session,
+    config: &parlo_core::settings::Config,
+    id: &str,
+    from: &str,
+    to: &str,
+    text: &str,
+) -> Result<String, String> {
+    let online = online_name(id);
+    let key = crate::models::translate::key_for(config, id).unwrap_or_default();
+    let probe = parlo_core::engine::TextProbe {
+        provider: online.unwrap_or(""),
+        source: from,
+        target: to,
+        text,
+        key: &key,
+        url: &config.translation_url,
+        model: &config.translation_model,
+    };
+    session.translate_probe(&probe)
+}
+
+pub(crate) fn extras(
+    method: &str,
+    path: &str,
+    stream: &mut dyn Stream,
+    headers: &[(String, String)],
+    token: &str,
+    body: &[u8],
+    session: &Session,
+) -> Option<Result<Flow, String>> {
+    extras::route(method, path, stream, headers, token, body, session)
+}
 
 pub(crate) fn get(
     stream: &mut dyn Stream,
@@ -49,6 +105,7 @@ pub(crate) fn post(
         .unwrap_or(false);
     let mut config = crate::config::load();
     let mut refusal = None;
+    let mut direction_refusal = None;
     if !testing {
         if let Some(engine) = request.get("engine").and_then(Value::as_str) {
             refusal = pick(&mut config, engine.trim());
@@ -93,6 +150,40 @@ pub(crate) fn post(
                 config.translation_provider.clear();
             }
         }
+        let mut wanted_direction: Option<(String, String)> = None;
+        if request
+            .get("swap")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+        {
+            let (from, to) = crate::translation_store::direction(&config.from, &config.to);
+            wanted_direction = Some((to, from));
+        }
+        if request.get("from").is_some() || request.get("to").is_some() {
+            let (mut from, mut to) = wanted_direction
+                .clone()
+                .unwrap_or_else(|| crate::translation_store::direction(&config.from, &config.to));
+            if let Some(value) = request.get("from").and_then(Value::as_str) {
+                from = value.trim().to_string();
+            }
+            if let Some(value) = request.get("to").and_then(Value::as_str) {
+                to = value.trim().to_string();
+            }
+            wanted_direction = Some((from, to));
+        }
+        if let Some((from, to)) = wanted_direction {
+            if let Err(error) = crate::translation_store::set_direction(&from, &to) {
+                direction_refusal = Some(error);
+            }
+        }
+    }
+    if let Some(sentence) = direction_refusal {
+        return respond_json(
+            stream,
+            "400 Bad Request",
+            &format!("{{\"error\":\"{}\"}}", json_string(&sentence)),
+        )
+        .map(|()| Flow::Serve);
     }
     if let Some(sentence) = refusal {
         return respond_json(
@@ -170,9 +261,14 @@ pub(crate) fn text(
     }
     let config = crate::config::load();
     let id = chosen(&config);
-    let from = config.from.trim().to_string();
-    let to = config.to.trim().to_string();
-    if from == to {
+    let (mut from, mut to) = crate::translation_store::direction(&config.from, &config.to);
+    if let Some(value) = request.get("from").and_then(Value::as_str) {
+        from = value.trim().to_ascii_lowercase();
+    }
+    if let Some(value) = request.get("to").and_then(Value::as_str) {
+        to = value.trim().to_ascii_lowercase();
+    }
+    if !crate::config::check_language(&from) || !crate::config::check_language(&to) || from == to {
         return respond_json(
             stream,
             "400 Bad Request",
@@ -180,51 +276,20 @@ pub(crate) fn text(
         )
         .map(|()| Flow::Serve);
     }
-    let online = online_name(&id);
-    let key = crate::models::translate::key_for(&config, &id).unwrap_or_default();
-    if online.is_some() {
-        if !config.translation_online {
-            return respond_json(
-                stream,
-                "400 Bad Request",
-                "{\"error\":\"Turn online engines on first, because the text leaves this computer.\"}",
-            )
-            .map(|()| Flow::Serve);
-        }
-        if needs_key(&id) && key.is_empty() {
-            return respond_json(
-                stream,
-                "400 Bad Request",
-                "{\"error\":\"Save the key for that engine first.\"}",
-            )
-            .map(|()| Flow::Serve);
-        }
-        if id == "llm" && config.translation_url.trim().is_empty() {
-            return respond_json(
-                stream,
-                "400 Bad Request",
-                "{\"error\":\"Save the address for the language model first.\"}",
-            )
-            .map(|()| Flow::Serve);
-        }
-    } else if crate::models::translate::switch().is_none() {
+    if let Err(error) = ready(&config, &id) {
         return respond_json(
             stream,
             "400 Bad Request",
-            "{\"error\":\"Download or accept a translation model in Models first.\"}",
+            &format!("{{\"error\":\"{}\"}}", json_string(&error)),
         )
         .map(|()| Flow::Serve);
     }
-    let probe = parlo_core::engine::TextProbe {
-        provider: online.unwrap_or(""),
-        source: &from,
-        target: &to,
+    let terms = crate::translation_store::terms(&from, &to);
+    let translation = match crate::translation_store::translate_chunk(
         text,
-        key: &key,
-        url: &config.translation_url,
-        model: &config.translation_model,
-    };
-    let translation = match session.translate_probe(&probe) {
+        &terms,
+        |protected| probe(session, &config, &id, &from, &to, protected),
+    ) {
         Ok(value) if !value.trim().is_empty() => value.trim().to_string(),
         Ok(_) => {
             return respond_json(
@@ -243,15 +308,27 @@ pub(crate) fn text(
             .map(|()| Flow::Serve)
         }
     };
-    let body = json!({
+    let remember = request
+        .get("remember")
+        .and_then(Value::as_bool)
+        .unwrap_or(true);
+    let entry = if remember {
+        crate::translation_store::record(&from, &to, &id, text, &translation).ok()
+    } else {
+        None
+    };
+    let mut body = json!({
         "text": text,
         "translation": translation,
         "from": from,
         "to": to,
         "engine": id,
-    })
-    .to_string();
-    respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
+    });
+    if let Some(entry) = entry {
+        body["id"] = json!(entry.id);
+        body["entry"] = json!(entry);
+    }
+    respond_json(stream, "200 OK", &body.to_string()).map(|()| Flow::Serve)
 }
 
 fn pick(config: &mut parlo_core::settings::Config, engine: &str) -> Option<&'static str> {

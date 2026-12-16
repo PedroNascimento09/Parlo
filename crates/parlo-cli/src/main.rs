@@ -113,6 +113,7 @@ mod synth;
 mod textnorm;
 mod transcript_hook;
 mod translate;
+mod translation_store;
 mod update;
 mod vad;
 mod voice;

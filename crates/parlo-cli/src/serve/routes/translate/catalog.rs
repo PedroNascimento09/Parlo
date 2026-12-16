@@ -36,8 +36,9 @@ pub(super) fn test_engine(
             "Download or accept a translation model in Models first.".to_string(),
         );
     }
-    let from = config.from.trim();
-    let to = config.to.trim();
+    let (from_owned, to_owned) = crate::translation_store::direction(&config.from, &config.to);
+    let from = from_owned.as_str();
+    let to = to_owned.as_str();
     let key = crate::models::translate::key_for(config, id).unwrap_or_default();
     let probe = parlo_core::engine::TextProbe {
         provider: online.unwrap_or(""),
@@ -231,6 +232,8 @@ pub(super) fn body() -> String {
         .filter(|engine| crate::models::translate::key_for(&config, engine.id).is_some())
         .map(|engine| engine.id)
         .collect();
+    let (from, to) = crate::translation_store::direction(&config.from, &config.to);
+    let terms = crate::translation_store::terms(&from, &to);
     json!({
         "engines": engines,
         "chosen": here,
@@ -239,8 +242,10 @@ pub(super) fn body() -> String {
         "region": config.translation_regions.get("amazon").cloned().unwrap_or_default(),
         "url": config.translation_url,
         "model": config.translation_model,
-        "from": config.from,
-        "to": config.to,
+        "from": from,
+        "to": to,
+        "terms": terms,
+        "translate_shortcut": config.translate_shortcut,
     })
     .to_string()
 }

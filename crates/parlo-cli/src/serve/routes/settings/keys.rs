@@ -14,6 +14,7 @@ pub(crate) fn apply(
         ("captions", requested.captions.as_deref()),
         ("undo", requested.undo.as_deref()),
         ("copy", requested.copy_shortcut.as_deref()),
+        ("translate", requested.translate_shortcut.as_deref()),
         ("command", requested.command.as_deref()),
         ("meeting pad", requested.meeting.as_deref()),
     ];
@@ -25,6 +26,7 @@ pub(crate) fn apply(
             config.captions.clone(),
             config.undo.clone(),
             config.copy_shortcut.clone(),
+            config.translate_shortcut.clone(),
             config.command.clone(),
             config.meeting.clone(),
         ];
@@ -64,6 +66,7 @@ pub(crate) fn apply(
                         "captions",
                         "undo",
                         "copy",
+                        "translate",
                         "command",
                         "meeting pad"
                     ][other]
@@ -94,8 +97,9 @@ pub(crate) fn apply(
         config.captions = after[2].clone();
         config.undo = after[3].clone();
         config.copy_shortcut = after[4].clone();
-        config.command = after[5].clone();
-        config.meeting = after[6].clone();
+        config.translate_shortcut = after[5].clone();
+        config.command = after[6].clone();
+        config.meeting = after[7].clone();
         if let Err(error) = crate::config::save(&config) {
             return respond_json(
                 stream,
@@ -112,8 +116,9 @@ pub(crate) fn apply(
             chosen.captions = after[2].clone();
             chosen.undo = after[3].clone();
             chosen.copy_shortcut = after[4].clone();
-            chosen.command = after[5].clone();
-            chosen.meeting = after[6].clone();
+            chosen.translate_shortcut = after[5].clone();
+            chosen.command = after[6].clone();
+            chosen.meeting = after[7].clone();
         }
         let only_shortcut = requested.engine.is_none()
             && requested.auto_language.is_none()
@@ -144,7 +149,8 @@ pub(crate) fn apply(
             && requested.start_hidden.is_none()
             && requested.fillers.is_none()
             && requested.autostart.is_none()
-            && requested.locale.is_none();
+            && requested.locale.is_none()
+            && requested.translate_shortcut.is_none();
         if only_shortcut {
             return respond_json(stream, "200 OK", &session.as_json())
                 .map(|()| Flow::Serve)

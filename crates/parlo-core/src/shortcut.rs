@@ -7,6 +7,7 @@ pub const CAPTIONS: &str = "Ctrl+Alt+C";
 pub const UNDO: &str = "Ctrl+Alt+Z";
 pub const COMMAND: &str = "Ctrl+Alt+M";
 pub const MEETING: &str = "Ctrl+Alt+Shift+M";
+pub const TRANSLATE: &str = "Ctrl+Alt+T";
 
 pub const ALT: u32 = 0x0001;
 pub const CONTROL: u32 = 0x0002;

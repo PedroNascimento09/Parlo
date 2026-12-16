@@ -182,6 +182,7 @@ impl Session {
                 command: String::new(),
                 meeting: String::new(),
                 copy_shortcut: String::new(),
+                translate_shortcut: String::new(),
                 undo: String::new(),
             }),
             target: Mutex::new(None),

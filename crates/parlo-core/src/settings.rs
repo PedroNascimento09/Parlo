@@ -12,7 +12,7 @@ pub use language::{partner_language, system_language};
 use crate::shortcut::HANDS_FREE as DEFAULT_HANDS_FREE;
 use crate::shortcut::{
     CAPTIONS as DEFAULT_CAPTIONS, COMMAND as DEFAULT_COMMAND, DEFAULT as DEFAULT_SHORTCUT,
-    MEETING as DEFAULT_MEETING, UNDO as DEFAULT_UNDO,
+    MEETING as DEFAULT_MEETING, TRANSLATE as DEFAULT_TRANSLATE, UNDO as DEFAULT_UNDO,
 };
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -32,6 +32,7 @@ pub struct Config {
     pub command: String,
     pub meeting: String,
     pub copy_shortcut: String,
+    pub translate_shortcut: String,
     pub undo: String,
     pub name: String,
     /// Works out the language of every dictation instead of trusting `from`.
@@ -383,6 +384,7 @@ impl Default for Config {
             meeting: DEFAULT_MEETING.to_string(),
             command: DEFAULT_COMMAND.to_string(),
             copy_shortcut: String::new(),
+            translate_shortcut: DEFAULT_TRANSLATE.to_string(),
             undo: DEFAULT_UNDO.to_string(),
             name: String::new(),
             auto_language: false,

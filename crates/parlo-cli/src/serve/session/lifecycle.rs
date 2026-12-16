@@ -27,6 +27,7 @@ impl Session {
                 meeting: stored.meeting,
                 command: stored.command,
                 copy_shortcut: stored.copy_shortcut,
+                translate_shortcut: stored.translate_shortcut,
                 undo: stored.undo,
             }),
             target: Mutex::new(None),
@@ -51,12 +52,22 @@ impl Session {
         let chosen = self.chosen();
         let same_backend = chosen.engine == engine && chosen.stt == stt;
         let same_pair = chosen.from == from && chosen.to == to;
-        let (shortcut, hands_free, captions, command, copy_shortcut, undo, meeting) = (
+        let (
+            shortcut,
+            hands_free,
+            captions,
+            command,
+            copy_shortcut,
+            translate_shortcut,
+            undo,
+            meeting,
+        ) = (
             chosen.shortcut.clone(),
             chosen.hands_free.clone(),
             chosen.captions.clone(),
             chosen.command.clone(),
             chosen.copy_shortcut.clone(),
+            chosen.translate_shortcut.clone(),
             chosen.undo.clone(),
             chosen.meeting.clone(),
         );
@@ -93,6 +104,7 @@ impl Session {
                 command,
                 meeting,
                 copy_shortcut,
+                translate_shortcut,
                 undo,
             };
         }

@@ -84,6 +84,8 @@ struct Settings {
     #[serde(default)]
     copy_shortcut: Option<String>,
     #[serde(default)]
+    translate_shortcut: Option<String>,
+    #[serde(default)]
     undo: Option<String>,
     #[serde(default)]
     name: Option<String>,
