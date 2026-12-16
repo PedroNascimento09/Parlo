@@ -200,3 +200,129 @@ fn a_bad_upload_is_refused_by_name_and_keeps_no_job() {
     assert!(removed.starts_with("HTTP/1.1 200"), "{removed}");
     stop.store(false, std::sync::atomic::Ordering::SeqCst);
 }
+
+struct LanguageEngine {
+    switches: Arc<Mutex<Vec<(String, String)>>>,
+}
+
+impl Engine for LanguageEngine {
+    fn id(&self) -> &str {
+        "language"
+    }
+
+    fn target_languages(&self) -> Vec<String> {
+        vec!["en".to_string(), "pt".to_string()]
+    }
+
+    fn latency_ms(&self) -> u32 {
+        1
+    }
+
+    fn process(&mut self, _input: &parlo_core::audio::Frame) -> Result<EngineOutput, EngineError> {
+        Ok(EngineOutput::empty())
+    }
+
+    fn dictate(&mut self, _pcm16: &[u8]) -> Result<String, EngineError> {
+        Ok("The launch moves to Thursday.".to_string())
+    }
+
+    fn write(
+        &mut self,
+        _pcm16: &[u8],
+        _target: Option<&str>,
+        _clean: Option<&str>,
+    ) -> Result<(String, String), EngineError> {
+        Ok(("The launch moves to Thursday.".to_string(), String::new()))
+    }
+
+    fn set_languages(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
+        self.switches
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .push((from.to_string(), to.to_string()));
+        Ok(())
+    }
+
+    fn speak(&mut self, _text: &str) -> Result<(Vec<u8>, u32), EngineError> {
+        let pcm: Vec<u8> = (0..1600i16)
+            .flat_map(|sample| (sample / 2).to_le_bytes())
+            .collect();
+        Ok((pcm, 16_000))
+    }
+}
+
+#[test]
+fn an_auto_upload_switches_to_the_language_it_hears() {
+    let switches = Arc::new(Mutex::new(Vec::new()));
+    let (port, stop) = start_server_with(Session::with_engine(
+        Box::new(LanguageEngine {
+            switches: Arc::clone(&switches),
+        }),
+        "pt",
+        "en",
+    ));
+    let id = unique_job("auto");
+    let headers = format!("x-parlo-job: {id}\r\nx-parlo-filename: call.wav\r\n");
+    let answer = send_bytes_with_headers(port, "POST", "/meeting/file", &headers, &wav_bytes(2));
+    assert!(answer.starts_with("HTTP/1.1 200"), "{answer}");
+    let job = body_json(&answer);
+    assert_eq!(job["state"], "done", "{job}");
+    assert_eq!(job["language"], "en", "{job}");
+    let seen = switches
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+        .clone();
+    assert!(
+        seen.contains(&("en".to_string(), "pt".to_string())),
+        "{seen:?}"
+    );
+    assert!(
+        seen.contains(&("pt".to_string(), "en".to_string())),
+        "{seen:?}"
+    );
+    stop.store(false, std::sync::atomic::Ordering::SeqCst);
+}
+
+#[test]
+fn a_pasted_subtitle_transcript_becomes_a_meeting_with_exports() {
+    let (port, stop) = start_server();
+    let text = "1\n00:00:05,000 --> 00:00:08,000\nAna: The launch moves to Thursday.\n\n2\n00:00:09,000 --> 00:00:12,000\nRui: Who owns the pricing page?\n\n3\n00:00:13,000 --> 00:00:16,000\nAna: I will send the deck on Friday.";
+    let request = serde_json::json!({ "title": "Pasted call", "text": text }).to_string();
+    let imported = send(port, "POST", "/meeting/import", &request);
+    assert!(imported.starts_with("HTTP/1.1 200"), "{imported}");
+    let meeting = body_json(&imported);
+    let id = meeting["id"].as_str().unwrap().to_string();
+    assert_eq!(
+        meeting["segments"].as_array().unwrap().len(),
+        3,
+        "{meeting}"
+    );
+    assert_eq!(meeting["segments"][0]["at_ms"], 5_000, "{meeting}");
+    assert_eq!(
+        meeting["decisions"].as_array().unwrap().len(),
+        1,
+        "{meeting}"
+    );
+    assert_eq!(meeting["actions"].as_array().unwrap().len(), 1, "{meeting}");
+    assert_eq!(
+        meeting["questions"].as_array().unwrap().len(),
+        1,
+        "{meeting}"
+    );
+    let markdown = send(port, "GET", &format!("/meetings/{id}/markdown"), "");
+    assert!(markdown.contains("## Questions"), "{markdown}");
+    assert!(
+        markdown.contains("Who owns the pricing page?"),
+        "{markdown}"
+    );
+    let html = send(port, "GET", &format!("/meetings/{id}/html"), "");
+    assert!(html.contains("<h2>Questions</h2>"), "{html}");
+    let deleted = send(
+        port,
+        "POST",
+        "/meeting/delete",
+        &serde_json::json!({ "id": id }).to_string(),
+    );
+    assert!(deleted.starts_with("HTTP/1.1 200"), "{deleted}");
+    stop.store(false, std::sync::atomic::Ordering::SeqCst);
+}

@@ -35,6 +35,19 @@ pub fn markdown(meeting: &Meeting) -> String {
         }
         out.push('\n');
     }
+    let questions = crate::questions::for_meeting(meeting);
+    if !questions.is_empty() {
+        out.push_str("## Questions\n\n");
+        for question in &questions {
+            out.push_str(&format!(
+                "- {} · {} · {}\n",
+                stamp(question.at_ms),
+                question.speaker,
+                question.text.trim()
+            ));
+        }
+        out.push('\n');
+    }
     let notes: Vec<_> = meeting
         .segments
         .iter()
@@ -76,33 +89,51 @@ pub fn followup(meeting: &Meeting) -> (String, String) {
     } else {
         format!("Follow-up: {title}")
     };
-    let mut body = String::new();
-    body.push_str("Hi,\n\nThanks for the time today. What I wrote down:\n\n");
+    let mut sections = String::new();
     let decisions = crate::decisions::for_meeting(meeting);
     if !decisions.is_empty() {
-        body.push_str("Decisions\n");
+        sections.push_str("Decisions\n");
         for decision in &decisions {
-            body.push_str(&format!("- {}\n", decision.text.trim()));
+            sections.push_str(&format!("- {}\n", decision.text.trim()));
         }
-        body.push('\n');
+        sections.push('\n');
     }
     let actions = crate::actions::for_meeting(meeting);
     if !actions.is_empty() {
-        body.push_str("Next steps\n");
+        sections.push_str("Next steps\n");
         for action in &actions {
             let due = action
                 .due
                 .as_deref()
                 .map(|due| format!(" ({due})"))
                 .unwrap_or_default();
-            body.push_str(&format!(
+            sections.push_str(&format!(
                 "- {}{due}: {}\n",
                 action.owner,
                 action.text.trim()
             ));
         }
-        body.push('\n');
+        sections.push('\n');
     }
+    let questions = crate::questions::for_meeting(meeting);
+    if !questions.is_empty() {
+        sections.push_str("Questions\n");
+        for question in &questions {
+            sections.push_str(&format!(
+                "- {}: {}\n",
+                question.speaker,
+                question.text.trim()
+            ));
+        }
+        sections.push('\n');
+    }
+    let mut body = String::from("Hi,\n\nThanks for the time today. ");
+    if sections.is_empty() {
+        body.push_str("I did not mark a decision or a next step in this meeting yet.\n\nBest,\n");
+        return (subject, body);
+    }
+    body.push_str("What I wrote down:\n\n");
+    body.push_str(&sections);
     body.push_str("Best,\n");
     (subject, body)
 }
@@ -159,11 +190,10 @@ fn spoken(meeting: &Meeting) -> Vec<&crate::meeting::Segment> {
 
 fn cue_end(lines: &[&crate::meeting::Segment], index: usize) -> u64 {
     let start = lines[index].at_ms;
-    let next = lines.get(index + 1).map(|segment| segment.at_ms);
-    match next {
-        Some(next) if next > start => next,
-        _ => start + 4_000,
-    }
+    lines
+        .get(index + 1)
+        .map(|segment| segment.at_ms.max(start + 1_000))
+        .unwrap_or(start + 4_000)
 }
 
 pub fn srt(meeting: &Meeting) -> String {
@@ -187,9 +217,9 @@ pub fn srt(meeting: &Meeting) -> String {
 pub fn vtt(meeting: &Meeting) -> String {
     let lines = spoken(meeting);
     let mut out = String::from("WEBVTT\n\n");
-    for segment in &lines {
+    for (index, segment) in lines.iter().enumerate() {
         let start = segment.at_ms;
-        let end = start + 4_000;
+        let end = cue_end(&lines, index);
         out.push_str(&format!(
             "{} --> {}\n{}: {}\n\n",
             subtitle_stamp(start, false),
@@ -246,6 +276,22 @@ pub fn html(meeting: &Meeting) -> String {
                 if closed { "[done] " } else { "" },
                 html_escape(&action.owner),
                 html_escape(action.text.trim())
+            ));
+        }
+        body.push_str("</ul>");
+    }
+    let questions = crate::questions::for_meeting(meeting);
+    body.push_str("<h2>Questions</h2>");
+    if questions.is_empty() {
+        body.push_str("<p class=\"none\">No question was picked up.</p>");
+    } else {
+        body.push_str("<ul>");
+        for question in &questions {
+            body.push_str(&format!(
+                "<li><strong>{}</strong> <span class=\"at\">{}</span> · {}</li>",
+                html_escape(&question.speaker),
+                stamp(question.at_ms),
+                html_escape(question.text.trim())
             ));
         }
         body.push_str("</ul>");
@@ -387,6 +433,37 @@ mod tests {
             body.contains("Ana") && body.contains("até dia 10"),
             "{body}"
         );
+    }
+
+    #[test]
+    fn questions_are_listed_and_short_subtitle_cues_last_a_second() {
+        let sample = meeting(&[
+            (0, "Ana", "The launch moves to Thursday."),
+            (200, "Rui", "Who owns the pricing page?"),
+            (1_500, "Ana", "I will send the deck on Friday."),
+        ]);
+        let subtitles = srt(&sample);
+        assert!(
+            subtitles.contains("00:00:00,000 --> 00:00:01,000\nAna: The launch moves to Thursday."),
+            "{subtitles}"
+        );
+        assert!(
+            subtitles.contains("00:00:00,200 --> 00:00:01,500\nRui: Who owns the pricing page?"),
+            "{subtitles}"
+        );
+        let captions = vtt(&sample);
+        assert!(
+            captions.contains("00:00:00.000 --> 00:00:01.000\nAna: The launch moves to Thursday."),
+            "{captions}"
+        );
+        let text = markdown(&sample);
+        assert!(
+            text.contains("## Questions\n\n- 00:00 · Rui · Who owns the pricing page?\n"),
+            "{text}"
+        );
+        let page = html(&sample);
+        assert!(page.contains("<h2>Questions</h2>"), "{page}");
+        assert!(page.contains("Who owns the pricing page?"), "{page}");
     }
 
     #[test]

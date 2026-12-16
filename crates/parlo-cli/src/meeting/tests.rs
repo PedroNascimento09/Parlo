@@ -355,3 +355,42 @@ fn a_clip_for_an_unknown_meeting_is_refused() {
     let folder = scratch("clip-absent");
     assert!(save_clip_in(&folder, "m404", 1_000, &wav_bytes()).is_err());
 }
+
+#[test]
+fn an_srt_file_is_read_with_its_cues() {
+    let meeting = import(
+        "Call",
+        "1\n00:00:05,000 --> 00:00:08,500\nAna: Hello there.\n\n2\n00:00:09,000 --> 00:00:12,000\nRui: We ship on Friday.",
+    )
+    .unwrap();
+    assert_eq!(meeting.segments.len(), 2);
+    assert_eq!(meeting.segments[0].at_ms, 5_000);
+    assert_eq!(meeting.segments[0].speaker, "Ana");
+    assert_eq!(meeting.segments[0].text, "Hello there.");
+    assert_eq!(meeting.segments[1].at_ms, 9_000);
+    assert_eq!(meeting.segments[1].speaker, "Rui");
+}
+
+#[test]
+fn a_vtt_file_is_read_without_its_header() {
+    let meeting = import(
+        "Call",
+        "WEBVTT\n\n00:00:02.000 --> 00:00:04.000\nAna: First line.\n\n00:00:04.500 --> 00:00:06.000\nAna: Second line.",
+    )
+    .unwrap();
+    assert_eq!(meeting.segments.len(), 2);
+    assert_eq!(meeting.segments[0].at_ms, 2_000);
+    assert_eq!(meeting.segments[1].at_ms, 4_500);
+    assert!(meeting
+        .segments
+        .iter()
+        .all(|segment| segment.speaker == "Ana"));
+}
+
+#[test]
+fn a_speaker_with_a_time_in_parentheses_is_read() {
+    let meeting = import("Call", "Ana (00:12): The launch is ready.").unwrap();
+    assert_eq!(meeting.segments[0].speaker, "Ana");
+    assert_eq!(meeting.segments[0].at_ms, 12_000);
+    assert_eq!(meeting.segments[0].text, "The launch is ready.");
+}

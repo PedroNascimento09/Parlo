@@ -304,6 +304,7 @@ fn meeting_json(meeting: crate::meeting::Meeting) -> serde_json::Value {
         "segments": segments,
         "actions": crate::actions::for_meeting(&meeting),
         "decisions": crate::decisions::for_meeting(&meeting),
+        "questions": crate::questions::for_meeting(&meeting),
     })
 }
 

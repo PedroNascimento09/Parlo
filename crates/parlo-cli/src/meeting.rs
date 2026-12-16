@@ -284,7 +284,11 @@ pub fn import(title: &str, text: &str) -> Result<Meeting, String> {
     let started_at = now();
     Ok(Meeting {
         id: new_id(),
-        title: title.trim().to_string(),
+        title: if title.trim().is_empty() {
+            "Meeting".to_string()
+        } else {
+            title.trim().to_string()
+        },
         started_at,
         segments,
         speaker_hint: None,
@@ -416,28 +420,106 @@ fn leading_time(text: &str) -> (u64, &str) {
     }
 }
 
+fn subtitle_ms(stamp: &str) -> Option<u64> {
+    let stamp = stamp.split_whitespace().next()?;
+    let (clock, fraction) = match stamp.find([',', '.']) {
+        Some(at) => (&stamp[..at], Some(&stamp[at + 1..])),
+        None => (stamp, None),
+    };
+    let millis = match fraction {
+        Some(value) => {
+            let digits: String = value.chars().take(3).collect();
+            format!("{digits:0<3}").parse::<u64>().ok()?
+        }
+        None => 0,
+    };
+    let parts: Vec<u64> = clock
+        .split(':')
+        .map(|part| part.parse::<u64>().ok())
+        .collect::<Option<Vec<u64>>>()?;
+    let base = match parts.as_slice() {
+        [minutes, seconds] if *seconds < 60 => {
+            minutes.checked_mul(60_000)?.checked_add(seconds * 1_000)?
+        }
+        [hours, minutes, seconds] if *minutes < 60 && *seconds < 60 => hours
+            .checked_mul(3_600_000)?
+            .checked_add(minutes.checked_mul(60_000)?)?
+            .checked_add(seconds * 1_000)?,
+        _ => return None,
+    };
+    base.checked_add(millis)
+}
+
+fn cue_start(line: &str) -> Option<u64> {
+    let (start, _) = line.split_once("-->")?;
+    subtitle_ms(start)
+}
+
+fn speaker_time(clean: &str) -> Option<(String, u64, &str)> {
+    let open_at = clean
+        .char_indices()
+        .find(|(_, character)| *character == '(' || *character == '[')?
+        .0;
+    let close = if clean[open_at..].starts_with('(') {
+        ')'
+    } else {
+        ']'
+    };
+    let close_at = open_at + 1 + clean[open_at + 1..].find(close)?;
+    let rest = clean[close_at + 1..].trim_start().strip_prefix(':')?;
+    let name = clean[..open_at].trim();
+    let seconds = stamp_ms(clean[open_at + 1..close_at].trim())?;
+    if name.is_empty() || name.chars().count() > 40 {
+        return None;
+    }
+    Some((name.to_string(), seconds * 1_000, rest.trim()))
+}
+
 fn parse(text: &str) -> Vec<Segment> {
     let mut segments = Vec::new();
     let mut last: Option<String> = None;
+    let mut pending = 0u64;
     for line in text.lines() {
-        let clean = line.trim();
-        if clean.is_empty() {
+        let raw = line.trim();
+        if raw.is_empty()
+            || raw.starts_with("WEBVTT")
+            || raw.starts_with("NOTE ")
+            || raw.chars().all(|character| character.is_ascii_digit())
+        {
             continue;
         }
-        let (leading, clean) = leading_time(clean);
-        let (speaker, rest) = match clean.split_once(':') {
-            Some((speaker, rest)) if !speaker.trim().is_empty() && speaker.trim().len() <= 40 => {
-                (speaker.trim().to_string(), rest.trim())
-            }
-            _ => (
-                last.clone().unwrap_or_else(|| "Speaker 1".to_string()),
-                clean,
-            ),
+        if let Some(at) = cue_start(raw) {
+            pending = at;
+            continue;
+        }
+        let (leading, clean) = leading_time(raw);
+        let (speaker, rest, inside) = match speaker_time(clean) {
+            Some((name, at, rest)) => (name, rest, at),
+            None => match clean.split_once(':') {
+                Some((head, tail)) if !head.trim().is_empty() && head.trim().len() <= 40 => {
+                    (head.trim().to_string(), tail.trim(), 0)
+                }
+                _ => (
+                    last.clone().unwrap_or_else(|| "Speaker 1".to_string()),
+                    clean,
+                    0,
+                ),
+            },
         };
-        let (inside, spoken) = leading_time(rest);
+        let (after, spoken) = leading_time(rest);
+        let at_ms = if inside > 0 {
+            inside
+        } else if after > 0 {
+            after
+        } else if leading > 0 {
+            leading
+        } else {
+            pending
+        };
+        pending = 0;
         last = Some(speaker.clone());
         segments.push(Segment {
-            at_ms: if inside > 0 { inside } else { leading },
+            at_ms,
             speaker,
             text: spoken.to_string(),
             name: None,

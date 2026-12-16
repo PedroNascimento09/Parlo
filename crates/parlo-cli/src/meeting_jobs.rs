@@ -56,6 +56,49 @@ impl From<String> for Failure {
     }
 }
 
+struct LanguageRestore<'a> {
+    session: &'a Session,
+    from: String,
+    to: String,
+}
+
+impl Drop for LanguageRestore<'_> {
+    fn drop(&mut self) {
+        let _ = self.session.switch_languages(&self.from, &self.to);
+    }
+}
+
+const DETECT_SECONDS: usize = 10;
+
+fn detect_language(session: &Session, pcm16: &[u8]) -> Option<String> {
+    if pcm16.len() < 32_000 {
+        return None;
+    }
+    let mut end = (DETECT_SECONDS * 32_000).min(pcm16.len());
+    end -= end % 2;
+    let (heard, _) = session.write(&pcm16[..end], "", None).ok()?;
+    let preferred = crate::config::load().preferred_languages();
+    crate::language::guess(&heard, &preferred).map(|guess| guess.language)
+}
+
+fn switch_language<'a>(session: &'a Session, language: &str) -> Option<LanguageRestore<'a>> {
+    let current = session.languages();
+    if language == current.0 {
+        return None;
+    }
+    let pair_to = if language == current.1 {
+        current.0.clone()
+    } else {
+        current.1.clone()
+    };
+    session.switch_languages(language, &pair_to).ok()?;
+    Some(LanguageRestore {
+        session,
+        from: current.0,
+        to: current.1,
+    })
+}
+
 fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -335,6 +378,17 @@ fn transcribe(
     }
     write(dir, job)?;
     let (pcm16, seconds) = decode(source, &job.source_ext, dir)?;
+    let _language = if job.language.is_none() {
+        detect_language(session, &pcm16).and_then(|language| {
+            let restore = switch_language(session, &language);
+            if restore.is_some() {
+                job.language = Some(language);
+            }
+            restore
+        })
+    } else {
+        None
+    };
     for step in &mut job.steps {
         if step.key == "read" {
             step.done = true;

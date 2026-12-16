@@ -37,28 +37,91 @@ const DECISION_MARKS: &[&str] = &[
     "decidid",
     "decidimos",
     "aprovad",
+    "aprovamos",
     "acordad",
     "entao fica",
+    "fica para",
+    "fica em",
+    "ficou decidido",
+    "ficou combinado",
+    "moves to",
+    "moved to",
+    "stays at",
+    "vamos avancar",
+    "avancamos",
+    "lancamos",
+    "escolhemos",
+    "optamos",
+    "go with",
     "decision",
     "agreed",
 ];
 
-const DECISION_BLOCKS: &[&str] = &["talvez", "acho que", "nao sei", "decidimos depois"];
+const DECISION_BLOCKS: &[&str] = &[
+    "talvez",
+    "acho que",
+    "nao sei",
+    "decidimos depois",
+    "podiamos",
+    "poderiamos",
+    "preferia",
+    "maybe",
+    "perhaps",
+    "not sure",
+    "might ",
+    "could ",
+    "if we",
+    "not decided",
+    "nao decidido",
+];
 
 const ACTION_MARKS: &[&str] = &[
     "vou ",
+    "vamos ",
     "ficou de",
     "fica de",
     "trato",
     "trata",
+    "envio ",
+    "envia ",
+    "mando ",
+    "manda ",
+    "preparo ",
+    "prepara ",
+    "reviso ",
+    "revisa ",
+    "vai enviar",
+    "vai mandar",
+    "vai preparar",
+    "vai rever",
+    "vai marcar",
+    "vai ligar",
+    "temos de ",
+    "temos que ",
+    "precisamos de ",
+    "preciso de ",
     "responsavel",
     "ate ",
     "amanha",
     "action item",
     "i will",
+    "i'll",
+    "will send",
+    "will share",
+    "will check",
+    "will book",
+    "will update",
+    "will prepare",
+    "will review",
+    "will call",
+    "will follow up",
+    "is going to",
+    "needs to",
+    "need to",
+    "follow up",
 ];
 
-pub const ASK_SYSTEM: &str = "You answer one question about one meeting transcript. Answer in one or two short sentences, only from the transcript. Name the person when the transcript names one. If the transcript does not answer the question, say that you cannot find it there. Never invent a name, a date or a decision.";
+pub const ASK_SYSTEM: &str = "You answer one question about one meeting transcript. Answer in one or two short sentences, only from the transcript, and in the same language as the question. Name the person when the transcript names one. If the transcript does not answer the question, say that you cannot find it there. Never invent a name, a date or a decision.";
 
 pub fn grounded(
     question: &str,
@@ -84,6 +147,11 @@ pub fn grounded(
         crate::summary::prompt(&meeting.title, &meeting.segments)
     );
     match ask_model(&prompt) {
+        Ok(text) if !text.trim().is_empty() && refuses(&text) => {
+            value["note"] = serde_json::json!(
+                "The local model did not find an answer, so this comes from the transcript."
+            );
+        }
         Ok(text) if !text.trim().is_empty() => {
             value["answer"] = serde_json::json!(text.trim());
             value["found"] = serde_json::json!(true);
@@ -238,6 +306,30 @@ fn intent_of(folded: &str) -> Intent {
         return Intent::Actions;
     }
     Intent::Anything
+}
+
+fn refuses(text: &str) -> bool {
+    let folded = fold(text);
+    [
+        "cannot find",
+        "can't find",
+        "cant find",
+        "not in the transcript",
+        "does not say",
+        "doesn't say",
+        "don't know",
+        "do not know",
+        "no information",
+        "nao encontrei",
+        "nao consigo encontrar",
+        "nao diz",
+        "nao menciona",
+        "nao aparece",
+        "nao esta na transcricao",
+        "nao ha informacao",
+    ]
+    .iter()
+    .any(|mark| folded.contains(mark))
 }
 
 fn closes(text: &str) -> bool {
@@ -458,5 +550,21 @@ mod tests {
         });
         assert_eq!(value["by"], "transcript");
         assert_eq!(value["note"], "cannot reach the local model");
+    }
+
+    #[test]
+    fn a_model_refusal_falls_back_to_the_line_in_the_transcript() {
+        let meetings = vec![meeting(
+            "m1",
+            "Product Sync",
+            &[(5_000, "Jorge", "Então fica combinado: sexta-feira.")],
+        )];
+        let value = grounded("O que ficou decidido?", &meetings, "llama", |_| {
+            Ok("I cannot find that in the transcript.".to_string())
+        });
+        assert_eq!(value["by"], "transcript");
+        assert_eq!(value["found"], true);
+        assert!(value["answer"].as_str().unwrap().contains("combinado"));
+        assert!(value["note"].as_str().unwrap().contains("transcript"));
     }
 }

@@ -16,8 +16,22 @@ const CLOSES: &[&str] = &[
     "decidid",
     "decidimos",
     "aprovad",
+    "aprovamos",
     "acordad",
     "entao fica",
+    "fica para",
+    "fica em",
+    "ficou decidido",
+    "ficou combinado",
+    "moves to",
+    "moved to",
+    "stays at",
+    "vamos avancar",
+    "avancamos",
+    "lancamos",
+    "escolhemos",
+    "optamos",
+    "go with",
     "decision",
     "agreed",
 ];
@@ -27,12 +41,22 @@ const OPEN: &[&str] = &[
     "acho que",
     "nao sei",
     "decidimos depois",
+    "podiamos",
+    "poderiamos",
+    "preferia",
     "maybe",
+    "perhaps",
     "not sure",
+    "might ",
+    "could ",
+    "if we",
+    "not decided",
+    "nao decidido",
 ];
 
 const CLOSING_WORDS: &[&str] = &[
-    "decid", "combin", "aprov", "acord", "agreed", "decision", "entao", "fica",
+    "decid", "combin", "aprov", "acord", "agreed", "decision", "entao", "fica", "moves", "moved",
+    "stays", "avanc",
 ];
 
 const STOP: &str = "para como onde quando sobre este esta isto isso the of to in on for with and or is are was were that this we us our they them you your";
@@ -176,5 +200,36 @@ mod tests {
             (5_000, "Jorge", "Decidimos marcar a reunião em abril."),
         ]));
         assert!(decisions[0].at_ms < decisions[1].at_ms);
+    }
+
+    #[test]
+    fn a_plain_settlement_is_a_decision() {
+        let found = for_meeting(&meeting(&[(
+            0,
+            "Ana",
+            "The launch moves to Thursday, and the price stays at nine euros.",
+        )]));
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].speaker, "Ana");
+    }
+
+    #[test]
+    fn a_portuguese_settlement_with_fica_para_is_a_decision() {
+        let found = for_meeting(&meeting(&[(
+            0,
+            "Ana",
+            "O lançamento fica para sexta-feira.",
+        )]));
+        assert_eq!(found.len(), 1);
+    }
+
+    #[test]
+    fn a_suggestion_is_not_a_decision() {
+        let found = for_meeting(&meeting(&[(
+            0,
+            "Ana",
+            "Podíamos adiar o lançamento para sexta.",
+        )]));
+        assert!(found.is_empty());
     }
 }

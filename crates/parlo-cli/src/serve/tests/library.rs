@@ -25,6 +25,7 @@ fn the_library_payloads_carry_the_fields_the_panels_read() {
         "segments",
         "actions",
         "decisions",
+        "questions",
     ] {
         assert!(payload.get(key).is_some(), "meetings lost {key}");
     }

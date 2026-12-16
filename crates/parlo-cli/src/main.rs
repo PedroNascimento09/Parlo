@@ -84,6 +84,7 @@ mod project;
 mod pronounce;
 mod pronounce_store;
 mod provenance;
+mod questions;
 mod quiet;
 mod recommend;
 mod record;

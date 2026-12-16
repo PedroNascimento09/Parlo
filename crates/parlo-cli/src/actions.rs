@@ -19,6 +19,7 @@ const MARKS: &[&str] = &[
     "ficou de",
     "trato ",
     "trata ",
+    "trato de",
     "envio ",
     "envia ",
     "mando ",
@@ -27,24 +28,88 @@ const MARKS: &[&str] = &[
     "prepara ",
     "reviso ",
     "revisa ",
+    "confirmo ",
+    "confirma ",
+    "partilho ",
+    "partilha ",
+    "compartilho ",
+    "compartilha ",
+    "atualizo ",
+    "atualiza ",
+    "escrevo ",
+    "escreve ",
+    "marco ",
+    "marca ",
+    "ligo ",
+    "liga ",
+    "vai enviar",
+    "vai mandar",
+    "vai preparar",
+    "vai rever",
+    "vai marcar",
+    "vai falar",
+    "vai ligar",
+    "vai tratar",
+    "vai atualizar",
+    "vai confirmar",
+    "vai partilhar",
+    "vai compartilhar",
+    "vai criar",
+    "vai escrever",
+    "temos de ",
+    "temos que ",
+    "precisamos de ",
+    "preciso de ",
     "i will",
     "i'll",
     "will send",
+    "will share",
+    "will check",
+    "will book",
+    "will update",
     "will prepare",
     "will review",
+    "will call",
+    "will fix",
+    "will write",
+    "will confirm",
+    "will talk",
+    "will follow up",
+    "is going to",
+    "are going to",
+    "needs to",
+    "need to",
+    "let's ",
+    "we should",
+    "follow up",
+    "send the",
+    "share the",
+    "update the",
+    "check the",
+    "book the",
+    "prepare the",
+    "review the",
     "take care of",
     "action item",
 ];
 
 const NEGATIONS: &[&str] = &[
     "nao vou",
+    "nao vamos",
     "nao envio",
     "nao mando",
     "nao trato",
     "nao preparo",
+    "nao fico de",
+    "nao ficou de",
     "not going to",
     "won't",
     "will not",
+    "don't need to",
+    "do not need to",
+    "doesn't need to",
+    "does not need to",
+    "need not",
 ];
 
 const DUES: &[(&str, &str)] = &[
@@ -196,6 +261,35 @@ fn capitalised(prefix: &str) -> Option<String> {
         "boa",
         "então",
         "entao",
+        "we",
+        "vamos",
+        "let",
+        "let's",
+        "you",
+        "tu",
+        "voce",
+        "você",
+        "they",
+        "eles",
+        "elas",
+        "he",
+        "she",
+        "ele",
+        "ela",
+        "it",
+        "isto",
+        "isso",
+        "this",
+        "that",
+        "these",
+        "those",
+        "team",
+        "everyone",
+        "someone",
+        "should",
+        "must",
+        "need",
+        "needs",
     ];
     if first.is_uppercase() && !refused.iter().any(|stop| clean.eq_ignore_ascii_case(stop)) {
         return Some(clean);
@@ -208,6 +302,18 @@ fn due_of(folded: &str) -> Option<String> {
         let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
         if !digits.is_empty() {
             return Some(format!("até dia {digits}"));
+        }
+    }
+    if let Some(rest) = folded.split("by the ").nth(1) {
+        let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
+        if !digits.is_empty() {
+            let tail = &rest[digits.len()..];
+            let suffix = ["st", "nd", "rd", "th"]
+                .iter()
+                .find(|suffix| tail.starts_with(**suffix))
+                .copied()
+                .unwrap_or("");
+            return Some(format!("by the {digits}{suffix}"));
         }
     }
     DUES.iter()
@@ -358,5 +464,51 @@ mod tests {
         assert_eq!(actions.len(), 2);
         assert!(actions[0].at_ms < actions[1].at_ms);
         assert_eq!(actions[1].owner, "Jorge");
+    }
+
+    #[test]
+    fn we_is_not_the_owner_of_a_promise() {
+        let actions = for_meeting(&meeting(&[(
+            0,
+            "Miguel",
+            "We will send the deck on Friday.",
+        )]));
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].owner, "Miguel");
+        assert_eq!(actions[0].due, Some("friday".to_string()));
+    }
+
+    #[test]
+    fn a_named_person_before_a_future_verb_is_the_owner() {
+        let actions = for_meeting(&meeting(&[(
+            0,
+            "Jorge",
+            "A Ana vai enviar o convite amanhã.",
+        )]));
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].owner, "Ana");
+        assert_eq!(actions[0].due, Some("amanhã".to_string()));
+    }
+
+    #[test]
+    fn a_shared_commitment_is_an_action_and_a_refusal_is_not() {
+        let actions = for_meeting(&meeting(&[
+            (0, "Miguel", "Temos de marcar a reunião até dia 10."),
+            (1_000, "Jorge", "I don't need to send anything."),
+        ]));
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].owner, "Miguel");
+        assert_eq!(actions[0].due, Some("até dia 10".to_string()));
+    }
+
+    #[test]
+    fn an_english_deadline_keeps_its_suffix() {
+        let actions = for_meeting(&meeting(&[(
+            0,
+            "Miguel",
+            "Let's update the page by the 10th.",
+        )]));
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0].due, Some("by the 10th".to_string()));
     }
 }

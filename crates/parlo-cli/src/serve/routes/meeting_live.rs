@@ -383,9 +383,14 @@ fn handle(
             )
             .map(|()| Flow::Serve);
         };
-        let (subject, body) = crate::notes::followup(&meeting);
-        let answer = serde_json::json!({ "subject": subject, "body": body });
-        return respond_json(stream, "200 OK", &answer.to_string()).map(|()| Flow::Serve);
+        let settings = crate::config::load().intelligence;
+        let model = if settings.local_model.trim().is_empty() {
+            "local-model".to_string()
+        } else {
+            settings.local_model.clone()
+        };
+        let body = crate::summary::followup_answer(&meeting, &settings.local_url, &model);
+        return respond_json(stream, "200 OK", &body).map(|()| Flow::Serve);
     }
 
     if method == "POST" && path == "/meetings/clear" {
