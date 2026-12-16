@@ -79,7 +79,8 @@
         );
       }).join("");
       output.dataset.state = answer.found ? "ready" : "empty";
-      output.innerHTML = "<p>" + esc(answer.answer || "No answer.") + "</p>" + (citations ? '<div class="meeting-citations">' + citations + "</div>" : "");
+      var by = answer.by === "local" ? "Answered by " + (answer.model || "the local model") + " on this computer." : String(answer.note || "");
+      output.innerHTML = (by ? '<p class="field-hint" style="margin-block:0 var(--s-2)">' + esc(by) + "</p>" : "") + "<p>" + esc(answer.answer || "No answer.") + "</p>" + (citations ? '<div class="meeting-citations">' + citations + "</div>" : "");
     } catch (error) {
       output.dataset.state = "error";
       output.innerHTML = "<p>" + esc((error && error.message) || "Parlo could not read your meetings.") + "</p>";

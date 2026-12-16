@@ -25,6 +25,7 @@ pub struct Answer {
 enum Intent {
     Decisions,
     Actions,
+    Recap,
     Anything,
 }
 
@@ -121,7 +122,35 @@ const ACTION_MARKS: &[&str] = &[
     "follow up",
 ];
 
-pub const ASK_SYSTEM: &str = "You answer one question about one meeting transcript. Answer in one or two short sentences, only from the transcript, and in the same language as the question. Name the person when the transcript names one. If the transcript does not answer the question, say that you cannot find it there. Never invent a name, a date or a decision.";
+pub const ASK_SYSTEM: &str = "You answer one question about one or more meeting transcripts. Answer in one or two short sentences, only from the transcripts, and in the same language as the question. Name the person, and the meeting when there is more than one, when the transcript names them. If the transcripts do not answer the question, say that you cannot find it there. Never invent a name, a date or a decision.";
+
+const PROMPT_MEETINGS: usize = 4;
+const PROMPT_PER_MEETING: usize = 5_000;
+const PROMPT_TOTAL: usize = 12_000;
+
+fn clip_chars(text: &str, limit: usize) -> String {
+    if text.chars().count() <= limit {
+        return text.to_string();
+    }
+    let mut clipped: String = text.chars().take(limit).collect();
+    clipped.push_str("...");
+    clipped
+}
+
+fn prompt_context(meetings: &[Meeting]) -> String {
+    let mut context = String::new();
+    for meeting in meetings.iter().take(PROMPT_MEETINGS) {
+        let used = context.chars().count();
+        if used + 400 >= PROMPT_TOTAL {
+            break;
+        }
+        let full = crate::summary::prompt(&meeting.title, &meeting.segments);
+        let room = (PROMPT_TOTAL - used).min(PROMPT_PER_MEETING);
+        context.push_str(&clip_chars(&full, room));
+        context.push_str("\n\n");
+    }
+    context
+}
 
 pub fn grounded(
     question: &str,
@@ -138,13 +167,13 @@ pub fn grounded(
         "model": "",
         "note": "",
     });
-    let Some(meeting) = meetings.first() else {
+    if meetings.is_empty() {
         return value;
-    };
+    }
     let prompt = format!(
-        "Question: {}\n\nTranscript:\n{}",
+        "Question: {}\n\nTranscripts:\n{}",
         question.trim(),
-        crate::summary::prompt(&meeting.title, &meeting.segments)
+        prompt_context(meetings)
     );
     match ask_model(&prompt) {
         Ok(text) if !text.trim().is_empty() && refuses(&text) => {
@@ -237,6 +266,7 @@ pub fn ask(question: &str, meetings: &[Meeting]) -> Answer {
     let lead = match intent {
         Intent::Decisions => "The transcript closes this, in these words.",
         Intent::Actions => "The transcript names this, in these words.",
+        Intent::Recap => "The transcript covers this, in these words.",
         Intent::Anything => "The transcript says this.",
     };
     Answer {
@@ -292,6 +322,13 @@ fn content_words(folded: &str) -> Vec<String> {
 }
 
 fn intent_of(folded: &str) -> Intent {
+    let next_steps = folded.contains("next step")
+        || folded.contains("next action")
+        || folded.contains("proximos passos")
+        || folded.contains("proximo passo");
+    if folded.contains("catch up") || (folded.contains("decid") && next_steps) {
+        return Intent::Recap;
+    }
     if DECISION_MARKS.iter().any(|mark| folded.contains(mark))
         || ["decisao", "decision", "decidid", "decidido"]
             .iter()
@@ -361,9 +398,11 @@ fn score(segment: &Segment, keywords: &[String], intent: Intent, speaker: Option
     let marker = match intent {
         Intent::Decisions => closes(&text),
         Intent::Actions => promises(&text),
+        Intent::Recap => closes(&text) || promises(&text),
         Intent::Anything => false,
     };
-    if hits == 0 && !named && !(keywords.is_empty() && marker) {
+    let marker_only = keywords.is_empty() || intent == Intent::Recap;
+    if hits == 0 && !named && !(marker_only && marker) {
         return 0;
     }
     let mut value = hits * 2;
@@ -418,6 +457,51 @@ mod tests {
         assert_eq!(answer.citations.len(), 1);
         assert_eq!(answer.citations[0].speaker, "Jorge");
         assert!(answer.answer.contains("combinado"));
+    }
+
+    #[test]
+    fn a_catch_up_lists_the_decision_and_the_task() {
+        let meetings = vec![meeting(
+            "m1",
+            "Product Sync",
+            &[
+                (0, "Miguel", "Então fica combinado: sexta-feira."),
+                (4_000, "Ana", "Eu envio o deck amanhã."),
+            ],
+        )];
+        let answer = ask(
+            "Catch up: what was decided and what are the next steps?",
+            &meetings,
+        );
+        assert!(answer.found);
+        assert_eq!(answer.citations.len(), 2);
+        assert!(answer.answer.contains("combinado"));
+        assert!(answer.answer.contains("envio"));
+    }
+
+    #[test]
+    fn a_memory_question_gives_every_meeting_to_the_model() {
+        let meetings = vec![
+            meeting("m1", "Março", &[(0, "Miguel", "O lançamento é em março.")]),
+            meeting(
+                "m2",
+                "Abril",
+                &[(0, "Jorge", "Adiamos o lançamento para abril.")],
+            ),
+        ];
+        let value = grounded(
+            "O que foi dito sobre o lançamento?",
+            &meetings,
+            "llama",
+            |prompt| {
+                assert!(prompt.contains("Março"));
+                assert!(prompt.contains("Abril"));
+                Ok("Março e abril.".to_string())
+            },
+        );
+        assert_eq!(value["by"], "local");
+        assert_eq!(value["answer"], "Março e abril.");
+        assert_eq!(value["citations"].as_array().unwrap().len(), 2);
     }
 
     #[test]
