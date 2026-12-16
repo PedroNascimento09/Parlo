@@ -2,14 +2,16 @@
 
 Each folder is one speech engine adapter. It speaks the JSON line protocol in `docs/ENGINE_PROTOCOL.md`. A folder with only `serve.py` and no test and no README is wiring, not a measured engine. Numbers live in `docs/BENCHMARKS.md` with their conditions.
 
+English is the primary language for measurement and for engine choice. Spanish, French, German and Italian come next. Other languages follow. Portuguese is supported but is not the focus of new measurement.
+
 ## Measured on the maintainer machine
 
 | Engine | What it does | Measured |
 |---|---|---|
-| `tts-piper` | Fast neural reading, PT-PT and Welsh voices | Warm synthesis faster than real time |
+| `tts-piper` | Fast neural reading, English and Welsh voices | Warm synthesis faster than real time |
 | `tts-kokoro` | English, Spanish, French, Italian, Hindi, Japanese, Chinese | Warm synthesis faster than real time in English |
-| `tts-pocket` | Narration in seven languages, fixed pace | Warm real time factor 0.51 in Portuguese |
-| `tts-sherpa` | Piper voices through sherpa-onnx | Faster than real time in Portuguese |
+| `tts-pocket` | Narration in seven languages, fixed pace | Warm real time factor 0.51 in Portuguese (secondary) |
+| `tts-sherpa` | Piper voices through sherpa-onnx | Faster than real time in Portuguese (secondary) |
 | `tts-zonos3` | Emotion, whisper, pace in one Apache-2.0 model | Real time factor about 0.86 on CPU |
 | `tts-omnivoice` | Voice cloning and voice design | About 13 times real time at 16 steps on CPU |
 | `tts-chatterbox` | English cloning, one emotion number | About 9.6 times real time on CPU |
