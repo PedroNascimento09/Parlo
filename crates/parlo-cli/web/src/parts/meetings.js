@@ -54,7 +54,7 @@
 
   async function pageMeetings(here) {
     if (here && here.parts[1]) return pageMeeting(here);
-    page.innerHTML = header("Meetings", "Record once, then read the decisions, your own notes and the transcript here.") + skeleton(4);
+    page.innerHTML = header("Meetings", "Record on the pad or add a recording file. Either way the meeting opens here with the speakers, the summary, the decisions and the transcript.") + skeleton(4);
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
     var model = String(settings.local_model_url || "").trim();
@@ -62,6 +62,7 @@
     var meetings = await api("/meetings").catch(function () {
       return [];
     });
+    await meetLoadJobs();
     var stored = meetings.length;
     meetings = meetings.filter(function (meeting) {
       return (meeting.segments || []).length > 0;
@@ -101,10 +102,12 @@
     page.innerHTML =
       header(
         "Meetings",
-        "Start on the pad. Stop it and the meeting opens here with your notes, the summary and the transcript.",
+        "Record on the pad or add a recording file. Either way the meeting opens here with the speakers, the summary, the decisions and the transcript.",
         '<button class="btn btn-sm btn-primary" data-act="meeting-pad-open">' + icon("mic", 15) + " Start a meeting</button>" +
           (stored ? '<button class="btn btn-sm btn-ghost btn-danger" data-act="meetings-clear">Clear all</button>' : "")
       ) +
+      '<div id="meet-composer">' + meetingComposerHtml() + "</div>" +
+      '<div id="meet-queue">' + meetQueueBodyHtml() + "</div>" +
       '<section class="meeting-intro"><span class="meeting-intro-mark">' + icon("waves", 20) + "</span>" +
       "<div><strong>The pad stays on top of the call, and Parlo is never in the way.</strong>" +
       "<p>Type in it while people talk. Closing it does not stop the meeting.</p></div>" +
@@ -119,7 +122,7 @@
           }).join("") +
           "</div>" +
           '<p class="field-hint" id="meeting-search-empty" hidden>No meeting has that word, in its title or in the transcript.</p>'
-        : empty("No notes yet", "Press " + key + " to start a meeting. Parlo keeps the words, the people and your notes here.") +
+        : empty("No notes yet", "Add a recording above, or press " + key + " to start a meeting. Parlo keeps the words, the people and your notes here.") +
           '<div class="panel" style="margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">See one first</span></div>' +
           '<p class="field-hint">Open an example call to see the recap, the decisions, the tasks and the transcript. You can delete it afterwards.</p>' +
           '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="meeting-example">Open an example meeting</button></div></div>') +
@@ -132,6 +135,8 @@
       '<div class="notice" style="margin-top:var(--s-5)">' + icon("keyboard", 16) +
       "<span>The pad and its key live in <a class=\"link\" href=\"#/settings/dictation\">Dictation settings</a>, together with the microphone.</span></div>";
 
+    meetWireComposer();
+    meetWireComposer();
     var search = document.getElementById("meeting-search");
     if (search) {
       search.addEventListener("input", function () {
@@ -183,8 +188,8 @@
     return (
       '<div class="chat-row" data-side="' + side + '" data-tone="' + speakerTone(speaker) + '" data-at="' + (segment.at_ms || 0) + '" data-shown="' + esc(speaker) + '">' +
       '<span class="chat-avatar" aria-hidden="true">' + esc(speakerInitials(speaker)) + "</span>" +
-      '<div class="chat-bubble"><div class="chat-meta"><button style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer" data-act="meet-name" data-id="' + esc(id) + '" data-speaker="' + esc(segment.speaker || speaker) + '" title="Name this speaker"><strong>' + esc(speaker) + "</strong></button><time>" +
-      meetingClock(segment) + '</time></div><p>' + highlightText(segment.text) + "</p>" +
+      '<div class="chat-bubble"><div class="chat-meta"><button style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer" data-act="meet-name" data-id="' + esc(id) + '" data-speaker="' + esc(segment.speaker || speaker) + '" title="Name this speaker"><strong>' + esc(speaker) + "</strong></button><button class=\"meet-jump\" data-act=\"meet-seek\" data-at=\"" + (segment.at_ms || 0) + '" title="Play this moment">' +
+      meetingClock(segment) + '</button></div><p>' + highlightText(segment.text) + "</p>" +
       '<div class="chat-tools">' +
       (clip ? '<button class="chat-copy" data-act="meet-clip" data-id="' + esc(id) + '" data-at="' + (segment.at_ms || 0) + '" aria-label="Play this line">' + icon("play", 13) + "</button>" : "") +
       '<button class="chat-copy" data-act="copy" data-copy="' + esc(segment.text) + '" aria-label="Copy this line">' + icon("copy", 13) + "</button>" +

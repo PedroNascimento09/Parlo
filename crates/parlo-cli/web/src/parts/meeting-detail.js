@@ -201,6 +201,7 @@
     var node = event.target.closest("[data-act]");
     if (!node) return;
     if (node.dataset.act === "meeting-pad-open") return openMeetingPad();
+    if (node.dataset.act === "meet-export") return exportMeeting(node); if (node.dataset.act === "meet-seek") return seekMeeting(node);
     if (node.dataset.act === "meeting-ask") return askMeeting(node.dataset.id);
     if (node.dataset.act === "meet-ask-example") return askExample(node);
     if (node.dataset.act === "meet-title-apply") return applySuggestedTitle(node); if (node.dataset.act === "meet-template") return showTemplate(node);
@@ -305,11 +306,10 @@
         meeting.title || "Meeting",
         esc(fmtWhen(Math.round((meeting.started_at || 0) / 1000))) + (seconds ? " · " + esc(fmtDuration(seconds)) : "") + (people ? " · " + people + (people === 1 ? " speaker" : " speakers") : ""),
         '<div class="row-gap"><button class="btn btn-sm" data-act="meeting-share" data-id="' + esc(id) + '">Share page</button>' +
-        '<button class="btn btn-sm" data-act="meeting-download" data-id="' + esc(id) + '" data-file="' + esc(safeMeetingName(meeting.title)) + '.md">' + icon("download", 14) + " Export</button>" +
         '<button class="btn btn-sm" data-act="meeting-rename" data-id="' + esc(id) + '" data-title="' + esc(meeting.title || "") + '">Rename</button>' +
         '<button class="btn btn-sm btn-danger" data-act="meeting-delete" data-id="' + esc(id) + '">Delete</button></div>'
       ) +
-      titleBanner(meeting, id) +
+      titleBanner(meeting, id) + meetingExportRow(id) +
       meetingTabs("summary", thoughts.length, decisions.length, actions.length) +
       '<section class="meet-panel" role="tabpanel" id="meet-panel-summary" aria-labelledby="meet-tab-summary" data-panel="summary">' +
       guidance +
@@ -318,6 +318,7 @@
       meetingMorePanel() +
       "</section>" +
       '<section class="meet-panel" role="tabpanel" id="meet-panel-transcript" aria-labelledby="meet-tab-transcript" data-panel="transcript" hidden>' +
+      (meeting.recording ? meetingAudioPanel() : "") +
       '<div class="meeting-chat-panel"><div class="meeting-chat-head"><div><strong>Transcript</strong><span>' +
       spoken.length + (spoken.length === 1 ? " line" : " lines") + " · " + people + (people === 1 ? " speaker" : " speakers") + " · Tap a name to rename it.</span></div></div>" +
       '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);padding:0 var(--s-4) var(--s-2)">' +
@@ -386,7 +387,7 @@
     var chat = document.getElementById("meeting-chat");
     if (chat) chat.scrollTop = chat.scrollHeight;
     showMeetingTab(here.tab || "summary");
-    showMeetingSummary(id);
+    wireMeetingAudio(meeting); showMeetingSummary(id);
     api("/meetings/" + encodeURIComponent(id) + "/markdown")
       .then(function (text) {
         var box = document.getElementById("meet-notes-pre");

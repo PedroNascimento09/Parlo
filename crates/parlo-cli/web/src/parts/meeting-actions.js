@@ -243,6 +243,111 @@
     });
   }
 
+  function meetingAudioPanel() {
+    return '<div class="panel" id="meet-audio-panel" hidden style="gap:var(--s-2)"><div class="row-gap" style="justify-content:space-between"><span class="panel-title" style="font-size:var(--t-body-2)">Recording</span><span class="field-hint">Press a time in the transcript to play that line.</span></div><audio id="meet-audio" controls preload="metadata" style="inline-size:100%"></audio></div>';
+  }
+
+  function meetingExportRow(id) {
+    return (
+      '<div class="row-gap" style="margin-bottom:var(--s-4)" aria-label="Export this meeting">' +
+      '<span class="field-label" style="margin:0">Export</span>' +
+      ["md", "srt", "vtt", "html"].map(function (format) {
+        return '<button class="btn btn-sm" data-act="meet-export" data-id="' + esc(id) + '" data-format="' + format + '">' + (format === "md" ? "Markdown" : format.toUpperCase()) + "</button>";
+      }).join("") +
+      "</div>"
+    );
+  }
+
+  async function exportMeeting(node) {
+    var id = node.dataset.id;
+    var format = node.dataset.format || "md";
+    var suffix = format === "md" ? "markdown" : format;
+    var types = { md: "text/markdown", srt: "text/plain", vtt: "text/vtt", html: "text/html" };
+    node.disabled = true;
+    try {
+      var text = await api("/meetings/" + encodeURIComponent(id) + "/" + suffix, { fresh: true });
+      var meeting = state.meeting && state.meeting.id === id ? state.meeting : null;
+      saveBlobUrl(new Blob([text], { type: types[format] || "text/plain" }), safeMeetingName(meeting ? meeting.title : "meeting") + "." + format);
+      toast("The ." + format + " file is ready.");
+    } catch (error) {
+      failed(error);
+    } finally {
+      node.disabled = false;
+    }
+  }
+
+  var meetAudioUrl = "";
+  var meetAudioHighlight = null;
+
+  function highlightMeetingLine(ms) {
+    var rows = document.querySelectorAll("#meeting-chat .chat-row");
+    var target = null;
+    for (var index = 0; index < rows.length; index += 1) {
+      if (Number(rows[index].dataset.at || 0) <= ms) target = rows[index];
+      else break;
+    }
+    if (!target) target = rows[0] || null;
+    if (target === meetAudioHighlight) return;
+    if (meetAudioHighlight) {
+      var old = meetAudioHighlight.querySelector(".chat-bubble");
+      if (old) {
+        old.style.outline = "";
+        old.style.outlineOffset = "";
+      }
+    }
+    meetAudioHighlight = target;
+    if (target) {
+      var bubble = target.querySelector(".chat-bubble");
+      if (bubble) {
+        bubble.style.outline = "2px solid var(--accent, #6b5cff)";
+        bubble.style.outlineOffset = "1px";
+      }
+    }
+  }
+
+  function wireMeetingAudio(meeting) {
+    var audio = document.getElementById("meet-audio");
+    if (!meeting || !meeting.recording || !audio) {
+      if (meetAudioUrl) {
+        URL.revokeObjectURL(meetAudioUrl);
+        meetAudioUrl = "";
+      }
+      meetAudioHighlight = null;
+      return;
+    }
+    apiBlob("/meetings/" + encodeURIComponent(meeting.id) + "/audio")
+      .then(function (blob) {
+        if (!state.meeting || state.meeting.id !== meeting.id) return;
+        if (meetAudioUrl) URL.revokeObjectURL(meetAudioUrl);
+        meetAudioUrl = URL.createObjectURL(blob);
+        audio.src = meetAudioUrl;
+        var panel = document.getElementById("meet-audio-panel");
+        if (panel) panel.hidden = false;
+        audio.addEventListener("timeupdate", function () {
+          highlightMeetingLine(audio.currentTime * 1000);
+        });
+      })
+      .catch(function (error) {
+        var panel = document.getElementById("meet-audio-panel");
+        if (panel) panel.hidden = true;
+        toast(String((error && error.message) || "The recording could not be played."), "warn");
+      });
+  }
+
+  function seekMeeting(node) {
+    var at = Number(node.dataset.at || 0);
+    var audio = document.getElementById("meet-audio");
+    if (audio && audio.src) {
+      showMeetingTab("transcript");
+      audio.currentTime = Math.max(0, at / 1000);
+      var started = audio.play();
+      if (started && started.catch) started.catch(function () { void 0; });
+      highlightMeetingLine(at);
+      return;
+    }
+    jumpToMoment(node);
+  }
+
   function toggleMeetingTask(node) {
     var at = Number(node.dataset.at || 0);
     var wanted = node.dataset.done !== "true";

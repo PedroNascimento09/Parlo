@@ -48,6 +48,7 @@ export const jsParts = [
   "story-page",
   "story-wizard",
   "story-actions",
+  "meeting-file",
   "meetings",
   "meeting-detail",
   "meeting-share",
