@@ -27,7 +27,9 @@ python benchmarks/quality/panel.py report --ratings out/panel
 ```
 
 `panel.py` collects a 1 to 5 rating per clip and reports a mean with a 95 percent
-interval. A system with fewer than five ratings is not reported at all, because
+interval. With `--blind` it hides the system name and clip id and shuffles the
+order (`--seed` repeats the same order), so a rater never knows which engine
+made the clip. The ratings file keeps the system for the report. A system with fewer than five ratings is not reported at all, because
 an interval over three scores is arithmetic pretending to be evidence. A sheet
 names every clip, the system that made it and its path; a duplicate id, a missing
 file or a rating outside 1 to 5 stops the run instead of entering a number the

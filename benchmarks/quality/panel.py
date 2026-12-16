@@ -4,6 +4,7 @@
 import argparse
 import json
 import math
+import random
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -79,13 +80,19 @@ def load_sheet(path: Path) -> list:
 
 
 def rate(
-    clips: list, rater: str, out_dir: Path, ask=input, show=print
+    clips: list, rater: str, out_dir: Path, ask=input, show=print, blind=False, seed=None
 ) -> Path:
     if not rater.strip():
         raise ValueError("the rater needs a name")
+    order = list(clips)
+    if blind:
+        random.Random(seed).shuffle(order)
     ratings = []
-    for index, clip in enumerate(clips, start=1):
-        show(f"[{index}/{len(clips)}] {clip['system']} {clip['id']}: {clip['path']}")
+    for index, clip in enumerate(order, start=1):
+        if blind:
+            show(f"[{index}/{len(order)}]")
+        else:
+            show(f"[{index}/{len(order)}] {clip['system']} {clip['id']}: {clip['path']}")
         if clip.get("text"):
             show(f"  {clip['text']}")
         while True:
@@ -106,6 +113,7 @@ def rate(
     payload = {
         "rater": rater.strip(),
         "rated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "blind": bool(blind),
         "ratings": ratings,
     }
     target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -149,6 +157,8 @@ def parse(argv: list) -> argparse.Namespace:
     collect.add_argument("--sheet", required=True)
     collect.add_argument("--rater", required=True)
     collect.add_argument("--out", default="out/panel")
+    collect.add_argument("--blind", action="store_true", help="hide the system and shuffle the clips")
+    collect.add_argument("--seed", type=int, default=None, help="order seed for a blind session")
     report = commands.add_parser("report", help="summarise every rating collected so far")
     report.add_argument("--ratings", default="out/panel")
     return parser.parse_args(argv)
@@ -159,7 +169,7 @@ def main(argv: list) -> int:
     if args.command == "rate":
         try:
             clips = load_sheet(Path(args.sheet))
-            target = rate(clips, args.rater, Path(args.out))
+            target = rate(clips, args.rater, Path(args.out), blind=args.blind, seed=args.seed)
         except (ValueError, OSError) as error:
             print(f"panel: {error}", file=sys.stderr)
             return 1

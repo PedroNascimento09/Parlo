@@ -109,6 +109,47 @@ class PanelTest(unittest.TestCase):
         self.assertIn("kokoro", lines[0])
         self.assertIn("over 5 ratings", lines[0])
 
+    def test_blind_mode_hides_system_and_clip_and_shuffles(self):
+        clips = panel.load_sheet(self.sheet(4))
+        shown = []
+        panel.rate(
+            clips,
+            "Ana",
+            self.root / "blind",
+            ask=lambda prompt: "4",
+            show=shown.append,
+            blind=True,
+            seed=7,
+        )
+        joined = " ".join(shown)
+        self.assertNotIn("kokoro", joined)
+        self.assertNotIn("c0", joined)
+        payload = json.loads((self.root / "blind" / "ana.json").read_text(encoding="utf-8"))
+        self.assertTrue(payload["blind"])
+        order = [rating["clip"] for rating in payload["ratings"]]
+        self.assertNotEqual(order, ["c0", "c1", "c2", "c3"])
+        self.assertEqual(sorted(order), ["c0", "c1", "c2", "c3"])
+
+    def test_blind_seed_repeats_the_order(self):
+        clips = panel.load_sheet(self.sheet(4))
+        def order(name, seed):
+            panel.rate(
+                clips,
+                name,
+                self.root / "seeded",
+                ask=lambda prompt: "4",
+                show=lambda line: None,
+                blind=True,
+                seed=seed,
+            )
+            payload = json.loads((self.root / "seeded" / f"{name}.json").read_text(encoding="utf-8"))
+            return [rating["clip"] for rating in payload["ratings"]]
+        self.assertEqual(order("ana", 7), order("bia", 7))
+
+    def test_parse_accepts_a_blind_session_with_a_seed(self):
+        args = panel.parse(["rate", "--sheet", "s.json", "--rater", "Ana", "--blind", "--seed", "7"])
+        self.assertTrue(args.blind)
+        self.assertEqual(args.seed, 7)
 
 if __name__ == "__main__":
     unittest.main()
