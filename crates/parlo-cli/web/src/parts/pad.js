@@ -2,7 +2,7 @@
   async function bootMeetingPad() {
     var meet = { id: "", started: 0, speakers: [], lines: [] };
     var timer = null, beat = null, padCall = "", padNotice = "";
-    var micPending = [], micPendingTotal = 0, micSentSamples = 0, micOrigin = null, micQueue = Promise.resolve(), micError = "";
+    var micPending = [], micPendingTotal = 0, micSentSamples = 0, micOrigin = null, micQueue = Promise.resolve(), micError = "", dictation = Promise.resolve(), padBusy = false;
     surfaceRoot.innerHTML =
       '<div class="meet-island" id="meet-island" data-phase="idle">' +
       '<div class="meet-head"><span class="meet-dot" aria-hidden="true"></span>' +
@@ -65,7 +65,7 @@
       padSay();
     }
     function padMicReset() {
-      micPending = []; micPendingTotal = 0; micSentSamples = 0; micOrigin = null; micQueue = Promise.resolve(); micError = "";
+      micPending = []; micPendingTotal = 0; micSentSamples = 0; micOrigin = null; micQueue = Promise.resolve(); micError = ""; dictation = Promise.resolve(); padBusy = false;
     }
     function padMicFlush() {
       if (!meet.id || !micPendingTotal) return;
@@ -100,8 +100,10 @@
     }
     async function padSegment(text, speaker, at) {
       if (!meet.id || !text) return;
+      var current = meet.id;
       try {
-        var meeting = await api("/meeting/segment", { method: "POST", body: JSON.stringify({ id: meet.id, speaker: speaker || "", text: text, at_ms: at || Date.now() - meet.started }) });
+        var meeting = await api("/meeting/segment", { method: "POST", body: JSON.stringify({ id: current, speaker: speaker || "", text: text, at_ms: at || Date.now() - meet.started }) });
+        if (meet.id !== current) return;
         padPaint((meeting && meeting.segments) || []);
       } catch (error) { void error; }
     }
@@ -149,21 +151,26 @@
       padClock(); padBeat();
       timer = setInterval(padClock, 1000); beat = setInterval(padBeat, 5000);
       try {
-        liveMic = await surfaceListen(4, async function (frame) {
-          if (!frame.wav || liveBusy) return;
-          liveBusy = true;
+        liveMic = await surfaceListen(4, function (frame) {
+          if (!frame.wav || padBusy) return;
+          padBusy = true;
           var heardAt = Date.now();
-          try {
-            var heard = await api("/dictate", { method: "POST", body: frame.wav, headers: { "content-type": "audio/wav", "x-parlo-clean": "off" } });
-            var text = String((heard && heard.text) || "").trim();
-            if (text && meet.id) await padSegment(text, "", Math.max(0, (frame.startedAt || heardAt) - meet.started));
-          } catch (error) {
-            if (!padNotice) {
-              padNotice = String((error && error.message) || "Parlo could not write this line.") + " Check Models for the recogniser.";
-              padSay();
+          var runner = null;
+          runner = (async function () {
+            try {
+              var heard = await api("/dictate", { method: "POST", body: frame.wav, headers: { "content-type": "audio/wav", "x-parlo-clean": "off" } });
+              var text = String((heard && heard.text) || "").trim();
+              if (text && meet.id) await padSegment(text, "", Math.max(0, (frame.startedAt || heardAt) - meet.started));
+            } catch (error) {
+              if (!padNotice) {
+                padNotice = String((error && error.message) || "Parlo could not write this line.") + " Check Models for the recogniser.";
+                padSay();
+              }
+            } finally {
+              if (dictation === runner) padBusy = false;
             }
-          }
-          liveBusy = false;
+          })();
+          dictation = runner;
         }, false, padMicHeard);
       } catch (error) {
         padNotice = String((error && error.message) || "No microphone answered.") + " Open Settings and pick a microphone.";
@@ -175,8 +182,10 @@
       var id = meet.id;
       if (liveMic) { liveMic.stop(false); liveMic = null; }
       padMicFlush();
-      clearInterval(timer); clearInterval(beat); timer = null; beat = null; meet.id = "";
+      clearInterval(timer); clearInterval(beat); timer = null; beat = null;
       padPhase("saved");
+      await Promise.race([dictation, new Promise(function (resolve) { setTimeout(resolve, 1500); })]);
+      meet.id = ""; meet.started = 0;
       await api("/meeting/system/stop", { method: "POST", body: "{}" }).catch(function () { void 0; });
       await micQueue;
       if (micError && !padNotice) padNotice = micError;
