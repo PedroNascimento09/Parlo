@@ -32,6 +32,10 @@ Write a tick or the failure next to every run. A row with a failure blocks the
 release. Record the Parlo version or commit, Windows version, microphone,
 selected model and whether Polish is enabled. Repeat with Polish on and off.
 
+No run has been recorded yet, as of 16 December 2026. The table stays empty
+until a person runs it on a machine with a microphone, and the README still
+says that typing into other applications has not been validated end to end.
+
 ## Focus and recovery
 
 Run these checks in a disposable document without personal or important text.

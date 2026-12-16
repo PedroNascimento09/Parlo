@@ -15,10 +15,14 @@ the same tokens are exposed there.
 
 ## Code signing
 
-Windows and macOS builds are unsigned. Signing needs a paid certificate and a
-hardware token for the private key, neither of which is on this machine; the
-policy, the steps and the posture until then are in
-[CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+Windows and macOS builds are unsigned. A paid certificate and a hardware token
+for the private key are not on this machine, and the project has not applied
+to a free signing route. SignPath Foundation signs qualifying open-source
+projects at no cost, but acceptance is discretionary and the project has not
+been approved; Microsoft Store distribution (MSIX) is the other path where
+Microsoft re-signs the package. Both are described in
+[WINDOWS_SIGNING_REALITY.md](WINDOWS_SIGNING_REALITY.md), and the policy and
+steps until then are in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 ## A published release
 
