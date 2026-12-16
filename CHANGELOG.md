@@ -25,6 +25,11 @@ lists questions raised, plays the recording from any time, copies the recap,
 - Ask across every meeting uses the local model when one is set, with a bounded
   excerpt of up to four transcripts and a byline naming the model. Without a
   model, Catch up lists both the decisions and the next steps.
+- Decisions, tasks and questions can be added by hand to the summary, marked
+  done or removed, and appear in the follow-up, the exports and the shared page.
+- A live call now sends a dictation frame that is still in flight before it
+  closes, waiting at most 1.5 seconds, and ignores a late answer. The recording
+  player has a Download button that saves the WAV with the meeting title.
 - Exports list the questions raised, and SRT and VTT cues end at the next line
 with at least one second on screen.
 

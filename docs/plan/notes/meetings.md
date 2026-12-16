@@ -112,9 +112,10 @@ of blocks, builds a 16 kHz mono WAV chunk and posts it to `/meeting/track` with
 `x-parlo-track: mic` and `x-parlo-at`, the offset in milliseconds from the
 server's `started_at`. A promise chain keeps the chunks in order while `liveBusy`
 slows dictation, and `End` flushes the last partial chunk and waits for the chain
-before it posts `/meeting/finish`. Dictation timestamps also come from the
-frame's start, not from the moment the recogniser answered, so a line and its
-sound start together.
+before it posts `/meeting/finish`. `End` also waits up to 1.5 seconds for a
+dictation frame still in flight, then clears the meeting id so a late answer
+changes nothing. Dictation timestamps come from the frame's start, not from
+the moment the recogniser answered, so a line and its sound start together.
 
 The system track comes from the same loopback thread that feeds
 `/meeting/window`. On Windows it saves the untrimmed block through
@@ -131,7 +132,9 @@ voices never wrap around, writes a 44 byte WAV header and streams the result to
 `recordings/<id>.wav`. A mix with no sound is removed instead of leaving a
 silent player. The live folder goes away on success, on delete and on clear,
 which already remove `audio/<id>` and `recordings`. Nothing leaves the folder,
-and the rule is the same as for an uploaded recording.
+and the rule is the same as for an uploaded recording. The transcript player
+also offers a Download button that fetches the same WAV and saves it with the
+meeting title.
 
 ## The note has five short screens
 
@@ -145,6 +148,13 @@ under one tab bar, each with one job.
   from the rules is folded, because it repeated those two lists; a recap from a
   local model stays open. Every decision and task opens its line through
   `meet-jump`, so the old Key moments panel was removed.
+- **Added by hand**: each list of decisions, actions and questions has an empty
+  field and an Add button. The item is stored in `Meeting.manual` with its kind,
+  takes `You` as the speaker, and appears in the summary, the follow-up, the
+  exports and the shared page without a timestamp. A task can be marked done and
+  every added item can be removed. The route `POST /meeting/manual` checks the
+  kind, the index, the empty text and the 400 character limit, and the server
+  hides the jump control because there is no line to open.
 - **Transcript**: the find field, the copy control, a chip per speaker, the
   bubbles, the translation and Who spoke, both folded.
 - **Ask**: a full width question box, four example questions, the answer with
