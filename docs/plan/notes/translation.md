@@ -165,6 +165,13 @@ keys never come back to the page.
 - A global shortcut pressed while Translation is already open now asks the page to take the pending text through `window.parloTranslatePending`, so a second selection does not wait for a reload.
 - History rows show when the translation was made, and exports use the loaded file name when one exists.
 
+## 16 December 2026 — listen to the translation
+
+- A finished translation has a Listen button beside Copy. It reads the translated text in the target language through the local voice endpoint, so the translated text never leaves this computer. The request sends the translated text, the chosen voice and the target language tag.
+- The voice comes from the installed catalogue for that target language: the catalogue's best voice first, then the last voice picked in the app, then the active engine, then any installed voice that reads the language. When two voices are possible, the target language wins over the language in Settings.
+- Without an installed voice for that language, the result says so in place and offers Open Models. A failed read also stays in the result with the reason and a way to open Models or Voices. The button is disabled while the voice is being made.
+- The button is a normal button, so it works from the keyboard. It is shown only when the translation is complete. Long texts are read in one local request; the 20,000 character document limit already fits inside the 32,000 character speech limit.
+
 ## Next, in this order
 
 1. Measure one paragraph per online engine, with its conditions, and publish

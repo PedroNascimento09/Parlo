@@ -22,6 +22,15 @@
     var translation = String(answer.translation || "");
     var actions =
       '<button class="btn btn-sm" data-act="copy" data-copy="' + esc(translation) + '">Copy</button>';
+    if (!incomplete && translation) {
+      var targetName = typeof languageName === "function" ? languageName(String(answer.to || "")) : String(answer.to || "").toUpperCase();
+      actions +=
+        '<button class="btn btn-sm" data-act="translate-listen" aria-label="Listen to the translation in ' +
+        esc(targetName) +
+        '">' +
+        icon("play", 14) +
+        " Listen</button>";
+    }
     if (state.translateMode === "doc" || answer.document) {
       actions +=
         '<button class="btn btn-sm" data-act="translate-export" data-format="txt">Download .txt</button>' +
@@ -36,7 +45,8 @@
       '<div class="panel-head"><span class="panel-title">' + esc(from + " → " + to) + "</span>" +
       '<div class="row-gap">' + actions + "</div></div>" +
       '<div style="white-space:pre-wrap">' + esc(translation) + "</div>" +
-      note
+      note +
+      '<div id="translate-listen-feedback" aria-live="polite"></div>'
     );
   }
 

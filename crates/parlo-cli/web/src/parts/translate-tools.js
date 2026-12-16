@@ -126,6 +126,106 @@
     }
   }
 
+  function translateVoiceFor(language) {
+    var catalogue = state.catalogue || {};
+    var voices = catalogue.voices || [];
+    var best = (catalogue.best && catalogue.best[language]) || "";
+    var picked = voices.filter(function (voice) {
+      return voice.id === best && voice.installed !== false && voice.speak !== false;
+    })[0];
+    if (picked) return picked;
+    var stored = "";
+    try {
+      stored = localStorage.getItem("parlo.voice") || "";
+    } catch (error) {
+      void error;
+    }
+    var active = (catalogue.engine && catalogue.engine.id) || "";
+    var reads = voices.filter(function (voice) {
+      return voice.installed !== false && voice.speak !== false && voiceReadsLanguage(voice, language);
+    });
+    return (
+      reads.filter(function (voice) {
+        return voice.id === stored;
+      })[0] ||
+      reads.filter(function (voice) {
+        return active && voice.engine === active;
+      })[0] ||
+      reads[0] ||
+      null
+    );
+  }
+
+  function translateListenNotice(html) {
+    var slot = document.getElementById("translate-listen-feedback");
+    if (slot) slot.innerHTML = html;
+  }
+
+  function translateListenMessage(message, tone, linkHref, linkLabel) {
+    return (
+      '<div class="notice" data-tone="' + (tone || "warn") + '" role="' + (tone === "warn" ? "alert" : "status") + '">' +
+      icon(tone === "warn" ? "alert" : "speaker", 16) +
+      "<span>" + esc(message) + "</span>" +
+      (linkHref ? '<a class="btn btn-sm" href="' + esc(linkHref) + '">' + esc(linkLabel) + "</a>" : "") +
+      "</div>"
+    );
+  }
+
+  async function translateListen(node) {
+    var last = state.translateLast || {};
+    var text = String(last.translation || "").trim();
+    if (!text) return;
+    var language = String(last.to || state.translateTo || "").toLowerCase();
+    var label = typeof languageName === "function" ? languageName(language) : language.toUpperCase();
+    if (!state.catalogue) await loadBase();
+    var voice = translateVoiceFor(language);
+    if (!voice) {
+      translateListenNotice(
+        translateListenMessage(
+          "No voice for " + label + " is installed. Add one in Models, then press Listen again.",
+          "warn",
+          "#/models",
+          "Open Models"
+        )
+      );
+      return;
+    }
+    var original = node.innerHTML;
+    node.disabled = true;
+    node.setAttribute("aria-busy", "true");
+    node.innerHTML = icon("refresh", 14) + " Reading…";
+    translateListenNotice('<p class="field-hint">Making the voice with ' + esc(voice.name) + "…</p>");
+    try {
+      var blob = await apiBlob("/v1/audio/speech", {
+        method: "POST",
+        body: JSON.stringify({
+          input: text,
+          voice: voice.id,
+          language: language,
+          response_format: "wav"
+        })
+      });
+      await playBlob(blob, null);
+      translateListenNotice('<p class="field-hint" role="status">Read with ' + esc(voice.name) + ".</p>");
+    } catch (error) {
+      var message = (error && error.message) || "The voice could not read that translation.";
+      var lower = message.toLowerCase();
+      var needsModels = /model|download|licen|terms|install/.test(lower);
+      translateListenNotice(
+        translateListenMessage(
+          message,
+          "warn",
+          needsModels ? "#/models" : "#/voices",
+          needsModels ? "Open Models" : "Open Voices"
+        )
+      );
+    } finally {
+      node.disabled = false;
+      node.removeAttribute("aria-busy");
+      node.innerHTML = original;
+    }
+  }
+
   function translateExportStem(last) {
     var from = String(last.from || state.translateFrom || "").toLowerCase();
     var to = String(last.to || state.translateTo || "").toLowerCase();
@@ -191,6 +291,10 @@
           if (section) section.outerHTML = translateGlossarySection();
         })
         .catch(failed);
+      return;
+    }
+    if (act === "translate-listen") {
+      translateListen(node);
       return;
     }
     if (act === "translate-export") {
