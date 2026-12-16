@@ -123,8 +123,7 @@
     state.readText = field.value;
     var at = tagMenuState.start + choice.tag.length + 1;
     field.setSelectionRange(at, at);
-    var count = document.getElementById("read-count");
-    if (count) count.textContent = field.value.length + " characters";
+    paintReadCount();
     tagMenuClose();
     field.focus();
     field.dispatchEvent(new Event("input", { bubbles: true }));

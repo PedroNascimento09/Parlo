@@ -46,14 +46,15 @@
     return new Blob([buffer], { type: "audio/wav" });
   }
 
-  async function readStreamed(body, context, status) {
+  async function readStreamed(body, context, status, signal) {
     var held = { context: context, sources: [], reader: null, settle: null, stopped: false };
     readStream = held;
     if (typeof voiceWarm === "function") await voiceWarm();
     var response = await fetch("/v1/audio/speech", {
       method: "POST",
       headers: { "x-parlo-token": token, "content-type": "application/json" },
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
+      signal: signal
     });
     if (!response.ok) throw await failureOf(response, "That sound could not be made. Try again, or pick another voice in Voices.");
     if (!response.body || (response.headers.get("content-type") || "").indexOf("audio/wav") === -1) {
@@ -112,8 +113,10 @@
       });
     };
     while (true) {
+      if (held.stopped) return null;
       var read = await held.reader.read();
       if (read.done) break;
+      if (held.stopped) return null;
       var chunk = read.value;
       if (!rate) {
         var joined = new Uint8Array(head.length + chunk.length);

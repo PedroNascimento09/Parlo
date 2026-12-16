@@ -165,8 +165,7 @@
       var caret = from + tag.length;
       readField.focus();
       readField.setSelectionRange(caret, caret);
-      var readCount = document.getElementById("read-count");
-      if (readCount) readCount.textContent = readField.value.length + " characters";
+      paintReadCount();
       return;
     }
     if (action === "voice-hear") {

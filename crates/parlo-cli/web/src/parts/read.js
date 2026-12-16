@@ -153,9 +153,16 @@
       '<div class="panel" style="gap:var(--s-3)">' +
       '<div class="panel-head"><span class="panel-title">Text</span><span class="counter" id="read-count">' +
       text.length +
-      " characters</span></div>" +
+      " / 32,000 characters</span></div>" +
+      '<div class="row-gap" style="align-items:flex-end;flex-wrap:wrap">' +
+      '<label class="field" style="flex:1;min-inline-size:200px;max-inline-size:280px"><span class="field-label">Load .txt or .md</span>' +
+      '<input class="input" id="read-file-input" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" /></label>' +
+      '<button class="btn btn-sm" data-act="read-clear">Clear text</button>' +
+      '<span class="field-hint" id="read-file-name" aria-live="polite">' +
+      esc(state.readFileName || "") +
+      "</span></div>" +
       '<label class="visually-hidden" for="read-text">Text to read</label>' +
-      '<textarea class="textarea read-text" id="read-text" rows="14" placeholder="Paste a paragraph, a page or a script. Tags in square brackets direct the voice: [pause], [louder], [whispering].">' +
+      '<textarea class="textarea read-text" id="read-text" rows="14" maxlength="32000" placeholder="Paste a paragraph, a page or a script. Tags in square brackets direct the voice: [pause], [louder], [whispering].">' +
       esc(text) +
       "</textarea>" +
       readTags() +
@@ -191,27 +198,38 @@
       readLayoutFields() +
       "</div>" +
       readEmotionHint() +
-      '<button class="btn btn-primary btn-lg read-go" id="read-play" data-act="read-play"' + (voice ? "" : " disabled") + ">" +
+      '<button class="btn btn-primary btn-lg read-go" id="read-play" data-act="read-play"' +
+      (voice ? "" : " disabled") +
+      ">" +
       icon("play", 16) +
       "Read it</button>" +
+      '<button class="btn btn-sm" id="read-cancel" data-act="read-cancel" hidden>Cancel</button>' +
       '<p class="field-hint">Ctrl and Enter also reads it. A sentence is read the moment it is made, so long text starts before it all arrives.</p>' +
       '<div class="read-progress" id="read-progress" hidden aria-live="polite"><span class="field-hint" id="read-status">Making the voice…</span><span class="read-progress-bar"></span></div>' +
+      '<div id="read-error" aria-live="polite"></div>' +
       "</div>" +
       "</div>" +
       '<section class="panel read-result" id="read-result" hidden><div class="panel-head"><span class="panel-title">Result</span><span class="counter" id="read-result-meta"></span></div>' +
       '<div id="read-player"></div>' +
-      '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="read-download">' +
+      '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="read-download" data-format="wav">' +
       icon("download", 13) +
-      ' Download</button><button class="btn btn-sm" data-act="read-play">' +
+      ' Download .wav</button><button class="btn btn-sm" data-act="read-download" data-format="mp3">' +
+      icon("download", 13) +
+      ' Download .mp3</button><button class="btn btn-sm" data-act="read-play">' +
       icon("play", 13) +
       " Read again</button></div></section>" +
-      (voice ? "" : '<div class="notice" data-tone="warn">' + icon("alert", 16) + "<span>Read it needs a voice on this computer. <a class=\"link\" href=\"#/models/voice\">Install one in Models</a>, then come back.</span></div>");
+      readRecentSection() +
+      (voice
+        ? ""
+        : '<div class="notice" data-tone="warn">' +
+          icon("alert", 16) +
+          '<span>Read it needs a voice on this computer. <a class="link" href="#/models/voice">Install one in Models</a>, then come back.</span></div>');
 
+    paintReadCount();
     var field = document.getElementById("read-text");
-    var count = document.getElementById("read-count");
     field.addEventListener("input", function () {
       state.readText = field.value;
-      count.textContent = field.value.length + " characters";
+      paintReadCount();
       tagMenuUpdate(field);
     });
     field.addEventListener("keydown", function (event) {
@@ -255,145 +273,6 @@
       });
     });
   }
-
-  var readBusy = false;
-
-  async function readAloud() {
-    var field = document.getElementById("read-text");
-    var text = ((field && field.value) || state.readText || "").trim();
-    if (!text) return toast("Write something to read first.", "warn");
-    var voice = readVoice();
-    if (!voice) return toast("Install a voice in Models first.", "warn");
-    if (readBusy) return;
-    readBusy = true;
-    state.readText = text;
-    stopReadStream();
-    var button = document.getElementById("read-play");
-    var progress = document.getElementById("read-progress");
-    var status = document.getElementById("read-status");
-    var holder = document.getElementById("read-player");
-    var buttons = Array.prototype.slice.call(document.querySelectorAll('[data-act="read-play"]'));
-    buttons.forEach(function (node) {
-      node.disabled = true;
-    });
-    if (progress) progress.hidden = false;
-    var acted = readEmotionEngine() && /\[[^\]]+\]/.test(text) ? readEmotionEngine() : "";
-    if (status)
-      status.textContent = acted
-        ? acted + " is warming up and acts the emotion. The first read of a session takes a minute or two."
-        : "Making the voice with " + voice.name + "…";
-    try {
-      var field = document.getElementById("read-language");
-      var language = (field && field.value) || state.readLanguage || ((state.settings && state.settings.to) || "");
-      var body = { input: text, voice: voice.id, response_format: "wav" };
-      if (language) body.language = language;
-      var direction = readDirection();
-      if (Object.keys(direction).length) body.direction = direction;
-      var narration = readNarration();
-      body.paragraph_gap_ms = narration.paragraph_gap_ms;
-      if (narration.trim_silence) body.trim_silence = true;
-      var context = null;
-      var tagged = /\[[^\]]+\]/.test(text);
-      var stream = !narration.trim_silence && !tagged && !Object.keys(direction).length && /[.!?…;]\s+\S/.test(text);
-      if (stream) {
-        context = new (window.AudioContext || window.webkitAudioContext)();
-        if (context.state === "suspended") context.resume();
-        body.stream = true;
-      }
-      var blob;
-      if (stream) {
-        var heard = await readStreamed(body, context, status);
-        if (!heard) return;
-        blob = heard.blob;
-      } else {
-        blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
-      }
-      markFirstStep("read");
-      state.readBlob = blob;
-      if (progress) progress.hidden = true;
-      var result = document.getElementById("read-result");
-      var meta = document.getElementById("read-result-meta");
-      if (result) result.hidden = false;
-      var acted = !stream && apiBlob.engine ? apiBlob.engine : "";
-      var note = !stream && apiBlob.note ? apiBlob.note : "";
-      if (meta)
-        meta.textContent = [voice.name]
-          .concat(readDirectionLabel() ? [readDirectionLabel()] : [])
-          .concat(acted ? ["emotion acted by " + acted + ", same voice"] : [])
-          .concat(note ? [note] : [])
-          .join(" · ");
-      if (note) toast(note, "warn");
-      if (holder) renderStudioPlayer(holder, blob, 0, "parlo-read.wav", !stream);
-      else await playBlob(blob, null);
-      toast("Reading " + voice.name + ".");
-    } catch (error) {
-      if (progress) progress.hidden = true;
-      failed(error);
-    } finally {
-      readBusy = false;
-      buttons.forEach(function (node) {
-        node.disabled = false;
-      });
-    }
-  }
-
-  async function readDownload() {
-    var field = document.getElementById("read-text");
-    var text = ((field && field.value) || state.readText || "").trim();
-    if (!text) return toast("Write something to read first.", "warn");
-    var voice = readVoice();
-    if (!voice) return toast("Install a voice in Models first.", "warn");
-    try {
-      var blob = state.readBlob;
-      if (!blob) {
-        var body = { input: text, voice: voice.id, response_format: "wav" };
-        var language = state.readLanguage || ((state.settings && state.settings.to) || "");
-        if (language) body.language = language;
-        var direction = readDirection();
-        if (Object.keys(direction).length) body.direction = direction;
-        var narration = readNarration();
-        body.paragraph_gap_ms = narration.paragraph_gap_ms;
-        if (narration.trim_silence) body.trim_silence = true;
-        blob = await apiBlob("/v1/audio/speech", { method: "POST", body: JSON.stringify(body) });
-        state.readBlob = blob;
-        markFirstStep("read");
-      }
-      var link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "parlo-read.wav";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(function () {
-        URL.revokeObjectURL(link.href);
-      }, 2000);
-    } catch (error) {
-      failed(error);
-    }
-  }
-
-  document.addEventListener("click", function (event) {
-    var node = event.target.closest("[data-act]");
-    if (!node) return;
-    var act = node.dataset.act;
-    if (act === "read-voice-open") openVoiceDialog(node);
-    else if (act === "read-favourite") {
-      state.readVoice = node.dataset.voice;
-      stopReadStream();
-      var favouriteText = ((document.getElementById("read-text") && document.getElementById("read-text").value) || state.readText || "").trim();
-      pageRead().then(function () {
-        var again = document.getElementById("read-play");
-        if (again) again.focus();
-        if (favouriteText) readAloud();
-      });
-    }
-    else if (act === "read-help") readHelp(node);
-    else if (act === "read-example") {
-      state.readText = READ_EXAMPLE;
-      pageRead();
-    } else if (act === "read-play") readAloud();
-    else if (act === "read-download") readDownload();
-  });
 
   PAGES.read = pageRead;
   TITLES.read = "Text to speech";

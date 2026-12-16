@@ -30,6 +30,8 @@ export const jsParts = [
   "read-tags",
   "read-tones",
   "read-favourites",
+  "read-run",
+  "read-history",
   "voice-dialog",
   "dialogue",
   "dialogue-speaker",

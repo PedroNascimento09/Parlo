@@ -106,7 +106,7 @@
     if (typeof voiceWarm === "function" && (path.indexOf("/v1/audio/speech") === 0 || path.indexOf("/v1/text-to-") === 0)) await voiceWarm();
     var headers = { "x-parlo-token": token };
     if (typeof settings.body === "string") headers["content-type"] = "application/json";
-    var response = await fetch(path, { method: settings.method || "GET", headers: headers, body: settings.body });
+    var response = await fetch(path, { method: settings.method || "GET", headers: headers, body: settings.body, signal: settings.signal });
     if (response.ok) {
       apiBlob.engine = response.headers.get("x-parlo-emotion") || "";
       apiBlob.note = response.headers.get("x-parlo-emotion-note") || "";
