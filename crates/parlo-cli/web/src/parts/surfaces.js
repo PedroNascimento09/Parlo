@@ -36,7 +36,7 @@
     surfaceSettingsWaiters = [];
     return surfaceSettings;
   }
-  async function surfaceListen(seconds, handle, keep) {
+  async function surfaceListen(seconds, handle, keep, onSamples) {
     var prefs = await surfacePrefs();
     var stream = await navigator.mediaDevices.getUserMedia(
       prefs && prefs.echo_cancel ? { audio: { echoCancellation: true } } : { audio: true }
@@ -66,7 +66,7 @@
       windowChunks = [];
       windowTotal = 0;
       if (!keep) { chunks = []; total = 0; }
-      if (samples.length) handle({ wav: wavBytes(samples, 16000) });
+      if (samples.length) handle({ wav: wavBytes(samples, 16000), startedAt: Date.now() - Math.round((samples.length * 1000) / 16000) });
     }
     tap.port.onmessage = function (event) {
       if (closed) return;
@@ -75,6 +75,7 @@
       total += block.length;
       windowChunks.push(block);
       windowTotal += block.length;
+      if (onSamples) onSamples(block);
       var peak = 0;
       for (var index = 0; index < block.length; index += 32) {
         var value = Math.abs(block[index]);
