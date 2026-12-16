@@ -79,6 +79,19 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | android_system_properties | 0.1.6 | MIT OR Apache-2.0 | https://github.com/nical/android_system_properties |
 | anyhow | 1.0.104 | MIT OR Apache-2.0 | https://github.com/dtolnay/anyhow |
 | arboard | 3.7.0 | MIT OR Apache-2.0 | https://github.com/1Password/arboard |
+| ashpd | 0.11.1 | MIT | https://github.com/bilelmoussaoui/ashpd |
+| async-broadcast | 0.7.2 | MIT OR Apache-2.0 | https://github.com/smol-rs/async-broadcast |
+| async-channel | 2.5.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-channel |
+| async-executor | 1.14.1 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-executor |
+| async-fs | 2.3.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-fs |
+| async-io | 2.6.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-io |
+| async-lock | 3.5.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-lock |
+| async-net | 2.0.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-net |
+| async-process | 2.6.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-process |
+| async-recursion | 1.2.0 | MIT OR Apache-2.0 | https://github.com/dcchut/async-recursion |
+| async-signal | 0.2.15 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-signal |
+| async-task | 4.8.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-task |
+| async-trait | 0.1.92 | MIT OR Apache-2.0 | https://github.com/dtolnay/async-trait |
 | atk | 0.18.2 | MIT | https://github.com/gtk-rs/gtk3-rs |
 | atk-sys | 0.18.2 | MIT | https://github.com/gtk-rs/gtk3-rs |
 | atomic-waker | 1.1.2 | Apache-2.0 OR MIT | https://github.com/smol-rs/atomic-waker |
@@ -95,6 +108,7 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | bitflags | 2.13.2 | MIT OR Apache-2.0 | https://github.com/bitflags/bitflags |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
 | block2 | 0.6.2 | MIT | https://github.com/madsmtm/objc2 |
+| blocking | 1.7.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/blocking |
 | brotli | 9.1.1 | BSD-3-Clause AND MIT | https://github.com/dropbox/rust-brotli |
 | brotli-decompressor | 6.2.0 | BSD-3-Clause/MIT | https://github.com/dropbox/rust-brotli-decompressor |
 | bs58 | 0.5.1 | MIT/Apache-2.0 | https://github.com/Nullus157/bs58-rs |
@@ -120,6 +134,7 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | clipboard-win | 5.4.3 | BSL-1.0 | https://github.com/DoumanAsh/clipboard-win |
 | cmake | 0.1.58 | MIT OR Apache-2.0 | https://github.com/rust-lang/cmake-rs |
 | combine | 4.6.9 | MIT | https://github.com/Marwes/combine |
+| concurrent-queue | 2.5.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/concurrent-queue |
 | cookie | 0.18.2 | MIT OR Apache-2.0 | https://github.com/SergioBenitez/cookie-rs |
 | core-foundation | 0.10.1 | MIT OR Apache-2.0 | https://github.com/servo/core-foundation-rs |
 | core-foundation-sys | 0.8.7 | MIT OR Apache-2.0 | https://github.com/servo/core-foundation-rs |
@@ -154,9 +169,11 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | dirs-sys | 0.5.0 | MIT OR Apache-2.0 | https://github.com/dirs-dev/dirs-sys-rs |
 | dispatch2 | 0.3.1 | Zlib OR Apache-2.0 OR MIT | https://github.com/madsmtm/objc2 |
 | displaydoc | 0.2.7 | MIT OR Apache-2.0 | https://github.com/yaahc/displaydoc |
+| dlib | 0.5.3 | MIT | https://github.com/elinorbgr/dlib |
 | dlopen2 | 0.8.2 | MIT | https://github.com/OpenByteDev/dlopen2 |
 | dlopen2_derive | 0.4.3 | MIT | https://github.com/OpenByteDev/dlopen2 |
 | dom_query | 0.28.0 | MIT | https://github.com/niklak/dom_query |
+| downcast-rs | 1.2.1 | MIT/Apache-2.0 | https://github.com/marcianx/downcast-rs |
 | dpi | 0.1.2 | Apache-2.0 AND MIT | https://github.com/rust-windowing/winit |
 | dtoa | 1.0.11 | MIT OR Apache-2.0 | https://github.com/dtolnay/dtoa |
 | dtoa-short | 0.3.5 | MPL-2.0 | https://github.com/upsuper/dtoa-short |
@@ -165,10 +182,15 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | either | 1.19.0 | MIT OR Apache-2.0 | https://github.com/rayon-rs/either |
 | embed-resource | 3.0.12 | MIT | https://github.com/nabijaczleweli/rust-embed-resource |
 | embed_plist | 1.2.2 | MIT OR Apache-2.0 | https://github.com/nvzqz/embed-plist-rs |
+| endi | 1.1.1 | MIT | https://github.com/zeenix/endi |
+| enumflags2 | 0.7.12 | MIT OR Apache-2.0 | https://github.com/meithecatte/enumflags2 |
+| enumflags2_derive | 0.7.12 | MIT OR Apache-2.0 | https://github.com/meithecatte/enumflags2 |
 | equivalent | 1.0.3 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/equivalent |
 | erased-serde | 0.4.11 | MIT OR Apache-2.0 | https://github.com/dtolnay/erased-serde |
 | errno | 0.3.14 | MIT OR Apache-2.0 | https://github.com/lambda-fairy/rust-errno |
 | error-code | 3.4.0 | BSL-1.0 | https://github.com/DoumanAsh/error-code |
+| event-listener | 5.4.2 | Apache-2.0 OR MIT | https://github.com/smol-rs/event-listener |
+| event-listener-strategy | 0.5.4 | Apache-2.0 OR MIT | https://github.com/smol-rs/event-listener-strategy |
 | fallible-iterator | 0.3.0 | MIT/Apache-2.0 | https://github.com/sfackler/rust-fallible-iterator |
 | fallible-streaming-iterator | 0.1.9 | MIT/Apache-2.0 | https://github.com/sfackler/fallible-streaming-iterator |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/fastrand |
@@ -188,6 +210,7 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | futures-core | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
 | futures-executor | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
 | futures-io | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
+| futures-lite | 2.7.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/futures-lite |
 | futures-macro | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
 | futures-sink | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
 | futures-task | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
@@ -221,6 +244,7 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | hashlink | 0.9.1 | MIT OR Apache-2.0 | https://github.com/kyren/hashlink |
 | heck | 0.4.1 | MIT OR Apache-2.0 | https://github.com/withoutboats/heck |
 | heck | 0.5.0 | MIT OR Apache-2.0 | https://github.com/withoutboats/heck |
+| hermit-abi | 0.5.3 | MIT OR Apache-2.0 | https://github.com/hermit-os/hermit-rs |
 | hex | 0.4.3 | MIT OR Apache-2.0 | https://github.com/KokaKiwi/rust-hex |
 | html5ever | 0.39.0 | MIT OR Apache-2.0 | https://github.com/servo/html5ever |
 | http | 1.5.0 | MIT OR Apache-2.0 | https://github.com/hyperium/http |
@@ -323,8 +347,10 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | once_cell | 1.21.4 | MIT OR Apache-2.0 | https://github.com/matklad/once_cell |
 | openssl-probe | 0.2.2 | MIT OR Apache-2.0 | https://github.com/rustls/openssl-probe |
 | option-ext | 0.2.0 | MPL-2.0 | https://github.com/soc/option-ext.git |
+| ordered-stream | 0.2.0 | MIT OR Apache-2.0 | https://github.com/danieldg/ordered-stream |
 | pango | 0.18.3 | MIT | https://github.com/gtk-rs/gtk-rs-core |
 | pango-sys | 0.18.0 | MIT | https://github.com/gtk-rs/gtk-rs-core |
+| parking | 2.2.1 | Apache-2.0 OR MIT | https://github.com/smol-rs/parking |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot |
 | pem | 3.0.6 | MIT | https://github.com/jcreekmore/pem-rs.git |
@@ -335,9 +361,12 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | phf_macros | 0.13.1 | MIT | https://github.com/rust-phf/rust-phf |
 | phf_shared | 0.13.1 | MIT | https://github.com/rust-phf/rust-phf |
 | pin-project-lite | 0.2.17 | Apache-2.0 OR MIT | https://github.com/taiki-e/pin-project-lite |
+| piper | 0.2.5 | MIT OR Apache-2.0 | https://github.com/smol-rs/piper |
 | pkg-config | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/pkg-config-rs |
 | plist | 1.10.3 | MIT | https://github.com/ebarnard/rust-plist/ |
 | png | 0.18.1 | MIT OR Apache-2.0 | https://github.com/image-rs/image-png |
+| polling | 3.12.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/polling |
+| pollster | 0.4.0 | Apache-2.0/MIT | https://github.com/zesterer/pollster |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT | https://github.com/taiki-e/portable-atomic |
 | portable-atomic-util | 0.2.8 | Apache-2.0 OR MIT | https://github.com/taiki-e/portable-atomic-util |
 | potential_utf | 0.1.6 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
@@ -352,13 +381,17 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | https://github.com/dtolnay/proc-macro2 |
 | pxfm | 0.1.30 | BSD-3-Clause OR Apache-2.0 | https://github.com/awxkee/pxfm |
 | quick-error | 2.0.1 | MIT/Apache-2.0 | http://github.com/tailhook/quick-error |
+| quick-xml | 0.41.0 | MIT | https://github.com/tafia/quick-xml |
 | quick-xml | 0.42.0 | MIT | https://github.com/tafia/quick-xml |
 | quote | 1.0.47 | MIT OR Apache-2.0 | https://github.com/dtolnay/quote |
 | r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | https://github.com/r-efi/r-efi |
 | r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | https://github.com/r-efi/r-efi |
 | rand | 0.8.8 | MIT OR Apache-2.0 | https://github.com/rust-random/rand |
+| rand | 0.9.5 | MIT OR Apache-2.0 | https://github.com/rust-random/rand |
 | rand_chacha | 0.3.1 | MIT OR Apache-2.0 | https://github.com/rust-random/rand |
+| rand_chacha | 0.9.0 | MIT OR Apache-2.0 | https://github.com/rust-random/rand |
 | rand_core | 0.6.4 | MIT OR Apache-2.0 | https://github.com/rust-random/rand |
+| rand_core | 0.9.5 | MIT OR Apache-2.0 | https://github.com/rust-random/rand |
 | raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | https://github.com/rust-windowing/raw-window-handle |
 | rcgen | 0.13.2 | MIT OR Apache-2.0 | https://github.com/rustls/rcgen |
 | redox_syscall | 0.5.18 | MIT | https://gitlab.redox-os.org/redox-os/syscall |
@@ -369,6 +402,7 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | regex-automata | 0.4.18 | MIT OR Apache-2.0 | https://github.com/rust-lang/regex |
 | regex-syntax | 0.8.11 | MIT OR Apache-2.0 | https://github.com/rust-lang/regex |
 | reqwest | 0.13.5 | MIT OR Apache-2.0 | https://github.com/seanmonstar/reqwest |
+| rfd | 0.15.4 | MIT | https://github.com/PolyMeilex/rfd |
 | ring | 0.17.14 | Apache-2.0 AND ISC | https://github.com/briansmith/ring |
 | rusqlite | 0.32.1 | MIT | https://github.com/rusqlite/rusqlite |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT | https://github.com/rust-lang/rustc-hash |
@@ -386,6 +420,7 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | schemars | 0.9.0 | MIT | https://github.com/GREsau/schemars |
 | schemars | 1.2.3 | MIT | https://github.com/GREsau/schemars |
 | schemars_derive | 0.8.22 | MIT | https://github.com/GREsau/schemars |
+| scoped-tls | 1.0.1 | MIT/Apache-2.0 | https://github.com/alexcrichton/scoped-tls |
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 | https://github.com/bluss/scopeguard |
 | security-framework | 3.7.0 | MIT OR Apache-2.0 | https://github.com/kornelski/rust-security-framework |
 | security-framework-sys | 2.17.0 | MIT OR Apache-2.0 | https://github.com/kornelski/rust-security-framework |
@@ -409,6 +444,7 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | sha2 | 0.10.9 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes |
 | shlex | 1.3.0 | MIT OR Apache-2.0 | https://github.com/comex/rust-shlex |
 | shlex | 2.0.1 | MIT OR Apache-2.0 | https://github.com/comex/rust-shlex |
+| signal-hook-registry | 1.4.9 | MIT OR Apache-2.0 | https://github.com/vorner/signal-hook |
 | simd-adler32 | 0.3.10 | MIT | https://github.com/mcountryman/simd-adler32 |
 | siphasher | 1.0.4 | MIT OR Apache-2.0 | https://github.com/jedisct1/rust-siphash |
 | slab | 0.4.12 | MIT | https://github.com/tokio-rs/slab |
@@ -441,6 +477,7 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | tauri-runtime-wry | 2.12.3 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri |
 | tauri-utils | 2.10.2 | Apache-2.0 OR MIT | https://github.com/tauri-apps/tauri |
 | tauri-winres | 0.3.7 | MIT | https://github.com/tauri-apps/winres |
+| tempfile | 3.27.0 | MIT OR Apache-2.0 | https://github.com/Stebalien/tempfile |
 | tendril | 0.5.1 | MIT OR Apache-2.0 | https://github.com/servo/html5ever |
 | thiserror | 1.0.69 | MIT OR Apache-2.0 | https://github.com/dtolnay/thiserror |
 | thiserror | 2.0.21 | MIT OR Apache-2.0 | https://github.com/dtolnay/thiserror |
@@ -468,16 +505,19 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | tower-layer | 0.3.3 | MIT | https://github.com/tower-rs/tower |
 | tower-service | 0.3.3 | MIT | https://github.com/tower-rs/tower |
 | tracing | 0.1.44 | MIT | https://github.com/tokio-rs/tracing |
+| tracing-attributes | 0.1.31 | MIT | https://github.com/tokio-rs/tracing |
 | tracing-core | 0.1.36 | MIT | https://github.com/tokio-rs/tracing |
 | tray-icon | 0.25.1 | MIT OR Apache-2.0 | https://github.com/tauri-apps/tray-icon |
 | try-lock | 0.2.5 | MIT | https://github.com/seanmonstar/try-lock |
 | tungstenite | 0.24.0 | MIT OR Apache-2.0 | https://github.com/snapview/tungstenite-rs |
 | typeid | 1.0.3 | MIT OR Apache-2.0 | https://github.com/dtolnay/typeid |
 | typenum | 1.20.1 | MIT OR Apache-2.0 | https://github.com/paholg/typenum |
+| uds_windows | 1.2.1 | MIT | https://github.com/haraldh/rust_uds_windows |
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/dtolnay/unicode-ident |
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 | https://github.com/unicode-rs/unicode-segmentation |
 | untrusted | 0.9.0 | ISC | https://github.com/briansmith/untrusted |
 | url | 2.5.8 | MIT OR Apache-2.0 | https://github.com/servo/rust-url |
+| urlencoding | 2.1.3 | MIT | https://github.com/kornelski/rust_urlencoding |
 | urlpattern | 0.6.0 | MIT | https://github.com/denoland/rust-urlpattern |
 | utf-8 | 0.7.6 | MIT OR Apache-2.0 | https://github.com/SimonSapin/rust-utf8 |
 | utf8_iter | 1.1.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/utf8_iter |
@@ -499,6 +539,11 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | wasm-bindgen-macro-support | 0.2.130 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support |
 | wasm-bindgen-shared | 0.2.130 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared |
 | wasm-streams | 0.5.0 | MIT OR Apache-2.0 | https://github.com/MattiasBuelens/wasm-streams/ |
+| wayland-backend | 0.3.17 | MIT | https://github.com/smithay/wayland-rs |
+| wayland-client | 0.31.15 | MIT | https://github.com/smithay/wayland-rs |
+| wayland-protocols | 0.32.13 | MIT | https://github.com/smithay/wayland-rs |
+| wayland-scanner | 0.31.11 | MIT | https://github.com/smithay/wayland-rs |
+| wayland-sys | 0.31.11 | MIT | https://github.com/smithay/wayland-rs |
 | web-sys | 0.3.107 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys |
 | web-time | 1.1.0 | MIT OR Apache-2.0 | https://github.com/daxpedda/web-time |
 | web_atoms | 0.2.6 | MIT OR Apache-2.0 | https://github.com/servo/html5ever |
@@ -522,13 +567,16 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | windows-implement | 0.60.2 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-interface | 0.59.3 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-link | 0.2.1 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
+| windows-link | 0.101.0 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-numerics | 0.3.1 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-result | 0.1.2 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-result | 0.4.1 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-strings | 0.5.1 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.45.0 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.52.0 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
+| windows-sys | 0.59.0 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
+| windows-sys | 0.101.0 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-targets | 0.42.2 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-targets | 0.52.6 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | windows-threading | 0.2.1 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
@@ -561,6 +609,10 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | yasna | 0.5.2 | MIT OR Apache-2.0 | https://github.com/qnighy/yasna.rs |
 | yoke | 0.8.4 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | yoke-derive | 0.8.4 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
+| zbus | 5.19.0 | MIT | https://github.com/z-galaxy/zbus/ |
+| zbus_macros | 5.19.0 | MIT | https://github.com/z-galaxy/zbus/ |
+| zbus_names | 4.3.5 | MIT | https://github.com/z-galaxy/zbus/ |
+| zcheapstr | 1.4.0 | MIT | https://github.com/z-galaxy/zcheapstr/ |
 | zerocopy | 0.8.63 | BSD-2-Clause OR Apache-2.0 OR MIT | https://github.com/google/zerocopy |
 | zerocopy-derive | 0.8.63 | BSD-2-Clause OR Apache-2.0 OR MIT | https://github.com/google/zerocopy |
 | zerofrom | 0.1.8 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
@@ -573,6 +625,9 @@ Regenerate it whenever a dependency or a catalogue entry changes.
 | zmij | 1.0.23 | MIT | https://github.com/dtolnay/zmij |
 | zune-core | 0.5.3 | MIT OR Apache-2.0 OR Zlib | https://github.com/etemesi254/zune-image |
 | zune-jpeg | 0.5.15 | MIT OR Apache-2.0 OR Zlib | https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg |
+| zvariant | 5.15.1 | MIT | https://github.com/z-galaxy/zbus/ |
+| zvariant_derive | 5.15.1 | MIT | https://github.com/z-galaxy/zbus/ |
+| zvariant_utils | 4.2.0 | MIT | https://github.com/z-galaxy/zbus/ |
 
 ## Optional components, installed separately
 
@@ -661,14 +716,14 @@ from the original source and each one keeps its own licence.
 | qwen3-asr-0.6b | asr | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-ASR-0.6B |
 | kokoro-82m | tts | Apache-2.0 | verified | https://huggingface.co/hexgrad/Kokoro-82M |
 | whisper-large-v3 | asr | MIT | verified | https://huggingface.co/openai/whisper-large-v3 |
-| opus-mt-pt-en | mt | CC-BY-4.0 | verified | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-pt | mt | CC-BY-4.0 | verified | https://github.com/argosopentech/argospm-index |
+| nllb-200-distilled-600M | mt | CC-BY-NC-4.0, non commercial; https://huggingface.co/facebook/nllb-200-distilled-600M | experimental | https://huggingface.co/facebook/nllb-200-distilled-600M |
+| m2m100_418M | mt | MIT; https://huggingface.co/facebook/m2m100_418M | verified | https://huggingface.co/facebook/m2m100_418M |
+| opus-mt-mul-en | mt | CC-BY-4.0; https://huggingface.co/Helsinki-NLP/opus-mt-mul-en | verified | https://huggingface.co/Helsinki-NLP/opus-mt-mul-en |
 | whisper-small | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-small |
 | whisper-medium | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-medium |
 | piper-voice-en-gb-alba | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/alba/medium |
 | piper-voice-de-de-thorsten | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium |
 | piper-voice-fr-fr-siwis | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/siwis/medium |
-| opus-mt-pt-de-direct | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-tc-bible-big-roa-deu_eng_fra_por_spa |
 | whisper-tiny | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-tiny |
 | whisper-small | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-small |
 | whisper-medium | asr | MIT | verified | https://huggingface.co/Systran/faster-whisper-medium |
@@ -678,16 +733,14 @@ from the original source and each one keeps its own licence.
 | sensevoice | asr | FunASR Model License 1.1 | verified | https://huggingface.co/FunAudioLLM/SenseVoiceSmall |
 | whisper-torch-large-v3-turbo | asr | MIT | verified | https://huggingface.co/openai/whisper-large-v3-turbo |
 | whisper-torch-large-v3 | asr | MIT | verified | https://huggingface.co/openai/whisper-large-v3 |
-| whispercpp | asr | MIT | verified | https://github.com/ggml-org/whisper.cpp |
-| whisperx | asr | MIT weights, Apache-2.0 alignment | verified | https://github.com/m-bain/whisperX |
+| whisperx | asr | MIT | verified | https://github.com/m-bain/whisperX |
+| whispercpp | asr | MIT | verified | https://huggingface.co/ggerganov/whisper.cpp |
 | whisper-mlx-large-v3 | asr | MIT | verified | https://huggingface.co/mlx-community/whisper-large-v3-mlx |
 | whisper-mlx-large-v3-turbo | asr | MIT | verified | https://huggingface.co/mlx-community/whisper-large-v3-turbo |
 | whisper-mlx-tiny | asr | MIT | verified | https://huggingface.co/mlx-community/whisper-tiny-mlx |
 | parakeet-mlx | asr | CC-BY-4.0 | verified | https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v3 |
 | piper-voice-es-es-davefx | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices |
 | piper-voice-it-it-riccardo | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices |
-| opus-mt-en-de | mt | MIT | verified | https://huggingface.co/Helsinki-NLP/opus-mt-en-de |
-| opus-mt-fr-en | mt | MIT | verified | https://huggingface.co/Helsinki-NLP/opus-mt-fr-en |
 | qwen2.5-7b-instruct | text | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen2.5-7B-Instruct |
 | phi-3-mini-4k-instruct | text | MIT | verified | https://huggingface.co/microsoft/Phi-3-mini-4k-instruct |
 | mistral-7b-instruct | text | Apache-2.0 | verified | https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3 |
@@ -702,19 +755,6 @@ from the original source and each one keeps its own licence.
 | piper-voice-pl-pl-gosia | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices |
 | piper-voice-ru-ru-irina | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices |
 | piper-voice-sv-se-nst | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices |
-| opus-mt-pt-es | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-pt-es |
-| opus-mt-es-pt | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-es-pt |
-| opus-mt-pt-fr | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-pt-fr |
-| opus-mt-fr-pt | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-fr-pt |
-| opus-mt-pt-it | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-pt-it |
-| opus-mt-pt-nl | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-pt-nl |
-| opus-mt-pt-ru | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-pt-ru |
-| opus-mt-en-es | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-en-es |
-| opus-mt-en-fr | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-en-fr |
-| opus-mt-en-it | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-en-it |
-| opus-mt-de-en | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-de-en |
-| opus-mt-fr-de | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-fr-de |
-| opus-mt-es-en | mt | Apache-2.0 | verified | https://huggingface.co/Helsinki-NLP/opus-mt-es-en |
 | piper-voice-es-es-davefx | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium |
 | piper-voice-it-it-paola | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/it/it_IT/paola/medium |
 | piper-voice-nl-nl-mls | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/nl/nl_NL/mls/medium |
@@ -730,31 +770,6 @@ from the original source and each one keeps its own licence.
 | piper-voice-tr_TR-dfki-medium | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/dfki/medium |
 | piper-voice-uk_UA-tetiana-high | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/tetiana/high |
 | piper-voice-ca_ES-upc_ona-medium | voice | MIT | verified | https://huggingface.co/rhasspy/piper-voices/resolve/main/ca/ca_ES/upc_ona/medium |
-| opus-mt-en-pl | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-sv | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-cs | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-da | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-fi | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-el | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-ro | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-hu | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-tr | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-uk | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-ca | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-pl-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-sv-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-cs-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-da-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-fi-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-el-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-ro-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-hu-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-tr-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-uk-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-ca-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-it-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-nl-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
-| opus-mt-ru-en | mt | Apache-2.0 | experimental | https://github.com/argosopentech/argospm-index |
 | xtts-voice-multi | voice | CPML, non commercial weights and output; MPL-2.0 runtime | documented | https://huggingface.co/coqui/XTTS-v2 |
 | voice-qwen3-base | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base |
 | voice-qwen3-vivian | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
@@ -767,9 +782,22 @@ from the original source and each one keeps its own licence.
 | voice-qwen3-sohee | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
 | voice-qwen3-uncle-fu | voice | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
 | voice-omnivoice | voice | CC-BY-NC-4.0 | verified | https://huggingface.co/k2-fsa/OmniVoice |
+| voice-moss-nano | voice | Apache-2.0 | verified | https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Nano-100M |
+| voice-supertonic-3 | voice | OpenRAIL-M weights, MIT runtime | verified | https://huggingface.co/Supertone/supertonic-3 |
+| voice-kitten-mini | voice | Apache-2.0 | verified | https://huggingface.co/KittenML/kitten-tts-2-mini |
+| voice-gpt-sovits-clone | voice | MIT weights and runtime | verified | https://huggingface.co/lj1995/GPT-SoVITS |
+| voice-dots-clone | voice | Apache-2.0 | verified | https://huggingface.co/rednote-hilab/dots.tts-soar |
+| voice-indextts-clone | voice | bilibili IndexTTS2 model licence | documented | https://huggingface.co/IndexTeam/IndexTTS-2 |
+| voice-ming-clone | voice | MIT | documented | https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B |
+| voice-confucius-clone | voice | Apache-2.0 | documented | https://huggingface.co/netease-youdao/Confucius4-TTS |
+| voice-moss-v15 | voice | Apache-2.0 | verified | https://huggingface.co/OpenMOSS-Team/MOSS-TTS-v1.5 |
+| voice-dia-en | voice | Apache-2.0 | verified | https://huggingface.co/nari-labs/Dia-1.6B-0626 |
+| voice-csm-1b | voice | Apache-2.0 | verified | https://huggingface.co/sesame/csm-1b |
+| voice-melotts-multi | voice | MIT weights and runtime | verified | https://huggingface.co/myshell-ai/MeloTTS-English |
+| voice-outetts-clone | voice | CC-BY-NC-SA-4.0 weights, non commercial | documented | https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B |
+| voice-voxcpm-clone | voice | Apache-2.0 | verified | https://huggingface.co/openbmb/VoxCPM2 |
+| voice-parlo-v1 | voice | CC-BY-NC-4.0, fine-tune of k2-fsa/OmniVoice | private checkpoint | not published, recipe in docs/FINETUNE.md |
 | voice-fish | voice | Fish S2-Pro research licence | verified | https://huggingface.co/fishaudio/s2-pro |
-| voice-native-pt | voice | AGPL-3.0-only, Parlo's own code, no model weights | built in | built into this build, no download |
-| voice-native-en | voice | AGPL-3.0-only, Parlo's own code, no model weights | built in | built into this build, no download |
 | pocket-voice-rafael | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
 | pocket-voice-alba | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
 | pocket-voice-estelle | voice | CC-BY-4.0 | documented | https://huggingface.co/kyutai/pocket-tts |
@@ -823,3 +851,14 @@ from the original source and each one keeps its own licence.
 | voice-coqui-en | voice | MPL-2.0 runtime, weights by model | built in | built into this build, no download |
 | voice-kokoro-cli-en | voice | Apache-2.0 | built in | built into this build, no download |
 | voice-mbrola-pt | voice | Non commercial MBROLA voices | built in | built into this build, no download |
+| zonos3-voice-en | voice | Apache-2.0 | documented | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-imogen | voice | Apache-2.0 | documented | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-rupert | voice | Apache-2.0 | documented | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-cillian | voice | Apache-2.0 | documented | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-jett | voice | Apache-2.0 | documented | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-sakura | voice | Apache-2.0 | documented | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-willow | voice | Apache-2.0 | documented | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-leonor | voice | Apache-2.0 | documented | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-thiago | voice | Apache-2.0 | documented | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| qwen3-4b-writer | text | Apache-2.0 | verified | https://huggingface.co/Qwen/Qwen3-4B-GGUF |
+| gemma-4-e4b-writer | text | Apache-2.0 | documented | https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF |

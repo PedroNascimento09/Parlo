@@ -111,6 +111,19 @@ SBOM attached to each release.
 | android_system_properties | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/nical/android_system_properties |
 | anyhow | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/anyhow |
 | arboard | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/1Password/arboard |
+| ashpd | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/bilelmoussaoui/ashpd |
+| async-broadcast | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-broadcast |
+| async-channel | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-channel |
+| async-executor | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-executor |
+| async-fs | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-fs |
+| async-io | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-io |
+| async-lock | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-lock |
+| async-net | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-net |
+| async-process | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-process |
+| async-recursion | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dcchut/async-recursion |
+| async-signal | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-signal |
+| async-task | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/async-task |
+| async-trait | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/async-trait |
 | atk | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/gtk-rs/gtk3-rs |
 | atk-sys | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/gtk-rs/gtk3-rs |
 | atomic-waker | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/atomic-waker |
@@ -127,6 +140,7 @@ SBOM attached to each release.
 | bitflags | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/bitflags/bitflags |
 | block-buffer | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/RustCrypto/utils |
 | block2 | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/madsmtm/objc2 |
+| blocking | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/blocking |
 | brotli | Rust programs | BSD-3-Clause AND MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/dropbox/rust-brotli |
 | brotli-decompressor | Rust programs | BSD-3-Clause/MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/dropbox/rust-brotli-decompressor |
 | bs58 | Rust programs | MIT/Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/Nullus157/bs58-rs |
@@ -152,6 +166,7 @@ SBOM attached to each release.
 | clipboard-win | Rust programs | BSL-1.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/DoumanAsh/clipboard-win |
 | cmake | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/cmake-rs |
 | combine | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/Marwes/combine |
+| concurrent-queue | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/concurrent-queue |
 | cookie | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/SergioBenitez/cookie-rs |
 | core-foundation | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/servo/core-foundation-rs |
 | core-foundation-sys | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/servo/core-foundation-rs |
@@ -186,9 +201,11 @@ SBOM attached to each release.
 | dirs-sys | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dirs-dev/dirs-sys-rs |
 | dispatch2 | Rust programs | Zlib OR Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/madsmtm/objc2 |
 | displaydoc | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/yaahc/displaydoc |
+| dlib | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/elinorbgr/dlib |
 | dlopen2 | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/OpenByteDev/dlopen2 |
 | dlopen2_derive | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/OpenByteDev/dlopen2 |
 | dom_query | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/niklak/dom_query |
+| downcast-rs | Rust programs | MIT/Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/marcianx/downcast-rs |
 | dpi | Rust programs | Apache-2.0 AND MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-windowing/winit |
 | dtoa | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/dtoa |
 | dtoa-short | Rust programs | MPL-2.0 | None | See the project | Required | Confirmed | Publish changes to the covered files | https://github.com/upsuper/dtoa-short |
@@ -197,10 +214,15 @@ SBOM attached to each release.
 | either | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rayon-rs/either |
 | embed-resource | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/nabijaczleweli/rust-embed-resource |
 | embed_plist | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/nvzqz/embed-plist-rs |
+| endi | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/zeenix/endi |
+| enumflags2 | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/meithecatte/enumflags2 |
+| enumflags2_derive | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/meithecatte/enumflags2 |
 | equivalent | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/indexmap-rs/equivalent |
 | erased-serde | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/erased-serde |
 | errno | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/lambda-fairy/rust-errno |
 | error-code | Rust programs | BSL-1.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/DoumanAsh/error-code |
+| event-listener | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/event-listener |
+| event-listener-strategy | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/event-listener-strategy |
 | fallible-iterator | Rust programs | MIT/Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/sfackler/rust-fallible-iterator |
 | fallible-streaming-iterator | Rust programs | MIT/Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/sfackler/fallible-streaming-iterator |
 | fastrand | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/fastrand |
@@ -220,6 +242,7 @@ SBOM attached to each release.
 | futures-core | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/futures-rs |
 | futures-executor | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/futures-rs |
 | futures-io | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/futures-rs |
+| futures-lite | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/futures-lite |
 | futures-macro | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/futures-rs |
 | futures-sink | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/futures-rs |
 | futures-task | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/futures-rs |
@@ -253,6 +276,7 @@ SBOM attached to each release.
 | hashlink | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/kyren/hashlink |
 | heck | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/withoutboats/heck |
 | heck | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/withoutboats/heck |
+| hermit-abi | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/hermit-os/hermit-rs |
 | hex | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/KokaKiwi/rust-hex |
 | html5ever | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/servo/html5ever |
 | http | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/hyperium/http |
@@ -355,8 +379,10 @@ SBOM attached to each release.
 | once_cell | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/matklad/once_cell |
 | openssl-probe | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rustls/openssl-probe |
 | option-ext | Rust programs | MPL-2.0 | None | See the project | Required | Confirmed | Publish changes to the covered files | https://github.com/soc/option-ext.git |
+| ordered-stream | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/danieldg/ordered-stream |
 | pango | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/gtk-rs/gtk-rs-core |
 | pango-sys | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/gtk-rs/gtk-rs-core |
+| parking | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/parking |
 | parking_lot | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/Amanieu/parking_lot |
 | parking_lot_core | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/Amanieu/parking_lot |
 | pem | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/jcreekmore/pem-rs.git |
@@ -367,9 +393,12 @@ SBOM attached to each release.
 | phf_macros | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-phf/rust-phf |
 | phf_shared | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-phf/rust-phf |
 | pin-project-lite | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/taiki-e/pin-project-lite |
+| piper | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/piper |
 | pkg-config | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/pkg-config-rs |
 | plist | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/ebarnard/rust-plist/ |
 | png | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/image-rs/image-png |
+| polling | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smol-rs/polling |
+| pollster | Rust programs | Apache-2.0/MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/zesterer/pollster |
 | portable-atomic | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/taiki-e/portable-atomic |
 | portable-atomic-util | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/taiki-e/portable-atomic-util |
 | potential_utf | Rust programs | Unicode-3.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/unicode-org/icu4x |
@@ -385,11 +414,15 @@ SBOM attached to each release.
 | pxfm | Rust programs | BSD-3-Clause OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/awxkee/pxfm |
 | quick-error | Rust programs | MIT/Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | http://github.com/tailhook/quick-error |
 | quick-xml | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tafia/quick-xml |
+| quick-xml | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tafia/quick-xml |
 | quote | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/quote |
 | r-efi | Rust programs | MIT OR Apache-2.0 OR LGPL-2.1-or-later | None | See the project | Required | Confirmed | See the licence text | https://github.com/r-efi/r-efi |
 | r-efi | Rust programs | MIT OR Apache-2.0 OR LGPL-2.1-or-later | None | See the project | Required | Confirmed | See the licence text | https://github.com/r-efi/r-efi |
 | rand | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-random/rand |
+| rand | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-random/rand |
 | rand_chacha | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-random/rand |
+| rand_chacha | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-random/rand |
+| rand_core | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-random/rand |
 | rand_core | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-random/rand |
 | raw-window-handle | Rust programs | MIT OR Apache-2.0 OR Zlib | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-windowing/raw-window-handle |
 | rcgen | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rustls/rcgen |
@@ -401,6 +434,7 @@ SBOM attached to each release.
 | regex-automata | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/regex |
 | regex-syntax | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/regex |
 | reqwest | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/seanmonstar/reqwest |
+| rfd | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/PolyMeilex/rfd |
 | ring | Rust programs | Apache-2.0 AND ISC | None | See the project | Required | Confirmed | See the licence text | https://github.com/briansmith/ring |
 | rusqlite | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/rusqlite/rusqlite |
 | rustc-hash | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/rust-lang/rustc-hash |
@@ -418,6 +452,7 @@ SBOM attached to each release.
 | schemars | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/GREsau/schemars |
 | schemars | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/GREsau/schemars |
 | schemars_derive | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/GREsau/schemars |
+| scoped-tls | Rust programs | MIT/Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/alexcrichton/scoped-tls |
 | scopeguard | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/bluss/scopeguard |
 | security-framework | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/kornelski/rust-security-framework |
 | security-framework-sys | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/kornelski/rust-security-framework |
@@ -441,6 +476,7 @@ SBOM attached to each release.
 | sha2 | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/RustCrypto/hashes |
 | shlex | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/comex/rust-shlex |
 | shlex | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/comex/rust-shlex |
+| signal-hook-registry | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/vorner/signal-hook |
 | simd-adler32 | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/mcountryman/simd-adler32 |
 | siphasher | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/jedisct1/rust-siphash |
 | slab | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tokio-rs/slab |
@@ -473,6 +509,7 @@ SBOM attached to each release.
 | tauri-runtime-wry | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tauri-apps/tauri |
 | tauri-utils | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tauri-apps/tauri |
 | tauri-winres | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tauri-apps/winres |
+| tempfile | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/Stebalien/tempfile |
 | tendril | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/servo/html5ever |
 | thiserror | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/thiserror |
 | thiserror | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/thiserror |
@@ -500,16 +537,19 @@ SBOM attached to each release.
 | tower-layer | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tower-rs/tower |
 | tower-service | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tower-rs/tower |
 | tracing | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tokio-rs/tracing |
+| tracing-attributes | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tokio-rs/tracing |
 | tracing-core | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tokio-rs/tracing |
 | tray-icon | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/tauri-apps/tray-icon |
 | try-lock | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/seanmonstar/try-lock |
 | tungstenite | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/snapview/tungstenite-rs |
 | typeid | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/typeid |
 | typenum | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/paholg/typenum |
+| uds_windows | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/haraldh/rust_uds_windows |
 | unicode-ident | Rust programs | (MIT OR Apache-2.0) AND Unicode-3.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/unicode-ident |
 | unicode-segmentation | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/unicode-rs/unicode-segmentation |
 | untrusted | Rust programs | ISC | None | See the project | Required | Confirmed | Reproduce the notice | https://github.com/briansmith/untrusted |
 | url | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/servo/rust-url |
+| urlencoding | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/kornelski/rust_urlencoding |
 | urlpattern | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/denoland/rust-urlpattern |
 | utf-8 | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/SimonSapin/rust-utf8 |
 | utf8_iter | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/hsivonen/utf8_iter |
@@ -531,6 +571,11 @@ SBOM attached to each release.
 | wasm-bindgen-macro-support | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support |
 | wasm-bindgen-shared | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared |
 | wasm-streams | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/MattiasBuelens/wasm-streams/ |
+| wayland-backend | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smithay/wayland-rs |
+| wayland-client | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smithay/wayland-rs |
+| wayland-protocols | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smithay/wayland-rs |
+| wayland-scanner | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smithay/wayland-rs |
+| wayland-sys | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/smithay/wayland-rs |
 | web-sys | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys |
 | web-time | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/daxpedda/web-time |
 | web_atoms | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/servo/html5ever |
@@ -554,10 +599,13 @@ SBOM attached to each release.
 | windows-implement | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
 | windows-interface | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
 | windows-link | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
+| windows-link | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
 | windows-numerics | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
 | windows-result | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
 | windows-result | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
 | windows-strings | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
+| windows-sys | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
+| windows-sys | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
 | windows-sys | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
 | windows-sys | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
 | windows-sys | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/microsoft/windows-rs |
@@ -593,6 +641,10 @@ SBOM attached to each release.
 | yasna | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/qnighy/yasna.rs |
 | yoke | Rust programs | Unicode-3.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/unicode-org/icu4x |
 | yoke-derive | Rust programs | Unicode-3.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/unicode-org/icu4x |
+| zbus | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/z-galaxy/zbus/ |
+| zbus_macros | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/z-galaxy/zbus/ |
+| zbus_names | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/z-galaxy/zbus/ |
+| zcheapstr | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/z-galaxy/zcheapstr/ |
 | zerocopy | Rust programs | BSD-2-Clause OR Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/google/zerocopy |
 | zerocopy-derive | Rust programs | BSD-2-Clause OR Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/google/zerocopy |
 | zerofrom | Rust programs | Unicode-3.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/unicode-org/icu4x |
@@ -605,6 +657,9 @@ SBOM attached to each release.
 | zmij | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/zmij |
 | zune-core | Rust programs | MIT OR Apache-2.0 OR Zlib | None | See the project | Required | Confirmed | See the licence text | https://github.com/etemesi254/zune-image |
 | zune-jpeg | Rust programs | MIT OR Apache-2.0 OR Zlib | None | See the project | Required | Confirmed | See the licence text | https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg |
+| zvariant | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/z-galaxy/zbus/ |
+| zvariant_derive | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/z-galaxy/zbus/ |
+| zvariant_utils | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/z-galaxy/zbus/ |
 
 ### 3.2 Optional, installed by the user
 
@@ -629,67 +684,27 @@ as if its terms were known.
 | qwen3-asr-0.6b | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-ASR 0.6B, licensed Apache 2.0, experimental in Parlo | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-ASR-0.6B |
 | kokoro-82m | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Kokoro-82M, licensed Apache 2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/hexgrad/Kokoro-82M |
 | whisper-large-v3 | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper large-v3, licensed MIT | External | Confirmed | See the licence text | https://huggingface.co/openai/whisper-large-v3 |
-| opus-mt-pt-en | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | OPUS-MT Portuguese to English 1.9, Jörg Tiedemann and Santhosh Thottingal, EAMT 2020, licensed CC BY 4.0, repackaged by Argos Open Tech | External | Confirmed | Credit the author | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-pt | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | OPUS-MT English to Portuguese 1.9, Jörg Tiedemann and Santhosh Thottingal, EAMT 2020, licensed CC BY 4.0, repackaged by Argos Open Tech | External | Confirmed | Credit the author | https://github.com/argosopentech/argospm-index |
+| nllb-200-distilled-600M | Downloaded, never shipped | See the runtime dependencies | CC-BY-NC-4.0, non commercial; https://huggingface.co/facebook/nllb-200-distilled-600M | NLLB-200 distilled 600M, Meta AI, licensed CC BY-NC 4.0; not for commercial use | External | Not verified | See the licence text | https://huggingface.co/facebook/nllb-200-distilled-600M |
+| m2m100_418M | Downloaded, never shipped | See the runtime dependencies | MIT; https://huggingface.co/facebook/m2m100_418M | M2M100 418M, Meta AI, licensed MIT | External | Confirmed | See the licence text | https://huggingface.co/facebook/m2m100_418M |
+| opus-mt-mul-en | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0; https://huggingface.co/Helsinki-NLP/opus-mt-mul-en | Opus-MT many to English, Helsinki-NLP, licensed CC BY 4.0 | External | Confirmed | See the licence text | https://huggingface.co/Helsinki-NLP/opus-mt-mul-en |
 | whisper-small | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper small, MIT, converted by Systran for faster-whisper | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-small |
 | whisper-medium | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper medium, MIT, converted by Systran for faster-whisper | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-medium |
-| opus-mt-pt-de-direct | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT Romance to German, Jörg Tiedemann and Santhosh Thottingal, licensed Apache 2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-tc-bible-big-roa-deu_eng_fra_por_spa |
 | whisper-tiny | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper tiny, MIT | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-tiny |
 | whisper-small | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper small, MIT | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-small |
 | whisper-medium | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper medium, MIT | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-medium |
 | whisper-large-v3 | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper large v3, MIT | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-large-v3 |
 | moonshine-base | Downloaded, never shipped | See the runtime dependencies | MIT | Moonshine base, MIT | External | Confirmed | See the licence text | https://huggingface.co/UsefulSensors/moonshine-base |
 | moonshine-tiny | Downloaded, never shipped | See the runtime dependencies | MIT | Moonshine tiny, MIT | External | Confirmed | See the licence text | https://huggingface.co/UsefulSensors/moonshine-tiny |
-| sensevoice | Downloaded, never shipped | See the runtime dependencies | FunASR Model License 1.1 | SenseVoice, FunASR Model License 1.1, attribution required | External | Confirmed | Credit the author | https://huggingface.co/FunAudioLLM/SenseVoiceSmall |
+| sensevoice | Downloaded, never shipped | See the runtime dependencies | FunASR Model License 1.1 | SenseVoice, FunASR Model License 1.1, attribution required | External | Confirmed | See the licence text | https://huggingface.co/FunAudioLLM/SenseVoiceSmall |
 | whisper-torch-large-v3-turbo | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper large-v3 Turbo, MIT | External | Confirmed | See the licence text | https://huggingface.co/openai/whisper-large-v3-turbo |
 | whisper-torch-large-v3 | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper large-v3, MIT | External | Confirmed | See the licence text | https://huggingface.co/openai/whisper-large-v3 |
-| whispercpp | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper base, MIT weights; whisper.cpp, MIT runtime | External | Confirmed | See the licence text | https://github.com/ggml-org/whisper.cpp |
-| whisperx | Downloaded, never shipped | See the runtime dependencies | MIT weights, Apache-2.0 alignment | WhisperX, MIT code; Whisper base, MIT; wav2vec2 alignment, Apache-2.0 | External | Confirmed | See the licence text | https://github.com/m-bain/whisperX |
-| whisper-mlx-large-v3 | Not in this build | Apple Silicon only | MIT | Whisper large-v3, MLX build, MIT | External | Confirmed | See the licence text | https://huggingface.co/mlx-community/whisper-large-v3-mlx |
-| whisper-mlx-large-v3-turbo | Not in this build | Apple Silicon only | MIT | Whisper large-v3 Turbo, MLX build, MIT | External | Confirmed | See the licence text | https://huggingface.co/mlx-community/whisper-large-v3-turbo |
-| whisper-mlx-tiny | Not in this build | Apple Silicon only | MIT | Whisper tiny, MLX build, MIT | External | Confirmed | See the licence text | https://huggingface.co/mlx-community/whisper-tiny-mlx |
-| parakeet-mlx | Not in this build | Apple Silicon only | CC-BY-4.0 | NVIDIA Parakeet TDT 0.6B v3, MLX build, CC BY 4.0 | External | Confirmed | Credit the author | https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v3 |
-| opus-mt-en-de | Downloaded, never shipped | See the runtime dependencies | MIT | Opus MT, English to German, MIT | External | Confirmed | See the licence text | https://huggingface.co/Helsinki-NLP/opus-mt-en-de |
-| opus-mt-fr-en | Downloaded, never shipped | See the runtime dependencies | MIT | Opus MT, French to English, MIT | External | Confirmed | See the licence text | https://huggingface.co/Helsinki-NLP/opus-mt-fr-en |
+| whisperx | Downloaded, never shipped | See the runtime dependencies | MIT | WhisperX, MIT code; Whisper base, MIT weights; wav2vec2 alignment, Apache-2.0 | External | Confirmed | See the licence text | https://github.com/m-bain/whisperX |
+| whispercpp | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper base, MIT weights; whisper.cpp, MIT runtime | External | Confirmed | See the licence text | https://huggingface.co/ggerganov/whisper.cpp |
+| whisper-mlx-large-v3 | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper large-v3, MLX build, MIT | External | Confirmed | See the licence text | https://huggingface.co/mlx-community/whisper-large-v3-mlx |
+| whisper-mlx-large-v3-turbo | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper large-v3 Turbo, MLX build, MIT | External | Confirmed | See the licence text | https://huggingface.co/mlx-community/whisper-large-v3-turbo |
+| whisper-mlx-tiny | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper tiny, MLX build, MIT | External | Confirmed | See the licence text | https://huggingface.co/mlx-community/whisper-tiny-mlx |
+| parakeet-mlx | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | NVIDIA Parakeet TDT 0.6B v3, MLX build, CC BY 4.0 | External | Confirmed | Credit the author | https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v3 |
 | whisper-large-v3-turbo | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper large v3 turbo, MIT | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-large-v3-turbo |
-| opus-mt-pt-es | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-pt-es |
-| opus-mt-es-pt | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-es-pt |
-| opus-mt-pt-fr | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-pt-fr |
-| opus-mt-fr-pt | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-fr-pt |
-| opus-mt-pt-it | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-pt-it |
-| opus-mt-pt-nl | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-pt-nl |
-| opus-mt-pt-ru | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-pt-ru |
-| opus-mt-en-es | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-en-es |
-| opus-mt-en-fr | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-en-fr |
-| opus-mt-en-it | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-en-it |
-| opus-mt-de-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-de-en |
-| opus-mt-fr-de | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-fr-de |
-| opus-mt-es-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Opus-MT, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Helsinki-NLP/opus-mt-es-en |
-| opus-mt-en-pl | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-sv | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-cs | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-da | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-fi | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-el | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-ro | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-hu | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-tr | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-uk | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-en-ca | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-pl-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-sv-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-cs-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-da-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-fi-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-el-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-ro-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-hu-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-tr-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-uk-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-ca-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-it-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-nl-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
-| opus-mt-ru-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | OPUS-MT, Apache-2.0, repackaged by Argos Open Tech | External | Not verified | Keep this notice and state what changed | https://github.com/argosopentech/argospm-index |
 | whisper-tiny-weights | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper tiny, MIT, converted by Systran for faster-whisper | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-tiny |
 | whisper-small-weights | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper small, MIT, converted by Systran for faster-whisper | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-small |
 | whisper-medium-weights | Downloaded, never shipped | See the runtime dependencies | MIT | Whisper medium, MIT, converted by Systran for faster-whisper | External | Confirmed | See the licence text | https://huggingface.co/Systran/faster-whisper-medium |
@@ -808,6 +823,21 @@ of the synthesizer that reads it. No dataset is redistributed by Parlo.
 | voice-qwen3-sohee | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Sohee, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
 | voice-qwen3-uncle-fu | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Qwen3-TTS CustomVoice preset Uncle Fu, Apache-2.0 | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice |
 | voice-omnivoice | Downloaded, never shipped | See the runtime dependencies | CC-BY-NC-4.0 | OmniVoice, non commercial weights that are never shipped with Parlo | External | Confirmed | See the licence text | https://huggingface.co/k2-fsa/OmniVoice |
+| voice-moss-nano | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | MOSS-TTS-Nano, Apache-2.0 weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Nano-100M |
+| voice-supertonic-3 | Downloaded, never shipped | See the runtime dependencies | OpenRAIL-M weights, MIT runtime | Supertonic-3, OpenRAIL-M weights downloaded to this machine | External | Confirmed | See the licence text | https://huggingface.co/Supertone/supertonic-3 |
+| voice-kitten-mini | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | KittenTTS 2 Mini, Apache-2.0 weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/KittenML/kitten-tts-2-mini |
+| voice-gpt-sovits-clone | Downloaded, never shipped | See the runtime dependencies | MIT weights and runtime | GPT-SoVITS, MIT weights downloaded to this machine | External | Confirmed | See the licence text | https://huggingface.co/lj1995/GPT-SoVITS |
+| voice-dots-clone | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | dots.tts, Apache-2.0 weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/rednote-hilab/dots.tts-soar |
+| voice-indextts-clone | Downloaded, never shipped | See the runtime dependencies | bilibili IndexTTS2 model licence | IndexTTS-2 weights downloaded to this machine under the bilibili model licence | External | Not verified | See the licence text | https://huggingface.co/IndexTeam/IndexTTS-2 |
+| voice-ming-clone | Downloaded, never shipped | See the runtime dependencies | MIT | Ming-3.0-tts, MIT weights downloaded to this machine | External | Not verified | See the licence text | https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B |
+| voice-confucius-clone | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Confucius4-TTS, Apache-2.0 weights downloaded to this machine | External | Not verified | Keep this notice and state what changed | https://huggingface.co/netease-youdao/Confucius4-TTS |
+| voice-moss-v15 | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | MOSS-TTS-v1.5, Apache-2.0 weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/OpenMOSS-Team/MOSS-TTS-v1.5 |
+| voice-dia-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Dia-1.6B, Apache-2.0 weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/nari-labs/Dia-1.6B-0626 |
+| voice-csm-1b | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | CSM-1B, Apache-2.0 gated weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/sesame/csm-1b |
+| voice-melotts-multi | Downloaded, never shipped | See the runtime dependencies | MIT weights and runtime | MeloTTS, MIT weights downloaded to this machine | External | Confirmed | See the licence text | https://huggingface.co/myshell-ai/MeloTTS-English |
+| voice-outetts-clone | Downloaded, never shipped | See the runtime dependencies | CC-BY-NC-SA-4.0 weights, non commercial | OuteTTS 1.0, non commercial weights that are never shipped with Parlo | External | Not verified | See the licence text | https://huggingface.co/OuteAI/Llama-OuteTTS-1.0-1B |
+| voice-voxcpm-clone | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | VoxCPM2, Apache-2.0 weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/openbmb/VoxCPM2 |
+| voice-parlo-v1 | Downloaded, never shipped | See the runtime dependencies | CC-BY-NC-4.0, fine-tune of k2-fsa/OmniVoice | fine-tune of k2-fsa/OmniVoice, CC-BY-NC-4.0, changes made by Parlo | External | Not verified | See the licence text | not published, recipe in docs/FINETUNE.md |
 | voice-fish | Downloaded, never shipped | See the runtime dependencies | Fish S2-Pro research licence | Fish S2-Pro, research weights that are never shipped with Parlo | External | Confirmed | See the licence text | https://huggingface.co/fishaudio/s2-pro |
 | pocket-voice-rafael | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
 | pocket-voice-alba | Downloaded, never shipped | See the runtime dependencies | CC-BY-4.0 | Pocket TTS weights, CC-BY-4.0, Kyutai | External | Not verified | Credit the author | https://huggingface.co/kyutai/pocket-tts |
@@ -850,6 +880,15 @@ of the synthesizer that reads it. No dataset is redistributed by Parlo.
 | voice-coqui-en | Downloaded, never shipped | See the runtime dependencies | MPL-2.0 runtime, weights by model | Coqui TTS; the voice name is the argument the adapter passes | External | Not verified | See the licence text | built into this build, no download |
 | voice-kokoro-cli-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Kokoro CLI; the voice name is the argument the adapter passes | External | Not verified | Keep this notice and state what changed | built into this build, no download |
 | voice-mbrola-pt | Downloaded, never shipped | See the runtime dependencies | Non commercial MBROLA voices | MBROLA; the voice name is the argument the adapter passes | External | Not verified | See the licence text | built into this build, no download |
+| zonos3-voice-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT | External | Not verified | Keep this notice and state what changed | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-imogen | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT | External | Not verified | Keep this notice and state what changed | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-rupert | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT | External | Not verified | Keep this notice and state what changed | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-cillian | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT | External | Not verified | Keep this notice and state what changed | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-jett | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT | External | Not verified | Keep this notice and state what changed | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-sakura | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT | External | Not verified | Keep this notice and state what changed | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-willow | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT | External | Not verified | Keep this notice and state what changed | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-leonor | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT | External | Not verified | Keep this notice and state what changed | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
+| zonos3-voice-thiago | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | ZONOS3-Mini weights, Apache-2.0, by Zyphra; the ggml server is MIT | External | Not verified | Keep this notice and state what changed | https://huggingface.co/Zyphra/ZONOS3-Mini/tree/main/gguf |
 
 ## 6. Optional components under copyleft
 

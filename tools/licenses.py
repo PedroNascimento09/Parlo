@@ -337,6 +337,9 @@ def catalog() -> dict:
     return json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
 
 
+CATALOGUE_STATUSES = ("verified", "unverified", "experimental", "documented", "built in", "private checkpoint")
+
+
 def catalog_problems(data: dict) -> list[str]:
     problems: list[str] = []
     for artifact in data.get("artifacts", []):
@@ -345,7 +348,7 @@ def catalog_problems(data: dict) -> list[str]:
             if not artifact.get(field):
                 problems.append(f"catalogue {identifier}: missing {field}")
         status = artifact.get("status")
-        if status not in ("verified", "unverified", "experimental"):
+        if status not in CATALOGUE_STATUSES:
             problems.append(f"catalogue {identifier}: unknown status {status}")
         if status == "verified" and not artifact.get("attribution"):
             problems.append(f"catalogue {identifier}: verified without attribution")

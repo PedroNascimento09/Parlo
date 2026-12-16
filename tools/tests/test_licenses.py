@@ -54,6 +54,22 @@ class CatalogStatusTests(unittest.TestCase):
         }
         self.assertEqual(catalog_problems(data), [])
 
+    def test_documented_built_in_and_private_statuses_are_known(self):
+        for status in ("documented", "built in", "private checkpoint"):
+            data = {
+                "artifacts": [
+                    {
+                        "id": "voice-sample",
+                        "kind": "voice",
+                        "license": "MIT",
+                        "source": "https://example.invalid",
+                        "status": status,
+                    }
+                ]
+            }
+            with self.subTest(status=status):
+                self.assertEqual(catalog_problems(data), [])
+
     def test_a_genuinely_unknown_status_is_rejected(self):
         data = {
             "artifacts": [
