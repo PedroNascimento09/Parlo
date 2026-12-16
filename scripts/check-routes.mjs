@@ -239,9 +239,14 @@ async function main() {
     }
   } finally {
     if (client) client.close();
+    const exited = new Promise((resolve) => browser.once("exit", resolve));
     browser.kill();
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    rmSync(profile, { recursive: true, force: true });
+    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 3000))]);
+    try {
+      rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 });
+    } catch (error) {
+      console.error(`WARN could not remove temporary profile ${profile}: ${error.message}`);
+    }
   }
 
   if (problems.length) {
