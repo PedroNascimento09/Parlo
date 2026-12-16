@@ -39,6 +39,8 @@ docs/plan/*
 /build/
 /engines/cascade/build/
 
+/mineral*.png
+/video.zip
 .skills/
 video/
 
