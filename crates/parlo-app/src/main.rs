@@ -258,6 +258,10 @@ fn spotlight_hide(handle: tauri::AppHandle) {
 
 #[tauri::command]
 fn open_settings(handle: tauri::AppHandle, page: String) -> Result<(), String> {
+    set_page(&handle, &page)
+}
+
+fn set_page(handle: &tauri::AppHandle, page: &str) -> Result<(), String> {
     let Some(window) = handle.get_webview_window("main") else {
         return Err("the main window is missing".to_string());
     };
@@ -266,8 +270,79 @@ fn open_settings(handle: tauri::AppHandle, page: String) -> Result<(), String> {
         .eval(format!("location.hash = \"#/{hash}\";"))
         .map_err(|error| error.to_string())?;
     let _ = window.show();
+    let _ = window.unminimize();
     let _ = window.set_focus();
     Ok(())
+}
+
+fn open_translation(handle: &tauri::AppHandle) {
+    if let Err(error) = set_page(handle, "translate") {
+        note(&format!("the translation page did not open: {error}"));
+    }
+}
+
+fn response_body(response: &str) -> String {
+    response
+        .split_once("\r\n\r\n")
+        .map(|(_, body)| body.to_string())
+        .unwrap_or_default()
+}
+
+pub(crate) fn get_text(port: u16, token: &str, path: &str) -> Result<String, String> {
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).map_err(|error| error.to_string())?;
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+    let request = format!(
+        "GET {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nConnection: close\r\n\r\n"
+    );
+    stream
+        .write_all(request.as_bytes())
+        .map_err(|error| error.to_string())?;
+    let mut answer = String::new();
+    stream
+        .read_to_string(&mut answer)
+        .map_err(|error| error.to_string())?;
+    Ok(response_body(&answer))
+}
+
+pub(crate) fn post_text(port: u16, token: &str, path: &str, body: &str) -> Result<String, String> {
+    let mut stream = TcpStream::connect(("127.0.0.1", port)).map_err(|error| error.to_string())?;
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+    let request = format!(
+        "POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    );
+    stream
+        .write_all(request.as_bytes())
+        .map_err(|error| error.to_string())?;
+    let mut answer = String::new();
+    stream
+        .read_to_string(&mut answer)
+        .map_err(|error| error.to_string())?;
+    Ok(response_body(&answer))
+}
+
+pub fn translate_selected(handle: &tauri::AppHandle) {
+    let address = handle
+        .try_state::<Address>()
+        .and_then(|address| address.0.lock().ok().and_then(|slot| slot.clone()));
+    let Some((port, token)) = address else {
+        note("the translation shortcut needs the engine address, which is not ready yet");
+        return;
+    };
+    for _ in 0..8 {
+        if let Ok(text) = get_text(port, &token, "/translate/clipboard") {
+            let text = text.trim();
+            if !text.is_empty() {
+                match post_text(port, &token, "/translate/pending", text) {
+                    Ok(_) => open_translation(handle),
+                    Err(error) => note(&format!("the translation shortcut found no text: {error}")),
+                }
+                return;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(90));
+    }
+    note("the translation shortcut found no selected text in the clipboard");
 }
 
 fn post(port: u16, token: &str, path: &str) -> Result<String, String> {

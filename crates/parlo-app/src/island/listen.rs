@@ -35,6 +35,8 @@ pub fn listen(handle: AppHandle) {
     static COMMAND_MODS: AtomicU32 = AtomicU32::new(0);
     static MEETING_KEY: AtomicU32 = AtomicU32::new(0);
     static MEETING_MODS: AtomicU32 = AtomicU32::new(0);
+    static TRANSLATE_KEY: AtomicU32 = AtomicU32::new(0);
+    static TRANSLATE_MODS: AtomicU32 = AtomicU32::new(0);
     static UNDO_KEY: AtomicU32 = AtomicU32::new(0);
     static UNDO_MODS: AtomicU32 = AtomicU32::new(0);
     static COPY_SHORTCUT: AtomicU32 = AtomicU32::new(0);
@@ -45,6 +47,7 @@ pub fn listen(handle: AppHandle) {
     static CAPTIONS_LATCH: AtomicBool = AtomicBool::new(false);
     static COMMAND_LATCH: AtomicBool = AtomicBool::new(false);
     static MEETING_LATCH: AtomicBool = AtomicBool::new(false);
+    static TRANSLATE_LATCH: AtomicBool = AtomicBool::new(false);
     static UNDO_LATCH: AtomicBool = AtomicBool::new(false);
     static COPY_LATCH: AtomicBool = AtomicBool::new(false);
     static COPY_HELD_KEY: AtomicU32 = AtomicU32::new(0);
@@ -88,6 +91,7 @@ pub fn listen(handle: AppHandle) {
         ) -> *mut c_void;
         fn CallNextHookEx(hook: *mut c_void, code: i32, w_param: usize, l_param: isize) -> isize;
         fn GetAsyncKeyState(key: i32) -> i16;
+        fn keybd_event(key: u8, scan: u8, flags: u32, extra: usize);
         fn GetMessageW(message: *mut Message, window: *mut c_void, first: u32, last: u32) -> i32;
         fn TranslateMessage(message: *const Message) -> i32;
         fn DispatchMessageW(message: *const Message) -> isize;
@@ -273,6 +277,31 @@ pub fn listen(handle: AppHandle) {
         });
     }
 
+    fn translate_selection(handle: &AppHandle) {
+        let handle = handle.clone();
+        std::thread::spawn(move || {
+            for _ in 0..50 {
+                let held = unsafe {
+                    GetAsyncKeyState(VK_CONTROL) < 0
+                        || GetAsyncKeyState(VK_MENU) < 0
+                        || GetAsyncKeyState(VK_SHIFT) < 0
+                };
+                if !held {
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            unsafe {
+                keybd_event(0x11, 0, 0, 0);
+                keybd_event(0x43, 0, 0, 0);
+                keybd_event(0x43, 0, 2, 0);
+                keybd_event(0x11, 0, 2, 0);
+            }
+            std::thread::sleep(Duration::from_millis(90));
+            crate::translate_selected(&handle);
+        });
+    }
+
     fn key_up() {
         if let Ok(mut slot) = PRESSED_AT.lock() {
             *slot = None;
@@ -340,6 +369,20 @@ pub fn listen(handle: AppHandle) {
                 let matches = |key: u32, modifiers: u32| {
                     parlo_core::hotkey::matches(entry.vk, held, key, modifiers)
                 };
+                let translate_key = TRANSLATE_KEY.load(Ordering::Relaxed);
+                if translate_key != 0 && entry.vk == translate_key {
+                    if pressed {
+                        if matches(translate_key, TRANSLATE_MODS.load(Ordering::Relaxed))
+                            || TRANSLATE_LATCH.load(Ordering::Relaxed)
+                        {
+                            TRANSLATE_LATCH.store(true, Ordering::Relaxed);
+                            return 1;
+                        }
+                    } else if released && TRANSLATE_LATCH.swap(false, Ordering::Relaxed) {
+                        with_app(translate_selection);
+                        return 1;
+                    }
+                }
                 if released
                     && HELD.load(Ordering::Relaxed)
                     && parlo_core::hotkey::ends_hold(
@@ -469,6 +512,11 @@ pub fn listen(handle: AppHandle) {
     let command = optional("command", &stored.command, parlo_core::shortcut::COMMAND);
     let undo = optional("undo", &stored.undo, parlo_core::shortcut::UNDO);
     let meeting = optional("meeting", &stored.meeting, parlo_core::shortcut::MEETING);
+    let translate = optional(
+        "translation",
+        &stored.translate_shortcut,
+        parlo_core::shortcut::TRANSLATE,
+    );
     let set_copy = |text: &str| {
         let parsed = Shortcut::parse(text).ok();
         COPY_SHORTCUT.store(
@@ -498,6 +546,8 @@ pub fn listen(handle: AppHandle) {
     UNDO_MODS.store(undo.modifiers, Ordering::Relaxed);
     MEETING_KEY.store(meeting.key, Ordering::Relaxed);
     MEETING_MODS.store(meeting.modifiers, Ordering::Relaxed);
+    TRANSLATE_KEY.store(translate.key, Ordering::Relaxed);
+    TRANSLATE_MODS.store(translate.modifiers, Ordering::Relaxed);
     std::thread::spawn(move || {
         let mut seen = (
             stored.shortcut.clone(),
@@ -507,6 +557,7 @@ pub fn listen(handle: AppHandle) {
             stored.copy_shortcut.clone(),
             stored.command.clone(),
             stored.meeting.clone(),
+            stored.translate_shortcut.clone(),
         );
         let mut seen_hold = (stored.hold_threshold_ms, stored.tap_records);
         loop {
@@ -520,6 +571,7 @@ pub fn listen(handle: AppHandle) {
                 latest.copy_shortcut.clone(),
                 latest.command.clone(),
                 latest.meeting.clone(),
+                latest.translate_shortcut.clone(),
             );
             let now_hold = (latest.hold_threshold_ms, latest.tap_records);
             if now == seen && now_hold == seen_hold {
@@ -560,14 +612,21 @@ pub fn listen(handle: AppHandle) {
                 MEETING_KEY.store(meeting.key, Ordering::Relaxed);
                 MEETING_MODS.store(meeting.modifiers, Ordering::Relaxed);
             }
+            if let Ok(parsed) = Shortcut::parse(&latest.translate_shortcut)
+                .or_else(|_| Shortcut::parse(parlo_core::shortcut::TRANSLATE))
+            {
+                TRANSLATE_KEY.store(parsed.key, Ordering::Relaxed);
+                TRANSLATE_MODS.store(parsed.modifiers, Ordering::Relaxed);
+            }
             crate::note(&format!(
-                "the shortcuts changed: {} dictates, {} stays listening, {} toggles captions, {} runs a command, {} undoes the last dictation, {} opens the meeting pad",
+                "the shortcuts changed: {} dictates, {} stays listening, {} toggles captions, {} runs a command, {} undoes the last dictation, {} opens the meeting pad, {} translates selected text",
                 latest.shortcut,
                 free.text(),
                 captions.text(),
                 latest.command,
                 latest.undo,
-                meeting.text()
+                meeting.text(),
+                latest.translate_shortcut
             ));
         }
     });
@@ -581,13 +640,14 @@ pub fn listen(handle: AppHandle) {
             return;
         }
         crate::note(&format!(
-            "shortcuts listening: {} opens the panel on a tap and records while held, {} stays listening, {} toggles captions, {} runs a command, {} undoes the last dictation, {} opens the meeting pad",
+            "shortcuts listening: {} opens the panel on a tap and records while held, {} stays listening, {} toggles captions, {} runs a command, {} undoes the last dictation, {} opens the meeting pad, {} translates selected text",
             shortcut.text(),
             free.text(),
             captions.text(),
             command.text(),
             undo.text(),
-            meeting.text()
+            meeting.text(),
+            translate.text()
         ));
         let mut message: Message = std::mem::zeroed();
         while GetMessageW(&mut message, std::ptr::null_mut(), 0, 0) > 0 {
