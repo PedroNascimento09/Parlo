@@ -28,7 +28,7 @@ that proves it, import a written conversation, list, load, delete and clear.
 `crates/parlo-cli/src/notes.rs` writes the notes as Markdown, with decisions,
 action items and the transcript, and names the file after the meeting.
 
-The pad is `crates/parlo-cli/web/src/parts/surfaces-2.js`: it starts a meeting,
+The pad is `crates/parlo-cli/web/src/parts/pad.js`: it starts a meeting,
 listens on the microphone in four second frames, sends each frame to `/dictate`
 and appends what came back. `Note` opens one field and writes what the person
 types as a note of their own, Summary asks the local
@@ -67,6 +67,9 @@ conversation, they still find the line that answers a question, and a local
 model would write the recap and answer in its own words. The notice holds the
 link to Settings, so the sentence and the way out of it sit together. The byline
 under the recap stays plain, because the notice already offers the model.
+Without a model, Catch up lists both the decisions and the promised next steps.
+With a model, Ask in one meeting and Ask across all meetings both use it on a
+bounded excerpt of up to four transcripts, and the answer names the model.
 
 The island never invents a line. A microphone that does not answer, and a
 recogniser that does not answer, both speak in the island's own hint under the
@@ -81,13 +84,54 @@ comes from the engine: Windows lets a program record what the speakers play
 (WASAPI loopback), and the engine can already do it for a file, so a meeting
 uses the same capture in the background.
 
-`crates/parlo-cli/src/meet_system.rs` starts one thread per meeting. Every four
-seconds it records the speakers, keeps only the part that carries speech, and
-posts it back to `/meeting/window` with `x-parlo-source: system`. The route then
-puts those voices in their own room, so a remote speaker is numbered apart from
-the microphone. The thread stops on `/meeting/system/stop`, on the end of the
-meeting, or when the capture fails. Silence is dropped before the recogniser
-sees it: a model given a quiet room writes words that were never said.
+`crates/parlo-cli/src/meet_system.rs` starts one capture thread per meeting.
+The thread records the speakers in two second blocks. Each block goes straight
+to `meeting::live::save_pcm` with track `system` and its offset from the start
+of the meeting. Blocks accumulate for six seconds, then the speech part goes to
+`/meeting/window` with `x-parlo-source: system` and the moment where that speech
+starts. Each window send runs in its own thread, so a slow recogniser never
+blocks capture or the stop control. The route puts those voices in their own
+room, so a remote speaker is numbered apart from the microphone. Stopping the
+capture thread joins it in under two seconds and waits up to two and a half
+seconds for windows already sent, so the final block reaches the mix before the
+meeting finishes. The WASAPI event wait is bounded to 50 ms, so a silent output
+never blocks capture or the stop control. Silence is dropped before the
+recogniser sees it: a model given a quiet room writes words that were never
+said.
+
+## The live call keeps one recording
+
+A live meeting now keeps one WAV file beside uploaded recordings, so the player
+on the meeting page plays the whole call and seeks it from every line and from
+every time in the summary.
+
+The microphone track comes from the same AudioWorklet as the live transcript.
+`surfaceListen` accepts a fourth argument that receives each Float32 block
+before the four second frame is sent to dictation. The pad collects two seconds
+of blocks, builds a 16 kHz mono WAV chunk and posts it to `/meeting/track` with
+`x-parlo-track: mic` and `x-parlo-at`, the offset in milliseconds from the
+server's `started_at`. A promise chain keeps the chunks in order while `liveBusy`
+slows dictation, and `End` flushes the last partial chunk and waits for the chain
+before it posts `/meeting/finish`. Dictation timestamps also come from the
+frame's start, not from the moment the recogniser answered, so a line and its
+sound start together.
+
+The system track comes from the same loopback thread that feeds
+`/meeting/window`. On Windows it saves the untrimmed block through
+`meeting::live::save_pcm` instead of crossing the server socket. Both tracks use
+`AudioFormat::mono(16_000)`, the format loopback already requests, so no
+resampling is needed.
+
+`crates/parlo-cli/src/meeting/live.rs` validates each chunk as 16 kHz mono PCM16,
+writes its raw samples under `audio/<id>/live/` with a name that carries the
+track, the offset and a unique counter, and rejects chunks over 8 MB or past the
+recording limit. Mixing runs in `finish`: it sizes a temporary raw file to the
+longest track, adds every chunk at `at_ms * 16` samples with saturation so two
+voices never wrap around, writes a 44 byte WAV header and streams the result to
+`recordings/<id>.wav`. A mix with no sound is removed instead of leaving a
+silent player. The live folder goes away on success, on delete and on clear,
+which already remove `audio/<id>` and `recordings`. Nothing leaves the folder,
+and the rule is the same as for an uploaded recording.
 
 ## The note has five short screens
 

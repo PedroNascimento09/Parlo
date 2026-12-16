@@ -16,8 +16,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 the local model for a follow-up email when one is configured. An upload left on
 Auto reads the language from the first seconds of the audio. The summary now
 lists questions raised, plays the recording from any time, copies the recap,
-renders a local model's Markdown answer, and shows the reason when a local
-model fails and the rules answer instead.
+  renders a local model's Markdown answer, and shows the reason when a local
+  model fails and the rules answer instead.
+- A live meeting keeps one WAV recording that mixes the microphone and what the
+  computer plays, with the same synced player as an uploaded recording. Lines
+  take the moment their sound starts, and the call ends without waiting for a
+  slow system transcription.
+- Ask across every meeting uses the local model when one is set, with a bounded
+  excerpt of up to four transcripts and a byline naming the model. Without a
+  model, Catch up lists both the decisions and the next steps.
 - Exports list the questions raised, and SRT and VTT cues end at the next line
 with at least one second on screen.
 
