@@ -135,16 +135,16 @@ class WarmupMixin:
                 provider=backend,
             )
         if self.stt == "remote":
-            url = os.environ.get("PARLO_CASCADE_REMOTE_URL", "").strip()
-            if not url:
-                raise EngineUnavailable(
-                    "no remote server is set; add its address in Settings, Licences"
-                )
-            return {
-                "url": url,
+            configured = getattr(self, "_remote", None) or {
+                "url": os.environ.get("PARLO_CASCADE_REMOTE_URL", "").strip(),
                 "model": os.environ.get("PARLO_CASCADE_REMOTE_MODEL", "").strip(),
                 "key": os.environ.get("PARLO_CASCADE_REMOTE_KEY", "").strip(),
             }
+            if not configured.get("url"):
+                raise EngineUnavailable(
+                    "no remote server is set; add its address in Settings, Licences"
+                )
+            return configured
         if self.stt == "sherpa-whisper":
             import sherpa_onnx
 

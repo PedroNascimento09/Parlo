@@ -48,7 +48,8 @@ pub fn hello(target: &str) -> String {
 }
 
 pub fn flushed(seq: u64) -> String {
-    json!({"op": "flushed", "seq": seq, "pcm16": "", "text": None, "latency_ms": 0}).to_string()
+    json!({"op": "flushed", "seq": seq, "pcm16": "", "text": Option::<String>::None, "latency_ms": 0})
+        .to_string()
 }
 
 pub fn unsupported(seq: u64, message: &str) -> String {

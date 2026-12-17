@@ -321,6 +321,26 @@ impl SidecarEngine {
         Ok(edited)
     }
 
+    pub fn set_remote(&mut self, url: &str, model: &str, key: &str) -> Result<(), EngineError> {
+        if url.trim().is_empty() {
+            return Err(EngineError::Rejected("no remote server is set".to_string()));
+        }
+        self.seq += 1;
+        let response = self.request(&RemoteRequest {
+            op: "remote_config",
+            seq: self.seq,
+            url,
+            model,
+            key,
+        })?;
+        if response.op == "error" {
+            return Err(EngineError::Unavailable(response.error.unwrap_or_else(
+                || "the engine did not accept the remote server".to_string(),
+            )));
+        }
+        Ok(())
+    }
+
     pub fn set_pair(&mut self, from: &str, to: &str) -> Result<(), EngineError> {
         self.seq += 1;
         let response = self.request(&PairRequest {
@@ -588,9 +608,6 @@ impl SidecarEngine {
 fn recogniser_environment() -> Vec<(&'static str, String)> {
     let config = crate::config::load();
     let mut pairs = crate::config::engine_variables(&config.stt);
-    if config.stt == "remote" {
-        pairs.extend(crate::config::remote_variables(&config));
-    }
     pairs.push((
         "PARLO_CASCADE_REMOVE_FILLERS",
         on_off(config.remove_fillers),

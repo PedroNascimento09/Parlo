@@ -297,6 +297,7 @@ class CascadeEngine(WarmupMixin, LifecycleMixin, StreamingMixin, TranscribeMixin
         self.voice_path = voice or MODEL_DIR / VOICES.get(target, VOICES["pt"])
         self._buffer = bytearray()
         self._ready = available()
+        self._remote = None
         self._stt = None
         self._aligner = None
         self._tts = None
@@ -308,6 +309,15 @@ class CascadeEngine(WarmupMixin, LifecycleMixin, StreamingMixin, TranscribeMixin
         self._silent_seconds = 0.0
         self._embedder = None
         self._diariser = None
+
+    def set_remote_config(self, url: str, model: str, key: str) -> None:
+        self._remote = {
+            "url": (url or "").strip(),
+            "model": (model or "").strip(),
+            "key": (key or "").strip(),
+        }
+        if not self._remote["url"]:
+            raise ValueError("no remote server is set")
 
     def set_pair(self, source: str, target: str) -> None:
         source = source.strip().lower()

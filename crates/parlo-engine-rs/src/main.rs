@@ -292,6 +292,7 @@ fn handle(request: &Value, engine: &mut Engine, session: &mut Session) -> String
                 )),
             }
         }),
+        "remote_config" => protocol::unsupported(seq, "engine cannot use a remote server"),
         "flush" => protocol::flushed(seq),
         "translate_file" => protocol::unsupported(seq, "engine cannot translate a whole file"),
         "clean" => protocol::error(Some(seq), "engine cannot clean text"),

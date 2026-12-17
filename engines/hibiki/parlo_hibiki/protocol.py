@@ -90,6 +90,8 @@ def handle_line(line: str, engine) -> dict:
         return translate_text(request, engine)
     if op in ("load", "unload"):
         return switch_unit(request, engine)
+    if op == "remote_config":
+        return remote_config(request, engine)
     if op == "pair":
         return switch_pair(request, engine)
     if op == "translate":
@@ -115,6 +117,18 @@ def handle_line(line: str, engine) -> dict:
     if op == "stream_close":
         return close_stream(request, engine)
     return {"op": "error", "error": f"unknown op: {op}"}
+
+
+def remote_config(request: dict, engine) -> dict:
+    seq = request.get("seq", 0)
+    method = getattr(engine, "set_remote_config", None)
+    if not callable(method):
+        return {"op": "error", "seq": seq, "error": "engine cannot use a remote server"}
+    try:
+        method(str(request.get("url") or ""), str(request.get("model") or ""), str(request.get("key") or ""))
+    except ValueError as failure:
+        return {"op": "error", "seq": seq, "error": str(failure)}
+    return {"op": "remote_configured", "seq": seq}
 
 
 def decode_audio(request: dict):

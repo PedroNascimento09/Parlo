@@ -277,6 +277,9 @@ class PairProtocolTest(unittest.TestCase):
 class FullEngine(FakeDictationEngine):
     stream_mode = "reprocess"
 
+    def set_remote_config(self, url, model, key):
+        self.remote = (url, model, key)
+
     def transcribe(self, pcm16):
         return "bom dia"
 
@@ -324,6 +327,31 @@ class FullEngine(FakeDictationEngine):
 
     def unload_unit(self, unit):
         pass
+
+
+class RemoteConfigTest(unittest.TestCase):
+    def test_remote_settings_arrive_over_the_pipe(self):
+        engine = FullEngine()
+        response = handle_line(
+            '{"op": "remote_config", "seq": 2, "url": "http://127.0.0.1:9", "model": "m", "key": "k"}',
+            engine,
+        )
+        self.assertEqual(response["op"], "remote_configured")
+
+    def test_an_engine_without_remote_says_so(self):
+        response = handle_line('{"op": "remote_config", "url": "http://x"}', FakeEngine())
+        self.assertEqual(response["op"], "error")
+        self.assertIn("remote server", response["error"])
+
+    def test_an_empty_url_is_refused(self):
+        class RemoteEngine(FullEngine):
+            def set_remote_config(self, url, model, key):
+                if not url.strip():
+                    raise ValueError("no remote server is set")
+
+        response = handle_line('{"op": "remote_config", "url": " "}', RemoteEngine())
+        self.assertEqual(response["op"], "error")
+        self.assertIn("no remote server", response["error"])
 
 
 class WireOpsTest(unittest.TestCase):

@@ -398,7 +398,9 @@ fn spawn_offline_sidecar(variable: &str, fallback: &Path) -> Result<Box<dyn Engi
     let dir = env::var(variable)
         .map(PathBuf::from)
         .unwrap_or_else(|_| fallback.to_path_buf());
-    let engine = sidecar::SidecarEngine::spawn_offline(&dir).map_err(|error| error.to_string())?;
+    let mut engine =
+        sidecar::SidecarEngine::spawn_offline(&dir).map_err(|error| error.to_string())?;
+    configure_remote(&mut engine)?;
     Ok(Box::new(engine))
 }
 
@@ -406,8 +408,19 @@ fn spawn_sidecar(variable: &str, fallback: &Path) -> Result<Box<dyn Engine>, Str
     let dir = env::var(variable)
         .map(PathBuf::from)
         .unwrap_or_else(|_| fallback.to_path_buf());
-    let engine = sidecar::SidecarEngine::spawn(&dir).map_err(|error| error.to_string())?;
+    let mut engine = sidecar::SidecarEngine::spawn(&dir).map_err(|error| error.to_string())?;
+    configure_remote(&mut engine)?;
     Ok(Box::new(engine))
+}
+
+fn configure_remote(engine: &mut sidecar::SidecarEngine) -> Result<(), String> {
+    let config = config::load();
+    if config.stt != "remote" {
+        return Ok(());
+    }
+    engine
+        .set_remote(&config.stt_url, &config.stt_model, &config.stt_key)
+        .map_err(|error| error.to_string())
 }
 
 fn record_command(args: &[String]) -> Result<(), String> {

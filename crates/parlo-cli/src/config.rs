@@ -87,23 +87,6 @@ pub fn engine_variables(chosen: &str) -> Vec<(&'static str, String)> {
     pairs
 }
 
-/// The address, model and key an OpenAI compatible server is reached with,
-/// leaving out every empty field so the engine can tell what was set.
-pub fn remote_variables(config: &parlo_core::settings::Config) -> Vec<(&'static str, String)> {
-    let mut pairs = Vec::new();
-    for (name, value) in [
-        ("PARLO_CASCADE_REMOTE_URL", &config.stt_url),
-        ("PARLO_CASCADE_REMOTE_MODEL", &config.stt_model),
-        ("PARLO_CASCADE_REMOTE_KEY", &config.stt_key),
-    ] {
-        let value = value.trim();
-        if !value.is_empty() {
-            pairs.push((name, value.to_string()));
-        }
-    }
-    pairs
-}
-
 /// The folder a streaming recogniser reads its weights from, or nothing for a
 /// recogniser that is loaded by another runtime.
 pub fn stream_model(id: &str) -> Option<&'static str> {
@@ -197,25 +180,6 @@ mod tests {
         assert_eq!(recogniser("sherpa-stream-en"), ("stream", None));
         assert_eq!(recogniser("sherpa-whisper-tiny"), ("sherpa-whisper", None));
         assert_eq!(recogniser("remote"), ("remote", None));
-    }
-
-    #[test]
-    fn a_remote_server_hands_over_only_the_fields_that_are_set() {
-        let config = Config {
-            stt_url: " http://127.0.0.1:8000/v1 ".to_string(),
-            stt_model: "whisper-1".to_string(),
-            ..Config::default()
-        };
-        assert_eq!(
-            remote_variables(&config),
-            vec![
-                (
-                    "PARLO_CASCADE_REMOTE_URL",
-                    "http://127.0.0.1:8000/v1".to_string()
-                ),
-                ("PARLO_CASCADE_REMOTE_MODEL", "whisper-1".to_string()),
-            ]
-        );
     }
 
     #[test]

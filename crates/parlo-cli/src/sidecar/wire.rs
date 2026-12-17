@@ -57,6 +57,15 @@ pub(super) struct DiariseRequest {
 }
 
 #[derive(Serialize)]
+pub(super) struct RemoteRequest<'a> {
+    pub(super) op: &'a str,
+    pub(super) seq: u64,
+    pub(super) url: &'a str,
+    pub(super) model: &'a str,
+    pub(super) key: &'a str,
+}
+
+#[derive(Serialize)]
 pub(super) struct CleanRequest<'a> {
     pub(super) op: &'a str,
     pub(super) seq: u64,
