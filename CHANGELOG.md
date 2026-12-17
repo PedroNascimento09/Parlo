@@ -19,6 +19,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The remote server address, model and key travel to the engine over the pipe instead of the child process environment, and the cascade and Rust engines answer the new `remote_config` operation.
 
 ### Added
+- Phonon 31M joins read aloud as the first engine for English: 64 MB of Apache-2.0 weights, seven voices from the Gradium catalog, and 0.29 to 0.40 real time on a processor. English now starts with Phonon, then Supertonic-3 for its 31 languages, then Zonos3-Mini for emotion and cloning; the person can still switch voices and engines.
 - The listening panel can run blind: `panel.py rate --blind` hides the system and clip id and shuffles the clips, and `--seed` repeats the same order. A rating file keeps the system for the report.
 - Meetings takes audio and video recordings. The Meetings page has a composer
   with a title, a language hint and a speaker count, and a queue where each job

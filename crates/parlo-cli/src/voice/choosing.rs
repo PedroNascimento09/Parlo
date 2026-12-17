@@ -153,10 +153,12 @@ pub fn design_blocked() -> Option<String> {
 /// The fallbacks stay last: a fast plain voice beats a slow expressive one
 /// that cannot load on this machine, which is why piper sits behind kokoro.
 pub(crate) const PREFERENCE: &[&str] = &[
+    "phonon",
+    "supertonic",
     "zonos3",
     "qwen3",
+    "kokoro",
     "chatterbox",
-    "supertonic",
     "moss-v15",
     "melotts",
     "dia",
@@ -164,7 +166,6 @@ pub(crate) const PREFERENCE: &[&str] = &[
     "kitten",
     "outetts",
     "mbrola",
-    "kokoro",
     "pocket",
     "sherpa",
     "piper",
@@ -276,14 +277,16 @@ mod tests {
     use super::{gate_sentence, Blocked};
 
     #[test]
-    fn english_prefers_expressive_engines_first() {
+    fn english_prefers_the_fast_phonon_engine_first() {
         let order = super::preference("en");
-        assert_eq!(order.first(), Some(&"zonos3"));
-        assert_eq!(order[1], "qwen3");
+        assert_eq!(order.first(), Some(&"phonon"));
+        assert_eq!(order[1], "supertonic");
+        assert_eq!(order[2], "zonos3");
         assert_eq!(order.last(), Some(&"piper"));
         for language in ["es", "fr", "de", "it"] {
             let order = super::preference(language);
-            assert_eq!(order.first(), Some(&"zonos3"), "{language}");
+            assert_eq!(order.first(), Some(&"phonon"), "{language}");
+            assert_eq!(order[1], "supertonic", "{language}");
         }
     }
 

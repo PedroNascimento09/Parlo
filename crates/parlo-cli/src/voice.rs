@@ -21,16 +21,18 @@ mod tests {
     use super::{best_for_language, preference};
 
     #[test]
-    fn the_voice_preference_puts_the_expressive_engines_first() {
-        assert_eq!(preference("en").first(), Some(&"zonos3"));
-        assert_eq!(preference("en")[1], "qwen3");
-        assert_eq!(preference("es").first(), Some(&"zonos3"));
+    fn the_voice_preference_puts_fast_engines_first() {
+        assert_eq!(preference("en").first(), Some(&"phonon"));
+        assert_eq!(preference("en")[1], "supertonic");
+        assert_eq!(preference("en")[2], "zonos3");
+        assert_eq!(preference("es").first(), Some(&"phonon"));
+        assert_eq!(preference("es")[1], "supertonic");
         assert_eq!(preference("pt").first(), Some(&"zonos3"));
         assert_eq!(preference("pt")[1], "qwen3");
         assert_eq!(preference("pt")[2], "supertonic");
-        assert_eq!(preference("de").first(), Some(&"zonos3"));
-        assert_eq!(preference("de")[1], "qwen3");
-        assert_eq!(preference("nl").first(), Some(&"zonos3"));
+        assert_eq!(preference("de").first(), Some(&"phonon"));
+        assert_eq!(preference("de")[1], "supertonic");
+        assert_eq!(preference("nl").first(), Some(&"phonon"));
     }
 
     #[test]
@@ -40,20 +42,19 @@ mod tests {
     }
 
     #[test]
-    fn zonos3_and_qwen3_lead_every_language_in_the_registry() {
-        for (language, first, second) in [
-            ("en", "zonos3", "qwen3"),
-            ("es", "zonos3", "qwen3"),
-            ("pt", "zonos3", "qwen3"),
-            ("de", "zonos3", "qwen3"),
-            ("fr", "zonos3", "qwen3"),
-            ("nl", "zonos3", "qwen3"),
-        ] {
-            assert_eq!(preference(language).first(), Some(&first), "{language}");
-            assert_eq!(preference(language)[1], second, "{language}");
+    fn the_reading_order_names_the_reading_engines_once() {
+        let order = preference("en");
+        for engine in ["phonon", "supertonic", "zonos3", "qwen3", "kokoro", "piper"] {
+            assert_eq!(
+                order.iter().filter(|id| **id == engine).count(),
+                1,
+                "{engine}"
+            );
         }
-        assert_eq!(preference("pt")[2], "supertonic");
-        assert_eq!(preference("pt")[4], "piper");
+        let mut unique = order.to_vec();
+        unique.sort_unstable();
+        unique.dedup();
+        assert_eq!(unique.len(), order.len());
     }
 
     use super::*;
