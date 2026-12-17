@@ -5,6 +5,7 @@ use std::time::Duration;
 const MAX_FEED_BYTES: usize = 2 * 1024 * 1024;
 
 pub(crate) fn fetch(url: &str) -> Result<String, String> {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let agent = ureq::Agent::new_with_config(
         ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(15)))
