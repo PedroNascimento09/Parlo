@@ -4,6 +4,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+- The Rust engine answers every wire operation the app sends. `flush`, `translate_file`, `clean`, `embed`, `diarize`, `load`, `unload` and `lifecycle` no longer return `unknown op`, so ending a dictation, cleaning text, voice matching and speaker turns fail with a clear sentence instead of a protocol error, and whole file translation falls back to chunked frames.
+- The sidecar waits at most 90 seconds for an answer and skips stray non JSON lines, so a wedged engine fails with a reason instead of hanging the dictation.
+- An unknown target language no longer reads aloud in an English voice. The engine says no voice is installed and the app shows it.
+- Home shows whether the microphone opened, retries while the server has not answered, and labels the facts by field instead of by position.
+- The island no longer announces every control through a live region, hides its closed panel from the tab order, escapes model names, reports failed installs, and stops waiting for the writer when the person presses Escape.
+- Dialogs trap the Tab key in the top layer, Escape closes through the dialog's own path and stops there, and a confirm button waits for its action with the error shown in place.
+- The Updates page reads the channel from settings and shows Restart to finish whenever a download is ready, even if the last feed check failed.
+- The release feed is fetched over Rust HTTP with a 15 second timeout and a 2 MB cap, instead of spawning PowerShell or curl.
+- The local server sends a strict content security policy, `nosniff` and `frame-ancestors 'none'` on every response.
+- The README now matches the app: four rail destinations with the rest under More, Settings as five groups, six welcome steps, and the recorded 375 ms dictation figure.
+
 ### Added
 - The listening panel can run blind: `panel.py rate --blind` hides the system and clip id and shuffles the clips, and `--seed` repeats the same order. A rating file keeps the system for the report.
 - Meetings takes audio and video recordings. The Meetings page has a composer
