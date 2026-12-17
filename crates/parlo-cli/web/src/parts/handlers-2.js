@@ -280,6 +280,7 @@
       return;
     }
     if (action === "update-install") {
+      node.disabled = true;
       node.textContent = "Downloading…";
       try {
         await api("/update", { method: "POST", body: "{}" });

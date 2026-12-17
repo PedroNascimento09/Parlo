@@ -216,7 +216,7 @@
             )) +
         '<div class="row-gap" style="justify-content:space-between"><a class="btn" href="#/models">See the models</a>' +
         '<button class="btn btn-primary" data-act="welcome-finish">Start using Parlo</button></div></section></div>';
-      if (!ready) setTimeout(function () { if (currentRoute().id === "welcome" && welcomeStage() === WELCOME_STEPS) pageWelcome(); }, 3000);
+      if (!ready) setTimeout(function () { if (currentRoute().id === "welcome" && welcomeStage() === WELCOME_STEPS) pageWelcome(true); }, 3000);
     }
 
     page.innerHTML =

@@ -1,4 +1,5 @@
   var lastPopoverTrigger = null;
+  var dialogClose = null;
 
   function closePopovers(restoreFocus) {
     state.openPopovers.forEach(function (node) {
@@ -44,7 +45,10 @@
 
   document.addEventListener("keydown", function (event) {
     if (event.key === "Tab") {
-      var scrim = document.querySelector(".dialog-scrim, .palette-scrim, .pop");
+      var scrim =
+        document.querySelector(".dialog-scrim") ||
+        document.querySelector(".palette-scrim") ||
+        document.querySelector(".pop");
       var items = scrim ? Array.prototype.slice.call(scrim.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])")) : [];
       if (items.length) {
         var edge = event.shiftKey ? items[0] : items[items.length - 1];
@@ -57,12 +61,15 @@
     if (event.key === "Escape") {
       var dlg = document.querySelector(".dialog-scrim");
       if (dlg) {
-        dlg.remove();
-        if (lastPopoverTrigger && document.contains(lastPopoverTrigger)) lastPopoverTrigger.focus();
-        lastPopoverTrigger = null;
+        event.preventDefault();
+        event.stopPropagation();
+        if (dialogClose) dialogClose();
+        else dlg.remove();
         return;
       }
       if (state.openPopovers.length) {
+        event.preventDefault();
+        event.stopPropagation();
         closePopovers(true);
         return;
       }
@@ -83,9 +90,12 @@
     var scrim = document.createElement("div");
     scrim.className = "dialog-scrim";
     scrim.innerHTML =
-      '<div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="dlg-title">' +
+      '<div class="dialog-card" role="' +
+      (danger ? "alertdialog" : "dialog") +
+      '" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-msg">' +
       '<h2 id="dlg-title" style="font-size:var(--t-h2)">' + esc(title) + "</h2>" +
-      '<p class="field-hint">' + esc(message) + "</p>" +
+      '<p class="field-hint" id="dlg-msg">' + esc(message) + "</p>" +
+      '<p class="field-hint" id="dlg-error" role="alert" hidden></p>' +
       '<div class="row-gap" style="justify-content:flex-end">' +
       '<button class="btn" id="dlg-cancel">Cancel</button>' +
       '<button class="btn ' + (danger ? "btn-danger" : "btn-primary") + '" id="dlg-ok">' + esc(confirmLabel) + "</button>" +
@@ -95,14 +105,29 @@
     var ok = document.getElementById("dlg-ok");
     cancel.focus();
     function close() {
+      dialogClose = null;
       scrim.remove();
       if (prev && document.contains(prev)) prev.focus();
     }
+    dialogClose = close;
     cancel.addEventListener("click", close);
     scrim.addEventListener("mousedown", function (e) { if (e.target === scrim) close(); });
-    ok.addEventListener("click", function () {
-      close();
-      onConfirm();
+    ok.addEventListener("click", async function () {
+      ok.disabled = true;
+      ok.textContent = "Working…";
+      var errorNode = document.getElementById("dlg-error");
+      try {
+        var result = onConfirm();
+        if (result && typeof result.then === "function") await result;
+        close();
+      } catch (error) {
+        ok.disabled = false;
+        ok.textContent = confirmLabel;
+        if (errorNode) {
+          errorNode.hidden = false;
+          errorNode.textContent = (error && error.message) || "That did not work.";
+        }
+      }
     });
   }
 
@@ -114,7 +139,7 @@
     var box = popover(
       anchor,
       '<div class="voice-picker">' +
-        '<input class="input" id="vp-search" placeholder="Search voices…" aria-label="Search voices" autocomplete="off" />' +
+        '<input class="input" id="vp-search" placeholder="Search voices…" aria-label="Search voices" role="combobox" aria-expanded="true" aria-controls="vp-list" aria-autocomplete="list" autocomplete="off" />' +
         '<div class="vp-list" id="vp-list" role="listbox"></div>' +
       "</div>"
     );
@@ -145,7 +170,7 @@
           .map(function (v, idx) {
             var active = current && current.id === v.id;
             return (
-              '<div class="vp-row" role="option" tabindex="0" data-vp-id="' + esc(v.id) + '" data-active="' + String(idx === 0) + '" aria-selected="' + String(active) + '">' +
+              '<div class="vp-row" role="option" id="vp-opt-' + idx + '" tabindex="' + (idx === 0 ? "0" : "-1") + '" data-vp-id="' + esc(v.id) + '" data-active="' + String(idx === 0) + '" aria-selected="' + String(active) + '">' +
               '<button class="icon-button" data-act="voice-hear" data-voice="' + esc(v.id) + '" aria-label="Preview ' + esc(v.name) + '">' + icon("play", 14) + "</button>" +
               '<div class="vp-main"><span class="vp-name">' + esc(v.name) + '</span><span class="vp-meta">' + esc((v.languages || []).join(", ")) + " · " + esc(v.licence || "local") + "</span></div>" +
               (active ? icon("check", 16) : "") +
@@ -189,7 +214,8 @@
       else if (ev.key === "Enter" && items[at]) { ev.preventDefault(); items[at].click(); return; }
       else if (ev.key === " " && document.activeElement !== input && items[at]) { ev.preventDefault(); hearVoice(items[at].dataset.vpId); return; }
       else return;
-      items.forEach(function (n, i) { n.dataset.active = i === at ? "true" : "false"; });
+      items.forEach(function (n, i) { n.dataset.active = i === at ? "true" : "false"; n.tabIndex = i === at ? 0 : -1; });
+      input.setAttribute("aria-activedescendant", items[at].id || "");
       items[at].scrollIntoView({ block: "nearest" });
     });
   }

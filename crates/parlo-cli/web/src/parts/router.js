@@ -115,6 +115,7 @@ async function route() {
       await draw(here);
       wrapSettingsBody();
       resetScroll();
+      page.focus({ preventScroll: true });
       if (sameSection) page.classList.remove("page-enter");
     } catch (error) {
       pageError(error);
