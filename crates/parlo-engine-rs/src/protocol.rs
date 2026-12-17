@@ -37,12 +37,30 @@ pub fn encode(samples: &[f32]) -> String {
 pub fn hello(target: &str) -> String {
     json!({
         "op": "hello",
-        "engine": "cascade",
+        "engine": "cascade-rs",
+        "protocol": 1,
         "available": true,
         "sample_rate": 16_000,
         "target_languages": [target],
+        "ops": ["hello", "pair", "loaded", "lifecycle", "dictate", "write", "speak", "translate_text", "translate", "flush", "translate_file", "clean", "embed", "diarize", "load", "unload", "stream", "stream_close"],
     })
     .to_string()
+}
+
+pub fn flushed(seq: u64) -> String {
+    json!({"op": "flushed", "seq": seq, "pcm16": "", "text": None, "latency_ms": 0}).to_string()
+}
+
+pub fn unsupported(seq: u64, message: &str) -> String {
+    json!({"op": "unsupported", "seq": seq, "error": message}).to_string()
+}
+
+pub fn lifecycle(units: &[&str]) -> String {
+    let entries: Vec<Value> = units
+        .iter()
+        .map(|unit| json!({"unit": unit, "state": "loaded"}))
+        .collect();
+    json!({"op": "lifecycle", "manage": false, "units": entries}).to_string()
 }
 
 pub fn switched(seq: u64, target: &str) -> String {
@@ -176,7 +194,8 @@ mod tests {
     #[test]
     fn hello_names_the_target_language() {
         let line = hello("en");
-        assert!(line.contains("\"engine\":\"cascade\""));
+        assert!(line.contains("\"engine\":\"cascade-rs\""));
+        assert!(line.contains("\"protocol\":1"));
         assert!(line.contains("\"en\""));
     }
 

@@ -94,6 +94,8 @@ pub(super) struct WireUnit {
 pub(super) struct Response {
     pub(super) op: String,
     #[serde(default)]
+    pub(super) seq: Option<u64>,
+    #[serde(default)]
     pub(super) engine: Option<String>,
     #[serde(default)]
     pub(super) sample_rate: Option<u32>,

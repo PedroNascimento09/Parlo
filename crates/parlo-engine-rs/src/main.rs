@@ -33,21 +33,22 @@ fn language(name: &str, fallback: &str) -> String {
     std::env::var(name).unwrap_or_else(|_| fallback.to_string())
 }
 
-fn voice_file(language: &str) -> &'static str {
+fn voice_file(language: &str) -> Option<&'static str> {
     match language {
-        "pt" => "pt_PT-tugão-medium.onnx",
-        "de" => "de_DE-thorsten-medium.onnx",
-        "fr" => "fr_FR-siwis-medium.onnx",
-        _ => "en_US-lessac-medium.onnx",
+        "pt" => Some("pt_PT-tugão-medium.onnx"),
+        "en" => Some("en_US-lessac-medium.onnx"),
+        "de" => Some("de_DE-thorsten-medium.onnx"),
+        "fr" => Some("fr_FR-siwis-medium.onnx"),
+        _ => None,
     }
 }
 
 fn pack_dir(from: &str, to: &str) -> Option<PathBuf> {
+    let prefix = format!("translate-{from}_{to}");
     if let Ok(configured) = std::env::var("PARLO_CASCADE_MT_DIR") {
         return Some(PathBuf::from(configured));
     }
     let root = models_root().join("mt");
-    let prefix = format!("translate-{from}_{to}");
     let mut matches: Vec<PathBuf> = std::fs::read_dir(&root)
         .ok()?
         .flatten()
@@ -145,7 +146,11 @@ impl Engine {
     fn voice(&mut self) -> Result<&mut Voice, String> {
         let model = match std::env::var("PARLO_VOICE_PATH") {
             Ok(configured) => PathBuf::from(configured),
-            Err(_) => models_root().join(voice_file(&self.to)),
+            Err(_) => {
+                let file = voice_file(&self.to)
+                    .ok_or_else(|| format!("no voice for {}; download it first", self.to))?;
+                models_root().join(file)
+            }
         };
         let key = model.to_string_lossy().into_owned();
         if let Some(index) = self.voices.iter().position(|(name, _)| name == &key) {
@@ -192,7 +197,12 @@ fn main() {
             continue;
         }
         let answer = match serde_json::from_str::<Value>(&line) {
-            Ok(request) => handle(&request, &mut engine, &mut session),
+            Ok(request) => match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                handle(&request, &mut engine, &mut session)
+            })) {
+                Ok(answer) => answer,
+                Err(_) => protocol::error(None, "the engine failed while answering"),
+            },
             Err(_) => protocol::error(None, "invalid json"),
         };
         if writeln!(out, "{answer}")
@@ -282,6 +292,13 @@ fn handle(request: &Value, engine: &mut Engine, session: &mut Session) -> String
                 )),
             }
         }),
+        "flush" => protocol::flushed(seq),
+        "translate_file" => protocol::unsupported(seq, "engine cannot translate a whole file"),
+        "clean" => protocol::error(Some(seq), "engine cannot clean text"),
+        "embed" => protocol::error(Some(seq), "engine cannot tell voices apart"),
+        "diarize" => protocol::error(Some(seq), "engine cannot tell speaker turns"),
+        "lifecycle" => protocol::lifecycle(&engine.loaded()),
+        "load" | "unload" => protocol::error(Some(seq), "this engine cannot change what it holds"),
         "stream" => with_audio(request, seq, |samples| {
             session.push(samples);
             if !session.wants_decode() {
@@ -328,15 +345,15 @@ mod tests {
 
     #[test]
     fn each_language_speaks_with_its_own_voice() {
-        assert_eq!(voice_file("pt"), "pt_PT-tugão-medium.onnx");
-        assert_eq!(voice_file("en"), "en_US-lessac-medium.onnx");
-        assert_eq!(voice_file("de"), "de_DE-thorsten-medium.onnx");
-        assert_eq!(voice_file("fr"), "fr_FR-siwis-medium.onnx");
+        assert_eq!(voice_file("pt"), Some("pt_PT-tugão-medium.onnx"));
+        assert_eq!(voice_file("en"), Some("en_US-lessac-medium.onnx"));
+        assert_eq!(voice_file("de"), Some("de_DE-thorsten-medium.onnx"));
+        assert_eq!(voice_file("fr"), Some("fr_FR-siwis-medium.onnx"));
     }
 
     #[test]
-    fn a_language_without_a_voice_falls_back_to_english() {
-        assert_eq!(voice_file("ja"), "en_US-lessac-medium.onnx");
+    fn a_language_without_a_voice_is_refused() {
+        assert_eq!(voice_file("ja"), None);
     }
 
     #[test]

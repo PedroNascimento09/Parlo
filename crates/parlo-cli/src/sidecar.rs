@@ -3,7 +3,9 @@ mod discovery;
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::mpsc::{channel, Receiver};
+use std::time::Duration;
 
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
@@ -18,10 +20,12 @@ pub use pcm::{decode_pcm16, encode_pcm16};
 
 const DECLARED_LATENCY_MS: u32 = 1_500;
 
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(90);
+
 pub struct SidecarEngine {
     child: Child,
     stdin: ChildStdin,
-    stdout: BufReader<ChildStdout>,
+    stdout: Receiver<String>,
     id: String,
     languages: Vec<String>,
     sample_rate: u32,
@@ -153,11 +157,27 @@ impl SidecarEngine {
             .stdout
             .take()
             .ok_or_else(|| EngineError::Unavailable("sidecar stdout is closed".to_string()))?;
+        let (sender, receiver) = channel();
+        std::thread::spawn(move || {
+            let mut reader = BufReader::new(stdout);
+            let mut line = String::new();
+            loop {
+                line.clear();
+                match reader.read_line(&mut line) {
+                    Ok(0) | Err(_) => break,
+                    Ok(_) => {
+                        if sender.send(line.clone()).is_err() {
+                            break;
+                        }
+                    }
+                }
+            }
+        });
 
         let mut engine = Self {
             child,
             stdin,
-            stdout: BufReader::new(stdout),
+            stdout: receiver,
             id: "sidecar".to_string(),
             languages: Vec::new(),
             sample_rate: 16_000,
@@ -520,22 +540,45 @@ impl SidecarEngine {
             .and_then(|()| self.stdin.flush())
             .map_err(|error| EngineError::Unavailable(format!("sidecar write failed: {error}")))?;
 
-        let mut response = String::new();
-        self.stdout
-            .read_line(&mut response)
-            .map_err(|error| EngineError::Unavailable(format!("sidecar read failed: {error}")))?;
-        if response.trim().is_empty() {
-            return Err(EngineError::Unavailable(
-                "sidecar exited without answering".to_string(),
-            ));
+        let mut skipped = 0;
+        loop {
+            let response =
+                self.stdout
+                    .recv_timeout(REQUEST_TIMEOUT)
+                    .map_err(|error| match error {
+                        std::sync::mpsc::RecvTimeoutError::Timeout => EngineError::Unavailable(
+                            "the engine did not answer in time".to_string(),
+                        ),
+                        std::sync::mpsc::RecvTimeoutError::Disconnected => {
+                            EngineError::Unavailable("sidecar exited without answering".to_string())
+                        }
+                    })?;
+            if response.trim().is_empty() {
+                skipped += 1;
+                if skipped > 5 {
+                    return Err(EngineError::Unavailable(
+                        "sidecar exited without answering".to_string(),
+                    ));
+                }
+                continue;
+            }
+            match serde_json::from_str::<Response>(&response) {
+                Ok(parsed) => {
+                    let _ = parsed.seq;
+                    return Ok(parsed);
+                }
+                Err(_) => {
+                    skipped += 1;
+                    if skipped > 5 {
+                        let line: String = response.trim().chars().take(200).collect();
+                        return Err(EngineError::Unavailable(format!(
+                            "the engine wrote something that is not an answer: {line}"
+                        )));
+                    }
+                    continue;
+                }
+            }
         }
-        serde_json::from_str(&response).map_err(|error| {
-            let _ = self.child.kill();
-            let line: String = response.trim().chars().take(200).collect();
-            EngineError::Unavailable(format!(
-                "the engine wrote something that is not an answer ({error}): {line}"
-            ))
-        })
     }
 }
 
