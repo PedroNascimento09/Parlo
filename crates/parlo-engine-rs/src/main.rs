@@ -362,12 +362,18 @@ mod tests {
         let mut session = Session::default();
         for (request, expected) in [
             (serde_json::json!({"op": "hello"}), "\"op\":\"hello\""),
-            (serde_json::json!({"op": "flush", "seq": 1}), "\"op\":\"flushed\""),
+            (
+                serde_json::json!({"op": "flush", "seq": 1}),
+                "\"op\":\"flushed\"",
+            ),
             (
                 serde_json::json!({"op": "translate_file", "seq": 2}),
                 "\"op\":\"unsupported\"",
             ),
-            (serde_json::json!({"op": "clean", "seq": 3}), "engine cannot clean text"),
+            (
+                serde_json::json!({"op": "clean", "seq": 3}),
+                "engine cannot clean text",
+            ),
             (
                 serde_json::json!({"op": "embed", "seq": 4}),
                 "engine cannot tell voices apart",
@@ -387,7 +393,10 @@ mod tests {
             (serde_json::json!({"op": "loaded"}), "\"op\":\"loaded\""),
         ] {
             let answer = handle(&request, &mut engine, &mut session);
-            assert!(answer.contains(expected), "{answer} should contain {expected}");
+            assert!(
+                answer.contains(expected),
+                "{answer} should contain {expected}"
+            );
             assert!(!answer.contains("unknown op"), "{answer}");
         }
     }
