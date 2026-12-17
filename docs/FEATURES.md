@@ -12,7 +12,7 @@ a hand edit, so the generator is its own check.
 |---|---|
 | Dictation | parakeet, parakeet-v2, moonshine-base, moonshine-tiny, sensevoice, whisper-torch-large-v3-turbo, whisper-torch-large-v3, whisperx, whispercpp, sherpa-whisper-tiny, whisper, whisper-tiny, whisper-small, whisper-medium, whisper-large-v2, whisper-large-v3, whisper-large-v3-turbo, whisper-distil-large-v3, sherpa-stream-en, sherpa-stream-paraformer, sherpa-stream-zh, sherpa-stream-zh-en |
 | Diarisation | pyannote-3.1, sortformer-v1 |
-| Expressive read aloud | voice-zonos3-cillian, voice-zonos3-en, voice-zonos3-imogen, voice-zonos3-jett, voice-zonos3-leonor, voice-zonos3-rupert, voice-zonos3-sakura, voice-zonos3-thiago, voice-zonos3-willow, voice-chatterbox-en |
+| Expressive read aloud | voice-zonos3-cillian, voice-zonos3-en, voice-zonos3-imogen, voice-zonos3-jett, voice-zonos3-leonor, voice-zonos3-rupert, voice-zonos3-sakura, voice-zonos3-thiago, voice-zonos3-willow, voice-chatterbox-en, voice-phonon-alfie, voice-phonon-bryony, voice-phonon-easton, voice-phonon-en, voice-phonon-hadley, voice-phonon-maeve, voice-phonon-miles |
 | Meetings | speakers |
 | Voice cloning | voice-confucius-clone, voice-dots-clone, voice-fish, voice-gpt-sovits-clone, voice-indextts-clone, voice-ming-clone, voice-moss-nano, voice-omnivoice, voice-qwen3-base, voice-voxcpm-clone, voice-xtts-multi |
 | Fine-tuned voice | voice-parlo-v1 |
@@ -72,6 +72,7 @@ Every page names what it could not do instead of showing an empty box, and the q
 | xtts | CPML weights and output, non commercial, MPL-2.0 runtime | voice-xtts-multi |
 | moss | Apache-2.0 weights and runtime | voice-moss-nano |
 | supertonic | OpenRAIL-M weights, MIT runtime | voice-supertonic-3 |
+| phonon | Apache-2.0 weights, MIT and Apache-2.0 runtime | voice-phonon-alfie, voice-phonon-bryony, voice-phonon-easton, voice-phonon-en, voice-phonon-hadley, voice-phonon-maeve, voice-phonon-miles |
 | kitten | Apache-2.0 weights and runtime | voice-kitten-mini |
 | gpt-sovits | MIT weights and runtime | voice-gpt-sovits-clone |
 | dots | Apache-2.0 weights and runtime | voice-dots-clone |
@@ -160,6 +161,13 @@ Every page names what it could not do instead of showing an empty box, and the q
 | voice-fish | Fish S2-Pro research licence |
 | voice-moss-nano | Apache-2.0 |
 | voice-supertonic-3 | OpenRAIL-M weights, MIT runtime |
+| voice-phonon-en | Apache-2.0 weights, MIT and Apache-2.0 runtime |
+| voice-phonon-alfie | Apache-2.0 |
+| voice-phonon-bryony | Apache-2.0 |
+| voice-phonon-easton | Apache-2.0 |
+| voice-phonon-hadley | Apache-2.0 |
+| voice-phonon-maeve | Apache-2.0 |
+| voice-phonon-miles | Apache-2.0 |
 | voice-kitten-mini | Apache-2.0 |
 | voice-gpt-sovits-clone | MIT weights and runtime |
 | voice-dots-clone | Apache-2.0 |

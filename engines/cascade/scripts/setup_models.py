@@ -151,6 +151,9 @@ def main(argv=None) -> int:
     if only and "voice-supertonic-3" in only:
         install_supertonic()
 
+    if only and "voice-phonon-en" in only:
+        install_phonon()
+
     if only and "voice-kitten-mini" in only:
         install_kitten()
 

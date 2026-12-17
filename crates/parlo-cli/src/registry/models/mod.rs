@@ -95,6 +95,33 @@ pub(crate) const fn kokoro_voice(
 
 pub(crate) const QWEN: &[&str] = &["zh", "en", "ja", "ko", "de", "fr", "ru", "pt", "es", "it"];
 
+pub(crate) const PHONON: &[&str] = &["en"];
+
+pub(crate) const fn phonon_voice(
+    id: &'static str,
+    name: &'static str,
+    speaker: &'static str,
+    gender: &'static str,
+    accent: &'static str,
+) -> ModelSpec {
+    ModelSpec {
+        id,
+        name,
+        kind: "voice",
+        feature: "Expressive read aloud",
+        unit: Some("voice"),
+        licence: "Apache-2.0",
+        languages: PHONON,
+        devices: CPU,
+        bytes: 0,
+        capabilities: &["speak"],
+        source: Source::Preset("phonon/config.json", speaker),
+        default: false,
+        gender: Some(gender),
+        accent: Some(accent),
+    }
+}
+
 pub(crate) const fn qwen_voice(
     id: &'static str,
     name: &'static str,

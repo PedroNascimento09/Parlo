@@ -263,6 +263,40 @@ def install_supertonic() -> None:
     install_repo("Supertone/supertonic-3", MODELS / "supertonic")
 
 
+PHONON_FILES = ("config.json", "default-voice.safetensors", "model.q8.gguf", "tokenizer.json")
+PHONON_VOICES = (
+    ("Zoey", "NbpkqMVS3CJeq2j8"),
+    ("Easton", "LMDIYE0Oa377Qh6Z"),
+    ("Hadley", "bXwrkHhURL1VFJdG"),
+    ("Miles", "d9XCyhjo4JhkHF1d"),
+    ("Maeve", "6PWnV0Nq4wu7RVBT"),
+    ("Alfie", "X6NceqF285Gr04gb"),
+    ("Bryony", "gfP44RlHwr2kEwk7"),
+)
+PHONON_REPO = "gradium/phonon-31m-en"
+PHONON_VOICES_REPO = "gradium/phonon-voices"
+
+
+def install_phonon() -> None:
+    target = MODELS / "phonon"
+    wanted = set(PHONON_FILES)
+    for path, digest, size in repo_files(PHONON_REPO):
+        if path in wanted:
+            download(
+                mirrored(f"https://huggingface.co/{PHONON_REPO}/resolve/main/{path}"),
+                target / path,
+                digest,
+                size or None,
+            )
+    base = mirrored(f"https://huggingface.co/{PHONON_VOICES_REPO}/resolve/main")
+    voice_files = ["voices.jsonl"] + [
+        f"voices/{voice_id}.safetensors" for _, voice_id in PHONON_VOICES
+    ]
+    for relative in voice_files:
+        digest, size = known(f"phonon/{relative}", None, None)
+        download(f"{base}/{relative}", target / relative, digest, size or None)
+
+
 def install_kitten() -> None:
     install_repo("KittenML/kitten-tts-2-mini", MODELS / "kitten")
 
@@ -532,6 +566,7 @@ UNITS = (
     "voice-fish",
     "voice-moss-nano",
     "voice-supertonic-3",
+    "voice-phonon-en",
     "voice-kitten-mini",
     "voice-gpt-sovits-clone",
     "voice-dots-clone",

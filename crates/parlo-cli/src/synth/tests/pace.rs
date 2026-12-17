@@ -114,6 +114,7 @@ fn every_engine_says_where_its_pace_comes_from() {
             "chatterbox",
             "xtts",
             "supertonic",
+            "phonon",
             "kitten",
             "gpt-sovits",
             "csm",

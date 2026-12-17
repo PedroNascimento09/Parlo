@@ -1723,3 +1723,38 @@ Word error rate is not claimed. The transcription route on this machine answered
 Every voice's declared capabilities were checked against what its adapter actually does with a catalogue voice (no reference recording on disk). Seven voices claimed to speak on their own but their adapters drop them without a reference: `voice-xtts-multi`, `voice-indextts-clone`, `voice-moss-nano`, `voice-gpt-sovits-clone`, `voice-dots-clone`, `voice-ming-clone` and `voice-confucius-clone`. They are clone-only now, so automatic reading never picks them and never fails at runtime asking for a reference that was never given. MOSS-TTS-Nano left both reading lists (the general preference and the European Portuguese one; MOSS-v15, which needs no reference, stays). OuteTTS joined the general list because its adapter loads a built in speaker without a reference, so it reads autonomously behind its licence gate. A regression test pins the seven to clone-only and OuteTTS to speak plus clone.
 
 Local re-measurement was attempted on this machine the same day and could not be completed: Zonos3 weight allocation failed (`CPU_REPACK` buffer of 424,673,280 bytes) with about 2.2 GB free of 16.7 GB, the Parakeet encoder load failed the same way, and `qwen_tts` is not installed here, so the Qwen3 preset failed with `qwen_missing`. The last known good Zonos3 numbers on this machine are the 14 December rows above (RTF 0.79 to 0.97 warm); nothing older is restated as fresh.
+
+## Phonon 31M, 17 December 2026
+
+Phonon 31M is the Apache-2.0 English checkpoint from Gradium, read through the
+`ptts` runtime. It is the first reading choice for English because it is small
+(64.5 MB of q8 weights), loads quickly and reads faster than real time on a
+processor. The registry entry is `phonon`, the voice rows are `voice-phonon-en`
+and six catalog voices, and `engines/tts-phonon` is the adapter.
+
+Conditions: Windows 11, Ryzen 5 3600 (6 cores, 12 threads), 15.9 GB of memory,
+processor only, no card, `ptts` 0.9.0, q8_0 weights, 12 threads (the runtime
+default), 24 kHz mono output. The weights and the seven catalog voices were
+installed with `setup_models.py --only voice-phonon-en` into a fresh models
+folder, so the files are the ones a user downloads.
+
+| Test | Text | Audio | Time | Real time factor |
+|---|---|---|---|---|
+| Adapter, first sentence of a fresh process | 78 characters, voice `voice-phonon-en` (Zoey) | 4.64 s | 1.88 s | **0.40** |
+| Adapter, second sentence, new voice | 90 characters, voice `voice-phonon-easton` | 5.12 s | 1.46 s | **0.29** |
+| Direct runtime on a local folder | 78 characters, voice Zoey | 4.56 s | 1.39 s | **0.31** |
+
+The adapter started, sent `hello` with all seven voices listed and answered in
+about 0.1 s. A local q8 folder loaded in 0.09 s. The first run through the
+default Hub download, with f32 weights and a first voice fetch, loaded in
+9.84 s and read 4.16 s of audio in 3.05 s (0.73 real time); the q8 local folder
+above is the path the app uses.
+
+What has not been measured: no listener panel has judged naturalness or
+expressiveness against another engine, and no word error run exists for it.
+The claim here is speed and footprint, not a quality ranking. The 40M
+multilingual Phonon checkpoints (English, French, German, Spanish, Portuguese,
+CC BY-NC 4.0, gated on Hugging Face) are not wired, because they are non
+commercial and need a Hugging Face token; Parlo reads those five languages with
+Supertonic-3, Kokoro and Zonos3-Mini today.
+

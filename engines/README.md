@@ -10,6 +10,7 @@ English is the primary language for measurement and for engine choice. Spanish, 
 |---|---|---|
 | `tts-piper` | Fast neural reading, English and Welsh voices | Warm synthesis faster than real time |
 | `tts-kokoro` | English, Spanish, French, Italian, Hindi, Japanese, Chinese | Warm synthesis faster than real time in English |
+| `tts-phonon` | English, seven Gradium catalog voices, 64 MB q8 | **0.29 to 0.40 real time** on a processor for a full sentence |
 | `tts-pocket` | Narration in seven languages, fixed pace | Warm real time factor 0.51 in Portuguese (secondary) |
 | `tts-sherpa` | Piper voices through sherpa-onnx | Faster than real time in Portuguese (secondary) |
 | `tts-zonos3` | Emotion, whisper, pace in one Apache-2.0 model | Real time factor about 0.86 on CPU |

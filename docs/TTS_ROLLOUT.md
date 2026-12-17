@@ -23,6 +23,7 @@ installer download unit, library row, docs and the guard lists.
 | 13 | MeloTTS | `melotts` | `voice-melotts-multi` | MIT | done |
 | 14 | OuteTTS 1.0 | `outetts` | `voice-outetts-clone` | CC-BY-NC-SA-4.0 | done |
 | 15 | VoxCPM2 voice | `voxcpm` | `voice-voxcpm-clone` | Apache-2.0 | done |
+| 16 | Phonon 31M English | `phonon` | `voice-phonon-en` | Apache-2.0 weights, MIT and Apache-2.0 runtime | done, measured in BENCHMARKS |
 
 ## Still to wire
 

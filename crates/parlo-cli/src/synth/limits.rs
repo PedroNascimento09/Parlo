@@ -7,8 +7,8 @@ pub(crate) fn text_bound(engine: &str) -> usize {
     match engine {
         "omnivoice" | "fish" | "chatterbox" | "qwen" | "xtts" => 400,
         "confucius" | "cosyvoice" | "csm" | "dia" | "dots" | "gpt-sovits" | "indextts"
-        | "kitten" | "melotts" | "ming" | "moss" | "moss-v15" | "outetts" | "supertonic"
-        | "voxcpm" | "zonos3" => 1_500,
+        | "kitten" | "melotts" | "ming" | "moss" | "moss-v15" | "outetts" | "phonon"
+        | "supertonic" | "voxcpm" | "zonos3" => 1_500,
         _ => MAX_TEXT,
     }
 }

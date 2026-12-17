@@ -477,6 +477,7 @@ const LISTED_VOICES: &[&str] = &[
     "voice-fish",
     "voice-moss-nano",
     "voice-supertonic-3",
+    "voice-phonon-en",
     "voice-kitten-mini",
     "voice-gpt-sovits-clone",
     "voice-dots-clone",

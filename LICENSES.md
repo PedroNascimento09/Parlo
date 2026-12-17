@@ -548,10 +548,13 @@ SBOM attached to each release.
 | unicode-ident | Rust programs | (MIT OR Apache-2.0) AND Unicode-3.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/dtolnay/unicode-ident |
 | unicode-segmentation | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/unicode-rs/unicode-segmentation |
 | untrusted | Rust programs | ISC | None | See the project | Required | Confirmed | Reproduce the notice | https://github.com/briansmith/untrusted |
+| ureq | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/algesten/ureq |
+| ureq-proto | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/algesten/ureq-proto |
 | url | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/servo/rust-url |
 | urlencoding | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/kornelski/rust_urlencoding |
 | urlpattern | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/denoland/rust-urlpattern |
 | utf-8 | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/SimonSapin/rust-utf8 |
+| utf8-zero | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/algesten/utf8-zero |
 | utf8_iter | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/hsivonen/utf8_iter |
 | utf_types | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/hsivonen/utf_types |
 | uuid | Rust programs | Apache-2.0 OR MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/uuid-rs/uuid |
@@ -581,6 +584,7 @@ SBOM attached to each release.
 | web_atoms | Rust programs | MIT OR Apache-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/servo/html5ever |
 | webkit2gtk | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tauri-apps/webkit2gtk-rs |
 | webkit2gtk-sys | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/tauri-apps/webkit2gtk-rs |
+| webpki-roots | Rust programs | CDLA-Permissive-2.0 | None | See the project | Required | Confirmed | See the licence text | https://github.com/rustls/webpki-roots |
 | webview2-com | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/wravery/webview2-rs |
 | webview2-com-macros | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/wravery/webview2-rs |
 | webview2-com-sys | Rust programs | MIT | None | See the project | Required | Confirmed | See the licence text | https://github.com/wravery/webview2-rs |
@@ -825,6 +829,13 @@ of the synthesizer that reads it. No dataset is redistributed by Parlo.
 | voice-omnivoice | Downloaded, never shipped | See the runtime dependencies | CC-BY-NC-4.0 | OmniVoice, non commercial weights that are never shipped with Parlo | External | Confirmed | See the licence text | https://huggingface.co/k2-fsa/OmniVoice |
 | voice-moss-nano | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | MOSS-TTS-Nano, Apache-2.0 weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Nano-100M |
 | voice-supertonic-3 | Downloaded, never shipped | See the runtime dependencies | OpenRAIL-M weights, MIT runtime | Supertonic-3, OpenRAIL-M weights downloaded to this machine | External | Confirmed | See the licence text | https://huggingface.co/Supertone/supertonic-3 |
+| voice-phonon-en | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 weights, MIT and Apache-2.0 runtime | Phonon 31M by Gradium, Apache-2.0 weights and catalog voices downloaded to this machine | External | Confirmed | See the licence text | https://huggingface.co/gradium/phonon-31m-en |
+| voice-phonon-alfie | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Phonon catalog voice by Gradium, Apache-2.0, downloaded to this machine with the Phonon weights | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/gradium/phonon-voices |
+| voice-phonon-bryony | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Phonon catalog voice by Gradium, Apache-2.0, downloaded to this machine with the Phonon weights | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/gradium/phonon-voices |
+| voice-phonon-easton | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Phonon catalog voice by Gradium, Apache-2.0, downloaded to this machine with the Phonon weights | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/gradium/phonon-voices |
+| voice-phonon-hadley | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Phonon catalog voice by Gradium, Apache-2.0, downloaded to this machine with the Phonon weights | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/gradium/phonon-voices |
+| voice-phonon-maeve | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Phonon catalog voice by Gradium, Apache-2.0, downloaded to this machine with the Phonon weights | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/gradium/phonon-voices |
+| voice-phonon-miles | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | Phonon catalog voice by Gradium, Apache-2.0, downloaded to this machine with the Phonon weights | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/gradium/phonon-voices |
 | voice-kitten-mini | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | KittenTTS 2 Mini, Apache-2.0 weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/KittenML/kitten-tts-2-mini |
 | voice-gpt-sovits-clone | Downloaded, never shipped | See the runtime dependencies | MIT weights and runtime | GPT-SoVITS, MIT weights downloaded to this machine | External | Confirmed | See the licence text | https://huggingface.co/lj1995/GPT-SoVITS |
 | voice-dots-clone | Downloaded, never shipped | See the runtime dependencies | Apache-2.0 | dots.tts, Apache-2.0 weights downloaded to this machine | External | Confirmed | Keep this notice and state what changed | https://huggingface.co/rednote-hilab/dots.tts-soar |
