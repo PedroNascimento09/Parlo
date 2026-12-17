@@ -323,6 +323,20 @@ fn handle(request: &Value, engine: &mut Engine, session: &mut Session) -> String
     }
 }
 
+fn with_audio<F>(request: &Value, seq: u64, run: F) -> String
+where
+    F: FnOnce(&[f32]) -> Result<String, String>,
+{
+    let samples = match protocol::pcm16(request) {
+        Ok(samples) => samples,
+        Err(message) => return protocol::error(Some(seq), &message),
+    };
+    match run(&samples) {
+        Ok(answer) => answer,
+        Err(message) => protocol::error(Some(seq), &message),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -407,19 +421,5 @@ mod tests {
         let mut engine = Engine::new();
         engine.set_pair("pt", "en").unwrap();
         assert!(engine.voices.is_empty());
-    }
-}
-
-fn with_audio<F>(request: &Value, seq: u64, run: F) -> String
-where
-    F: FnOnce(&[f32]) -> Result<String, String>,
-{
-    let samples = match protocol::pcm16(request) {
-        Ok(samples) => samples,
-        Err(message) => return protocol::error(Some(seq), &message),
-    };
-    match run(&samples) {
-        Ok(answer) => answer,
-        Err(message) => protocol::error(Some(seq), &message),
     }
 }

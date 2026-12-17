@@ -16,10 +16,9 @@ pub fn pcm16(request: &Value) -> Result<Vec<f32>, String> {
     if bytes.len() % 2 != 0 {
         return Err("pcm16 must hold 16 bit samples".to_string());
     }
-    let (pairs, _) = bytes.as_chunks::<2>();
-    Ok(pairs
-        .iter()
-        .map(|pair| i16::from_le_bytes(*pair) as f32 / 32_768.0)
+    Ok(bytes
+        .chunks_exact(2)
+        .map(|pair| i16::from_le_bytes([pair[0], pair[1]]) as f32 / 32_768.0)
         .collect())
 }
 

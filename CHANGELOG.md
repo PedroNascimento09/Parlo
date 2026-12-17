@@ -15,6 +15,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The release feed is fetched over Rust HTTP with a 15 second timeout and a 2 MB cap, instead of spawning PowerShell or curl.
 - The local server sends a strict content security policy, `nosniff` and `frame-ancestors 'none'` on every response.
 - The README now matches the app: four rail destinations with the rest under More, Settings as five groups, six welcome steps, and the recorded 375 ms dictation figure.
+- The island becomes focusable while its options are open, so the switches and the type field can be reached from the keyboard. Each welcome step moves focus to its heading.
+- The remote server address, model and key travel to the engine over the pipe instead of the child process environment, and the cascade and Rust engines answer the new `remote_config` operation.
 
 ### Added
 - The listening panel can run blind: `panel.py rate --blind` hides the system and clip id and shuffles the clips, and `--seed` repeats the same order. A rating file keeps the system for the report.
