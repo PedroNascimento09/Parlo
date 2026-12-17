@@ -274,5 +274,86 @@ class PairProtocolTest(unittest.TestCase):
         self.assertIn("no translation model", response["error"])
 
 
+class FullEngine(FakeDictationEngine):
+    stream_mode = "reprocess"
+
+    def transcribe(self, pcm16):
+        return "bom dia"
+
+    def write(self, pcm16, target=None, clean=None):
+        return "bom dia", "good morning"
+
+    def flush(self):
+        return Translation(pcm16=b"", text="", latency_ms=0)
+
+    def translate_file(self, pcm16):
+        return Translation(pcm16=pcm16, text="whole file", latency_ms=1)
+
+    def clean_text(self, text, clean=None):
+        return text
+
+    def speak(self, text):
+        return b"\x00\x00" * 160
+
+    def embed(self, pcm16):
+        return [0.1, 0.2]
+
+    def diarize(self, pcm16, speakers=None):
+        return [{"start": 0, "end": 1000, "speaker": 1}]
+
+    def translate_text(self, provider, source, target, text, key, url, model):
+        return "good morning"
+
+    def stream(self, pcm16):
+        return [FakeEvent("partial", "bom")]
+
+    def close_stream(self):
+        return [FakeEvent("final", "bom dia")]
+
+    def set_pair(self, source, target):
+        self.target_languages = (target,)
+
+    def loaded_units(self):
+        return ["recognition"]
+
+    def lifecycle(self):
+        return {"manage": True, "units": []}
+
+    def load_unit(self, unit):
+        pass
+
+    def unload_unit(self, unit):
+        pass
+
+
+class WireOpsTest(unittest.TestCase):
+    def test_every_op_the_cli_sends_is_known(self):
+        payload = base64.b64encode(b"\x00\x00" * 160).decode()
+        requests = {
+            "hello": '{"op": "hello"}',
+            "loaded": '{"op": "loaded"}',
+            "lifecycle": '{"op": "lifecycle"}',
+            "pair": '{"op": "pair", "from": "pt", "to": "en"}',
+            "dictate": f'{{"op": "dictate", "pcm16": "{payload}"}}',
+            "write": f'{{"op": "write", "pcm16": "{payload}"}}',
+            "speak": '{"op": "speak", "text": "hello"}',
+            "translate_text": '{"op": "translate_text", "text": "bom dia"}',
+            "translate": f'{{"op": "translate", "pcm16": "{payload}"}}',
+            "flush": '{"op": "flush"}',
+            "translate_file": f'{{"op": "translate_file", "pcm16": "{payload}"}}',
+            "clean": '{"op": "clean", "text": "bom dia"}',
+            "embed": f'{{"op": "embed", "pcm16": "{payload}"}}',
+            "diarize": f'{{"op": "diarize", "pcm16": "{payload}"}}',
+            "load": '{"op": "load", "unit": "recognition"}',
+            "unload": '{"op": "unload", "unit": "recognition"}',
+            "stream": f'{{"op": "stream", "pcm16": "{payload}"}}',
+            "stream_close": '{"op": "stream_close"}',
+        }
+        for op, line in requests.items():
+            with self.subTest(op=op):
+                response = handle_line(line, FullEngine())
+                self.assertNotIn("unknown op", str(response.get("error", "")), op)
+
+
 if __name__ == "__main__":
     unittest.main()

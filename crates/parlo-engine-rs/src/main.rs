@@ -357,6 +357,42 @@ mod tests {
     }
 
     #[test]
+    fn the_wire_ops_the_cli_sends_are_known() {
+        let mut engine = Engine::new();
+        let mut session = Session::default();
+        for (request, expected) in [
+            (serde_json::json!({"op": "hello"}), "\"op\":\"hello\""),
+            (serde_json::json!({"op": "flush", "seq": 1}), "\"op\":\"flushed\""),
+            (
+                serde_json::json!({"op": "translate_file", "seq": 2}),
+                "\"op\":\"unsupported\"",
+            ),
+            (serde_json::json!({"op": "clean", "seq": 3}), "engine cannot clean text"),
+            (
+                serde_json::json!({"op": "embed", "seq": 4}),
+                "engine cannot tell voices apart",
+            ),
+            (
+                serde_json::json!({"op": "diarize", "seq": 5}),
+                "engine cannot tell speaker turns",
+            ),
+            (
+                serde_json::json!({"op": "lifecycle"}),
+                "\"op\":\"lifecycle\"",
+            ),
+            (
+                serde_json::json!({"op": "load", "unit": "recognition"}),
+                "this engine cannot change what it holds",
+            ),
+            (serde_json::json!({"op": "loaded"}), "\"op\":\"loaded\""),
+        ] {
+            let answer = handle(&request, &mut engine, &mut session);
+            assert!(answer.contains(expected), "{answer} should contain {expected}");
+            assert!(!answer.contains("unknown op"), "{answer}");
+        }
+    }
+
+    #[test]
     fn a_switch_drops_the_voices_for_the_old_target() {
         let mut engine = Engine::new();
         engine.set_pair("pt", "en").unwrap();
