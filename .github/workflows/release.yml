@@ -121,7 +121,7 @@ jobs:
         if: runner.os == 'Windows'
         env:
           RUSTFLAGS: "-C target-feature=+crt-static"
-        run: cargo build --manifest-path crates/parlo-engine-rs/Cargo.toml --release --target x86_64-pc-windows-msvc
+        run: cargo build --manifest-path crates/parlo-engine-rs/Cargo.toml --release --locked --target x86_64-pc-windows-msvc
 
       - name: Install Python
         uses: actions/setup-python@v5

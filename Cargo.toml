@@ -9,7 +9,7 @@ edition = "2021"
 rust-version = "1.85"
 license = "AGPL-3.0-only"
 authors = ["Parlo contributors"]
-repository = "https://github.com/PedroNascimento09/parlo"
+repository = "https://github.com/PedroNascimento09/Parlo"
 
 [workspace.dependencies]
 parlo-core = { path = "crates/parlo-core" }
@@ -19,3 +19,6 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[workspace.lints.clippy]
+all = "warn"

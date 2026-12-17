@@ -66,6 +66,31 @@ jobs:
           grep -q "first session" doctor.txt
           cargo run --release -p parlo-cli -- demo
 
+  engine-rust:
+    name: Rust engine
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: engine-rust
+
+      - name: Format
+        run: cargo fmt --manifest-path crates/parlo-engine-rs/Cargo.toml -- --check
+
+      - name: Lint
+        run: cargo clippy --manifest-path crates/parlo-engine-rs/Cargo.toml --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --manifest-path crates/parlo-engine-rs/Cargo.toml --locked
+
   interface:
     name: Interface bundle
     runs-on: ubuntu-latest
