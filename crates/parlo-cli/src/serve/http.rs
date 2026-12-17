@@ -13,6 +13,8 @@ pub(crate) trait Stream: Read + Write {
 }
 impl<T: Read + Write> Stream for T {}
 
+pub(crate) const SECURITY_HEADERS: &str = "Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n";
+
 pub(crate) fn error_json(message: &str) -> String {
     serde_json::json!({ "error": message }).to_string()
 }
@@ -145,7 +147,7 @@ pub(crate) fn respond_marked(
         marked.push_str(&format!("{name}: {value}\r\n"));
     }
     let head = format!(
-        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\n{cache}{marked}Connection: close\r\n\r\n",
+        "HTTP/1.1 {status}\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\n{cache}{marked}{SECURITY_HEADERS}Connection: close\r\n\r\n",
         body.len()
     );
     stream
@@ -178,7 +180,7 @@ fn wav_head(rate: u32) -> Vec<u8> {
 /// arrives, because the rate is the engine's and only then known.
 pub(crate) fn stream_audio_head(stream: &mut dyn Stream, content_type: &str) -> Result<(), String> {
     let head = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n"
+        "HTTP/1.1 200 OK\r\nContent-Type: {content_type}\r\nTransfer-Encoding: chunked\r\n{SECURITY_HEADERS}Connection: close\r\n\r\n"
     );
     stream
         .write_all(head.as_bytes())
