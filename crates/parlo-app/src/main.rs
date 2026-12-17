@@ -87,7 +87,8 @@ fn main() {
             read_meeting,
             open_settings,
             spotlight,
-            spotlight_hide
+            spotlight_hide,
+            island::island_focus
         ])
         .build(tauri::generate_context!())
         .expect("cannot build the window");

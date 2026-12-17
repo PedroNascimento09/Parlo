@@ -306,7 +306,7 @@ Parakeet is the default because it measured both faster and more accurate on the
 | `PARLO_CASCADE_STT=remote` | An OpenAI compatible server the person runs, reached over HTTP | Nothing; the address, model and key live in the settings |
 | `PARLO_CASCADE_STT=whisper` with `PARLO_CASCADE_MODEL=tiny`, `base`, `small`, `medium`, or `large-v3` | faster-whisper on CPU with int8 | The size the name implies, in the Hugging Face cache |
 
-Both run on 4 threads unless `PARLO_CASCADE_THREADS` says otherwise.
+Both run on 4 threads unless `PARLO_CASCADE_THREADS` says otherwise. The Python sidecar and the Rust engine pin different release lines of the same runtimes: sherpa-onnx 2.0.1 in Python and the 1.13.8 Rust crate, CTranslate2 4.8.4 in Python and ct2rs 0.10.3, because the Rust crates publish their own version numbers.
 
 ## Diarisation models
 

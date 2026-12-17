@@ -60,6 +60,20 @@ pub fn show(handle: &AppHandle) {
     }
 }
 
+#[tauri::command]
+pub fn island_focus(handle: AppHandle, on: bool) {
+    let Some(window) = handle.get_webview_window(ISLAND) else {
+        return;
+    };
+    #[cfg(windows)]
+    if let Ok(raw) = window.hwnd() {
+        parlo_core::focus::no_activate(raw.0 as usize, !on);
+    }
+    if on {
+        let _ = window.set_focus();
+    }
+}
+
 pub fn hide(handle: &AppHandle) {
     let Some(window) = handle.get_webview_window(ISLAND) else {
         return;

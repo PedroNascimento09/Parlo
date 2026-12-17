@@ -52,7 +52,8 @@
   function islandNewline() { return islandStored("parlo.island.newline") === "on"; }
   function islandNewlineSet(on) { var box = document.getElementById("island-newline"); if (box) box.checked = on; islandStored("parlo.island.newline", on); }
   function islandJob(text) { var node = document.getElementById("island-job-text"); if (node) node.textContent = text; }
-  function islandPaint(phase) { var pill = document.getElementById("island-pill"); if (pill) { pill.dataset.phase = phase; if (phase !== "options") { pill.dataset.panel = ""; islandSheetStop(); } } }
+  function islandFocus(on) { var invoke = islandInvoke(); if (!invoke) return; invoke("island_focus", { on: on }).catch(function () {}); if (on) { var field = document.getElementById("island-type"); if (field) field.focus(); } }
+  function islandPaint(phase) { var pill = document.getElementById("island-pill"); if (pill) { pill.dataset.phase = phase; if (phase !== "options") { pill.dataset.panel = ""; islandSheetStop(); } } islandFocus(phase === "options"); }
   function islandFail(text) { islandPaint("error"); var node = document.querySelector(".island-error-text"); if (node) node.textContent = text; islandSay(text); if (islandRest) clearTimeout(islandRest); islandRest = setTimeout(islandHide, 4000); }
   function islandSay(text) { var node = document.getElementById("island-say"); if (node) node.textContent = text || ""; }
   function islandSaid(text, life) { var written = document.getElementById("island-done-text"); if (written) written.textContent = text; islandSay(text); islandPaint("done"); setTimeout(islandHide, life); }

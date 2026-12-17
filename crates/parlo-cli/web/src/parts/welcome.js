@@ -225,13 +225,20 @@
       cymaticAvatar({ id: "parlo" }, 52) + "</span>" +
       '<span class="welcome-name" aria-hidden="true">parlo</span></div>' +
       welcomeProgress(stage) +
-      '<span class="counter">Step ' +
+      '<span class="counter" aria-live="polite">Step ' +
       stage +
       " of " +
       WELCOME_STEPS +
       '</span><div class="welcome-body">' +
       body +
       "</div></div>";
+    if (!quiet) {
+      var heading = page.querySelector(".welcome-body h2");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({ preventScroll: true });
+      }
+    }
   }
 
   async function welcomeCheck() {
