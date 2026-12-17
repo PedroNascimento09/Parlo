@@ -1,27 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
+use std::time::Duration;
+
+const MAX_FEED_BYTES: usize = 2 * 1024 * 1024;
+
 pub(crate) fn fetch(url: &str) -> Result<String, String> {
-    let output = if cfg!(target_os = "windows") {
-        crate::quiet::command("powershell")
-            .args([
-                "-NoProfile",
-                "-Command",
-                "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; (Invoke-WebRequest -UseBasicParsing -Uri $env:PARLO_RELEASE_URL).Content",
-            ])
-            .env("PARLO_RELEASE_URL", url)
-            .output()
-    } else {
-        crate::quiet::command("curl").args(["-fsSL", url]).output()
-    }
-    .map_err(|error| format!("cannot reach the release feed: {error}"))?;
-    if !output.status.success() {
-        return Err(format!(
-            "cannot read the release feed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        ));
-    }
-    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+    let agent = ureq::Agent::new_with_config(
+        ureq::Agent::config_builder()
+            .timeout_global(Some(Duration::from_secs(15)))
+            .timeout_connect(Some(Duration::from_secs(10)))
+            .build(),
+    );
+    let mut response = agent
+        .get(url)
+        .call()
+        .map_err(|error| format!("cannot reach the release feed: {error}"))?;
+    response
+        .body_mut()
+        .with_config()
+        .limit(MAX_FEED_BYTES as u64)
+        .read_to_string()
+        .map_err(|error| format!("cannot read the release feed: {error}"))
 }
+
 pub(crate) fn run(program: &str, args: &[&str]) -> Result<(), String> {
     let output = crate::quiet::command(program)
         .args(args)
