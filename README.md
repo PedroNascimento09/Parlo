@@ -74,14 +74,14 @@ The window is for setup and review. Daily use happens through the shortcut, the 
 - **Meetings** keeps recordings, transcripts and speakers.
 - **Dictation** writes what you said, and drops the recogniser's loops before the text lands: a word said six times in a row becomes one, and a repeated syllable stops at one copy.
 - **Power** keeps Parlo light. With the window in front the models stay warm. Behind another window, a model unused for three minutes leaves memory, but the speech voice loads in the background after fifteen seconds of stillness, so coming back finds it ready. Hover or focus warms before the first click, and the voice and the models load at once. Five minutes without input, and memory is emptied and one speech engine stays at most; the next sentence loads what it needs. Settings, Data, Power shows what is in memory and frees it on a click, and [POWER.md](docs/POWER.md) has the numbers.
-- **The menu** has two columns: a narrow rail of icons for Home, Meetings, Voice, Library, Insights and Settings, and beside it the tree of the section you are in — the six sections, then the tabs, then the pages inside a tab. On Home and Meetings the rail is all that shows. Groups fold with the arrow beside their name, a path line above the page says where you are, and the arrow at the bottom of the rail hides the menu (Alt+B brings it back).
+- **The menu** is a narrow rail with four primary destinations — Home, Text to speech, Dictate and Settings — and everything else (Meetings, Translation, Voices, Voice Creation, Library, Dubbing, Dialogue, Audiobooks, Activity, Models) under **More**. Groups fold with the arrow beside their name, a path line above the page says where you are, and the arrow at the bottom of the rail hides the menu (Alt+B brings it back).
 - **Translation packs** in Settings › Models › Library list one row per direction, each saying which language it turns into which, and the tab has a language picker: Opus-MT is Helsinki-NLP's open translator, run on this machine.
 - **Voice** is its own section: your voices, compare, packs and pronunciation, each a page of its own.
 - **Insights** counts the words you dictated, the minutes spoken and where the text landed.
 - **Library** sits after Voice Creation and opens on a shelf of six cards: Lines, Clips, Books, Dubs, Meetings and Projects. Each card says how many it holds and when the newest one arrived, and a strip of chips opens any of them. Lines keeps the filters, Clips plays the audio, Books shows the covers, Dubs lists the files, Meetings lists the talks, and Projects counts the lines in each folder. A Recent list pulls the last six items from every section into one place, and an empty library says what fills it.
-- **Settings** has ten tabs: General, Appearance, Sound, Dictation, Data, System, Advanced, Licences, Updates and About. **Voice** records a 10 to 30 second sample, seals it with your Windows account if you ask, plays it back, exports it marked as synthetic, or deletes it with the profile; **Insights** counts words, minutes and programs, and the last four weeks, from what stays on this computer.
+- **Settings** is five groups: Appearance; Dictation (Mic, Dictation, Text, Words, Pronunciation, Style, Voice, Sound); Models (Setup, Intelligence, Engines & packs); This app (Startup, Data, Keys, API, Privacy, About); and Rules (Licences, Credits, Updates). **Voice** records a 10 to 30 second sample, seals it with your Windows account if you ask, plays it back, exports it marked as synthetic, or deletes it with the profile.
 
-The tray lists the three modes above a separator and the sections below it, and a left click opens the bar. First-run setup is four steps: your name, the language pair, the microphone, and one sentence you say and watch appear. One **Skip the guide** leaves all four at once, and setup does not return once finished; the writing style and the shortcut wait in Settings.
+The tray lists the three modes above a separator and the sections below it, and a left click opens the bar. First-run setup is six steps: what Parlo does, the three things it does offline, privacy, a hardware check that recommends a mode, picking that mode, and installing it. One **Skip setup** leaves all six at once, and setup does not return once finished; the writing style and the shortcut wait in Settings.
 
 ## Shortcuts
 
@@ -94,7 +94,7 @@ The tray lists the three modes above a separator and the sections below it, and 
 | `Escape` | Discards the phrase, or stops live text, captions or a meeting in progress |
 | `Ctrl+Alt+Shift+M` | Opens the meeting pad over any program, and hides it again |
 
-The dictation, hands-free and captions shortcuts can be changed in Settings. An optional global copy shortcut is disabled until you choose one. Parlo checks combinations on save and reports conflicts detected by Windows; other keyboard hooks may not be detectable. Global shortcuts are available on Windows only.
+The dictation, hands-free and captions shortcuts can be changed in Settings. An optional global copy shortcut is disabled until you choose one. Parlo does not check whether another program already uses a combination before you save it. Global shortcuts are available on Windows only.
 
 ## From the terminal
 
@@ -116,8 +116,8 @@ Windows 11, 12-core CPU, no GPU, recogniser on 4 threads. Conditions and every r
 
 | What | Result |
 |---|---|
-| Dictation, end of audio to text | **379 ms** median on a 5 s clip, with silence trimmed |
-| Live segment, recognition to voice | **420.7 ms** mean, 485 ms p95 over a 30 minute run |
+| Dictation, end of audio to text | **375 ms** median on a 5 s clip, with silence trimmed |
+| Live segment, recognition to voice | **420.7 ms** mean, 485 ms p95 over a 30 minute soak on the reference machine; the current end to end run through a different translation stage costs **699 ms** mean — the two are not a before and after |
 | Captions, speech to screen | **about 1.6 s** in a 1.2 s window |
 | Streaming, first partial to finished sentence | **849 ms** to **3,355 ms** |
 | Recogniser, real-time factor | **0.113** |

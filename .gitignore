@@ -50,3 +50,24 @@ video/
 # Reference checkouts read for study, never published
 /CONSULTAR VOICESTUDIO E HANDY/
 /Consultar - voicestudio e handy/
+
+# Secrets and media that must never be committed
+.env
+.env.*
+*.pem
+*.key
+*.mp4
+*.mp3
+*.m4a
+*.flac
+*.gguf
+*.safetensors
+*.pt
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+
+# Benchmark fixtures stay tracked on purpose
+!docs/benchmarks/**/*.wav
