@@ -20,7 +20,15 @@ pub fn mic_status() -> (String, bool, String) {
             true,
             String::new(),
         ),
-        Err(error) => (devices().unwrap_or_default().into_iter().next().unwrap_or_default(), false, error),
+        Err(error) => (
+            devices()
+                .unwrap_or_default()
+                .into_iter()
+                .next()
+                .unwrap_or_default(),
+            false,
+            error,
+        ),
     }
 }
 
