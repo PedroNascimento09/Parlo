@@ -19,6 +19,7 @@ CARGO_MANIFEST = ROOT / "Cargo.toml"
 REQUIREMENTS = {
     "core": ROOT / "engines" / "cascade" / "requirements.txt",
     "optional": ROOT / "engines" / "tts-piper" / "requirements.txt",
+    "tools": TOOLS / "requirements.txt",
 }
 
 ALIASES = {
@@ -429,8 +430,9 @@ def notices(components: list[Component]) -> str:
     titles = {
         "core": "## Required components",
         "optional": "## Optional components, installed separately",
+        "tools": "## Tooling, not shipped in the app",
     }
-    for scope in ("core", "optional"):
+    for scope in ("core", "optional", "tools"):
         rows = [component for component in components if component.scope == scope]
         lines.append(titles[scope])
         lines.append("")
