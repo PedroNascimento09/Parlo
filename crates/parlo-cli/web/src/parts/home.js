@@ -26,12 +26,23 @@
         return null;
       });
       var box = document.getElementById("home-status");
-      if (!health || !health.ready || !box) return;
+      if (!box) return;
+      var state = box.querySelector('[data-field="state"] strong');
+      var engine = box.querySelector('[data-field="engine"] strong');
+      var mic = box.querySelector('[data-field="mic"] strong');
+      if (health) {
+        if (state) state.textContent = health.ready ? "Ready" : "Starting the engine";
+        if (engine) engine.textContent = String(health.engine || "") + " · " + String(health.stt || "");
+        if (mic)
+          mic.textContent = health.mic_opened
+            ? String(health.mic_name || "System default") + " · opened"
+            : health.mic_error || "No microphone";
+      } else if (state) {
+        state.textContent = "Retrying…";
+      }
+      if (!health || !health.ready) return;
       clearInterval(homeHealthTimer);
       homeHealthTimer = 0;
-      var facts = box.querySelectorAll(".dictate-fact strong");
-      if (facts[0]) facts[0].textContent = "Ready";
-      if (facts[1]) facts[1].textContent = String(health.engine || "") + " · " + String(health.stt || "");
       var hint = box.querySelector(".field-hint");
       if (hint) hint.remove();
     }, 3000);
@@ -79,7 +90,7 @@
     state.clips = clips;
     state.batches = batches;
 
-    var shortcut = (state.settings && state.settings.shortcut) || "Alt+Z";
+    var shortcut = (state.settings && state.settings.shortcut) || "Ctrl+Alt+D";
     var hour = new Date().getHours();
     var greeting = hour < 12 ? "Good morning." : hour < 18 ? "Good afternoon." : "Good evening.";
 
@@ -149,14 +160,19 @@
       "</div>";
 
     var lastLine = history[0] || null;
+    var micText = health
+      ? health.mic_opened
+        ? String(health.mic_name || "System default") + " · opened"
+        : health.mic_error || "No microphone"
+      : (state.settings && state.settings.microphone) || "System default";
     var status =
       '<section class="section" id="home-status"><div class="section-head"><h2>Right now</h2><a class="section-link" href="#/models">Open Models ' +
       icon("arrow", 14) +
       '</a></div><div class="dictate-facts">' +
-      dictateFact("State", health ? (health.ready ? "Ready" : "Starting the engine") : "Not answered") +
-      dictateFact("Engine", health ? String(health.engine || "") + " · " + String(health.stt || "") : "Unknown") +
-      dictateFact("Microphone", (state.settings && state.settings.microphone) || "System default") +
-      dictateFact("Last line", lastLine ? String(lastLine.translation || lastLine.text || "") : "Nothing yet") +
+      dictateFact("State", health ? (health.ready ? "Ready" : "Starting the engine") : "Retrying…", "state") +
+      dictateFact("Engine", health ? String(health.engine || "") + " · " + String(health.stt || "") : "Unknown", "engine") +
+      dictateFact("Microphone", micText, "mic") +
+      dictateFact("Last line", lastLine ? String(lastLine.translation || lastLine.text || "") : "Nothing yet", "last") +
       "</div>" +
       (health && !health.ready
         ? '<p class="field-hint" style="margin-top:var(--s-3)">The engine is still loading. Wait a few seconds, or open <a class="link" href="#/models">Models</a> to see what is missing.</p>'
@@ -216,7 +232,7 @@
         : "";
 
     page.innerHTML = welcome + hero + status + features + tools + recentSection + continueSection + emptySection;
-    if (health && !health.ready) homeWatchHealth();
+    if (!health || !health.ready) homeWatchHealth();
   }
 
   document.addEventListener("keydown", function (event) {

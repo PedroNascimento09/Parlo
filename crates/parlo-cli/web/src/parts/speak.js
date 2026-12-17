@@ -7,7 +7,7 @@
     if (!state.settings) await loadBase();
     var settings = state.settings || {};
     var stage = aiStage();
-    var shortcut = settings.shortcut || "Alt+Z";
+    var shortcut = settings.shortcut || "Ctrl+Alt+D";
     var handsFree = settings.hands_free || "";
     var heard = languageName(settings.from || "en");
     var microphone = settings.microphone || "System default";
@@ -137,9 +137,15 @@
     });
   }
 
-  function dictateFact(label, value) {
+  function dictateFact(label, value, field) {
     return (
-      '<span class="dictate-fact"><small>' + esc(label) + "</small><strong>" + esc(value) + "</strong></span>"
+      '<span class="dictate-fact"' +
+      (field ? ' data-field="' + esc(field) + '"' : "") +
+      "><small>" +
+      esc(label) +
+      "</small><strong>" +
+      esc(value) +
+      "</strong></span>"
     );
   }
 

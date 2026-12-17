@@ -53,7 +53,7 @@ function load(health, overrides = {}) {
 }
 
 test("the hero offers dictation, reading and translation", async () => {
-  const { context } = load({ ready: true, engine: "parlo-engine", stt: "whisper" });
+  const { context } = load({ ready: true, engine: "parlo-engine", stt: "whisper", mic_opened: true, mic_name: "System default" });
   await context.pageHome();
   const html = context.page.innerHTML;
   assert.match(html, /href="#\/speak"/);
@@ -63,18 +63,18 @@ test("the hero offers dictation, reading and translation", async () => {
 });
 
 test("the home page shows the state of the machine", async () => {
-  const { context } = load({ ready: true, engine: "parlo-engine", stt: "whisper" });
+  const { context } = load({ ready: true, engine: "parlo-engine", stt: "whisper", mic_opened: true, mic_name: "System default" });
   await context.pageHome();
   const html = context.page.innerHTML;
   assert.match(html, /Right now/);
   assert.match(html, /<small>State<\/small><strong>Ready<\/strong>/);
   assert.match(html, /<small>Engine<\/small><strong>parlo-engine · whisper<\/strong>/);
-  assert.match(html, /<small>Microphone<\/small><strong>System default<\/strong>/);
+  assert.match(html, /<small>Microphone<\/small><strong>System default · opened<\/strong>/);
   assert.match(html, /<small>Last line<\/small><strong>Nothing yet<\/strong>/);
 });
 
 test("an engine that is still loading says so and points at Models", async () => {
-  const { context } = load({ ready: false, engine: "parlo-engine", stt: "whisper" });
+  const { context } = load({ ready: false, engine: "parlo-engine", stt: "whisper", mic_opened: true, mic_name: "System default" });
   await context.pageHome();
   const html = context.page.innerHTML;
   assert.match(html, /<small>State<\/small><strong>Starting the engine<\/strong>/);
@@ -83,18 +83,24 @@ test("an engine that is still loading says so and points at Models", async () =>
 });
 
 test("the facts turn ready when the engine finishes loading", async () => {
-  const facts = [{ textContent: "Starting the engine" }, { textContent: "parlo-engine · whisper" }];
+  const facts = {
+    '[data-field="state"] strong': { textContent: "Starting the engine" },
+    '[data-field="engine"] strong': { textContent: "parlo-engine · whisper" },
+    '[data-field="mic"] strong': { textContent: "System default" },
+  };
   const hint = {
     removed: false,
     remove() {
       this.removed = true;
     },
   };
-  const box = { querySelectorAll: () => facts, querySelector: () => hint };
+  const box = {
+    querySelector: (selector) => (selector === ".field-hint" ? hint : facts[selector] || null),
+  };
   let tick = null;
   let asked = 0;
   const { context } = load(
-    { ready: false, engine: "parlo-engine", stt: "whisper" },
+    { ready: false, engine: "parlo-engine", stt: "whisper", mic_opened: true, mic_name: "System default" },
     {
       api: async (path) => {
         if (path !== "/health") return [];
@@ -110,17 +116,17 @@ test("the facts turn ready when the engine finishes loading", async () => {
   );
   await context.pageHome();
   await tick();
-  assert.equal(facts[0].textContent, "Ready");
-  assert.equal(facts[1].textContent, "parlo-engine · whisper");
+  assert.equal(facts['[data-field="state"] strong'].textContent, "Ready");
+  assert.equal(facts['[data-field="engine"] strong'].textContent, "parlo-engine · whisper");
   assert.equal(hint.removed, true);
 });
 
 test("the page keeps looking while the engine loads and stops once it is ready", async () => {
-  const loading = load({ ready: false, engine: "parlo-engine", stt: "whisper" });
+  const loading = load({ ready: false, engine: "parlo-engine", stt: "whisper", mic_opened: true, mic_name: "System default" });
   await loading.context.pageHome();
   assert.equal(loading.timers(), 1);
 
-  const ready = load({ ready: true, engine: "parlo-engine", stt: "whisper" });
+  const ready = load({ ready: true, engine: "parlo-engine", stt: "whisper", mic_opened: true, mic_name: "System default" });
   await ready.context.pageHome();
   assert.equal(ready.timers(), 0);
 });

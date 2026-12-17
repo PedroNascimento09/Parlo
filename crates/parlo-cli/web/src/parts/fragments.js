@@ -74,7 +74,9 @@
   function progressBar(value, running) {
     var width = Math.max(0, Math.min(1, Number(value) || 0)) * 100;
     return (
-      '<div class="bar" style="inline-size:120px" data-state="' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+      Math.round(width) +
+      '" aria-label="Progress" style="inline-size:120px" data-state="' +
       (running ? "running" : "idle") +
       '"><i style="width:' +
       width +

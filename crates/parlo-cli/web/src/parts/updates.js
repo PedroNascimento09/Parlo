@@ -5,6 +5,8 @@
     var progress = await api("/update/progress").catch(function () {
       return null;
     });
+    if (!state.settings) await loadBase();
+    var channel = (state.settings && state.settings.update_channel) || "stable";
 
     page.innerHTML =
       header("Updates", "Check for a new version and install it over this copy.", '<span class="counter">Parlo ' + esc(VERSION) + "</span>") +
@@ -12,7 +14,7 @@
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">This copy</span></div>' +
       kv("Version", VERSION) +
-      kv("Channel", "stable") +
+      kv("Channel", channel) +
       kv("Latest", latest && latest.latest ? latest.latest : "not known") +
       (latest && latest.error ? '<p class="field-hint" data-tone="warn">' + esc(latest.error) + "</p>" : "") +
       '<div class="row-gap" style="margin-top:var(--s-3)"><button class="btn btn-sm" data-act="update-check">Check again</button></div></div>' +
@@ -27,7 +29,7 @@
       '<div class="row-gap" style="margin-top:var(--s-3)">' +
       (progress && progress.running
         ? ""
-        : progress && progress.phase === "ready" && latest && progress.version === latest.latest
+        : progress && progress.phase === "ready"
         ? '<button class="btn btn-sm btn-primary" data-act="update-restart">Restart to finish</button>'
         : latest && latest.available
         ? '<button class="btn btn-sm btn-primary" data-act="update-install">Install Parlo ' + esc(latest.latest) + "</button>"

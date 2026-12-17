@@ -35,7 +35,7 @@
       '<div class="row-gap"><a class="btn btn-sm" href="#/settings/updates">Check for updates</a>' +
       '<a class="btn btn-sm" href="#/settings/about">About</a>' +
       '<a class="btn btn-sm" href="#/settings/licences">Terms</a></div></div>';
-    keyRecorder(document.getElementById("key-shortcut"), settings.shortcut || "Alt+Z", function (value) {
+    keyRecorder(document.getElementById("key-shortcut"), settings.shortcut || "Ctrl+Alt+D", function (value) {
       saveSettings({ shortcut: value });
     });
   }

@@ -13,6 +13,17 @@ pub struct Recording {
     pub samples: Vec<f32>,
 }
 
+pub fn mic_status() -> (String, bool, String) {
+    match open_input(None) {
+        Ok((device, _)) => (
+            device.name().unwrap_or_else(|_| "unnamed".to_string()),
+            true,
+            String::new(),
+        ),
+        Err(error) => (devices().unwrap_or_default().into_iter().next().unwrap_or_default(), false, error),
+    }
+}
+
 pub fn devices() -> Result<Vec<String>, String> {
     let host = cpal::default_host();
     if host.default_input_device().is_none() {

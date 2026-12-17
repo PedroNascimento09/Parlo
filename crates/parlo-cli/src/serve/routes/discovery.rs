@@ -60,11 +60,15 @@ fn health(stream: &mut dyn Stream, session: &Session, started: Instant) -> Resul
     let chosen = session.chosen();
     let engine = chosen.engine.clone();
     let ready = session.is_ready();
+    let mic = crate::record::mic_status();
     let body = format!(
-        "{{\"status\":\"ok\",\"ready\":{ready},\"uptime_s\":{uptime},\"engine\":\"{engine}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\"}}",
+        "{{\"status\":\"ok\",\"ready\":{ready},\"uptime_s\":{uptime},\"engine\":\"{engine}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"mic_name\":\"{}\",\"mic_opened\":{},\"mic_error\":\"{}\"}}",
         json_string(&chosen.stt),
         json_string(&chosen.from),
-        json_string(&chosen.to)
+        json_string(&chosen.to),
+        json_string(&mic.0),
+        mic.1,
+        json_string(&mic.2)
     );
     respond_json(stream, "200 OK", &body).map(|()| Flow::Serve)
 }

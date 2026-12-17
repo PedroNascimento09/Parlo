@@ -19,7 +19,7 @@
       if (state.filter === "favourites") return Boolean(entry.favourite);
       return true;
     });
-    var shortcut = (state.settings && state.settings.shortcut) || "Alt+Z";
+    var shortcut = (state.settings && state.settings.shortcut) || "Ctrl+Alt+D";
     var toolbar =
       '<div class="toolbar"><div class="row-gap">' +
       filterChip("all", "All") +
