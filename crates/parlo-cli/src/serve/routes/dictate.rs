@@ -235,6 +235,7 @@ fn handle(
             )
             .map(|()| Flow::Serve);
         }
+        let file_source = source == "file";
         let wanted_language = header(headers, "x-parlo-language")
             .unwrap_or_default()
             .trim()
@@ -490,7 +491,7 @@ fn handle(
         .to_string();
         let cleared = crate::cleanup::as_json(&cleaned.changes);
         let text = cleaned.text;
-        let mode = if source == "file" { "file" } else { "dictate" };
+        let mode = if file_source { "file" } else { "dictate" };
         let mut entry =
             crate::history::Entry::now(&text, &translation, &source, &written, &app, mode);
         entry.seconds = f64::from(seconds);
