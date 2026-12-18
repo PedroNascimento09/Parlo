@@ -10,12 +10,8 @@ const ICON: &[u8] = include_bytes!("../../../assets/icons/parlo-32.png");
 pub struct AutostartItem(Mutex<Option<CheckMenuItem<Wry>>>);
 
 pub fn install(app: &AppHandle) -> tauri::Result<()> {
-    let dictate = MenuItem::with_id(app, "dictate", "Dictate", true, None::<&str>)?;
-    let copy = MenuItem::with_id(app, "copy", "Copy dictation", true, None::<&str>)?;
-    let review = MenuItem::with_id(app, "review", "Review dictation", true, None::<&str>)?;
     let live = MenuItem::with_id(app, "live", "Live", true, None::<&str>)?;
     let captions = MenuItem::with_id(app, "captions", "Captions", true, None::<&str>)?;
-    let undo = MenuItem::with_id(app, "undo", "Undo last dictation", true, None::<&str>)?;
     let home = MenuItem::with_id(app, "home", "Home", true, None::<&str>)?;
     let library = MenuItem::with_id(app, "library", "Library", true, None::<&str>)?;
     let meetings = MenuItem::with_id(app, "meetings", "Meetings", true, None::<&str>)?;
@@ -33,12 +29,8 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(
         app,
         &[
-            &dictate,
-            &copy,
-            &review,
             &live,
             &captions,
-            &undo,
             &PredefinedMenuItem::separator(app)?,
             &home,
             &library,
@@ -60,12 +52,8 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
-            "dictate" => crate::island::show(app),
-            "copy" => crate::island::copy_recovery(app),
-            "review" => crate::island::review_recovery(app),
             "live" => crate::live_toggle(app),
             "captions" => crate::captions_toggle(app),
-            "undo" => crate::undo_last(app),
             "home" => focus_hub(app, Some("home")),
             "library" => focus_hub(app, Some("library")),
             "meetings" => focus_hub(app, Some("meetings")),
@@ -82,7 +70,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
                 ..
             } = event
             {
-                crate::island::toggle(tray.app_handle());
+                focus_hub(tray.app_handle(), Some("home"));
             }
         })
         .build(app)?;
@@ -123,11 +111,5 @@ pub fn focus_hub(app: &AppHandle, section: Option<&str>) {
             url.set_fragment(Some(section));
             let _ = window.navigate(url);
         }
-    }
-}
-
-pub fn set_status(app: &AppHandle, text: &str) {
-    if let Some(tray) = app.tray_by_id("presence") {
-        let _ = tray.set_tooltip(Some(text));
     }
 }

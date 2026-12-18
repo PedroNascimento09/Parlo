@@ -12,11 +12,10 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::webview::{PermissionKind, PermissionResponse};
 use tauri::{Manager, PhysicalPosition, PhysicalSize, RunEvent, Url, WebviewWindow};
 
-mod island;
 mod presence;
 mod surfaces;
-use surfaces::{create_surface_window, place, place_meeting, surface_toggle, watch_island};
-pub use surfaces::{fit_island, live_toggle, ISLAND_LIVE, ISLAND_OPTIONS};
+pub use surfaces::live_toggle;
+use surfaces::{create_surface_window, place_meeting, surface_toggle};
 
 const READY_TIMEOUT: Duration = Duration::from_secs(240);
 const INSTANCE_PORT: u16 = 47_911;
@@ -24,8 +23,6 @@ const SERVER_PORT: u16 = 47_912;
 const WAKE: &[u8] = b"parlo-show\n";
 
 static INSTANCE: OnceLock<TcpListener> = OnceLock::new();
-const ISLAND_WIDTH: f64 = 380.0;
-const ISLAND_HEIGHT: f64 = 360.0;
 const MEETING_WIDTH: f64 = 420.0;
 const MEETING_HEIGHT: f64 = 300.0;
 const MEETING_MARGIN: f64 = 24.0;
@@ -73,7 +70,6 @@ fn main() {
             if let Err(error) = presence::install(app.handle()) {
                 note(&format!("the tray presence is not available: {error}"));
             }
-            island::listen(app.handle().clone());
             lift_on_wake(app.handle().clone());
             let handle = app.handle().clone();
             let watcher = app.handle().clone();
@@ -87,8 +83,7 @@ fn main() {
             read_meeting,
             open_settings,
             spotlight,
-            spotlight_hide,
-            island::island_focus
+            spotlight_hide
         ])
         .build(tauri::generate_context!())
         .expect("cannot build the window");
@@ -198,53 +193,10 @@ fn serve(handle: tauri::AppHandle, window: WebviewWindow) {
             fail(&window);
         }
     }
-
-    show_island(&handle, port, &token);
-
-    let watcher = handle.clone();
-    let watch_token = token.clone();
-    std::thread::spawn(move || watch_island(watcher, port, watch_token));
-}
-
-fn show_island(handle: &tauri::AppHandle, port: u16, token: &str) {
-    let Some(window) = handle.get_webview_window("island") else {
-        note("the dictation island is missing from the window list");
-        return;
-    };
-    place(&window);
-    let selftest = if std::env::var("PARLO_SELFTEST_TRANSCRIPT").is_ok() {
-        "&selftest=1"
-    } else {
-        ""
-    };
-    match Url::parse(&format!(
-        "http://127.0.0.1:{port}/island?t={token}{selftest}"
-    )) {
-        Ok(url) => {
-            if let Err(error) = window.navigate(url) {
-                note(&format!("cannot open the dictation island: {error}"));
-            }
-        }
-        Err(error) => note(&format!("cannot build the island address: {error}")),
-    }
 }
 
 pub fn captions_toggle(handle: &tauri::AppHandle) {
     surface_toggle(handle, "captions", "/captions");
-}
-
-pub fn undo_last(handle: &tauri::AppHandle) {
-    let address = handle
-        .try_state::<Address>()
-        .and_then(|address| address.0.lock().ok().and_then(|slot| slot.clone()));
-    let Some((port, token)) = address else {
-        note("undo needs the engine address, which is not ready yet");
-        return;
-    };
-    match post(port, &token, "/undo") {
-        Ok(answer) => note(&format!("undo: {answer}")),
-        Err(error) => note(&format!("undo: {error}")),
-    }
 }
 
 #[tauri::command]
@@ -348,22 +300,6 @@ pub fn translate_selected(handle: &tauri::AppHandle) {
         std::thread::sleep(Duration::from_millis(90));
     }
     note("the translation shortcut found no selected text in the clipboard");
-}
-
-fn post(port: u16, token: &str, path: &str) -> Result<String, String> {
-    let mut stream = TcpStream::connect(("127.0.0.1", port)).map_err(|error| error.to_string())?;
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-    let request = format!(
-        "POST {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-    );
-    stream
-        .write_all(request.as_bytes())
-        .map_err(|error| error.to_string())?;
-    let mut answer = String::new();
-    stream
-        .read_to_string(&mut answer)
-        .map_err(|error| error.to_string())?;
-    Ok(answer.lines().last().unwrap_or("").trim().to_string())
 }
 
 pub fn meeting_toggle(handle: &tauri::AppHandle) {

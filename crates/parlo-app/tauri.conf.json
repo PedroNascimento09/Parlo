@@ -19,21 +19,6 @@
         "resizable": true,
         "decorations": false,
         "backgroundColor": "#121213"
-      },
-      {
-        "label": "island",
-        "title": "Parlo Dictate",
-        "width": 380,
-        "height": 360,
-        "resizable": false,
-        "maximizable": false,
-        "decorations": false,
-        "transparent": true,
-        "shadow": false,
-        "alwaysOnTop": true,
-        "skipTaskbar": true,
-        "visible": false,
-        "focus": false
       }
     ],
     "security": {
