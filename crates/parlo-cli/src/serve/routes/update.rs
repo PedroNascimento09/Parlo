@@ -117,6 +117,7 @@ fn handle(
             .map(|()| Flow::Serve);
         }
         let version = latest.version.clone();
+        update::report(true, "downloading", 0, &version);
         let thread_version = version.clone();
         std::thread::spawn(move || {
             let version = thread_version;
