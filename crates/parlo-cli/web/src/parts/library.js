@@ -204,8 +204,7 @@
         "</div></section>";
     } else {
       body +=
-        '<section class="panel"><span class="panel-title">Nothing kept yet</span><p class="field-hint">Parlo fills this library as you use it. A dictation becomes a line, a sentence read aloud becomes a clip, and a book, a dub or a meeting lands here with the rest.</p><div class="row-gap">' +
-        '<a class="btn" href="#/speak">' + icon("mic", 14) + " Dictate a sentence</a>" +
+        '<section class="panel"><span class="panel-title">Nothing kept yet</span><p class="field-hint">Parlo fills this library as you use it. A sentence read aloud becomes a clip, and a book, a dub or a meeting lands here with the rest.</p><div class="row-gap">' +
         '<a class="btn" href="#/read">' + icon("speaker", 14) + " Read one aloud</a>" +
         '<a class="btn" href="#/audiobooks/new">' + icon("book", 14) + " Create a book</a></div></section>";
     }

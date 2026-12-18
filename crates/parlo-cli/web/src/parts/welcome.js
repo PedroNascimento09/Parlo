@@ -136,7 +136,7 @@
       body =
         '<div class="welcome-hero"><h2>Three things, all offline.</h2>' +
         '<div class="welcome-cards">' +
-        '<article><strong>Dictate</strong><p>Press your key in any program and speak. Parlo types it where the cursor is and keeps the line in Library.</p></article>' +
+        '<article><strong>Read aloud</strong><p>Paste text and hear it in a voice installed on this computer.</p></article>' +
         '<article><strong>Read aloud</strong><p>Paste a page and hear it in a voice built here. Set the pace and the mood before it starts.</p></article>' +
         '<article><strong>Translate</strong><p>Move text between the languages on this machine, without sending a word away.</p></article>' +
         "</div></div>" +
@@ -200,7 +200,7 @@
         "</h2>" +
         '<p class="welcome-lead">' +
         (ready
-          ? esc(shown.name) + " is on this computer. Press your key in any program and speak."
+          ? esc(shown.name) + " is on this computer. Paste some text and read it aloud."
           : "The download carries on in the background. You can close this page and use Parlo while it works.") +
         "</p>" +
         '<section class="panel" style="gap:var(--s-3);margin-top:var(--s-4)"><div class="panel-head"><span class="panel-title">' +
@@ -301,7 +301,7 @@
       if (!(await activateMode(id))) return;
       await api("/onboarding/finish", { method: "POST", body: "{}" });
       writeWelcomeStage(1);
-      toast("Parlo is ready. Press your key and speak.");
+      toast("Parlo is ready.");
       location.hash = "#/";
     } catch (error) {
       failed(error);
