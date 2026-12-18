@@ -215,6 +215,7 @@ jobs:
           Copy-Item release/WebView2Loader.dll $payload/
           Copy-Item release/parlo.png $payload/
           Copy-Item release/parlo-engine "$payload/parlo-engine" -Recurse
+          Copy-Item release/parlo-engine-rs "$payload/parlo-engine-rs" -Recurse
           $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
           $tag = ("${{ github.event.inputs.tag || github.ref_name }}").TrimStart("v")
           if ($tag -ne $version) { throw "the tag $tag does not match the Cargo.toml version $version" }
@@ -244,6 +245,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          body_path: docs/releases/v${{ github.event.inputs.tag || github.ref_name }}.md
           files: |
             ${{ matrix.archive }}
             sbom.cdx.json
