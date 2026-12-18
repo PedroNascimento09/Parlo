@@ -20,25 +20,25 @@ An initial model, written against the code as it is, not as it might be. It name
 ## What is in place
 
 - The default listener binds to `127.0.0.1`. Network sharing and the separate TLS server are opt-in and can listen on the network.
-- `POST /translate`, `POST /update` and `POST /models` require the token, sent as `Authorization: Bearer` or `x-parlo-token`, compared with a constant-time comparison that does not return early on the first different byte (`serve::authorised`, `serve::constant_time_eq`).
-- The standalone server and WebSocket tickets use random tokens from the Rustls cryptographic provider. The app generates a separate token at startup, passes it to the server and includes it in the page URL. The standalone server prints its token; the app-managed server does not print it to the engine log.
+- Every route requires the token, sent as `Authorization: Bearer` or `x-parlo-token`, except the static pages, `/health` and `/.well-known/parlo`; local mode enforces the token too, and the share listener requires its PIN. Tokens are compared with a constant-time comparison that does not return early on the first different byte (`serve::authorised`, `serve::constant_time_eq`).
+- The standalone server and WebSocket tickets use random tokens from the Rustls cryptographic provider. The app generates a separate token from the operating system random source at startup, passes it to the server in its environment and includes it in the page URL. The standalone server prints its token; the app-managed server does not print it to the engine log.
 - Requests are bounded: 16 KiB of headers, 20 MiB of body, 10 second read timeout and 30 second write timeout per connection (`serve::MAX_HEAD`, `serve::MAX_BODY`).
 - Audio is validated before use: RIFF/WAVE header, PCM16 only, chunk sizes checked against the buffer, even data length (`parlo_core::wav::read_pcm16`), and the API additionally requires 16 kHz mono.
-- JSON bodies are escaped before they are written (`serve::json_string`), so a Windows path in an error message cannot break the response.
-- The page talks to two places only: the local server, and `https://api.github.com/repos/PedroNascimento09/Parlo/releases/latest` for the update check. It loads no font, script or image from anywhere else.
-- There is no telemetry, no analytics and no HTTP client in the Rust core. Audio is not part of any request except the loopback one that translates it.
+- JSON bodies are escaped before they are written, including control characters (`serve::json_string`), so a Windows path or a tab in an error message cannot break the response.
+- The page talks to two places only: the local server, and `https://api.github.com/repos/PedroNascimento09/Parlo/releases/latest` for the update check. It loads no font, script or image from anywhere else. The local server sends a Content-Security-Policy on every response and allows only the inline styles, data images, blob audio and blob audio worklets the interface uses.
+- There is no telemetry and no analytics. The release feed, the archive download and the archive SHA-256 check use the Rust HTTPS client; the updater still starts the platform archive tool to unpack. Audio is not part of any request except the loopback one that translates it.
 - Model downloads are verified. `setup_models.py` asks the Hugging Face API for the sha256 it publishes for every file, streams the download into a `.part` file while hashing it, compares the size as well, and only renames it into place when both match. A mismatch deletes the part file and stops the install. When the metadata call itself fails, it warns once and falls back to the size check, so an offline-ish install still works.
 
 ## What is not in place yet
 
-- **Network sharing uses unencrypted HTTP.** When enabled, the PIN and requests can be read by someone on the network. The PIN accepts four to eight digits and there is no rate limit. Use sharing only on a trusted network; the separate TLS server requires a certificate and token.
+- **Network sharing uses unencrypted HTTP.** When enabled, the PIN and requests can be read by someone on the network. The PIN accepts four to eight digits; eight wrong PINs in a minute lock the share port for one minute, and the share listener serves only pages, translation, speech, live audio and the OpenAI compatible routes, never settings, history, files, models or updates. Use sharing only on a trusted network; the separate TLS server requires a certificate and token.
 - **Release checksums are not signatures.** The updater checks the archive against `SHA256SUMS.txt` from the selected release before extraction. Someone who can replace both files can still supply a malicious update; the Windows builds are unsigned unless a signing certificate is configured.
 - **The model integrity check trusts the transport and the API.** The sha256 comes from the same host over HTTPS, so an attacker who can lie about the file can usually lie about the digest too. It catches a corrupted or truncated download, a mirror serving the wrong bytes, and a file replaced on disk; it does not catch a compromised Hugging Face account. A digest pinned in the repository, published with each release, would close that gap.
 - **Page and API share one origin.** The interface is served by the same server as the API, so there is no browser-enforced separation between them.
-- **No rate limiting.** The token comparison is cheap, but nothing slows down repeated attempts to guess one, and nothing limits repeated translation requests.
+- **No token rate limit.** The share PIN locks for one minute after eight wrong attempts, but nothing slows repeated attempts to guess the token, and nothing limits repeated translation requests.
 - **The token lives in a URL.** It appears in the browser address bar, in history, and in anything that logs URLs. It is not rotated, and every start of `parlo app` produces a new one only because the process restarts.
 - **The sidecar trusts the Python on disk.** `SidecarEngine::spawn` runs `serve.py` with the interpreter it finds (`PARLO_PYTHON`, then `.venv`, then `python`), so a modified script or a shadowed interpreter runs with the user's rights.
-- **Updating does not provide a complete rollback.** The current updater replaces the CLI binary, not the app window or engine, and does not create `parlo.previous`.
+- **Updating does not provide a complete rollback.** The updater replaces every program in the copy and starts the app again after the user presses Restart, but it does not keep a previous version to return to after a failed start.
 
 ## What you can do
 

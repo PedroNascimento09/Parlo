@@ -22,7 +22,7 @@ pub(crate) fn doctor() -> Result<(), String> {
         input.sample_rate()
     );
     println!("engine format     {} Hz mono", output.sample_rate());
-    println!("engines           echo, sidecar (needs python and engines/hibiki)");
+    println!("engines           cascade (default), echo, sidecar (protocol reference only)");
     println!();
     println!("latency budget");
     println!("  capture         {:>5} ms", budget.capture_ms);

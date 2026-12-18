@@ -28,7 +28,7 @@ Rules an adapter must follow:
 |---|---|---|---|---|
 | `cascade` | Voice, captions | Any modern CPU, GPU optional | Apache-2.0, optional GPL voice | Default; it translates the direction chosen in settings, with the OPUS-MT packages that direction has |
 | `echo` | Development only | Any | Apache-2.0 | Tests and demos |
-| `hibiki` | Voice preserved | NVIDIA 8 to 12 GB VRAM | CC BY-NC-SA 4.0 | Optional premium |
+| `hibiki` | Voice preserved | NVIDIA 8 to 12 GB VRAM | CC BY-NC-SA 4.0 | Protocol reference; unavailable until weights are wired |
 | `cloud` | Voice | Any | Vendor terms | Opt-in, off by default |
 
 ## Graphic acceleration
@@ -411,7 +411,7 @@ Base64 costs about 33 percent overhead. That is acceptable for a reference adapt
 parlo translate in.wav out.wav --engine sidecar
 ```
 
-The CLI starts `serve.py` in `engines/hibiki`, performs the `hello` handshake, and sends every frame through the protocol.
+The CLI starts `serve.py` in `engines/hibiki`, performs the `hello` handshake, and sends every frame through the protocol. The bundled `engines/hibiki` engine is a protocol reference only: its translation always answers that the model weights are not wired up yet. It is useful for testing the protocol; use the default `cascade` engine for real translation.
 
 | Variable | Default | Purpose |
 |---|---|---|

@@ -5,6 +5,16 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ## [Unreleased]
 
 ### Fixed
+- The local server policy now allows the inline styles, data images, blob audio and blob audio worklets the interface uses, and the theme boot script is an external file, so the window styles, sound previews and microphone recording work under the policy.
+- Security headers, including the content security policy, are sent on file downloads, named exports, audio replies, NDJSON translation streams and server-sent events, not only JSON replies.
+- Updates download the archive with the Rust HTTPS client, verify its SHA-256 in Rust, wait for the restart button instead of replacing files during the download, close the app window cleanly when the server exits for a restart, and keep the update staged until the user presses Restart.
+- The release workflow writes the release note body from `docs/releases/vX.Y.Z.md` and puts `parlo-engine-rs` in the Windows installer payload.
+- Share mode serves only pages, translation, speech, live audio and the OpenAI compatible routes, and locks the share port for one minute after eight wrong PINs. Private routes require a token in local mode too, and the websocket stream validates its query token or ticket without a double check.
+- The remote speech server address must use HTTPS unless it points at this computer, so the key and audio do not go in plain HTTP to a public host.
+- The configuration and address files are written with owner-only permissions on Unix, the app passes the server token in its environment instead of the command line, and the app token comes from the operating system random source.
+- The app checks the complete settings request before saving, saves once, and now persists the locale setting and reports every recogniser in the settings state.
+- JSON strings escape every control character, multipart parsing matches the exact boundary, the sidecar checks the sequence number and waits longer for long jobs, file dictations keep their mode, and the locale setting no longer restarts the engine.
+- The shell installer checks the Linux architecture, links the CLI too, and both installers unpack into a staging folder before replacing an existing install.
 - The Rust engine answers every wire operation the app sends. `flush`, `translate_file`, `clean`, `embed`, `diarize`, `load`, `unload` and `lifecycle` no longer return `unknown op`, so ending a dictation, cleaning text, voice matching and speaker turns fail with a clear sentence instead of a protocol error, and whole file translation falls back to chunked frames.
 - The sidecar waits at most 90 seconds for an answer and skips stray non JSON lines, so a wedged engine fails with a reason instead of hanging the dictation.
 - An unknown target language no longer reads aloud in an English voice. The engine says no voice is installed and the app shows it.
