@@ -26,30 +26,6 @@ pub(crate) fn ask_meetings(question: &str) -> String {
     .to_string()
 }
 
-pub(crate) fn recent_dictations(arguments: &Value) -> String {
-    let entries: Vec<Value> = crate::history::recent(limit_of(arguments))
-        .iter()
-        .map(entry_json)
-        .collect();
-    json!(entries).to_string()
-}
-
-pub(crate) fn search_dictations(query: &str, arguments: &Value) -> String {
-    let entries: Vec<Value> = crate::history::search(query, limit_of(arguments))
-        .iter()
-        .map(entry_json)
-        .collect();
-    json!(entries).to_string()
-}
-
-pub(crate) fn favourite_dictations(arguments: &Value) -> String {
-    let entries: Vec<Value> = crate::history::favourites(limit_of(arguments))
-        .iter()
-        .map(entry_json)
-        .collect();
-    json!(entries).to_string()
-}
-
 pub(crate) fn limit_of(arguments: &Value) -> usize {
     arguments
         .get("limit")

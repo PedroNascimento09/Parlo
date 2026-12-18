@@ -32,17 +32,6 @@ pub fn tools() -> Value {
             },
         },
         {
-            "name": "recent_dictations",
-            "description": "The most recent dictations kept in the library, newest first.",
-            "inputSchema": {
-                "type": "object",
-                "properties": {
-                    "limit": { "type": "integer", "minimum": 1, "maximum": 50 },
-                },
-                "additionalProperties": false,
-            },
-        },
-        {
             "name": "list_models",
             "description": "Every model in the catalogue with its licence, download size, languages, devices and whether it is installed.",
             "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
@@ -56,30 +45,6 @@ pub fn tools() -> Value {
             "name": "capabilities",
             "description": "What this Parlo server can do, which transports it speaks, how it authenticates and where audio stays.",
             "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
-        },
-        {
-            "name": "search_dictations",
-            "description": "Search past dictations by their text, translation or program, newest first.",
-            "inputSchema": {
-                "type": "object",
-                "properties": {
-                    "query": { "type": "string", "description": "The words to look for." },
-                    "limit": { "type": "integer", "minimum": 1, "maximum": 50 },
-                },
-                "required": ["query"],
-                "additionalProperties": false,
-            },
-        },
-        {
-            "name": "favourite_dictations",
-            "description": "The dictations marked as favourites, newest first.",
-            "inputSchema": {
-                "type": "object",
-                "properties": {
-                    "limit": { "type": "integer", "minimum": 1, "maximum": 50 },
-                },
-                "additionalProperties": false,
-            },
         },
         {
             "name": "meeting_transcript",

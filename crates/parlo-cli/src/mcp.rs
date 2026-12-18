@@ -120,17 +120,14 @@ mod tests {
             .iter()
             .filter_map(|tool| tool["name"].as_str())
             .collect();
-        assert_eq!(tools.len(), 16);
+        assert_eq!(tools.len(), 13);
         for name in [
             "list_meetings",
             "ask_meetings",
             "meeting_notes",
-            "recent_dictations",
             "list_models",
             "list_engines",
             "capabilities",
-            "search_dictations",
-            "favourite_dictations",
             "meeting_transcript",
             "meeting_actions",
             "meeting_decisions",
@@ -151,13 +148,10 @@ mod tests {
     fn every_documented_tool_is_callable() {
         let calls = [
             ("list_meetings", json!({})),
-            ("recent_dictations", json!({ "limit": 5 })),
             ("ask_meetings", json!({ "question": "decisions" })),
             ("list_models", json!({})),
             ("list_engines", json!({})),
             ("capabilities", json!({})),
-            ("search_dictations", json!({ "query": "test" })),
-            ("favourite_dictations", json!({ "limit": 5 })),
             ("list_voices", json!({ "language": "pt" })),
         ];
         for (name, arguments) in calls {
@@ -295,6 +289,6 @@ mod tests {
         let initialized: Value = serde_json::from_str(lines[0]).unwrap();
         assert_eq!(initialized["result"]["serverInfo"]["name"], "parlo");
         let listed: Value = serde_json::from_str(lines[1]).unwrap();
-        assert_eq!(listed["result"]["tools"].as_array().unwrap().len(), 16);
+        assert_eq!(listed["result"]["tools"].as_array().unwrap().len(), 13);
     }
 }

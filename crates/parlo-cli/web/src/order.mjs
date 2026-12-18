@@ -21,7 +21,6 @@ export const jsParts = [
   "data",
   "home",
   "library",
-  "speak",
   "read",
   "read-emotion",
   "read-layout",

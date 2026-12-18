@@ -86,7 +86,7 @@ pub(crate) fn capabilities() -> String {
         "local": true,
         "transports": ["http", "websocket", "mcp-http", "mcp-stdio"],
         "authentication": "x-parlo-token or Authorization: Bearer",
-        "capabilities": ["dictation", "translation", "meetings", "voices", "dubbing", "diarisation"],
+        "capabilities": ["translation", "meetings", "voices", "dubbing", "diarisation"],
         "privacy": "audio stays on this computer",
     })
     .to_string()

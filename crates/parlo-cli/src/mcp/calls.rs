@@ -19,15 +19,9 @@ pub(crate) fn call(params: &Value) -> Value {
             },
             None => return failure("meeting_notes needs a meeting id"),
         },
-        "recent_dictations" => recent_dictations(&arguments),
         "list_models" => list_models(),
         "list_engines" => list_engines(),
         "capabilities" => capabilities(),
-        "search_dictations" => match arguments.get("query").and_then(Value::as_str) {
-            Some(query) if !query.trim().is_empty() => search_dictations(query, &arguments),
-            _ => return failure("search_dictations needs a query"),
-        },
-        "favourite_dictations" => favourite_dictations(&arguments),
         "meeting_transcript" => match render_meeting(&arguments, name, transcript_json) {
             Ok(text) => text,
             Err(error) => return failure(&error),
