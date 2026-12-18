@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 use super::{chosen, probe, ready};
 use crate::serve::auth::authorised;
-use crate::serve::http::{respond, respond_json, Stream};
+use crate::serve::http::{respond, respond_json, Stream, SECURITY_HEADERS};
 use crate::serve::{json_string, Flow, Session};
 use crate::translation_store as store;
 
@@ -223,7 +223,7 @@ fn stream_post(
     let total = chunks.len();
     stream
         .write_all(
-            b"HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
+            format!("HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nCache-Control: no-store\r\n{SECURITY_HEADERS}Connection: close\r\n\r\n").as_bytes(),
         )
         .map_err(|error| error.to_string())?;
     let _ = stream.flush();

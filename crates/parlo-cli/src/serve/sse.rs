@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-use crate::serve::http::Stream;
+use crate::serve::http::{Stream, SECURITY_HEADERS};
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 
@@ -10,7 +10,7 @@ pub fn stream<T>(
 ) -> Result<(), String> {
     stream
         .write_all(
-            b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
+            format!("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\n{SECURITY_HEADERS}Connection: close\r\n\r\n").as_bytes(),
         )
         .map_err(|error| error.to_string())?;
     loop {
