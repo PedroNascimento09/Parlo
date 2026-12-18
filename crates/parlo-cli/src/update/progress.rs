@@ -46,18 +46,3 @@ pub fn progress_json() -> String {
     })
     .to_string()
 }
-pub fn percent_from_curl(line: &str) -> Option<u8> {
-    let index = line.find('%')?;
-    let digits: String = line[..index]
-        .chars()
-        .rev()
-        .take_while(|character| character.is_ascii_digit() || *character == '.')
-        .collect::<String>()
-        .chars()
-        .rev()
-        .collect();
-    digits
-        .parse::<f32>()
-        .ok()
-        .map(|value| value.clamp(0.0, 100.0) as u8)
-}

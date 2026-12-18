@@ -34,12 +34,30 @@ pub fn address_path() -> PathBuf {
 }
 
 fn write_address(port: u16, token: &str) {
-    if let Some(root) = address_path().parent() {
-        let _ = fs::create_dir_all(root);
-        let _ = fs::write(
-            address_path(),
-            format!("{{\"port\":{port},\"token\":\"{token}\"}}"),
-        );
+    let path = address_path();
+    let Some(root) = path.parent() else {
+        return;
+    };
+    let _ = fs::create_dir_all(root);
+    let text = serde_json::json!({ "port": port, "token": token }).to_string();
+    #[cfg(unix)]
+    {
+        use std::io::Write;
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        if let Ok(mut file) = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(&path)
+        {
+            let _ = file.write_all(text.as_bytes());
+            let _ = fs::set_permissions(&path, fs::Permissions::from_mode(0o600));
+        }
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = fs::write(&path, text);
     }
 }
 
@@ -251,7 +269,6 @@ pub(super) fn listen_tls(
         let open = Open;
         let token = token.clone();
         let session = Arc::clone(&session);
-        let accepting = Arc::clone(&accepting);
         let config = Arc::clone(&config);
         std::thread::spawn(move || {
             let _open = open;
@@ -265,7 +282,7 @@ pub(super) fn listen_tls(
             let mut tls = rustls::StreamOwned::new(connection, stream);
             match handle(&mut tls, &token, port, &session, started, None, true) {
                 Ok(Flow::Serve) => {}
-                Ok(Flow::Stop) => accepting.store(false, Ordering::Relaxed),
+                Ok(Flow::Stop) => std::process::exit(0),
                 Err(error) => eprintln!("request failed: {error}"),
             }
         });
@@ -326,7 +343,6 @@ pub(super) fn listen(
         let open = Open;
         let token = token.clone();
         let session = Arc::clone(&session);
-        let accepting = Arc::clone(&accepting);
         let share = share.clone();
         std::thread::spawn(move || {
             let _open = open;
@@ -340,7 +356,7 @@ pub(super) fn listen(
                 false,
             ) {
                 Ok(Flow::Serve) => {}
-                Ok(Flow::Stop) => accepting.store(false, Ordering::Relaxed),
+                Ok(Flow::Stop) => std::process::exit(0),
                 Err(error) => eprintln!("request failed: {error}"),
             }
         });

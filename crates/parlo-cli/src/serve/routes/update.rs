@@ -108,13 +108,19 @@ fn handle(
             return respond_json(stream, "409 Conflict", "{\"error\":\"already up to date\"}")
                 .map(|()| Flow::Serve);
         }
+        if update::progress_json().contains("\"running\":true") {
+            return respond_json(
+                stream,
+                "409 Conflict",
+                "{\"error\":\"an update is already being prepared\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
         let version = latest.version.clone();
         let thread_version = version.clone();
         std::thread::spawn(move || {
             let version = thread_version;
-            let done =
-                update::install(&latest).and_then(|staging| update::schedule_replacement(&staging));
-            if let Err(error) = done {
+            if let Err(error) = update::install(&latest) {
                 update::report(false, "error", 0, &version);
                 eprintln!("update: {error}");
             }

@@ -2,13 +2,36 @@
 
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, OnceLock};
 
 use super::*;
-pub fn replacement_script(pid: u32, staging: &Path, install: &Path, restart: &Path) -> String {
+
+static STAGED: OnceLock<Mutex<Option<PathBuf>>> = OnceLock::new();
+
+pub fn remember_stage(staging: &Path) {
+    let mut slot = STAGED
+        .get_or_init(|| Mutex::new(None))
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    *slot = Some(staging.to_path_buf());
+}
+
+pub fn replacement_script(
+    pid: u32,
+    app_pid: Option<u32>,
+    staging: &Path,
+    install: &Path,
+    restart: &Path,
+) -> String {
     let mut script = String::from("@echo off\r\n:parlo_wait\r\n");
     script.push_str(&format!(
         "tasklist /FI \"PID eq {pid}\" 2>nul | find \"{pid}\" >nul\r\nif not errorlevel 1 (\r\n  timeout /t 1 /nobreak >nul\r\n  goto parlo_wait\r\n)\r\n"
     ));
+    if let Some(app_pid) = app_pid {
+        script.push_str(&format!(
+            ":parlo_wait_app\r\ntasklist /FI \"PID eq {app_pid}\" 2>nul | find \"{app_pid}\" >nul\r\nif not errorlevel 1 (\r\n  timeout /t 1 /nobreak >nul\r\n  goto parlo_wait_app\r\n)\r\n"
+        ));
+    }
     for (from, to) in payloads(staging, install) {
         let from = from.display().to_string();
         let to = to.display().to_string();
@@ -25,11 +48,22 @@ pub fn replacement_script(pid: u32, staging: &Path, install: &Path, restart: &Pa
     }
     script
 }
-pub fn unix_replacement_script(pid: u32, staging: &Path, install: &Path, restart: &Path) -> String {
+pub fn unix_replacement_script(
+    pid: u32,
+    app_pid: Option<u32>,
+    staging: &Path,
+    install: &Path,
+    restart: &Path,
+) -> String {
     let mut script = String::from("#!/bin/sh\n");
     script.push_str(&format!(
         "while kill -0 {pid} 2>/dev/null; do sleep 1; done\n"
     ));
+    if let Some(app_pid) = app_pid {
+        script.push_str(&format!(
+            "while kill -0 {app_pid} 2>/dev/null; do sleep 1; done\n"
+        ));
+    }
     for (from, to) in payloads(staging, install) {
         script.push_str(&format!(
             "rm -rf '{}'\nmv -f '{}' '{}'\n",
@@ -65,10 +99,13 @@ pub fn schedule_replacement(staging: &Path) -> Result<PathBuf, String> {
     };
     let script =
         std::env::temp_dir().join(format!("parlo-update-{}.{extension}", std::process::id()));
+    let app_pid = std::env::var("PARLO_APP_PID")
+        .ok()
+        .and_then(|value| value.trim().parse::<u32>().ok());
     let body = if cfg!(target_os = "windows") {
-        replacement_script(std::process::id(), staging, &install, &current)
+        replacement_script(std::process::id(), app_pid, staging, &install, &current)
     } else {
-        unix_replacement_script(std::process::id(), staging, &install, &current)
+        unix_replacement_script(std::process::id(), app_pid, staging, &install, &current)
     };
     fs::write(&script, body).map_err(|error| error.to_string())?;
     if cfg!(target_os = "windows") {
@@ -85,5 +122,12 @@ pub fn schedule_replacement(staging: &Path) -> Result<PathBuf, String> {
     Ok(script)
 }
 pub fn restart() -> Result<(), String> {
+    let staging = STAGED
+        .get_or_init(|| Mutex::new(None))
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+        .clone()
+        .ok_or_else(|| "no update has been prepared yet".to_string())?;
+    schedule_replacement(&staging)?;
     Ok(())
 }

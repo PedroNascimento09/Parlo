@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-use std::io::BufRead;
 
 pub(crate) const LATEST: &str =
     "https://api.github.com/repos/PedroNascimento09/Parlo/releases/latest";

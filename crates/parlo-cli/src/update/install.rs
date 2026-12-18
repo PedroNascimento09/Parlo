@@ -1,36 +1,55 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 use std::fs;
-use std::io::BufReader;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
+use std::time::Duration;
 
 use super::*;
+const MAX_UPDATE_BYTES: u64 = 512 * 1024 * 1024;
+
 pub(crate) fn download(url: &str, archive: &Path, version: &str) -> Result<(), String> {
-    let mut child = crate::quiet::command("curl")
-        .args([
-            "--fail",
-            "-L",
-            "--progress-bar",
-            "-o",
-            &archive.display().to_string(),
-            url,
-        ])
-        .stdout(Stdio::null())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|error| format!("cannot start the download: {error}"))?;
-    if let Some(stderr) = child.stderr.take() {
-        for line in BufReader::new(stderr).lines().map_while(Result::ok) {
-            if let Some(percent) = percent_from_curl(&line) {
-                report(true, "downloading", percent.saturating_mul(3) / 4, version);
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    let agent = ureq::Agent::new_with_config(
+        ureq::Agent::config_builder()
+            .timeout_global(None)
+            .timeout_connect(Some(Duration::from_secs(15)))
+            .timeout_recv_body(Some(Duration::from_secs(60)))
+            .build(),
+    );
+    let response = agent
+        .get(url)
+        .call()
+        .map_err(|error| format!("the download did not finish: {error}"))?;
+    let body = response.into_body();
+    let total = body.content_length();
+    let mut reader = body.into_with_config().limit(MAX_UPDATE_BYTES).reader();
+    let mut file =
+        fs::File::create(archive).map_err(|error| format!("{}: {error}", archive.display()))?;
+    let mut buffer = [0u8; 64 * 1024];
+    let mut downloaded: u64 = 0;
+    let mut shown: u8 = 0;
+    loop {
+        let read = reader
+            .read(&mut buffer)
+            .map_err(|error| format!("the download did not finish: {error}"))?;
+        if read == 0 {
+            break;
+        }
+        file.write_all(&buffer[..read])
+            .map_err(|error| format!("{}: {error}", archive.display()))?;
+        downloaded = downloaded.saturating_add(read as u64);
+        if let Some(total) = total.filter(|total| *total > 0) {
+            let percent = ((downloaded.min(total) * 100) / total) as u8;
+            let scaled = percent.saturating_mul(3) / 4;
+            if scaled > shown {
+                shown = scaled;
+                report(true, "downloading", scaled, version);
             }
         }
     }
-    let status = child.wait().map_err(|error| error.to_string())?;
-    if !status.success() {
-        return Err("the download did not finish".to_string());
-    }
+    file.flush()
+        .map_err(|error| format!("{}: {error}", archive.display()))?;
     Ok(())
 }
 pub fn install(latest: &Latest) -> Result<PathBuf, String> {
@@ -93,7 +112,8 @@ pub fn install(latest: &Latest) -> Result<PathBuf, String> {
     if !binary.is_file() {
         return Err(format!("the archive did not contain {}", binary_name()));
     }
-    report(true, "ready", 100, &latest.version);
+    remember_stage(&directory);
+    report(false, "ready", 100, &latest.version);
     Ok(directory)
 }
 pub(crate) fn checksum_for(sums: &str, name: &str) -> Result<String, String> {
@@ -115,33 +135,24 @@ pub(crate) fn checksum_for(sums: &str, name: &str) -> Result<String, String> {
     found.ok_or_else(|| format!("the release has no checksum for {name}"))
 }
 pub(crate) fn verify_archive(path: &Path, expected: &str) -> Result<(), String> {
-    let output = if cfg!(windows) {
-        crate::quiet::command("powershell")
-            .args([
-                "-NoProfile",
-                "-Command",
-                "(Get-FileHash -LiteralPath $env:PARLO_UPDATE_ARCHIVE -Algorithm SHA256).Hash",
-            ])
-            .env("PARLO_UPDATE_ARCHIVE", path)
-            .output()
-    } else if cfg!(target_os = "macos") {
-        crate::quiet::command("shasum")
-            .args(["-a", "256"])
-            .arg(path)
-            .output()
-    } else {
-        crate::quiet::command("sha256sum").arg(path).output()
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+    let mut file = fs::File::open(path)
+        .map_err(|error| format!("cannot verify the downloaded update: {error}"))?;
+    let mut hasher = Sha256::new();
+    let mut buffer = [0u8; 64 * 1024];
+    loop {
+        let read = file.read(&mut buffer).map_err(|error| {
+            format!("cannot calculate the downloaded update's SHA-256: {error}")
+        })?;
+        if read == 0 {
+            break;
+        }
+        hasher.update(&buffer[..read]);
     }
-    .map_err(|error| format!("cannot verify the downloaded update: {error}"))?;
-    if !output.status.success() {
-        return Err("cannot calculate the downloaded update's SHA-256".to_string());
-    }
-    let actual = String::from_utf8_lossy(&output.stdout);
-    if !actual
-        .split_whitespace()
-        .next()
-        .is_some_and(|hash| hash.eq_ignore_ascii_case(expected))
-    {
+    let digest = hasher.finalize();
+    let actual: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
+    if !actual.eq_ignore_ascii_case(expected) {
         return Err("the downloaded update does not match the published checksum".to_string());
     }
     Ok(())

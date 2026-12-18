@@ -11,12 +11,6 @@ pub(crate) fn a_fourth_number_is_read_and_compared() {
     assert!(!is_newer("0.2.1+1", "0.2.1"));
     assert!(is_newer("0.2.1.1", "0.2.2"));
 }
-#[test]
-pub(crate) fn a_curl_progress_line_gives_a_percentage() {
-    assert_eq!(percent_from_curl("####                    45.3%"), Some(45));
-    assert_eq!(percent_from_curl("100.0%"), Some(100));
-    assert_eq!(percent_from_curl("no meter here"), None);
-}
 pub(crate) fn staging_with_every_payload(tag: &str) -> PathBuf {
     let staging = std::env::temp_dir().join(format!("parlo-stage-{tag}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&staging);
@@ -35,7 +29,7 @@ pub(crate) fn staging_with_every_payload(tag: &str) -> PathBuf {
 pub(crate) fn the_replacement_waits_then_moves_every_program_and_restarts() {
     let staging = staging_with_every_payload("windows");
     let install = Path::new("C:/apps/parlo");
-    let script = replacement_script(4242, &staging, install, &install.join(app_name()));
+    let script = replacement_script(4242, None, &staging, install, &install.join(app_name()));
     assert!(script.contains("PID eq 4242"));
     for name in payload_names() {
         assert!(
@@ -57,7 +51,7 @@ pub(crate) fn the_replacement_waits_then_moves_every_program_and_restarts() {
 pub(crate) fn the_unix_replacement_moves_every_program_and_starts_it_again() {
     let staging = staging_with_every_payload("unix");
     let install = Path::new("/opt/parlo");
-    let script = unix_replacement_script(77, &staging, install, &install.join(binary_name()));
+    let script = unix_replacement_script(77, None, &staging, install, &install.join(binary_name()));
     assert!(script.starts_with("#!/bin/sh"));
     assert!(script.contains("kill -0 77"));
     for name in payload_names() {

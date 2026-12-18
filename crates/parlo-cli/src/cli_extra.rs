@@ -63,7 +63,10 @@ pub(super) fn serve_command(args: &[String]) -> Result<(), String> {
     config::check_stt(&stt)?;
     let token = match token {
         Some(token) => token,
-        None => serve::new_token()?,
+        None => match std::env::var("PARLO_TOKEN") {
+            Ok(token) if !token.trim().is_empty() => token,
+            _ => serve::new_token()?,
+        },
     };
     match (certificate, key) {
         (Some(certificate), Some(key)) => serve::run_tls(

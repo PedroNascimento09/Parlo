@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 #![windows_subsystem = "windows"]
 
-use std::collections::hash_map::RandomState;
 use std::fs::OpenOptions;
-use std::hash::{BuildHasher, Hasher};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
@@ -78,6 +76,8 @@ fn main() {
             island::listen(app.handle().clone());
             lift_on_wake(app.handle().clone());
             let handle = app.handle().clone();
+            let watcher = app.handle().clone();
+            std::thread::spawn(move || watch_engine(watcher));
             std::thread::spawn(move || serve(handle, window));
             Ok(())
         })
@@ -414,8 +414,39 @@ pub fn meeting_toggle(handle: &tauri::AppHandle) {
     let _ = window.set_focus();
 }
 
+fn watch_engine(handle: tauri::AppHandle) {
+    loop {
+        std::thread::sleep(Duration::from_millis(300));
+        let exited = match handle.try_state::<Engine>() {
+            Some(engine) => {
+                let mut slot = engine.0.lock().unwrap_or_else(|error| error.into_inner());
+                match slot.as_mut() {
+                    Some(child) => match child.try_wait() {
+                        Ok(Some(status)) => Some(status.success()),
+                        Ok(None) => None,
+                        Err(_) => Some(false),
+                    },
+                    None => None,
+                }
+            }
+            None => None,
+        };
+        if let Some(success) = exited {
+            if let Some(engine) = handle.try_state::<Engine>() {
+                if let Ok(mut slot) = engine.0.lock() {
+                    slot.take();
+                }
+            }
+            if success {
+                handle.exit(0);
+                break;
+            }
+        }
+    }
+}
+
 fn launch() -> Result<(Child, u16, String), String> {
-    let token = fresh_token();
+    let token = fresh_token()?;
     match start(SERVER_PORT, &token) {
         Ok(child) => Ok((child, SERVER_PORT, token)),
         Err(_) => {
@@ -446,7 +477,8 @@ fn spawn(port: u16, token: &str) -> Result<Child, String> {
     command
         .arg("serve")
         .args(["--port", &port.to_string()])
-        .args(["--token", token])
+        .env("PARLO_TOKEN", token)
+        .env("PARLO_APP_PID", std::process::id().to_string())
         .env("PARLO_APP_GUARD", "1")
         .env("PARLO_TTS_OMNIVOICE", "1")
         .stdin(Stdio::piped())
@@ -521,14 +553,10 @@ fn free_port() -> Result<u16, String> {
         .map_err(|error| error.to_string())
 }
 
-fn fresh_token() -> String {
-    (0..4)
-        .map(|_| {
-            let mut hasher = RandomState::new().build_hasher();
-            hasher.write_u64(now());
-            format!("{:016x}", hasher.finish())
-        })
-        .collect()
+fn fresh_token() -> Result<String, String> {
+    let mut bytes = [0u8; 24];
+    getrandom::fill(&mut bytes).map_err(|_| "cannot generate a secure token".to_string())?;
+    Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
 }
 
 fn ready(port: u16) -> bool {
