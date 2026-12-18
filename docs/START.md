@@ -1,6 +1,6 @@
 # Start here
 
-Five minutes from a computer that has never run Parlo to a sentence you dictated. Everything here happens on your machine: no account, no upload, no terminal tricks.
+Five minutes from a computer that has never run Parlo to a sentence read aloud. Everything here happens on your machine: no account, no upload, no terminal tricks.
 
 ## 1. Install Parlo
 
@@ -22,7 +22,7 @@ The archive, the Windows script without an installer and building from source ar
 parlo app
 ```
 
-The program carries the engine, not the weights. The Models panel lists what is missing; press **Download models** and leave it alone for a few minutes, about 800 MB for dictation and about 1.9 GB more if you add translation, on a connection you already have. It happens once, and after it Parlo works with the network switched off.
+The program carries the engine, not the weights. The Models panel lists what is missing; press **Download models** and leave it alone for a few minutes, the sizes shown in the Models panel, on a connection you already have. It happens once, and after it Parlo works with the network switched off.
 
 If `parlo` is not on your PATH, the **Parlo** entry in the Start menu opens the same window.
 
@@ -34,15 +34,9 @@ parlo doctor
 
 It prints the platform, the capture and engine formats, the latency budget, the profile it recommends, where the models and the config live, and whether the engine binary answers. Nothing in it is sent anywhere.
 
-## 4. Dictate your first sentence
+## 4. Read your first sentence
 
-```bash
-parlo dictate
-```
-
-Speak, wait for the line to settle, and the sentence is on the clipboard. Paste it wherever you were writing. `--seconds 10` listens longer, `--no-copy` leaves it on screen only, and `--from en` tells it you are speaking English.
-
-The same engine answers the shortcut: `Ctrl+Alt+D` opens a small island over whatever you are typing in, and the sentence lands in that window instead of the clipboard.
+Open the **Read** panel, paste a sentence, choose a voice and press **Read aloud**. The voice plays on this computer. You can also use `parlo app` to open the window and start from the home screen.
 
 ## What you have now
 

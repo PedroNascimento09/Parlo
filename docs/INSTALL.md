@@ -41,7 +41,7 @@ that has to be accepted, and explains each error the download can print.
 
 Measured on the reference machine (Windows 11, no administrator rights): the installer is **44.8 MB** and installs **175 MB**; a silent install took **19 seconds**, and the window does the same work with a progress bar. The earlier **37 seconds** figure was measured when the package was 220 MB, so it is now a fifth of the bytes. No terminal stays open, nothing is installed system-wide, and **Apps and Features** removes it.
 
-The wait people notice is afterwards, on the first start: about **800 MB of models** for dictation, plus about **1.9 GB** if you add translation, once, from the Models panel.
+The wait people notice is afterwards, on the first start: the models shown in the Models panel, once, from the Models panel.
 
 ## Windows, without a terminal
 
@@ -77,7 +77,7 @@ The first start can take around twenty seconds while the engine loads, and the w
 
 Parlo checks the latest published release when it starts. When a newer one exists, a slim banner shows the version and the notes, with an **Install update** button. Nothing installs without that click, nothing is uninstalled to upgrade, and a user who never opens the app is never updated behind their back.
 
-Installing by hand again over the same folder works too: the new files replace the old ones and your models, meetings and vocabulary stay where they are.
+Installing by hand again over the same folder works too: the new files replace the old ones and your models and meetings stay where they are.
 
 ## A copy on a stick
 

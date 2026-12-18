@@ -14,10 +14,8 @@ This is the kit for someone who is not the author and is willing to use Parlo fo
 1. **First run.** Open the window, press **Download models**, wait. Write down how long it took and whether the panel ever looked stuck.
 2. **One sentence.** Hold the record card, say a sentence in Portuguese, let go. Did the translation arrive, and did it say what you said?
 3. **The other direction.** Change the pair, restart, translate one English sentence.
-4. **Dictate.** Open a text editor, press the dictation shortcut, say a sentence, press it again. Did the text land in the editor, and was the focus still in the editor?
-5. **A correction.** Dictate «Quero comprar 2 bilhetes para o cinema, quer dizer, 3 bilhetes para o cinema» and report exactly what appeared. Then dictate «Gosto de cinema, quer dizer, gosto especialmente de filmes de ficção científica» and check that both ideas survive.
-6. **Live.** Turn Live on over a news broadcast for a minute. How far behind was it, and did it ever stop?
-7. **Quit and reopen.** Does everything you changed come back?
+4. **Live.** Turn Live on over a news broadcast for a minute. How far behind was it, and did it ever stop?
+5. **Quit and reopen.** Does everything you changed come back?
 
 ## What to report
 
@@ -35,7 +33,6 @@ A wrong translation is worth reporting too, with the sentence you said and the s
 - PT→DE exists only through English and has not been read by a German speaker.
 - The first translation takes a few seconds; live mode keeps that wait for each window.
 - Live cannot reach a call application without a virtual cable.
-- Dictation cleanup removes hesitations and self-corrections; it can also collapse a deliberate repetition.
 - The update button replaces the binary behind the page, not the window program.
 - The macOS and Linux builds are untested in the window.
 - The installers are unsigned.

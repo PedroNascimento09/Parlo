@@ -4,7 +4,7 @@ Parlo is built so that a privacy claim is something you can check, not something
 
 ## What local mode guarantees
 
-- In local mode, audio is captured and processed on this computer. Dictation history, meeting transcripts and voice samples can be saved in the Parlo data folder.
+- In local mode, audio is captured and processed on this computer. Meeting transcripts and voice samples can be saved in the Parlo data folder.
 - There is no telemetry, no analytics, no remote crash reporting, and no account system.
 - The app checks the GitHub releases API when it starts. Model downloads and updates also use the network when requested. The update check carries no audio or application-generated identifier.
 - Model weights are not bundled and are downloaded only when requested.

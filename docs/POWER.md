@@ -39,18 +39,13 @@ once, and the window also calls `POST /warm` after a short wait, so a window
 that was away loads the models while the user reads the screen, not while the
 first sentence waits. The warm costs one check if the models are still there.
 
-The dictation pill also calls `POST /warm` the moment it starts listening, so
-the load overlaps with the user speaking instead of waiting for the release.
-
-Every job the server runs, dictation, cleanup, embedding and translation,
-resets the idle clock, so a model that the atalho just used is not counted as
-idle while the window is hidden.
+Every job the server runs, speech, embedding and translation, resets the idle
+clock, so a model that was just used is not counted as idle while the window
+is hidden.
 
 While the window is hidden and nothing has moved for fifteen seconds, the
-server loads the speech voice in the background. After a minute, if the voice
-is ready and no model is loaded, it also loads the recogniser, so a dictation
-is ready too. A user who stays away still loses everything at the three
-minute mark like any other model.
+server loads the speech voice in the background. A user who stays away still
+loses everything at the three minute mark like any other model.
 
 ## The numbers
 
