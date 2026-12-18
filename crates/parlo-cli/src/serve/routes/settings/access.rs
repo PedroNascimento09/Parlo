@@ -136,6 +136,14 @@ pub(crate) fn post_remote(
         )
         .map(|()| Flow::Serve);
     }
+    if let Err(error) = crate::intelligence::check_url("the server address", &url) {
+        return respond_json(
+            stream,
+            "400 Bad Request",
+            &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+        )
+        .map(|()| Flow::Serve);
+    }
     if url.chars().any(char::is_whitespace) {
         return respond_json(
             stream,

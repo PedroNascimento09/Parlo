@@ -74,7 +74,7 @@ fn check_model(model: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn check_url(label: &str, url: &str) -> Result<(), String> {
+pub(crate) fn check_url(label: &str, url: &str) -> Result<(), String> {
     if url.is_empty() {
         return Ok(());
     }
