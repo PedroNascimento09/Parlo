@@ -222,7 +222,7 @@ fn print_help() {
     println!("  bench dictate [--runs N] [--json]  measure end of audio to text, with the stages");
     println!("  app [--from X --to Y] [--stt NAME] open the Parlo window");
     println!("  translate <in.wav> <out.wav>       translate a mono pcm16 wave file");
-    println!("            [--engine echo|sidecar|cascade]  pick the engine, default echo");
+    println!("            [--engine echo|cascade]  pick the engine, default echo");
     println!("            [--from pt --to en]             language pair for the cascade");
     println!(
         "  stream <in.wav>                    show partial, stable and final text as it arrives"
@@ -254,7 +254,7 @@ fn print_help() {
         "  mcp                                meetings and dictations for an MCP client, on stdio"
     );
     println!("  retention [--days N] [--apply]     delete meetings older than N days, dry run by default");
-    println!("  update [--check]                   install the latest release in place");
+    println!("  update [--check|--rollback]        install or restore the previous release");
     println!("  engines                            list engines, licenses and voice levels");
     println!("  config [--engine NAME] [--from X]  show or write the defaults in the config file");
     println!("         [--to X] [--port N] [--device N]");
@@ -375,22 +375,16 @@ pub(crate) fn set_direction(from: &str, to: &str) -> Result<(), String> {
 pub(crate) fn build_engine(name: &str) -> Result<Box<dyn Engine>, String> {
     match name {
         "echo" => Ok(Box::new(EchoEngine::new("echo", ENGINE_LATENCY_MS, 1.0))),
-        "sidecar" => spawn_sidecar("PARLO_HIBIKI_DIR", Path::new("engines/hibiki")),
         "cascade" => spawn_sidecar("PARLO_CASCADE_DIR", &crate::models::cascade_dir()),
-        other => Err(format!(
-            "unknown engine: {other}, expected echo, sidecar or cascade"
-        )),
+        other => Err(format!("unknown engine: {other}, expected echo or cascade")),
     }
 }
 
 pub(crate) fn build_offline_engine(name: &str) -> Result<Box<dyn Engine>, String> {
     match name {
         "echo" => Ok(Box::new(EchoEngine::new("echo", ENGINE_LATENCY_MS, 1.0))),
-        "sidecar" => spawn_offline_sidecar("PARLO_HIBIKI_DIR", Path::new("engines/hibiki")),
         "cascade" => spawn_offline_sidecar("PARLO_CASCADE_DIR", &crate::models::cascade_dir()),
-        other => Err(format!(
-            "unknown engine: {other}, expected echo, sidecar or cascade"
-        )),
+        other => Err(format!("unknown engine: {other}, expected echo or cascade")),
     }
 }
 
