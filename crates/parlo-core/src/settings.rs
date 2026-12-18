@@ -603,8 +603,27 @@ pub fn save(config: &Config) -> Result<PathBuf, String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|error| format!("{}: {error}", parent.display()))?;
     }
-    let text = serde_json::to_string_pretty(config).map_err(|error| error.to_string())?;
-    fs::write(&path, text + "\n").map_err(|error| format!("{}: {error}", path.display()))?;
+    let text = serde_json::to_string_pretty(config).map_err(|error| error.to_string())? + "\n";
+    #[cfg(unix)]
+    {
+        use std::io::Write;
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(&path)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        file.write_all(text.as_bytes())
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600))
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+    }
+    #[cfg(not(unix))]
+    {
+        fs::write(&path, &text).map_err(|error| format!("{}: {error}", path.display()))?;
+    }
     Ok(path)
 }
 
