@@ -23,18 +23,3 @@ pub(crate) fn fetch(url: &str) -> Result<String, String> {
         .read_to_string()
         .map_err(|error| format!("cannot read the release feed: {error}"))
 }
-
-pub(crate) fn run(program: &str, args: &[&str]) -> Result<(), String> {
-    let output = crate::quiet::command(program)
-        .args(args)
-        .output()
-        .map_err(|error| format!("cannot run {program}: {error}"))?;
-    if output.status.success() {
-        Ok(())
-    } else {
-        Err(format!(
-            "{program} failed: {}",
-            String::from_utf8_lossy(&output.stderr).trim()
-        ))
-    }
-}

@@ -115,11 +115,21 @@ pub(super) fn remote_command(args: &[String]) -> Result<(), String> {
 
 pub(super) fn update_command(args: &[String]) -> Result<(), String> {
     let mut check = false;
+    let mut rollback = false;
     for argument in args {
         match argument.as_str() {
             "--check" => check = true,
+            "--rollback" => rollback = true,
             other => return Err(format!("unknown option: {other}")),
         }
+    }
+    if check && rollback {
+        return Err("choose either --check or --rollback".to_string());
+    }
+    if rollback {
+        update::rollback()?;
+        println!("  restoring the previous version one second after this exits");
+        return Ok(());
     }
 
     let latest = update::latest()?;

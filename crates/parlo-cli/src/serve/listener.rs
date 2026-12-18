@@ -111,17 +111,19 @@ pub fn start(
                 pin,
                 port: share_port,
             });
+            let tls = share_tls_config()?;
             std::thread::spawn(move || {
-                listen(
+                listen_tls_share(
                     shared_listener,
                     shared_token,
                     share_port,
                     shared_session,
                     shared_accepting,
+                    tls,
                     Some(gate),
                 )
             });
-            Some(format!("http://{bind}:{share_port}"))
+            Some(format!("https://{bind}:{share_port}"))
         }
         None => None,
     };
@@ -197,10 +199,54 @@ pub fn run_tls(
     }
 }
 
+fn write_private(path: &Path, bytes: &[u8]) -> Result<(), String> {
+    #[cfg(unix)]
+    {
+        use std::io::Write;
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        let mut file = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(path)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        file.write_all(bytes)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o600))
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        Ok(())
+    }
+    #[cfg(not(unix))]
+    {
+        fs::write(path, bytes).map_err(|error| format!("{}: {error}", path.display()))
+    }
+}
+
+fn share_tls_config() -> Result<Arc<rustls::ServerConfig>, String> {
+    let directory = crate::config::data_root().join("share-tls");
+    fs::create_dir_all(&directory).map_err(|error| format!("{}: {error}", directory.display()))?;
+    let certificate = directory.join("cert.pem");
+    let key = directory.join("key.pem");
+    if !certificate.is_file() || !key.is_file() {
+        let names = vec![
+            "localhost".to_string(),
+            "127.0.0.1".to_string(),
+            "::1".to_string(),
+        ];
+        let generated = rcgen::generate_simple_self_signed(names)
+            .map_err(|error| format!("cannot generate the share certificate: {error}"))?;
+        write_private(&certificate, generated.cert.pem().as_bytes())?;
+        write_private(&key, generated.key_pair.serialize_pem().as_bytes())?;
+    }
+    tls_server_config(&certificate, &key).map(Arc::new)
+}
+
 pub(super) fn tls_server_config(
     certificate: &Path,
     key: &Path,
 ) -> Result<rustls::ServerConfig, String> {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let certs: Vec<_> = rustls_pemfile::certs(&mut BufReader::new(
         fs::File::open(certificate)
             .map_err(|error| format!("{}: {error}", certificate.display()))?,
@@ -225,6 +271,18 @@ pub(super) fn listen_tls(
     session: Arc<Session>,
     accepting: Arc<AtomicBool>,
     config: Arc<rustls::ServerConfig>,
+) {
+    listen_tls_share(listener, token, port, session, accepting, config, None);
+}
+
+pub(super) fn listen_tls_share(
+    listener: TcpListener,
+    token: String,
+    port: u16,
+    session: Arc<Session>,
+    accepting: Arc<AtomicBool>,
+    config: Arc<rustls::ServerConfig>,
+    share: Option<Arc<Share>>,
 ) {
     let started = Instant::now();
     for stream in listener.incoming() {
@@ -270,6 +328,7 @@ pub(super) fn listen_tls(
         let token = token.clone();
         let session = Arc::clone(&session);
         let config = Arc::clone(&config);
+        let share = share.clone();
         std::thread::spawn(move || {
             let _open = open;
             let connection = match rustls::ServerConnection::new(config) {
@@ -280,7 +339,16 @@ pub(super) fn listen_tls(
                 }
             };
             let mut tls = rustls::StreamOwned::new(connection, stream);
-            match handle(&mut tls, &token, port, &session, started, None, true) {
+            let remote = share.is_none();
+            match handle(
+                &mut tls,
+                &token,
+                port,
+                &session,
+                started,
+                share.as_deref(),
+                remote,
+            ) {
                 Ok(Flow::Serve) => {}
                 Ok(Flow::Stop) => std::process::exit(0),
                 Err(error) => eprintln!("request failed: {error}"),

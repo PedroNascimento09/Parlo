@@ -81,32 +81,8 @@ pub fn install(latest: &Latest) -> Result<PathBuf, String> {
     download(url, &archive, &latest.version)?;
     report(true, "checking", 76, &latest.version);
     verify_archive(&archive, &expected)?;
-    if cfg!(target_os = "windows") {
-        report(true, "unpacking", 78, &latest.version);
-        run(
-            "powershell",
-            &[
-                "-NoProfile",
-                "-Command",
-                &format!(
-                    "Expand-Archive -LiteralPath '{}' -DestinationPath '{}' -Force",
-                    archive.display().to_string().replace('\'', "''"),
-                    directory.display().to_string().replace('\'', "''")
-                ),
-            ],
-        )?;
-    } else {
-        report(true, "unpacking", 78, &latest.version);
-        run(
-            "tar",
-            &[
-                "-xzf",
-                &archive.display().to_string(),
-                "-C",
-                &directory.display().to_string(),
-            ],
-        )?;
-    }
+    report(true, "unpacking", 78, &latest.version);
+    unpack(&archive, &directory)?;
     report(true, "checking", 92, &latest.version);
     let binary = directory.join(binary_name());
     if !binary.is_file() {
@@ -116,6 +92,76 @@ pub fn install(latest: &Latest) -> Result<PathBuf, String> {
     report(false, "ready", 100, &latest.version);
     Ok(directory)
 }
+
+const MAX_UNPACKED_BYTES: u64 = 2 * 1024 * 1024 * 1024;
+
+fn unpack(archive: &Path, directory: &Path) -> Result<(), String> {
+    if cfg!(target_os = "windows") {
+        unpack_zip(archive, directory)
+    } else {
+        unpack_tar(archive, directory)
+    }
+}
+
+fn unpack_zip(archive: &Path, directory: &Path) -> Result<(), String> {
+    let file =
+        fs::File::open(archive).map_err(|error| format!("cannot unpack the update: {error}"))?;
+    let mut zip =
+        zip::ZipArchive::new(file).map_err(|error| format!("cannot unpack the update: {error}"))?;
+    let mut total: u64 = 0;
+    for index in 0..zip.len() {
+        let mut entry = zip
+            .by_index(index)
+            .map_err(|error| format!("cannot unpack the update: {error}"))?;
+        let Some(relative) = entry.enclosed_name().map(|path| path.to_path_buf()) else {
+            return Err("the update archive has an unsafe path".to_string());
+        };
+        let destination = directory.join(relative);
+        if entry.is_dir() {
+            fs::create_dir_all(&destination)
+                .map_err(|error| format!("{}: {error}", destination.display()))?;
+            continue;
+        }
+        if let Some(parent) = destination.parent() {
+            fs::create_dir_all(parent).map_err(|error| format!("{}: {error}", parent.display()))?;
+        }
+        total = total.saturating_add(entry.size());
+        if total > MAX_UNPACKED_BYTES {
+            return Err("the update archive is too large".to_string());
+        }
+        let mut out = fs::File::create(&destination)
+            .map_err(|error| format!("{}: {error}", destination.display()))?;
+        std::io::copy(&mut entry, &mut out)
+            .map_err(|error| format!("{}: {error}", destination.display()))?;
+    }
+    Ok(())
+}
+
+fn unpack_tar(archive: &Path, directory: &Path) -> Result<(), String> {
+    let file =
+        fs::File::open(archive).map_err(|error| format!("cannot unpack the update: {error}"))?;
+    let decoder = flate2::read::GzDecoder::new(file);
+    let mut tar = tar::Archive::new(decoder);
+    let entries = tar
+        .entries()
+        .map_err(|error| format!("cannot unpack the update: {error}"))?;
+    let mut total: u64 = 0;
+    for entry in entries {
+        let mut entry = entry.map_err(|error| format!("cannot unpack the update: {error}"))?;
+        total = total.saturating_add(entry.size());
+        if total > MAX_UNPACKED_BYTES {
+            return Err("the update archive is too large".to_string());
+        }
+        let unpacked = entry
+            .unpack_in(directory)
+            .map_err(|error| format!("cannot unpack the update: {error}"))?;
+        if !unpacked {
+            return Err("the update archive has an unsafe path".to_string());
+        }
+    }
+    Ok(())
+}
+
 pub(crate) fn checksum_for(sums: &str, name: &str) -> Result<String, String> {
     let mut found = None;
     for line in sums.lines() {

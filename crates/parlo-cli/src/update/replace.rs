@@ -86,11 +86,19 @@ pub fn unix_replacement_script(
     }
     script
 }
-pub fn schedule_replacement(staging: &Path) -> Result<PathBuf, String> {
+fn install_folder() -> Result<(PathBuf, PathBuf), String> {
     let current = std::env::current_exe().map_err(|error| error.to_string())?;
     let install = current
         .parent()
         .ok_or_else(|| format!("{} has no folder", current.display()))?
+        .to_path_buf();
+    Ok((current, install))
+}
+
+fn spawn_script(staging: &Path, restart: &Path) -> Result<PathBuf, String> {
+    let install = restart
+        .parent()
+        .ok_or_else(|| format!("{} has no folder", restart.display()))?
         .to_path_buf();
     let extension = if cfg!(target_os = "windows") {
         "cmd"
@@ -103,9 +111,9 @@ pub fn schedule_replacement(staging: &Path) -> Result<PathBuf, String> {
         .ok()
         .and_then(|value| value.trim().parse::<u32>().ok());
     let body = if cfg!(target_os = "windows") {
-        replacement_script(std::process::id(), app_pid, staging, &install, &current)
+        replacement_script(std::process::id(), app_pid, staging, &install, restart)
     } else {
-        unix_replacement_script(std::process::id(), app_pid, staging, &install, &current)
+        unix_replacement_script(std::process::id(), app_pid, staging, &install, restart)
     };
     fs::write(&script, body).map_err(|error| error.to_string())?;
     if cfg!(target_os = "windows") {
@@ -121,6 +129,74 @@ pub fn schedule_replacement(staging: &Path) -> Result<PathBuf, String> {
     }
     Ok(script)
 }
+
+fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
+    if from.is_dir() {
+        fs::create_dir_all(to).map_err(|error| format!("{}: {error}", to.display()))?;
+        let entries = fs::read_dir(from).map_err(|error| format!("{}: {error}", from.display()))?;
+        for entry in entries {
+            let entry = entry.map_err(|error| error.to_string())?;
+            copy_tree(&entry.path(), &to.join(entry.file_name()))?;
+        }
+    } else {
+        if let Some(parent) = to.parent() {
+            fs::create_dir_all(parent).map_err(|error| format!("{}: {error}", parent.display()))?;
+        }
+        fs::copy(from, to).map_err(|error| format!("{}: {error}", from.display()))?;
+    }
+    Ok(())
+}
+
+fn remember_previous(staging: &Path, install: &Path) -> Result<(), String> {
+    let backup = install.join("parlo.previous");
+    if backup.exists() {
+        if backup.is_dir() {
+            fs::remove_dir_all(&backup)
+                .map_err(|error| format!("{}: {error}", backup.display()))?;
+        } else {
+            fs::remove_file(&backup).map_err(|error| format!("{}: {error}", backup.display()))?;
+        }
+    }
+    fs::create_dir_all(&backup).map_err(|error| format!("{}: {error}", backup.display()))?;
+    for (_, to) in payloads(staging, install) {
+        if to.is_dir() {
+            let name = to
+                .file_name()
+                .ok_or_else(|| format!("{} has no name", to.display()))?;
+            copy_tree(&to, &backup.join(name))?;
+        } else if to.is_file() {
+            let name = to
+                .file_name()
+                .ok_or_else(|| format!("{} has no name", to.display()))?;
+            fs::copy(&to, backup.join(name))
+                .map_err(|error| format!("{}: {error}", to.display()))?;
+        }
+    }
+    Ok(())
+}
+
+pub fn schedule_replacement(staging: &Path) -> Result<PathBuf, String> {
+    let (current, install) = install_folder()?;
+    if let Err(error) = remember_previous(staging, &install) {
+        eprintln!("update: could not keep the previous version: {error}");
+    }
+    spawn_script(staging, &current)
+}
+
+pub fn rollback() -> Result<(), String> {
+    let (current, install) = install_folder()?;
+    let backup = install.join("parlo.previous");
+    if !backup.is_dir()
+        || !payloads(&backup, &install)
+            .iter()
+            .any(|(from, _)| from.exists())
+    {
+        return Err("there is no previous version to restore".to_string());
+    }
+    spawn_script(&backup, &current)?;
+    Ok(())
+}
+
 pub fn restart() -> Result<(), String> {
     let staging = STAGED
         .get_or_init(|| Mutex::new(None))
