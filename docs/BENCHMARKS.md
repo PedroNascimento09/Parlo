@@ -12,7 +12,7 @@ Windows 11, Ryzen 5 3600, 15.9 GB, processor only: this build has no graphics ba
 | "Translate to Portuguese: the build is ready." | 0.07 to 0.12 s | 0.31 to 0.35 s | "o build está pronto." on all three runs |
 | "Make this shorter: I just wanted to say thank you very much for your help with the project last week." | 0.07 to 0.13 s | 0.85 to 0.93 s | "I wanted to thank you very much for your help with the project last week." twice, the unchanged sentence once |
 
-A first batch of the same three prompts some minutes earlier measured 0.76 to 0.81 s, 0.40 to 0.51 s and 1.16 to 1.42 s in total. The first request after the writer starts is not in the table: it includes the model load and took 14.7 s, and the "preparing" event reached the client at 0.03 s, before the load. Two of nine answers in the table missed the instruction: the formal rewrite kept "Hey, can you" on every run, and the shorten request returned the sentence unchanged once. That is the 4B limit noted in [WRITER.md](INTELLIGENCE.md).
+A first batch of the same three prompts some minutes earlier measured 0.76 to 0.81 s, 0.40 to 0.51 s and 1.16 to 1.42 s in total. The first request after the writer starts is not in the table: it includes the model load and took 14.7 s, and the "preparing" event reached the client at 0.03 s, before the load. Two of nine answers in the table missed the instruction: the formal rewrite kept "Hey, can you" on every run, and the shorten request returned the sentence unchanged once. That is the 4B model limit.
 
 These are writer times only. The microphone, the speech model and the insertion are not timed here.
 

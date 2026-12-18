@@ -29,7 +29,7 @@ With the required models already installed, run Parlo with the network disabled 
 
 ## Optional remote services
 
-If you explicitly enable a cloud provider for text cleanup, the configured provider can receive dictated text. An online translator, once switched on, sends the text it translates to that provider, and nothing else. A remote Parlo server can receive audio when you configure and use it. Network sharing is also optional and uses HTTPS with a self-signed certificate and an eight digit PIN; clients must trust the certificate or accept a browser warning. See [Intelligence](INTELLIGENCE.md) and [Threat model](THREAT-MODEL.md).
+An online translator, once switched on, sends the text it translates to that provider, and nothing else. A remote Parlo server can receive audio when you configure and use it. Network sharing is also optional and uses HTTPS with a self-signed certificate and an eight digit PIN; clients must trust the certificate or accept a browser warning. See [Threat model](THREAT-MODEL.md).
 
 ## System audio capture
 

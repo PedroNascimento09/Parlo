@@ -9,7 +9,7 @@ release notes under [releases/](releases/).
 |---|---|
 | Install, models, first sentence | [Start here](START.md), [Install](INSTALL.md), [Troubleshooting](TROUBLESHOOTING.md) |
 | The window, the bar, live mode, dubbing | [App guide](APP.md), [Dubbing](DUB.md) |
-| Local API and automation | [API](API.md), [Intelligence](INTELLIGENCE.md), [Plugins](PLUGIN_DEVELOPMENT.md) |
+| Local API and automation | [API](API.md), [Plugins](PLUGIN_DEVELOPMENT.md) |
 | How the pieces fit | [Architecture](ARCHITECTURE.md), [Engines](ENGINES.md), [Virtual microphone](VIRTUAL_MIC.md) |
 | Memory and the three states | [Power](POWER.md) |
 | Models, languages, quality | [Model manager](MODEL_MANAGER.md), [Model policy](MODEL_POLICY.md), [Model licences](MODEL_LICENSES.md), [Languages](LANGUAGES.md), [Licences](LICENSES.md) |
