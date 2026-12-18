@@ -40,11 +40,17 @@ fn the_main_routes_answer_on_a_real_socket() {
     assert!(health.contains("\"status\":\"ok\""));
     assert!(health.contains("\"ready\":"));
 
-    let state = ask(port, "GET /state HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+    let state = ask(
+        port,
+        "GET /state HTTP/1.1\r\nHost: 127.0.0.1\r\nx-parlo-token: t0ken\r\n\r\n",
+    );
     assert!(state.starts_with("HTTP/1.1 200 OK"));
     assert!(state.contains("\"state\":"));
 
-    let models = ask(port, "GET /models HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+    let models = ask(
+        port,
+        "GET /models HTTP/1.1\r\nHost: 127.0.0.1\r\nx-parlo-token: t0ken\r\n\r\n",
+    );
     assert!(models.starts_with("HTTP/1.1 200 OK"));
 
     let discovery = ask(
@@ -55,7 +61,10 @@ fn the_main_routes_answer_on_a_real_socket() {
     assert!(discovery.contains("\"name\":\"Parlo\""));
     assert!(discovery.contains("\"local\":true"));
 
-    let listed = ask(port, "GET /v1/models HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+    let listed = ask(
+        port,
+        "GET /v1/models HTTP/1.1\r\nHost: 127.0.0.1\r\nx-parlo-token: t0ken\r\n\r\n",
+    );
     assert!(listed.starts_with("HTTP/1.1 200 OK"));
     assert!(listed.contains("\"object\":\"list\""));
     assert!(listed.contains("\"owned_by\":\"parlo\""));

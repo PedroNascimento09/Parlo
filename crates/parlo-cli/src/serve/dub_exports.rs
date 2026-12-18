@@ -2,6 +2,7 @@
 use std::fs;
 use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 use super::auth;
 use super::{header, json_string, origin_allowed, KEPT_DUBS};
@@ -281,6 +282,71 @@ pub(super) fn pin_offered(headers: &[(String, String)], query: &str, pin: &str) 
         })
     });
     offered.is_some_and(|value| auth::constant_time_eq(value.trim(), pin))
+}
+
+static PIN_FAILURES: OnceLock<Mutex<(u32, Instant)>> = OnceLock::new();
+
+fn pin_failures() -> &'static Mutex<(u32, Instant)> {
+    PIN_FAILURES.get_or_init(|| Mutex::new((0, Instant::now())))
+}
+
+pub(super) fn pin_attempt_allowed() -> bool {
+    let mut state = pin_failures()
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    if state.0 >= 8 {
+        if state.1.elapsed() < Duration::from_secs(60) {
+            return false;
+        }
+        *state = (0, Instant::now());
+    }
+    true
+}
+
+pub(super) fn record_pin_failure() {
+    let mut state = pin_failures()
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    if state.1.elapsed() >= Duration::from_secs(60) {
+        *state = (0, Instant::now());
+    }
+    state.0 = state.0.saturating_add(1);
+}
+
+pub(super) fn clear_pin_failures() {
+    let mut state = pin_failures()
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    *state = (0, Instant::now());
+}
+
+pub(super) fn share_route(method: &str, path: &str) -> bool {
+    if method == "GET"
+        && matches!(
+            path,
+            "/" | "/index.html"
+                | "/app.css"
+                | "/app.js"
+                | "/boot.js"
+                | "/window.js"
+                | "/assets/parlo-wordmark.png"
+                | "/island"
+                | "/captions"
+                | "/live"
+                | "/meeting-pad"
+                | "/spotlight"
+                | "/state"
+                | "/health"
+        )
+    {
+        return true;
+    }
+    path == "/state"
+        || path == "/write"
+        || path == "/speak"
+        || path.starts_with("/translate")
+        || path.starts_with("/live/")
+        || path.starts_with("/v1/")
 }
 
 pub(super) fn origin_allowed_for(headers: &[(String, String)], port: u16, open: bool) -> bool {

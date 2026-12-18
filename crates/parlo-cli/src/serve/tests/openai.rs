@@ -227,7 +227,10 @@ fn openai_speech_translation_and_models_answer_with_their_shapes() {
         .collect();
     assert_eq!(*heard.lock().unwrap(), expected);
 
-    let models = ask(port, "GET /v1/models HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
+    let models = ask(
+        port,
+        "GET /v1/models HTTP/1.1\r\nHost: 127.0.0.1\r\nx-parlo-token: t0ken\r\n\r\n",
+    );
     let document = body_json(&models);
     assert_eq!(document["object"], "list");
     let data = document["data"].as_array().unwrap();

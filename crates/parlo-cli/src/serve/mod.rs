@@ -32,9 +32,13 @@ mod tools;
 mod ws;
 use auth::authorised;
 pub use auth::new_token;
-use dub_exports::{host_is_share, origin_allowed_for, pin_offered, Share};
+use dub_exports::{
+    clear_pin_failures, host_is_share, origin_allowed_for, pin_attempt_allowed, pin_offered,
+    record_pin_failure, share_route, Share,
+};
 use http::{
     content_type, header, host_is_local, origin_allowed, percent_decode, respond_json, Stream,
+    SECURITY_HEADERS,
 };
 pub use listener::{address_path, run, run_tls, TlsFiles};
 use session::rooms;
@@ -327,7 +331,7 @@ pub(crate) fn respond_file(stream: &mut dyn Stream, path: &Path, name: &str) -> 
     let file = fs::File::open(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let length = file.metadata().map_err(|error| error.to_string())?.len();
     let head = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Length: {length}\r\nContent-Disposition: attachment; filename=\"{name}\"\r\nConnection: close\r\n\r\n",
+        "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nContent-Length: {length}\r\nContent-Disposition: attachment; filename=\"{name}\"\r\n{SECURITY_HEADERS}Connection: close\r\n\r\n",
         content_type(name)
     );
     stream
@@ -353,16 +357,14 @@ pub(crate) fn respond_named(
     name: &str,
     body: &[u8],
 ) -> Result<(), String> {
-    let head = format!(
-        "HTTP/1.1 200 OK\nContent-Type: {}\nContent-Length: {}\nContent-Disposition: attachment; filename=\"{name}\"\nConnection: close\n\n",
+    let disposition = format!("attachment; filename=\"{name}\"");
+    http::respond_marked(
+        stream,
+        "200 OK",
         content_type(name),
-        body.len()
-    );
-    stream
-        .write_all(head.as_bytes())
-        .map_err(|error| error.to_string())?;
-    stream.write_all(body).map_err(|error| error.to_string())?;
-    stream.flush().map_err(|error| error.to_string())
+        body,
+        &[("Content-Disposition", &disposition)],
+    )
 }
 
 fn transcript_header(transcript: &str) -> String {
@@ -390,7 +392,7 @@ fn respond_audio_with(
 ) -> Result<(), String> {
     let header = format!("{}{extra}", transcript_header(transcript));
     let head = format!(
-        "HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nContent-Length: {}\r\n{header}Connection: close\r\n\r\n",
+        "HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nContent-Length: {}\r\n{header}{SECURITY_HEADERS}Connection: close\r\n\r\n",
         body.len()
     );
     stream
@@ -495,10 +497,23 @@ fn absorb(
 }
 
 pub(super) fn json_string(value: &str) -> String {
-    value
-        .replace('\\', "\\\\")
-        .replace('"', "\\\"")
-        .replace(['\n', '\r'], " ")
+    let mut escaped = String::with_capacity(value.len());
+    for character in value.chars() {
+        match character {
+            '"' => escaped.push_str("\\\""),
+            '\\' => escaped.push_str("\\\\"),
+            '\u{08}' => escaped.push_str("\\b"),
+            '\u{0c}' => escaped.push_str("\\f"),
+            '\n' => escaped.push_str("\\n"),
+            '\r' => escaped.push_str("\\r"),
+            '\t' => escaped.push_str("\\t"),
+            control if control < '\u{20}' => {
+                escaped.push_str(&format!("\\u{:04x}", control as u32));
+            }
+            plain => escaped.push(plain),
+        }
+    }
+    escaped
 }
 
 fn read_http(stream: &mut dyn Stream) -> Result<(String, Vec<u8>), String> {

@@ -62,7 +62,11 @@ def main():
     arguments = parser.parse_args()
     base = f"http://127.0.0.1:{arguments.port}"
 
-    models = json.load(urllib.request.urlopen(base + "/v1/models", timeout=30))
+    models_request = urllib.request.Request(
+        base + "/v1/models",
+        headers={"Authorization": f"Bearer {arguments.token}"},
+    )
+    models = json.load(urllib.request.urlopen(models_request, timeout=30))
     print("models:", len(models["data"]), "cards")
 
     audio = wav_bytes()

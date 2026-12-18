@@ -1,5 +1,25 @@
 use super::*;
 
+fn public_route(method: &str, path: &str) -> bool {
+    method == "GET"
+        && matches!(
+            path,
+            "/" | "/index.html"
+                | "/app.css"
+                | "/app.js"
+                | "/boot.js"
+                | "/window.js"
+                | "/assets/parlo-wordmark.png"
+                | "/spotlight"
+                | "/island"
+                | "/captions"
+                | "/live"
+                | "/meeting-pad"
+                | "/health"
+                | "/.well-known/parlo"
+        )
+}
+
 pub(super) fn handle(
     stream: &mut dyn Stream,
     token: &str,
@@ -47,9 +67,27 @@ pub(super) fn handle(
             )
             .map(|()| Flow::Serve);
         }
+        if !pin_attempt_allowed() {
+            return respond_json(
+                stream,
+                "429 Too Many Requests",
+                "{\"error\":\"too many wrong PINs; wait a minute\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
         if !pin_offered(&headers, query, &share.pin) {
+            record_pin_failure();
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong PIN\"}")
                 .map(|()| Flow::Serve);
+        }
+        clear_pin_failures();
+        if !share_route(method, path) {
+            return respond_json(
+                stream,
+                "403 Forbidden",
+                "{\"error\":\"that route is not available in share mode\"}",
+            )
+            .map(|()| Flow::Serve);
         }
         headers.retain(|(name, _)| name != "authorization" && name != "x-parlo-token");
         headers.push(("authorization".to_string(), format!("Bearer {token}")));
@@ -65,6 +103,12 @@ pub(super) fn handle(
             "{\"error\":\"host must be the local address\"}",
         )
         .map(|()| Flow::Serve);
+    } else if !public_route(method, path)
+        && path != "/v1/audio/transcriptions/stream"
+        && !authorised(&headers, token)
+    {
+        return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+            .map(|()| Flow::Serve);
     }
 
     if method == "POST" && !origin_allowed_for(&headers, port, share.is_some() || remote) {

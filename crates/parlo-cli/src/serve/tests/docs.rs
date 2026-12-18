@@ -6,7 +6,7 @@ fn the_capabilities_document_lists_engines_and_limits() {
     let (port, stop) = start_server();
     let answer = ask(
         port,
-        "GET /.well-known/parlo HTTP/1.1\r\nHost: localhost\r\n\r\n",
+        "GET /.well-known/parlo HTTP/1.1\r\nHost: localhost\r\nx-parlo-token: t0ken\r\n\r\n",
     );
     assert!(answer.starts_with("HTTP/1.1 200 OK"), "{answer}");
     let document = body_json(&answer);
