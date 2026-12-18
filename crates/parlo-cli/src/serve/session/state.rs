@@ -51,7 +51,7 @@ impl Session {
         let recognisers =
             serde_json::to_string(&crate::config::RECOGNISERS).unwrap_or_else(|_| "[]".to_string());
         format!(
-            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"translate_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":{recognisers},\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"silence_db\":{},\"writer_device\":\"{}\",\"writer_actions\":{},\"writer\":{},\"writer_review\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"inference\":\"{}\",\"vad\":\"{}\",\"microphone\":\"{}\",\"always_on\":{},\"trailing_space\":{},\"submit\":{},\"mute_playing\":{},\"dictation_enabled\":{},\"remove_fillers\":{},\"apply_corrections\":{},\"preserve_technical\":{},\"echo_cancel\":{},\"compact_island\":{},\"voice_previews\":{},\"voice_steps\":{},\"voice_guidance\":{},\"voice_class_temperature\":{},\"voice_chunk\":{},\"hold_threshold_ms\":{},\"tap_records\":{},\"insert_mode\":\"{}\",\"live_type\":{},\"start_hidden\":{},\"fillers\":{fillers},\"autostart\":{},\"channel\":\"{}\",\"share\":{},\"share_pin\":\"{}\",\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages},\"mode\":\"{}\",\"local_model_url\":\"{}\"}}",
+            "{{\"engine\":\"{}\",\"stt\":\"{}\",\"from\":\"{}\",\"to\":\"{}\",\"write\":\"{}\",\"shortcut\":\"{}\",\"hands_free\":\"{}\",\"captions\":\"{}\",\"command\":\"{}\",\"copy_shortcut\":\"{}\",\"translate_shortcut\":\"{}\",\"undo\":\"{}\",\"meeting\":\"{}\",\"recognisers\":{recognisers},\"manage_memory\":{},\"unload\":{},\"chunk\":{},\"silence_db\":{},\"writer_device\":\"{}\",\"writer_actions\":{},\"writer\":{},\"writer_review\":{},\"name\":\"{}\",\"history_days\":{},\"history_keep\":{},\"sounds\":{},\"sound_volume\":{},\"compute\":\"{}\",\"inference\":\"{}\",\"vad\":\"{}\",\"microphone\":\"{}\",\"always_on\":{},\"trailing_space\":{},\"submit\":{},\"mute_playing\":{},\"dictation_enabled\":{},\"remove_fillers\":{},\"apply_corrections\":{},\"preserve_technical\":{},\"echo_cancel\":{},\"compact_island\":{},\"voice_previews\":{},\"voice_steps\":{},\"voice_guidance\":{},\"voice_class_temperature\":{},\"voice_chunk\":{},\"hold_threshold_ms\":{},\"tap_records\":{},\"insert_mode\":\"{}\",\"live_type\":{},\"start_hidden\":{},\"fillers\":{fillers},\"autostart\":{},\"channel\":\"{}\",\"share\":{},\"share_pin_set\":{},\"share_port\":{},\"locale\":\"{}\",\"translation\":{},\"auto_language\":{},\"languages\":{languages},\"mode\":\"{}\",\"local_model_url\":\"{}\"}}",
             json_string(&chosen.engine),
             json_string(&chosen.stt),
             json_string(&chosen.from),
@@ -105,7 +105,7 @@ impl Session {
             parlo_core::autostart::entry().is_some(),
             json_string(&stored.update_channel),
             stored.share,
-            json_string(&stored.share_pin),
+            !stored.share_pin.is_empty(),
             stored.share_port,
             json_string(&stored.locale),
             stored.features.translation,
