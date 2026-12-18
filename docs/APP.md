@@ -4,7 +4,7 @@ Parlo opens as a window of its own. The window, `parlo-app`, is a thin native sh
 
 ## Start it
 
-From a release, unzip the archive and double-click `parlo-app`, which is `parlo-app.exe` on Windows. The archive carries four things: `parlo`, the command line; `parlo-app`, the window; a folder named `parlo-engine`, the self-contained translation engine with its libraries, about 900 MB once unpacked; and `parlo-engine-rs`, the Rust engine. The engine folder must stay next to the other two, because the window looks for it beside itself, and no Python is involved. From a terminal, `parlo app` opens the window, which has to sit beside `parlo`; without it the command says so instead of opening a page. Models are not in the archive: the Models panel downloads them on first use into `%APPDATA%\parlo\models` on Windows, `~/Library/Application Support/parlo/models` on macOS, or `$XDG_DATA_HOME/parlo/models` elsewhere, and `PARLO_MODELS_DIR` moves them. That first download is roughly 800 MB for dictation, plus about 1.9 GB when translation is enabled, so the first launch needs a network connection once, and everything works offline afterwards. The config file sits beside that folder.
+From a release, unzip the archive and double-click `parlo-app`, which is `parlo-app.exe` on Windows. The archive carries four things: `parlo`, the command line; `parlo-app`, the window; a folder named `parlo-engine`, the self-contained translation engine with its libraries, about 900 MB once unpacked; and `parlo-engine-rs`, the Rust engine. The engine folder must stay next to the other two, because the window looks for it beside itself, and no Python is involved. From a terminal, `parlo app` opens the window, which has to sit beside `parlo`; without it the command says so instead of opening a page. Models are not in the archive: the Models panel downloads them on first use into `%APPDATA%\parlo\models` on Windows, `~/Library/Application Support/parlo/models` on macOS, or `$XDG_DATA_HOME/parlo/models` elsewhere, and `PARLO_MODELS_DIR` moves them. The Models panel shows the download sizes before you start, so the first launch needs a network connection once, and everything works offline afterwards. The config file sits beside that folder.
 
 To keep the release somewhere permanent, `parlo install` copies both programs and the engine folder into `%LOCALAPPDATA%\Programs\Parlo` on Windows, `~/Applications/Parlo` on macOS or `~/.local/opt/parlo` on Linux, and writes one menu entry that opens the window rather than a console. `--dir` installs somewhere else and `--no-shortcut` skips the entry. `parlo uninstall` removes both and keeps your models, because redownloading them on a whim is not a kindness; `--purge` removes them as well.
 
@@ -125,33 +125,11 @@ The same choice from a terminal, without opening the page:
 parlo config --from en --to pt --stt whisper
 ```
 
-## The dictation shortcut
-
-The island opens and closes on **Ctrl+Alt+D**. To use other keys, write them once and restart Parlo:
-
-```
-parlo config --shortcut "Ctrl+Alt+Shift+D"
-```
-
-The island settles at the bottom of the monitor where the cursor is, so on a two-screen desk it follows the screen you are working on instead of the middle of another one. The key has two gestures: a tap opens the island with its choices, and holding it starts the dictation at once, with the microphone open from the moment the key goes down, so the first word is not lost. The recognised words are shown as you speak, and the final sentence is written once into the window you were typing in when you stop; with Polish on, that sentence is the cleaned one. The island also takes a typed request: the field beside **Start** sends what you type through the same path as your voice, so a sentence you would rather not say out loud, or a request to the AI writer, is typed and not spoken. You never press Ctrl+V: the island restores the target and writes the text itself. If Windows refuses the target, the island says why.
-
-Three shortcuts live beside each other: the dictation key, `Ctrl+Alt+Shift+D` for hands free and `Ctrl+Alt+C` for captions. Each can be typed in its settings row, which validates it, refuses a combination another of the three already uses, refuses one Windows reports as taken by another program, and stores it. Ctrl, Alt, Shift or Win plus a letter, a digit, a function key or Space is accepted, and a bare key is refused because a global shortcut without a modifier would swallow typing everywhere. The new keys are registered the next time the window starts; until then the old ones still work, and the window log names whatever it registered, including the case where another program already owns the combination.
-
 ## Start at login
 
-A dictation shortcut is only useful while Parlo is running, so the tray carries **Start at login** above Quit, and the same switch exists as `parlo autostart on`, `off` or `status`. It registers the program that ran the command, which is the window when it sits beside `parlo`, and the window opens hidden in that mode so signing in does not throw a panel over the desktop. `parlo doctor` prints the entry and where it points, which is also the quickest way to notice an entry left over from an older install folder.
+Parlo can start with the computer, so the tray carries **Start at login** above Quit, and the same switch exists as `parlo autostart on`, `off` or `status`. It registers the program that ran the command, which is the window when it sits beside `parlo`, and the window opens hidden in that mode so signing in does not throw a panel over the desktop. `parlo doctor` prints the entry and where it points, which is also the quickest way to notice an entry left over from an older install folder.
 
 On Windows the entry is one value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; on macOS it is a launch agent in `~/Library/LaunchAgents`; on Linux a `.desktop` file in `~/.config/autostart`. Each one can be removed by the same command or by hand, and none of them needs administrator rights.
-
-## What dictation leaves out
-
-People correct themselves while they talk, and the dictated text should be the sentence they meant rather than every word they said. Three modes decide how much of that is done, and the engine takes one of them from `PARLO_CASCADE_CLEAN`: `original` writes what the recogniser heard, `light` is the default and removes self-corrections, abandoned sentence starts, hesitations and accidental repetitions, and `intelligent` adds tidier spacing and a capital letter at the start.
-
-A correction is applied when the words after «quer dizer», «afinal», «não, espera», «ou melhor» or «corrigindo» replace what came before: «Quero comprar 2 bilhetes para o cinema, quer dizer, 3 bilhetes para o cinema» becomes «Quero comprar 3 bilhetes para o cinema». When the second half adds something instead of replacing it, as in «Gosto de cinema, quer dizer, gosto especialmente de filmes de ficção científica», both halves stay and only the marker goes, because dropping an idea is worse than leaving a hesitation. The sentence that was heard is always kept beside the cleaned one, so nothing is destroyed, and `original` brings all of it back.
-
-The cleanup runs on text alone, after recognition and before anything is inserted: no model, no network, microseconds. It only knows the markers it was taught, in both supported languages, so a correction said without a marker ("two tickets… three tickets") is left alone.
-
-After cleanup, one last step belongs to the user: an executable at `hooks/transcription` in Parlo's data folder rewrites the text in the final moment before it is pasted. It receives the cleaned text on its standard input and its standard output is what gets pasted, with one trailing newline removed; empty output pastes nothing, and a hook that is missing, fails or runs longer than thirty seconds leaves the original text standing. It is the place for things Parlo should not guess at, like script conversion for a language's own orthography or a personal formatting rule.
 
 ## Dub a file
 
@@ -229,7 +207,7 @@ The page talks to two places only: the local server on `127.0.0.1`, and the GitH
 ## Home
 
 Home opens with a time-of-day greeting, the search box, and three illustrated
-creation cards (read aloud, dictate anywhere, clone a voice), followed by quick
+creation cards (read aloud, clone a voice), followed by quick
 links to the tools and a two-column area: recent activity on the left, and on the
 right the voice currently in use with its play button, plus the checklist below.
 
@@ -244,8 +222,8 @@ ticked by hand. The panel disappears when all three are done.
 
 ## The first run
 
-A first launch is answered by `GET /onboarding`, not by guessing from installed files: the state lives in `onboarding.json` beside the settings, so a skip can be resumed and a reset can start the questions again. Five features are offered -- dictation, read aloud, translate, meetings and cloning -- and each one lists the models it needs, whether they are installed, and the licence that gates it.
+A first launch is answered by `GET /onboarding`, not by guessing from installed files: the state lives in `onboarding.json` beside the settings, so a skip can be resumed and a reset can start the questions again. Features are offered with the models they need, whether they are installed, and the licence that gates each one.
 
-Only the chosen features' units reach the installer: dictation asks for `recognition` and `whisper-tiny`, read aloud for `voice`, translation for the two translation models. `POST /onboarding/start` queues that subset as a job; the sheet polls `GET /onboarding` for the job's progress and the per-model ticks, so a slow or stopped download says which model is missing instead of spinning.
+Only the chosen features' units reach the installer: read aloud asks for `voice`, translation for the two translation models. `POST /onboarding/start` queues that subset as a job; the sheet polls `GET /onboarding` for the job's progress and the per-model ticks, so a slow or stopped download says which model is missing instead of spinning.
 
 A feature whose engine is non commercial (cloning, `xtts`) answers `409` with the terms. The sheet shows them with **Accept and turn it on** and **Decline**. Accepting writes the receipt through the same route the Engines page uses and turns the engine on; declining removes the feature and leaves the rest of the setup running. Skipping the whole sheet leaves a banner on Home naming what is still missing.

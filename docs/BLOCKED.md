@@ -9,7 +9,6 @@ start and end of every word, measured in
 [eval/runs/2026-12-08-word-times.json](eval/runs/2026-12-08-word-times.json).
 The separate `parlo-engine-rs` crate is excluded from this workspace and does
 not build on this machine: `ct2rs` fails in CMake under MinGW before any of our
-code compiles, so its `dictate` still answers text only and the client falls
 back to an empty word list. It needs a machine where that crate builds before
 the same tokens are exposed there.
 

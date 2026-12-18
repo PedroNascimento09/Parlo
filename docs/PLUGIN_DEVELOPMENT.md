@@ -9,7 +9,6 @@ The local API is the extension point. No plugin runtime ships today, and this do
 | Route | What it does |
 |---|---|
 | `GET /models`, `POST /models/load/<id>`, `POST /models/unload/<id>`, `POST /models/policy` | List models with their state, load or free one, set its idle delay |
-| `POST /dictate`, `POST /dictate/begin`, `POST /insert` | Transcribe a clip, choose the field to write into, type the text there |
 | `POST /translate`, `POST /listen`, `POST /stream` | Translate audio, read it aloud, publish partial and final text |
 | `POST /meeting/ask`, `POST /memory/ask`, `POST /dub` | Ask a stored meeting, ask every meeting, dub a file |
 | `POST /meeting/track`, `POST /meeting/audio`, `GET /meeting/clip/` | Keep the live microphone track, keep the sound of one line, and play a clip back |
@@ -37,14 +36,12 @@ The routes above are stable within a minor version. Adding a field is not a brea
 
 ## The MCP server
 
-`parlo mcp` speaks the Model Context Protocol over stdio: one JSON-RPC 2.0 object per line, a reply per request and nothing on stdout that is not a reply. It reads the same files the window reads — meetings under the data folder and the dictation history — and it makes no network call.
 
 | Tool | Arguments | Answer |
 |---|---|---|
 | `list_meetings` | none | id, title, start, line count and speakers for every meeting |
 | `ask_meetings` | `question` | what the transcripts say, with the meeting, speaker and minute of every line used |
 | `meeting_notes` | `id` | the meeting as Markdown: decisions, action items, notes, transcript |
-| `recent_dictations` | `limit` (1 to 50) | the newest entries of the library |
 
 A tool that cannot answer returns `isError: true` with a sentence in `content[0].text`, so a client sees a refusal instead of a transport failure. `initialize` answers protocol `2024-11-05` with the tools capability, and an unknown method is `-32601`.
 
