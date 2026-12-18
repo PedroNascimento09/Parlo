@@ -13,7 +13,7 @@ pub(crate) trait Stream: Read + Write {
 }
 impl<T: Read + Write> Stream for T {}
 
-pub(crate) const SECURITY_HEADERS: &str = "Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n";
+pub(crate) const SECURITY_HEADERS: &str = "Content-Security-Policy: default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\n";
 
 pub(crate) fn error_json(message: &str) -> String {
     serde_json::json!({ "error": message }).to_string()

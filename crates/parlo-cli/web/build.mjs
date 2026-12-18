@@ -65,7 +65,15 @@ const cssResult = await transform(cssSources.map((source) => source.text).join("
 });
 const stylesheet = cssResult.code;
 
-const hash = createHash("sha256").update(script).update(windowScript).update(stylesheet).digest("hex").slice(0, 8);
+const bootResult = await transform(read("src/boot.js"), {
+  loader: "js",
+  minify: true,
+  charset: "utf8",
+  target: "esnext",
+  legalComments: "none"
+});
+const boot = bootResult.code;
+const hash = createHash("sha256").update(script).update(windowScript).update(stylesheet).update(boot).digest("hex").slice(0, 8);
 const jsBytes = Buffer.byteLength(script);
 const windowBytes = Buffer.byteLength(windowScript);
 const cssBytes = Buffer.byteLength(stylesheet);
@@ -93,12 +101,14 @@ if (failed) process.exit(1);
 
 const source = read("src/index.html")
   .replace('href="/app.css"', `href="/app.css?v=${hash}"`)
+  .replace('src="/boot.js"', `src="/boot.js?v=${hash}"`)
   .replace('src="/app.js"', `src="/app.js?v=${hash}"`);
 if (!source.includes(`?v=${hash}`)) throw new Error("index.html has no asset links to version");
 const windowSource = source.replace('src="/app.js?v=', 'src="/window.js?v=');
 
 mkdirSync(join(here, "dist"), { recursive: true });
 writeFileSync(join(here, "dist", "app.js"), script);
+writeFileSync(join(here, "dist", "boot.js"), boot);
 writeFileSync(join(here, "dist", "window.js"), windowScript);
 writeFileSync(join(here, "dist", "app.css"), stylesheet);
 writeFileSync(join(here, "dist", "index.html"), source);

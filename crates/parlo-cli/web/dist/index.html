@@ -6,30 +6,8 @@
     <meta name="parlo-version" content="__PARLO_VERSION__" />
     <title>Parlo</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/app.css?v=e72435ff" />
-    <script>
-      (function () {
-        var stored = null;
-        try {
-          stored = localStorage.getItem("parlo.theme");
-        } catch (error) {
-          stored = null;
-        }
-        var forced = null;
-        try {
-          forced = new URLSearchParams(location.search).get("theme");
-        } catch (error) {
-          forced = null;
-        }
-        var choice =
-          forced === "dark" || forced === "light" ? forced : stored || "system";
-        var dark =
-          choice === "dark" ||
-          (choice === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
-        document.documentElement.dataset.themeChoice = choice;
-      })();
-    </script>
+    <link rel="stylesheet" href="/app.css?v=768f0eda" />
+    <script src="/boot.js?v=768f0eda"></script>
   </head>
   <body>
     <a class="skip-link" href="#page">Skip to content</a>
@@ -235,6 +213,6 @@
       <main class="page" id="page" tabindex="-1"></main>
     </div>
     <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
-    <script src="/app.js?v=e72435ff" defer></script>
+    <script src="/app.js?v=768f0eda" defer></script>
   </body>
 </html>

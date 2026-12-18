@@ -5,6 +5,7 @@ const INDEX: &str = include_str!("../../../web/dist/index.html");
 const WINDOW_INDEX: &str = include_str!("../../../web/dist/window.html");
 const STYLESHEET: &str = include_str!("../../../web/dist/app.css");
 const SCRIPT: &str = include_str!("../../../web/dist/app.js");
+const BOOT_SCRIPT: &str = include_str!("../../../web/dist/boot.js");
 const WINDOW_SCRIPT: &str = include_str!("../../../web/dist/window.js");
 const BRAND_WORDMARK: &[u8] = include_bytes!("../../../../../assets/parlo-wordmark.png");
 const SURFACE_PATHS: [&str; 4] = ["/island", "/captions", "/live", "/meeting-pad"];
@@ -21,6 +22,7 @@ pub(crate) fn route(
         "/" | "/index.html"
             | "/app.css"
             | "/app.js"
+            | "/boot.js"
             | "/window.js"
             | "/assets/parlo-wordmark.png"
             | "/spotlight"
@@ -48,6 +50,12 @@ fn serve(path: &str, stream: &mut dyn Stream) -> Result<Flow, String> {
             "200 OK",
             "text/javascript; charset=utf-8",
             SCRIPT.as_bytes(),
+        ),
+        "/boot.js" => respond(
+            stream,
+            "200 OK",
+            "text/javascript; charset=utf-8",
+            BOOT_SCRIPT.as_bytes(),
         ),
         "/window.js" => respond(
             stream,

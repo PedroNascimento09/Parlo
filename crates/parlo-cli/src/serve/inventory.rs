@@ -4,6 +4,7 @@ pub(crate) const ROUTES: &[(&str, &str, bool)] = &[
     ("GET", "/index.html", false),
     ("GET", "/app.css", false),
     ("GET", "/app.js", false),
+    ("GET", "/boot.js", false),
     ("GET", "/batch", true),
     ("POST", "/batch", true),
     ("POST", "/batch/{id}/files", true),
