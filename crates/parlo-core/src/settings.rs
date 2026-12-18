@@ -504,10 +504,10 @@ impl Config {
 
 pub fn check_pin(value: &str) -> Result<String, String> {
     let pin = value.trim();
-    if (4..=8).contains(&pin.len()) && pin.chars().all(|digit| digit.is_ascii_digit()) {
+    if pin.len() == 8 && pin.chars().all(|digit| digit.is_ascii_digit()) {
         Ok(pin.to_string())
     } else {
-        Err("the PIN must be four to eight digits".to_string())
+        Err("the PIN must be eight digits".to_string())
     }
 }
 

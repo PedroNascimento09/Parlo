@@ -10,7 +10,7 @@ fn the_share_listener_refuses_anything_without_the_pin() {
     );
     let accepting = Arc::new(AtomicBool::new(true));
     let gate = Arc::new(Share {
-        pin: "1234".to_string(),
+        pin: "12345678".to_string(),
         port,
     });
     std::thread::spawn(move || {
@@ -44,39 +44,45 @@ fn the_share_listener_refuses_anything_without_the_pin() {
 
     let right = ask(
         port,
-        &format!("GET /state HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Parlo-Pin: 1234\r\n\r\n"),
+        &format!("GET /state HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Parlo-Pin: 12345678\r\n\r\n"),
     );
     assert!(right.starts_with("HTTP/1.1 200"), "{right}");
     assert!(right.contains("\"state\":"));
 
     let typed = ask(
         port,
-        &format!("GET /state?pin=1234 HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n"),
+        &format!("GET /state?pin=12345678 HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n"),
     );
     assert!(typed.starts_with("HTTP/1.1 200"), "{typed}");
 
     let recovery = ask(
         port,
-        &format!("GET /recovery HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Parlo-Pin: 1234\r\n\r\n"),
+        &format!(
+            "GET /recovery HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Parlo-Pin: 12345678\r\n\r\n"
+        ),
     );
     assert!(recovery.starts_with("HTTP/1.1 403"), "{recovery}");
 
     let models = ask(
         port,
-        &format!("GET /v1/models HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Parlo-Pin: 1234\r\n\r\n"),
+        &format!(
+            "GET /v1/models HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Parlo-Pin: 12345678\r\n\r\n"
+        ),
     );
     assert!(models.starts_with("HTTP/1.1 200"), "{models}");
 
     let settings = ask(
         port,
-        &format!("GET /settings HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Parlo-Pin: 1234\r\n\r\n"),
+        &format!(
+            "GET /settings HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-Parlo-Pin: 12345678\r\n\r\n"
+        ),
     );
     assert!(settings.starts_with("HTTP/1.1 403"), "{settings}");
 
     let rebinding = ask(
         port,
         &format!(
-            "GET /state HTTP/1.1\r\nHost: attacker.example:{port}\r\nX-Parlo-Pin: 1234\r\n\r\n"
+            "GET /state HTTP/1.1\r\nHost: attacker.example:{port}\r\nX-Parlo-Pin: 12345678\r\n\r\n"
         ),
     );
     assert!(rebinding.starts_with("HTTP/1.1 400"), "{rebinding}");
@@ -90,11 +96,11 @@ fn a_share_port_needs_a_share_flag_and_a_pin() {
     assert!(share_target(&config).is_none());
     config.share_pin = "12".to_string();
     assert!(share_target(&config).is_none());
-    config.share_pin = "4821".to_string();
+    config.share_pin = "48210101".to_string();
     config.share_port = 9100;
     assert_eq!(
         share_target(&config),
-        Some(("0.0.0.0".to_string(), 9100, "4821".to_string()))
+        Some(("0.0.0.0".to_string(), 9100, "48210101".to_string()))
     );
     config.share = false;
     assert!(share_target(&config).is_none());
@@ -107,7 +113,7 @@ fn a_closed_share_leaves_the_port_untouched() {
     drop(probe);
     let config = parlo_core::settings::Config {
         share: false,
-        share_pin: "4821".to_string(),
+        share_pin: "48210101".to_string(),
         share_port: port,
         ..Default::default()
     };

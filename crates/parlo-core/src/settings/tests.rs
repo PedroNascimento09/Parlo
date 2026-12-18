@@ -158,12 +158,12 @@ fn sharing_starts_off_and_round_trips() {
     assert!(!config.share);
     assert_eq!(config.share_port, 8788);
     config.share = true;
-    config.share_pin = "4821".to_string();
+    config.share_pin = "48210101".to_string();
     config.share_port = 9100;
     let text = serde_json::to_string(&config).unwrap();
     let loaded: Config = serde_json::from_str(&text).unwrap();
     assert!(loaded.share);
-    assert_eq!(loaded.share_pin, "4821");
+    assert_eq!(loaded.share_pin, "48210101");
     assert_eq!(loaded.share_port, 9100);
 }
 
@@ -176,10 +176,10 @@ fn an_older_config_shares_nothing() {
 }
 
 #[test]
-fn a_pin_is_four_to_eight_digits() {
-    assert_eq!(check_pin(" 1234 ").unwrap(), "1234");
-    assert_eq!(check_pin("12345678").unwrap(), "12345678");
-    assert!(check_pin("123").is_err());
+fn a_pin_is_eight_digits() {
+    assert_eq!(check_pin(" 12345678 ").unwrap(), "12345678");
+    assert!(check_pin("1234567").is_err());
+    assert!(check_pin("1234").is_err());
     assert!(check_pin("123456789").is_err());
     assert!(check_pin("12a4").is_err());
     assert!(check_pin("").is_err());
