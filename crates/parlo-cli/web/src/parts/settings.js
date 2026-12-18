@@ -1,21 +1,8 @@
   var SETTINGS_NAV = [
     ["Appearance", [["appearance", "Appearance", "star"]]],
     [
-      "Dictation",
-      [
-        ["mic", "Mic", "mic"],
-        ["dictation", "Dictation", "keyboard"],
-        ["dictation-text", "Text", "edit"],
-        ["dictation-words", "Words", "book"],
-        ["pronunciation", "Pronunciation", "edit"],
-        ["style", "Style", "edit"],
-        ["voice", "Voice", "speaker"],
-        ["sound", "Sound", "waves"]
-      ]
-    ],
-    [
       "Models",
-      [["setup", "Setup", "box"], ["intelligence", "Intelligence", "sliders"], ["voice-library", "Engines & packs", "speaker"]]
+      [["setup", "Setup", "box"], ["voice-library", "Engines & packs", "speaker"]]
     ],
     [
       "This app",

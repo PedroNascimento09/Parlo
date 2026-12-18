@@ -57,7 +57,6 @@
     page.innerHTML =
       header("Dictation", "The key, the language and whether dictation is on.") +
       settingsTabs("dictation") +
-      backTo("Dictation", "#/settings/dictation") +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">Keys</span></div>' +
       [
@@ -90,8 +89,6 @@
       '<p class="field-hint">When off, the dictation routes refuse and nothing is inserted.</p></div>' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">More dictation settings</span></div>' +
       '<p class="field-hint">How the text arrives, which words get cleaned, and the words Parlo learns.</p>' +
-      '<div class="row-gap"><a class="btn btn-sm" href="#/settings/dictation-text">Text ' + icon("arrow", 14) + '</a>' +
-      '<a class="btn btn-sm" href="#/settings/dictation-words">Words ' + icon("arrow", 14) + "</a></div></div>" +
       "</div>";
 
     Array.prototype.forEach.call(page.querySelectorAll("[data-key]"), function (button) {
@@ -117,7 +114,6 @@
     page.innerHTML =
       header("Text", "How the text arrives, and which words get cleaned.") +
       settingsTabs("dictation-text") +
-      backTo("Dictation", "#/settings/dictation") +
       '<div class="grid-2">' +
       '<div class="panel"><div class="panel-head"><span class="panel-title">How text arrives</span></div>' +
       '<label class="field"><span class="field-label">Insert by</span>' +
@@ -249,7 +245,6 @@
     page.innerHTML =
       header("Words", "Snippets, vocabulary and a phrase to try.") +
       settingsTabs("dictation-words") +
-      backTo("Dictation", "#/settings/dictation") +
       '<div class="grid-2">' +
       wordsPanel(words) +
       tryPhrasesPanel() +
