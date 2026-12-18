@@ -25,6 +25,10 @@ if [ "$platform" = "Darwin" ] && [ "$machine" != "arm64" ]; then
     echo "The published macOS build is for Apple silicon. Install from source with scripts/parlo-app.sh." >&2
     exit 1
 fi
+if [ "$platform" = "Linux" ] && [ "$machine" != "x86_64" ]; then
+    echo "The published Linux build is for x86_64. Install from source with scripts/parlo-app.sh." >&2
+    exit 1
+fi
 
 command -v curl >/dev/null || { echo "curl is needed to download Parlo." >&2; exit 1; }
 command -v tar >/dev/null || { echo "tar is needed to unpack Parlo." >&2; exit 1; }
@@ -56,25 +60,39 @@ if [ "$actual" != "$expected" ]; then
     exit 1
 fi
 
-rm -rf "$dest"
-mkdir -p "$dest"
-tar -xzf "$archive" -C "$dest"
+parent="$(dirname "$dest")"
+mkdir -p "$parent"
+staging="${dest}.new.$$"
+rm -rf "$staging"
+mkdir -p "$staging"
+tar -xzf "$archive" -C "$staging"
 rm -f "$archive"
 
-app="$(find "$dest" -maxdepth 2 -name parlo-app -type f | head -n1)"
+app="$(find "$staging" -maxdepth 2 -name parlo-app -type f | head -n1)"
 if [ -z "$app" ]; then
-    echo "The archive did not contain parlo-app. Nothing is usable in $dest." >&2
+    rm -rf "$staging"
+    echo "The archive did not contain parlo-app. Nothing was installed in $dest." >&2
     exit 1
 fi
 
 chmod +x "$app"
-found_cli="$(find "$dest" -maxdepth 2 -name parlo -type f | head -n1)"
+found_cli="$(find "$staging" -maxdepth 2 -name parlo -type f | head -n1)"
 if [ -n "$found_cli" ]; then
     chmod +x "$found_cli"
 fi
 
+rm -rf "$dest"
+mv "$staging" "$dest"
+app="${dest}/${app#"$staging/"}"
+if [ -n "$found_cli" ]; then
+    found_cli="${dest}/${found_cli#"$staging/"}"
+fi
+
 mkdir -p "$bin_dir"
 ln -sf "$app" "$bin_dir/parlo-app"
+if [ -n "$found_cli" ]; then
+    ln -sf "$found_cli" "$bin_dir/parlo"
+fi
 
 echo "Parlo is installed in $dest"
 echo "Open it with parlo-app, or from the launcher if $bin_dir is on your PATH."

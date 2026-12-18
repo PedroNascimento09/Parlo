@@ -51,21 +51,32 @@ if ($Archive -eq "") {
     }
 }
 
-if (Test-Path $Dest) {
-    Remove-Item $Dest -Recurse -Force
+$parent = Split-Path -Parent $Dest
+if (-not (Test-Path $parent)) {
+    New-Item -ItemType Directory -Path $parent -Force | Out-Null
 }
-New-Item -ItemType Directory -Path $Dest | Out-Null
+$staging = "$Dest.new.$PID"
+if (Test-Path $staging) {
+    Remove-Item $staging -Recurse -Force
+}
+New-Item -ItemType Directory -Path $staging | Out-Null
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $Dest)
+[System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $staging)
 if ($Archive -eq "") {
     Remove-Item $zip -Force
 }
 
-$app = Get-ChildItem -Path $Dest -Recurse -Filter "parlo-app.exe" | Select-Object -First 1
+$app = Get-ChildItem -Path $staging -Recurse -Filter "parlo-app.exe" | Select-Object -First 1
 if (-not $app) {
-    throw "The archive did not contain parlo-app.exe. Nothing usable was installed in $Dest."
+    Remove-Item $staging -Recurse -Force -ErrorAction SilentlyContinue
+    throw "The archive did not contain parlo-app.exe. Nothing was installed in $Dest."
 }
+if (Test-Path $Dest) {
+    Remove-Item $Dest -Recurse -Force
+}
+Move-Item -Path $staging -Destination $Dest
+$app = Get-ChildItem -Path $Dest -Recurse -Filter "parlo-app.exe" | Select-Object -First 1
 
 $shell = New-Object -ComObject WScript.Shell
 $menu = [Environment]::GetFolderPath("Programs")
