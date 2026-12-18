@@ -145,7 +145,6 @@ fn main() -> ExitCode {
         Some("record") => record_command(&args[1..]),
         Some("listen") => listen::command(&args[1..]),
         Some("captions") => captions_cmd::captions(&args[1..]),
-        Some("dictate") => captions_cmd::dictate(&args[1..]),
         Some("app") => app_command(&args[1..]),
         Some("mcp") => mcp::serve(),
         Some("retention") => retention_command(&args[1..]),
@@ -154,7 +153,6 @@ fn main() -> ExitCode {
         Some("soak") => soak::command(&args[1..]),
         Some("pronounce") => pronounce::command(&args[1..]),
         Some("voice") => design::command(&args[1..]),
-        Some("undo") => undo_command(),
         Some("autostart") => autostart_cmd::command(&args[1..]),
         Some("update") => update_command(&args[1..]),
         Some("config") => config_cmd::command(&args[1..]),
@@ -212,14 +210,12 @@ fn print_help() {
         "  voice design|presets|remove      keep a starting voice from words, list it, or remove it\n  voice setup [ENGINE]              install what a cloning engine needs, or list them
   voice switch on|off ENGINE        turn a cloning engine on or off in the settings"
     );
-    println!("  undo                               take back what the last dictation wrote");
     println!("  autostart [on|off]                 start Parlo when you sign in");
     println!("  demo [out.wav]                     run the pipeline on synthetic speech");
     println!("  diagnostics [--out FILE]           write versions, devices, model and engine states and the last errors to one file");
     println!("  eval [--voice V --language L]      read a fixed corpus aloud and back, and print the word error rate and both times real audio");
     println!("  eval --run FILE                    print word error rate, speaker similarity, the rating proxy and dub drift for one run");
     println!("  bench [--json]                     measure every engine on this machine");
-    println!("  bench dictate [--runs N] [--json]  measure end of audio to text, with the stages");
     println!("  app [--from X --to Y] [--stt NAME] open the Parlo window");
     println!("  translate <in.wav> <out.wav>       translate a mono pcm16 wave file");
     println!("            [--engine echo|cascade]  pick the engine, default echo");
@@ -240,19 +236,13 @@ fn print_help() {
     println!("  models verify [--record]           hash the weights on disk and compare with the receipt");
     println!("  captions [--seconds N]             translate the microphone as text, no voice");
     println!(
-        "  dictate [--from pt] [--seconds N]  type with your voice, text lands in the clipboard"
-    );
-    println!("            [--window S] [--no-copy]        no translation and no voice");
-    println!(
         "  snippet add|list|remove [cue] [text]  say a cue and Parlo types the phrase you saved"
     );
     println!(
         "  workflow check|run <recipe.json>   run a local recipe of steps, check says it is valid"
     );
     println!("  serve [--port N] [--token T]       local authenticated api on 127.0.0.1");
-    println!(
-        "  mcp                                meetings and dictations for an MCP client, on stdio"
-    );
+    println!("  mcp                                meetings for an MCP client, on stdio");
     println!("  retention [--days N] [--apply]     delete meetings older than N days, dry run by default");
     println!("  update [--check|--rollback]        install or restore the previous release");
     println!("  engines                            list engines, licenses and voice levels");
@@ -516,48 +506,4 @@ fn record_command(args: &[String]) -> Result<(), String> {
         }
     }
     Ok(())
-}
-
-fn undo_command() -> Result<(), String> {
-    use std::io::{Read, Write};
-    use std::net::TcpStream;
-    use std::time::Duration;
-    let text = fs::read_to_string(serve::address_path()).map_err(|_| {
-        "Parlo is not running, so there is no dictation to undo. Start Parlo and dictate first."
-            .to_string()
-    })?;
-    let number = |key: &str| {
-        text.split(&format!("\"{key}\":"))
-            .nth(1)
-            .and_then(|rest| rest.split(|c: char| !c.is_ascii_digit()).next())
-            .and_then(|digits| digits.parse::<u16>().ok())
-    };
-    let port = number("port").ok_or_else(|| "the running address is unreadable".to_string())?;
-    let token = text
-        .split("\"token\":\"")
-        .nth(1)
-        .and_then(|rest| rest.split('"').next())
-        .ok_or_else(|| "the running address carries no token".to_string())?;
-    let mut stream = TcpStream::connect(("127.0.0.1", port))
-        .map_err(|_| "Parlo is not answering, so there is no dictation to undo.".to_string())?;
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
-    let request = format!("POST /undo HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {token}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-    stream
-        .write_all(request.as_bytes())
-        .map_err(|error| error.to_string())?;
-    let mut answer = String::new();
-    stream
-        .read_to_string(&mut answer)
-        .map_err(|error| error.to_string())?;
-    if answer.starts_with("HTTP/1.1 200") {
-        println!("undone");
-        Ok(())
-    } else {
-        Err(answer
-            .lines()
-            .last()
-            .unwrap_or("undo failed")
-            .trim()
-            .to_string())
-    }
 }

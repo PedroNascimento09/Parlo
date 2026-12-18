@@ -40,7 +40,7 @@ use http::{
     content_type, header, host_is_local, origin_allowed, percent_decode, respond_json, Stream,
     SECURITY_HEADERS,
 };
-pub use listener::{address_path, run, run_tls, TlsFiles};
+pub use listener::{run, run_tls, TlsFiles};
 use session::rooms;
 pub(crate) use session::Session;
 
