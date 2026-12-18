@@ -17,13 +17,13 @@ Every other test in the workspace runs without that variable.
 ## Automatic checks on this machine
 
 Run on Windows 11 with Rust 1.100.1, Node 24.18.0 and Python 3.12.10 on
-16 December 2026, on version 0.3.0 plus the pending Unreleased work:
+18 December 2026, on version 0.3.0 plus the pending Unreleased work:
 
 | Check | Command | Result |
 | --- | --- | --- |
 | Rust format | `cargo fmt --all --check` | clean |
 | Rust lint | `cargo clippy --workspace --all-targets -- -D warnings` | clean |
-| Rust tests | `cargo test --workspace -- --test-threads=1` | 1,355 passed, 0 failed, 1 ignored (reads the live desktop) |
+| Rust tests | `cargo test --workspace -- --test-threads=1` | 1,353 passed, 0 failed, 1 ignored (reads the live desktop) |
 | Release build and smoke | `cargo build --release -p parlo-cli`, `parlo doctor`, `parlo demo` | build ok; `doctor` exited 1 with the first-session line because translation en to pt was not on disk; `demo` exited 0 |
 | Interface parse and build | `node --check` on every `src/parts/*.js`, `node build.mjs` | clean |
 | Interface tests | `npm test` | 53 passed, 0 failed |
@@ -52,9 +52,9 @@ payload order, not that a real field accepts the typed text.
 
 | Application | What to do | Run 1 | Run 2 | Run 3 |
 | --- | --- | --- | --- | --- |
-| Notepad | Open Notepad, click in the body, hold `Ctrl+Alt+D`, say "the quick brown fox jumps over the lazy dog, comma then stops period", release | | | |
-| Chrome | Open any text field (a search box, a comment box), click inside, hold `Ctrl+Alt+D`, same sentence | | | |
-| VS Code | Open a file, click at the end of a line, hold `Ctrl+Alt+D`, same sentence | | | |
+| Notepad | Open Notepad, click in the body, hold `Ctrl+Alt+D`, say "the quick brown fox jumps over the lazy dog, comma then stops period", release | not run | not run | not run |
+| Chrome | Open any text field (a search box, a comment box), click inside, hold `Ctrl+Alt+D`, same sentence | not run | not run | not run |
+| VS Code | Open a file, click at the end of a line, hold `Ctrl+Alt+D`, same sentence | not run | not run | not run |
 
 Write a tick or the failure next to every run. A row with a failure blocks the
 release. Record the Parlo version or commit, Windows version, microphone,

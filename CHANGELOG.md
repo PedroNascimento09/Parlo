@@ -5,6 +5,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ## [Unreleased]
 
 ### Fixed
+- Share mode now speaks HTTPS with a self-signed certificate generated on first use and kept with private permissions, requires an eight digit PIN and hides the PIN from the settings state. Repeated wrong tokens lock the local and remote listeners for one minute like the share PIN.
+- A settings request is validated completely and saved once, so an invalid field later in the same request no longer leaves earlier fields saved.
+- The updater unpacks archives in Rust, keeps the previous payload in `parlo.previous` and adds `parlo update --rollback`. The CLI no longer exposes the `--engine sidecar` reference adapter.
+- File dictation keeps the history id it just stored instead of reading the latest entry again.
 - The local server policy now allows the inline styles, data images, blob audio and blob audio worklets the interface uses, and the theme boot script is an external file, so the window styles, sound previews and microphone recording work under the policy.
 - Security headers, including the content security policy, are sent on file downloads, named exports, audio replies, NDJSON translation streams and server-sent events, not only JSON replies.
 - Updates download the archive with the Rust HTTPS client, verify its SHA-256 in Rust, wait for the restart button instead of replacing files during the download, close the app window cleanly when the server exits for a restart, and keep the update staged until the user presses Restart.

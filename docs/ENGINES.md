@@ -405,18 +405,13 @@ A voice is a level, not a promise:
 
 Base64 costs about 33 percent overhead. That is acceptable for a reference adapter and will move to a binary frame header in v0.2, when throughput matters.
 
-## Using the sidecar from the CLI
+## The bundled sidecar reference
 
-```bash
-parlo translate in.wav out.wav --engine sidecar
-```
-
-The CLI starts `serve.py` in `engines/hibiki`, performs the `hello` handshake, and sends every frame through the protocol. The bundled `engines/hibiki` engine is a protocol reference only: its translation always answers that the model weights are not wired up yet. It is useful for testing the protocol; use the default `cascade` engine for real translation.
+The bundled `engines/hibiki` engine is a protocol reference only: its translation always answers that the model weights are not wired up yet. The CLI no longer starts it with `--engine sidecar`; use the default `cascade` engine for real translation. The sidecar protocol and its Python tests stay in `engines/hibiki` as a reference for engine adapters.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `PARLO_PYTHON` | `python` | Interpreter used to start the sidecar |
-| `PARLO_HIBIKI_DIR` | `engines/hibiki` | Directory containing `serve.py` |
+| `PARLO_PYTHON` | `python` | Interpreter used to start the cascade sidecar |
 
 If the model is missing, the sidecar answers with an error and the CLI prints the model's own reason instead of hanging or inventing audio.
 

@@ -4,7 +4,7 @@ These rules apply to every change in this repository, and they are committed wit
 
 ## Code
 
-- No comments in code. Names and structure carry the intent.
+- Comments are allowed only for the licence line and non-obvious constraints that names and structure cannot carry. Remove comments that only repeat the code.
 - All code, identifiers, filenames, logs, and user-facing app strings are written in English.
 - Code must be optimized and genuinely good: the smallest change that fully works, no dead code, no speculative abstraction, no dependency for a few lines.
 - Never cut input validation, error handling, or privacy guarantees to save lines.

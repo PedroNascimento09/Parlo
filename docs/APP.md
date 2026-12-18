@@ -4,7 +4,7 @@ Parlo opens as a window of its own. The window, `parlo-app`, is a thin native sh
 
 ## Start it
 
-From a release, unzip the archive and double-click `parlo-app`, which is `parlo-app.exe` on Windows. The archive carries three things: `parlo`, the command line; `parlo-app`, the window; and a folder named `parlo-engine`, the self-contained translation engine with its libraries, about 900 MB once unpacked. The engine folder must stay next to the other two, because the window looks for it beside itself, and no Python is involved. From a terminal, `parlo app` opens the window, which has to sit beside `parlo`; without it the command says so instead of opening a page. Models are not in the archive: the Models panel downloads them on first use into `%APPDATA%\parlo\models` on Windows, `~/Library/Application Support/parlo/models` on macOS, or `$XDG_DATA_HOME/parlo/models` elsewhere, and `PARLO_MODELS_DIR` moves them. That first download is roughly 800 MB for dictation, plus about 1.9 GB when translation is enabled, so the first launch needs a network connection once, and everything works offline afterwards. The config file sits beside that folder.
+From a release, unzip the archive and double-click `parlo-app`, which is `parlo-app.exe` on Windows. The archive carries four things: `parlo`, the command line; `parlo-app`, the window; a folder named `parlo-engine`, the self-contained translation engine with its libraries, about 900 MB once unpacked; and `parlo-engine-rs`, the Rust engine. The engine folder must stay next to the other two, because the window looks for it beside itself, and no Python is involved. From a terminal, `parlo app` opens the window, which has to sit beside `parlo`; without it the command says so instead of opening a page. Models are not in the archive: the Models panel downloads them on first use into `%APPDATA%\parlo\models` on Windows, `~/Library/Application Support/parlo/models` on macOS, or `$XDG_DATA_HOME/parlo/models` elsewhere, and `PARLO_MODELS_DIR` moves them. That first download is roughly 800 MB for dictation, plus about 1.9 GB when translation is enabled, so the first launch needs a network connection once, and everything works offline afterwards. The config file sits beside that folder.
 
 To keep the release somewhere permanent, `parlo install` copies both programs and the engine folder into `%LOCALAPPDATA%\Programs\Parlo` on Windows, `~/Applications/Parlo` on macOS or `~/.local/opt/parlo` on Linux, and writes one menu entry that opens the window rather than a console. `--dir` installs somewhere else and `--no-shortcut` skips the entry. `parlo uninstall` removes both and keeps your models, because redownloading them on a whim is not a kindness; `--purge` removes them as well.
 
@@ -188,18 +188,17 @@ that paste; an empty clipboard says so instead of failing quietly.
 
 Releases are tags `vX.Y.Z`, and only a tagged release reaches a user: nothing is published per commit, so the version in the banner is a release and never a change that happened to land on `main`.
 
-The interface checks the latest published release when it starts and shows a slim banner with its version and a link to the notes. The same banner carries an **Install update** button: it asks the local server, which downloads the build, stages it and replaces the `parlo` binary a couple of seconds after the engine stops. Nothing is installed without that click, and nothing has to be uninstalled either.
+The interface checks the latest published release when it starts and shows a slim banner with its version and a link to the notes. The same banner carries an **Install update** button: it asks the local server, which downloads the build and stages it. Pressing **Restart** then closes the engine, replaces every program in the installation folder and starts the app again with the new version. Nothing is installed without a click, and nothing has to be uninstalled either. The updater keeps the previous payload in `parlo.previous` and `parlo update --rollback` restores it after the current process exits.
 
-That replacement is not silent, to be plain about it: the window loses its connection to the server on purpose, so close Parlo and open it again and the new version runs. The window program itself is not replaced by that button yet, only the binary behind the page, so a change to the interface arrives without a reinstall while a change to the window needs the newer archive.
-
-To install that update over the running copy, without uninstalling anything:
+To install that update from a terminal:
 
 ```bash
 parlo update --check
 parlo update
+parlo update --rollback
 ```
 
-The check prints the version it found. The update verifies the downloaded archive against the selected release's SHA-256 before extraction, then schedules replacement of the CLI binary after it exits. The updater does not replace the window or engine and does not create a rollback copy. Install the full archive over the existing installation to update all components.
+The check prints the version it found. The update verifies the downloaded archive against the selected release's SHA-256, unpacks it with Rust code, keeps the previous payload and schedules replacement of every program after the process exits. `parlo update --rollback` schedules a restore from `parlo.previous`.
 
 ## First run
 
