@@ -47,7 +47,7 @@ The window is for setup, review and creating voice work.
 - **Text to speech** reads text aloud and keeps the result in the library.
 - **Voices** and **Voice Creation** list installed voices, packs and cloning engines.
 - **Translation**, **Dubbing**, **Dialogue**, **Audiobooks** and **Meetings** hold their own pages and history.
-- **Activity** keeps the requests the server answered, with caller, status and duration.
+- **Insights** and **Activity** keep the requests the server answered, with caller, status and duration.
 - **Settings** covers models, engines, voices, API tokens, updates, appearance and data retention.
 
 ## Privacy

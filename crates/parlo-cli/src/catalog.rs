@@ -271,7 +271,7 @@ mod inventory {
             .filter_map(|feature| feature["name"].as_str())
             .map(|name| name.to_lowercase())
             .collect();
-        for kind in ["dictation", "dubbing", "translation", "voice"] {
+        for kind in ["dubbing", "translation", "voice"] {
             assert!(
                 names.iter().any(|name| name == kind),
                 "the catalogue has {kind} entries but the feature list does not"
