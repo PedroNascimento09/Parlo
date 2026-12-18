@@ -496,9 +496,13 @@ fn handle(
             crate::history::Entry::now(&text, &translation, &source, &written, &app, mode);
         entry.seconds = f64::from(seconds);
         entry.project = crate::project::active();
-        if let Err(error) = crate::history::append(&entry) {
-            println!("could not store the dictation: {error}");
-        }
+        let stored_id = match crate::history::append(&entry) {
+            Ok(id) => id,
+            Err(error) => {
+                println!("could not store the dictation: {error}");
+                String::new()
+            }
+        };
         let captured = if want_capture {
             if pcm16.is_empty() {
                 return respond_json(
@@ -508,10 +512,7 @@ fn handle(
                 )
                 .map(|()| Flow::Serve);
             }
-            let id = crate::history::recent(1)
-                .first()
-                .map(|entry| entry.id.clone())
-                .unwrap_or_default();
+            let id = stored_id;
             if id.is_empty() {
                 String::new()
             } else {

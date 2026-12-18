@@ -70,9 +70,9 @@ fn worth_keeping(entry: &Entry) -> bool {
     !entry.text.trim().is_empty()
 }
 
-pub fn append(entry: &Entry) -> Result<(), String> {
+pub fn append(entry: &Entry) -> Result<String, String> {
     if !worth_keeping(entry) {
-        return Ok(());
+        return Ok(String::new());
     }
     let _writing = writing();
     let config = crate::config::load();
@@ -460,7 +460,7 @@ where
     Ok(changed)
 }
 
-fn append_to(path: &Path, entry: &Entry) -> Result<(), String> {
+fn append_to(path: &Path, entry: &Entry) -> Result<String, String> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).map_err(|error| format!("{}: {error}", parent.display()))?;
     }
@@ -469,11 +469,13 @@ fn append_to(path: &Path, entry: &Entry) -> Result<(), String> {
     if fresh.id.is_empty() {
         fresh.id = new_id();
     }
+    let id = fresh.id.clone();
     entries.push(fresh);
     if entries.len() > LIMIT {
         entries.drain(..entries.len() - LIMIT);
     }
-    write_entries(path, &entries)
+    write_entries(path, &entries)?;
+    Ok(id)
 }
 
 fn write_entries(path: &Path, entries: &[Entry]) -> Result<(), String> {
