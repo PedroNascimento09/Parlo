@@ -1,4 +1,41 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+use std::sync::{Mutex, OnceLock};
+use std::time::Instant;
+
+const MAX_TOKEN_FAILURES: u32 = 8;
+const TOKEN_WINDOW_SECS: u64 = 60;
+
+fn token_failures() -> &'static Mutex<(u32, Instant)> {
+    static FAILURES: OnceLock<Mutex<(u32, Instant)>> = OnceLock::new();
+    FAILURES.get_or_init(|| Mutex::new((0, Instant::now())))
+}
+
+pub(crate) fn token_attempt_allowed() -> bool {
+    let mut state = token_failures()
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    if state.1.elapsed().as_secs() >= TOKEN_WINDOW_SECS {
+        *state = (0, Instant::now());
+    }
+    state.0 < MAX_TOKEN_FAILURES
+}
+
+pub(crate) fn record_token_failure() {
+    let mut state = token_failures()
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    if state.1.elapsed().as_secs() >= TOKEN_WINDOW_SECS {
+        *state = (0, Instant::now());
+    }
+    state.0 = state.0.saturating_add(1);
+}
+
+pub(crate) fn clear_token_failures() {
+    let mut state = token_failures()
+        .lock()
+        .unwrap_or_else(|error| error.into_inner());
+    *state = (0, Instant::now());
+}
 pub fn new_token() -> Result<String, String> {
     let mut bytes = [0u8; 24];
     rustls::crypto::aws_lc_rs::default_provider()

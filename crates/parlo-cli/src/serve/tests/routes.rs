@@ -25,6 +25,7 @@ fn every_route_that_needs_a_token_refuses_a_wrong_one() {
             continue;
         }
         let probe = if *method == "ANY" { "POST" } else { method };
+        crate::serve::auth::clear_token_failures();
         let request = format!(
             "{probe} {} HTTP/1.1\r\nHost: 127.0.0.1\r\nx-parlo-token: wrong\r\nContent-Length: 0\r\n\r\n",
             probe_path(path)

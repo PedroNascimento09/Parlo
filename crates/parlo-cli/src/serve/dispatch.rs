@@ -92,10 +92,20 @@ pub(super) fn handle(
         headers.retain(|(name, _)| name != "authorization" && name != "x-parlo-token");
         headers.push(("authorization".to_string(), format!("Bearer {token}")));
     } else if remote {
+        if !super::auth::token_attempt_allowed() {
+            return respond_json(
+                stream,
+                "429 Too Many Requests",
+                "{\"error\":\"too many wrong tokens; wait a minute\"}",
+            )
+            .map(|()| Flow::Serve);
+        }
         if !authorised(&headers, token) {
+            super::auth::record_token_failure();
             return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
                 .map(|()| Flow::Serve);
         }
+        super::auth::clear_token_failures();
     } else if !host_is_local(&headers) {
         return respond_json(
             stream,
@@ -103,12 +113,21 @@ pub(super) fn handle(
             "{\"error\":\"host must be the local address\"}",
         )
         .map(|()| Flow::Serve);
-    } else if !public_route(method, path)
-        && path != "/v1/audio/transcriptions/stream"
-        && !authorised(&headers, token)
-    {
-        return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+    } else if !public_route(method, path) && path != "/v1/audio/transcriptions/stream" {
+        if !super::auth::token_attempt_allowed() {
+            return respond_json(
+                stream,
+                "429 Too Many Requests",
+                "{\"error\":\"too many wrong tokens; wait a minute\"}",
+            )
             .map(|()| Flow::Serve);
+        }
+        if !authorised(&headers, token) {
+            super::auth::record_token_failure();
+            return respond_json(stream, "401 Unauthorized", "{\"error\":\"wrong token\"}")
+                .map(|()| Flow::Serve);
+        }
+        super::auth::clear_token_failures();
     }
 
     if method == "POST" && !origin_allowed_for(&headers, port, share.is_some() || remote) {
