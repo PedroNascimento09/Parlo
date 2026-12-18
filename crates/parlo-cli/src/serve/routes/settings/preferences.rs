@@ -3,18 +3,35 @@
 use crate::serve::http::{respond_json, Stream};
 use crate::serve::{json_string, Flow, Settings};
 
-fn refuse(stream: &mut dyn Stream, status: &str, message: &str) -> Result<Option<Flow>, String> {
+pub(crate) struct Outcome {
+    pub answer: Option<Flow>,
+    pub changed: bool,
+    pub prune_days: Option<u32>,
+    pub keep: Option<u32>,
+    pub stop_generate: bool,
+}
+
+fn refuse(stream: &mut dyn Stream, status: &str, message: &str) -> Result<Outcome, String> {
     respond_json(
         stream,
         status,
         &format!("{{\"error\":\"{}\"}}", json_string(message)),
     )
     .map(|()| Flow::Serve)
-    .map(Some)
+    .map(|flow| Outcome {
+        answer: Some(flow),
+        changed: false,
+        prune_days: None,
+        keep: None,
+        stop_generate: false,
+    })
 }
 
-pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Option<Flow>, String> {
-    let mut config = crate::config::load();
+pub(crate) fn apply(
+    stream: &mut dyn Stream,
+    requested: &Settings,
+    config: &mut parlo_core::settings::Config,
+) -> Result<Outcome, String> {
     let mut changed = false;
 
     if let Some(locale) = requested.locale.as_deref() {
@@ -326,19 +343,11 @@ pub(crate) fn apply(stream: &mut dyn Stream, requested: &Settings) -> Result<Opt
         }
     }
 
-    if changed {
-        if let Err(error) = crate::config::save(&config) {
-            return refuse(stream, "500 Internal Server Error", &error);
-        }
-    }
-    if let Some(days) = requested.history_days {
-        let _ = crate::history::prune(days);
-    }
-    if let Some(keep) = requested.history_keep {
-        let _ = crate::history::keep(keep);
-    }
-    if requested.writer_device.is_some() {
-        crate::generate::stop();
-    }
-    Ok(None)
+    Ok(Outcome {
+        answer: None,
+        changed,
+        prune_days: requested.history_days,
+        keep: requested.history_keep,
+        stop_generate: requested.writer_device.is_some(),
+    })
 }

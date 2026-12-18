@@ -3,111 +3,94 @@
 use crate::serve::http::{respond_json, Stream};
 use crate::serve::{json_string, Flow, Settings};
 
+pub(crate) struct Outcome {
+    pub answer: Option<Flow>,
+    pub changed: bool,
+    pub engine_settings_changed: bool,
+}
+
+fn empty() -> Outcome {
+    Outcome {
+        answer: None,
+        changed: false,
+        engine_settings_changed: false,
+    }
+}
+
+fn refused(stream: &mut dyn Stream, status: &str, message: &str) -> Result<Outcome, String> {
+    respond_json(
+        stream,
+        status,
+        &format!("{{\"error\":\"{}\"}}", json_string(message)),
+    )
+    .map(|()| Flow::Serve)
+    .map(|flow| Outcome {
+        answer: Some(flow),
+        ..empty()
+    })
+}
+
 pub(crate) fn apply(
     stream: &mut dyn Stream,
     requested: &Settings,
-) -> Result<(Option<Flow>, bool), String> {
+    config: &mut parlo_core::settings::Config,
+) -> Result<Outcome, String> {
+    let mut changed = false;
     let mut engine_settings_changed = false;
 
     if let Some(inference) = requested.inference.as_deref() {
         let wanted = match crate::inference::check(inference) {
             Ok(value) => value,
-            Err(error) => {
-                return respond_json(
-                    stream,
-                    "400 Bad Request",
-                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-                )
-                .map(|()| Flow::Serve)
-                .map(|flow| (Some(flow), false))
-            }
+            Err(error) => return refused(stream, "400 Bad Request", &error),
         };
-        let mut config = crate::config::load();
-        engine_settings_changed = config.inference != wanted;
-        config.inference = wanted;
-        if let Err(error) = crate::config::save(&config) {
-            return respond_json(
-                stream,
-                "500 Internal Server Error",
-                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-            )
-            .map(|()| Flow::Serve)
-            .map(|flow| (Some(flow), false));
+        if config.inference != wanted {
+            config.inference = wanted;
+            changed = true;
+            engine_settings_changed = true;
         }
     }
 
     if let Some(vad) = requested.vad.as_deref() {
         let wanted = match crate::vad::check(vad) {
             Ok(value) => value,
-            Err(error) => {
-                return respond_json(
-                    stream,
-                    "400 Bad Request",
-                    &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-                )
-                .map(|()| Flow::Serve)
-                .map(|flow| (Some(flow), false))
-            }
+            Err(error) => return refused(stream, "400 Bad Request", &error),
         };
-        let mut config = crate::config::load();
-        engine_settings_changed |= config.vad != wanted;
-        config.vad = wanted;
-        if let Err(error) = crate::config::save(&config) {
-            return respond_json(
-                stream,
-                "500 Internal Server Error",
-                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-            )
-            .map(|()| Flow::Serve)
-            .map(|flow| (Some(flow), false));
+        if config.vad != wanted {
+            config.vad = wanted;
+            changed = true;
+            engine_settings_changed = true;
         }
     }
 
     if let Some(devices) = requested.engine_devices.as_ref() {
-        let mut config = crate::config::load();
         for (engine, device) in devices {
             if !crate::registry::SYNTHESIS
                 .iter()
                 .any(|spec| spec.id == engine)
             {
-                return respond_json(
+                return refused(
                     stream,
                     "400 Bad Request",
-                    &format!(
-                        "{{\"error\":\"{}\"}}",
-                        json_string(&format!("{engine} is not a speech engine"))
-                    ),
-                )
-                .map(|()| Flow::Serve)
-                .map(|flow| (Some(flow), false));
+                    &format!("{engine} is not a speech engine"),
+                );
             }
             let wanted = match parlo_core::settings::check_device(device) {
                 Ok(value) => value,
-                Err(error) => {
-                    return respond_json(
-                        stream,
-                        "400 Bad Request",
-                        &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-                    )
-                    .map(|()| Flow::Serve)
-                    .map(|flow| (Some(flow), false))
-                }
+                Err(error) => return refused(stream, "400 Bad Request", &error),
             };
             if wanted == "auto" {
-                config.engine_devices.remove(engine);
-            } else {
+                if config.engine_devices.remove(engine).is_some() {
+                    changed = true;
+                }
+            } else if config.engine_devices.get(engine) != Some(&wanted) {
                 config.engine_devices.insert(engine.clone(), wanted);
+                changed = true;
             }
         }
-        if let Err(error) = crate::config::save(&config) {
-            return respond_json(
-                stream,
-                "500 Internal Server Error",
-                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
-            )
-            .map(|()| Flow::Serve)
-            .map(|flow| (Some(flow), false));
-        }
     }
-    Ok((None, engine_settings_changed))
+    Ok(Outcome {
+        answer: None,
+        changed,
+        engine_settings_changed,
+    })
 }

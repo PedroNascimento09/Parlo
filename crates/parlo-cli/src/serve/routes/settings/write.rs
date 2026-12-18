@@ -30,22 +30,67 @@ pub(crate) fn post_settings(
         }
     };
 
-    if let Some(flow) = keys::apply(stream, &requested, session)? {
-        return Ok(flow);
-    }
+    let mut config = crate::config::load();
+    let mut changed = false;
 
-    if let Some(flow) = preferences::apply(stream, &requested)? {
+    let keys_outcome = keys::apply(stream, &requested, &mut config)?;
+    if let Some(flow) = keys_outcome.answer {
         return Ok(flow);
     }
+    changed |= keys_outcome.changed;
 
-    let (answered, engine_settings_changed) = engine::apply(stream, &requested)?;
-    if let Some(flow) = answered {
+    let preferences_outcome = preferences::apply(stream, &requested, &mut config)?;
+    if let Some(flow) = preferences_outcome.answer {
         return Ok(flow);
     }
+    changed |= preferences_outcome.changed;
 
-    if let Some(flow) = share::apply(stream, &requested)? {
+    let engine_outcome = engine::apply(stream, &requested, &mut config)?;
+    if let Some(flow) = engine_outcome.answer {
         return Ok(flow);
     }
+    changed |= engine_outcome.changed;
+
+    let share_outcome = share::apply(stream, &requested, &mut config)?;
+    if let Some(flow) = share_outcome.answer {
+        return Ok(flow);
+    }
+    changed |= share_outcome.changed;
+
+    if changed {
+        if let Err(error) = crate::config::save(&config) {
+            return respond_json(
+                stream,
+                "500 Internal Server Error",
+                &format!("{{\"error\":\"{}\"}}", json_string(&error)),
+            )
+            .map(|()| Flow::Serve);
+        }
+    }
+    if let Some(shortcuts) = keys_outcome.shortcuts {
+        let mut chosen = session.choose();
+        chosen.shortcut = shortcuts[0].clone();
+        chosen.hands_free = shortcuts[1].clone();
+        chosen.captions = shortcuts[2].clone();
+        chosen.undo = shortcuts[3].clone();
+        chosen.copy_shortcut = shortcuts[4].clone();
+        chosen.translate_shortcut = shortcuts[5].clone();
+        chosen.command = shortcuts[6].clone();
+        chosen.meeting = shortcuts[7].clone();
+    }
+    if keys_outcome.only_shortcut {
+        return respond_json(stream, "200 OK", &session.as_json()).map(|()| Flow::Serve);
+    }
+    if let Some(days) = preferences_outcome.prune_days {
+        let _ = crate::history::prune(days);
+    }
+    if let Some(keep) = preferences_outcome.keep {
+        let _ = crate::history::keep(keep);
+    }
+    if preferences_outcome.stop_generate {
+        crate::generate::stop();
+    }
+    let engine_settings_changed = engine_outcome.engine_settings_changed;
 
     let only_settings = requested.engine.is_none()
         && requested.auto_language.is_none()
