@@ -46,9 +46,19 @@ pub(crate) fn parse(content_type: &str, body: &[u8]) -> Result<Vec<Part>, String
             .map_err(|_| "a multipart part has non-text headers".to_string())?;
         position = head_end + 4;
 
-        let next = find(&body[position..], b"\r\n--")
-            .map(|offset| position + offset)
-            .ok_or_else(|| "a multipart part has no closing boundary".to_string())?;
+        let needle = format!("\r\n--{boundary}");
+        let needle = needle.as_bytes();
+        let mut search = position;
+        let next = loop {
+            let offset = find(&body[search..], needle)
+                .map(|offset| search + offset)
+                .ok_or_else(|| "a multipart part has no closing boundary".to_string())?;
+            let after = offset + needle.len();
+            if body[after..].starts_with(b"--") || body[after..].starts_with(b"\r\n") {
+                break offset;
+            }
+            search = offset + 1;
+        };
         let data = body[position..next].to_vec();
         position = next + 2;
 

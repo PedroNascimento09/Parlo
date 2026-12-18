@@ -21,6 +21,7 @@ pub use pcm::{decode_pcm16, encode_pcm16};
 const DECLARED_LATENCY_MS: u32 = 1_500;
 
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(90);
+const LONG_REQUEST_TIMEOUT: Duration = Duration::from_secs(3_600);
 
 pub struct SidecarEngine {
     child: Child,
@@ -552,7 +553,16 @@ impl SidecarEngine {
     }
 
     fn request<T: Serialize>(&mut self, request: &T) -> Result<Response, EngineError> {
-        let mut line = serde_json::to_string(request)
+        let value = serde_json::to_value(request)
+            .map_err(|error| EngineError::Rejected(error.to_string()))?;
+        let expected = value.get("seq").and_then(serde_json::Value::as_u64);
+        let timeout = match value.get("op").and_then(serde_json::Value::as_str) {
+            Some("dictate" | "write" | "clean" | "pair" | "speak" | "embed" | "diarize") => {
+                LONG_REQUEST_TIMEOUT
+            }
+            _ => REQUEST_TIMEOUT,
+        };
+        let mut line = serde_json::to_string(&value)
             .map_err(|error| EngineError::Rejected(error.to_string()))?;
         line.push('\n');
         self.stdin
@@ -562,17 +572,17 @@ impl SidecarEngine {
 
         let mut skipped = 0;
         loop {
-            let response =
-                self.stdout
-                    .recv_timeout(REQUEST_TIMEOUT)
-                    .map_err(|error| match error {
-                        std::sync::mpsc::RecvTimeoutError::Timeout => EngineError::Unavailable(
-                            "the engine did not answer in time".to_string(),
-                        ),
-                        std::sync::mpsc::RecvTimeoutError::Disconnected => {
-                            EngineError::Unavailable("sidecar exited without answering".to_string())
-                        }
-                    })?;
+            let response = self
+                .stdout
+                .recv_timeout(timeout)
+                .map_err(|error| match error {
+                    std::sync::mpsc::RecvTimeoutError::Timeout => {
+                        EngineError::Unavailable("the engine did not answer in time".to_string())
+                    }
+                    std::sync::mpsc::RecvTimeoutError::Disconnected => {
+                        EngineError::Unavailable("sidecar exited without answering".to_string())
+                    }
+                })?;
             if response.trim().is_empty() {
                 skipped += 1;
                 if skipped > 5 {
@@ -584,7 +594,9 @@ impl SidecarEngine {
             }
             match serde_json::from_str::<Response>(&response) {
                 Ok(parsed) => {
-                    let _ = parsed.seq;
+                    if expected.is_some() && parsed.seq != expected {
+                        continue;
+                    }
                     return Ok(parsed);
                 }
                 Err(_) => {
