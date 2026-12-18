@@ -29,7 +29,7 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8787/v1/models
 ```
 
 ```json
-{"object":"list","data":[{"id":"parakeet","object":"model","owned_by":"parlo","kind":"stt","feature":"Dictation","installed":true,"licence":"CC-BY-4.0","languages":["pt","en"],"default":true}]}
+{"object":"list","data":[{"id":"parakeet","object":"model","owned_by":"parlo","kind":"stt","feature":"Transcription","installed":true,"licence":"CC-BY-4.0","languages":["pt","en"],"default":true}]}
 ```
 
 Every card carries its licence and its languages, and a model that is not on disk is listed with `"installed": false`, so a client can ask before downloading. No token means `401` with `{"error":"wrong token"}`.
