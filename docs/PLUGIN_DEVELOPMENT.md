@@ -19,7 +19,7 @@ Anything outside the list is not a contract and may change between releases. The
 
 ## What a plugin will have to be
 
-- **Out of process.** A plugin talks to the API, never loads the engine's Python or Rust in its own process. A crash in a plugin cannot take dictation down with it.
+- **Out of process.** A plugin talks to the API, never loads the engine's Python or Rust in its own process. A crash in a plugin cannot take the app down with it.
 - **Declared capabilities.** A manifest names the routes it uses, the files it reads and whether it needs the microphone. Nothing is granted implicitly.
 - **Loopback only, with the token.** No plugin receives a way to open a port on the network, and no plugin is handed the user's audio unless it asked for the microphone and the user allowed it.
 - **No telemetry.** A plugin that sends anything about the user, the audio or the transcripts is not installable. This is the same rule the application follows.

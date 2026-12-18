@@ -36,7 +36,7 @@ Every card carries its licence and its languages, and a model that is not on dis
 
 ## POST /v1/audio/transcriptions
 
-Multipart with `model` and `file`; the audio is decoded locally and recognised by the dictation pipeline.
+Multipart with `model` and `file`; the audio is decoded locally and recognised by the transcription pipeline.
 
 ```bash
 curl -s -H "Authorization: Bearer $TOKEN" -F model=parakeet -F file=@sample.wav http://127.0.0.1:8787/v1/audio/transcriptions
