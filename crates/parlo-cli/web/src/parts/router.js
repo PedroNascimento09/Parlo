@@ -4,7 +4,6 @@ function currentRoute() {
   var parts = raw.split("/").filter(Boolean);
   var id = parts[0] || "home";
   if (id === "dub") id = "dubbing";
-  if (id === "dictate") id = "speak";
   return { id: id, parts: parts };
 }
 
@@ -15,7 +14,6 @@ var PREFETCH = {
   models: ["/models", "/models/packs"],
   translate: ["/translate", "/models"],
   read: ["/voices/catalogue", "/voice"],
-  speak: ["/settings", "/models", "/history"],
   dubbing: ["/dub/projects", "/models"],
   audiobooks: ["/stories", "/models"],
   meetings: ["/meetings"],
@@ -47,7 +45,6 @@ document.addEventListener("focusin", prefetchFrom);
 var PAGES = {
   home: pageHome,
   library: pageLibrary,
-  speak: pageSpeak,
   read: pageRead,
   voices: pageVoices,
   clone: pageVoiceCloning,
@@ -59,7 +56,6 @@ var PAGES = {
 var TITLES = {
   home: "Home",
   library: "Library",
-  speak: "Dictate",
   read: "Text to speech",
   voices: "Voices",
   clone: "Voice Creation",
@@ -93,8 +89,6 @@ async function route() {
   if (here.id === "settings" && here.parts[1] === "keys") section = "Shortcuts";
   if (here.id === "settings" && here.parts[1] === "api") section = "API";
   if (here.id === "settings" && here.parts[1] === "system") section = "Startup";
-  if (here.id === "settings" && here.parts[1] === "dictation-text") section = "Text";
-  if (here.id === "settings" && here.parts[1] === "dictation-words") section = "Words";
   if (here.id === "settings" && here.parts[1] === "voice-library") section = "Engines & packs";
   if (here.id === "models" && here.parts[1]) {
     section = MODEL_PURPOSE[here.parts[1]] || (here.parts[1] === "storage" ? "Storage" : section);

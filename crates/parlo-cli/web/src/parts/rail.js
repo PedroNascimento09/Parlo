@@ -111,9 +111,6 @@
       "</svg></span>" +
       '<span class="brand-name" aria-hidden="true">parlo</span></button>' +
       "</div>" +
-      '<a class="rail-create" href="#/speak" title="Start a dictation" aria-label="Start a dictation">' +
-      icon("mic", 15) +
-      "<span>New dictation</span></a>" +
       '<div class="nav">' +
       nav +
       '<button class="item rail-sheet-button" type="button" data-act="rail-sheet" aria-haspopup="dialog" aria-expanded="false">' +

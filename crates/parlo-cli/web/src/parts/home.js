@@ -105,20 +105,14 @@
       '<section class="home-hero" style="' + orb.tint + '"><div class="home-hero-copy">' +
       '<p class="home-hero-eyebrow">Start now</p>' +
       '<h2 class="home-hero-title">Your voice, on this computer.</h2>' +
-      '<p class="home-hero-note">Dictate with a key press, read any text aloud, or translate a sentence. Audio never leaves this machine.</p>' +
+      '<p class="home-hero-note">Read any text aloud, translate a sentence or dub a file. Audio never leaves this machine.</p>' +
       '<div class="home-hero-cta">' +
-      '<a class="btn btn-hero" href="#/speak">' +
-      icon("mic", 16) +
-      'Start dictation</a>' +
-      '<a class="btn btn-hero-ghost" href="#/read">' +
+      '<a class="btn btn-hero" href="#/read">' +
       icon("speaker", 16) +
       'Read text aloud</a>' +
       '<a class="btn btn-hero-ghost" href="#/translate">' +
       icon("globe", 16) +
       'Translate a sentence</a></div>' +
-      '<p class="home-hero-meta"><kbd class="home-key">' +
-      esc(shortcut) +
-      '</kbd><span>Dictate anywhere<span class="home-warm"> · getting the voice ready</span></span></p>' +
       '</div><div class="home-hero-art">' + orb.art + "</div></section>";
 
     var features =

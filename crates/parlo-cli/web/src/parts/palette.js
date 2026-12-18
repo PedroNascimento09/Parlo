@@ -94,7 +94,6 @@
         words: "clipboard paste read text",
         run: paletteClipboardToRead
       },
-      { label: "Start a dictation", hint: "Dictate", icon: "mic", words: "speak microphone", href: "#/speak" },
       { label: "Dub a file", hint: "Dubbing", icon: "film", words: "video translate file", href: "#/dubbing" }
     ];
   }

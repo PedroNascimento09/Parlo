@@ -39,7 +39,6 @@
   var NAV = [
     { id: "home", label: "Home", icon: "home", href: "#/", group: "Workspace", tint: "v", primary: true },
     { id: "read", label: "Text to speech", icon: "speaker", href: "#/read", group: "Workspace", tint: "c", primary: true },
-    { id: "speak", label: "Dictate", icon: "mic", href: "#/speak", group: "Workspace", tint: "r", primary: true },
     { id: "meetings", label: "Meetings", icon: "people", href: "#/meetings", group: "Workspace", tint: "s" },
     { id: "translate", label: "Translation", icon: "globe", href: "#/translate", group: "Workspace", tint: "s" },
     { id: "voices", label: "Voices", icon: "waves", href: "#/voices", group: "Workspace", tint: "v" },

@@ -56,7 +56,6 @@ test("the hero offers dictation, reading and translation", async () => {
   const { context } = load({ ready: true, engine: "parlo-engine", stt: "whisper", mic_opened: true, mic_name: "System default" });
   await context.pageHome();
   const html = context.page.innerHTML;
-  assert.match(html, /href="#\/speak"/);
   assert.match(html, /href="#\/read"/);
   assert.match(html, /href="#\/translate"/);
   assert.match(html, /Translate a sentence/);
