@@ -167,16 +167,6 @@ pub(super) fn handle(
         return answer;
     }
 
-    if let Some(answer) = routes::vocabulary::route(method, path, stream, &headers, token, &body) {
-        return answer;
-    }
-
-    if let Some(answer) =
-        routes::command::route(method, path, stream, &headers, token, &body, session)
-    {
-        return answer;
-    }
-
     if let Some(answer) =
         routes::settings_style::route(method, path, stream, &headers, token, &body)
     {
@@ -382,18 +372,6 @@ pub(super) fn handle(
     }
 
     if let Some(answer) = routes::live::route(method, path, stream, &headers, token, &body, session)
-    {
-        return answer;
-    }
-
-    if let Some(answer) =
-        routes::dictate::route(method, path, stream, &headers, token, &body, session)
-    {
-        return answer;
-    }
-
-    if let Some(answer) =
-        routes::write::route(method, path, stream, &headers, token, &body, session)
     {
         return answer;
     }

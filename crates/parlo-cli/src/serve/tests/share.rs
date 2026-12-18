@@ -158,17 +158,19 @@ fn a_remote_client_verifies_the_certificate_and_refuses_plain_http() {
         remote_token: "t0ken".to_string(),
         ..Default::default()
     };
-    let refused = crate::remote::post(&settings, "/translate", "audio/wav", b"")
+    let refused = crate::remote::post(&settings, "/translate/text", "application/json", b"")
         .expect_err("a certificate the client does not trust must be refused");
     assert!(refused.contains("certificate"), "{refused}");
 
     settings.remote_ca = authority_path.display().to_string();
-    let trusted = crate::remote::post(&settings, "/translate", "audio/wav", b"").unwrap();
+    let trusted =
+        crate::remote::post(&settings, "/translate/text", "application/json", b"").unwrap();
     assert_eq!(trusted.status, 400);
-    assert!(String::from_utf8_lossy(&trusted.body).contains("bad wav"));
+    assert!(String::from_utf8_lossy(&trusted.body).contains("error"));
 
     settings.remote_token = "stolen".to_string();
-    let unauthenticated = crate::remote::post(&settings, "/translate", "audio/wav", b"").unwrap();
+    let unauthenticated =
+        crate::remote::post(&settings, "/translate/text", "application/json", b"").unwrap();
     assert_eq!(unauthenticated.status, 401);
 
     let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();

@@ -51,9 +51,6 @@ fn the_read_only_routes_report_their_state() {
         "/target",
         "/update/progress",
         "/dub/projects",
-        "/history",
-        "/history/export",
-        "/profiles",
     ] {
         let answer = send(port, "GET", path, "");
         assert!(answer.starts_with("HTTP/1.1 200"), "{path}: {answer}");
@@ -116,56 +113,6 @@ fn a_meeting_is_imported_asked_summarised_and_deleted() {
     );
     assert!(deleted.starts_with("HTTP/1.1 200"), "{deleted}");
     stop.store(false, std::sync::atomic::Ordering::SeqCst);
-}
-
-#[test]
-fn the_vocabulary_routes_report_a_missing_engine() {
-    static ENGINE: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    let _held = ENGINE.lock().unwrap_or_else(|error| error.into_inner());
-    let absent = std::env::temp_dir().join(format!("parlo-no-engine-{}", std::process::id()));
-    std::fs::create_dir_all(&absent).unwrap();
-    std::env::set_var("PARLO_CASCADE_DIR", &absent);
-    let (port, stop) = start_server();
-    for (method, path, body) in [
-        ("GET", "/vocabulary", ""),
-        (
-            "POST",
-            "/vocabulary",
-            "{\"kind\":\"term\",\"wrong\":\"a\",\"right\":\"b\"}",
-        ),
-        ("GET", "/vocabulary/export", ""),
-        (
-            "POST",
-            "/vocabulary/delete",
-            "{\"kind\":\"term\",\"wrong\":\"a\"}",
-        ),
-    ] {
-        let answer = send(port, method, path, body);
-        assert!(
-            answer.starts_with("HTTP/1.1 500"),
-            "{method} {path}: {answer}"
-        );
-        assert!(
-            answer.contains("engine beside Parlo"),
-            "{method} {path}: {answer}"
-        );
-    }
-    let empty_accept = send(port, "POST", "/vocabulary/accept", "{}");
-    assert!(empty_accept.starts_with("HTTP/1.1 400"), "{empty_accept}");
-    let accepted = send(
-        port,
-        "POST",
-        "/vocabulary/accept",
-        "{\"heard\":\"a\",\"written\":\"b\"}",
-    );
-    assert!(accepted.starts_with("HTTP/1.1 500"), "{accepted}");
-    let empty_import = send(port, "POST", "/vocabulary/import", "{\"text\":\"\"}");
-    assert!(empty_import.starts_with("HTTP/1.1 400"), "{empty_import}");
-    let imported = send(port, "POST", "/vocabulary/import", "{\"text\":\"a\\tb\"}");
-    assert!(imported.starts_with("HTTP/1.1 500"), "{imported}");
-    stop.store(false, std::sync::atomic::Ordering::SeqCst);
-    std::env::remove_var("PARLO_CASCADE_DIR");
-    let _ = std::fs::remove_dir_all(&absent);
 }
 
 #[test]
@@ -297,87 +244,6 @@ fn the_model_routes_refuse_an_unknown_unit() {
 }
 
 #[test]
-fn the_history_routes_report_a_missing_dictation() {
-    let (port, stop) = start_server();
-    for (path, body) in [
-        (
-            "/history/restyle",
-            "{\"id\":\"missing\",\"style\":\"formal\"}",
-        ),
-        ("/history/favourite", "{\"id\":\"missing\"}"),
-        ("/history/edit", "{\"id\":\"missing\",\"text\":\"x\"}"),
-    ] {
-        let answer = send(port, "POST", path, body);
-        assert!(answer.starts_with("HTTP/1.1 404"), "{path}: {answer}");
-    }
-    let exported = send(port, "GET", "/history/export", "");
-    assert!(exported.contains("parlo-dictations.md"), "{exported}");
-    stop.store(false, std::sync::atomic::Ordering::SeqCst);
-}
-
-#[test]
-fn a_saved_dictation_is_reinserted_into_the_captured_field() {
-    struct Tidy;
-    impl Drop for Tidy {
-        fn drop(&mut self) {
-            let _ = crate::history::remove("keep-me");
-        }
-    }
-    let _tidy = Tidy;
-    let mut entry = crate::history::Entry::now(
-        "Bom dia a todos.",
-        "Good morning everyone.",
-        "pt",
-        "en",
-        "Notepad",
-        "dictate",
-    );
-    entry.id = "keep-me".to_string();
-    crate::history::append(&entry).unwrap();
-
-    let (port, stop) = start_server();
-    let unknown = send(port, "POST", "/history/reinsert", "{\"id\":\"missing\"}");
-    assert!(unknown.starts_with("HTTP/1.1 404"), "{unknown}");
-    let unnamed = send(port, "POST", "/history/reinsert", "{}");
-    assert!(unnamed.starts_with("HTTP/1.1 400"), "{unnamed}");
-    let without = send(port, "POST", "/history/reinsert", "{\"id\":\"keep-me\"}");
-    assert!(without.starts_with("HTTP/1.1 409"), "{without}");
-    stop.store(false, std::sync::atomic::Ordering::SeqCst);
-
-    let log_dir = std::env::temp_dir().join(format!("parlo-reinsert-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&log_dir);
-    std::fs::create_dir_all(&log_dir).unwrap();
-    let log = log_dir.join("field.jsonl");
-    let previous_log = std::env::var("PARLO_FIELD_LOG").ok();
-    std::env::set_var("PARLO_FIELD_LOG", &log);
-
-    let session = Session::with_engine(
-        Box::new(RecordingEngine {
-            heard: Arc::new(Mutex::new(Vec::new())),
-        }),
-        "pt",
-        "en",
-    );
-    *session.target.lock().unwrap() = Some(crate::serve::session::Target {
-        window: 7,
-        app: "Notepad".to_string(),
-    });
-    let (port, stop) = start_server_with(session);
-    let inserted = send(port, "POST", "/history/reinsert", "{\"id\":\"keep-me\"}");
-    assert!(inserted.starts_with("HTTP/1.1 200"), "{inserted}");
-    assert_eq!(body_json(&inserted)["inserted"], true);
-    let seen = std::fs::read_to_string(&log).unwrap();
-    assert!(seen.contains("Bom dia a todos."), "{seen}");
-    stop.store(false, std::sync::atomic::Ordering::SeqCst);
-
-    match previous_log {
-        Some(value) => std::env::set_var("PARLO_FIELD_LOG", value),
-        None => std::env::remove_var("PARLO_FIELD_LOG"),
-    }
-    let _ = std::fs::remove_dir_all(&log_dir);
-}
-
-#[test]
 fn a_dub_project_is_imported_listed_and_deleted() {
     let (port, stop) = start_server();
     let refused = ask_with(
@@ -414,10 +280,6 @@ fn the_insert_and_listen_routes_refuse_a_bad_request() {
     assert!(listen.starts_with("HTTP/1.1 400"), "{listen}");
     let ended = send(port, "POST", "/listen/stream-end", "");
     assert!(!ended.starts_with("HTTP/1.1 404"), "{ended}");
-    let inserted = send(port, "POST", "/insert", "{}");
-    assert!(inserted.starts_with("HTTP/1.1 400"), "{inserted}");
-    let undone = send(port, "POST", "/undo", "");
-    assert!(!undone.starts_with("HTTP/1.1 404"), "{undone}");
     stop.store(false, std::sync::atomic::Ordering::SeqCst);
 }
 
@@ -435,12 +297,8 @@ fn the_settings_routes_refuse_a_value_they_do_not_know() {
     assert!(removed.starts_with("HTTP/1.1 400"), "{removed}");
     let settings = send(port, "POST", "/intelligence", "nonsense");
     assert!(settings.starts_with("HTTP/1.1 400"), "{settings}");
-    let style = send(port, "POST", "/style", "{\"style\":\"angry\"}");
-    assert!(style.starts_with("HTTP/1.1 400"), "{style}");
     let features = send(port, "POST", "/features", "nonsense");
     assert!(features.starts_with("HTTP/1.1 400"), "{features}");
-    let profile = send(port, "POST", "/profiles", "{}");
-    assert!(profile.starts_with("HTTP/1.1 400"), "{profile}");
     stop.store(false, std::sync::atomic::Ordering::SeqCst);
 }
 
@@ -532,39 +390,6 @@ fn an_agent_uses_mcp_over_http() {
 
     stop.store(false, Ordering::Relaxed);
     let _ = TcpStream::connect(("127.0.0.1", port));
-}
-
-#[test]
-fn a_command_transforms_the_selection_and_refuses_unknown_ones() {
-    let (port, stop) = start_server();
-    let changed = send(
-        port,
-        "POST",
-        "/command",
-        "{\"text\":\"we ship. we test.\",\"command\":\"bullets\"}",
-    );
-    assert!(changed.starts_with("HTTP/1.1 200"), "{changed}");
-    assert_eq!(
-        body_json(&changed)["text"].as_str().unwrap(),
-        "- we ship\n- we test"
-    );
-    let unknown = send(
-        port,
-        "POST",
-        "/command",
-        "{\"text\":\"hello\",\"command\":\"whisper\"}",
-    );
-    assert!(unknown.starts_with("HTTP/1.1 400"), "{unknown}");
-    let empty = send(
-        port,
-        "POST",
-        "/command",
-        "{\"text\":\"\",\"command\":\"uppercase\"}",
-    );
-    assert!(empty.starts_with("HTTP/1.1 400"), "{empty}");
-    let no_window = send(port, "POST", "/command/copy", "");
-    assert!(no_window.starts_with("HTTP/1.1 400"), "{no_window}");
-    stop.store(false, std::sync::atomic::Ordering::SeqCst);
 }
 
 fn speech_wav(seconds: f32) -> Vec<u8> {

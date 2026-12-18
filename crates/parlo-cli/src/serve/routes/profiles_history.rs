@@ -20,23 +20,7 @@ pub(crate) fn route(
     stream: &mut dyn Stream,
 ) -> Option<Result<Flow, String>> {
     let (method, path) = (request.method, request.path);
-    let handled = (path == "/profiles" && (method == "GET" || method == "POST"))
-        || (method == "POST" && path == "/history/restyle")
-        || (method == "POST" && path == "/history/reinsert")
-        || (method == "GET"
-            && matches!(
-                path,
-                "/hardware" | "/catalog" | "/history" | "/history/export" | "/notes"
-            ))
-        || (method == "POST" && path == "/history/clear")
-        || (method == "GET" && path == "/history/captures")
-        || (method == "POST" && path == "/notes/delete")
-        || (method == "POST" && matches!(path, "/history/retranscribe" | "/history/compare"))
-        || (method == "POST"
-            && matches!(
-                path,
-                "/history/favourite" | "/history/edit" | "/history/delete"
-            ));
+    let handled = method == "GET" && matches!(path, "/hardware" | "/catalog");
     if !handled {
         return None;
     }
